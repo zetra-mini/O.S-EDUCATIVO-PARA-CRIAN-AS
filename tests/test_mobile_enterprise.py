@@ -82,6 +82,11 @@ class TestMobileEnterprise(unittest.TestCase):
         self.assertIn("facingMode: 'user'", hud)
         self.assertIn("JarvisAndroidBridge", hud)
         self.assertIn("max-width: 820px", hud)
+        self.assertIn("minmax(360px", hud)
+        self.assertIn("touch-action:none", hud)
+        self.assertIn("star.onpointerdown = pegarEstrela", hud)
+        self.assertIn("arena.addEventListener('touchstart'", hud)
+        self.assertIn("snakeCanvas.addEventListener('touchstart'", hud)
 
     def test_manifest_kiosk_endpoint(self):
         client = TestClient(rs.app)

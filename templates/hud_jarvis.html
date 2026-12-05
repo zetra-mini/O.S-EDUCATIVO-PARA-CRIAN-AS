@@ -2191,15 +2191,52 @@
     @media (max-width: 820px) and (orientation: portrait), (max-width: 680px) {
       .modal-body > div[style*="grid-template-columns: 270px"],
       .modal-body > div[style*="grid-template-columns: 220px"],
+      .modal-body > div[style*="grid-template-columns: 210px"],
       .modal-body > div[style*="grid-template-columns: 200px"],
       .modal-body > div[style*="grid-template-columns: 195px"],
+      .modal-body > div[style*="minmax(360px"],
+      .modal-body div[style*="minmax(360px"],
       .modal-body div[style*="grid-template-columns:340px"],
       .modal-body div[style*="grid-template-columns:1.2fr"],
+      .modal-body div[style*="grid-template-columns: 1.4fr"],
       #fc-cam-box {
         grid-template-columns: 1fr !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
+      }
+      .modal-body div[style*="grid-template-columns:repeat(5, 1fr)"],
+      .modal-body div[style*="grid-template-columns:repeat(4, 1fr)"] {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      #turbo-track-canvas,
+      #galactic-canvas,
+      #arkanoid-canvas,
+      #jetpack-canvas,
+      #neon-snake-canvas,
+      #paint-canvas,
+      #wheel-arena {
+        touch-action: none !important;
+      }
+      #kb-container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .kb-row {
+        display: flex !important;
+        width: 100% !important;
+        justify-content: center !important;
+        gap: 3px !important;
+      }
+      .kb-key {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 10px 2px !important;
+        font-size: 0.9rem !important;
+      }
+      .modal-body button.btn,
+      .modal-body button.big-btn {
+        min-height: 44px;
       }
       #alpha-grid {
         grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important;
@@ -9130,16 +9167,21 @@
         const y = Math.floor(Math.random() * maxY) + 20;
 
         if (phase === 1) {
-          // FASE 1: MOVER / ENCOSTAR NA ESTRELINHA
+          // FASE 1: MOVER / ENCOSTAR OU TOCAR NA ESTRELINHA
           const star = document.createElement('div');
-          star.style.cssText = `position:absolute; left:${x}px; top:${y}px; width:90px; height:90px; border-radius:50%; background:radial-gradient(circle, #fde047 0%, #ca8a04 100%); color:#0f172a; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; border:3px solid #fff; cursor:crosshair; font-size:2.8rem; box-shadow:0 0 25px #fde047; animation:pulseMic 1s infinite; user-select:none;`;
+          star.style.cssText = `position:absolute; left:${x}px; top:${y}px; width:90px; height:90px; border-radius:50%; background:radial-gradient(circle, #fde047 0%, #ca8a04 100%); color:#0f172a; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; border:3px solid #fff; cursor:crosshair; font-size:2.8rem; box-shadow:0 0 25px #fde047; animation:pulseMic 1s infinite; user-select:none; touch-action:none;`;
           star.innerHTML = `<span>⭐</span>`;
-          star.onpointerenter = () => {
+          let acertou = false;
+          const pegarEstrela = () => {
+            if (acertou) return;
+            acertou = true;
             playTone(880, 120);
             star.style.transform = 'scale(1.3)';
             star.style.boxShadow = '0 0 45px #ffffff';
             advance();
           };
+          star.onpointerenter = pegarEstrela;
+          star.onpointerdown = pegarEstrela;
           arena.appendChild(star);
         } else if (phase === 2) {
           // FASE 2: CLICAR NO BALÃO COLORIDO
@@ -9294,7 +9336,7 @@
           </div>
         </div>
 
-        <div id="wheel-arena" style="flex:1; min-height:280px; background:radial-gradient(circle at 50% 50%, #0c2144 0%, #030a17 100%); border:3px solid #38bdf8; border-radius:18px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:16px; box-sizing:border-box; user-select:none; cursor:ns-resize;">
+        <div id="wheel-arena" style="flex:1; min-height:280px; background:radial-gradient(circle at 50% 50%, #0c2144 0%, #030a17 100%); border:3px solid #38bdf8; border-radius:18px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:16px; box-sizing:border-box; user-select:none; cursor:ns-resize; touch-action:none;">
           
           <!-- TOPO DA ARENA (ALVO DA FASE 1: ESTRELA) -->
           <div id="wheel-target-top" style="display:flex; align-items:center; gap:8px; background:rgba(15,23,42,0.85); border:2px solid #facc15; border-radius:999px; padding:6px 18px;">
@@ -9315,7 +9357,11 @@
             <span id="wheel-progress-lbl" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:900; color:#ffffff;">0%</span>
           </div>
 
-          <!-- BASE DA ARENA -->
+          <!-- BASE DA ARENA E CONTROLES TÁTEIS MOBILE -->
+          <div style="display:flex; gap:10px; width:100%; max-width:360px; margin-top:8px;">
+            <button type="button" class="big-btn" id="btn-wheel-up" style="flex:1; background:#0284c7; padding:10px 8px; font-size:0.95rem;">⬆️ SUBIR FOGUETE</button>
+            <button type="button" class="big-btn" id="btn-wheel-down" style="flex:1; background:#0891b2; padding:10px 8px; font-size:0.95rem;">⬇️ MERGULHAR</button>
+          </div>
           <div id="wheel-base-lbl" style="font-size:0.92rem; font-weight:800; color:#94a3b8; margin-top:6px;">
             🌍 Base Espacial da Terra
           </div>
@@ -9406,6 +9452,22 @@
       }
 
       arena.addEventListener('wheel', onWheelEvent, { passive: false });
+      const btnWheelUp = document.getElementById('btn-wheel-up');
+      const btnWheelDown = document.getElementById('btn-wheel-down');
+      if (btnWheelUp) btnWheelUp.onclick = () => onWheelEvent({ preventDefault() {}, deltaY: -100 });
+      if (btnWheelDown) btnWheelDown.onclick = () => onWheelEvent({ preventDefault() {}, deltaY: 100 });
+      let wheelTouchY = null;
+      arena.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) wheelTouchY = e.touches[0].clientY;
+      }, { passive: true });
+      arena.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches[0] || wheelTouchY === null) return;
+        const dy = wheelTouchY - e.touches[0].clientY;
+        if (Math.abs(dy) >= 18) {
+          onWheelEvent({ preventDefault() { e.preventDefault(); }, deltaY: dy > 0 ? -100 : 100 });
+          wheelTouchY = e.touches[0].clientY;
+        }
+      }, { passive: false });
     }
 
     // =========================================================================
@@ -11072,8 +11134,8 @@
       const body = openModal('🎨 LOUSA HOLOGRÁFICA NEON');
       speak('Escolha uma cor neon e desenhe à vontade com o mouse!');
       body.innerHTML = `
-        <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center;" id="paint-bar"></div>
-        <canvas id="paint-canvas" width="940" height="400" style="background:#030712; border:3px solid var(--cyan); border-radius:14px; cursor:crosshair; align-self:center;"></canvas>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; align-items:center;" id="paint-bar"></div>
+        <canvas id="paint-canvas" width="940" height="400" style="width:100%; max-width:940px; height:auto; background:#030712; border:3px solid var(--cyan); border-radius:14px; cursor:crosshair; align-self:center; touch-action:none;"></canvas>
       `;
       let color = '#00f0ff';
       const bar = document.getElementById('paint-bar');
@@ -18602,6 +18664,23 @@
         else if (e.key === ' ' || e.key === 'Shift') { toggleTurboSnake(); e.preventDefault(); }
       };
       window.addEventListener('keydown', neonSnakeKeyHandler);
+
+      const snakeCanvas = document.getElementById('neon-snake-canvas');
+      if (snakeCanvas) {
+        let sx = null, sy = null;
+        snakeCanvas.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+        }, { passive: true });
+        snakeCanvas.addEventListener('touchend', (e) => {
+          if (sx === null || sy === null || !e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          sx = null; sy = null;
+          if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+          if (Math.abs(dx) >= Math.abs(dy)) mudarDirecaoSnake(dx > 0 ? 1 : -1, 0);
+          else mudarDirecaoSnake(0, dy > 0 ? 1 : -1);
+        }, { passive: true });
+      }
 
       iniciarLoopSnake();
     }
