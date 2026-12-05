@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
         if (targetUrl == null || targetUrl.trim().isEmpty() || targetUrl.contains("novaflix.app.br")) {
-            exibirDialogoPrimeiroAcesso();
+            conectar(DEFAULT_TERMUX_URL);
         } else {
             conectar(targetUrl);
         }
@@ -362,11 +362,17 @@ public class MainActivity extends Activity {
             builder.setCancelable(false);
 
             builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> conectar(url));
-            builder.setNeutralButton("⚙️ Trocar Conexão (PIN)", (d, w) -> solicitarPinEAbriMenuPais());
-            builder.setNegativeButton("📱 Painel Offline", (d, w) -> {
-                webView.loadUrl(FALLBACK_LOCAL_URL);
-                Toast.makeText(MainActivity.this, "Painel Offline carregado!", Toast.LENGTH_SHORT).show();
+            builder.setNeutralButton("💻 Abrir Termux", (d, w) -> {
+                encerrarModoEmpresarialTemporariamente();
+                Intent termuxIntent = getPackageManager().getLaunchIntentForPackage("com.termux");
+                if (termuxIntent != null) {
+                    termuxIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(termuxIntent);
+                } else {
+                    Toast.makeText(MainActivity.this, "Termux não instalado neste aparelho.", Toast.LENGTH_SHORT).show();
+                }
             });
+            builder.setNegativeButton("⚙️ Trocar Conexão", (d, w) -> exibirMenuModo());
             builder.show();
         });
     }

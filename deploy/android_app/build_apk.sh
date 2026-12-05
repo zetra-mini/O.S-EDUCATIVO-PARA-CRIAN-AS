@@ -49,7 +49,7 @@ if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
             -o build/base.apk \
             --min-sdk-version 21 \
             --target-sdk-version 34 \
-            --version-code 270 \
+            --version-code 280 \
             --version-name "${VERSION}" \
             build/res.zip
 
