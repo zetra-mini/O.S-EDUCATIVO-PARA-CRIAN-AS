@@ -69,14 +69,19 @@
       font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .mobile-drawer-backdrop {
       position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: rgba(2, 6, 23, 0.82);
       z-index: 9500;
       display: none;
+      touch-action: manipulation;
     }
     .mobile-drawer-backdrop.open { display: block; }
     .mobile-drawer {
@@ -113,6 +118,8 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .drawer-item.active {
       background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%);
@@ -397,7 +404,14 @@
 
     @media (max-width: 480px) {
       .stat-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .stat-box {
+        padding: 10px 8px;
+      }
+      .stat-val {
+        font-size: 1.4rem;
       }
       .tab-btn {
         font-size: 0.8rem;
@@ -500,7 +514,7 @@
     <button type="button" class="mobile-nav-btn active" data-tab="status" onclick="selectMobileAdminTab('status')"><span style="font-size:1.25rem;">📊</span><span>Início</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="missoes" onclick="selectMobileAdminTab('missoes')"><span style="font-size:1.25rem;">📋</span><span>Missões</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')"><span style="font-size:1.25rem;">🎁</span><span>Tesouros</span></button>
-    <button type="button" class="mobile-nav-btn" onclick="toggleAdminDrawer(true)"><span style="font-size:1.25rem;">☰</span><span>Menu</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="ia" onclick="selectMobileAdminTab('ia')"><span style="font-size:1.25rem;">🤖</span><span>IA</span></button>
   </nav>
 
   <!-- ABAS DE NAVEGAÇÃO -->
@@ -1515,8 +1529,13 @@
     function toggleAdminDrawer(open) {
       const bd = document.getElementById('admin-drawer-backdrop');
       if (!bd) return;
-      if (open) bd.classList.add('open');
-      else bd.classList.remove('open');
+      if (open) {
+        bd.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      } else {
+        bd.classList.remove('open');
+        document.body.style.overflow = '';
+      }
     }
 
     function selectMobileAdminTab(tabId) {
@@ -1611,7 +1630,7 @@
         adminConfig = data.config || {};
 
         document.getElementById('val-books').textContent = data.books_read_today || 0;
-        const rem = data.media_permission ? data.media_permission.remaining_seconds : 0;
+        const rem = Number(data.media_permission && data.media_permission.remaining_seconds) || 0;
         document.getElementById('val-cinema').textContent = `${Math.floor(rem / 60)}m`;
         document.getElementById('val-fichas').textContent = data.pote ? data.pote.saldo : 0;
         const admTesouro = document.getElementById('adm-tesouro-saldo');

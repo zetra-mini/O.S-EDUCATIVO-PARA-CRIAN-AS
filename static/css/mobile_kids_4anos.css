@@ -148,4 +148,38 @@ html, body {
   .modal-body #word-draw {
     font-size: 3.6rem !important;
   }
+
+  /* Correções exclusivas mobile para barras do HUD e gaveta oculta */
+  .pou-bottom-bar {
+    margin: 0 0 6px 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 8px 6px !important;
+  }
+
+  .activity-drawer:not(.open) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .pou-top-bar {
+    gap: 6px !important;
+    padding: 8px 8px 6px 8px !important;
+  }
+
+  .pou-top-bar .status-badge,
+  .pou-top-bar .top-pill {
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 4px 8px !important;
+    font-size: 0.78rem !important;
+  }
+
+  #gate-input {
+    font-size: 0.95rem !important;
+    padding: 10px 12px !important;
+  }
 }

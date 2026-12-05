@@ -4865,7 +4865,10 @@
       }
 
       if (greet) {
-        document.getElementById('subtitle-bar').textContent = data.greeting + ' (Toque no Microfone ou no Reator Arc para falar!)';
+        const subBar = document.getElementById('subtitle-bar');
+        if (subBar) {
+          subBar.textContent = data.greeting + ' (Toque no Microfone ou no Reator Arc para falar!)';
+        }
       }
     }
     loadState(true);
@@ -13261,6 +13264,10 @@
     function abrirModalPainelPais() {
       sessionStorage.setItem('jarvis_parental_unlocked', 'true');
       const adminUrl = window.location.protocol === 'file:' ? 'painel_pais.html' : '/admin';
+      if (window.innerWidth <= 768) {
+        window.location.href = adminUrl;
+        return;
+      }
       pushModalScreen('⚙️ PAINEL DOS PAIS & CONFIGURAÇÕES', (body) => {
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; height:calc(100vh - 110px); width:100%; gap:8px;">
