@@ -6503,6 +6503,7 @@
     }
 
     function voltarTelaModal() {
+      if (window.GameRouterRIBs) window.GameRouterRIBs.unmountCurrent();
       pararTodosJogosAtivos();
       pararTodosAudiosESpeech();
       playTone(523, 80);
@@ -6596,6 +6597,7 @@
     }
 
     function closeModal(restoreVoice = true) {
+      if (window.GameRouterRIBs) window.GameRouterRIBs.unmountCurrent();
       modalNavStack.forEach(s => {
         if (s && typeof s.cleanup === 'function') {
           try { s.cleanup(); } catch(e) {}
@@ -21480,6 +21482,7 @@
     </div>
   </div>
   <script src="/static/js/android_bridge_fallback.js"></script>
+  <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
 </body>
 </html>

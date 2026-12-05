@@ -25,7 +25,8 @@ def validar_auditoria_estatica_e_http() -> dict:
 
     async def checar():
         for rota in ("/", "/engenharia", "/static/css/mobile_kids_4anos.css",
-                     "/static/js/android_bridge_fallback.js", "/static/js/mobile_canvas_adapter.js"):
+                     "/static/js/android_bridge_fallback.js", "/static/js/game_router_ribs.js",
+                     "/static/js/mobile_canvas_adapter.js"):
             res = await client.get(rota)
             resultados["rotas"][rota] = res.status_code
             if res.status_code != 200:

@@ -1,7 +1,18 @@
 /* ==========================================================================
    JARVIS Kids OS — Camada Mobile UX Infantil (Criança de 4 Anos)
+   Design System inspirado em galio-org/galio + CSS puro offline-first.
    Carregada por último para garantir zero overflow, toque >= 64px e 100dvh.
    ========================================================================== */
+
+:root {
+  --galio-primary: #38bdf8;
+  --galio-info: #0284c7;
+  --galio-success: #10b981;
+  --galio-warning: #facc15;
+  --galio-danger: #ef4444;
+  --galio-surface: #0b192e;
+  --galio-radius: 18px;
+}
 
 html, body {
   height: 100dvh !important;
