@@ -2053,10 +2053,11 @@
       .pou-top-bar {
         height: auto !important;
         min-height: 48px !important;
-        padding: max(8px, env(safe-area-inset-top)) 12px 8px 12px !important;
+        padding: max(8px, env(safe-area-inset-top)) 10px 10px 10px !important;
         flex-wrap: wrap !important;
-        gap: 8px !important;
+        gap: 6px !important;
         justify-content: space-between !important;
+        align-items: center !important;
       }
       .pou-room-nav-pill {
         position: static !important;
@@ -2064,24 +2065,24 @@
         order: 2;
         width: 100% !important;
         justify-content: center !important;
-        margin: 4px 0 0 0 !important;
-        padding: 5px 12px !important;
+        margin: 2px 0 0 0 !important;
+        padding: 4px 10px !important;
       }
       .pou-room-title {
-        min-width: 120px !important;
-        font-size: 1.02rem !important;
+        min-width: 110px !important;
+        font-size: 0.96rem !important;
       }
       .btn-room-arrow {
-        font-size: 1.25rem !important;
+        font-size: 1.2rem !important;
         padding: 4px 10px !important;
       }
       .btn-parents {
-        padding: 6px 14px !important;
-        font-size: 1.05rem !important;
+        padding: 5px 11px !important;
+        font-size: 0.98rem !important;
       }
       .pou-coin-badge, .pou-weather-badge {
-        font-size: 0.95rem !important;
-        padding: 4px 12px !important;
+        font-size: 0.84rem !important;
+        padding: 4px 9px !important;
       }
 
       /* NO MOBILE, QUALQUER MODAL PERMITE DESLIZAR / ROLAR COM O DEDO */
@@ -2091,20 +2092,32 @@
         overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch !important;
         touch-action: pan-y !important;
-        padding-bottom: 35px !important;
+        padding: 12px 12px 35px 12px !important;
       }
       .modal-header {
-        height: 50px !important;
-        min-height: 50px !important;
-        padding: 0 12px !important;
-        gap: 10px !important;
+        height: auto !important;
+        min-height: 52px !important;
+        padding: 8px 10px !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        align-items: center !important;
       }
       #modal-title {
-        font-size: 0.95rem !important;
+        flex: 1 1 120px !important;
+        min-width: 0 !important;
+        font-size: 0.88rem !important;
+        line-height: 1.18 !important;
+        text-align: right !important;
+      }
+      .modal-header .pou-room-nav-pill {
+        order: 3 !important;
+        width: 100% !important;
+        margin: 2px 0 0 0 !important;
+        padding: 4px 10px !important;
       }
       .btn-back {
-        padding: 6px 16px !important;
-        font-size: 0.9rem !important;
+        padding: 6px 12px !important;
+        font-size: 0.85rem !important;
       }
 
       /* Mascote Jarvis proporcional no celular */
@@ -2130,18 +2143,28 @@
       /* Barra inferior móvel */
       .pou-bottom-bar {
         height: auto !important;
-        min-height: 64px !important;
-        padding: 4px 16px max(6px, env(safe-area-inset-bottom)) 16px !important;
+        min-height: 62px !important;
+        padding: 6px 8px max(8px, env(safe-area-inset-bottom)) 8px !important;
+        gap: 4px !important;
+        justify-content: space-around !important;
+        overflow: hidden !important;
         z-index: 80 !important;
       }
       .pou-bottom-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
         gap: 2px !important;
+        padding: 2px 2px !important;
       }
       .pou-btn-icon-box {
-        font-size: 1.55rem !important;
+        font-size: 1.5rem !important;
       }
       .pou-btn-label {
-        font-size: 0.78rem !important;
+        font-size: 0.72rem !important;
+        text-align: center !important;
+        line-height: 1.1 !important;
+        white-space: normal !important;
+        max-width: 100% !important;
       }
       .tool-circle-btn {
         width: 54px !important;
@@ -2241,10 +2264,20 @@
         min-height: 44px;
       }
       #btn-modal-back {
-        min-height: 48px !important;
-        padding: 10px 18px !important;
-        font-size: 1.05rem !important;
-        border-radius: 14px !important;
+        min-height: 38px !important;
+        padding: 6px 12px !important;
+        font-size: 0.85rem !important;
+        border-radius: 10px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #armario-grid {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto !important;
+        height: auto !important;
+      }
+      #armario-grid .toy-card {
+        padding: 30px 12px 12px 12px !important;
       }
       #alpha-grid {
         grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important;
@@ -20105,13 +20138,13 @@
                 if (isComida) {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981, #059669); border:1.5px solid #34d399; width:100%; font-size:0.88rem; padding:6px 10px; font-weight:900;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}', '${item.icone || '🔋'}')">
-                      ⚡ Recarregar Jarvis (🪙 ${item.custo_fichas})
+                      ⚡ Recarregar Jarvis (💰 ${item.custo_fichas})
                     </button>
                   `;
                 } else if (!isComprado) {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:#10b981; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}')">
-                      🪙 Comprar (${item.custo_fichas} moedas)
+                      💰 Comprar (${item.custo_fichas} moedas)
                     </button>
                   `;
                 } else if (isEquipado) {
