@@ -1,0 +1,22 @@
+{
+  "name": "JARVIS Kids OS",
+  "short_name": "JARVIS Kids",
+  "description": "Sistema Operacional Educativo Inteligente em Modo Quiosque Infantil",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#020617",
+  "theme_color": "#0284c7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

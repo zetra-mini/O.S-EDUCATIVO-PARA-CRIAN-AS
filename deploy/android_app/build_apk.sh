@@ -38,24 +38,26 @@ if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
         rm -rf build
         mkdir -p build/gen build/obj build/apk
         
-        # 1. Compila o AndroidManifest.xml com aapt2 link direto e embute pasta de assets
-        echo "Gerando pacote base com aapt2 e assets locais..."
+        # 1. Compila recursos (res/xml, layout, values) e linka AndroidManifest + assets
+        echo "Compilando recursos e gerando pacote base com aapt2..."
+        "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res.zip
         "$BUILD_TOOLS/aapt2" link \
             -I "$PLATFORM/android.jar" \
             --manifest app/src/main/AndroidManifest.xml \
+            -R build/res.zip \
             -A app/src/main/assets \
             -o build/base.apk \
             --min-sdk-version 21 \
             --target-sdk-version 34 \
-            --version-code 260 \
+            --version-code 270 \
             --version-name "${VERSION}"
-            
-        # 2. Compila o codigo Java
-        echo "Compilando codigo Java..."
+
+        # 2. Compila todo o codigo Java (MainActivity, JarvisDeviceAdminReceiver, BootReceiver)
+        echo "Compilando classes Java..."
         javac -source 1.8 -target 1.8 \
             -d build/obj \
             -classpath "$PLATFORM/android.jar" \
-            app/src/main/java/br/com/jarviskids/os/MainActivity.java
+            $(find app/src/main/java -name "*.java")
             
         # 3. Converte classes Java em Dalvik Executable (classes.dex)
         echo "Convertendo bytecode com d8..."

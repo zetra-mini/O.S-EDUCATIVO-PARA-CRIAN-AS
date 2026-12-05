@@ -1,15 +1,24 @@
 package br.com.jarviskids.os;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -20,37 +29,54 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainActivity extends Activity {
 
     private static final int PERMISSION_REQUEST_CODE = 1001;
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final String KEY_SERVER_URL = "server_url";
+    private static final String KEY_APP_MODE = "app_mode";
+    private static final String KEY_KIOSK_AUTOBOOT = "kiosk_autoboot";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
+    private static final String DEFAULT_TERMUX_URL = "http://127.0.0.1:8000";
 
     private WebView webView;
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
 
+    // Controle do gesto secreto dos pais (5 toques no canto superior esquerdo em < 2.5s)
+    private int secretTapCount = 0;
+    private long firstSecretTapMs = 0L;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Tela cheia imersiva permanente e mantem tela ligada
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemUI();
 
         prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        if (!prefs.contains(KEY_APP_MODE)) {
+            prefs.edit().putString(KEY_APP_MODE, "kiosk").putBoolean(KEY_KIOSK_AUTOBOOT, true).apply();
+        }
 
         webView = new WebView(this);
         setContentView(webView);
 
         configurarWebView();
         solicitarPermissoesNativas();
+        ativarModoEmpresarialSeAutorizado();
 
-        // Recupera URL configurada pelo pai/mãe
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
-
-        // Se nunca configurou ou se ainda tinha o dominio de exemplo (novaflix.app.br), exibe o seletor
         if (targetUrl == null || targetUrl.trim().isEmpty() || targetUrl.contains("novaflix.app.br")) {
             exibirDialogoPrimeiroAcesso();
         } else {
@@ -60,12 +86,13 @@ public class MainActivity extends Activity {
 
     private void hideSystemUI() {
         View decorView = getWindow().getDecorView();
-        decorView.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        int flags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        );
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN;
+        decorView.setSystemUiVisibility(flags);
     }
 
     @Override
@@ -76,6 +103,83 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideSystemUI();
+        ativarModoEmpresarialSeAutorizado();
+    }
+
+    private boolean isModoKiosk() {
+        return "kiosk".equals(prefs.getString(KEY_APP_MODE, "kiosk"));
+    }
+
+    private boolean isDeviceOwner() {
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            return dpm != null && dpm.isDeviceOwnerApp(getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void ativarModoEmpresarialSeAutorizado() {
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (dpm == null) return;
+            ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
+                dpm.setLockTaskPackages(admin, new String[]{getPackageName()});
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    dpm.setStatusBarDisabled(admin, isModoKiosk());
+                }
+                if (isModoKiosk()) {
+                    startLockTask();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void encerrarModoEmpresarialTemporariamente() {
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && dpm != null && dpm.isDeviceOwnerApp(getPackageName())) {
+                dpm.setStatusBarDisabled(admin, false);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                stopLockTask();
+            }
+            Toast.makeText(this, "Modo Empresarial pausado para manutenção dos pais.", Toast.LENGTH_SHORT).show();
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN) {
+            if (ev.getX() <= 120f && ev.getY() <= 120f) {
+                long agora = System.currentTimeMillis();
+                if (agora - firstSecretTapMs > 2500L) {
+                    secretTapCount = 1;
+                    firstSecretTapMs = agora;
+                } else {
+                    secretTapCount++;
+                }
+                if (secretTapCount >= 5) {
+                    secretTapCount = 0;
+                    firstSecretTapMs = 0L;
+                    solicitarPinEAbriMenuPais();
+                    return true;
+                }
+            } else {
+                secretTapCount = 0;
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
     private void configurarWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -83,7 +187,6 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
 
-        // Habilita assets locais offline
         settings.setAllowFileAccess(true);
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
@@ -92,26 +195,33 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
 
-        webView.setWebViewClient(new WebViewClient() {
-            private String normalizarUrl(String url) {
-                if (url == null || url.trim().isEmpty()) return FALLBACK_LOCAL_URL;
-                if (url.endsWith("/pais") || url.equals("file:///pais") || url.contains("/pais")) {
-                    return FALLBACK_LOCAL_URL;
-                }
-                return url;
-            }
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cookieManager.setAcceptThirdPartyCookies(webView, true);
+        }
 
+        webView.addJavascriptInterface(new JarvisAndroidBridge(), "JarvisAndroidBridge");
+
+        webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                view.loadUrl(normalizarUrl(url));
+                if (url == null || url.trim().isEmpty()) {
+                    view.loadUrl(FALLBACK_LOCAL_URL);
+                    return true;
+                }
+                if (url.startsWith("file:///pais")) {
+                    view.loadUrl(FALLBACK_LOCAL_URL);
+                    return true;
+                }
+                view.loadUrl(url);
                 return true;
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    view.loadUrl(normalizarUrl(request.getUrl().toString()));
-                    return true;
+                    return shouldOverrideUrlLoading(view, request.getUrl().toString());
                 }
                 return false;
             }
@@ -123,10 +233,8 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    if (request.isForMainFrame()) {
-                        lidarComErroConexao(request.getUrl().toString());
-                    }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && request.isForMainFrame()) {
+                    lidarComErroConexao(request.getUrl().toString());
                 }
             }
         });
@@ -136,97 +244,230 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        List<String> needed = new ArrayList<String>();
                         for (String res : request.getResources()) {
-                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
-                                pendingPermissionRequest = request;
-                                if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                                        == PackageManager.PERMISSION_GRANTED) {
-                                    request.grant(request.getResources());
-                                } else {
-                                    requestPermissions(
-                                            new String[]{android.Manifest.permission.RECORD_AUDIO},
-                                            PERMISSION_REQUEST_CODE);
-                                }
-                                return;
+                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)
+                                    && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                needed.add(Manifest.permission.RECORD_AUDIO);
+                            } else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)
+                                    && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                                needed.add(Manifest.permission.CAMERA);
                             }
+                        }
+                        if (!needed.isEmpty()) {
+                            pendingPermissionRequest = request;
+                            requestPermissions(needed.toArray(new String[0]), PERMISSION_REQUEST_CODE);
+                            return;
                         }
                     }
                     request.grant(request.getResources());
                 });
             }
         });
-
-        // Toque longo em qualquer área abre menu rápido de conexão
-        webView.setOnLongClickListener(v -> {
-            exibirMenuModo();
-            return true;
-        });
     }
 
-    private void lidarComErroConexao(String url) {
-        if (url != null && url.startsWith("file:")) {
-            return;
+    public class JarvisAndroidBridge {
+        @JavascriptInterface
+        public boolean isAndroidApp() {
+            return true;
         }
 
-        runOnUiThread(() -> {
-            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-            builder.setTitle("📡 Falha na Conexão");
-            builder.setMessage("Não foi possível conectar ao Jarvis OS em:\n" + url + "\n\nO netbook está ligado e conectado na mesma rede ou com o túnel ativo?");
-            builder.setCancelable(false);
+        @JavascriptInterface
+        public boolean isEnterpriseDeviceOwner() {
+            return isDeviceOwner();
+        }
 
-            builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> {
-                conectar(url);
-            });
+        @JavascriptInterface
+        public int getBatteryPercent() {
+            try {
+                IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+                Intent batteryStatus = registerReceiver(null, ifilter);
+                if (batteryStatus != null) {
+                    int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                    int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                    if (level >= 0 && scale > 0) {
+                        return (int) Math.round((level * 100.0) / scale);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return -1;
+        }
 
-            builder.setNeutralButton("⚙️ Trocar Conexão", (d, w) -> {
-                exibirMenuModo();
-            });
+        @JavascriptInterface
+        public boolean isCharging() {
+            try {
+                IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+                Intent batteryStatus = registerReceiver(null, ifilter);
+                if (batteryStatus != null) {
+                    int status = batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                    return status == BatteryManager.BATTERY_STATUS_CHARGING
+                            || status == BatteryManager.BATTERY_STATUS_FULL;
+                }
+            } catch (Exception ignored) {
+            }
+            return false;
+        }
 
-            builder.setNegativeButton("📱 Usar Modo Offline", (d, w) -> {
-                webView.loadUrl(FALLBACK_LOCAL_URL);
-                Toast.makeText(MainActivity.this, "Painel dos Pais Offline carregado!", Toast.LENGTH_SHORT).show();
-            });
+        @JavascriptInterface
+        public void openParentSettings() {
+            runOnUiThread(() -> solicitarPinEAbriMenuPais());
+        }
+    }
 
-            builder.show();
-        });
+    private String extrairBaseUrl(String rawUrl) {
+        if (rawUrl == null) return "";
+        String u = rawUrl.trim();
+        if (u.isEmpty() || u.startsWith("file:")) return "";
+        if (!u.startsWith("http://") && !u.startsWith("https://")) {
+            u = "http://" + u;
+        }
+        u = u.replaceAll("/+$", "");
+        if (u.endsWith("/admin")) {
+            u = u.substring(0, u.length() - 6);
+        } else if (u.endsWith("/pais")) {
+            u = u.substring(0, u.length() - 5);
+        }
+        return u.replaceAll("/+$", "");
     }
 
     private void conectar(String url) {
         if (url == null || url.trim().isEmpty()) {
             url = FALLBACK_LOCAL_URL;
-        } else {
-            url = url.trim();
-            if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("file://")) {
-                url = "http://" + url;
-            }
-            if (!url.endsWith("/admin") && !url.startsWith("file:")) {
-                if (url.endsWith("/")) {
-                    url += "admin";
-                } else {
-                    url += "/admin";
-                }
+        } else if (!url.trim().startsWith("file:")) {
+            String base = extrairBaseUrl(url);
+            if (isModoKiosk()) {
+                url = base + "/";
+            } else {
+                url = base + "/pais";
             }
         }
         prefs.edit().putString(KEY_SERVER_URL, url).apply();
         webView.loadUrl(url);
     }
 
+    private void lidarComErroConexao(final String url) {
+        if (url != null && url.startsWith("file:")) {
+            return;
+        }
+
+        runOnUiThread(() -> {
+            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+            builder.setTitle("📡 Servidor JARVIS Offline");
+            builder.setMessage("Não foi possível conectar em:\n" + url
+                    + "\n\nSe estiver usando o servidor local no Redmi Note 8 Pro, abra o Termux e inicie o JARVIS, ou selecione outro servidor.");
+            builder.setCancelable(false);
+
+            builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> conectar(url));
+            builder.setNeutralButton("⚙️ Trocar Conexão (PIN)", (d, w) -> solicitarPinEAbriMenuPais());
+            builder.setNegativeButton("📱 Painel Offline", (d, w) -> {
+                webView.loadUrl(FALLBACK_LOCAL_URL);
+                Toast.makeText(MainActivity.this, "Painel Offline carregado!", Toast.LENGTH_SHORT).show();
+            });
+            builder.show();
+        });
+    }
+
+    private void solicitarPinEAbriMenuPais() {
+        String currentUrl = prefs.getString(KEY_SERVER_URL, "");
+        if (currentUrl == null || currentUrl.startsWith("file:") || currentUrl.trim().isEmpty()) {
+            exibirMenuModo();
+            return;
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("🔐 Área Restrita dos Pais");
+        builder.setMessage("Digite o PIN de segurança para acessar as configurações do Modo Empresarial:");
+
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        input.setHint("PIN dos pais");
+        builder.setView(input);
+
+        builder.setPositiveButton("Validar", (dialog, which) -> {
+            String pin = input.getText().toString().trim();
+            if (!pin.isEmpty()) {
+                validarPinNoServidor(pin);
+            }
+        });
+        builder.setNegativeButton("Cancelar", null);
+        builder.show();
+    }
+
+    private void validarPinNoServidor(final String pin) {
+        final String baseUrl = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_TERMUX_URL));
+        if (baseUrl.isEmpty()) {
+            exibirMenuModo();
+            return;
+        }
+        new Thread(() -> {
+            boolean autorizado = false;
+            String erroMsg = "PIN incorreto!";
+            try {
+                URL endpoint = new URL(baseUrl + "/api/admin/pin/verificar");
+                HttpURLConnection conn = (HttpURLConnection) endpoint.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(4000);
+                conn.setReadTimeout(4000);
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                conn.setDoOutput(true);
+
+                JSONObject payload = new JSONObject();
+                payload.put("pin", pin);
+                OutputStream os = conn.getOutputStream();
+                os.write(payload.toString().getBytes("UTF-8"));
+                os.flush();
+                os.close();
+
+                int code = conn.getResponseCode();
+                if (code == 200) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject respJson = new JSONObject(sb.toString());
+                    autorizado = respJson.optBoolean("ok", false);
+                } else if (code == 429) {
+                    erroMsg = "Muitas tentativas. Aguarde alguns minutos.";
+                }
+                conn.disconnect();
+            } catch (Exception e) {
+                erroMsg = "Servidor inacessível para validar o PIN.";
+            }
+
+            final boolean okFinal = autorizado;
+            final String msgFinal = erroMsg;
+            runOnUiThread(() -> {
+                if (okFinal) {
+                    exibirMenuModo();
+                } else {
+                    Toast.makeText(MainActivity.this, "❌ " + msgFinal, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).start();
+    }
+
     private void exibirDialogoPrimeiroAcesso() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("🚀 Conexão Jarvis Kids Mobile");
-        builder.setMessage("Como você deseja conectar o aplicativo ao Jarvis OS?");
+        builder.setTitle("🚀 Conexão JARVIS Kids Mobile");
+        builder.setMessage("Como você deseja executar o JARVIS no Redmi Note 8 Pro?");
         builder.setCancelable(false);
 
         String[] opcoes = {
-            "🏠 1. Rede Wi-Fi de Casa (IP Local, ex: 192.168.1.X:8000)",
-            "⚡ 2. Túnel Remoto Cloudflare (URL trycloudflare.com ou domínio)",
-            "📱 3. Modo Local Offline (Sem Robô Conectado)"
+            "📱 1. Este Celular Autônomo (Termux Local — 127.0.0.1:8000)",
+            "🏠 2. Rede Wi-Fi de Casa (IP do Netbook/PC)",
+            "⚡ 3. Túnel Remoto Cloudflare ou VPS (HTTPS)",
+            "📦 4. Painel dos Pais Offline"
         };
 
         builder.setItems(opcoes, (dialog, which) -> {
             if (which == 0) {
-                solicitarIpLocal();
+                prefs.edit().putString(KEY_APP_MODE, "kiosk").putBoolean(KEY_KIOSK_AUTOBOOT, true).apply();
+                conectar(DEFAULT_TERMUX_URL);
             } else if (which == 1) {
+                solicitarIpLocal();
+            } else if (which == 2) {
                 solicitarUrlNuvem();
             } else {
                 conectar(FALLBACK_LOCAL_URL);
@@ -237,22 +478,37 @@ public class MainActivity extends Activity {
 
     private void exibirMenuModo() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("⚙️ Configurações de Conexão");
+        String modoAtual = isModoKiosk() ? "Modo Criança (Kiosk /)" : "Painel dos Pais (/pais)";
+        String empresaAtual = isDeviceOwner() ? "Device Owner Ativo" : "Modo Padrão";
+        builder.setTitle("⚙️ Gestão Parental (" + empresaAtual + ")");
+
         String[] opcoes = {
-            "🏠 Conectar via Wi-Fi de Casa (IP Local)",
-            "⚡ Conectar via Túnel Cloudflare (Remoto)",
-            "📱 Abrir Painel Offline",
-            "🔄 Recarregar Página Atual"
+            "📱 Conectar Local neste Celular (Termux 127.0.0.1:8000)",
+            "🏠 Conectar via Wi-Fi Local (IP do Netbook/PC)",
+            "⚡ Conectar via Túnel Cloudflare / VPS",
+            "🔄 Alternar Tela (" + modoAtual + ")",
+            "🛠️ Pausar Modo Empresarial (Manutenção Android)",
+            "📲 Abrir Painel Offline",
+            "↻ Recarregar Página Atual"
         };
 
         builder.setItems(opcoes, (dialog, which) -> {
+            String curUrl = prefs.getString(KEY_SERVER_URL, DEFAULT_TERMUX_URL);
             if (which == 0) {
-                solicitarIpLocal();
+                conectar(DEFAULT_TERMUX_URL);
             } else if (which == 1) {
-                solicitarUrlNuvem();
+                solicitarIpLocal();
             } else if (which == 2) {
-                conectar(FALLBACK_LOCAL_URL);
+                solicitarUrlNuvem();
             } else if (which == 3) {
+                String novoModo = isModoKiosk() ? "pais" : "kiosk";
+                prefs.edit().putString(KEY_APP_MODE, novoModo).apply();
+                conectar(curUrl);
+            } else if (which == 4) {
+                encerrarModoEmpresarialTemporariamente();
+            } else if (which == 5) {
+                conectar(FALLBACK_LOCAL_URL);
+            } else if (which == 6) {
                 webView.reload();
             }
         });
@@ -263,21 +519,21 @@ public class MainActivity extends Activity {
     private void solicitarIpLocal() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("🏠 Conexão Wi-Fi Local (Casa)");
-        builder.setMessage("Digite o IP do netbook exibido na aba 'Conexão Remota' do painel (ex: 192.168.1.105:8000):");
+        builder.setMessage("Digite o IP:Porta do servidor JARVIS (ex: 192.168.1.105:8000):");
 
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setHint("192.168.1.105:8000");
         String saved = prefs.getString(KEY_SERVER_URL, "");
         if (saved != null && saved.contains("192.168.")) {
-            input.setText(saved.replace("http://", "").replace("/admin", ""));
+            input.setText(extrairBaseUrl(saved).replace("http://", ""));
         }
         builder.setView(input);
 
         builder.setPositiveButton("Conectar", (dialog, which) -> {
             String valor = input.getText().toString().trim();
             if (!valor.isEmpty()) {
-                conectar("http://" + valor);
+                conectar(valor);
             }
         });
         builder.setNegativeButton("Cancelar", null);
@@ -286,15 +542,15 @@ public class MainActivity extends Activity {
 
     private void solicitarUrlNuvem() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("⚡ Conexão Remota Cloudflare");
-        builder.setMessage("Cole o link gerado no botão 'Túnel Rápido' (ex: https://xxx.trycloudflare.com) ou seu domínio próprio:");
+        builder.setTitle("⚡ Conexão Remota Cloudflare / VPS");
+        builder.setMessage("Cole o link HTTPS do túnel ou servidor (ex: https://xxx.trycloudflare.com):");
 
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setHint("https://seu-tunel.trycloudflare.com");
         String saved = prefs.getString(KEY_SERVER_URL, "");
-        if (saved != null && (saved.contains("trycloudflare.com") || saved.contains("https://"))) {
-            input.setText(saved);
+        if (saved != null && (saved.contains("trycloudflare.com") || saved.startsWith("https://"))) {
+            input.setText(extrairBaseUrl(saved));
         }
         builder.setView(input);
 
@@ -310,11 +566,15 @@ public class MainActivity extends Activity {
 
     private void solicitarPermissoesNativas() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                    != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(
-                        new String[]{android.Manifest.permission.RECORD_AUDIO},
-                        PERMISSION_REQUEST_CODE);
+            List<String> reqs = new ArrayList<String>();
+            if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                reqs.add(Manifest.permission.CAMERA);
+            }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                reqs.add(Manifest.permission.RECORD_AUDIO);
+            }
+            if (!reqs.isEmpty()) {
+                requestPermissions(reqs.toArray(new String[0]), PERMISSION_REQUEST_CODE);
             }
         }
     }
@@ -323,11 +583,20 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                if (pendingPermissionRequest != null) {
-                    pendingPermissionRequest.grant(pendingPermissionRequest.getResources());
-                    pendingPermissionRequest = null;
+            if (pendingPermissionRequest != null) {
+                boolean anyGranted = false;
+                for (int r : grantResults) {
+                    if (r == PackageManager.PERMISSION_GRANTED) {
+                        anyGranted = true;
+                        break;
+                    }
                 }
+                if (anyGranted) {
+                    pendingPermissionRequest.grant(pendingPermissionRequest.getResources());
+                } else {
+                    pendingPermissionRequest.deny();
+                }
+                pendingPermissionRequest = null;
             }
         }
     }
@@ -336,7 +605,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (webView.canGoBack()) {
             webView.goBack();
-        } else {
+        } else if (!isModoKiosk()) {
             super.onBackPressed();
         }
     }

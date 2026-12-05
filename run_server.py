@@ -152,8 +152,11 @@ def obter_nivel_bateria() -> Dict[str, Any]:
         try:
             bat_dir = "/sys/class/power_supply/BAT0"
             if not os.path.exists(bat_dir):
-                # Tenta BAT1
-                bat_dir = "/sys/class/power_supply/BAT1"
+                for candidato in ("BAT1", "battery"):
+                    cand_dir = f"/sys/class/power_supply/{candidato}"
+                    if os.path.exists(cand_dir):
+                        bat_dir = cand_dir
+                        break
 
             if os.path.exists(bat_dir):
                 with open(os.path.join(bat_dir, "capacity"), "r") as f:
@@ -439,6 +442,12 @@ def favicon(request: Request):
 @app.route("/manifest.json")
 def manifest(request: Request):
     caminho = os.path.join(STATIC_DIR, "manifest.json")
+    return send_file(caminho, content_type="application/manifest+json; charset=utf-8")
+
+
+@app.route("/manifest-kiosk.json")
+def manifest_kiosk(request: Request):
+    caminho = os.path.join(STATIC_DIR, "manifest-kiosk.json")
     return send_file(caminho, content_type="application/manifest+json; charset=utf-8")
 
 
