@@ -58,7 +58,11 @@ class TestMobileEnterprise(unittest.TestCase):
 
     def test_build_apk_script_compiles_resources_and_all_java_sources(self):
         build_sh = open(os.path.join(ANDROID_DIR, "build_apk.sh"), "r", encoding="utf-8").read()
+        styles_xml = open(os.path.join(ANDROID_DIR, "app", "src", "main", "res", "values", "styles.xml"), "r", encoding="utf-8").read()
         self.assertIn('aapt2" compile', build_sh)
+        self.assertIn("--auto-add-overlay", build_sh)
+        self.assertNotIn("-R build/res.zip", build_sh)
+        self.assertNotIn("Theme.AppCompat", styles_xml)
         self.assertIn('find app/src/main/java -name "*.java"', build_sh)
 
     def test_hud_mobile_responsiveness_and_front_camera(self):

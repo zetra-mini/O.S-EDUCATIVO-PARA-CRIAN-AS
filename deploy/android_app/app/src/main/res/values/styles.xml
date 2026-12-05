@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.JarvisKidsOS.Fullscreen" parent="Theme.AppCompat.NoActionBar">
+    <style name="Theme.JarvisKidsOS.Fullscreen" parent="@android:style/Theme.NoTitleBar.Fullscreen">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowBackground">#050c1a</item>

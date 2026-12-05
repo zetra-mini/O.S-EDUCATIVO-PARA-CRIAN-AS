@@ -44,13 +44,14 @@ if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
         "$BUILD_TOOLS/aapt2" link \
             -I "$PLATFORM/android.jar" \
             --manifest app/src/main/AndroidManifest.xml \
-            -R build/res.zip \
+            --auto-add-overlay \
             -A app/src/main/assets \
             -o build/base.apk \
             --min-sdk-version 21 \
             --target-sdk-version 34 \
             --version-code 270 \
-            --version-name "${VERSION}"
+            --version-name "${VERSION}" \
+            build/res.zip
 
         # 2. Compila todo o codigo Java (MainActivity, JarvisDeviceAdminReceiver, BootReceiver)
         echo "Compilando classes Java..."
@@ -61,7 +62,7 @@ if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
             
         # 3. Converte classes Java em Dalvik Executable (classes.dex)
         echo "Convertendo bytecode com d8..."
-        "$BUILD_TOOLS/d8" --output build/apk/ $(find build/obj -name "*.class")
+        "$BUILD_TOOLS/d8" --lib "$PLATFORM/android.jar" --output build/apk/ $(find build/obj -name "*.class")
         
         # 4. Adiciona classes.dex e garante integridade dos assets no APK
         cd build/apk
