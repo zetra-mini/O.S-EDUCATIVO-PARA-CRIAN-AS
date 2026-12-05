@@ -59,11 +59,21 @@ class TestMobileEnterprise(unittest.TestCase):
     def test_build_apk_script_compiles_resources_and_all_java_sources(self):
         build_sh = open(os.path.join(ANDROID_DIR, "build_apk.sh"), "r", encoding="utf-8").read()
         styles_xml = open(os.path.join(ANDROID_DIR, "app", "src", "main", "res", "values", "styles.xml"), "r", encoding="utf-8").read()
+        app_gradle = open(os.path.join(ANDROID_DIR, "app", "build.gradle"), "r", encoding="utf-8").read()
+        root_gradle = open(os.path.join(ANDROID_DIR, "build.gradle"), "r", encoding="utf-8").read()
+        bootstrap_py = os.path.join(ANDROID_DIR, "app", "src", "main", "python", "android_bootstrap.py")
+        embedded_java = os.path.join(JAVA_DIR, "EmbeddedPythonServer.java")
+
         self.assertIn('aapt2" compile', build_sh)
         self.assertIn("--auto-add-overlay", build_sh)
         self.assertNotIn("-R build/res.zip", build_sh)
         self.assertNotIn("Theme.AppCompat", styles_xml)
         self.assertIn('find app/src/main/java -name "*.java"', build_sh)
+        self.assertIn("assembleDebug", build_sh)
+        self.assertIn("com.chaquo.python", root_gradle)
+        self.assertIn("com.chaquo.python", app_gradle)
+        self.assertTrue(os.path.isfile(bootstrap_py))
+        self.assertTrue(os.path.isfile(embedded_java))
 
     def test_hud_mobile_responsiveness_and_front_camera(self):
         hud = open(os.path.join(ROOT_DIR, "templates", "hud_jarvis.html"), "r", encoding="utf-8").read()
@@ -109,3 +119,12 @@ class TestMobileEnterprise(unittest.TestCase):
         dialogo_bloco = main_src[inicio_idx:fim_idx]
         self.assertIn("setItems(", dialogo_bloco)
         self.assertNotIn("setMessage(", dialogo_bloco)
+
+    def test_jarvis_data_dir_support_and_android_bootstrap_syntax(self):
+        import py_compile
+        bootstrap_py = os.path.join(ANDROID_DIR, "app", "src", "main", "python", "android_bootstrap.py")
+        py_compile.compile(bootstrap_py, doraise=True)
+
+        for fname in ("banco_dados.py", "seguranca_aes.py", "jarvis_brain.py", "gestao_tempo_midia.py"):
+            src = open(os.path.join(ROOT_DIR, fname), "r", encoding="utf-8").read()
+            self.assertIn("JARVIS_DATA_DIR", src, f"{fname} deve suportar JARVIS_DATA_DIR para Android")

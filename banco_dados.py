@@ -19,7 +19,9 @@ import time
 from typing import Any, Callable, Dict, Generator, List, Optional, Tuple
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "banco_educativo.db")
+DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+DB_PATH = os.path.join(DATA_DIR, "banco_educativo.db")
 
 
 def configurar_pragmas(conn: sqlite3.Connection) -> None:

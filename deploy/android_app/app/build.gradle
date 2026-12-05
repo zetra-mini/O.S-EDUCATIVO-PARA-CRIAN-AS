@@ -1,6 +1,10 @@
 plugins {
     id 'com.android.application'
+    id 'com.chaquo.python'
 }
+
+def versionFile = file("../../../VERSION")
+def resolvedVersionName = versionFile.exists() ? versionFile.text.trim() : "4.0.0"
 
 android {
     namespace 'br.com.jarviskids.os'
@@ -8,32 +12,39 @@ android {
 
     defaultConfig {
         applicationId "br.com.jarviskids.os"
-        minSdk 21
+        minSdk 24
         targetSdk 34
-        versionCode 260
-        versionName "2.6.0"
+        versionCode 400
+        versionName resolvedVersionName
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            abiFilters "arm64-v8a"
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-        debug {
-            applicationIdSuffix ".debug"
-            debuggable true
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
 }
 
-dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.webkit:webkit:1.10.0'
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        buildPython(System.getenv("CHAQUOPY_PYTHON") ?: "python3")
+
+        pip {
+            install "microdot>=2.0.0"
+            install "aiohttp==3.9.1"
+            install "edge-tts==6.1.12"
+            install "requests>=2.28.0"
+            install "certifi"
+        }
+    }
 }

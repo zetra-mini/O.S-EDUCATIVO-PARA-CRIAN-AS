@@ -15,15 +15,43 @@ OUTPUT_APK="jarvis-kids-os-${VERSION}-android.apk"
 
 echo "=== Compilador Nativo de APK - JARVIS Kids OS ==="
 
-# Assegura copia atualizada dos templates essenciais sem arquivos pesados de midia
+# Assegura copia atualizada dos templates essenciais e popula codigo Python embutido (Chaquopy)
 mkdir -p app/src/main/assets
 cp "$ROOT_DIR/templates/painel_pais.html" app/src/main/assets/
-# Imagens e sons pesados do netbook nao sao embutidos para manter o APK leve (< 3 MB)
+
+PYTHON_APP_DIR="app/src/main/python/jarvis_app"
+rm -rf "$PYTHON_APP_DIR"
+mkdir -p "$PYTHON_APP_DIR"
+for pyfile in "$ROOT_DIR"/*.py; do
+    base="$(basename "$pyfile")"
+    if [ "$base" != "jarvis_os.py" ] && [ "$base" != "simulador_web.py" ]; then
+        cp "$pyfile" "$PYTHON_APP_DIR/"
+    fi
+done
+cp -r "$ROOT_DIR/templates" "$PYTHON_APP_DIR/"
+cp -r "$ROOT_DIR/static" "$PYTHON_APP_DIR/"
+if [ -d "$ROOT_DIR/sounds" ]; then
+    cp -r "$ROOT_DIR/sounds" "$PYTHON_APP_DIR/"
+fi
 
 # Localiza ANDROID_HOME / ANDROID_SDK_ROOT
 SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
     SDK_DIR="/usr/local/lib/android/sdk"
+fi
+
+if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
+    echo "=== Compilando APK Unico com Gradle + Chaquopy ==="
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    export CHAQUOPY_PYTHON="${CHAQUOPY_PYTHON:-$(command -v python3)}"
+    gradle --no-daemon assembleDebug
+    BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    if [ -f "$BUILT_APK" ]; then
+        cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
+        echo "✅ APK Android Chaquopy gerado e assinado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        exit 0
+    fi
 fi
 
 if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then

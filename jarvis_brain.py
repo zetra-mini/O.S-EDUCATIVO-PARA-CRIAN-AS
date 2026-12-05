@@ -25,7 +25,9 @@ CAMPOS_SENSIVEIS_CONFIG = (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
+DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 
 DEFAULT_CONFIG = {
     "child_name": "Campeão",

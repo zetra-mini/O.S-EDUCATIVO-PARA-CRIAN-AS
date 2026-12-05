@@ -13,7 +13,9 @@ import webbrowser
 from banco_dados import db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-USAGE_PATH = os.path.join(BASE_DIR, "uso_diario.json")
+DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+USAGE_PATH = os.path.join(DATA_DIR, "uso_diario.json")
 
 
 class MediaTimeManager:

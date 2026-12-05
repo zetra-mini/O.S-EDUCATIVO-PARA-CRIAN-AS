@@ -31,7 +31,9 @@ except Exception:
     HAS_CRYPTOGRAPHY = False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MASTER_KEY_PATH = os.path.join(BASE_DIR, ".jarvis_master.key")
+DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+MASTER_KEY_PATH = os.path.join(DATA_DIR, ".jarvis_master.key")
 ENC_PREFIX = "enc:aes256gcm:v1:"
 
 _KEY_LOCK = threading.Lock()

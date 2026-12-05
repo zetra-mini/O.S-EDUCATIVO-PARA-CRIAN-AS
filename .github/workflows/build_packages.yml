@@ -158,6 +158,11 @@ jobs:
           zip -r "jarvis-kids-os-${VERSION}-windows-desktop.zip" "${ZIP_DIR}"
           echo "Bundle Windows gerado com sucesso: jarvis-kids-os-${VERSION}-windows-desktop.zip"
 
+      - name: Configurar Gradle 8.9 (APK Único Chaquopy)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: 4. Compilar Aplicativo Android (.apk)
         run: |
           VERSION="${VERSION:-3.9.6}"

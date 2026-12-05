@@ -47,11 +47,13 @@ public class MainActivity extends Activity {
     private static final String KEY_APP_MODE = "app_mode";
     private static final String KEY_KIOSK_AUTOBOOT = "kiosk_autoboot";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
-    private static final String DEFAULT_TERMUX_URL = "http://127.0.0.1:8000";
+    private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000";
 
     private WebView webView;
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
+    private volatile boolean servidorPronto = false;
+    private boolean kioskPausado = false;
 
     // Controle do gesto secreto dos pais (5 toques no canto superior esquerdo em < 2.5s)
     private int secretTapCount = 0;
@@ -75,12 +77,16 @@ public class MainActivity extends Activity {
 
         configurarWebView();
         solicitarPermissoesNativas();
-        ativarModoEmpresarialSeAutorizado();
+        EmbeddedPythonServer.ensureStarted(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
-        if (targetUrl == null || targetUrl.trim().isEmpty() || targetUrl.contains("novaflix.app.br")) {
-            conectar(DEFAULT_TERMUX_URL);
+        if (targetUrl == null || targetUrl.trim().isEmpty()
+                || targetUrl.contains("novaflix.app.br")
+                || targetUrl.contains("127.0.0.1")) {
+            conectarServidorEmbutido(targetUrl);
         } else {
+            servidorPronto = true;
+            ativarModoEmpresarialSeAutorizado();
             conectar(targetUrl);
         }
     }
@@ -129,8 +135,7 @@ public class MainActivity extends Activity {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             if (dpm == null) return;
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
-            boolean temServidorConfigurado = prefs.getString(KEY_SERVER_URL, "").trim().length() > 0;
-            boolean ativarKiosk = isModoKiosk() && temServidorConfigurado;
+            boolean ativarKiosk = isModoKiosk() && servidorPronto && !kioskPausado;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
                 dpm.setLockTaskPackages(admin, new String[]{getPackageName()});
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -145,6 +150,7 @@ public class MainActivity extends Activity {
     }
 
     private void encerrarModoEmpresarialTemporariamente() {
+        kioskPausado = true;
         try {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
@@ -155,8 +161,57 @@ public class MainActivity extends Activity {
                 stopLockTask();
             }
             Toast.makeText(this, "Modo Empresarial pausado para manutenção dos pais.", Toast.LENGTH_SHORT).show();
+            moveTaskToBack(true);
         } catch (Exception ignored) {
         }
+    }
+
+    private void exibirSplashLocal() {
+        String splashHtml = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width,initial-scale=1.0'>"
+                + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;"
+                + "justify-content:center;background:#050c1a;color:#e0f7ff;font-family:sans-serif;text-align:center;}"
+                + ".spin{width:54px;height:54px;border:5px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;"
+                + "border-radius:50%;animation:r 0.9s linear infinite;margin:18px auto;}"
+                + "@keyframes r{to{transform:rotate(360deg)}}h1{font-size:22px;margin:0 0 6px;color:#38bdf8;}"
+                + "p{font-size:14px;opacity:0.85;margin:0;padding:0 24px;}</style></head><body>"
+                + "<h1>🤖 JARVIS Kids OS</h1><div class='spin'></div>"
+                + "<p>Iniciando cérebro local 100% no celular...</p></body></html>";
+        webView.loadDataWithBaseURL(null, splashHtml, "text/html", "UTF-8", null);
+    }
+
+    private void conectarServidorEmbutido(final String urlPreferida) {
+        runOnUiThread(this::exibirSplashLocal);
+        EmbeddedPythonServer.ensureStarted(getApplicationContext());
+        new Thread(() -> {
+            boolean ok = EmbeddedPythonServer.aguardarServidorPronto(30000);
+            runOnUiThread(() -> {
+                if (ok) {
+                    servidorPronto = true;
+                    String destino = (urlPreferida != null && urlPreferida.contains("127.0.0.1"))
+                            ? urlPreferida : DEFAULT_LOCAL_URL;
+                    conectar(destino);
+                    ativarModoEmpresarialSeAutorizado();
+                } else {
+                    servidorPronto = false;
+                    exibirErroInicializacaoLocal();
+                }
+            });
+        }, "JarvisWaitBoot").start();
+    }
+
+    private void exibirErroInicializacaoLocal() {
+        String err = EmbeddedPythonServer.obterUltimoErro(this);
+        String msg = (err != null && !err.trim().isEmpty())
+                ? "Falha ao iniciar o servidor interno:\n\n" + err
+                : "O servidor Python embutido demorou mais de 30s para responder em 127.0.0.1:8000.";
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        builder.setTitle("⚠️ Servidor Local Offline");
+        builder.setMessage(msg);
+        builder.setCancelable(false);
+        builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> conectarServidorEmbutido(DEFAULT_LOCAL_URL));
+        builder.setNegativeButton("⚙️ Configurações", (d, w) -> exibirMenuModo());
+        builder.show();
     }
 
     @Override
@@ -358,21 +413,21 @@ public class MainActivity extends Activity {
             AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
             builder.setTitle("📡 Servidor JARVIS Offline");
             builder.setMessage("Não foi possível conectar em:\n" + url
-                    + "\n\nSe estiver usando o servidor local no Redmi Note 8 Pro, abra o Termux e inicie o JARVIS, ou selecione outro servidor.");
+                    + "\n\nVocê pode tentar reiniciar o servidor interno embutido neste celular ou trocar a conexão.");
             builder.setCancelable(false);
 
-            builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> conectar(url));
-            builder.setNeutralButton("💻 Abrir Termux", (d, w) -> {
-                encerrarModoEmpresarialTemporariamente();
-                Intent termuxIntent = getPackageManager().getLaunchIntentForPackage("com.termux");
-                if (termuxIntent != null) {
-                    termuxIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(termuxIntent);
+            builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> {
+                if (url != null && url.contains("127.0.0.1")) {
+                    conectarServidorEmbutido(url);
                 } else {
-                    Toast.makeText(MainActivity.this, "Termux não instalado neste aparelho.", Toast.LENGTH_SHORT).show();
+                    conectar(url);
                 }
             });
-            builder.setNegativeButton("⚙️ Trocar Conexão", (d, w) -> exibirMenuModo());
+            builder.setNeutralButton("⚙️ Configurações", (d, w) -> exibirMenuModo());
+            builder.setNegativeButton("📱 Painel Offline", (d, w) -> {
+                webView.loadUrl(FALLBACK_LOCAL_URL);
+                Toast.makeText(MainActivity.this, "Painel Offline carregado!", Toast.LENGTH_SHORT).show();
+            });
             builder.show();
         });
     }
@@ -404,7 +459,7 @@ public class MainActivity extends Activity {
     }
 
     private void validarPinNoServidor(final String pin) {
-        final String baseUrl = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_TERMUX_URL));
+        final String baseUrl = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL));
         if (baseUrl.isEmpty()) {
             exibirMenuModo();
             return;
@@ -472,7 +527,7 @@ public class MainActivity extends Activity {
         builder.setItems(opcoes, (dialog, which) -> {
             if (which == 0) {
                 prefs.edit().putString(KEY_APP_MODE, "kiosk").putBoolean(KEY_KIOSK_AUTOBOOT, true).apply();
-                conectar(DEFAULT_TERMUX_URL);
+                conectarServidorEmbutido(DEFAULT_LOCAL_URL);
             } else if (which == 1) {
                 solicitarIpLocal();
             } else if (which == 2) {
@@ -491,21 +546,22 @@ public class MainActivity extends Activity {
         builder.setTitle("⚙️ Gestão Parental (" + empresaAtual + ")");
 
         String[] opcoes = {
-            "📱 Conectar Local neste Celular (Termux 127.0.0.1:8000)",
-            "🏠 Conectar via Wi-Fi Local (IP do Netbook/PC)",
-            "⚡ Conectar via Túnel Cloudflare / VPS",
+            "📱 Servidor Embutido (100% neste Celular)",
+            "🏠 Conectar via Wi-Fi Local",
+            "⚡ Conectar via HTTPS / Nuvem",
             "🔄 Alternar Tela (" + modoAtual + ")",
-            "🛠️ Pausar Modo Empresarial (Manutenção Android)",
-            "💻 Abrir Termux (Servidor Local)",
+            "🛠️ Pausar Modo Empresarial (Voltar ao Android)",
+            "🔒 Reativar Modo Empresarial",
             "🔓 Remover Modo Empresarial (Device Owner)",
             "📲 Abrir Painel Offline",
-            "↻ Recarregar Página Atual"
+            "↻ Recarregar"
         };
 
         builder.setItems(opcoes, (dialog, which) -> {
-            String curUrl = prefs.getString(KEY_SERVER_URL, DEFAULT_TERMUX_URL);
+            String curUrl = prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL);
             if (which == 0) {
-                conectar(DEFAULT_TERMUX_URL);
+                kioskPausado = false;
+                conectarServidorEmbutido(DEFAULT_LOCAL_URL);
             } else if (which == 1) {
                 solicitarIpLocal();
             } else if (which == 2) {
@@ -517,14 +573,9 @@ public class MainActivity extends Activity {
             } else if (which == 4) {
                 encerrarModoEmpresarialTemporariamente();
             } else if (which == 5) {
-                encerrarModoEmpresarialTemporariamente();
-                Intent termuxIntent = getPackageManager().getLaunchIntentForPackage("com.termux");
-                if (termuxIntent != null) {
-                    termuxIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(termuxIntent);
-                } else {
-                    Toast.makeText(MainActivity.this, "Termux não instalado neste aparelho.", Toast.LENGTH_SHORT).show();
-                }
+                kioskPausado = false;
+                ativarModoEmpresarialSeAutorizado();
+                Toast.makeText(MainActivity.this, "🔒 Modo Empresarial reativado.", Toast.LENGTH_SHORT).show();
             } else if (which == 6) {
                 confirmarRemocaoDeviceOwner();
             } else if (which == 7) {
