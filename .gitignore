@@ -33,4 +33,5 @@ deploy/android_app/app/src/main/python/jarvis_app/
 deploy/android_app/app/build/
 deploy/android_app/.gradle/
 deploy/android_app/build/
+_backup_mobile_master/
 

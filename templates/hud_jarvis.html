@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0284c7" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/libs/animate.min.css" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css" />
   <title>J.A.R.V.I.S. Kids OS</title>
   <style>
     @media (max-width: 680px) {
@@ -2901,7 +2902,6 @@
   <script src="/static/libs/canvas-confetti.min.js"></script>
   <script src="/static/libs/sweetalert2.all.min.js"></script>
   <script src="/static/libs/sortable.min.js"></script>
-  <script src="/static/libs/human/human.js"></script>
   <script>
     // =========================================================================
     // KIOSK HARDENING & BLOQUEIO DE SELEÇÃO / CLIQUE DIREITO
@@ -4720,7 +4720,19 @@
     let estadoBateriaAnterior = { carregando: true, porcentagem: 100, avisou20: false, avisou10: false };
 
     function atualizarMonitorBateria(bat) {
-      if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.getBatteryPercent === 'function') {
+      if (window.AndroidOS && typeof window.AndroidOS.getNivelBateria === 'function') {
+        try {
+          const info = JSON.parse(window.AndroidOS.getNivelBateria());
+          if (info && typeof info.nivel === 'number') {
+            bat = {
+              presente: true,
+              porcentagem: info.nivel,
+              carregando: Boolean(info.carregando),
+              status: info.carregando ? 'Carregando' : 'Na Bateria'
+            };
+          }
+        } catch (e) {}
+      } else if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.getBatteryPercent === 'function') {
         try {
           const androidPct = window.JarvisAndroidBridge.getBatteryPercent();
           if (typeof androidPct === 'number' && androidPct >= 0) {
@@ -7225,6 +7237,9 @@
     let jarvisHumanCarregando = false;
 
     async function obterJarvisHuman(modo = 'hand') {
+      if (typeof Human === 'undefined' && typeof carregarScriptVisionAsync === 'function') {
+        await carregarScriptVisionAsync('/static/libs/human/human.js');
+      }
       const HumanConstructor = (typeof Human !== 'undefined') ? (Human.Human || Human.default || Human) : null;
       if (!HumanConstructor) return null;
       if (!jarvisHumanInstance) {
@@ -21464,5 +21479,7 @@
       Hora de recarregar os propulsores com uma comidinha saudável! O Járvis volta a funcionar assim que o prato estiver limpo!
     </div>
   </div>
+  <script src="/static/js/android_bridge_fallback.js"></script>
+  <script src="/static/js/mobile_canvas_adapter.js"></script>
 </body>
 </html>

@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
     private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000";
 
     private WebView webView;
+    private AndroidBridge androidBridge;
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
     private volatile boolean servidorPronto = false;
@@ -84,7 +85,6 @@ public class MainActivity extends Activity {
         setContentView(webView);
 
         configurarWebView();
-        solicitarPermissoesNativas();
         inicializarVozNativaAndroid();
         EmbeddedPythonServer.ensureStarted(getApplicationContext());
 
@@ -123,7 +123,18 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemUI();
+        if (androidBridge != null) {
+            androidBridge.onResume();
+        }
         ativarModoEmpresarialSeAutorizado();
+    }
+
+    @Override
+    protected void onPause() {
+        if (androidBridge != null) {
+            androidBridge.onPause();
+        }
+        super.onPause();
     }
 
     private boolean isModoKiosk() {
@@ -259,8 +270,12 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -268,6 +283,8 @@ public class MainActivity extends Activity {
             cookieManager.setAcceptThirdPartyCookies(webView, true);
         }
 
+        androidBridge = new AndroidBridge(this, webView);
+        webView.addJavascriptInterface(androidBridge, "AndroidOS");
         webView.addJavascriptInterface(new JarvisAndroidBridge(), "JarvisAndroidBridge");
 
         webView.setWebViewClient(new WebViewClient() {
@@ -887,6 +904,13 @@ public class MainActivity extends Activity {
             if (nativeSpeechRecognizer != null) {
                 nativeSpeechRecognizer.destroy();
                 nativeSpeechRecognizer = null;
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            if (androidBridge != null) {
+                androidBridge.destroy();
+                androidBridge = null;
             }
         } catch (Exception ignored) {
         }
