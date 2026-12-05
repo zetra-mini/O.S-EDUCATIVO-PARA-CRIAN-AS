@@ -1,5 +1,8 @@
 import random
-import tkinter as tk
+try:
+    import tkinter as tk
+except Exception:
+    tk = None
 
 
 LEFT_HAND_KEYS = set("QWERTASDFGZXCVB")

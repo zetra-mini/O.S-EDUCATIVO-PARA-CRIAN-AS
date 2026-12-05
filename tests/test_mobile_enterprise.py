@@ -85,3 +85,27 @@ class TestMobileEnterprise(unittest.TestCase):
             self.assertEqual(data.get("display"), "fullscreen")
 
         asyncio.run(run())
+
+    def test_headless_backend_without_tkinter_and_dialog_without_setmessage(self):
+        import importlib
+        saved_tk = sys.modules.get("tkinter")
+        saved_gtm = sys.modules.get("gestao_tempo_midia")
+        try:
+            sys.modules["tkinter"] = None
+            sys.modules.pop("gestao_tempo_midia", None)
+            mod = importlib.import_module("gestao_tempo_midia")
+            self.assertIsNone(mod.tk)
+        finally:
+            if saved_tk is not None:
+                sys.modules["tkinter"] = saved_tk
+            else:
+                sys.modules.pop("tkinter", None)
+            if saved_gtm is not None:
+                sys.modules["gestao_tempo_midia"] = saved_gtm
+
+        main_src = open(os.path.join(JAVA_DIR, "MainActivity.java"), "r", encoding="utf-8").read()
+        inicio_idx = main_src.index("private void exibirDialogoPrimeiroAcesso()")
+        fim_idx = main_src.index("private void exibirMenuModo()", inicio_idx)
+        dialogo_bloco = main_src[inicio_idx:fim_idx]
+        self.assertIn("setItems(", dialogo_bloco)
+        self.assertNotIn("setMessage(", dialogo_bloco)

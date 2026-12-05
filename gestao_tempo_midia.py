@@ -4,7 +4,10 @@ import os
 import platform
 import shutil
 import subprocess
-import tkinter as tk
+try:
+    import tkinter as tk
+except Exception:
+    tk = None
 import webbrowser
 
 from banco_dados import db

@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
+        webView.setBackgroundColor(0xFF050C1A);
         setContentView(webView);
 
         configurarWebView();
@@ -128,12 +129,14 @@ public class MainActivity extends Activity {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             if (dpm == null) return;
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
+            boolean temServidorConfigurado = prefs.getString(KEY_SERVER_URL, "").trim().length() > 0;
+            boolean ativarKiosk = isModoKiosk() && temServidorConfigurado;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
                 dpm.setLockTaskPackages(admin, new String[]{getPackageName()});
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    dpm.setStatusBarDisabled(admin, isModoKiosk());
+                    dpm.setStatusBarDisabled(admin, ativarKiosk);
                 }
-                if (isModoKiosk()) {
+                if (ativarKiosk) {
                     startLockTask();
                 }
             }
@@ -352,7 +355,7 @@ public class MainActivity extends Activity {
         }
 
         runOnUiThread(() -> {
-            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
             builder.setTitle("📡 Servidor JARVIS Offline");
             builder.setMessage("Não foi possível conectar em:\n" + url
                     + "\n\nSe estiver usando o servidor local no Redmi Note 8 Pro, abra o Termux e inicie o JARVIS, ou selecione outro servidor.");
@@ -375,7 +378,7 @@ public class MainActivity extends Activity {
             return;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🔐 Área Restrita dos Pais");
         builder.setMessage("Digite o PIN de segurança para acessar as configurações do Modo Empresarial:");
 
@@ -449,9 +452,8 @@ public class MainActivity extends Activity {
     }
 
     private void exibirDialogoPrimeiroAcesso() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🚀 Conexão JARVIS Kids Mobile");
-        builder.setMessage("Como você deseja executar o JARVIS no Redmi Note 8 Pro?");
         builder.setCancelable(false);
 
         String[] opcoes = {
@@ -477,7 +479,7 @@ public class MainActivity extends Activity {
     }
 
     private void exibirMenuModo() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         String modoAtual = isModoKiosk() ? "Modo Criança (Kiosk /)" : "Painel dos Pais (/pais)";
         String empresaAtual = isDeviceOwner() ? "Device Owner Ativo" : "Modo Padrão";
         builder.setTitle("⚙️ Gestão Parental (" + empresaAtual + ")");
@@ -488,6 +490,8 @@ public class MainActivity extends Activity {
             "⚡ Conectar via Túnel Cloudflare / VPS",
             "🔄 Alternar Tela (" + modoAtual + ")",
             "🛠️ Pausar Modo Empresarial (Manutenção Android)",
+            "💻 Abrir Termux (Servidor Local)",
+            "🔓 Remover Modo Empresarial (Device Owner)",
             "📲 Abrir Painel Offline",
             "↻ Recarregar Página Atual"
         };
@@ -507,8 +511,19 @@ public class MainActivity extends Activity {
             } else if (which == 4) {
                 encerrarModoEmpresarialTemporariamente();
             } else if (which == 5) {
-                conectar(FALLBACK_LOCAL_URL);
+                encerrarModoEmpresarialTemporariamente();
+                Intent termuxIntent = getPackageManager().getLaunchIntentForPackage("com.termux");
+                if (termuxIntent != null) {
+                    termuxIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(termuxIntent);
+                } else {
+                    Toast.makeText(MainActivity.this, "Termux não instalado neste aparelho.", Toast.LENGTH_SHORT).show();
+                }
             } else if (which == 6) {
+                confirmarRemocaoDeviceOwner();
+            } else if (which == 7) {
+                conectar(FALLBACK_LOCAL_URL);
+            } else if (which == 8) {
                 webView.reload();
             }
         });
@@ -516,8 +531,30 @@ public class MainActivity extends Activity {
         builder.show();
     }
 
+    private void confirmarRemocaoDeviceOwner() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        builder.setTitle("🔓 Remover Modo Empresarial");
+        builder.setMessage("Deseja remover a trava Device Owner deste celular? Será possível desinstalar ou usar outros apps normalmente.");
+        builder.setPositiveButton("Remover", (d, w) -> {
+            try {
+                encerrarModoEmpresarialTemporariamente();
+                DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+                if (dpm != null && dpm.isDeviceOwnerApp(getPackageName())) {
+                    dpm.clearDeviceOwnerApp(getPackageName());
+                    Toast.makeText(MainActivity.this, "✅ Modo Empresarial (Device Owner) removido.", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this, "App não está como Device Owner.", Toast.LENGTH_SHORT).show();
+                }
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Erro ao remover Device Owner: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        builder.setNegativeButton("Cancelar", null);
+        builder.show();
+    }
+
     private void solicitarIpLocal() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🏠 Conexão Wi-Fi Local (Casa)");
         builder.setMessage("Digite o IP:Porta do servidor JARVIS (ex: 192.168.1.105:8000):");
 
@@ -541,7 +578,7 @@ public class MainActivity extends Activity {
     }
 
     private void solicitarUrlNuvem() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("⚡ Conexão Remota Cloudflare / VPS");
         builder.setMessage("Cole o link HTTPS do túnel ou servidor (ex: https://xxx.trycloudflare.com):");
 
