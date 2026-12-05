@@ -130,6 +130,17 @@ class TestMobileEnterprise(unittest.TestCase):
         bootstrap_py = os.path.join(ANDROID_DIR, "app", "src", "main", "python", "android_bootstrap.py")
         py_compile.compile(bootstrap_py, doraise=True)
 
-        for fname in ("banco_dados.py", "seguranca_aes.py", "jarvis_brain.py", "gestao_tempo_midia.py"):
+        for fname in ("banco_dados.py", "seguranca_aes.py", "jarvis_brain.py", "gestao_tempo_midia.py", "voz_jarvis.py", "escuta_jarvis.py"):
             src = open(os.path.join(ROOT_DIR, fname), "r", encoding="utf-8").read()
             self.assertIn("JARVIS_DATA_DIR", src, f"{fname} deve suportar JARVIS_DATA_DIR para Android")
+
+        brain_src = open(os.path.join(ROOT_DIR, "jarvis_brain.py"), "r", encoding="utf-8").read()
+        self.assertIn("JARVIS_ANDROID_EMBEDDED", brain_src)
+
+        main_src = open(os.path.join(JAVA_DIR, "MainActivity.java"), "r", encoding="utf-8").read()
+        self.assertIn("speakNative", main_src)
+        self.assertIn("startNativeSpeechRecognition", main_src)
+        self.assertIn("voltarTelaModal", main_src)
+
+        hud_src = open(os.path.join(ROOT_DIR, "templates", "hud_jarvis.html"), "r", encoding="utf-8").read()
+        self.assertIn("__onAndroidSpeechResult", hud_src)

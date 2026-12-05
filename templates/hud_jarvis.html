@@ -43,6 +43,7 @@
       -webkit-user-select: none;
       -webkit-user-drag: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
       font-family: "Segoe UI", system-ui, sans-serif;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
@@ -54,6 +55,7 @@
       background: transparent !important;
     }
     input, select { user-select: text; }
+    .game-menu-card:active, .big-btn:active { transform: scale(0.96); }
 
     html, body {
       scrollbar-width: none !important;
@@ -2238,6 +2240,12 @@
       .modal-body button.big-btn {
         min-height: 44px;
       }
+      #btn-modal-back {
+        min-height: 48px !important;
+        padding: 10px 18px !important;
+        font-size: 1.05rem !important;
+        border-radius: 14px !important;
+      }
       #alpha-grid {
         grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important;
       }
@@ -4340,6 +4348,11 @@
       }
 
       // 5. Cancela qualquer síntese nativa do navegador (dupla chamada contra fila travada)
+      try {
+        if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.stopSpeakNative === 'function') {
+          window.JarvisAndroidBridge.stopSpeakNative();
+        }
+      } catch (e) {}
       if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
@@ -4476,6 +4489,13 @@
 
       setSpeakingVisual(true);
 
+      if (navigator.onLine === false) {
+        speakBrowserFallback(text, () => {
+          if (options.onEnd) options.onEnd();
+        }, chosenProfile, thisSpeechId);
+        return;
+      }
+
       const ctrl = new AbortController();
       ttsAbortCtrl = ctrl;
 
@@ -4484,7 +4504,7 @@
           try { ctrl.abort(); } catch (e) {}
           speakBrowserFallback(text, options.onEnd, chosenProfile, thisSpeechId);
         }
-      }, 7000);
+      }, 3000);
 
       try {
         const payload = { 
@@ -4527,6 +4547,23 @@
     function speakBrowserFallback(text, onEnd, chosenProfile = 'jarvis_antonio', speechId = null) {
       if (speechId && speechId !== currentSpeechId) return; // BLOQUEIA SE OBSOLETO!
       destravarAudioNavegador();
+      if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.speakNative === 'function') {
+        try {
+          if (window.JarvisAndroidBridge.speakNative(text)) {
+            isJarvisSpeaking = true;
+            setSpeakingVisual(true);
+            const estMs = Math.max(1500, Math.min(12000, text.length * 75));
+            window._leituraTimer = setTimeout(() => {
+              if (!speechId || speechId === currentSpeechId) {
+                isJarvisSpeaking = false;
+                setSpeakingVisual(false);
+              }
+              if (onEnd) onEnd();
+            }, estMs);
+            return;
+          }
+        } catch (e) {}
+      }
       if (!('speechSynthesis' in window)) {
         isJarvisSpeaking = false;
         setSpeakingVisual(false);
@@ -4840,7 +4877,12 @@
         mediaStreamObj = null;
       }
 
-      // Aborta e libera imediatamente o Web Speech Recognition do Chrome
+      // Aborta e libera imediatamente o Web Speech Recognition do Chrome e Android nativo
+      try {
+        if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.stopNativeSpeechRecognition === 'function') {
+          window.JarvisAndroidBridge.stopNativeSpeechRecognition();
+        }
+      } catch (e) {}
       if (recognitionObj) {
         try {
           recognitionObj.onresult = null;
@@ -4972,8 +5014,27 @@
       playTone(587, 80);
       setTimeout(() => playTone(880, 100), 80);
 
+      window.__onAndroidSpeechResult = (texto, isFinal) => {
+        if (voiceState !== 'listening') return;
+        pushTranscript = (texto || '').trim();
+        if (pushTranscript) {
+          clearTimeout(silenceTimer);
+          if (isFinal) {
+            finishVoiceListeningAndProcess();
+          } else {
+            silenceTimer = setTimeout(() => {
+              if (voiceState === 'listening') finishVoiceListeningAndProcess();
+            }, 1400);
+          }
+        }
+      };
+      window.__onAndroidSpeechError = () => {
+        if (voiceState === 'listening') finishVoiceListeningAndProcess();
+      };
+
       // 1. Reconhecimento de Fala Web Speech (Chrome/Edge nativo) com continuous = false!
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let startedSpeechRec = false;
       if (SpeechRec) {
         try {
           const rec = new SpeechRec();
@@ -5004,8 +5065,8 @@
           rec.onerror = (ev) => {
             console.warn('SpeechRec notice:', ev.error);
             if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-              showToast('🎙️ Microfone bloqueado pelo navegador! Clique no ícone ao lado do endereço e clique em Permitir.', true);
-              speak('O microfone precisa ser liberado no navegador. Peça ao papai para clicar no cadeado lá em cima e permitir!');
+              showToast('🎙️ Microfone bloqueado! Peça ao papai ou à mamãe para liberar o microfone nas permissões.', true);
+              speak('O microfone precisa ser liberado. Peça ao papai ou à mamãe para liberar o microfone nas permissões!');
               resetVoiceToIdle();
             } else if (ev.error === 'no-speech') {
               finishVoiceListeningAndProcess();
@@ -5019,9 +5080,18 @@
           };
 
           rec.start();
+          startedSpeechRec = true;
         } catch (e) {
           console.warn('SpeechRec start notice:', e);
         }
+      }
+
+      if (!startedSpeechRec && window.JarvisAndroidBridge
+          && typeof window.JarvisAndroidBridge.hasNativeSpeechRecognition === 'function'
+          && window.JarvisAndroidBridge.hasNativeSpeechRecognition()) {
+        try {
+          window.JarvisAndroidBridge.startNativeSpeechRecognition();
+        } catch (e) {}
       }
 
       // 2. Gravação de áudio getUserMedia como backup inteligente de STT
@@ -5052,8 +5122,8 @@
       } catch (err) {
         console.warn('Acesso ao microfone negado ou indisponível:', err);
         if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
-          showToast('🎙️ Microfone bloqueado! Clique no ícone de cadeado do navegador e selecione Permitir Microfone.', true);
-          speak('O microfone está bloqueado no navegador! Peça ao papai para permitir!');
+          showToast('🎙️ Microfone bloqueado! Peça ao papai ou à mamãe para liberar o microfone nas permissões.', true);
+          speak('O microfone está bloqueado! Peça ao papai ou à mamãe para liberar nas permissões!');
           resetVoiceToIdle();
           return;
         }

@@ -15,8 +15,9 @@ import threading
 import wave
 
 # Diretório de cache persistente em disco para áudios TTS (resposta em <1ms)
-TTS_CACHE_DIR = os.path.join(os.path.dirname(__file__), "sounds", "cache_tts")
-TTS_STATIC_CACHE_DIR = os.path.join(os.path.dirname(__file__), "static", "sounds", "cache_tts")
+_DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or os.path.dirname(__file__)
+TTS_CACHE_DIR = os.path.join(_DATA_DIR, "sounds", "cache_tts")
+TTS_STATIC_CACHE_DIR = os.path.join(_DATA_DIR, "static", "sounds", "cache_tts")
 for _p in [TTS_CACHE_DIR, TTS_STATIC_CACHE_DIR]:
     try:
         os.makedirs(_p, exist_ok=True)

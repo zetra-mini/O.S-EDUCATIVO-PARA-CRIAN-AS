@@ -116,8 +116,9 @@ def parar_escuta():
 # ==============================================================================
 # CACHE TTS E REPOSTAS DE VOZ INSTANTÂNEAS (OFFLINE EM 0MS)
 # ==============================================================================
-SOUNDS_CACHE_DIR = os.path.join(os.path.dirname(__file__), "sounds", "cache_tts")
-STATIC_CACHE_DIR = os.path.join(os.path.dirname(__file__), "static", "sounds", "cache_tts")
+_DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or os.path.dirname(__file__)
+SOUNDS_CACHE_DIR = os.path.join(_DATA_DIR, "sounds", "cache_tts")
+STATIC_CACHE_DIR = os.path.join(_DATA_DIR, "static", "sounds", "cache_tts")
 
 for _d in [SOUNDS_CACHE_DIR, STATIC_CACHE_DIR]:
     try:

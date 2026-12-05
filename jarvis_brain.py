@@ -90,6 +90,9 @@ class JarvisBrain:
             except Exception:
                 pass
         else:
+            if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
+                self.config["active_provider"] = "offline"
+                self.config["mode"] = "offline"
             self.save_config()
 
     def save_config(self):

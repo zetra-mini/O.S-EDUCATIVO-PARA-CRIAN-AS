@@ -13,6 +13,10 @@ import android.content.pm.PackageManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,6 +42,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
 
@@ -54,6 +59,9 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private volatile boolean servidorPronto = false;
     private boolean kioskPausado = false;
+    private TextToSpeech nativeTts;
+    private volatile boolean nativeTtsReady = false;
+    private SpeechRecognizer nativeSpeechRecognizer;
 
     // Controle do gesto secreto dos pais (5 toques no canto superior esquerdo em < 2.5s)
     private int secretTapCount = 0;
@@ -77,6 +85,7 @@ public class MainActivity extends Activity {
 
         configurarWebView();
         solicitarPermissoesNativas();
+        inicializarVozNativaAndroid();
         EmbeddedPythonServer.ensureStarted(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
@@ -370,6 +379,150 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openParentSettings() {
             runOnUiThread(() -> solicitarPinEAbriMenuPais());
+        }
+
+        @JavascriptInterface
+        public boolean speakNative(String text) {
+            if (!nativeTtsReady || nativeTts == null || text == null || text.trim().isEmpty()) {
+                return false;
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis_" + System.currentTimeMillis());
+                } else {
+                    nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void stopSpeakNative() {
+            try {
+                if (nativeTts != null) {
+                    nativeTts.stop();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public boolean hasNativeSpeechRecognition() {
+            try {
+                return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void startNativeSpeechRecognition() {
+            runOnUiThread(() -> iniciarEscutaNativaAndroid());
+        }
+
+        @JavascriptInterface
+        public void stopNativeSpeechRecognition() {
+            runOnUiThread(() -> {
+                try {
+                    if (nativeSpeechRecognizer != null) {
+                        nativeSpeechRecognizer.stopListening();
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+    }
+
+    private void inicializarVozNativaAndroid() {
+        try {
+            nativeTts = new TextToSpeech(getApplicationContext(), status -> {
+                if (status == TextToSpeech.SUCCESS && nativeTts != null) {
+                    int langRes = nativeTts.setLanguage(new Locale("pt", "BR"));
+                    if (langRes != TextToSpeech.LANG_MISSING_DATA && langRes != TextToSpeech.LANG_NOT_SUPPORTED) {
+                        nativeTts.setSpeechRate(0.95f);
+                        nativeTts.setPitch(1.05f);
+                        nativeTtsReady = true;
+                    }
+                }
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void enviarEventoFalaWebView(final String jsCall) {
+        if (webView == null) return;
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                webView.evaluateJavascript(jsCall, null);
+            }
+        });
+    }
+
+    private void iniciarEscutaNativaAndroid() {
+        try {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(-1);");
+                return;
+            }
+            if (nativeSpeechRecognizer != null) {
+                try { nativeSpeechRecognizer.destroy(); } catch (Exception ignored) {}
+                nativeSpeechRecognizer = null;
+            }
+            nativeSpeechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            nativeSpeechRecognizer.setRecognitionListener(new RecognitionListener() {
+                @Override
+                public void onReadyForSpeech(Bundle params) {}
+
+                @Override
+                public void onBeginningOfSpeech() {}
+
+                @Override
+                public void onRmsChanged(float rmsdB) {}
+
+                @Override
+                public void onBufferReceived(byte[] buffer) {}
+
+                @Override
+                public void onEndOfSpeech() {}
+
+                @Override
+                public void onError(int error) {
+                    enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(" + error + ");");
+                }
+
+                @Override
+                public void onResults(Bundle results) {
+                    ArrayList<String> matches = results != null
+                            ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
+                    String txt = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                    enviarEventoFalaWebView("if(window.__onAndroidSpeechResult)window.__onAndroidSpeechResult("
+                            + JSONObject.quote(txt) + ",true);");
+                }
+
+                @Override
+                public void onPartialResults(Bundle partialResults) {
+                    ArrayList<String> matches = partialResults != null
+                            ? partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
+                    String txt = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                    if (!txt.isEmpty()) {
+                        enviarEventoFalaWebView("if(window.__onAndroidSpeechResult)window.__onAndroidSpeechResult("
+                                + JSONObject.quote(txt) + ",false);");
+                    }
+                }
+
+                @Override
+                public void onEvent(int eventType, Bundle params) {}
+            });
+
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            nativeSpeechRecognizer.startListening(intent);
+        } catch (Exception e) {
+            enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(-2);");
         }
     }
 
@@ -697,10 +850,46 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) {
+        if (webView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            webView.evaluateJavascript(
+                "(function(){var m=document.getElementById('activity-modal');if(m&&m.classList.contains('open')&&typeof voltarTelaModal==='function'){voltarTelaModal();return 'CLOSED';}return 'NONE';})()",
+                value -> {
+                    if (value != null && value.contains("CLOSED")) {
+                        return;
+                    }
+                    if (webView.canGoBack()) {
+                        webView.goBack();
+                    } else if (!isModoKiosk()) {
+                        MainActivity.super.onBackPressed();
+                    }
+                }
+            );
+            return;
+        }
+        if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else if (!isModoKiosk()) {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            if (nativeTts != null) {
+                nativeTts.stop();
+                nativeTts.shutdown();
+                nativeTts = null;
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            if (nativeSpeechRecognizer != null) {
+                nativeSpeechRecognizer.destroy();
+                nativeSpeechRecognizer = null;
+            }
+        } catch (Exception ignored) {
+        }
+        super.onDestroy();
     }
 }
