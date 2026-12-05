@@ -26,13 +26,19 @@ DB_PATH = os.path.join(DATA_DIR, "banco_educativo.db")
 
 def configurar_pragmas(conn: sqlite3.Connection) -> None:
     """Injeta pragmas essenciais para ultra-desempenho e controle de WAL no SQLite."""
-    conn.execute("PRAGMA journal_mode = WAL;")
-    conn.execute("PRAGMA synchronous = NORMAL;")
-    conn.execute("PRAGMA temp_store = MEMORY;")
-    conn.execute("PRAGMA busy_timeout = 5000;")
-    conn.execute("PRAGMA wal_autocheckpoint = 200;")
-    conn.execute("PRAGMA journal_size_limit = 1048576;")
-    conn.execute("PRAGMA foreign_keys = ON;")
+    for pragma in (
+        "PRAGMA journal_mode = WAL;",
+        "PRAGMA synchronous = NORMAL;",
+        "PRAGMA temp_store = MEMORY;",
+        "PRAGMA busy_timeout = 5000;",
+        "PRAGMA wal_autocheckpoint = 200;",
+        "PRAGMA journal_size_limit = 1048576;",
+        "PRAGMA foreign_keys = ON;",
+    ):
+        try:
+            conn.execute(pragma)
+        except sqlite3.OperationalError:
+            pass
 
 
 class WriteTask:
@@ -58,23 +64,28 @@ class DatabaseManager:
         self.db_path = db_path
         self._write_queue: queue.Queue = queue.Queue(maxsize=1000)
         self._running = True
+        self._worker_init_error: Optional[Exception] = None
+        self.inicializar_tabelas()
         self._worker_thread = threading.Thread(
             target=self._writer_worker_loop, daemon=True, name="SQLiteSingleWriter"
         )
         self._worker_thread.start()
-        self.inicializar_tabelas()
 
     def _get_read_connection(self) -> sqlite3.Connection:
         """Cria uma conexão de leitura independente configurada com WAL."""
-        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn = sqlite3.connect(self.db_path, timeout=15.0)
         conn.row_factory = sqlite3.Row
         configurar_pragmas(conn)
         return conn
 
     def _writer_worker_loop(self) -> None:
         """Worker sequencial exclusivo para todas as escritas no banco de dados."""
-        conn = sqlite3.connect(self.db_path, timeout=5.0)
-        configurar_pragmas(conn)
+        try:
+            conn = sqlite3.connect(self.db_path, timeout=15.0)
+            configurar_pragmas(conn)
+        except Exception as exc:
+            self._worker_init_error = exc
+            return
 
         while self._running:
             try:
@@ -107,8 +118,15 @@ class DatabaseManager:
         except Exception:
             pass
 
-    def executar_escrita(self, sql: str, params: tuple = (), timeout: float = 6.0) -> Any:
+    def executar_escrita(self, sql: str, params: tuple = (), timeout: float = 15.0) -> Any:
         """Enfileira uma instrução de escrita no Worker e aguarda o término de forma segura."""
+        if self._worker_init_error is not None:
+            raise self._worker_init_error
+        if not self._worker_thread.is_alive() and self._running:
+            self._worker_thread = threading.Thread(
+                target=self._writer_worker_loop, daemon=True, name="SQLiteSingleWriter"
+            )
+            self._worker_thread.start()
         task = WriteTask(sql, params)
         self._write_queue.put(task)
         if not task.event.wait(timeout=timeout):
