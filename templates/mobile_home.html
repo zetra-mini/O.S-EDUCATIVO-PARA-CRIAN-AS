@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sala de Brincar — Jarvis Kids OS</title>
+  <link rel="stylesheet" href="/static/mobile/mobile_design_system.css" />
+</head>
+<body class="jk-mobile-body">
+  <div id="jk-mobile-root"></div>
+
+  <script src="/static/js/android_bridge_fallback.js"></script>
+  <script src="/static/mobile/mobile_core.js"></script>
+  <script src="/static/mobile/games/home.js"></script>
+  <script src="/static/mobile/games/falar.js"></script>
+  <script src="/static/mobile/games/trava_parental.js"></script>
+  <script src="/static/mobile/games/loja.js"></script>
+  <script src="/static/mobile/games/jogos.js"></script>
+  <script src="/static/mobile/games/lote_mundo_rotina.js"></script>
+  <script src="/static/mobile/games/lote_educacao_ciencia.js"></script>
+  <script src="/static/mobile/games/lote_arcade_touch.js"></script>
+  <script>
+    (function () {
+      const root = document.getElementById('jk-mobile-root');
+      if (!root || !window.JarvisMobileCore) return;
+      window.JarvisMobileCore.setRoot(root);
+      const params = new URLSearchParams(window.location.search);
+      const initial = params.get('open') || 'home';
+      window.JarvisMobileCore.navigate(initial);
+    })();
+  </script>
+</body>
+</html>

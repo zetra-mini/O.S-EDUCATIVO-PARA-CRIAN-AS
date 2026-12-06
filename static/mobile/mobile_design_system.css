@@ -1,0 +1,460 @@
+/* ============================================================================
+   JARVIS KIDS OS — MOBILE DESIGN SYSTEM (100% OFFLINE / STITCH TOKENS)
+   Público: criança de 4 anos (não leitora) | Alvos >= 72px | Zero overflow
+   ============================================================================ */
+
+:root {
+  --jk-primary: #0057B9;
+  --jk-on-primary: #FFFFFF;
+  --jk-primary-container: #1D6FE0;
+  --jk-secondary: #855300;
+  --jk-secondary-container: #FEA619;
+  --jk-tertiary: #006746;
+  --jk-tertiary-container: #00835A;
+  --jk-berry: #C2185B;
+  --jk-berry-container: #FCE4EC;
+  --jk-on-berry-container: #880E4F;
+  --jk-grape: #6D28D9;
+  --jk-grape-container: #EDE9FE;
+  --jk-on-grape-container: #4C1D95;
+  --jk-sun-container: #FFF3D6;
+  --jk-on-sun-container: #684000;
+  --jk-sky-container: #E3EEFF;
+  --jk-on-sky-container: #003B82;
+  --jk-mint-container: #DCFCE7;
+  --jk-on-mint-container: #005236;
+  --jk-surface: #F9F9FF;
+  --jk-surface-lowest: #FFFFFF;
+  --jk-surface-low: #F2F3FD;
+  --jk-on-surface: #191B22;
+  --jk-outline-variant: #C2C6D6;
+
+  --jk-radius-md: 20px;
+  --jk-radius-lg: 24px;
+  --jk-radius-xl: 32px;
+  --jk-radius-full: 9999px;
+  --jk-touch-min: 72px;
+  --jk-gap: 16px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body.jk-mobile-body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--jk-surface);
+  color: var(--jk-on-surface);
+  font-family: "Nunito", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.jk-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--jk-surface);
+}
+
+/* Topo fixo 72px */
+.jk-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: var(--jk-touch-min);
+  padding: 10px 16px;
+  background: var(--jk-surface-lowest);
+  border-bottom: 2px solid var(--jk-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jk-topbar-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.jk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: var(--jk-radius-full);
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.jk-pill-sun {
+  background: var(--jk-sun-container);
+  color: var(--jk-on-sun-container);
+  border-color: var(--jk-secondary-container);
+}
+
+.jk-pill-sky {
+  background: var(--jk-sky-container);
+  color: var(--jk-on-sky-container);
+  border-color: var(--jk-primary);
+}
+
+.jk-pill-mint {
+  background: var(--jk-mint-container);
+  color: var(--jk-on-mint-container);
+  border-color: var(--jk-tertiary);
+}
+
+.jk-icon-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--jk-radius-md);
+  background: var(--jk-surface-low);
+  color: var(--jk-on-surface);
+  border: 2px solid var(--jk-outline-variant);
+  border-bottom-width: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease-out;
+}
+
+.jk-icon-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* Área principal */
+.jk-main {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--jk-gap);
+}
+
+.jk-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jk-gap);
+}
+
+.jk-brand-title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 900;
+  color: var(--jk-on-surface);
+}
+
+/* Botões Táteis 3D (>=72px) */
+.jk-btn-3d {
+  min-height: var(--jk-touch-min);
+  padding: 12px 18px;
+  border-radius: var(--jk-radius-lg);
+  border: 2px solid transparent;
+  border-bottom-width: 5px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.1s ease-out, border-bottom-width 0.1s ease-out;
+}
+
+.jk-btn-3d:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.jk-btn-berry {
+  background: var(--jk-berry-container);
+  color: var(--jk-on-berry-container);
+  border-color: var(--jk-berry);
+}
+
+.jk-btn-grape {
+  background: var(--jk-grape-container);
+  color: var(--jk-on-grape-container);
+  border-color: var(--jk-grape);
+}
+
+.jk-btn-primary {
+  background: var(--jk-primary);
+  color: var(--jk-on-primary);
+  border-color: #003B82;
+}
+
+.jk-btn-listening {
+  background: var(--jk-tertiary);
+  color: var(--jk-on-primary);
+  border-color: #004730;
+}
+
+.jk-btn-sun {
+  background: var(--jk-sun-container);
+  color: var(--jk-on-sun-container);
+  border-color: var(--jk-secondary-container);
+}
+
+/* Palco Central do Jarvis */
+.jk-stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.jk-stage-card {
+  width: 100%;
+  min-height: 280px;
+  border-radius: var(--jk-radius-xl);
+  background: var(--jk-sky-container);
+  border: 2px solid var(--jk-primary);
+  border-bottom-width: 6px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 87, 185, 0.12);
+  transition: transform 0.12s ease-out;
+}
+
+.jk-stage-card:active {
+  transform: scale(0.97);
+}
+
+.jk-stage-canvas {
+  width: 100%;
+  min-height: 220px;
+  border-radius: var(--jk-radius-lg);
+  background: var(--jk-surface-lowest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.jk-mascot-svg {
+  width: 170px;
+  height: 170px;
+  animation: jk-float 3s ease-in-out infinite;
+}
+
+@keyframes jk-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.jk-stage-mood {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--jk-on-sky-container);
+}
+
+/* Barra Inferior 3 Colunas */
+.jk-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--jk-gap);
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+}
+
+.jk-nav-card {
+  min-height: 86px;
+  padding: 10px 8px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jk-nav-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.jk-nav-label {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+/* Telas Internas — Topo fixo com Voltar gigante */
+.jk-back-btn {
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: var(--jk-radius-md);
+  background: var(--jk-sky-container);
+  color: var(--jk-on-sky-container);
+  border: 2px solid var(--jk-primary);
+  border-bottom-width: 4px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.jk-back-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+.jk-sub-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jk-sub-main {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jk-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.jk-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.jk-card {
+  background: var(--jk-surface-lowest);
+  border: 2px solid var(--jk-outline-variant);
+  border-bottom-width: 5px;
+  border-radius: var(--jk-radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.jk-tile-btn {
+  min-height: 112px;
+  width: 100%;
+  border-radius: var(--jk-radius-lg);
+  border: 2px solid var(--jk-outline-variant);
+  border-bottom-width: 5px;
+  background: var(--jk-surface-lowest);
+  color: var(--jk-on-surface);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease-out;
+}
+.jk-tile-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.jk-tile-icon { font-size: 2.6rem; line-height: 1; }
+
+.jk-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.jk-tab-btn {
+  min-height: 56px;
+  border-radius: var(--jk-radius-md);
+  border: 2px solid var(--jk-outline-variant);
+  border-bottom-width: 4px;
+  background: var(--jk-surface-low);
+  color: var(--jk-on-surface);
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.jk-tab-btn.active {
+  background: var(--jk-primary);
+  color: var(--jk-on-primary);
+  border-color: #003B82;
+}
+
+.jk-canvas-box {
+  width: 100%;
+  background: #0A1628;
+  border: 3px solid var(--jk-primary);
+  border-radius: var(--jk-radius-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jk-canvas-box canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+}
+
+.jk-toast {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: #0A1628;
+  color: #FFFFFF;
+  border: 2px solid #00F0FF;
+  border-radius: var(--jk-radius-full);
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 900;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.2s, transform 0.2s;
+  text-align: center;
+  max-width: 90vw;
+}
+.jk-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

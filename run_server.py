@@ -377,6 +377,21 @@ def index(request: Request):
     return Response(body=conteudo, status_code=200, headers=headers)
 
 
+@app.route("/mobile")
+def mobile_home(request: Request):
+    """Serve a interface mobile infantil (Stitch Design System, 100% offline)."""
+    conteudo = obter_template_cache("mobile_home.html")
+    headers = {
+        "Content-Type": "text/html; charset=utf-8",
+        "Permissions-Policy": "microphone=(self), camera=(self)",
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Pragma": "no-cache",
+        "Expires": "0",
+    }
+    return Response(body=conteudo, status_code=200, headers=headers)
+
+
 @app.route("/admin")
 def painel_admin(request: Request):
     """Serve o painel dos pais com autenticação e entrega instantânea em RAM."""

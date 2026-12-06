@@ -1,0 +1,329 @@
+{
+  "publico_alvo": "Criança de 4 anos (não leitora, alvos >= 72px, zero overflow)",
+  "total_telas_detectadas": 16,
+  "rotas_backend_detectadas": [
+    "/",
+    "/admin",
+    "/api/admin/arte",
+    "/api/admin/arte/<id>",
+    "/api/admin/diagnostico",
+    "/api/admin/hardware/brilho",
+    "/api/admin/hardware/energia",
+    "/api/admin/hardware/filtro_luz",
+    "/api/admin/hardware/manutencao",
+    "/api/admin/hardware/volume",
+    "/api/admin/hardware/wifi/connect",
+    "/api/admin/hardware/wifi/scan",
+    "/api/admin/hardware/wifi/status",
+    "/api/admin/historico/limpar_tudo",
+    "/api/admin/linha_tempo",
+    "/api/admin/login",
+    "/api/admin/logs",
+    "/api/admin/logs/limpar",
+    "/api/admin/media/zerar",
+    "/api/admin/mensagem/enviar",
+    "/api/admin/mensagens/limpar",
+    "/api/admin/mensagens/status",
+    "/api/admin/missoes",
+    "/api/admin/missoes/<id>",
+    "/api/admin/missoes/limpar",
+    "/api/admin/nuvem/configurar",
+    "/api/admin/nuvem/iniciar",
+    "/api/admin/nuvem/iniciar_rapido",
+    "/api/admin/nuvem/parar",
+    "/api/admin/nuvem/status",
+    "/api/admin/pin/definir",
+    "/api/admin/pin/status",
+    "/api/admin/pin/verificar",
+    "/api/admin/sistema/atualizar",
+    "/api/admin/sos",
+    "/api/alimentos/avaliar_prato",
+    "/api/alimentos/listar",
+    "/api/arte/salvar",
+    "/api/ask",
+    "/api/atividades/registrar",
+    "/api/bateria/status",
+    "/api/book-finished",
+    "/api/calendario/concluir",
+    "/api/calendario/hoje",
+    "/api/calendario/listar",
+    "/api/clima/amanha",
+    "/api/clima/atual",
+    "/api/clima/estacoes",
+    "/api/clima/geografia",
+    "/api/cognicao/descobre_som/novo",
+    "/api/cognicao/descobre_som/responder",
+    "/api/cognicao/leitner/pergunta",
+    "/api/cognicao/leitner/responder",
+    "/api/cognicao/leitner/sortear",
+    "/api/cognicao/semaforo",
+    "/api/cognicao/semaforo/resultado",
+    "/api/comando/interpretar",
+    "/api/config",
+    "/api/estatisticas/fala",
+    "/api/familia/resgates",
+    "/api/familia/resgates/entregar",
+    "/api/fichas/bonificar",
+    "/api/fichas/historico",
+    "/api/fichas/loja",
+    "/api/fichas/resgatar",
+    "/api/fichas/status",
+    "/api/higiene/concluir",
+    "/api/higiene/missoes",
+    "/api/ia/classificar_desenho",
+    "/api/ia/status",
+    "/api/idiomas/categorias",
+    "/api/idiomas/palavras",
+    "/api/idiomas/progresso",
+    "/api/idiomas/quiz",
+    "/api/idiomas/responder",
+    "/api/livros",
+    "/api/livros/criar",
+    "/api/livros/excluir",
+    "/api/livros/gerar",
+    "/api/logs",
+    "/api/loja/saldo",
+    "/api/media/bonus",
+    "/api/media/close",
+    "/api/media/tick",
+    "/api/media/zerar",
+    "/api/mensagens/enviar",
+    "/api/mensagens/historico",
+    "/api/mensagens/marcar_aberta",
+    "/api/mensagens/novas",
+    "/api/missoes",
+    "/api/missoes/cumprir",
+    "/api/missoes/limpar",
+    "/api/parental/change-pin",
+    "/api/parental/verify-pin",
+    "/api/pet/abajur",
+    "/api/pet/acessorio/comprar",
+    "/api/pet/acessorio/desequipar",
+    "/api/pet/acessorio/equipar",
+    "/api/pet/acessorios",
+    "/api/pet/alimentar",
+    "/api/pet/banho",
+    "/api/pet/carinho",
+    "/api/pet/status",
+    "/api/provider/test",
+    "/api/public/dicionario/<palavra>",
+    "/api/public/iss",
+    "/api/public/lua",
+    "/api/public/numero/<num>",
+    "/api/public/paises",
+    "/api/remote/alarme",
+    "/api/remote/alarme/dispensar",
+    "/api/remote/night",
+    "/api/remote/pause",
+    "/api/remote/resume",
+    "/api/rotinas/concluir",
+    "/api/rotinas/desafio",
+    "/api/rotinas/listar",
+    "/api/state",
+    "/api/status",
+    "/api/tts",
+    "/api/wake/check",
+    "/api/wake/trigger",
+    "/engenharia",
+    "/favicon.ico",
+    "/manifest-kiosk.json",
+    "/manifest.json",
+    "/manutencao",
+    "/pais",
+    "/static/<path:path>",
+    "/sw.js",
+    "/volume"
+  ],
+  "telas": [
+    {
+      "id": "home",
+      "titulo": "Tela Inicial (Sala de Brincar)",
+      "origem_repo": "templates/hud_jarvis.html",
+      "resumo_ux_4anos": "Grade 2x3 gigante com acesso visual a todos os mundos + botão de voz do Jarvis.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "hud_jarvis.html"
+      ],
+      "arquivo_destino_js": "static/mobile/games/home.js"
+    },
+    {
+      "id": "loja",
+      "titulo": "Loja de Prêmios e Estrelas",
+      "origem_repo": "economia_fichas.py",
+      "resumo_ux_4anos": "Troca de estrelas/fichas por recompensas lúdicas com cartões grandes e saldo visual.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "economia_fichas.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/loja.js"
+    },
+    {
+      "id": "jogos",
+      "titulo": "Central de Jogos Cognitivos",
+      "origem_repo": "cognicao_jogos.py",
+      "resumo_ux_4anos": "Menu visual dos mini-jogos (memória, 7 erros, lousa mágica, música, contar dedos).",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "cognicao_jogos.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/jogos.js"
+    },
+    {
+      "id": "dinossauros",
+      "titulo": "Parque dos Dinossauros",
+      "origem_repo": "static/images/dinossauros",
+      "resumo_ux_4anos": "Carrossel gigante de dinossauros com botão de som e curiosidade falada.",
+      "qtd_itens_detectados": 8,
+      "amostra_itens": [
+        "ankylosaurus.webp",
+        "apatosaurus.webp",
+        "carnotaurus.webp",
+        "pteranodon.webp",
+        "spinosaurus.webp",
+        "stegosaurus.webp",
+        "trex.webp",
+        "triceratops.webp"
+      ],
+      "arquivo_destino_js": "static/mobile/games/dinossauros.js"
+    },
+    {
+      "id": "animais",
+      "titulo": "Sons dos Animais",
+      "origem_repo": "static/sounds/animais",
+      "resumo_ux_4anos": "Grade 2 colunas com animais grandes que tocam som ao toque.",
+      "qtd_itens_detectados": 18,
+      "amostra_itens": [
+        "arara.mp3",
+        "baleia.mp3",
+        "cachorro.mp3",
+        "cavalo.mp3",
+        "coruja.mp3",
+        "elefante.mp3",
+        "gato.mp3",
+        "golfinho.mp3"
+      ],
+      "arquivo_destino_js": "static/mobile/games/animais.js"
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "Biblioteca de Histórias",
+      "origem_repo": "biblioteca_livros.py",
+      "resumo_ux_4anos": "Estante visual com capas grandes e leitor narrado página por página.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "biblioteca_livros.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/biblioteca.js"
+    },
+    {
+      "id": "pet",
+      "titulo": "Meu Pet (Poupy)",
+      "origem_repo": "jarvis_pet_status.py",
+      "resumo_ux_4anos": "Mascote interativo no centro com 3 botões gigantes: comer, banho e carinho.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "jarvis_pet_status.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/pet.js"
+    },
+    {
+      "id": "desenhos",
+      "titulo": "Hora do Desenho (Modo Kiosk)",
+      "origem_repo": "gestao_tempo_midia.py",
+      "resumo_ux_4anos": "Barra visual de tempo + 2 botões gigantes (YouTube Kids e Netflix) presos no Kiosk.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "gestao_tempo_midia.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/desenhos.js"
+    },
+    {
+      "id": "rotinas",
+      "titulo": "Missões e Rotinas do Herói",
+      "origem_repo": "rotinas_companheiro.py",
+      "resumo_ux_4anos": "Checklist visual com ícones grandes (acordar, guardar brinquedos, dormir).",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "rotinas_companheiro.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/rotinas.js"
+    },
+    {
+      "id": "higiene",
+      "titulo": "Missão Higiene",
+      "origem_repo": "higiene_pessoal.py",
+      "resumo_ux_4anos": "Passos ilustrados e divertidos (escovar dentes, lavar mãos, banho).",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "higiene_pessoal.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/higiene.js"
+    },
+    {
+      "id": "alimentacao",
+      "titulo": "Comida de Super-Herói",
+      "origem_repo": "educacao_alimentar.py",
+      "resumo_ux_4anos": "Escolha lúdica de frutas e alimentos saudáveis com feedback sonoro.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "educacao_alimentar.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/alimentacao.js"
+    },
+    {
+      "id": "emocoes",
+      "titulo": "Academia das Emoções",
+      "origem_repo": "academia_emocoes_tech.py",
+      "resumo_ux_4anos": "Carinhas gigantes (feliz, triste, bravo, calmo) para a criança expressar como está.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "academia_emocoes_tech.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/emocoes.js"
+    },
+    {
+      "id": "idiomas",
+      "titulo": "Brincando com Idiomas",
+      "origem_repo": "estudo_idiomas.py",
+      "resumo_ux_4anos": "Cartões visuais simples com pronúncia divertida de palavras básicas.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "estudo_idiomas.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/idiomas.js"
+    },
+    {
+      "id": "recados",
+      "titulo": "Recados dos Pais",
+      "origem_repo": "mensagens_pais.py",
+      "resumo_ux_4anos": "Cartão grande com foto/áudio carinhoso enviado pelos pais.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "mensagens_pais.py"
+      ],
+      "arquivo_destino_js": "static/mobile/games/recados.js"
+    },
+    {
+      "id": "engenharia",
+      "titulo": "Quarto de Engenharia",
+      "origem_repo": "templates/quarto_engenharia.html",
+      "resumo_ux_4anos": "Atividades lúdicas de montar e criar adaptadas para toque.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "quarto_engenharia.html"
+      ],
+      "arquivo_destino_js": "static/mobile/games/engenharia.js"
+    },
+    {
+      "id": "pais",
+      "titulo": "Painel dos Pais (Protegido)",
+      "origem_repo": "templates/painel_pais.html",
+      "resumo_ux_4anos": "Acesso por PIN/segurar 3s para configurar tempo, loja, rotinas e relatórios.",
+      "qtd_itens_detectados": 1,
+      "amostra_itens": [
+        "painel_pais.html"
+      ],
+      "arquivo_destino_js": "static/mobile/games/pais.js"
+    }
+  ]
+}
