@@ -594,4 +594,65 @@ html, body {
     padding: 8px 6px !important;
     justify-content: center !important;
   }
+
+  /* v4.0.23 — Barra superior em uma linha só no celular */
+  .pou-top-bar #top-battery-badge {
+    display: none !important; /* o celular já mostra a bateria na barra do sistema */
+  }
+  .pou-top-bar > div:first-child {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+  }
+  .pou-top-bar .pou-coin-badge,
+  .pou-top-bar .pou-weather-badge {
+    padding: 5px 8px !important;
+  }
+  .pou-top-bar .btn-parents {
+    min-width: 40px !important;
+    padding: 4px 8px !important;
+  }
+
+  /* v4.0.23 — Selo da categoria (SUPER ENERGIA, SKIN...) não cobre mais o nome do item */
+  #armario-grid .toy-card {
+    padding-top: 30px !important;
+  }
+  #armario-grid .toy-card > div:nth-child(2) > div:first-child {
+    padding-right: 0 !important;
+  }
+
+  /* v4.0.23 — Clima de Hoje empilhado no celular (botão não sai mais da tela) */
+  .clima-hoje-card {
+    flex-direction: column !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 16px 12px !important;
+  }
+  .clima-hoje-info {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .clima-hoje-card .big-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .clima-hoje-rodape {
+    flex-direction: column !important;
+    gap: 8px !important;
+    text-align: center !important;
+  }
+}
+
+/* v4.0.23 — Celulares estreitos (até 380px): cabe tudo na barra superior */
+@media (max-width: 380px) {
+  .pou-top-bar #btn-toggle-contrast {
+    display: none !important; /* modo nitidez é recurso do netbook */
+  }
+  .pou-top-bar .pou-coin-badge,
+  .pou-top-bar .pou-weather-badge {
+    padding: 4px 7px !important;
+    font-size: 0.76rem !important;
+  }
+  #top-missions-val {
+    font-size: 0.78rem !important;
+  }
 }

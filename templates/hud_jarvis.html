@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0284c7" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/libs/animate.min.css" />
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.14" />
   <title>J.A.R.V.I.S. Kids OS</title>
   <style>
     @media (max-width: 680px) {
@@ -2122,9 +2121,12 @@
       }
 
       /* Mascote Jarvis proporcional no celular */
-      .lucky-mascot-box svg {
-        max-height: clamp(170px, 32vh, 250px) !important;
-        width: auto !important;
+      /* Largura explícita: com width:auto o SVG encolhia para 0px e o robô sumia */
+      .lucky-mascot-box svg#pou-svg {
+        width: min(64vw, 32dvh, 260px) !important;
+        height: min(64vw, 32dvh, 260px) !important;
+        max-height: none !important;
+        flex: 0 0 auto !important;
       }
 
       /* BOTÃO DE CONVERSA COM O JARVIS: SEMPRE VISÍVEL ACIMA DA BARRA INFERIOR */
@@ -2327,6 +2329,8 @@
       }
     }
   </style>
+  <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.23" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -13008,8 +13012,8 @@
 
               <!-- PAINEL 1: CLIMA DE HOJE COMPACTO -->
               <div id="pane-clima-content" style="flex:1; min-height:280px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div style="background:linear-gradient(135deg, #09172e 0%, #030a16 100%); border:2px solid #38bdf8; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
-                  <div style="display:flex; align-items:center; gap:18px;">
+                <div class="clima-hoje-card" style="background:linear-gradient(135deg, #09172e 0%, #030a16 100%); border:2px solid #38bdf8; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
+                  <div class="clima-hoje-info" style="display:flex; align-items:center; gap:18px;">
                     <span style="font-size:4.5rem; filter:drop-shadow(0 6px 14px rgba(56,189,248,0.5));">${clima.icone || '🌤️'}</span>
                     <div>
                       <div style="font-size:2.8rem; font-weight:900; color:#ffffff; line-height:1;">${clima.temperatura}°C</div>
@@ -13022,7 +13026,7 @@
                     <span>Ouvir Previsão</span>
                   </button>
                 </div>
-                <div style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
+                <div class="clima-hoje-rodape" style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
                   ${badgeClima}
                   <span style="font-size:0.92rem; color:#e0f2fe; font-weight:700;">📍 ${cidadeNome}, ${estadoNome} - ${paisNome}</span>
                 </div>
