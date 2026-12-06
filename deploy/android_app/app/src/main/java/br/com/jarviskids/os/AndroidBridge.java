@@ -11,6 +11,7 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -296,6 +297,46 @@ public class AndroidBridge implements SensorEventListener {
             return false;
         }
         return true;
+    }
+
+    @JavascriptInterface
+    public boolean abrirApp(final String appOuPacote) {
+        if (appOuPacote == null || appOuPacote.trim().isEmpty()) {
+            return false;
+        }
+        final String key = appOuPacote.trim().toLowerCase(Locale.ROOT);
+        final String[] candidatos;
+        final String fallbackUrl;
+        if (key.contains("youtube")) {
+            candidatos = new String[]{"com.google.android.apps.youtube.kids", "com.google.android.youtube"};
+            fallbackUrl = "https://www.youtubekids.com";
+        } else if (key.contains("netflix")) {
+            candidatos = new String[]{"com.netflix.mediaclient"};
+            fallbackUrl = "https://www.netflix.com/Kids";
+        } else {
+            candidatos = new String[]{appOuPacote.trim()};
+            fallbackUrl = "";
+        }
+
+        try {
+            PackageManager pm = activity.getPackageManager();
+            for (String pkg : candidatos) {
+                Intent launch = pm.getLaunchIntentForPackage(pkg);
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(launch);
+                    return true;
+                }
+            }
+            if (!fallbackUrl.isEmpty()) {
+                Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
+                webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(webIntent);
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     @Override

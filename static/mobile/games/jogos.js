@@ -56,6 +56,9 @@
             <button type="button" class="jk-tab-btn" data-f="arcade" style="min-height:46px; font-size:0.85rem;">Arcade</button>
           </div>
           <div id="jk-jogos-grid" class="jk-grid-2"></div>
+          <button type="button" id="jk-btn-classic-mode" class="jk-btn-3d jk-btn-sun" style="min-height:64px; font-size:1rem;">
+            🖥️ Abrir Versão Completa Clássica
+          </button>
         `,
       });
 
@@ -86,6 +89,14 @@
         Core.vibrate(25);
         Core.navigate(b.getAttribute('data-go'));
       });
+
+      const classicBtn = body.querySelector('#jk-btn-classic-mode');
+      if (classicBtn) {
+        classicBtn.addEventListener('click', () => {
+          Core.vibrate(25);
+          global.location.href = '/';
+        });
+      }
 
       render();
     },

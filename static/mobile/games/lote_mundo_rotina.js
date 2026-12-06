@@ -378,9 +378,19 @@
 
       const render = () => {
         const d = DINOSSAUROS[idx];
+        const imgMap = {
+          trex: '/static/images/dinossauros/trex.webp',
+          triceratops: '/static/images/dinossauros/triceratops.webp',
+          braquiossauro: '/static/images/dinossauros/apatosaurus.webp',
+          estegossauro: '/static/images/dinossauros/stegosaurus.webp',
+          pterodactilo: '/static/images/dinossauros/pteranodon.webp',
+        };
+        const imgSrc = imgMap[d.id] || '';
         if (badgeEl) badgeEl.textContent = `${d.emoji} ${idx + 1}/${DINOSSAUROS.length}`;
         cardEl.innerHTML = `
-          <div>${d.svg}</div>
+          <div style="width:150px; height:130px; display:flex; align-items:center; justify-content:center;">
+            ${imgSrc ? `<img src="${imgSrc}" alt="${Core.esc(d.nome)}" style="max-width:140px; max-height:125px; object-fit:contain; border-radius:16px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none;">${d.svg}</div>` : `<div>${d.svg}</div>`}
+          </div>
           <div style="font-size:1.7rem; font-weight:900; color:${d.acento};">${Core.esc(d.nome)}</div>
           <div style="font-size:1rem; font-weight:700; color:var(--jk-on-surface); line-height:1.35;">${Core.esc(d.curiosidade)}</div>
         `;
@@ -898,20 +908,30 @@
             <span style="font-size:2.2rem;">🎬</span>
             <span>Netflix</span>
           </button>
+
+          <button type="button" id="jk-desenhos-ler" class="jk-btn-3d jk-btn-sun" style="display:none; min-height:76px; font-size:1.15rem;">
+            <span>📚 Ler 1 Livro para Liberar!</span>
+          </button>
         `,
       });
 
       const tempoEl = body.querySelector('#jk-desenhos-tempo');
       const statusEl = body.querySelector('#jk-desenhos-status');
+      const lerBtn = body.querySelector('#jk-desenhos-ler');
 
       const state = await Core.apiGet('/api/state', null);
+      let ytUrl = 'https://www.youtubekids.com';
+      let nfUrl = 'https://www.netflix.com/Kids';
       if (state) {
         const perm = state.media_permission || {};
-        if (typeof perm.remaining_sec === 'number') {
-          remainingMin = Math.max(0, Math.ceil(perm.remaining_sec / 60));
+        const secs = perm.remaining_seconds ?? perm.remaining_sec;
+        if (typeof secs === 'number') {
+          remainingMin = Math.max(0, Math.ceil(secs / 60));
         } else if (state.config && typeof state.config.media_daily_minutes === 'number') {
           remainingMin = state.config.media_daily_minutes;
         }
+        if (state.config && state.config.youtube_url) ytUrl = state.config.youtube_url;
+        if (state.config && state.config.netflix_url) nfUrl = state.config.netflix_url;
         if (perm.allowed === false) {
           allowed = false;
           blockMsg = perm.message || 'Hora do cinema encerrada ou aguardando leitura de livro.';
@@ -922,6 +942,13 @@
       statusEl.textContent = allowed
         ? 'Tudo pronto! Escolha onde assistir:'
         : blockMsg;
+      if (!allowed && lerBtn) {
+        lerBtn.style.display = 'inline-flex';
+        lerBtn.addEventListener('click', () => {
+          Core.vibrate(25);
+          Core.navigate('biblioteca');
+        });
+      }
 
       const abrirApp = async (appId, label) => {
         Core.vibrate(35);
@@ -932,19 +959,21 @@
         }
         if (global.AndroidOS && typeof global.AndroidOS.abrirApp === 'function') {
           try {
-            global.AndroidOS.abrirApp(appId);
-            Core.speak(`Abrindo ${label}! Bom desenho!`);
-            Core.toast(`Abrindo ${label}...`);
-            return;
+            const abriu = global.AndroidOS.abrirApp(appId);
+            if (abriu) {
+              Core.speak(`Abrindo ${label}! Bom desenho!`);
+              Core.toast(`Abrindo ${label}...`);
+              return;
+            }
           } catch (_) {}
         }
-        const res = await Core.apiPost('/api/midia/abrir', { app: appId }, { ok: false });
-        if (res && res.ok) {
-          Core.speak(`Abrindo ${label}!`);
-          Core.toast(`${label} aberto!`);
-        } else {
-          Core.speak(`Vamos abrir o ${label}!`);
-          Core.toast(`📺 ${label}: disponível no modo Kiosk!`);
+        const destinoUrl = appId === 'netflix' ? nfUrl : ytUrl;
+        Core.speak(`Abrindo ${label}!`);
+        Core.toast(`Abrindo ${label}...`);
+        try {
+          global.open(destinoUrl, '_blank');
+        } catch (_) {
+          global.location.href = destinoUrl;
         }
       };
 
