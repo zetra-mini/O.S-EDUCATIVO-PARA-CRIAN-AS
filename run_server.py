@@ -613,6 +613,17 @@ def api_pet_alimentar(request: Request):
     return json_response(pet_mgr.alimentar(pontos=pontos, nome_alimento=nome))
 
 
+@app.route("/api/pet/brincar", methods=["POST"])
+def api_pet_brincar(request: Request):
+    data = request.json or {}
+    try:
+        pontos = max(0, min(40, int(data.get("pontos", 20))))
+    except (TypeError, ValueError):
+        pontos = 20
+    jogo = str(data.get("jogo", "Bolinha do Jarvis")).strip()[:60] or "Bolinha do Jarvis"
+    return json_response(pet_mgr.brincar(pontos=pontos, jogo_nome=jogo))
+
+
 @app.route("/api/pet/carinho", methods=["POST"])
 def api_pet_carinho(request: Request):
     return json_response(pet_mgr.fazer_carinho())

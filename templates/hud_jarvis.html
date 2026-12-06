@@ -2331,7 +2331,7 @@
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
   <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.24" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.2.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -7265,6 +7265,7 @@
             face: {
               enabled: modo === 'face_emotion',
               detector: { modelPath: 'blazeface.json', minConfidence: 0.25 },
+              mesh: { enabled: false }, // facemesh nao vem no projeto; emocao usa so o detector + emotion
               emotion: { enabled: modo === 'face_emotion', modelPath: 'emotion.json', minConfidence: 0.20 },
               iris: { enabled: false },
               description: { enabled: false }
@@ -19295,7 +19296,7 @@
           <!-- RODAPÉ DE RECOMPENSA -->
           <div style="background:#071224; border:1.5px solid #1e293b; border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.82rem; font-weight:800; color:#34d399;">
-              ⭐ Cada acerto soma +5 Moedas de Ouro!
+              ⭐ Cada acerto ganha uma moedinha!
             </span>
             <span id="formas-feedback-msg" style="font-size:0.85rem; font-weight:900; color:#facc15;">
               Toque na forma correta!
@@ -19327,15 +19328,15 @@
         setTimeout(() => playTone(784, 200), 220);
 
         try {
-          await fetch('/api/fichas/ganhar', {
+          await fetch('/api/fichas/bonificar', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ quantidade: 5, motivo: `Acertou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}` })
+            body: JSON.stringify({ quantidade: 5, motivo: `Formas: acertou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}` })
           });
           atualizarPoteVisual();
         } catch (e) {}
 
-        speak(`Muito bem! Você encontrou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}! Ganhou 5 moedas!`);
+        speak(`Muito bem! Você encontrou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}! Ganhou uma moedinha!`);
         setTimeout(() => {
           const body = document.getElementById('modal-screen-body');
           if (body) carregarJogoFormasCores(body);
@@ -21496,6 +21497,6 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.1.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.2.0"></script>
 </body>
 </html>

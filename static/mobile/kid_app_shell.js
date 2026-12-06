@@ -1,10 +1,12 @@
 /*
  * JARVIS Kids OS — Casca de Aplicativo para Celular (criança de 4 anos)
  * ---------------------------------------------------------------------
- * Ativa apenas em celulares. Reaproveita todos os jogos do HUD (JOGOS_KATALOGO),
- * mas organiza a navegação como um app:
- *   Início (6 categorias grandes) → Categoria (até 7 atividades) → Jogo em tela cheia
- * e uma barra de abas fixa: Início · Falar · Estrelas · Loja.
+ * Ativa apenas em celulares. Reaproveita todos os jogos do HUD (JOGOS_KATALOGO).
+ *
+ *   Início (estilo bichinho virtual): só o Jarvis grande, os 4 cuidados no topo
+ *   (comer, banho, brincar, dormir) e embaixo: Jogos · FALAR · Loja.
+ *   Jogos → 6 categorias → até 7 atividades → jogo em tela cheia.
+ *
  * O voltar do Android usa o histórico do navegador (pushState/popstate).
  */
 (function () {
@@ -83,24 +85,27 @@
   ];
 
   const COR_PADRAO = '#0284c7';
-  let categoriaAberta = null;
-  let tituloFixo = null; // título curto mostrado no cabeçalho do jogo
+  let tituloFixo = null;      // título curto mostrado no cabeçalho do jogo
+  const pilha = [];           // páginas abertas por cima do Início: 'jogos' e/ou categoria
+  let ignorarProximoPop = false;
 
   // ---------- Utilidades ----------
   function el(tag, attrs, html) {
     const e = document.createElement(tag);
     if (attrs) Object.entries(attrs).forEach(([k, v]) => {
-      if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
     });
     if (html != null) e.innerHTML = html;
     return e;
   }
-  function falar(texto) {
-    try { if (typeof window.speak === 'function') window.speak(texto); } catch (e) {}
-  }
-  function bip(f) {
-    try { if (typeof window.playTone === 'function') window.playTone(f || 660, 70); } catch (e) {}
-  }
+  const chamar = (nome, ...args) => {
+    try { if (typeof window[nome] === 'function') return window[nome](...args); }
+    catch (e) { console.error('[KidApp]', nome, e); }
+  };
+  const falar = t => chamar('speak', t);
+  const bip = f => chamar('playTone', f || 660, 70);
   function nomeCrianca() {
     try {
       const n = (window.appState && window.appState.config && window.appState.config.child_name) || localStorage.getItem('child_name');
@@ -116,55 +121,154 @@
     document.documentElement.style.setProperty('--kid-cor', cor || COR_PADRAO);
   }
 
-  // ---------- Início ----------
+  // ======================================================================
+  // INÍCIO — estilo bichinho virtual
+  // ======================================================================
+  const CUIDADOS = [
+    { id: 'alimentacao', emoji: '🍎', nome: 'Comer', acao: () => chamar('alimentarPouRapido') },
+    { id: 'higiene', emoji: '🛁', nome: 'Banho', acao: () => chamar('darBanhoPouRapido') },
+    { id: 'diversao', emoji: '⚽', nome: 'Brincar', acao: () => chamar('brincarBolaPou') },
+    { id: 'energia', emoji: '😴', nome: 'Dormir', acao: () => chamar('alternarAbajurSonoPou') }
+  ];
+
   function montarInicio() {
+    const topo = document.querySelector('.pou-top-bar');
     const palco = document.getElementById('pou-room-stage');
-    if (!palco || document.getElementById('kid-home')) return;
+    if (!topo || !palco || document.getElementById('kid-care')) return;
 
-    const home = el('section', { id: 'kid-home', 'aria-label': 'Início' });
-    const saudacao = el('button', { type: 'button', id: 'kid-greeting', onclick: () => falar(`Oi, ${nomeCrianca()}! O que vamos fazer hoje?`) },
-      `<span id="kid-greeting-hi">Oi, ${nomeCrianca()}! 👋</span><span id="kid-greeting-sub">O que vamos fazer?</span>`);
-    const grade = el('div', { id: 'kid-cat-grid' });
+    // Estrelas (missões) ao lado das moedas
+    const esquerda = topo.firstElementChild;
+    if (esquerda) {
+      esquerda.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
+        onclick: () => { bip(659); abrirModalCom('⭐ Missões', '#ca8a04', 'abrirModalMissoesHeroi'); } },
+        '<span>⭐</span><span id="kid-stars-val">0</span>'));
+    }
 
+    // Os 4 cuidados (como no bichinho virtual): tocar faz a ação de verdade
+    const cuidados = el('div', { id: 'kid-care', role: 'group', 'aria-label': 'Cuidar do Jarvis' });
+    CUIDADOS.forEach(c => {
+      cuidados.appendChild(el('button', { type: 'button', class: 'kid-care-btn', 'data-need': c.id, 'aria-label': c.nome,
+        style: '--nivel: 100%;',
+        onclick: (ev) => { bip(700); c.acao(); animarToque(ev.currentTarget); } },
+        `<span class="kid-care-ring"></span><span class="kid-care-emoji">${c.emoji}</span>`));
+    });
+    palco.insertBefore(cuidados, palco.firstChild);
+
+    // Balão de fala do Jarvis (o HUD usa estes ids em mostrarFalaPou)
+    if (!document.getElementById('pou-floating-bubble')) {
+      const balao = el('div', { id: 'pou-floating-bubble', style: 'display:none;' }, '<span id="pou-bubble-text"></span>');
+      const mascote = document.getElementById('pou-mascot');
+      palco.insertBefore(balao, mascote || null);
+    }
+  }
+
+  function animarToque(b) {
+    b.classList.remove('kid-pop'); void b.offsetWidth; b.classList.add('kid-pop');
+  }
+
+  // Níveis do Jarvis (0 a 100, 100 = satisfeito)
+  function atualizarCuidados(pet) {
+    if (!pet) return;
+    CUIDADOS.forEach(c => {
+      const b = document.querySelector(`.kid-care-btn[data-need="${c.id}"]`);
+      if (!b || pet[c.id] == null) return;
+      const v = Math.max(0, Math.min(100, Number(pet[c.id]) || 0));
+      b.style.setProperty('--nivel', v + '%');
+      b.classList.toggle('precisa', v < 35);
+      b.classList.toggle('medio', v >= 35 && v < 65);
+    });
+    const dormir = document.querySelector('.kid-care-btn[data-need="energia"] .kid-care-emoji');
+    if (dormir) dormir.textContent = pet.modo_dormir ? '☀️' : '😴';
+  }
+  function carregarCuidados() {
+    fetch('/api/pet/status').then(r => r.json()).then(atualizarCuidados).catch(() => {});
+  }
+  function envolverStatusPou() {
+    const original = window.atualizarStatusPou;
+    if (typeof original !== 'function' || original.__kid) return;
+    const f = function (pet) { const r = original.apply(this, arguments); atualizarCuidados(pet); return r; };
+    f.__kid = true;
+    window.atualizarStatusPou = f;
+  }
+
+  // Missões pendentes (o HUD escreve "Missões (5)" no selo do topo)
+  function observarMissoes() {
+    const fonte = document.getElementById('top-missions-val');
+    const alvo = () => document.getElementById('kid-stars-val');
+    const copiar = () => {
+      const m = (fonte && fonte.textContent || '').match(/\d+/);
+      if (alvo()) alvo().textContent = m ? m[0] : '0';
+    };
+    if (fonte) new MutationObserver(copiar).observe(fonte, { childList: true, characterData: true, subtree: true });
+    copiar();
+  }
+
+  // O que o Jarvis fala também aparece no balão (criança vê e ouve)
+  function envolverFala() {
+    const original = window.speak;
+    if (typeof original !== 'function' || original.__kid) return;
+    const f = function (texto) {
+      if (texto && !modalAberto() && !pilha.length) chamar('mostrarFalaPou', String(texto).slice(0, 140));
+      return original.apply(this, arguments);
+    };
+    f.__kid = true;
+    window.speak = f;
+  }
+
+  // ======================================================================
+  // PÁGINAS: Jogos (6 categorias) e Categoria (atividades)
+  // ======================================================================
+  function montarPaginas() {
+    if (document.getElementById('kid-page-jogos')) return;
+
+    const jogos = el('section', { id: 'kid-page-jogos', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0284c7; --cat-dark:#075985;' },
+      `<header class="kid-page-header">
+         <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
+         <div class="kid-page-title"><span>🎮</span><span>Jogos</span></div>
+         <span class="kid-page-spacer"></span>
+       </header>
+       <div id="kid-cat-grid"></div>`);
+    const grade = jogos.querySelector('#kid-cat-grid');
     CATEGORIAS.forEach(cat => {
-      const b = el('button', { type: 'button', class: 'kid-cat-tile', 'aria-label': cat.nome,
+      grade.appendChild(el('button', { type: 'button', class: 'kid-cat-tile', 'aria-label': cat.nome,
         style: `--tile:${cat.cor}; --tile-dark:${cat.escura};`, onclick: () => abrirCategoria(cat.id) },
-        `<span class="kid-cat-emoji">${cat.emoji}</span><span class="kid-cat-name">${cat.nome}</span>`);
-      grade.appendChild(b);
+        `<span class="kid-cat-emoji">${cat.emoji}</span><span class="kid-cat-name">${cat.nome}</span>`));
     });
 
-    home.appendChild(saudacao);
-    home.appendChild(grade);
-    palco.appendChild(home);
-
-    // Atualiza o nome quando o estado do servidor carregar
-    setTimeout(() => {
-      const hi = document.getElementById('kid-greeting-hi');
-      if (hi) hi.textContent = `Oi, ${nomeCrianca()}! 👋`;
-    }, 2500);
-  }
-
-  // ---------- Tela da categoria ----------
-  function montarTelaCategoria() {
-    if (document.getElementById('kid-cat-screen')) return;
-    const tela = el('section', { id: 'kid-cat-screen', 'aria-hidden': 'true' },
-      `<header id="kid-cat-header">
-         <button type="button" id="kid-cat-back" aria-label="Voltar">⬅</button>
-         <div id="kid-cat-title"><span id="kid-cat-title-emoji"></span><span id="kid-cat-title-text"></span></div>
-         <span style="width:52px"></span>
+    const categoria = el('section', { id: 'kid-cat-screen', class: 'kid-page', 'aria-hidden': 'true' },
+      `<header class="kid-page-header">
+         <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
+         <div class="kid-page-title"><span id="kid-cat-title-emoji"></span><span id="kid-cat-title-text"></span></div>
+         <span class="kid-page-spacer"></span>
        </header>
        <div id="kid-cat-list"></div>`);
-    document.body.appendChild(tela);
-    tela.querySelector('#kid-cat-back').addEventListener('click', () => { bip(523); history.back(); });
+
+    [jogos, categoria].forEach(p => {
+      p.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
+      document.body.appendChild(p);
+    });
   }
 
-  function abrirCategoria(catId, semHistorico) {
+  function mostrarPagina(id, mostrar) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.classList.toggle('open', mostrar);
+    p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+  }
+
+  function abrirJogos() {
+    bip(659);
+    if (pilha[pilha.length - 1] === 'jogos') return;
+    pilha.push('jogos');
+    mostrarPagina('kid-page-jogos', true);
+    history.pushState({ kidPage: 'jogos' }, '');
+    falar('Do que vamos brincar?');
+  }
+
+  function abrirCategoria(catId) {
     const cat = CATEGORIAS.find(c => c.id === catId);
     if (!cat) return;
-    bip(659);
-    categoriaAberta = cat;
-    definirCor(cat.cor);
-
+    bip(700);
     const tela = document.getElementById('kid-cat-screen');
     tela.style.setProperty('--cat', cat.cor);
     tela.style.setProperty('--cat-dark', cat.escura);
@@ -176,56 +280,63 @@
     const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
     cat.itens.filter(it => existentes.some(j => j.id === it.id)).forEach(it => {
       lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
-        onclick: () => abrirAtividade(cat, it) },
+        onclick: () => { bip(784); chamar('acionarJogoMenu', it.id); } },
         `<span class="kid-act-emoji">${it.emoji}</span><span class="kid-act-name">${it.nome}</span>`));
     });
-
-    tela.classList.add('open');
-    tela.setAttribute('aria-hidden', 'false');
     lista.scrollTop = 0;
-    marcarAba('inicio');
-    if (!semHistorico) history.pushState({ kidCat: cat.id }, '');
+
+    pilha.push('cat:' + cat.id);
+    definirCor(cat.cor);
+    mostrarPagina('kid-cat-screen', true);
+    history.pushState({ kidPage: 'cat', id: cat.id }, '');
     falar(cat.fala);
   }
 
-  function fecharCategoria() {
-    const tela = document.getElementById('kid-cat-screen');
-    if (tela) { tela.classList.remove('open'); tela.setAttribute('aria-hidden', 'true'); }
-    categoriaAberta = null;
-    definirCor(COR_PADRAO);
+  function fecharTopo() {
+    const topo = pilha.pop();
+    if (!topo) return;
+    if (topo === 'jogos') mostrarPagina('kid-page-jogos', false);
+    else { mostrarPagina('kid-cat-screen', false); definirCor(COR_PADRAO); }
   }
 
-  // Sai da categoria sem esperar o evento do histórico (usado pelas abas)
-  let ignorarProximoPop = false;
-  function sairDaCategoria() {
-    if (!categoriaAberta) return;
-    fecharCategoria();
+  // Fecha todas as páginas e volta ao Início (usado pelos botões de baixo)
+  function voltarAoInicio() {
+    const n = pilha.length;
+    if (!n) return;
+    while (pilha.length) fecharTopo();
     ignorarProximoPop = true;
-    history.back();
+    history.go(-n);
   }
 
   window.addEventListener('popstate', () => {
     if (ignorarProximoPop) { ignorarProximoPop = false; return; }
-    // Com um jogo aberto, o voltar fecha o jogo e mantém a categoria
-    if (modalAberto() && typeof window.voltarTelaModal === 'function') {
-      window.voltarTelaModal();
-      if (categoriaAberta) history.pushState({ kidCat: categoriaAberta.id }, '');
+    // Com um jogo aberto, o voltar fecha o jogo e mantém a página atual
+    if (modalAberto()) {
+      chamar('voltarTelaModal');
+      const t = pilha[pilha.length - 1];
+      if (t) history.pushState({ kidPage: t }, '');
       return;
     }
-    if (categoriaAberta) fecharCategoria();
+    fecharTopo();
   });
 
-  // ---------- Abrir atividade ----------
-  function abrirAtividade(cat, item) {
-    bip(784);
-    if (typeof window.acionarJogoMenu === 'function') window.acionarJogoMenu(item.id);
+  // ======================================================================
+  // JOGO EM TELA CHEIA: nome curto e cor da categoria
+  // ======================================================================
+  function aplicarTituloFixo() {
+    const t = document.getElementById('modal-title');
+    if (t && tituloFixo && t.textContent !== tituloFixo) t.textContent = tituloFixo;
   }
-
-  // Qualquer jogo aberto pelo catálogo (inclusive fora das categorias) ganha nome curto e cor
+  function abrirModalCom(titulo, cor, funcao) {
+    definirCor(cor);
+    tituloFixo = titulo;
+    chamar(funcao);
+    aplicarTituloFixo();
+  }
   function envolverAcionarJogo() {
     const original = window.acionarJogoMenu;
     if (typeof original !== 'function' || original.__kid) return;
-    const envolvido = function (id) {
+    const f = function (id) {
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
         if (it) { definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`; break; }
@@ -234,23 +345,8 @@
       aplicarTituloFixo();
       return r;
     };
-    envolvido.__kid = true;
-    window.acionarJogoMenu = envolvido;
-  }
-
-  function abrirAba(id, tituloCurto, cor, fn) {
-    sairDaCategoria();
-    definirCor(cor);
-    tituloFixo = tituloCurto;
-    marcarAba(id);
-    try { fn(); } catch (e) { console.error(e); }
-    aplicarTituloFixo();
-  }
-
-  // Mantém o cabeçalho do jogo curto e legível (os títulos originais são longos e em caixa alta)
-  function aplicarTituloFixo() {
-    const t = document.getElementById('modal-title');
-    if (t && tituloFixo && t.textContent !== tituloFixo) t.textContent = tituloFixo;
+    f.__kid = true;
+    window.acionarJogoMenu = f;
   }
   function observarModal() {
     const t = document.getElementById('modal-title');
@@ -259,51 +355,42 @@
     if (m) new MutationObserver(() => {
       if (!m.classList.contains('open')) {
         tituloFixo = null;
-        marcarAba('inicio');
-        definirCor(categoriaAberta ? categoriaAberta.cor : COR_PADRAO);
+        const topo = pilha[pilha.length - 1];
+        const cat = topo && topo.startsWith('cat:') ? CATEGORIAS.find(c => 'cat:' + c.id === topo) : null;
+        definirCor(cat ? cat.cor : COR_PADRAO);
+        carregarCuidados();
       }
     }).observe(m, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // ---------- Barra de abas ----------
-  function montarAbas() {
+  // ======================================================================
+  // BARRA DE BAIXO: Jogos · FALAR · Loja
+  // ======================================================================
+  function montarBarra() {
     if (document.getElementById('kid-tabbar')) return;
     const nav = el('nav', { id: 'kid-tabbar', 'aria-label': 'Menu principal' });
 
-    const aba = (id, emoji, nome, onclick) => el('button', { type: 'button', class: 'kid-tab', 'data-tab': id, onclick },
-      `<span class="kid-tab-emoji">${emoji}</span><span class="kid-tab-name">${nome}</span>`);
-
-    nav.appendChild(aba('inicio', '🏠', 'Início', () => {
-      bip(587);
-      sairDaCategoria();
-      marcarAba('inicio');
-    }));
+    nav.appendChild(el('button', { type: 'button', class: 'kid-tab', 'data-tab': 'jogos', 'aria-label': 'Jogos', onclick: abrirJogos },
+      '<span class="kid-tab-emoji">🎮</span><span class="kid-tab-name">Jogos</span>'));
 
     // Reaproveita o botão original de falar (mantém o estado "Ouvindo você...")
     const falarBtn = document.getElementById('btn-hero-talk');
     if (falarBtn) {
       falarBtn.classList.add('kid-tab', 'kid-tab-talk');
-      falarBtn.addEventListener('click', sairDaCategoria, true);
+      falarBtn.addEventListener('click', voltarAoInicio, true);
       nav.appendChild(falarBtn);
       encurtarRotuloFalar(falarBtn);
     }
 
-    nav.appendChild(aba('estrelas', '⭐', 'Estrelas', () => {
-      bip(659);
-      abrirAba('estrelas', '⭐ Estrelas', '#ca8a04', () => window.abrirModalMissoesHeroi && window.abrirModalMissoesHeroi());
-    }));
-    nav.appendChild(aba('loja', '🎁', 'Loja', () => {
-      bip(659);
-      abrirAba('loja', '🎁 Loja', '#0d9488', () => window.abrirLojaTesouro && window.abrirLojaTesouro());
-    }));
+    nav.appendChild(el('button', { type: 'button', class: 'kid-tab', 'data-tab': 'loja', 'aria-label': 'Loja',
+      onclick: () => { bip(659); voltarAoInicio(); abrirModalCom('🎁 Loja', '#0d9488', 'abrirLojaTesouro'); } },
+      '<span class="kid-tab-emoji">🎁</span><span class="kid-tab-name">Loja</span>'));
 
     document.body.appendChild(nav);
-    marcarAba('inicio');
   }
 
-  // Rótulo curto na aba (o HUD escreve frases longas como "Ouvindo você... (Toque p/ enviar)")
+  // Rótulo curto (o HUD escreve frases longas como "Ouvindo você... (Toque p/ enviar)")
   function encurtarRotuloFalar(btn) {
-    if (!btn) return;
     const curto = () => {
       const lbl = btn.querySelector('#hero-talk-label');
       if (!lbl) return;
@@ -313,19 +400,15 @@
       else if (/pensando/i.test(t)) n = 'Pensando…';
       else if (/falando/i.test(t)) n = 'Parar';
       if (t !== n) lbl.textContent = n;
+      btn.classList.toggle('kid-talk-ativo', n !== 'Falar');
     };
-    // Observa o botão inteiro: o HUD às vezes recria o rótulo
     new MutationObserver(curto).observe(btn, { childList: true, characterData: true, subtree: true });
     curto();
   }
 
-  function marcarAba(id) {
-    document.querySelectorAll('#kid-tabbar .kid-tab[data-tab]').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-tab') === id);
-    });
-  }
-
-  // ---------- Inicialização ----------
+  // ======================================================================
+  // INICIALIZAÇÃO
+  // ======================================================================
   function iniciar() {
     definirCor(COR_PADRAO);
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -333,15 +416,20 @@
     meta.setAttribute('content', '#0b1324');
 
     montarInicio();
-    montarTelaCategoria();
-    montarAbas();
+    montarPaginas();
+    montarBarra();
     observarModal();
+    observarMissoes();
     envolverAcionarJogo();
+    envolverStatusPou();
+    envolverFala();
+    carregarCuidados();
+    setInterval(() => { if (!document.hidden) carregarCuidados(); }, 60000);
     history.replaceState({ kidHome: true }, '');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirCategoria, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, voltarAoInicio, CATEGORIAS };
 })();
