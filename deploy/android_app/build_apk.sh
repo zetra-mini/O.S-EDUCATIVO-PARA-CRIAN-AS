@@ -24,7 +24,7 @@ rm -rf "$PYTHON_APP_DIR"
 mkdir -p "$PYTHON_APP_DIR"
 for pyfile in "$ROOT_DIR"/*.py; do
     base="$(basename "$pyfile")"
-    if [ "$base" != "jarvis_os.py" ] && [ "$base" != "simulador_web.py" ]; then
+    if [ "$base" != "jarvis_os.py" ] && [ "$base" != "simulador_web.py" ] && [ "$base" != "construir.py" ]; then
         cp "$pyfile" "$PYTHON_APP_DIR/"
     fi
 done

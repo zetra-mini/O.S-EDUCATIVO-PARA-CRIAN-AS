@@ -35,3 +35,6 @@ deploy/android_app/.gradle/
 deploy/android_app/build/
 _backup_mobile_master/
 
+
+# Android: caminho do SDK de cada computador e saída do construir.py
+deploy/android_app/local.properties
