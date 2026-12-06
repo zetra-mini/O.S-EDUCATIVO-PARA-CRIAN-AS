@@ -119,6 +119,38 @@
     }
   }
 
+  function robotSvg(opts) {
+    const o = opts || {};
+    const size = Number(o.size) || 170;
+    const eyeColor = o.listening ? '#10B981' : (o.speaking ? '#FACC15' : '#00F0FF');
+    return `
+      <svg class="jk-mascot-svg" style="width:${size}px; height:${size}px;" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="jkBodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#DCE8F8"/>
+          </linearGradient>
+        </defs>
+        <line x1="110" y1="22" x2="110" y2="44" stroke="#0057B9" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="110" cy="18" r="10" fill="${eyeColor}" stroke="#0057B9" stroke-width="3"/>
+        <rect x="34" y="72" width="16" height="44" rx="8" fill="#1D6FE0"/>
+        <rect x="170" y="72" width="16" height="44" rx="8" fill="#1D6FE0"/>
+        <rect x="46" y="44" width="128" height="94" rx="36" fill="url(#jkBodyGrad)" stroke="#0057B9" stroke-width="5"/>
+        <rect x="60" y="60" width="100" height="62" rx="22" fill="#0A1628"/>
+        <circle cx="88" cy="87" r="11" fill="${eyeColor}"/>
+        <circle cx="84" cy="83" r="3.5" fill="#FFFFFF"/>
+        <circle cx="132" cy="87" r="11" fill="${eyeColor}"/>
+        <circle cx="128" cy="83" r="3.5" fill="#FFFFFF"/>
+        <path d="M92 104 Q110 116 128 104" fill="none" stroke="${eyeColor}" stroke-width="5" stroke-linecap="round"/>
+        <rect x="64" y="142" width="92" height="58" rx="26" fill="url(#jkBodyGrad)" stroke="#0057B9" stroke-width="5"/>
+        <circle cx="110" cy="171" r="16" fill="#0A1628" stroke="#FEA619" stroke-width="4"/>
+        <polygon points="110,161 119,177 101,177" fill="${eyeColor}"/>
+        <rect x="36" y="150" width="18" height="36" rx="9" fill="#FFFFFF" stroke="#0057B9" stroke-width="4"/>
+        <rect x="166" y="150" width="18" height="36" rx="9" fill="#FFFFFF" stroke="#0057B9" stroke-width="4"/>
+      </svg>
+    `;
+  }
+
   global.JarvisMobileCore = {
     vibrate,
     speak,
@@ -129,5 +161,6 @@
     renderSubScreen,
     setRoot,
     navigate,
+    robotSvg,
   };
 })(window);

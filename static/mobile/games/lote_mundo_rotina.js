@@ -1492,42 +1492,56 @@
             <div id="jk-recado-texto" style="font-size:1.3rem; font-weight:800; line-height:1.45; color:var(--jk-on-surface);"></div>
           </div>
 
-          <button type="button" id="jk-recado-ouvir" class="jk-btn-3d jk-btn-primary" style="min-height:88px; font-size:1.35rem;">
+          <button type="button" id="jk-recado-ouvir" class="jk-btn-3d jk-btn-primary" style="min-height:80px; font-size:1.3rem;">
             Ouvir 🔊
+          </button>
+          <button type="button" id="jk-recado-lido" class="jk-btn-3d jk-btn-listening" style="min-height:72px; font-size:1.2rem;">
+            ✅ Já li! Voltar
           </button>
         `,
       });
 
       const autorEl = body.querySelector('#jk-recado-autor');
       const textoEl = body.querySelector('#jk-recado-texto');
+      let temNovo = false;
 
-      let data = await Core.apiGet('/api/mensagens', null);
-      if (!data || (!data.texto && !data.conteudo_texto && !Array.isArray(data) && !data.mensagens)) {
-        const novas = await Core.apiGet('/api/mensagens/novas', null);
-        if (novas && (novas.texto || novas.conteudo_texto)) data = novas;
+      const novas = await Core.apiGet('/api/mensagens/novas', null);
+      if (novas && (novas.id || novas.texto || novas.conteudo_texto)) {
+        temNovo = true;
+        nota = {
+          id: novas.id || 0,
+          remetente: novas.remetente || novas.autor || 'Papai e Mamãe',
+          texto: novas.texto || novas.conteudo_texto || FALLBACK_RECADO.texto,
+        };
+      } else {
+        nota = {
+          id: 0,
+          remetente: 'Papai e Mamãe',
+          texto: 'Nenhum recado novo agora! Você já viu todos com carinho.',
+        };
       }
 
-      if (data) {
-        const picked = Array.isArray(data) ? data[0] : (Array.isArray(data.mensagens) ? data.mensagens[0] : data);
-        if (picked && (picked.texto || picked.conteudo_texto)) {
-          nota = {
-            id: picked.id || 0,
-            remetente: picked.remetente || picked.autor || 'Papai e Mamãe',
-            texto: picked.texto || picked.conteudo_texto,
-          };
-        }
-      }
-
-      autorEl.textContent = `De: ${nota.remetente}`;
+      autorEl.textContent = temNovo ? `De: ${nota.remetente}` : 'Tudo em dia!';
       textoEl.textContent = nota.texto;
+
+      const marcarComoLido = async () => {
+        if (nota.id) {
+          await Core.apiPost('/api/mensagens/marcar_aberta', { id: nota.id }, { ok: false });
+          nota.id = 0;
+        }
+      };
 
       body.querySelector('#jk-recado-ouvir').addEventListener('click', () => {
         Core.vibrate(35);
         playNotes([{ freq: 587, dur: 0.12, step: 0.12 }, { freq: 784, dur: 0.2 }]);
         Core.speak(`Recado de ${nota.remetente}: ${nota.texto}`);
-        if (nota.id) {
-          Core.apiPost('/api/mensagens/marcar_aberta', { id: nota.id }, { ok: false });
-        }
+        marcarComoLido();
+      });
+
+      body.querySelector('#jk-recado-lido').addEventListener('click', async () => {
+        Core.vibrate(25);
+        await marcarComoLido();
+        Core.navigate('home');
       });
     },
     unmount() {

@@ -76,7 +76,7 @@
           <header class="jk-topbar">
             <div class="jk-topbar-pills">
               <span class="jk-pill jk-pill-sun" role="status" aria-label="Moedas">
-                <span aria-hidden="true">🪙</span>
+                <span aria-hidden="true">⭐</span>
                 <span id="jk-coins-val">${state.coins}</span>
               </span>
               <span class="jk-pill jk-pill-sky">
@@ -103,7 +103,7 @@
             <section class="jk-stage-wrap" aria-label="Sala do Jarvis">
               <button type="button" id="jk-mascot-btn" class="jk-stage-card">
                 <div class="jk-stage-canvas">
-                  ${svgMascoteJarvis()}
+                  ${global.JarvisMobileCore && typeof global.JarvisMobileCore.robotSvg === 'function' ? global.JarvisMobileCore.robotSvg({ size: 175 }) : svgMascoteJarvis()}
                 </div>
                 <div class="jk-stage-mood">
                   <span aria-hidden="true">❤️</span>
@@ -142,6 +142,18 @@
           const weatherEl = container.querySelector('#jk-weather-val');
           if (weatherEl && data.clima && data.clima.temp_c !== undefined) {
             weatherEl.textContent = `${Math.round(data.clima.temp_c)}°`;
+          }
+        }
+        const resMsg = await fetch('/api/mensagens/novas');
+        if (resMsg.ok) {
+          const msg = await resMsg.json();
+          const noteBtn = container.querySelector('#jk-btn-note');
+          if (noteBtn) {
+            if (msg && msg.id) {
+              noteBtn.innerHTML = '<span aria-hidden="true">💌</span><span>Novo Recado!</span>';
+            } else {
+              noteBtn.style.opacity = '0.82';
+            }
           }
         }
       } catch (_) {}
