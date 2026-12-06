@@ -215,7 +215,7 @@ html.kid-app .kid-page {
   z-index: 760;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, var(--cat) 0 120px, var(--kid-fundo) 120px);
+  background: var(--kid-fundo);
   transform: translateX(100%);
   visibility: hidden;
   transition: transform 0.22s ease-out, visibility 0s linear 0.22s;
@@ -227,11 +227,20 @@ html.kid-app .kid-page.open {
 }
 html.kid-app #kid-cat-screen { z-index: 770; }
 html.kid-app .kid-page-header {
+  /* é um <header>: anula a altura fixa da barra antiga do HUD (56px/44px) */
+  height: auto;
+  min-height: calc(74px + var(--kid-safe-t));
+  border-bottom: none;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(10px + var(--kid-safe-t)) 14px 14px;
+  gap: 8px;
+  padding: calc(10px + var(--kid-safe-t)) 14px 12px;
+  margin-bottom: 8px;
   background: var(--cat);
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 5px 0 var(--cat-dark, rgba(0, 0, 0, 0.25));
 }
 html.kid-app .kid-page-spacer { width: 52px; }
 html.kid-app .kid-page-back,
@@ -262,11 +271,13 @@ html.kid-app .kid-page-title {
   gap: 10px;
   font-family: var(--kid-fonte);
   color: #fff;
-  font-size: 1.7rem;
+  font-size: clamp(1.25rem, 6.4vw, 1.7rem);
   font-weight: 900;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  min-width: 0;
+  white-space: nowrap;
 }
-html.kid-app .kid-page-title span:first-child { font-size: 2.1rem; }
+html.kid-app .kid-page-title span:first-child { font-size: clamp(1.5rem, 8vw, 2.1rem); }
 
 html.kid-app #kid-cat-grid {
   flex: 1 1 auto;
@@ -461,9 +472,10 @@ html.kid-app #activity-modal .big-btn:active { transform: scale(0.96); }
 @media (orientation: landscape) and (max-height: 520px) {
   html.kid-app { --kid-tab-h: 64px; }
   html.kid-app #pou-room-stage { flex-direction: row !important; justify-content: center !important; }
-  html.kid-app #kid-care { flex-direction: column; gap: 8px; }
+  /* 2 x 2 ao lado do Jarvis: cabe até em celular pequeno deitado (320px de altura) */
+  html.kid-app #kid-care { display: grid; grid-template-columns: repeat(2, 52px); gap: 10px; align-content: center; }
   html.kid-app .kid-care-btn { width: 52px; height: 52px; }
-  html.kid-app #pou-mascot svg#pou-svg { width: 38dvh !important; height: 38dvh !important; }
+  html.kid-app #pou-mascot svg#pou-svg { width: min(54dvh, 44vw) !important; height: min(54dvh, 44vw) !important; }
   html.kid-app #pou-floating-bubble { position: absolute; top: 6px; right: 12px; max-width: 40%; }
   html.kid-app #kid-cat-grid { grid-template-columns: repeat(3, 1fr); }
   html.kid-app #kid-cat-list { grid-template-columns: repeat(4, 1fr); }

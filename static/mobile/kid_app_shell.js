@@ -32,26 +32,28 @@
 
   // ---------- Organização das atividades ----------
   // id = id do JOGOS_KATALOGO; nome = nome curto que a criança entende.
+  // kid: jogo refeito para 4 anos (kid_games.js). avancado: só aparece se os pais liberarem.
   const CATEGORIAS = [
     { id: 'ler', nome: 'Ler', emoji: '📚', cor: '#f97316', escura: '#c2410c', fala: 'Vamos ler!',
       itens: [
+        { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤' },
         { id: 'historias', nome: 'Histórias', emoji: '📖' },
-        { id: 'letras', nome: 'Letras', emoji: '🔤' },
         { id: 'idiomas', nome: 'Inglês', emoji: '🌎' },
         { id: 'diccao', nome: 'Falar Bem', emoji: '🗣️' },
         { id: 'leitner', nome: 'Baú Mágico', emoji: '🎁' }
       ] },
     { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
       itens: [
-        { id: 'contar', nome: 'Contar', emoji: '✋' },
-        { id: 'matematica', nome: 'Continhas', emoji: '➕' },
-        { id: 'formas', nome: 'Formas', emoji: '🔷' },
+        { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
+        { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
         { id: 'relogio', nome: 'Relógio', emoji: '⏰' },
-        { id: 'xadrez', nome: 'Xadrez', emoji: '♞' }
+        { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
+        { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
       ] },
     { id: 'descobrir', nome: 'Descobrir', emoji: '🌍', cor: '#16a34a', escura: '#15803d', fala: 'Vamos descobrir o mundo!',
       itens: [
-        { id: 'animais', nome: 'Animais', emoji: '🦁' },
+        { id: 'kid_bichos', kid: 'bichos_explorar', nome: 'Sons dos Bichos', emoji: '🦁' },
+        { id: 'kid_bicho_som', kid: 'bichos_som', nome: 'Que Bicho É?', emoji: '🔊' },
         { id: 'dinossauros', nome: 'Dinos', emoji: '🦖' },
         { id: 'solar', nome: 'Planetas', emoji: '🪐' },
         { id: 'clima', nome: 'Clima', emoji: '⛅' },
@@ -62,6 +64,7 @@
     { id: 'criar', nome: 'Criar', emoji: '🎨', cor: '#db2777', escura: '#be185d', fala: 'Vamos criar!',
       itens: [
         { id: 'pintura', nome: 'Pintar', emoji: '🖌️' },
+        { id: 'kid_cores', kid: 'cores', nome: 'Cores', emoji: '🌈' },
         { id: 'musica', nome: 'Música', emoji: '🎹' },
         { id: 'engenharia', nome: 'Robô', emoji: '🤖' }
       ] },
@@ -75,14 +78,18 @@
     { id: 'brincar', nome: 'Brincar', emoji: '🎮', cor: '#dc2626', escura: '#b91c1c', fala: 'Hora de brincar!',
       itens: [
         { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
+        { id: 'detetive', nome: '7 Erros', emoji: '🔍' },
         { id: 'corrida_turbo', nome: 'Corrida', emoji: '🏎️' },
         { id: 'circuito_neon', nome: 'Cobrinha', emoji: '🐍' },
-        { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀' },
-        { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱' },
-        { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🧑‍🚀' },
-        { id: 'detetive', nome: '7 Erros', emoji: '🔍' }
+        { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀', avancado: true },
+        { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
+        { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🧑‍🚀', avancado: true }
       ] }
   ];
+  const AVANCADOS = CATEGORIAS.flatMap(c => c.itens.filter(i => i.avancado).map(i => i.id));
+  // appState é um "let" global do HUD: não fica em window, mas é visível pelo nome entre scripts
+  const estadoHud = () => (typeof appState !== 'undefined' ? appState : window.appState);
+  const avancadosLiberados = () => { const st = estadoHud(); return !!(st && st.config && st.config.jogos_avancados); };
 
   const COR_PADRAO = '#0284c7';
   let tituloFixo = null;      // título curto mostrado no cabeçalho do jogo
@@ -108,7 +115,8 @@
   const bip = f => chamar('playTone', f || 660, 70);
   function nomeCrianca() {
     try {
-      const n = (window.appState && window.appState.config && window.appState.config.child_name) || localStorage.getItem('child_name');
+      const st = estadoHud();
+      const n = (st && st.config && st.config.child_name) || localStorage.getItem('child_name');
       if (n && !/super her|pequeno inventor/i.test(n)) return n;
     } catch (e) {}
     return 'Campeão';
@@ -278,11 +286,15 @@
     const lista = document.getElementById('kid-cat-list');
     lista.innerHTML = '';
     const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
-    cat.itens.filter(it => existentes.some(j => j.id === it.id)).forEach(it => {
-      lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
-        onclick: () => { bip(784); chamar('acionarJogoMenu', it.id); } },
-        `<span class="kid-act-emoji">${it.emoji}</span><span class="kid-act-name">${it.nome}</span>`));
-    });
+    const liberados = avancadosLiberados();
+    cat.itens
+      .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
+      .filter(it => !it.avancado || liberados)
+      .forEach(it => {
+        lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
+          onclick: () => abrirItem(cat, it) },
+          `<span class="kid-act-emoji">${it.emoji}</span><span class="kid-act-name">${it.nome}</span>`));
+      });
     lista.scrollTop = 0;
 
     pilha.push('cat:' + cat.id);
@@ -323,6 +335,18 @@
   // ======================================================================
   // JOGO EM TELA CHEIA: nome curto e cor da categoria
   // ======================================================================
+  function abrirItem(cat, it) {
+    bip(784);
+    if (it.kid && window.KidGames) {
+      definirCor(cat.cor);
+      tituloFixo = `${it.emoji} ${it.nome}`;
+      window.KidGames.abrir(it.kid);
+      aplicarTituloFixo();
+    } else {
+      chamar('acionarJogoMenu', it.id);
+    }
+  }
+
   function aplicarTituloFixo() {
     const t = document.getElementById('modal-title');
     if (t && tituloFixo && t.textContent !== tituloFixo) t.textContent = tituloFixo;
@@ -337,6 +361,11 @@
     const original = window.acionarJogoMenu;
     if (typeof original !== 'function' || original.__kid) return;
     const f = function (id) {
+      // Jogos de criança maior ficam bloqueados até os pais liberarem
+      if (AVANCADOS.includes(id) && !avancadosLiberados()) {
+        falar('Esse jogo é para crianças maiores. Vamos brincar de outra coisa?');
+        return;
+      }
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
         if (it) { definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`; break; }

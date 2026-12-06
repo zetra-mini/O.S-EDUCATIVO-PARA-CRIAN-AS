@@ -4,6 +4,7 @@ import os
 import platform
 import shutil
 import subprocess
+import tempfile
 try:
     import tkinter as tk
 except Exception:
@@ -16,6 +17,11 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
 os.makedirs(DATA_DIR, exist_ok=True)
 USAGE_PATH = os.path.join(DATA_DIR, "uso_diario.json")
+
+# Perfil separado só para o vídeo (YouTube Kids / Netflix). Assim o navegador do vídeo
+# roda num processo próprio, que pode ser fechado sem derrubar o Chromium do kiosk,
+# onde o próprio Jarvis está aberto.
+CINEMA_PERFIL = os.path.join(tempfile.gettempdir(), "jarvis-cinema-perfil")
 
 
 class MediaTimeManager:
@@ -223,12 +229,12 @@ class MediaTimeManager:
         sys_name = platform.system().lower()
 
         if sys_name == "linux":
+            os.makedirs(CINEMA_PERFIL, exist_ok=True)
             browsers = [
-                ["chromium", f"--app={url}", "--start-fullscreen", "--process-per-site"],
-                ["chromium-browser", f"--app={url}", "--start-fullscreen", "--process-per-site"],
-                ["firefox-esr", "--kiosk", url],
-                ["firefox", "--kiosk", url],
-                ["falkon", "-f", url],
+                ["chromium", f"--app={url}", "--start-fullscreen", "--process-per-site", f"--user-data-dir={CINEMA_PERFIL}"],
+                ["chromium-browser", f"--app={url}", "--start-fullscreen", "--process-per-site", f"--user-data-dir={CINEMA_PERFIL}"],
+                ["firefox-esr", "--new-instance", "--profile", CINEMA_PERFIL, "--kiosk", url],
+                ["firefox", "--new-instance", "--profile", CINEMA_PERFIL, "--kiosk", url],
             ]
             for cmd in browsers:
                 if shutil.which(cmd[0]):
@@ -261,12 +267,16 @@ class MediaTimeManager:
                 except Exception:
                     pass
         self.browser_proc = None
-        if platform.system().lower() == "linux":
+        if platform.system().lower() == "linux" and shutil.which("pkill"):
+            # Fecha só os processos do navegador do vídeo (perfil próprio).
+            # Antes era "pkill -f firefox|chromium|falkon", que derrubava também o
+            # Chromium do kiosk e fechava o Jarvis sempre que uma atividade era fechada.
             try:
                 subprocess.run(
-                    ["pkill", "-f", "firefox|chromium|falkon"],
+                    ["pkill", "-f", CINEMA_PERFIL],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    timeout=3,
                 )
             except Exception:
                 pass

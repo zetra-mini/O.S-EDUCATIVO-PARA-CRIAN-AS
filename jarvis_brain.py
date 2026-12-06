@@ -51,6 +51,9 @@ DEFAULT_CONFIG = {
     "media_end_time": "17:00",
     "media_daily_minutes": 25,
     "require_book_before_media": True,
+    # Jogos que exigem reflexo rápido ou raciocínio avançado (Xadrez, Continhas, Naves, Blocos, Voar).
+    # Desligado: a criança pequena não vê esses jogos no celular. Os pais podem ligar no painel.
+    "jogos_avancados": False,
     "netflix_url": "https://www.netflix.com/Kids",
     "youtube_url": "https://www.youtubekids.com",
     "custom_books": [],

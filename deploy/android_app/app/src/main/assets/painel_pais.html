@@ -966,6 +966,11 @@
         📚 Exigir a leitura de pelo menos 1 livro mágico antes de liberar YouTube / Netflix
       </label>
 
+      <label style="color:#fbbf24; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px;">
+        <input type="checkbox" id="adm-jogos-avancados" style="width:20px; height:20px; flex:0 0 auto; margin-top:2px;" />
+        <span>🎮 Liberar jogos para crianças maiores no celular (Xadrez, Continhas, Naves, Blocos e Voar). Desligado, a criança pequena não vê esses jogos.</span>
+      </label>
+
       <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="salvarConfiguracoesAdmin()">
         💾 Salvar Regras de Cinema
       </button>
@@ -1720,6 +1725,9 @@
         const chkBook = document.getElementById('adm-req-book');
         if (chkBook && document.activeElement !== chkBook) chkBook.checked = !!adminConfig.require_book_before_media;
 
+        const chkAvancados = document.getElementById('adm-jogos-avancados');
+        if (chkAvancados && document.activeElement !== chkAvancados) chkAvancados.checked = !!adminConfig.jogos_avancados;
+
         const savedProv = adminConfig.active_provider || adminConfig.mode || 'ollama';
         const pillName = document.getElementById('admin-active-pill-name');
         if (pillName) pillName.textContent = NOMES_PROVEDORES_AI[savedProv] || savedProv;
@@ -1991,7 +1999,8 @@
         media_start_time: (document.getElementById('adm-start-time')?.value || '').trim() || '16:00',
         media_end_time: (document.getElementById('adm-end-time')?.value || '').trim() || '17:00',
         media_daily_minutes: parseInt(document.getElementById('adm-daily-mins')?.value, 10) || 25,
-        require_book_before_media: !!document.getElementById('adm-req-book')?.checked
+        require_book_before_media: !!document.getElementById('adm-req-book')?.checked,
+        jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked
       };
 
       // Preserva o provedor ativo previamente configurado sem sobrescrever

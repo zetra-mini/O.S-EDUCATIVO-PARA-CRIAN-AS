@@ -1,0 +1,423 @@
+/*
+ * JARVIS Kids OS — Jogos para crianças de 4 anos (celular)
+ * ---------------------------------------------------------
+ * Regras de todos os jogos daqui:
+ *   • Nada para ler: o Jarvis fala a pergunta e o botão 🔊 repete.
+ *   • Uma tarefa por tela, com 3 ou 4 figuras grandes.
+ *   • Errar não tira nada: a figura balança, o Jarvis incentiva e, depois de
+ *     2 erros, a resposta certa pisca para ajudar.
+ *   • 5 rodadas curtas e uma comemoração no fim (deixa o Jarvis mais feliz).
+ *
+ * Abre dentro da tela de atividade do HUD (pushModalScreen), então o botão
+ * voltar, o voltar do Android e o cabeçalho colorido funcionam igual aos outros jogos.
+ */
+(function () {
+  'use strict';
+
+  const RODADAS = 5;
+  let sessao = 0;          // invalida timers de um jogo que já foi fechado
+  let audioAtual = null;   // som de bicho tocando
+
+  // ---------- Utilidades ----------
+  const chamar = (nome, ...args) => {
+    try { if (typeof window[nome] === 'function') return window[nome](...args); }
+    catch (e) { console.error('[KidGames]', nome, e); }
+  };
+  const falar = t => chamar('speak', t);
+  const tom = (f, d) => chamar('playTone', f, d || 120);
+  const embaralhar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const sortear = (lista, n, excluir) => embaralhar(lista.filter(x => !excluir || !excluir.includes(x))).slice(0, n);
+  const escolher = lista => lista[Math.floor(Math.random() * lista.length)];
+
+  function nomeCrianca() {
+    try {
+      // appState é um "let" global do HUD: visível pelo nome, mas não em window
+      const st = typeof appState !== 'undefined' ? appState : window.appState;
+      const n = (st && st.config && st.config.child_name) || '';
+      if (n && !/super her|pequeno inventor/i.test(n)) return n;
+    } catch (e) {}
+    return 'Campeão';
+  }
+  function pararSom() {
+    if (audioAtual) { try { audioAtual.pause(); audioAtual.src = ''; } catch (e) {} audioAtual = null; }
+  }
+  function tocarSom(url, aoTerminar) {
+    pararSom();
+    const a = new Audio(url);
+    audioAtual = a;
+    let feito = false;
+    const fim = () => { if (feito) return; feito = true; if (aoTerminar) aoTerminar(); };
+    a.addEventListener('ended', fim);
+    a.addEventListener('error', fim);
+    setTimeout(fim, 4500); // sons longos não travam o jogo
+    const p = a.play();
+    if (p && p.catch) p.catch(fim);
+  }
+  function confete() {
+    if (typeof window.confetti !== 'function') return;
+    try { window.confetti({ particleCount: 70, spread: 75, origin: { y: 0.65 }, disableForReducedMotion: true }); } catch (e) {}
+  }
+  function recompensar(jogo) {
+    fetch('/api/pet/brincar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jogo, pontos: 15 })
+    }).then(r => r.json()).then(d => {
+      if (d && d.status) chamar('atualizarStatusPou', d.status);
+      chamar('atualizarPoteVisual');
+    }).catch(() => {});
+  }
+
+  // ======================================================================
+  // DADOS
+  // ======================================================================
+  const BICHOS = [
+    { id: 'leao', nome: 'Leão', art: 'o', emoji: '🦁' },
+    { id: 'gato', nome: 'Gato', art: 'o', emoji: '🐱' },
+    { id: 'cachorro', nome: 'Cachorro', art: 'o', emoji: '🐶' },
+    { id: 'vaca', nome: 'Vaca', art: 'a', emoji: '🐮' },
+    { id: 'cavalo', nome: 'Cavalo', art: 'o', emoji: '🐴' },
+    { id: 'pato', nome: 'Pato', art: 'o', emoji: '🦆' },
+    { id: 'sapo', nome: 'Sapo', art: 'o', emoji: '🐸' },
+    { id: 'elefante', nome: 'Elefante', art: 'o', emoji: '🐘' },
+    { id: 'passaro', nome: 'Passarinho', art: 'o', emoji: '🐦' },
+    { id: 'coruja', nome: 'Coruja', art: 'a', emoji: '🦉' },
+    { id: 'urso', nome: 'Urso', art: 'o', emoji: '🐻' },
+    { id: 'mico', nome: 'Macaco', art: 'o', emoji: '🐒' },
+    { id: 'arara', nome: 'Arara', art: 'a', emoji: '🦜' },
+    { id: 'pinguim', nome: 'Pinguim', art: 'o', emoji: '🐧' },
+    { id: 'golfinho', nome: 'Golfinho', art: 'o', emoji: '🐬' },
+    { id: 'baleia', nome: 'Baleia', art: 'a', emoji: '🐋' },
+    { id: 'jacare', nome: 'Jacaré', art: 'o', emoji: '🐊' },
+    { id: 'onca', nome: 'Onça', art: 'a', emoji: '🐆' }
+  ];
+  const somBicho = id => `/static/sounds/animais/${id}.mp3`;
+
+  const CORES = [
+    { id: 'vermelho', nome: 'vermelho', hex: '#ef4444' },
+    { id: 'azul', nome: 'azul', hex: '#3b82f6' },
+    { id: 'amarelo', nome: 'amarelo', hex: '#facc15' },
+    { id: 'verde', nome: 'verde', hex: '#22c55e' },
+    { id: 'laranja', nome: 'laranja', hex: '#f97316' },
+    { id: 'roxo', nome: 'roxo', hex: '#a855f7' },
+    { id: 'rosa', nome: 'rosa', hex: '#ec4899' },
+    { id: 'marrom', nome: 'marrom', hex: '#92400e' }
+  ];
+
+  const FORMAS = [
+    { id: 'circulo', nome: 'círculo', art: 'no', svg: '<circle cx="50" cy="50" r="42"/>' },
+    { id: 'quadrado', nome: 'quadrado', art: 'no', svg: '<rect x="10" y="10" width="80" height="80" rx="6"/>' },
+    { id: 'triangulo', nome: 'triângulo', art: 'no', svg: '<polygon points="50,8 94,90 6,90"/>' },
+    { id: 'estrela', nome: 'estrela', art: 'na', svg: '<polygon points="50,5 61,38 96,38 68,59 78,93 50,72 22,93 32,59 4,38 39,38"/>' },
+    { id: 'coracao', nome: 'coração', art: 'no', svg: '<path d="M50 90 C10 62 4 38 18 22 C30 9 46 14 50 28 C54 14 70 9 82 22 C96 38 90 62 50 90Z"/>' },
+    { id: 'retangulo', nome: 'retângulo', art: 'no', svg: '<rect x="4" y="26" width="92" height="48" rx="5"/>' }
+  ];
+  const CORES_FORMAS = ['#ef4444', '#3b82f6', '#facc15', '#22c55e', '#f97316', '#a855f7', '#ec4899'];
+
+  const LETRAS = [
+    { l: 'A', p: 'Abelha', e: '🐝' }, { l: 'E', p: 'Estrela', e: '⭐' }, { l: 'I', p: 'Ilha', e: '🏝️' },
+    { l: 'O', p: 'Ovo', e: '🥚' }, { l: 'U', p: 'Uva', e: '🍇' },
+    { l: 'B', p: 'Bola', e: '⚽' }, { l: 'C', p: 'Casa', e: '🏠' }, { l: 'D', p: 'Dado', e: '🎲' },
+    { l: 'F', p: 'Flor', e: '🌸' }, { l: 'G', p: 'Gato', e: '🐱' }, { l: 'J', p: 'Jacaré', e: '🐊' },
+    { l: 'L', p: 'Leão', e: '🦁' }, { l: 'M', p: 'Maçã', e: '🍎' }, { l: 'N', p: 'Navio', e: '🚢' },
+    { l: 'P', p: 'Pato', e: '🦆' }, { l: 'R', p: 'Rato', e: '🐭' }, { l: 'S', p: 'Sol', e: '☀️' },
+    { l: 'T', p: 'Tomate', e: '🍅' }, { l: 'V', p: 'Vaca', e: '🐮' }, { l: 'Z', p: 'Zebra', e: '🦓' }
+  ];
+  const VOGAIS = LETRAS.slice(0, 5);
+  const COR_LETRA = ['#f97316', '#3b82f6', '#22c55e', '#ec4899', '#a855f7', '#eab308'];
+
+  const COISAS_CONTAR = [
+    { e: '🍎', plural: 'maçãs', f: true }, { e: '🍌', plural: 'bananas', f: true },
+    { e: '⭐', plural: 'estrelas', f: true }, { e: '🐟', plural: 'peixinhos', f: false },
+    { e: '🚗', plural: 'carrinhos', f: false }, { e: '🎈', plural: 'balões', f: false },
+    { e: '🐥', plural: 'pintinhos', f: false }, { e: '🍓', plural: 'morangos', f: false }
+  ];
+  const NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+  const numPorExtenso = (n, fem) => (fem && n === 1) ? 'uma' : (fem && n === 2) ? 'duas' : NUM[n];
+
+  // ======================================================================
+  // MOTOR DO QUIZ (perguntar → tocar na figura certa)
+  // ======================================================================
+  function abrirQuiz(def) {
+    const minhaSessao = ++sessao;
+    pararSom();
+    const vivo = () => minhaSessao === sessao && document.querySelector(`.kg-root[data-s="${minhaSessao}"]`);
+    const depois = (ms, fn) => setTimeout(() => { if (vivo()) fn(); }, ms);
+
+    const limpar = () => { if (minhaSessao === sessao) { sessao++; pararSom(); } };
+
+    chamar('pushModalScreen', def.titulo, (body) => {
+      body.innerHTML = '';
+      const root = document.createElement('div');
+      root.className = 'kg-root';
+      root.dataset.s = String(minhaSessao);
+      body.appendChild(root);
+
+      let rodada = 0;
+      let atual = null;
+      let erros = 0;
+      let travado = false;
+
+      function estrelasHtml() {
+        let h = '';
+        for (let i = 0; i < RODADAS; i++) h += `<span class="kg-star${i < rodada ? ' on' : ''}">★</span>`;
+        return h;
+      }
+
+      function montarRodada() {
+        erros = 0;
+        travado = false;
+        atual = def.rodada(rodada);
+        const ops = atual.opcoes;
+        const cols = atual.cols || (ops.length === 4 ? 2 : 3);
+        root.innerHTML = `
+          <div class="kg-top">
+            <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${RODADAS}">${estrelasHtml()}</div>
+            <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
+          </div>
+          <div class="kg-main kg-n${ops.length}">
+            <div class="kg-prompt">${atual.prompt}</div>
+            <div class="kg-options" style="--cols:${cols}">
+              ${ops.map(o => `<button type="button" class="kg-opt ${o.classe || ''}" data-id="${o.id}" aria-label="${o.nome}">${o.html}</button>`).join('')}
+            </div>
+          </div>`;
+        root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); perguntar(); });
+        root.querySelectorAll('.kg-opt').forEach(b => b.addEventListener('click', () => tocar(b)));
+        perguntar();
+      }
+
+      function perguntar() {
+        if (atual.som) tocarSom(atual.som, () => { if (vivo()) falar(atual.fala); });
+        else falar(atual.fala);
+      }
+
+      function tocar(botao) {
+        if (travado || botao.classList.contains('kg-dim')) return;
+        const id = botao.dataset.id;
+        if (id === String(atual.certa)) {
+          travado = true;
+          pararSom();
+          botao.classList.add('kg-ok');
+          rodada++;
+          root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < rodada));
+          tom(523, 90); setTimeout(() => tom(659, 90), 90); setTimeout(() => tom(784, 160), 180);
+          confete();
+          const espera = atual.aoAcertar ? atual.aoAcertar(root, falar) : (falar(atual.elogio), 1900);
+          depois(espera, () => (rodada >= RODADAS ? fim() : montarRodada()));
+        } else {
+          erros++;
+          tom(220, 160);
+          botao.classList.add('kg-no');
+          setTimeout(() => { botao.classList.remove('kg-no'); botao.classList.add('kg-dim'); }, 450);
+          falar(escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
+          if (erros >= 2) {
+            const certo = root.querySelector(`.kg-opt[data-id="${atual.certa}"]`);
+            if (certo) certo.classList.add('kg-hint');
+          }
+        }
+      }
+
+      function fim() {
+        recompensar(def.nomeJogo);
+        const nome = nomeCrianca();
+        root.innerHTML = `
+          <div class="kg-end">
+            <div class="kg-trophy">🏆</div>
+            <div class="kg-end-title">Parabéns, ${nome}!</div>
+            <div class="kg-end-stars">${'<span>★</span>'.repeat(RODADAS)}</div>
+            <div class="kg-end-actions">
+              <button type="button" class="kg-big kg-again"><span>🔁</span><span>De novo</span></button>
+              <button type="button" class="kg-big kg-exit"><span>🏠</span><span>Sair</span></button>
+            </div>
+          </div>`;
+        confete(); setTimeout(confete, 500);
+        tom(523, 120); setTimeout(() => tom(659, 120), 140); setTimeout(() => tom(784, 120), 280); setTimeout(() => tom(1047, 260), 420);
+        falar(`Parabéns, ${nome}! Você ganhou cinco estrelas! O Jarvis ficou muito feliz!`);
+        root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); rodada = 0; montarRodada(); });
+        root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); chamar('voltarTelaModal'); });
+      }
+
+      montarRodada();
+    }, true, limpar);
+  }
+
+  // ======================================================================
+  // OS JOGOS
+  // ======================================================================
+  const JOGOS = {};
+
+  // 🔊 Adivinhe o bicho pelo som
+  JOGOS.bichos_som = () => {
+    let usados = [];
+    abrirQuiz({
+      titulo: '🔊 Que Bicho É?',
+      nomeJogo: 'Que bicho é',
+      rodada: (i) => {
+        if (i === 0) usados = [];
+        const certo = sortear(BICHOS, 1, usados)[0];
+        usados.push(certo);
+        const opcoes = embaralhar([certo, ...sortear(BICHOS, 2, [certo])]);
+        return {
+          som: somBicho(certo.id),
+          fala: 'Que bicho faz esse barulho?',
+          elogio: `Isso! É ${certo.art} ${certo.nome.toLowerCase()}!`,
+          prompt: '<div class="kg-speaker">🔊</div>',
+          certa: certo.id,
+          cols: 3,
+          opcoes: opcoes.map(b => ({ id: b.id, nome: b.nome, html: `<span class="kg-emoji">${b.emoji}</span><span class="kg-label">${b.nome}</span>` }))
+        };
+      }
+    });
+  };
+
+  // 🔢 Contar de 1 a 5 (e um pouco mais no fim)
+  JOGOS.contar = () => {
+    abrirQuiz({
+      titulo: '✋ Contar',
+      nomeJogo: 'Contar',
+      rodada: (i) => {
+        const max = [3, 4, 5, 5, 6][i] || 5;
+        const n = 1 + Math.floor(Math.random() * max);
+        const coisa = escolher(COISAS_CONTAR);
+        const outros = sortear([1, 2, 3, 4, 5, 6, 7].filter(x => x !== n && Math.abs(x - n) <= 3), 2);
+        const cols = n <= 3 ? n : n === 4 ? 2 : 3;
+        const linhas = Math.ceil(n / cols);
+        const itens = Array.from({ length: n }, (_, k) => `<span class="kg-count-item" data-k="${k}">${coisa.e}</span>`).join('');
+        return {
+          fala: `Quantos ${coisa.plural} tem aqui? Toque no número!`.replace('Quantos', coisa.f ? 'Quantas' : 'Quantos'),
+          prompt: `<div class="kg-count" style="--cc:${cols}; --cr:${linhas}">${itens}</div>`,
+          certa: n,
+          cols: 3,
+          opcoes: embaralhar([n, ...outros]).map(x => ({ id: x, nome: String(x), classe: 'kg-num', html: `<span class="kg-digit">${x}</span>` })),
+          aoAcertar: (root, dizer) => {
+            // Conta junto com a criança, acendendo cada objeto
+            const passos = [];
+            for (let k = 1; k <= n; k++) passos.push(numPorExtenso(k, coisa.f));
+            dizer(`${passos.join(', ')}! São ${numPorExtenso(n, coisa.f)} ${coisa.plural}! Muito bem!`);
+            root.querySelectorAll('.kg-count-item').forEach((el, k) => setTimeout(() => el.classList.add('lit'), 450 * k + 200));
+            return 450 * n + 2200;
+          }
+        };
+      }
+    });
+  };
+
+  // 🎨 Cores
+  JOGOS.cores = () => {
+    let usadas = [];
+    abrirQuiz({
+      titulo: '🎨 Cores',
+      nomeJogo: 'Cores',
+      rodada: (i) => {
+        if (i === 0) usadas = [];
+        const certa = sortear(CORES, 1, usadas)[0];
+        usadas.push(certa);
+        const ops = embaralhar([certa, ...sortear(CORES, 3, [certa])]);
+        return {
+          fala: `Toque na cor ${certa.nome}!`,
+          elogio: `Isso! ${certa.nome[0].toUpperCase() + certa.nome.slice(1)}!`,
+          prompt: '<div class="kg-big-emoji">🎨</div>',
+          certa: certa.id,
+          cols: 2,
+          opcoes: ops.map(c => ({ id: c.id, nome: c.nome, html: `<span class="kg-color" style="--c:${c.hex}"></span>` }))
+        };
+      }
+    });
+  };
+
+  // 🔷 Formas
+  JOGOS.formas = () => {
+    let usadas = [];
+    abrirQuiz({
+      titulo: '🔷 Formas',
+      nomeJogo: 'Formas',
+      rodada: (i) => {
+        if (i === 0) usadas = [];
+        const certa = sortear(FORMAS, 1, usadas)[0];
+        usadas.push(certa);
+        const ops = embaralhar([certa, ...sortear(FORMAS, 3, [certa])]);
+        const cores = sortear(CORES_FORMAS, 4);
+        return {
+          fala: `Toque ${certa.art} ${certa.nome}!`,
+          elogio: `Muito bem! Esse é ${certa.art === 'na' ? 'a' : 'o'} ${certa.nome}!`,
+          prompt: '<div class="kg-big-emoji">🔷</div>',
+          certa: certa.id,
+          cols: 2,
+          opcoes: ops.map((f, k) => ({ id: f.id, nome: f.nome, html: `<svg class="kg-shape" viewBox="0 0 100 100" fill="${cores[k]}" aria-hidden="true">${f.svg}</svg>` }))
+        };
+      }
+    });
+  };
+
+  // 🔤 Letras: primeiro as vogais, depois outras letras
+  JOGOS.letras = () => {
+    let usadas = [];
+    abrirQuiz({
+      titulo: '🔤 Letras',
+      nomeJogo: 'Letras',
+      rodada: (i) => {
+        if (i === 0) usadas = [];
+        const banco = i < 3 ? VOGAIS : LETRAS;
+        const certa = sortear(banco, 1, usadas)[0];
+        usadas.push(certa);
+        const ops = embaralhar([certa, ...sortear(banco === VOGAIS ? VOGAIS : LETRAS, 2, [certa])]);
+        return {
+          fala: `Toque na letra ${certa.l}! ${certa.l} de ${certa.p}!`,
+          elogio: `Isso! ${certa.l} de ${certa.p}!`,
+          prompt: `<div class="kg-word"><span class="kg-big-emoji">${certa.e}</span><span class="kg-word-text"><b>${certa.p[0]}</b>${certa.p.slice(1)}</span></div>`,
+          certa: certa.l,
+          cols: 3,
+          opcoes: ops.map((x, k) => ({ id: x.l, nome: 'Letra ' + x.l, classe: 'kg-letter-opt', html: `<span class="kg-letter" style="color:${COR_LETRA[(LETRAS.indexOf(x) + k) % COR_LETRA.length]}">${x.l}</span>` }))
+        };
+      }
+    });
+  };
+
+  // 🦁 Sons dos bichos: brincar livre, toca o som e fala o nome
+  JOGOS.bichos_explorar = () => {
+    const minhaSessao = ++sessao;
+    pararSom();
+    chamar('pushModalScreen', '🦁 Sons dos Bichos', (body) => {
+      body.innerHTML = `
+        <div class="kg-root kg-explore" data-s="${minhaSessao}">
+          <div class="kg-explore-grid">
+            ${BICHOS.map(b => `<button type="button" class="kg-explore-card" data-id="${b.id}" aria-label="${b.nome}"><span class="kg-emoji">${b.emoji}</span><span class="kg-label">${b.nome}</span></button>`).join('')}
+          </div>
+        </div>`;
+      falar('Toque num bichinho para ouvir o som dele!');
+      body.querySelectorAll('.kg-explore-card').forEach(card => card.addEventListener('click', () => {
+        const b = BICHOS.find(x => x.id === card.dataset.id);
+        body.querySelectorAll('.kg-explore-card.tocando').forEach(c => c.classList.remove('tocando'));
+        card.classList.add('tocando');
+        chamar('pararTodosAudiosESpeech');
+        tocarSom(somBicho(b.id), () => {
+          if (minhaSessao !== sessao) return;
+          card.classList.remove('tocando');
+          falar(`${b.art === 'a' ? 'A' : 'O'} ${b.nome.toLowerCase()}!`);
+        });
+      }));
+    }, true, () => { if (minhaSessao === sessao) { sessao++; pararSom(); } });
+  };
+
+  // Marca o corpo da tela quando um jogo daqui está aberto (o CSS tira as margens)
+  function observarCorpo() {
+    const body = document.getElementById('modal-body');
+    if (!body) return;
+    const marcar = () => body.classList.toggle('kg-host', !!body.querySelector(':scope > .kg-root'));
+    new MutationObserver(marcar).observe(body, { childList: true });
+    marcar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observarCorpo);
+  else observarCorpo();
+
+  window.KidGames = {
+    abrir(id) {
+      const f = JOGOS[id];
+      if (!f) return false;
+      f();
+      return true;
+    },
+    existe: id => !!JOGOS[id],
+    lista: () => Object.keys(JOGOS)
+  };
+})();
