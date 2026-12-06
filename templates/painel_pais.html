@@ -971,6 +971,18 @@
         <span>🎮 Liberar jogos para crianças maiores no celular (Xadrez, Continhas, Naves, Blocos e Voar). Desligado, a criança pequena não vê esses jogos.</span>
       </label>
 
+      <!-- Só aparece no app Android: o Jarvis precisa de permissão para voltar por cima do vídeo -->
+      <div id="adm-cinema-android" style="display:none; margin-top:10px; padding:12px; border-radius:12px; border:1.5px solid #38bdf8; background:rgba(56,189,248,0.08);">
+        <div style="font-weight:800; color:#7dd3fc;">📱 Fechar o desenho quando o tempo acabar</div>
+        <div style="font-size:0.88rem; color:#cbd5e1; margin:6px 0 8px; line-height:1.4;">
+          No celular, o YouTube Kids e a Netflix abrem nos apps de verdade e o Jarvis conta o tempo.
+          Para o Jarvis voltar sozinho para a frente quando o tempo acaba, permita
+          <b>"Sobrepor a outros apps"</b> (ou use o Modo Empresarial). Sem isso, ele só avisa por voz e notificação.
+        </div>
+        <div id="adm-cinema-android-status" style="font-weight:700; margin-bottom:8px;"></div>
+        <button type="button" class="btn" id="adm-cinema-android-btn" onclick="permitirFecharVideoAndroid()">✅ Permitir</button>
+      </div>
+
       <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="salvarConfiguracoesAdmin()">
         💾 Salvar Regras de Cinema
       </button>
@@ -1986,6 +1998,36 @@
         sBox.textContent = 'Falha ao comunicar com o servidor do Jarvis.';
       }
     }
+
+    // ---- Celular (APK): permissão para o Jarvis voltar por cima do YouTube Kids / Netflix ----
+    function atualizarCardCinemaAndroid() {
+      const card = document.getElementById('adm-cinema-android');
+      const os = window.AndroidOS;
+      if (!card || !os || typeof os.podeFecharVideo !== 'function') return;
+      card.style.display = 'block';
+      let pode = false;
+      try { pode = !!os.podeFecharVideo(); } catch (e) {}
+      let apps = {};
+      try { apps = JSON.parse(os.appsDeVideo()); } catch (e) {}
+      const st = document.getElementById('adm-cinema-android-status');
+      const faltando = [!apps.youtube_kids ? 'YouTube Kids' : '', !apps.netflix ? 'Netflix' : ''].filter(Boolean);
+      if (st) {
+        st.innerHTML = (pode ? '<span style="color:#4ade80;">✔ Permitido: o Jarvis volta quando o tempo acaba.</span>'
+                             : '<span style="color:#fbbf24;">⚠ Ainda não permitido.</span>')
+          + (faltando.length ? `<br><span style="color:#cbd5e1; font-weight:600;">Apps não instalados: ${faltando.join(' e ')}.</span>` : '');
+      }
+      const btn = document.getElementById('adm-cinema-android-btn');
+      if (btn) btn.style.display = pode ? 'none' : '';
+    }
+    function permitirFecharVideoAndroid() {
+      try { window.AndroidOS.pedirPermissaoFecharVideo(); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarCardCinemaAndroid(); });
+    window.addEventListener('load', () => {
+      atualizarCardCinemaAndroid();
+      // os pais estão aqui: pede para mostrar a notificação "faltam X minutos" (Android 13+)
+      try { if (window.AndroidOS && window.AndroidOS.pedirPermissaoNotificacoes) window.AndroidOS.pedirPermissaoNotificacoes(); } catch (e) {}
+    });
 
     async function salvarConfiguracoesAdmin() {
       const payload = {

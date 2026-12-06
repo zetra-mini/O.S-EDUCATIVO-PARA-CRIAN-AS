@@ -127,6 +127,31 @@ public class MainActivity extends Activity {
             androidBridge.onResume();
         }
         ativarModoEmpresarialSeAutorizado();
+        tratarRetornoDoCinema();
+    }
+
+    /**
+     * A criança voltou do YouTube Kids/Netflix (sozinha ou porque o tempo acabou):
+     * para o cronômetro nativo e avisa a tela do Jarvis ("voltou" ou "fim").
+     */
+    private void tratarRetornoDoCinema() {
+        String evento = CinemaService.consumirEvento();
+        if (CinemaService.isContando()) {
+            CinemaService.parar(this);
+            if (evento == null) evento = "voltou";
+        }
+        if (evento == null || webView == null) return;
+        CinemaService.limparAvisos(this);
+        final String js = "if(window.onCinemaVoltou)window.onCinemaVoltou('" + evento + "');";
+        webView.postDelayed(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        }, 600L);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
     @Override
@@ -157,7 +182,9 @@ public class MainActivity extends Activity {
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
             boolean ativarKiosk = isModoKiosk() && servidorPronto && !kioskPausado;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
-                dpm.setLockTaskPackages(admin, new String[]{getPackageName()});
+                // YouTube Kids e Netflix podem abrir dentro do Modo Empresarial (Hora do Desenho)
+                dpm.setLockTaskPackages(admin, new String[]{
+                        getPackageName(), AndroidBridge.PKG_YOUTUBE_KIDS, AndroidBridge.PKG_NETFLIX});
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     dpm.setStatusBarDisabled(admin, ativarKiosk);
                 }

@@ -212,6 +212,7 @@ class MediaTimeManager:
         return {
             "allowed": True,
             "remaining_sec": remaining_sec,
+            "total_sec": total_allowed_sec,
             "schedule": f"{start_str} às {end_str}",
         }
 

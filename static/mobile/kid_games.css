@@ -291,6 +291,97 @@
 .kg-explore-card:active { transform: translateY(5px); box-shadow: none; }
 .kg-explore-card.tocando { background: #fef08a; animation: kgWiggle 0.5s ease-in-out infinite; }
 
+/* ---------- Hora do Desenho (YouTube Kids / Netflix) ---------- */
+.cine-root { justify-content: center; }
+.cine-carregando { margin: auto; font-size: clamp(4rem, 20vmin, 8rem); animation: kgPulse 1.2s ease-in-out infinite; }
+.cine-tempo {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2.5vmin, 14px);
+  padding: clamp(8px, 2vmin, 12px) clamp(12px, 3.5vmin, 20px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.cine-relogio { font-size: clamp(1.6rem, 7vmin, 2.4rem); line-height: 1; }
+.cine-barra {
+  flex: 1 1 auto;
+  height: clamp(16px, 4vmin, 24px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.cine-barra-cheia { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+.cine-tempo-txt { font-weight: 900; font-size: clamp(1rem, 4.5vmin, 1.4rem); white-space: nowrap; }
+.cine-opcoes {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--kg-gap);
+}
+.cine-opcoes.cine-um { grid-template-rows: minmax(0, 1fr); }
+.cine-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  border: none;
+  border-radius: clamp(22px, 6vmin, 34px);
+  margin-bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 3cqh, 16px);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.cine-yt { background: #ffffff; color: #0f172a; box-shadow: 0 7px 0 #cbd5e1, 0 12px 22px rgba(0, 0, 0, 0.35); }
+.cine-nf { background: #141414; color: #ffffff; box-shadow: 0 7px 0 #000000, 0 12px 22px rgba(0, 0, 0, 0.35); border: 3px solid #e50914; }
+.cine-btn:active { transform: translateY(6px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.cine-logo svg { display: block; height: 4rem; height: min(46cqh, 42cqw); width: auto; }
+.cine-nome { font-weight: 900; font-size: 1.4rem; font-size: max(1.15rem, min(13cqh, 10cqw)); line-height: 1.1; }
+.cine-bloqueio {
+  margin: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vmin, 20px);
+  text-align: center;
+}
+.cine-bloqueio-emoji { font-size: clamp(4.5rem, 24vmin, 9rem); line-height: 1; }
+.cine-bloqueio-titulo { font-size: clamp(1.5rem, 7vmin, 2.4rem); font-weight: 900; line-height: 1.15; }
+.cine-bloqueio-sub { font-size: clamp(1rem, 4.5vmin, 1.4rem); font-weight: 700; color: #cbd5e1; }
+.cine-uma-acao { grid-template-columns: minmax(0, 1fr); width: min(100%, 320px); }
+.cine-assistindo .cine-tempo { width: min(100%, 520px); box-sizing: border-box; margin: 0 auto; }
+/* Avisos por cima de tudo: "chegou a hora do desenho" e "o desenho acabou" */
+.cine-aviso {
+  width: min(100%, 460px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 3vmin, 18px);
+  padding: clamp(18px, 5vmin, 32px);
+  border-radius: 28px;
+  background: #0f172a;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
+  color: #ffffff;
+  text-align: center;
+  font-family: "Nunito", "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.cine-aviso-emoji { font-size: clamp(4rem, 20vmin, 7rem); line-height: 1; }
+.cine-aviso-titulo { font-size: clamp(1.6rem, 7.5vmin, 2.5rem); font-weight: 900; line-height: 1.15; color: #fde047; }
+.cine-aviso-sub { font-size: clamp(1rem, 4.5vmin, 1.3rem); font-weight: 700; line-height: 1.35; }
+.cine-aviso .kg-end-actions { width: 100%; }
+
 /* ---------- Celular deitado: pergunta à esquerda, respostas à direita ---------- */
 @media (orientation: landscape) {
   .kg-main,
@@ -302,6 +393,9 @@
   .kg-main.kg-n3 .kg-options { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
   .kg-main.kg-n3 .kg-opt { aspect-ratio: auto; max-height: none; height: 72%; }
   .kg-trophy { font-size: clamp(3rem, 22vmin, 6rem); }
+  .cine-opcoes { grid-template-rows: minmax(0, 1fr); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cine-opcoes.cine-um { grid-template-columns: minmax(0, 1fr); }
+  .cine-bloqueio-emoji, .cine-aviso-emoji { font-size: clamp(3rem, 18vmin, 6rem); }
 }
 
 @keyframes kgPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
