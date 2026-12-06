@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jarvis Kids OS</title>
+  <link rel="stylesheet" href="/static/mobile/css/kids_mobile.css?v=4.0.14" />
+</head>
+<body>
+  <div class="km-app">
+    <header id="topbar">
+      <button type="button" id="km-btn-back" class="km-top-btn is-hidden" aria-label="Voltar">
+        <span aria-hidden="true">⬅️</span>
+        <span>Voltar</span>
+      </button>
+
+      <div class="km-top-spacer">
+        <img src="/static/ui/star_coin.svg" alt="" width="24" height="24" />
+        <span id="km-coins-val">20</span>
+      </div>
+
+      <button type="button" id="km-btn-voice" class="km-top-btn km-top-voice" aria-label="Falar com Jarvis">
+        <span aria-hidden="true">🎤</span>
+      </button>
+
+      <button type="button" id="km-btn-parents" class="km-top-btn km-top-parents" aria-label="Pais (segurar 3 segundos)">
+        <span aria-hidden="true">⚙️</span>
+        <span id="km-parents-lbl">Pais</span>
+      </button>
+    </header>
+
+    <main id="stage"></main>
+  </div>
+
+  <script src="/static/js/android_bridge_fallback.js?v=4.0.14"></script>
+  <script src="/static/mobile/js/router.js?v=4.0.14"></script>
+  <script src="/static/mobile/games/home.js?v=4.0.14"></script>
+  <script src="/static/mobile/games/animais.js?v=4.0.14"></script>
+  <script src="/static/mobile/games/dinossauros.js?v=4.0.14"></script>
+  <script src="/static/mobile/games/desenhos.js?v=4.0.14"></script>
+  <script src="/static/mobile/games/falar.js?v=4.0.14"></script>
+  <script>
+    (function () {
+      if (window.MobileRouter) {
+        window.MobileRouter.init();
+      }
+    })();
+  </script>
+</body>
+</html>

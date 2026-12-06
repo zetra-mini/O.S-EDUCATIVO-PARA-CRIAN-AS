@@ -1,0 +1,311 @@
+/* ============================================================================
+   JARVIS KIDS OS — NOVA INTERFACE MOBILE (4 ANOS, ZERO SOBREPOSIÇÃO)
+   Regra estrita: apenas Flexbox e CSS Grid, 100dvh / 100vw, zero position fixed/absolute
+   ============================================================================ */
+
+:root {
+  --km-bg: #F4F7FF;
+  --km-surface: #FFFFFF;
+  --km-primary: #0057B9;
+  --km-sky: #E3EEFF;
+  --km-sun: #FFF3D6;
+  --km-sun-border: #FEA619;
+  --km-mint: #DCFCE7;
+  --km-mint-border: #00835A;
+  --km-berry: #FCE4EC;
+  --km-berry-border: #C2185B;
+  --km-grape: #EDE9FE;
+  --km-grape-border: #6D28D9;
+  --km-text: #191B22;
+  --km-border: #C2C6D6;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--km-bg);
+  color: var(--km-text);
+  font-family: "Nunito", "Segoe UI", Roboto, system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+.km-app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 540px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--km-bg);
+}
+
+/* BLOCO 1: TOPBAR FIXA (68px) */
+#topbar {
+  height: 68px;
+  min-height: 68px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  background: var(--km-surface);
+  border-bottom: 2px solid var(--km-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.km-top-btn {
+  min-width: 72px;
+  height: 52px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--km-border);
+  border-bottom-width: 4px;
+  background: var(--km-sky);
+  color: #003B82;
+  font-size: 1.05rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.km-top-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.km-top-btn.is-hidden {
+  display: none;
+}
+
+.km-top-voice {
+  background: var(--km-primary);
+  color: #FFFFFF;
+  border-color: #003B82;
+}
+
+.km-top-parents {
+  background: var(--km-bg);
+  color: var(--km-text);
+  font-size: 0.92rem;
+}
+
+.km-top-parents.holding {
+  background: var(--km-sun);
+  border-color: var(--km-sun-border);
+}
+
+.km-top-spacer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+/* BLOCO 2: STAGE ÚNICO */
+#stage {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 14px;
+}
+
+/* GRID 2x2 GIGANTE DA HOME */
+.km-home-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.km-world-card {
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  min-width: 72px;
+  border-radius: 26px;
+  border: 3px solid transparent;
+  border-bottom-width: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.1s ease-out;
+}
+
+.km-world-card:active {
+  transform: scale(0.96);
+}
+
+.km-world-icon {
+  font-size: 3.6rem;
+  line-height: 1;
+}
+
+.km-world-label {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.km-card-mint { background: var(--km-mint); border-color: var(--km-mint-border); color: #005236; }
+.km-card-sun { background: var(--km-sun); border-color: var(--km-sun-border); color: #684000; }
+.km-card-berry { background: var(--km-berry); border-color: var(--km-berry-border); color: #880E4F; }
+.km-card-grape { background: var(--km-grape); border-color: var(--km-grape-border); color: #4C1D95; }
+.km-card-sky { background: var(--km-sky); border-color: var(--km-primary); color: #003B82; }
+
+/* GRADES INTERNAS COM SCROLL SUAVE QUANDO NECESSÁRIO */
+.km-scroll-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  align-content: start;
+  padding-bottom: 6px;
+}
+
+.km-tile {
+  min-height: 108px;
+  min-width: 72px;
+  border-radius: 22px;
+  border: 2px solid var(--km-border);
+  border-bottom-width: 5px;
+  background: var(--km-surface);
+  color: var(--km-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.km-tile:active {
+  transform: scale(0.96);
+}
+
+.km-tile-emoji {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+/* BOTÕES GRANDES DE AÇÃO */
+.km-big-btn {
+  min-width: 72px;
+  min-height: 76px;
+  width: 100%;
+  border-radius: 22px;
+  border: 3px solid transparent;
+  border-bottom-width: 6px;
+  font-size: 1.25rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.km-big-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 3px;
+}
+
+.km-dino-stage {
+  flex: 1;
+  border-radius: 26px;
+  background: var(--km-surface);
+  border: 3px solid var(--km-mint-border);
+  border-bottom-width: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.km-dino-img {
+  width: 190px;
+  height: 170px;
+  object-fit: contain;
+}
+
+.km-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.km-talk-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+
+.km-talk-card {
+  width: 100%;
+  border-radius: 26px;
+  background: var(--km-sky);
+  border: 3px solid var(--km-primary);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.km-mic-btn {
+  width: 128px;
+  height: 128px;
+  min-width: 72px;
+  min-height: 72px;
+  border-radius: 9999px;
+  border: 4px solid #003B82;
+  border-bottom-width: 8px;
+  background: var(--km-primary);
+  color: #FFFFFF;
+  font-size: 3.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.km-mic-btn.listening {
+  background: var(--km-mint-border);
+  border-color: #004730;
+}

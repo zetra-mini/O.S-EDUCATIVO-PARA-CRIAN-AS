@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     private static final String KEY_APP_MODE = "app_mode";
     private static final String KEY_KIOSK_AUTOBOOT = "kiosk_autoboot";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
-    private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/mobile";
+    private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/";
 
     private WebView webView;
     private AndroidBridge androidBridge;
@@ -209,8 +209,8 @@ public class MainActivity extends Activity {
                 if (ok) {
                     servidorPronto = true;
                     String destino = (urlPreferida != null && urlPreferida.contains("127.0.0.1")
-                            && !urlPreferida.equals("http://127.0.0.1:8000")
-                            && !urlPreferida.equals("http://127.0.0.1:8000/"))
+                            && !urlPreferida.endsWith("/mobile")
+                            && !urlPreferida.endsWith("/mobile/"))
                             ? urlPreferida : DEFAULT_LOCAL_URL;
                     conectar(destino);
                     ativarModoEmpresarialSeAutorizado();
@@ -569,7 +569,7 @@ public class MainActivity extends Activity {
         } else if (!url.trim().startsWith("file:")) {
             String base = extrairBaseUrl(url);
             if (isModoKiosk()) {
-                url = base + "/mobile";
+                url = base + "/";
             } else {
                 url = base + "/pais";
             }

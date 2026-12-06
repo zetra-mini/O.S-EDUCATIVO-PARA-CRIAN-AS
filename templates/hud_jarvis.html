@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0284c7" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/libs/animate.min.css" />
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.14" />
   <title>J.A.R.V.I.S. Kids OS</title>
   <style>
     @media (max-width: 680px) {
@@ -2335,7 +2335,7 @@
       <div style="display:flex; align-items:center; gap:8px;">
         <!-- MOEDAS DO TESOURO -->
         <div class="pou-coin-badge" onclick="abrirLojaTesouro()" title="Loja do Tesouro & Armário">
-          <span>🪙</span>
+          <img src="/static/ui/star_coin.svg" alt="Moedas" style="width:18px; height:18px; display:block;" />
           <span id="pote-fichas-val">20</span>
         </div>
         <!-- CLIMA & TEMPERATURA EM TEMPO REAL -->
@@ -4495,7 +4495,7 @@
       if (document.getElementById('subtitle-bar')) {
         document.getElementById('subtitle-bar').textContent = text;
       }
-      if (!appState.config.voice_enabled || !text) {
+      if ((appState && appState.config && appState.config.voice_enabled === false) || !text) {
         isJarvisSpeaking = false;
         if (options.onEnd) options.onEnd();
         return;

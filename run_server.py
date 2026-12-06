@@ -380,8 +380,8 @@ def index(request: Request):
 @app.route("/mobile")
 @app.route("/mobile/")
 def mobile_home(request: Request):
-    """Serve a interface mobile infantil (Stitch Design System, 100% offline)."""
-    conteudo = obter_template_cache("mobile_home.html")
+    """Serve a interface mobile infantil limpa e modular (100dvh, zero sobreposição)."""
+    conteudo = obter_template_cache("mobile/index.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
         "Permissions-Policy": "microphone=(self), camera=(self)",
