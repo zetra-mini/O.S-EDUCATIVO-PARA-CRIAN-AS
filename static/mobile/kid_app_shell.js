@@ -427,7 +427,7 @@
       let n = 'Falar';
       if (/ouvindo/i.test(t)) n = 'Ouvindo…';
       else if (/pensando/i.test(t)) n = 'Pensando…';
-      else if (/falando/i.test(t)) n = 'Parar';
+      else if (/falando|^parar$/i.test(t)) n = 'Parar';
       if (t !== n) lbl.textContent = n;
       btn.classList.toggle('kid-talk-ativo', n !== 'Falar');
     };

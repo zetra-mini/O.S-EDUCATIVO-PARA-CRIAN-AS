@@ -148,7 +148,7 @@ def verificar_versoes() -> bool:
     if f"jarvis-kids-os-v{versao}'" not in sw:
         problemas.append("static/sw.js (CACHE_NAME)")
     hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
-    velhos = sorted({v for v in re.findall(r'/static/mobile/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
+    velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
     if velhos:
         problemas.append(f"templates/hud_jarvis.html (?v={', '.join(velhos)})")
     gradle = (ANDROID / "app" / "build.gradle").read_text(encoding="utf-8")
@@ -208,7 +208,7 @@ def cmd_versao(args: list[str]) -> int:
     ok("static/sw.js (o celular baixa os arquivos novos)")
 
     hud_arq = RAIZ / "templates" / "hud_jarvis.html"
-    hud, n = re.subn(r'(/static/mobile/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
+    hud, n = re.subn(r'(/static/(?:mobile|css)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
     hud_arq.write_text(hud, encoding="utf-8")
     ok(f"templates/hud_jarvis.html ({n} links)")
 

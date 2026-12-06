@@ -17,6 +17,7 @@
   const RODADAS = 5;
   let sessao = 0;          // invalida timers de um jogo que já foi fechado
   let audioAtual = null;   // som de bicho tocando
+  let timerSom = null;     // fallback de timeout do áudio atual
 
   // ---------- Utilidades ----------
   const chamar = (nome, ...args) => {
@@ -39,6 +40,7 @@
     return 'Campeão';
   }
   function pararSom() {
+    if (timerSom) { clearTimeout(timerSom); timerSom = null; }
     if (audioAtual) { try { audioAtual.pause(); audioAtual.src = ''; } catch (e) {} audioAtual = null; }
   }
   function tocarSom(url, aoTerminar) {
@@ -46,10 +48,16 @@
     const a = new Audio(url);
     audioAtual = a;
     let feito = false;
-    const fim = () => { if (feito) return; feito = true; if (aoTerminar) aoTerminar(); };
+    const fim = () => {
+      if (feito) return;
+      feito = true;
+      if (timerSom) { clearTimeout(timerSom); timerSom = null; }
+      if (audioAtual === a) audioAtual = null;
+      if (aoTerminar) aoTerminar();
+    };
     a.addEventListener('ended', fim);
     a.addEventListener('error', fim);
-    setTimeout(fim, 4500); // sons longos não travam o jogo
+    timerSom = setTimeout(fim, 4500); // sons longos não travam o jogo
     const p = a.play();
     if (p && p.catch) p.catch(fim);
   }
@@ -200,9 +208,9 @@
           botao.classList.add('kg-ok');
           rodada++;
           root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < rodada));
-          tom(523, 90); setTimeout(() => tom(659, 90), 90); setTimeout(() => tom(784, 160), 180);
+          tom(523, 90); depois(90, () => tom(659, 90)); depois(180, () => tom(784, 160));
           confete();
-          const espera = atual.aoAcertar ? atual.aoAcertar(root, falar) : (falar(atual.elogio), 1900);
+          const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (falar(atual.elogio), 1900);
           depois(espera, () => (rodada >= RODADAS ? fim() : montarRodada()));
         } else {
           erros++;
@@ -223,15 +231,17 @@
         root.innerHTML = `
           <div class="kg-end">
             <div class="kg-trophy">🏆</div>
-            <div class="kg-end-title">Parabéns, ${nome}!</div>
+            <div class="kg-end-title"></div>
             <div class="kg-end-stars">${'<span>★</span>'.repeat(RODADAS)}</div>
             <div class="kg-end-actions">
               <button type="button" class="kg-big kg-again"><span>🔁</span><span>De novo</span></button>
               <button type="button" class="kg-big kg-exit"><span>🏠</span><span>Sair</span></button>
             </div>
           </div>`;
-        confete(); setTimeout(confete, 500);
-        tom(523, 120); setTimeout(() => tom(659, 120), 140); setTimeout(() => tom(784, 120), 280); setTimeout(() => tom(1047, 260), 420);
+        const tituloFim = root.querySelector('.kg-end-title');
+        if (tituloFim) tituloFim.textContent = `Parabéns, ${nome}!`;
+        confete(); depois(500, confete);
+        tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
         falar(`Parabéns, ${nome}! Você ganhou cinco estrelas! O Jarvis ficou muito feliz!`);
         root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); rodada = 0; montarRodada(); });
         root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); chamar('voltarTelaModal'); });
@@ -289,12 +299,12 @@
           certa: n,
           cols: 3,
           opcoes: embaralhar([n, ...outros]).map(x => ({ id: x, nome: String(x), classe: 'kg-num', html: `<span class="kg-digit">${x}</span>` })),
-          aoAcertar: (root, dizer) => {
+          aoAcertar: (root, dizer, agendar) => {
             // Conta junto com a criança, acendendo cada objeto
             const passos = [];
             for (let k = 1; k <= n; k++) passos.push(numPorExtenso(k, coisa.f));
             dizer(`${passos.join(', ')}! São ${numPorExtenso(n, coisa.f)} ${coisa.plural}! Muito bem!`);
-            root.querySelectorAll('.kg-count-item').forEach((el, k) => setTimeout(() => el.classList.add('lit'), 450 * k + 200));
+            root.querySelectorAll('.kg-count-item').forEach((el, k) => agendar(450 * k + 200, () => el.classList.add('lit')));
             return 450 * n + 2200;
           }
         };
@@ -387,6 +397,7 @@
       falar('Toque num bichinho para ouvir o som dele!');
       body.querySelectorAll('.kg-explore-card').forEach(card => card.addEventListener('click', () => {
         const b = BICHOS.find(x => x.id === card.dataset.id);
+        if (!b) return;
         body.querySelectorAll('.kg-explore-card.tocando').forEach(c => c.classList.remove('tocando'));
         card.classList.add('tocando');
         chamar('pararTodosAudiosESpeech');
