@@ -378,6 +378,7 @@ def index(request: Request):
 
 
 @app.route("/mobile")
+@app.route("/mobile/")
 def mobile_home(request: Request):
     """Serve a interface mobile infantil (Stitch Design System, 100% offline)."""
     conteudo = obter_template_cache("mobile_home.html")

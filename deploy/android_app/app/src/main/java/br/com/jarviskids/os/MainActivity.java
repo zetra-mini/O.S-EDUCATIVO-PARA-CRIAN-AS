@@ -557,6 +557,8 @@ public class MainActivity extends Activity {
             u = u.substring(0, u.length() - 6);
         } else if (u.endsWith("/pais")) {
             u = u.substring(0, u.length() - 5);
+        } else if (u.endsWith("/mobile")) {
+            u = u.substring(0, u.length() - 7);
         }
         return u.replaceAll("/+$", "");
     }
@@ -567,7 +569,7 @@ public class MainActivity extends Activity {
         } else if (!url.trim().startsWith("file:")) {
             String base = extrairBaseUrl(url);
             if (isModoKiosk()) {
-                url = base + "/";
+                url = base + "/mobile";
             } else {
                 url = base + "/pais";
             }
