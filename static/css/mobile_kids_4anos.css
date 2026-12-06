@@ -640,6 +640,62 @@ html, body {
     gap: 8px !important;
     text-align: center !important;
   }
+
+  /* v4.0.24 — Piano/Bichinhos/Laser: 8 teclas em 2 linhas de 4 (antes saíam da tela) */
+  #music-instrument-container {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  #music-instrument-container > .big-btn {
+    min-width: 0 !important;
+    min-height: 92px !important;
+    padding: 6px 2px !important;
+    font-size: 1.1rem !important;
+  }
+
+  /* v4.0.24 — Datas Comemorativas: cards cabem na tela, ícone em cima do texto */
+  #datas-grid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+  }
+  #datas-grid-container .data-festa-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: center !important;
+    gap: 4px !important;
+    padding: 10px 8px !important;
+    min-width: 0 !important;
+  }
+  #datas-grid-container .data-festa-card > div:first-child {
+    font-size: 2.4rem !important;
+    min-width: 0 !important;
+  }
+  #datas-grid-container .data-festa-card > div:nth-child(2) > div:first-child {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+
+  /* v4.0.24 — Dinossauros: nome do dino e selos sem encavalar; fóssil e blocos empilhados */
+  .dino-palco-wrap {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .dino-cabecalho {
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .dino-palco-escavacao {
+    grid-template-columns: 1fr !important;
+  }
+  .dino-palco-escavacao #dino-fossil-center {
+    min-height: 150px !important;
+  }
+
+  /* v4.0.24 — Circuito Neon: controles dividem a largura em vez de empurrar a tela */
+  div:has(> #btn-snake-turbo) > .btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 8px 4px !important;
+  }
 }
 
 /* v4.0.23 — Celulares estreitos (até 380px): cabe tudo na barra superior */

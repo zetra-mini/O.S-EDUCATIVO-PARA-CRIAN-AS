@@ -259,6 +259,13 @@
         grid-template-columns: 1fr;
         grid-template-rows: auto auto auto;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Caixas do tamanho do conteudo: sem rolagem dentro de rolagem no celular */
+      .workspace > .panel,
+      .workspace > .program-canvas {
+        overflow: visible;
+        min-height: auto;
       }
     }
   </style>

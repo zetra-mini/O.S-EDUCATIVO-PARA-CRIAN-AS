@@ -2228,7 +2228,7 @@
       .modal-body div[style*="grid-template-columns:1.2fr"],
       .modal-body div[style*="grid-template-columns: 1.4fr"],
       #fc-cam-box {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
@@ -2330,7 +2330,7 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.23" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.24" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -15498,13 +15498,13 @@
           </div>
 
           <!-- PALCO PRINCIPAL DIREITO: ESCAVAÇÃO OU MUSEU -->
-          <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px; overflow:hidden;">
+          <div class="dino-palco-wrap" style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px; overflow:hidden;">
             ${modoDinoAtivo === 'escavacao' ? `
               <!-- MODO ESCAVAÇÃO -->
               <div style="background:radial-gradient(circle at center, #3b1403 0%, #150600 100%); border:2.5px solid #f59e0b; border-radius:14px; padding:10px 14px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; box-shadow:0 0 25px rgba(245,158,11,0.25);">
                 
                 <!-- CABEÇALHO COM TAGS DO DINO -->
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <div class="dino-cabecalho" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                   <div style="font-size:1.3rem; font-weight:900; color:#fff; text-shadow:0 0 10px rgba(245,158,11,0.5);">
                     ${d.icon} ${d.nome}
                   </div>
@@ -15515,7 +15515,7 @@
                 </div>
 
                 <!-- ÁREA CENTRAL DE ESCAVAÇÃO COM O QUADRADO DO FÓSSIL -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:center; width:100%; flex:1;">
+                <div class="dino-palco-escavacao" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:center; width:100%; flex:1;">
                   
                   <!-- LADO ESQUERDO DO PALCO: FÓSSIL / IMAGEM DO DINO -->
                   <div id="dino-fossil-center" onclick="escavarProximoBlocoDino()" title="Clique para escavar os ossos!" style="background:#0a0502; border:2px dashed #f59e0b; border-radius:12px; height:100%; max-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; padding:8px; box-shadow:inset 0 0 15px rgba(0,0,0,0.8);">
@@ -19974,7 +19974,7 @@
               }
 
               return `
-                <div onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid #38bdf8; border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
+                <div class="data-festa-card" onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid #38bdf8; border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
                   <div style="font-size:3rem; min-width:55px; text-align:center;">${ico}</div>
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px;">
