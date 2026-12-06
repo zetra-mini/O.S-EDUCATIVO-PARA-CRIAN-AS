@@ -233,6 +233,21 @@ Os arquivos compilados são gerados automaticamente pelo [GitHub Actions CI/CD](
 | 🍏 **.app** | macOS (Intel & Apple Silicon M1/M2/M3) | `jarvis-kids-os-3.9.6-macos.app.zip` | Extrair e abrir `JARVIS-Kids-OS.app` |
 | 📱 **PWA** | Smartphone dos Pais (iOS / Android) | Acesso direto via navegador | Acessar `/admin` e clicar em *Adicionar à Tela Inicial* |
 
+### 🛠️ Construir no seu computador (`construir.py`)
+
+Um único script para quem desenvolve (aqui, no Antigravity, no VS Code ou no Android Studio). Funciona no Linux, macOS e Windows; precisa só do Python 3.10+.
+
+| Comando | O que faz |
+| :--- | :--- |
+| `python3 construir.py` | Confere tudo antes de subir: sintaxe Python e JavaScript, cópia do Painel dos Pais dentro do APK, versão igual em todos os arquivos e os testes de `tests/` |
+| `python3 construir.py servidor` | Liga o sistema em `http://localhost:8000` (no navegador do PC, `?app=1` mostra a versão de celular) |
+| `python3 construir.py versao 4.3.1` | Muda a versão de uma vez em `VERSION`, `static/sw.js`, nos links `?v=` do HUD e no `versionCode` do Android |
+| `python3 construir.py apk` | Gera `dist/jarvis-kids-os-<versão>-android.apk` (precisa do JDK 17+ e do Android SDK; o Android Studio instala os dois) |
+| `python3 construir.py deb` | Gera `dist/jarvis-kids-os_<versão>.deb` para o netbook (só no Linux) |
+| `python3 construir.py tudo` | Confere e gera o APK e o .deb |
+
+No Windows também dá para usar `construir.bat`; no Linux/macOS, `./construir.sh`. O projeto Android (`deploy/android_app`) tem `gradlew`, então abre direto no Android Studio sem instalar o Gradle. Sem o Android SDK, o APK é gerado pelo GitHub Actions quando o código entra na `main`.
+
 ---
 
 ## ⚡ Engenharia de Performance & Hardware Restrito
