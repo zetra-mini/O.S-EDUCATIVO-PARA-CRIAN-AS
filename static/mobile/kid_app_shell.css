@@ -1,0 +1,390 @@
+/*
+ * JARVIS Kids OS — Visual de aplicativo para celular (criança de 4 anos)
+ * Só vale quando <html> tem a classe .kid-app (ativada por kid_app_shell.js).
+ * Regras: botões enormes, pouco texto, uma ideia por tela, cores fortes e alegres.
+ */
+
+html.kid-app {
+  --kid-cor: #0284c7;
+  --kid-fundo: #0b1324;
+  --kid-tab-h: 74px;
+  --kid-safe-b: env(safe-area-inset-bottom, 0px);
+  --kid-safe-t: env(safe-area-inset-top, 0px);
+  --kid-fonte: "Nunito", "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html.kid-app,
+html.kid-app body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--kid-fundo) !important;
+}
+html.kid-app input,
+html.kid-app textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ===================== O QUE SAI DO CELULAR ===================== */
+html.kid-app .pou-bottom-bar,
+html.kid-app #activity-drawer,
+html.kid-app #top-weather-badge,
+html.kid-app #top-battery-badge,
+html.kid-app #top-missions-badge,
+html.kid-app #btn-toggle-contrast,
+html.kid-app .pou-room-floor {
+  display: none !important;
+}
+
+/* ===================== BARRA DO TOPO ===================== */
+html.kid-app .pou-top-bar {
+  min-height: 58px !important;
+  padding: calc(8px + var(--kid-safe-t)) 14px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html.kid-app .pou-top-bar .pou-coin-badge {
+  font-size: 1.15rem !important;
+  padding: 6px 14px !important;
+  min-height: 42px !important;
+  border-radius: 999px !important;
+  background: #fde68a !important;
+  border: none !important;
+  color: #78350f !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 0 #d97706 !important;
+}
+html.kid-app .pou-top-bar .pou-coin-badge img { width: 24px !important; height: 24px !important; }
+html.kid-app .pou-top-bar .pou-coin-badge span { color: #78350f !important; }
+/* Engrenagem dos pais: discreta para não chamar a atenção da criança */
+html.kid-app .pou-top-bar .btn-parents {
+  opacity: 0.45;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 1.3rem !important;
+}
+
+/* ===================== INÍCIO ===================== */
+html.kid-app #pou-app-container {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding-bottom: calc(var(--kid-tab-h) + var(--kid-safe-b)) !important;
+  box-sizing: border-box !important;
+}
+html.kid-app #pou-room-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  padding: 0 14px 12px !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+html.kid-app #pou-mascot {
+  flex: 0 0 auto !important;
+  margin-top: -6px !important;
+}
+html.kid-app #pou-mascot svg#pou-svg {
+  width: min(34vw, 18dvh, 150px) !important;
+  height: min(34vw, 18dvh, 150px) !important;
+}
+
+html.kid-app #kid-home {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+html.kid-app #kid-greeting {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--kid-fonte);
+}
+html.kid-app #kid-greeting-hi {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+}
+html.kid-app #kid-greeting-sub {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+html.kid-app #kid-cat-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+html.kid-app .kid-cat-tile,
+html.kid-app .kid-act-card {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--kid-fonte);
+  color: #fff;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+html.kid-app .kid-cat-tile {
+  background: var(--tile);
+  box-shadow: 0 7px 0 var(--tile-dark), 0 12px 22px rgba(0, 0, 0, 0.35);
+  margin-bottom: 7px;
+}
+html.kid-app .kid-cat-tile:active {
+  transform: translateY(6px);
+  box-shadow: 0 1px 0 var(--tile-dark), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+html.kid-app .kid-cat-emoji {
+  font-size: clamp(2.6rem, 9dvh, 4.2rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+}
+html.kid-app .kid-cat-name {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* ===================== TELA DA CATEGORIA ===================== */
+html.kid-app #kid-cat-screen {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(var(--kid-tab-h) + var(--kid-safe-b));
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--cat) 0 120px, var(--kid-fundo) 120px);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.22s ease-out, visibility 0s linear 0.22s;
+}
+html.kid-app #kid-cat-screen.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.22s ease-out;
+}
+html.kid-app #kid-cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(10px + var(--kid-safe-t)) 14px 14px;
+  background: var(--cat);
+}
+html.kid-app #kid-cat-back,
+html.kid-app #btn-modal-back {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 1.6rem !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25) !important;
+  cursor: pointer;
+}
+html.kid-app #kid-cat-back:active,
+html.kid-app #btn-modal-back:active { transform: translateY(3px); box-shadow: none !important; }
+html.kid-app #kid-cat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--kid-fonte);
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 900;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+html.kid-app #kid-cat-title-emoji { font-size: 2.2rem; }
+
+html.kid-app #kid-cat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(150px, auto);
+  gap: 14px;
+  padding: 6px 14px 20px;
+  align-content: start;
+}
+html.kid-app .kid-act-card {
+  background: #ffffff;
+  color: #1e293b;
+  border-bottom: 6px solid var(--cat);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  padding: 14px 8px;
+}
+html.kid-app .kid-act-card:active { transform: scale(0.95); }
+html.kid-app .kid-act-emoji {
+  font-size: 3.8rem;
+  line-height: 1.1;
+}
+html.kid-app .kid-act-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #1e293b;
+}
+
+/* ===================== BARRA DE ABAS ===================== */
+html.kid-app #kid-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 750;
+  height: calc(var(--kid-tab-h) + var(--kid-safe-b));
+  padding: 6px 8px calc(6px + var(--kid-safe-b));
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: #ffffff;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+}
+html.kid-app #kid-tabbar .kid-tab {
+  -webkit-appearance: none;
+  appearance: none;
+  position: static !important;
+  transform: none;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  border: none !important;
+  border-radius: 18px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  cursor: pointer;
+  font-family: var(--kid-fonte);
+  color: #64748b !important;
+}
+html.kid-app #kid-tabbar .kid-tab:active { transform: scale(0.92); }
+html.kid-app #kid-tabbar .kid-tab.active { background: #e0f2fe !important; color: #0369a1 !important; }
+html.kid-app .kid-tab-emoji { font-size: 1.9rem; line-height: 1.1; }
+html.kid-app .kid-tab-name,
+html.kid-app #kid-tabbar #hero-talk-label {
+  font-size: 0.85rem !important;
+  font-weight: 900 !important;
+  line-height: 1.1 !important;
+  color: inherit !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+/* Botão Falar (reaproveitado do HUD): microfone em destaque no meio */
+html.kid-app #kid-tabbar #hero-talk-icon-box {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 0 !important;
+  border-radius: 50% !important;
+  background: #0284c7 !important;
+  border: none !important;
+  box-shadow: 0 3px 0 #075985 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+}
+html.kid-app #kid-tabbar #hero-talk-icon { font-size: 1.4rem !important; }
+
+/* ===================== JOGO EM TELA CHEIA ===================== */
+html.kid-app #activity-modal .modal-header {
+  min-height: 70px !important;
+  height: auto !important;
+  padding: calc(9px + var(--kid-safe-t)) 14px 9px !important;
+  background: var(--kid-cor) !important;
+  border: none !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  justify-content: flex-start !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+html.kid-app #btn-modal-back {
+  font-size: 0 !important; /* esconde o texto "VOLTAR AO JARVIS" */
+}
+html.kid-app #btn-modal-back::before {
+  content: "⬅";
+  font-size: 1.6rem;
+  line-height: 1;
+}
+html.kid-app #activity-modal #modal-title {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-family: var(--kid-fonte) !important;
+  font-size: 1.45rem !important;
+  font-weight: 900 !important;
+  text-align: left !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
+}
+html.kid-app #activity-modal .modal-header .pou-room-nav-pill { display: none !important; }
+html.kid-app #activity-modal .modal-body {
+  padding-bottom: calc(24px + var(--kid-safe-b)) !important;
+}
+
+/* Botões dentro dos jogos: um pouco maiores e com toque perceptível */
+html.kid-app #activity-modal .big-btn {
+  min-height: 48px;
+  border-radius: 16px !important;
+}
+html.kid-app #activity-modal .big-btn:active { transform: scale(0.96); }
+
+/* Celular deitado: categorias em 3 colunas */
+@media (orientation: landscape) and (max-height: 520px) {
+  html.kid-app #pou-mascot { display: none !important; }
+  html.kid-app #kid-greeting-sub { display: none; }
+  html.kid-app #kid-cat-grid { grid-template-columns: repeat(3, 1fr); }
+  html.kid-app #kid-cat-list { grid-template-columns: repeat(4, 1fr); }
+  html.kid-app { --kid-tab-h: 62px; }
+  html.kid-app .kid-tab-emoji { font-size: 1.5rem; }
+}
