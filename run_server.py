@@ -559,6 +559,7 @@ def api_state(request: Request):
                 "media_end_time": brain.config.get("media_end_time", "17:00"),
                 "media_daily_minutes": brain.config.get("media_daily_minutes", 25),
                 "require_book_before_media": brain.config.get("require_book_before_media", True),
+                "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
                 "voice_enabled": brain.config.get("voice_enabled", True),
                 "youtube_url": brain.config.get("youtube_url", "https://www.youtubekids.com"),
                 "netflix_url": brain.config.get("netflix_url", "https://www.netflix.com/Kids"),
@@ -611,6 +612,17 @@ def api_pet_alimentar(request: Request):
     pontos = int(data.get("pontos", 25))
     nome = data.get("nome", "Fruta Gostosa")
     return json_response(pet_mgr.alimentar(pontos=pontos, nome_alimento=nome))
+
+
+@app.route("/api/pet/brincar", methods=["POST"])
+def api_pet_brincar(request: Request):
+    data = request.json or {}
+    try:
+        pontos = max(0, min(40, int(data.get("pontos", 20))))
+    except (TypeError, ValueError):
+        pontos = 20
+    jogo = str(data.get("jogo", "Bolinha do Jarvis")).strip()[:60] or "Bolinha do Jarvis"
+    return json_response(pet_mgr.brincar(pontos=pontos, jogo_nome=jogo))
 
 
 @app.route("/api/pet/carinho", methods=["POST"])
@@ -1340,6 +1352,7 @@ def api_config(request: Request):
         "media_end_time",
         "media_daily_minutes",
         "require_book_before_media",
+        "jogos_avancados",
         "netflix_url",
         "youtube_url",
         "picovoice_access_key",

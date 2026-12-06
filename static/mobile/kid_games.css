@@ -1,0 +1,313 @@
+/*
+ * JARVIS Kids OS — Visual dos jogos para 4 anos (kid_games.js)
+ * Tudo é proporcional ao espaço disponível: as figuras crescem ou diminuem
+ * para caber em qualquer celular, em pé ou deitado, sem rolar a tela.
+ */
+
+/* O corpo da tela do jogo vira uma caixa flexível sem margens */
+#modal-body.kg-host {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.kg-root {
+  --kg-gap: clamp(8px, 2.2vmin, 16px);
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kg-gap);
+  padding: var(--kg-gap) var(--kg-gap) calc(var(--kg-gap) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  font-family: "Nunito", "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  color: #fff;
+}
+
+/* ---------- Topo: estrelas da rodada + repetir a pergunta ---------- */
+.kg-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kg-stars { display: flex; gap: clamp(2px, 1vw, 6px); }
+.kg-star {
+  font-size: clamp(1.5rem, 7vmin, 2.3rem);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.18);
+  transition: color 0.3s, transform 0.3s;
+}
+.kg-star.on { color: #facc15; text-shadow: 0 0 12px rgba(250, 204, 21, 0.7); transform: scale(1.12); }
+.kg-repeat {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: clamp(48px, 13vmin, 64px);
+  height: clamp(48px, 13vmin, 64px);
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  font-size: clamp(1.4rem, 6vmin, 2rem);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.kg-repeat:active { transform: translateY(3px); box-shadow: none; }
+
+/* ---------- Pergunta (em cima) e respostas (embaixo) ---------- */
+.kg-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--kg-gap);
+}
+/* 3 respostas lado a lado: botões quase quadrados, a pergunta fica com o resto */
+.kg-main.kg-n3 { grid-template-rows: minmax(0, 1fr) auto; }
+.kg-main.kg-n3 .kg-options { align-content: end; }
+.kg-main.kg-n3 .kg-opt { aspect-ratio: 5 / 6; max-height: 46vh; }
+.kg-main.kg-n4 { grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+
+.kg-prompt {
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.kg-big-emoji {
+  font-size: 5rem;
+  font-size: min(62cqh, 50cqw);
+  line-height: 1;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+}
+.kg-speaker {
+  font-size: 5rem;
+  font-size: min(58cqh, 48cqw);
+  line-height: 1;
+  animation: kgPulse 1.2s ease-in-out infinite;
+}
+.kg-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqh;
+}
+.kg-word .kg-big-emoji { font-size: 4rem; font-size: min(50cqh, 45cqw); }
+.kg-word-text {
+  font-size: 2rem;
+  font-size: min(18cqh, 14cqw);
+  font-weight: 900;
+  color: #e2e8f0;
+  letter-spacing: 1px;
+}
+.kg-word-text b { color: #facc15; font-size: 1.25em; }
+
+/* Contar: objetos se ajustam ao espaço pela quantidade */
+.kg-count {
+  display: grid;
+  grid-template-columns: repeat(var(--cc), auto);
+  gap: 2cqh 3cqw;
+  justify-content: center;
+  align-content: center;
+}
+.kg-count-item {
+  font-size: 3rem;
+  font-size: min(calc(78cqh / var(--cr)), calc(70cqw / var(--cc)));
+  line-height: 1.05;
+  text-align: center;
+  transition: transform 0.25s, filter 0.25s;
+}
+.kg-count-item.lit {
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 10px #facc15) drop-shadow(0 0 4px #fff);
+}
+
+/* ---------- Botões de resposta ---------- */
+.kg-options {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--kg-gap);
+}
+.kg-opt {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  border: none;
+  border-radius: clamp(18px, 5vmin, 28px);
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 6px 0 #cbd5e1, 0 10px 18px rgba(0, 0, 0, 0.3);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+  padding: 4px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.2s, opacity 0.3s;
+  font-family: inherit;
+}
+.kg-opt:active { transform: translateY(5px); box-shadow: 0 1px 0 #cbd5e1; }
+.kg-emoji {
+  font-size: 3rem;
+  font-size: min(58cqh, 72cqw);
+  line-height: 1;
+}
+.kg-label {
+  font-size: 1rem;
+  font-size: max(0.8rem, min(15cqh, 15cqw));
+  font-weight: 900;
+  line-height: 1.1;
+}
+.kg-digit {
+  font-size: 3rem;
+  font-size: min(78cqh, 80cqw);
+  font-weight: 900;
+  line-height: 1;
+  color: #2563eb;
+}
+.kg-letter {
+  font-size: 3rem;
+  font-size: min(80cqh, 80cqw);
+  font-weight: 900;
+  line-height: 1;
+}
+.kg-color {
+  display: block;
+  width: 70%;
+  width: min(78cqh, 78cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55) 0 14%, transparent 15%), var(--c);
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.18);
+}
+.kg-shape {
+  width: 70%;
+  width: min(80cqh, 80cqw);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.25));
+}
+
+/* Acertou / errou / dica */
+.kg-opt.kg-ok {
+  background: #22c55e;
+  color: #fff;
+  box-shadow: 0 6px 0 #15803d, 0 0 0 6px rgba(34, 197, 94, 0.35);
+  animation: kgBounce 0.5s ease;
+}
+.kg-opt.kg-ok .kg-digit { color: #fff; }
+.kg-opt.kg-no { animation: kgShake 0.42s ease; background: #fee2e2; }
+.kg-opt.kg-dim { opacity: 0.35; }
+.kg-opt.kg-hint { animation: kgPulse 0.9s ease-in-out infinite; box-shadow: 0 6px 0 #cbd5e1, 0 0 0 6px #facc15; }
+
+/* ---------- Comemoração ---------- */
+.kg-end {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vmin, 22px);
+  text-align: center;
+}
+.kg-trophy { font-size: clamp(5rem, 26vmin, 10rem); line-height: 1; animation: kgBounce 1s ease infinite; }
+.kg-end-title { font-size: clamp(1.6rem, 8vmin, 2.6rem); font-weight: 900; }
+.kg-end-stars span { font-size: clamp(1.8rem, 9vmin, 3rem); color: #facc15; text-shadow: 0 0 12px rgba(250, 204, 21, 0.7); }
+.kg-end-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: min(100%, 420px);
+}
+.kg-big {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  border-radius: 24px;
+  padding: clamp(10px, 3vmin, 18px) 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: clamp(1.05rem, 4.5vmin, 1.4rem);
+  color: #fff;
+  cursor: pointer;
+}
+.kg-big span:first-child { font-size: clamp(2rem, 10vmin, 3rem); line-height: 1; }
+.kg-again { background: #22c55e; box-shadow: 0 6px 0 #15803d; }
+.kg-exit { background: #3b82f6; box-shadow: 0 6px 0 #1d4ed8; }
+.kg-big:active { transform: translateY(5px); box-shadow: none; }
+
+/* ---------- Brincar livre (Sons dos Bichos) ---------- */
+.kg-explore { padding-top: var(--kg-gap); }
+.kg-explore-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(96px, 28vw, 150px), 1fr));
+  grid-auto-rows: clamp(110px, 30vw, 170px);
+  gap: var(--kg-gap);
+  padding-bottom: 10px;
+}
+.kg-explore-card {
+  -webkit-appearance: none;
+  appearance: none;
+  container-type: size;
+  border: none;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 6px 0 #cbd5e1;
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.kg-explore-card:active { transform: translateY(5px); box-shadow: none; }
+.kg-explore-card.tocando { background: #fef08a; animation: kgWiggle 0.5s ease-in-out infinite; }
+
+/* ---------- Celular deitado: pergunta à esquerda, respostas à direita ---------- */
+@media (orientation: landscape) {
+  .kg-main,
+  .kg-main.kg-n3,
+  .kg-main.kg-n4 {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+  .kg-main.kg-n3 .kg-options { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
+  .kg-main.kg-n3 .kg-opt { aspect-ratio: auto; max-height: none; height: 72%; }
+  .kg-trophy { font-size: clamp(3rem, 22vmin, 6rem); }
+}
+
+@keyframes kgPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes kgBounce { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-10%) scale(1.06); } }
+@keyframes kgShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
+@keyframes kgWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kg-speaker, .kg-trophy, .kg-opt.kg-hint, .kg-explore-card.tocando { animation: none; }
+}

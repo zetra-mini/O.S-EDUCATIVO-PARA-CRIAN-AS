@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0284c7" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/libs/animate.min.css" />
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.14" />
   <title>J.A.R.V.I.S. Kids OS</title>
   <style>
     @media (max-width: 680px) {
@@ -2122,9 +2121,12 @@
       }
 
       /* Mascote Jarvis proporcional no celular */
-      .lucky-mascot-box svg {
-        max-height: clamp(170px, 32vh, 250px) !important;
-        width: auto !important;
+      /* Largura explícita: com width:auto o SVG encolhia para 0px e o robô sumia */
+      .lucky-mascot-box svg#pou-svg {
+        width: min(64vw, 32dvh, 260px) !important;
+        height: min(64vw, 32dvh, 260px) !important;
+        max-height: none !important;
+        flex: 0 0 auto !important;
       }
 
       /* BOTÃO DE CONVERSA COM O JARVIS: SEMPRE VISÍVEL ACIMA DA BARRA INFERIOR */
@@ -2226,7 +2228,7 @@
       .modal-body div[style*="grid-template-columns:1.2fr"],
       .modal-body div[style*="grid-template-columns: 1.4fr"],
       #fc-cam-box {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
@@ -2327,6 +2329,10 @@
       }
     }
   </style>
+  <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.24" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.3.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.3.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -7260,6 +7266,7 @@
             face: {
               enabled: modo === 'face_emotion',
               detector: { modelPath: 'blazeface.json', minConfidence: 0.25 },
+              mesh: { enabled: false }, // facemesh nao vem no projeto; emocao usa so o detector + emotion
               emotion: { enabled: modo === 'face_emotion', modelPath: 'emotion.json', minConfidence: 0.20 },
               iris: { enabled: false },
               description: { enabled: false }
@@ -13008,8 +13015,8 @@
 
               <!-- PAINEL 1: CLIMA DE HOJE COMPACTO -->
               <div id="pane-clima-content" style="flex:1; min-height:280px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div style="background:linear-gradient(135deg, #09172e 0%, #030a16 100%); border:2px solid #38bdf8; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
-                  <div style="display:flex; align-items:center; gap:18px;">
+                <div class="clima-hoje-card" style="background:linear-gradient(135deg, #09172e 0%, #030a16 100%); border:2px solid #38bdf8; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
+                  <div class="clima-hoje-info" style="display:flex; align-items:center; gap:18px;">
                     <span style="font-size:4.5rem; filter:drop-shadow(0 6px 14px rgba(56,189,248,0.5));">${clima.icone || '🌤️'}</span>
                     <div>
                       <div style="font-size:2.8rem; font-weight:900; color:#ffffff; line-height:1;">${clima.temperatura}°C</div>
@@ -13022,7 +13029,7 @@
                     <span>Ouvir Previsão</span>
                   </button>
                 </div>
-                <div style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
+                <div class="clima-hoje-rodape" style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
                   ${badgeClima}
                   <span style="font-size:0.92rem; color:#e0f2fe; font-weight:700;">📍 ${cidadeNome}, ${estadoNome} - ${paisNome}</span>
                 </div>
@@ -15494,13 +15501,13 @@
           </div>
 
           <!-- PALCO PRINCIPAL DIREITO: ESCAVAÇÃO OU MUSEU -->
-          <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px; overflow:hidden;">
+          <div class="dino-palco-wrap" style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px; overflow:hidden;">
             ${modoDinoAtivo === 'escavacao' ? `
               <!-- MODO ESCAVAÇÃO -->
               <div style="background:radial-gradient(circle at center, #3b1403 0%, #150600 100%); border:2.5px solid #f59e0b; border-radius:14px; padding:10px 14px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; box-shadow:0 0 25px rgba(245,158,11,0.25);">
                 
                 <!-- CABEÇALHO COM TAGS DO DINO -->
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <div class="dino-cabecalho" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                   <div style="font-size:1.3rem; font-weight:900; color:#fff; text-shadow:0 0 10px rgba(245,158,11,0.5);">
                     ${d.icon} ${d.nome}
                   </div>
@@ -15511,7 +15518,7 @@
                 </div>
 
                 <!-- ÁREA CENTRAL DE ESCAVAÇÃO COM O QUADRADO DO FÓSSIL -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:center; width:100%; flex:1;">
+                <div class="dino-palco-escavacao" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:center; width:100%; flex:1;">
                   
                   <!-- LADO ESQUERDO DO PALCO: FÓSSIL / IMAGEM DO DINO -->
                   <div id="dino-fossil-center" onclick="escavarProximoBlocoDino()" title="Clique para escavar os ossos!" style="background:#0a0502; border:2px dashed #f59e0b; border-radius:12px; height:100%; max-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; padding:8px; box-shadow:inset 0 0 15px rgba(0,0,0,0.8);">
@@ -19290,7 +19297,7 @@
           <!-- RODAPÉ DE RECOMPENSA -->
           <div style="background:#071224; border:1.5px solid #1e293b; border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.82rem; font-weight:800; color:#34d399;">
-              ⭐ Cada acerto soma +5 Moedas de Ouro!
+              ⭐ Cada acerto ganha uma moedinha!
             </span>
             <span id="formas-feedback-msg" style="font-size:0.85rem; font-weight:900; color:#facc15;">
               Toque na forma correta!
@@ -19322,15 +19329,15 @@
         setTimeout(() => playTone(784, 200), 220);
 
         try {
-          await fetch('/api/fichas/ganhar', {
+          await fetch('/api/fichas/bonificar', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ quantidade: 5, motivo: `Acertou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}` })
+            body: JSON.stringify({ quantidade: 5, motivo: `Formas: acertou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}` })
           });
           atualizarPoteVisual();
         } catch (e) {}
 
-        speak(`Muito bem! Você encontrou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}! Ganhou 5 moedas!`);
+        speak(`Muito bem! Você encontrou o ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}! Ganhou uma moedinha!`);
         setTimeout(() => {
           const body = document.getElementById('modal-screen-body');
           if (body) carregarJogoFormasCores(body);
@@ -19970,7 +19977,7 @@
               }
 
               return `
-                <div onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid #38bdf8; border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
+                <div class="data-festa-card" onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid #38bdf8; border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
                   <div style="font-size:3rem; min-width:55px; text-align:center;">${ico}</div>
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px;">
@@ -21491,5 +21498,7 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
+  <script src="/static/mobile/kid_games.js?v=4.3.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.3.0"></script>
 </body>
 </html>
