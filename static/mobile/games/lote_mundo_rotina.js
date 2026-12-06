@@ -344,6 +344,36 @@
           <circle cx="95" cy="66" r="2.2" fill="#111"/>
         </svg>`,
     },
+    {
+      id: 'anquilossauro',
+      nome: 'Anquilossauro',
+      emoji: '🛡️',
+      cor: '#14B8A6',
+      acento: '#115E59',
+      rugido: 'BUM-BUM! Minha cauda é um martelo gigante!',
+      curiosidade: 'O Anquilossauro tinha uma armadura bem dura nas costas e um martelo na ponta da cauda para se proteger!',
+      svg: '',
+    },
+    {
+      id: 'carnotauro',
+      nome: 'Carnotauro',
+      emoji: '🦖',
+      cor: '#EF4444',
+      acento: '#991B1B',
+      rugido: 'ROAAAR! Eu corro muito rápido!',
+      curiosidade: 'O Carnotauro tinha dois chifrinhos em cima dos olhos e era um dos dinossauros mais velozes!',
+      svg: '',
+    },
+    {
+      id: 'espinossauro',
+      nome: 'Espinossauro',
+      emoji: '🐊',
+      cor: '#0EA5E9',
+      acento: '#075985',
+      rugido: 'SPLASH-GRRR! Adoro nadar e pescar peixes!',
+      curiosidade: 'O Espinossauro tinha uma vela enorme nas costas e adorava nadar nos rios para pegar peixinhos!',
+      svg: '',
+    },
   ];
 
   Screens.dinossauros = {
@@ -384,6 +414,9 @@
           braquiossauro: '/static/images/dinossauros/apatosaurus.webp',
           estegossauro: '/static/images/dinossauros/stegosaurus.webp',
           pterodactilo: '/static/images/dinossauros/pteranodon.webp',
+          anquilossauro: '/static/images/dinossauros/ankylosaurus.webp',
+          carnotauro: '/static/images/dinossauros/carnotaurus.webp',
+          espinossauro: '/static/images/dinossauros/spinosaurus.webp',
         };
         const imgSrc = imgMap[d.id] || '';
         if (badgeEl) badgeEl.textContent = `${d.emoji} ${idx + 1}/${DINOSSAUROS.length}`;
@@ -448,17 +481,27 @@
   };
 
   /* ==========================================================================
-     2. ANIMAIS (Grid 2 colunas com som WebAudio/audio tag + curiosidade)
+     2. ANIMAIS (18 sons reais em /static/sounds/animais/*.mp3 + Modo Adivinhar)
      ========================================================================== */
   const ANIMAIS = [
-    { id: 'leao', nome: 'Leão', emoji: '🦁', som: 'Roooaaar!', curiosidade: 'O leão é o rei da selva e tem uma juba bem fofinha!', audio: '/static/audio/leao.mp3', notes: [{ freq: 160, freqEnd: 80, dur: 0.38, type: 'sawtooth' }] },
-    { id: 'cachorro', nome: 'Cachorro', emoji: '🐶', som: 'Au au au!', curiosidade: 'O cachorro balança o rabinho quando fica feliz em ver você!', audio: '/static/audio/cachorro.mp3', notes: [{ freq: 340, freqEnd: 240, dur: 0.12, type: 'triangle', step: 0.16 }, { freq: 380, freqEnd: 260, dur: 0.14, type: 'triangle' }] },
-    { id: 'gato', nome: 'Gato', emoji: '🐱', som: 'Miaaau!', curiosidade: 'O gatinho ronrona baixinho quando ganha carinho!', audio: '/static/audio/gato.mp3', notes: [{ freq: 520, freqEnd: 740, dur: 0.22, type: 'sine', step: 0.22 }, { freq: 740, freqEnd: 460, dur: 0.25, type: 'sine' }] },
-    { id: 'vaca', nome: 'Vaca', emoji: '🐮', som: 'Muuuu!', curiosidade: 'A vaca adora pastar na fazenda e nos dá leite gostoso!', audio: '/static/audio/vaca.mp3', notes: [{ freq: 150, freqEnd: 130, dur: 0.48, type: 'sawtooth', vol: 0.12 }] },
-    { id: 'elefante', nome: 'Elefante', emoji: '🐘', som: 'Pruuu!', curiosidade: 'O elefante usa a tromba como chuveiro para tomar banho!', audio: '/static/audio/elefante.mp3', notes: [{ freq: 290, freqEnd: 560, dur: 0.3, type: 'sawtooth', step: 0.28 }, { freq: 520, freqEnd: 240, dur: 0.28, type: 'sawtooth' }] },
-    { id: 'macaco', nome: 'Macaco', emoji: '🐵', som: 'U-u-á-á!', curiosidade: 'O macaco adora pular nos galhos e comer banana docinha!', audio: '/static/audio/macaco.mp3', notes: [{ freq: 480, dur: 0.1, step: 0.12 }, { freq: 620, dur: 0.1, step: 0.12 }, { freq: 760, dur: 0.14 }] },
-    { id: 'pato', nome: 'Pato', emoji: '🦆', som: 'Quá quá!', curiosidade: 'O patinho nada feliz na lagoa com seus pés de nadadeira!', audio: '/static/audio/pato.mp3', notes: [{ freq: 390, freqEnd: 310, dur: 0.12, type: 'square', vol: 0.1, step: 0.15 }, { freq: 390, freqEnd: 310, dur: 0.12, type: 'square', vol: 0.1 }] },
-    { id: 'sapo', nome: 'Sapo', emoji: '🐸', som: 'Croac croac!', curiosidade: 'O sapo dá pulos gigantes até a folha da lagoa!', audio: '/static/audio/sapo.mp3', notes: [{ freq: 210, freqEnd: 320, dur: 0.14, type: 'triangle', step: 0.18 }, { freq: 210, freqEnd: 350, dur: 0.14, type: 'triangle' }] },
+    { id: 'leao', nome: 'Leão', emoji: '🦁', som: 'Roooaaar!', curiosidade: 'O leão é o rei da selva e tem uma juba bem fofinha!', audio: '/static/sounds/animais/leao.mp3', notes: [{ freq: 160, freqEnd: 80, dur: 0.38, type: 'sawtooth' }] },
+    { id: 'cachorro', nome: 'Cachorro', emoji: '🐶', som: 'Au au au!', curiosidade: 'O cachorro balança o rabinho quando fica feliz em ver você!', audio: '/static/sounds/animais/cachorro.mp3', notes: [{ freq: 340, freqEnd: 240, dur: 0.12, type: 'triangle', step: 0.16 }, { freq: 380, freqEnd: 260, dur: 0.14, type: 'triangle' }] },
+    { id: 'gato', nome: 'Gato', emoji: '🐱', som: 'Miaaau!', curiosidade: 'O gatinho ronrona baixinho quando ganha carinho!', audio: '/static/sounds/animais/gato.mp3', notes: [{ freq: 520, freqEnd: 740, dur: 0.22, type: 'sine', step: 0.22 }, { freq: 740, freqEnd: 460, dur: 0.25, type: 'sine' }] },
+    { id: 'vaca', nome: 'Vaca', emoji: '🐮', som: 'Muuuu!', curiosidade: 'A vaca adora pastar na fazenda e nos dá leite gostoso!', audio: '/static/sounds/animais/vaca.mp3', notes: [{ freq: 150, freqEnd: 130, dur: 0.48, type: 'sawtooth', vol: 0.12 }] },
+    { id: 'elefante', nome: 'Elefante', emoji: '🐘', som: 'Pruuu!', curiosidade: 'O elefante usa a tromba como chuveiro para tomar banho!', audio: '/static/sounds/animais/elefante.mp3', notes: [{ freq: 290, freqEnd: 560, dur: 0.3, type: 'sawtooth', step: 0.28 }, { freq: 520, freqEnd: 240, dur: 0.28, type: 'sawtooth' }] },
+    { id: 'mico', nome: 'Mico', emoji: '🐵', som: 'U-u-á-á!', curiosidade: 'O macaquinho adora pular nos galhos e comer banana docinha!', audio: '/static/sounds/animais/mico.mp3', notes: [{ freq: 480, dur: 0.1, step: 0.12 }, { freq: 620, dur: 0.1, step: 0.12 }, { freq: 760, dur: 0.14 }] },
+    { id: 'pato', nome: 'Pato', emoji: '🦆', som: 'Quá quá!', curiosidade: 'O patinho nada feliz na lagoa com seus pés de nadadeira!', audio: '/static/sounds/animais/pato.mp3', notes: [{ freq: 390, freqEnd: 310, dur: 0.12, type: 'square', vol: 0.1, step: 0.15 }, { freq: 390, freqEnd: 310, dur: 0.12, type: 'square', vol: 0.1 }] },
+    { id: 'sapo', nome: 'Sapo', emoji: '🐸', som: 'Croac croac!', curiosidade: 'O sapo dá pulos gigantes até a folha da lagoa!', audio: '/static/sounds/animais/sapo.mp3', notes: [{ freq: 210, freqEnd: 320, dur: 0.14, type: 'triangle', step: 0.18 }, { freq: 210, freqEnd: 350, dur: 0.14, type: 'triangle' }] },
+    { id: 'cavalo', nome: 'Cavalo', emoji: '🐴', som: 'Iiirrr!', curiosidade: 'O cavalo galopa bem rápido pelo campo verde!', audio: '/static/sounds/animais/cavalo.mp3', notes: [{ freq: 420, freqEnd: 620, dur: 0.2, type: 'triangle' }] },
+    { id: 'coruja', nome: 'Coruja', emoji: '🦉', som: 'Pruu pruu!', curiosidade: 'A coruja enxerga muito bem à noite com seus olhos redondos!', audio: '/static/sounds/animais/coruja.mp3', notes: [{ freq: 320, dur: 0.18, step: 0.22 }, { freq: 260, dur: 0.25 }] },
+    { id: 'arara', nome: 'Arara', emoji: '🦜', som: 'Ará ará!', curiosidade: 'A arara tem penas coloridas e voa pelas florestas do Brasil!', audio: '/static/sounds/animais/arara.mp3', notes: [{ freq: 680, freqEnd: 520, dur: 0.18 }] },
+    { id: 'baleia', nome: 'Baleia', emoji: '🐋', som: 'Uuuoooh!', curiosidade: 'A baleia canta debaixo do mar e solta água lá em cima!', audio: '/static/sounds/animais/baleia.mp3', notes: [{ freq: 140, freqEnd: 190, dur: 0.45 }] },
+    { id: 'golfinho', nome: 'Golfinho', emoji: '🐬', som: 'Cri-cri!', curiosidade: 'O golfinho adora dar saltos alegres nas ondas do oceano!', audio: '/static/sounds/animais/golfinho.mp3', notes: [{ freq: 720, freqEnd: 920, dur: 0.16 }] },
+    { id: 'jacare', nome: 'Jacaré', emoji: '🐊', som: 'Chomp!', curiosidade: 'O jacaré descansa na beira do rio tomando sol!', audio: '/static/sounds/animais/jacare.mp3', notes: [{ freq: 120, freqEnd: 80, dur: 0.25 }] },
+    { id: 'onca', nome: 'Onça', emoji: '🐆', som: 'Grrrr!', curiosidade: 'A onça pintada tem manchinhas lindas e corre pela mata!', audio: '/static/sounds/animais/onca.mp3', notes: [{ freq: 180, freqEnd: 95, dur: 0.3 }] },
+    { id: 'passaro', nome: 'Passarinho', emoji: '🐦', som: 'Piu piu!', curiosidade: 'O passarinho canta alegre todas as manhãs na janela!', audio: '/static/sounds/animais/passaro.mp3', notes: [{ freq: 880, dur: 0.1, step: 0.14 }, { freq: 980, dur: 0.12 }] },
+    { id: 'pinguim', nome: 'Pinguim', emoji: '🐧', som: 'Quack-quack!', curiosidade: 'O pinguim escorrega de barriga no gelo e nada super rápido!', audio: '/static/sounds/animais/pinguim.mp3', notes: [{ freq: 380, dur: 0.15 }] },
+    { id: 'urso', nome: 'Urso', emoji: '🐻', som: 'Grrr-hm!', curiosidade: 'O urso é grandão, fofinho e adora comer mel docinho!', audio: '/static/sounds/animais/urso.mp3', notes: [{ freq: 130, freqEnd: 90, dur: 0.35 }] },
   ];
 
   Screens.animais = {
@@ -468,47 +511,117 @@
     mount(container) {
       ensureAuxStyles();
       this._timers = createTimerBag();
+      let modo = 'explorar';
+      let quizAlvo = ANIMAIS[0];
+      let quizPontos = 0;
+
       const body = Core.renderSubScreen(container, {
         title: 'Animais',
-        badge: '🐾 Sons',
+        badge: '🐾 18 Sons',
         backTo: 'jogos',
         bodyHtml: `
+          <div class="jk-tabs">
+            <button type="button" id="jk-ani-tab-exp" class="jk-tab-btn active">🔊 Explorar</button>
+            <button type="button" id="jk-ani-tab-quiz" class="jk-tab-btn">🎯 Adivinhar</button>
+          </div>
           <div id="jk-animal-banner" class="jk-card" style="background:var(--jk-sun-container); border-color:var(--jk-secondary-container);">
-            <div style="font-size:1.25rem; font-weight:900;">Toque em um bichinho para ouvir! 🔊</div>
+            <div style="font-size:1.2rem; font-weight:900;">Toque em um bichinho para ouvir! 🔊</div>
           </div>
-          <div id="jk-animais-grid" class="jk-grid-2">
-            ${ANIMAIS.map((a) => `
-              <button type="button" class="jk-tile-btn" data-animal="${a.id}">
-                <span class="jk-tile-icon">${a.emoji}</span>
-                <span>${Core.esc(a.nome)}</span>
-              </button>
-            `).join('')}
-          </div>
+          <div id="jk-animais-grid" class="jk-grid-2"></div>
         `,
       });
 
       const banner = body.querySelector('#jk-animal-banner');
       const grid = body.querySelector('#jk-animais-grid');
+      const tabExp = body.querySelector('#jk-ani-tab-exp');
+      const tabQuiz = body.querySelector('#jk-ani-tab-quiz');
 
       const playTagIfAvailable = (url, fallbackNotes) => {
-        playNotes(fallbackNotes);
         try {
           if (typeof global.Audio === 'function' && url) {
             if (this._audioEl) {
               this._audioEl.pause();
             }
             const audio = new global.Audio(url);
-            audio.volume = 0.65;
+            audio.volume = 0.75;
             this._audioEl = audio;
             const p = audio.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => playNotes(fallbackNotes));
+            }
+            return;
           }
         } catch (_) {}
+        playNotes(fallbackNotes);
       };
 
+      const sortearQuiz = () => {
+        quizAlvo = ANIMAIS[Math.floor(Math.random() * ANIMAIS.length)];
+        const opcoes = [quizAlvo];
+        while (opcoes.length < 4) {
+          const cand = ANIMAIS[Math.floor(Math.random() * ANIMAIS.length)];
+          if (!opcoes.some((o) => o.id === cand.id)) opcoes.push(cand);
+        }
+        opcoes.sort(() => Math.random() - 0.5);
+        banner.innerHTML = `
+          <div style="font-size:1.2rem; font-weight:900;">🎯 Qual animal faz esse som? (⭐ ${quizPontos})</div>
+          <button type="button" id="jk-ani-replay" class="jk-btn-3d jk-btn-primary" style="min-height:56px; margin-top:6px;">🔊 Ouvir Som de Novo</button>
+        `;
+        body.querySelector('#jk-ani-replay').addEventListener('click', () => {
+          playTagIfAvailable(quizAlvo.audio, quizAlvo.notes);
+        });
+        grid.innerHTML = opcoes.map((a) => `
+          <button type="button" class="jk-tile-btn" data-quiz="${a.id}">
+            <span class="jk-tile-icon">${a.emoji}</span>
+            <span>${Core.esc(a.nome)}</span>
+          </button>
+        `).join('');
+        playTagIfAvailable(quizAlvo.audio, quizAlvo.notes);
+      };
+
+      const renderExplorar = () => {
+        banner.innerHTML = '<div style="font-size:1.2rem; font-weight:900;">Toque em um bichinho para ouvir! 🔊</div>';
+        grid.innerHTML = ANIMAIS.map((a) => `
+          <button type="button" class="jk-tile-btn" data-animal="${a.id}">
+            <span class="jk-tile-icon">${a.emoji}</span>
+            <span>${Core.esc(a.nome)}</span>
+          </button>
+        `).join('');
+      };
+
+      tabExp.addEventListener('click', () => {
+        Core.vibrate(20);
+        modo = 'explorar';
+        tabExp.classList.add('active');
+        tabQuiz.classList.remove('active');
+        renderExplorar();
+      });
+
+      tabQuiz.addEventListener('click', () => {
+        Core.vibrate(20);
+        modo = 'quiz';
+        tabQuiz.classList.add('active');
+        tabExp.classList.remove('active');
+        sortearQuiz();
+      });
+
       grid.addEventListener('click', (ev) => {
-        const btn = ev.target.closest('[data-animal]');
+        const btn = ev.target.closest('button');
         if (!btn) return;
+        if (modo === 'quiz' && btn.dataset.quiz) {
+          Core.vibrate(30);
+          if (btn.dataset.quiz === quizAlvo.id) {
+            quizPontos += 1;
+            Core.toast(`🎉 Isso mesmo! É o ${quizAlvo.nome}!`);
+            Core.speak(`Parabéns! É o ${quizAlvo.nome}!`);
+            Core.apiPost('/api/fichas/ganhar', { quantidade: 1, motivo: 'quiz_animais' });
+            this._timers.setTimeout(() => sortearQuiz(), 1100);
+          } else {
+            Core.toast('Ops! Ouça o som e tente outra vez!');
+            playTagIfAvailable(quizAlvo.audio, quizAlvo.notes);
+          }
+          return;
+        }
         const id = btn.getAttribute('data-animal');
         const animal = ANIMAIS.find((a) => a.id === id);
         if (!animal) return;
@@ -518,13 +631,15 @@
         btn.classList.add('jk-done-tile');
 
         banner.innerHTML = `
-          <div style="font-size:1.45rem; font-weight:900;">${animal.emoji} ${Core.esc(animal.nome)}: "${Core.esc(animal.som)}"</div>
-          <div style="font-size:0.98rem; font-weight:700;">${Core.esc(animal.curiosidade)}</div>
+          <div style="font-size:1.4rem; font-weight:900;">${animal.emoji} ${Core.esc(animal.nome)}: "${Core.esc(animal.som)}"</div>
+          <div style="font-size:0.95rem; font-weight:700;">${Core.esc(animal.curiosidade)}</div>
         `;
 
         playTagIfAvailable(animal.audio, animal.notes);
         Core.speak(`${animal.som} ${animal.nome}! ${animal.curiosidade}`);
       });
+
+      renderExplorar();
     },
     unmount() {
       if (this._timers) this._timers.clearAll();
@@ -912,29 +1027,37 @@
           <button type="button" id="jk-desenhos-ler" class="jk-btn-3d jk-btn-sun" style="display:none; min-height:76px; font-size:1.15rem;">
             <span>📚 Ler 1 Livro para Liberar!</span>
           </button>
+
+          <button type="button" id="jk-desenhos-testar" class="jk-btn-3d jk-btn-grape" style="display:none; min-height:64px; font-size:1rem;">
+            <span>🔓 Liberar Teste Agora (Pais)</span>
+          </button>
         `,
       });
 
       const tempoEl = body.querySelector('#jk-desenhos-tempo');
       const statusEl = body.querySelector('#jk-desenhos-status');
       const lerBtn = body.querySelector('#jk-desenhos-ler');
+      const testarBtn = body.querySelector('#jk-desenhos-testar');
 
       const state = await Core.apiGet('/api/state', null);
       let ytUrl = 'https://www.youtubekids.com';
       let nfUrl = 'https://www.netflix.com/Kids';
+      let remSecs = 25 * 60;
       if (state) {
         const perm = state.media_permission || {};
         const secs = perm.remaining_seconds ?? perm.remaining_sec;
         if (typeof secs === 'number') {
+          remSecs = Math.max(0, secs);
           remainingMin = Math.max(0, Math.ceil(secs / 60));
         } else if (state.config && typeof state.config.media_daily_minutes === 'number') {
           remainingMin = state.config.media_daily_minutes;
+          remSecs = remainingMin * 60;
         }
         if (state.config && state.config.youtube_url) ytUrl = state.config.youtube_url;
         if (state.config && state.config.netflix_url) nfUrl = state.config.netflix_url;
         if (perm.allowed === false) {
           allowed = false;
-          blockMsg = perm.message || 'Hora do cinema encerrada ou aguardando leitura de livro.';
+          blockMsg = perm.message || 'Leia 1 livro hoje ou peça aos pais para liberar!';
         }
       }
 
@@ -948,7 +1071,27 @@
           Core.vibrate(25);
           Core.navigate('biblioteca');
         });
+        if (testarBtn) {
+          testarBtn.style.display = 'inline-flex';
+          testarBtn.addEventListener('click', () => {
+            Core.vibrate(25);
+            allowed = true;
+            lerBtn.style.display = 'none';
+            testarBtn.style.display = 'none';
+            statusEl.textContent = 'Modo teste liberado! Toque em YouTube Kids ou Netflix:';
+            Core.toast('Cinema liberado para teste!');
+          });
+        }
       }
+
+      const iniciarTickCinema = () => {
+        this._timers.clearAll();
+        this._timers.setInterval(async () => {
+          remSecs = Math.max(0, remSecs - 5);
+          tempoEl.textContent = `⏱ Assistindo: ${Math.floor(remSecs / 60)}m ${String(remSecs % 60).padStart(2, '0')}s`;
+          await Core.apiPost('/api/media/tick', { elapsed_sec: 5 });
+        }, 5000);
+      };
 
       const abrirApp = async (appId, label) => {
         Core.vibrate(35);
@@ -957,23 +1100,25 @@
           Core.toast(blockMsg);
           return;
         }
+        const destinoUrl = appId === 'netflix' ? nfUrl : ytUrl;
+        let abriu = false;
         if (global.AndroidOS && typeof global.AndroidOS.abrirApp === 'function') {
           try {
-            const abriu = global.AndroidOS.abrirApp(appId);
-            if (abriu) {
-              Core.speak(`Abrindo ${label}! Bom desenho!`);
-              Core.toast(`Abrindo ${label}...`);
-              return;
-            }
+            abriu = !!global.AndroidOS.abrirApp(appId);
           } catch (_) {}
         }
-        const destinoUrl = appId === 'netflix' ? nfUrl : ytUrl;
-        Core.speak(`Abrindo ${label}!`);
-        Core.toast(`Abrindo ${label}...`);
-        try {
-          global.open(destinoUrl, '_blank');
-        } catch (_) {
+        if (!abriu) {
+          try {
+            const win = global.open(destinoUrl, '_blank');
+            abriu = !!win;
+          } catch (_) {}
+        }
+        Core.speak(`Abrindo ${label}! Bom desenho!`);
+        Core.toast(abriu ? `Abrindo ${label}...` : `Toque aqui se o navegador bloqueou pop-up: ${destinoUrl}`);
+        if (!abriu) {
           global.location.href = destinoUrl;
+        } else {
+          iniciarTickCinema();
         }
       };
 

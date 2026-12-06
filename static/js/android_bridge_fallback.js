@@ -82,6 +82,19 @@
     limitarVolumeSeguro: function () {},
     ajustarBrilho: function () {},
     solicitarPermissaoAudio: function () { return true; },
-    solicitarPermissaoCamera: function () { return true; }
+    solicitarPermissaoCamera: function () { return true; },
+    abrirApp: function (appOuPacote) {
+      const key = String(appOuPacote || '').toLowerCase();
+      let url = '';
+      if (key.indexOf('youtube') !== -1) url = 'https://www.youtubekids.com';
+      else if (key.indexOf('netflix') !== -1) url = 'https://www.netflix.com/Kids';
+      if (!url) return false;
+      try {
+        const win = global.open(url, '_blank', 'noopener');
+        return !!win;
+      } catch (e) {
+        return false;
+      }
+    }
   };
 })(window);
