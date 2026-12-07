@@ -1,0 +1,569 @@
+package br.com.jarviskids.pais;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Aplicativo separado JARVIS Pais (controle remoto para o celular dos pais).
+ * - Descobre automaticamente dispositivos JARVIS Kids OS na rede Wi-Fi (UDP 41234).
+ * - Suporta tambem link Cloudflare HTTPS para acesso via 4G fora de casa.
+ * - Abre o Painel dos Pais completo (/pais) e ativa notificacoes em segundo plano ao autenticar.
+ */
+public class MainActivity extends Activity {
+
+    private static final int REQ_POST_NOTIF = 5101;
+    private static final int REQ_FILE_CHOOSER = 5102;
+
+    private WebView webView;
+    private TextView lblSubtitulo;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private ValueCallback<Uri[]> fileUploadCallback;
+    private boolean mostrandoSeletor = true;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#060d1f"));
+        root.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Barra superior compacta dos pais
+        LinearLayout topBar = new LinearLayout(this);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+        topBar.setBackgroundColor(Color.parseColor("#0b1326"));
+        int padH = dp(12);
+        int padV = dp(8);
+        topBar.setPadding(padH, padV, padH, padV);
+
+        LinearLayout titleWrap = new LinearLayout(this);
+        titleWrap.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams twLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleWrap.setLayoutParams(twLp);
+
+        TextView lblTitulo = new TextView(this);
+        lblTitulo.setText("JARVIS Pais");
+        lblTitulo.setTextColor(Color.parseColor("#38bdf8"));
+        lblTitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        lblTitulo.setTypeface(Typeface.DEFAULT_BOLD);
+        titleWrap.addView(lblTitulo);
+
+        lblSubtitulo = new TextView(this);
+        lblSubtitulo.setText("Selecione o aparelho da crianca");
+        lblSubtitulo.setTextColor(Color.parseColor("#94a3b8"));
+        lblSubtitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        titleWrap.addView(lblSubtitulo);
+
+        topBar.addView(titleWrap);
+
+        Button btnDispositivos = criarBotaoBarra("Aparelhos", "#1d4ed8");
+        btnDispositivos.setOnClickListener(v -> abrirTelaSeletor());
+        topBar.addView(btnDispositivos);
+
+        Button btnReload = criarBotaoBarra("Atualizar", "#1e293b");
+        LinearLayout.LayoutParams rlLp = (LinearLayout.LayoutParams) btnReload.getLayoutParams();
+        rlLp.leftMargin = dp(6);
+        btnReload.setOnClickListener(v -> {
+            if (mostrandoSeletor) {
+                abrirTelaSeletor();
+            } else if (webView != null) {
+                webView.reload();
+            }
+        });
+        topBar.addView(btnReload);
+
+        root.addView(topBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        webView = new WebView(this);
+        configurarWebView();
+        root.addView(webView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        setContentView(root);
+
+        ParentMonitorService.iniciarSeConfigurado(this);
+
+        String tabExtra = getIntent() != null ? getIntent().getStringExtra("extra_tab") : null;
+        SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+        String activeUrl = prefs.getString(ParentMonitorService.KEY_ACTIVE_URL, "");
+        if (activeUrl != null && !activeUrl.trim().isEmpty()) {
+            abrirPainelUrl(activeUrl, tabExtra);
+        } else {
+            abrirTelaSeletor();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String tabExtra = intent != null ? intent.getStringExtra("extra_tab") : null;
+        SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+        String activeUrl = prefs.getString(ParentMonitorService.KEY_ACTIVE_URL, "");
+        if (activeUrl != null && !activeUrl.trim().isEmpty()) {
+            abrirPainelUrl(activeUrl, tabExtra);
+        }
+    }
+
+    private Button criarBotaoBarra(String texto, String hexBg) {
+        Button b = new Button(this);
+        b.setText(texto);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setPadding(dp(10), dp(4), dp(10), dp(4));
+        b.setMinHeight(0);
+        b.setMinimumHeight(dp(34));
+        b.setMinWidth(0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor(hexBg));
+        bg.setCornerRadius(dp(10));
+        b.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private int dp(int v) {
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
+    }
+
+    private void configurarWebView() {
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+
+        CookieManager cm = CookieManager.getInstance();
+        cm.setAcceptCookie(true);
+        cm.setAcceptThirdPartyCookies(webView, true);
+
+        webView.addJavascriptInterface(new PaisJsBridge(), "JarvisPaisBridge");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame() && !mostrandoSeletor) {
+                    mostrarErroConexao(request.getUrl() != null ? request.getUrl().toString() : "");
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request == null || request.getUrl() == null) return false;
+                String scheme = request.getUrl().getScheme();
+                if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("JARVIS Pais")
+                        .setMessage(message)
+                        .setPositiveButton("OK", (d, w) -> result.confirm())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Confirmar")
+                        .setMessage(message)
+                        .setPositiveButton("Sim", (d, w) -> result.confirm())
+                        .setNegativeButton("Nao", (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                EditText input = new EditText(MainActivity.this);
+                input.setInputType(InputType.TYPE_CLASS_TEXT);
+                if (defaultValue != null) input.setText(defaultValue);
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("JARVIS Pais")
+                        .setMessage(message)
+                        .setView(input)
+                        .setPositiveButton("Salvar", (d, w) -> result.confirm(input.getText().toString()))
+                        .setNegativeButton("Cancelar", (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (fileUploadCallback != null) {
+                    fileUploadCallback.onReceiveValue(null);
+                }
+                fileUploadCallback = filePathCallback;
+                try {
+                    Intent chooser = fileChooserParams.createIntent();
+                    startActivityForResult(chooser, REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    fileUploadCallback = null;
+                    return false;
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            if (fileUploadCallback != null) {
+                Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                fileUploadCallback.onReceiveValue(results);
+                fileUploadCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void abrirPainelUrl(String baseUrl, String tabExtra) {
+        String normalizada = LanDiscoveryClient.normalizarBaseUrl(baseUrl);
+        if (normalizada.isEmpty()) {
+            abrirTelaSeletor();
+            return;
+        }
+        mostrandoSeletor = false;
+        SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+        String nome = prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "");
+        lblSubtitulo.setText((nome != null && !nome.isEmpty() ? nome + " • " : "") + normalizada);
+
+        String destino = normalizada + "/pais";
+        if (tabExtra != null && !tabExtra.trim().isEmpty()) {
+            destino += "#tab=" + tabExtra.trim();
+        }
+        webView.loadUrl(destino);
+    }
+
+    private void abrirTelaSeletor() {
+        mostrandoSeletor = true;
+        lblSubtitulo.setText("Descobrir ou escolher aparelho da crianca");
+        webView.loadDataWithBaseURL("https://jarvispais.local/", construirHtmlSeletor(), "text/html", "UTF-8", null);
+    }
+
+    private void mostrarErroConexao(String urlFalha) {
+        mostrandoSeletor = true;
+        SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+        String remoteUrl = prefs.getString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, "");
+        String safeUrl = urlFalha.replace("<", "").replace(">", "").replace("\"", "");
+        String btnRemoto = (remoteUrl != null && !remoteUrl.isEmpty())
+                ? "<button class='btn btn-sec' onclick=\"JarvisPaisBridge.conectarDispositivo('" + remoteUrl.replace("'", "") + "','','')\">🌐 Tentar Link Remoto (4G)</button>"
+                : "";
+        String html = "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                + "<style>body{background:#060d1f;color:#e2e8f0;font-family:sans-serif;padding:24px;margin:0;}"
+                + ".card{background:#0f172a;border:1.5px solid #1e3a5f;border-radius:16px;padding:20px;}"
+                + "h2{color:#fbbf24;margin-top:0;}p{color:#94a3b8;line-height:1.5;font-size:14px;}"
+                + ".btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:15px;color:#fff;margin-top:10px;cursor:pointer;}"
+                + ".btn-pri{background:#0284c7;}.btn-sec{background:#7c3aed;}</style></head><body>"
+                + "<div class='card'><h2>📡 Nao foi possivel conectar</h2>"
+                + "<p>Endereco tentado: <code>" + safeUrl + "</code></p>"
+                + "<p>Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.</p>"
+                + "<button class='btn btn-pri' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>🔍 Buscar Aparelhos no Wi-Fi</button>"
+                + btnRemoto + "</div></body></html>";
+        webView.loadDataWithBaseURL("https://jarvispais.local/", html, "text/html", "UTF-8", null);
+    }
+
+    private void salvarDispositivoNaLista(SharedPreferences prefs, String url, String nome, String urlRemota) {
+        try {
+            JSONArray atuais = new JSONArray(prefs.getString(ParentMonitorService.KEY_SAVED_DEVICES, "[]"));
+            JSONArray nova = new JSONArray();
+            JSONObject novo = new JSONObject();
+            novo.put("url", url);
+            novo.put("nome", nome != null && !nome.isEmpty() ? nome : "JARVIS Kids");
+            novo.put("url_remota", urlRemota != null ? urlRemota : "");
+            nova.put(novo);
+            for (int i = 0; i < atuais.length(); i++) {
+                JSONObject it = atuais.optJSONObject(i);
+                if (it != null && !url.equalsIgnoreCase(it.optString("url", ""))) {
+                    nova.put(it);
+                }
+            }
+            prefs.edit().putString(ParentMonitorService.KEY_SAVED_DEVICES, nova.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private void pedirPermissaoNotificacaoSeNecessario() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_POST_NOTIF);
+            }
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!mostrandoSeletor && webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        if (!mostrandoSeletor) {
+            abrirTelaSeletor();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private class PaisJsBridge {
+        @JavascriptInterface
+        public String obterEstadoInicial() {
+            JSONObject obj = new JSONObject();
+            try {
+                SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+                obj.put("active_url", prefs.getString(ParentMonitorService.KEY_ACTIVE_URL, ""));
+                obj.put("active_name", prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, ""));
+                obj.put("active_remote_url", prefs.getString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, ""));
+                obj.put("monitor_ativo", prefs.getBoolean(ParentMonitorService.KEY_MONITOR_ENABLED, false));
+                obj.put("saved_devices", new JSONArray(prefs.getString(ParentMonitorService.KEY_SAVED_DEVICES, "[]")));
+            } catch (Exception ignored) {}
+            return obj.toString();
+        }
+
+        @JavascriptInterface
+        public void buscarDispositivosLan() {
+            new Thread(() -> {
+                JSONArray achados = LanDiscoveryClient.descobrir(MainActivity.this, 1600);
+                String json = achados.toString();
+                mainHandler.post(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript("window.__onDispositivosLan && window.__onDispositivosLan(" + json + ");", null);
+                    }
+                });
+            }, "jarvis-pais-discover").start();
+        }
+
+        @JavascriptInterface
+        public void conectarDispositivo(String url, String nome, String urlRemota) {
+            String norm = LanDiscoveryClient.normalizarBaseUrl(url);
+            String normRem = LanDiscoveryClient.normalizarBaseUrl(urlRemota);
+            if (norm.isEmpty()) {
+                mainHandler.post(() -> Toast.makeText(MainActivity.this, "Informe um IP ou URL valido.", Toast.LENGTH_SHORT).show());
+                return;
+            }
+            SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+            String antiga = prefs.getString(ParentMonitorService.KEY_ACTIVE_URL, "");
+            SharedPreferences.Editor ed = prefs.edit();
+            ed.putString(ParentMonitorService.KEY_ACTIVE_URL, norm);
+            if (nome != null && !nome.trim().isEmpty()) {
+                ed.putString(ParentMonitorService.KEY_ACTIVE_NAME, nome.trim());
+            }
+            if (normRem != null && !normRem.isEmpty()) {
+                ed.putString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, normRem);
+            }
+            if (!norm.equalsIgnoreCase(antiga)) {
+                ed.putInt(ParentMonitorService.KEY_LAST_EVENT_ID, 0);
+            }
+            ed.apply();
+            salvarDispositivoNaLista(prefs, norm, nome != null && !nome.isEmpty() ? nome : prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "JARVIS Kids"), normRem);
+            mainHandler.post(() -> abrirPainelUrl(norm, null));
+        }
+
+        @JavascriptInterface
+        public void removerDispositivoSalvo(String url) {
+            try {
+                SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+                JSONArray atuais = new JSONArray(prefs.getString(ParentMonitorService.KEY_SAVED_DEVICES, "[]"));
+                JSONArray nova = new JSONArray();
+                for (int i = 0; i < atuais.length(); i++) {
+                    JSONObject it = atuais.optJSONObject(i);
+                    if (it != null && !url.equalsIgnoreCase(it.optString("url", ""))) {
+                        nova.put(it);
+                    }
+                }
+                prefs.edit().putString(ParentMonitorService.KEY_SAVED_DEVICES, nova.toString()).apply();
+            } catch (Exception ignored) {}
+            mainHandler.post(MainActivity.this::abrirTelaSeletor);
+        }
+
+        @JavascriptInterface
+        public void abrirSeletorDispositivos() {
+            mainHandler.post(MainActivity.this::abrirTelaSeletor);
+        }
+
+        @JavascriptInterface
+        public void onLoginSucesso(String pin) {
+            if (pin == null || pin.trim().isEmpty()) return;
+            SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+            prefs.edit()
+                    .putString(ParentMonitorService.KEY_MONITOR_PIN, pin.trim())
+                    .putBoolean(ParentMonitorService.KEY_MONITOR_ENABLED, true)
+                    .apply();
+            mainHandler.post(() -> {
+                pedirPermissaoNotificacaoSeNecessario();
+                ParentMonitorService.iniciarSeConfigurado(MainActivity.this);
+                Toast.makeText(MainActivity.this, "Notificacoes em tempo real ativadas!", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface
+        public void pararMonitoramento() {
+            SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+            prefs.edit().putBoolean(ParentMonitorService.KEY_MONITOR_ENABLED, false).apply();
+            ParentMonitorService.parar(MainActivity.this);
+            mainHandler.post(() -> {
+                Toast.makeText(MainActivity.this, "Notificacoes pausadas.", Toast.LENGTH_SHORT).show();
+                abrirTelaSeletor();
+            });
+        }
+    }
+
+    private String construirHtmlSeletor() {
+        return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                + "<style>"
+                + "*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
+                + "body{margin:0;background:#060d1f;color:#e2e8f0;padding:14px;}"
+                + ".card{background:#0c172e;border:1.5px solid #1e3a5f;border-radius:16px;padding:16px;margin-bottom:14px;}"
+                + ".title{font-size:16px;font-weight:800;color:#38bdf8;margin:0 0 8px 0;}"
+                + ".muted{font-size:13px;color:#94a3b8;line-height:1.45;margin:0 0 12px 0;}"
+                + ".btn{width:100%;padding:13px 16px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;}"
+                + ".btn-pri{background:linear-gradient(135deg,#0284c7,#2563eb);}"
+                + ".btn-ok{background:#15803d;margin-top:8px;}"
+                + ".btn-red{background:#991b1b;padding:8px 12px;font-size:12px;width:auto;}"
+                + "input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #334155;background:#071120;color:#fff;font-size:14px;margin-bottom:10px;}"
+                + ".dev{background:#071120;border:1.5px solid #1d4ed8;border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}"
+                + ".dev-name{font-weight:800;color:#fff;font-size:14px;}"
+                + ".dev-sub{font-size:12px;color:#7dd3fc;margin-top:2px;word-break:break-all;}"
+                + ".pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;}"
+                + ".pill-on{background:#14532d;color:#86efac;}.pill-off{background:#1e293b;color:#cbd5e1;}"
+                + "</style></head><body>"
+                + "<div class='card'>"
+                + "  <div class='title'>📡 Descoberta Automatica no Wi-Fi</div>"
+                + "  <p class='muted'>Toque abaixo com o aparelho da crianca no mesmo Wi-Fi. O app encontra o IP automaticamente!</p>"
+                + "  <button id='btn-scan' class='btn btn-pri' onclick='buscarLan()'>🔍 Buscar Aparelhos no Wi-Fi</button>"
+                + "  <div id='lan-status' class='muted' style='margin-top:10px;margin-bottom:0;'></div>"
+                + "  <div id='lan-list'></div>"
+                + "</div>"
+                + "<div class='card' id='card-salvos' style='display:none;'>"
+                + "  <div class='title'>⭐ Aparelhos Salvos</div>"
+                + "  <div id='salvos-list'></div>"
+                + "</div>"
+                + "<div class='card'>"
+                + "  <div class='title'>🌐 Conexao Manual (Wi-Fi ou 4G Cloudflare)</div>"
+                + "  <p class='muted'>Digite o IP do aparelho da crianca (ex.: 192.168.1.45:8000) ou cole o link HTTPS do Tunel Cloudflare para controlar pelo 4G.</p>"
+                + "  <input id='inp-url' placeholder='IP no Wi-Fi ou link https://...trycloudflare.com' />"
+                + "  <input id='inp-remoto' placeholder='(Opcional) Link Cloudflare 4G de backup' />"
+                + "  <button class='btn btn-ok' onclick='conectarManual()'>🚀 Conectar ao Painel dos Pais</button>"
+                + "</div>"
+                + "<div class='card'>"
+                + "  <div class='title'>🔔 Notificacoes em Tempo Real</div>"
+                + "  <div id='notif-status'></div>"
+                + "</div>"
+                + "<script>"
+                + "window.__lanDevs=[];window.__savedDevs=[];"
+                + "function esc(s){return String(s||'').replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];});}"
+                + "function buscarLan(){"
+                + "  document.getElementById('btn-scan').textContent='⏳ Procurando no Wi-Fi...';"
+                + "  document.getElementById('lan-status').textContent='Enviando sinal de descoberta na porta UDP 41234...';"
+                + "  JarvisPaisBridge.buscarDispositivosLan();"
+                + "}"
+                + "window.__onDispositivosLan=function(lista){"
+                + "  document.getElementById('btn-scan').textContent='🔍 Buscar Aparelhos no Wi-Fi';"
+                + "  var box=document.getElementById('lan-list');"
+                + "  window.__lanDevs=Array.isArray(lista)?lista:[];"
+                + "  if(!window.__lanDevs.length){"
+                + "    document.getElementById('lan-status').textContent='Nenhum aparelho encontrado neste Wi-Fi. Confira se o JARVIS Kids esta aberto na crianca ou use a conexao manual abaixo.';"
+                + "    box.innerHTML='';return;"
+                + "  }"
+                + "  document.getElementById('lan-status').textContent='Encontrado(s) '+window.__lanDevs.length+' aparelho(s)! Toque para conectar:';"
+                + "  box.innerHTML=window.__lanDevs.map(function(d,i){"
+                + "    var nm=d.nome_crianca||'JARVIS Kids';"
+                + "    var sub=(d.dispositivo||'aparelho')+' • v'+(d.versao||'')+' • '+d.url_lan;"
+                + "    return '<div class=\"dev\"><div><div class=\"dev-name\">📱 '+esc(nm)+'</div><div class=\"dev-sub\">'+esc(sub)+'</div></div>'"
+                + "      +'<button class=\"btn btn-pri\" style=\"width:auto;padding:10px 14px;font-size:13px;\" onclick=\"conectarLan('+i+')\">Abrir</button></div>';"
+                + "  }).join('');"
+                + "};"
+                + "function conectarLan(i){var d=window.__lanDevs[i];if(d) JarvisPaisBridge.conectarDispositivo(d.url_lan||'',d.nome_crianca||'',d.url_remota||'');}"
+                + "function conectarSalvo(i){var d=window.__savedDevs[i];if(d) JarvisPaisBridge.conectarDispositivo(d.url||'',d.nome||'',d.url_remota||'');}"
+                + "function removerSalvo(i){var d=window.__savedDevs[i];if(d) JarvisPaisBridge.removerDispositivoSalvo(d.url||'');}"
+                + "function conectarManual(){"
+                + "  var u=document.getElementById('inp-url').value.trim();"
+                + "  var r=document.getElementById('inp-remoto').value.trim();"
+                + "  if(!u){alert('Digite o IP ou URL do aparelho da crianca.');return;}"
+                + "  JarvisPaisBridge.conectarDispositivo(u,'',r);"
+                + "}"
+                + "function init(){"
+                + "  try{"
+                + "    var st=JSON.parse(JarvisPaisBridge.obterEstadoInicial()||'{}');"
+                + "    if(st.active_url) document.getElementById('inp-url').value=st.active_url;"
+                + "    if(st.active_remote_url) document.getElementById('inp-remoto').value=st.active_remote_url;"
+                + "    var ns=document.getElementById('notif-status');"
+                + "    if(st.monitor_ativo){"
+                + "      ns.innerHTML='<span class=\"pill pill-on\">🟢 Alertas ativos em segundo plano</span><p class=\"muted\" style=\"margin-top:8px;\">Voce sera notificado quando a crianca comprar na loja, tentar abrir Configuracoes ou terminar o tempo de app.</p><button class=\"btn btn-red\" onclick=\"JarvisPaisBridge.pararMonitoramento()\">Pausar alertas</button>';"
+                + "    }else{"
+                + "      ns.innerHTML='<span class=\"pill pill-off\">⚪ Aguardando login com PIN</span><p class=\"muted\" style=\"margin-top:8px;margin-bottom:0;\">Conecte-se ao aparelho e digite o PIN dos pais uma vez para ativar as notificacoes automaticas.</p>';"
+                + "    }"
+                + "    window.__savedDevs=st.saved_devices||[];"
+                + "    if(window.__savedDevs.length){"
+                + "      document.getElementById('card-salvos').style.display='block';"
+                + "      document.getElementById('salvos-list').innerHTML=window.__savedDevs.map(function(d,i){"
+                + "        return '<div class=\"dev\"><div><div class=\"dev-name\">'+esc(d.nome||'JARVIS Kids')+'</div><div class=\"dev-sub\">'+esc(d.url)+'</div></div>'"
+                + "          +'<div style=\"display:flex;gap:6px;\"><button class=\"btn btn-pri\" style=\"width:auto;padding:8px 12px;font-size:12px;\" onclick=\"conectarSalvo('+i+')\">Abrir</button>'"
+                + "          +'<button class=\"btn btn-red\" onclick=\"removerSalvo('+i+')\">X</button></div></div>';"
+                + "      }).join('');"
+                + "    }"
+                + "  }catch(e){}"
+                + "  buscarLan();"
+                + "}"
+                + "init();"
+                + "</script></body></html>";
+    }
+}

@@ -777,6 +777,58 @@ public class AndroidBridge implements SensorEventListener {
         return resp.toString();
     }
 
+    // ------------------------------------------------------------------
+    // TRAVA COM SENHA (PIN) NAS CONFIGURAÇÕES, APKPURE E INSTALADOR
+    // ------------------------------------------------------------------
+
+    @JavascriptInterface
+    public String getStatusTravaConfig() {
+        JSONObject obj = new JSONObject();
+        try {
+            obj.put("ativo", AppLockMonitorService.isAtivo(activity));
+            obj.put("rodando", AppLockMonitorService.isRodando());
+            obj.put("permissao_uso", AppLockMonitorService.temPermissaoUso(activity));
+            obj.put("permissao_sobrepor", AppLockMonitorService.temPermissaoSobrepor(activity));
+            obj.put("manutencao_seg", AppLockMonitorService.tempoRestanteLiberacaoSeg());
+        } catch (Exception ignored) {
+        }
+        return obj.toString();
+    }
+
+    @JavascriptInterface
+    public boolean definirTravaConfig(boolean ativo) {
+        AppLockMonitorService.setAtivo(activity, ativo);
+        return AppLockMonitorService.isAtivo(activity);
+    }
+
+    @JavascriptInterface
+    public void pedirPermissaoAcessoUso() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception e) {
+                try {
+                    Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(fallback);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void liberarManutencaoPais(int minutos) {
+        int m = Math.max(0, Math.min(60, minutos));
+        if (m <= 0) {
+            AppLockMonitorService.travarAgora();
+        } else {
+            AppLockMonitorService.liberarTemporariamente(m * 60L * 1000L);
+        }
+    }
+
     /** Abre um app instalado aprovado pelos pais e liga o cronômetro nativo por app (CinemaService). */
     @JavascriptInterface
     public boolean iniciarAppControlado(String pacote, String nome, int segundos, String servidor) {

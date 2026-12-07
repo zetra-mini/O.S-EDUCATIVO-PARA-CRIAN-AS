@@ -104,6 +104,7 @@ public class MainActivity extends Activity {
         configurarWebView();
         inicializarVozNativaAndroid();
         EmbeddedPythonServer.ensureStarted(getApplicationContext());
+        AppLockMonitorService.garantirEstado(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
         if (targetUrl == null || targetUrl.trim().isEmpty()
@@ -144,6 +145,7 @@ public class MainActivity extends Activity {
             androidBridge.onResume();
         }
         ativarModoEmpresarialSeAutorizado();
+        AppLockMonitorService.garantirEstado(getApplicationContext());
         tratarRetornoDoCinema();
     }
 

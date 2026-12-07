@@ -24,6 +24,8 @@ public class BootReceiver extends BroadcastReceiver {
             return;
         }
 
+        AppLockMonitorService.garantirEstado(context.getApplicationContext());
+
         Intent launch = new Intent(context, MainActivity.class);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         context.startActivity(launch);

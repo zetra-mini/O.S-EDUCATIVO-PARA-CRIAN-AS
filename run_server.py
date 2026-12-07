@@ -81,6 +81,13 @@ import estudo_idiomas
 import escuta_jarvis
 from gestao_tempo_midia import MediaTimeManager
 from controle_apps_android import AndroidAppsManager
+from eventos_pais import (
+    EventosPaisManager,
+    LanDiscoveryResponder,
+    ler_versao_sistema,
+    obter_ip_local_lan,
+    tipo_dispositivo_atual,
+)
 from jarvis_brain import JarvisBrain
 from jarvis_pet_status import pet_mgr
 from mensagens_pais import messages_mgr
@@ -94,6 +101,36 @@ app = Microdot()
 brain = JarvisBrain()
 media_mgr = MediaTimeManager(brain, database=db)
 apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
+eventos_mgr = EventosPaisManager(database=db)
+
+
+def _montar_sync_info() -> dict:
+    porta_http = int(os.environ.get("JARVIS_PORT", "8000") or 8000)
+    ip_lan = obter_ip_local_lan()
+    url_remota = ""
+    try:
+        st = tunnel_mgr.state or {}
+        if st.get("ativo"):
+            url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
+    except Exception:
+        url_remota = ""
+    return {
+        "app": "jarvis-kids-os",
+        "service": "jarvis-kids-os",
+        "versao": ler_versao_sistema(),
+        "nome_crianca": brain.name,
+        "dispositivo": tipo_dispositivo_atual(),
+        "ip": ip_lan,
+        "porta": porta_http,
+        "porta_descoberta_udp": 41234,
+        "url_lan": f"http://{ip_lan}:{porta_http}",
+        "url_remota": url_remota,
+    }
+
+
+lan_discovery = LanDiscoveryResponder(_montar_sync_info)
+if not os.environ.get("PYTEST_CURRENT_TEST"):
+    lan_discovery.iniciar()
 
 # Inicializa localização meteorológica & geográfica
 weather_mgr.definir_localizacao(
@@ -692,7 +729,22 @@ def api_fichas_loja(request: Request):
 def api_fichas_resgatar(request: Request):
     data = request.json or {}
     item_id = data.get("item_id", "")
-    return json_response(token_mgr.resgatar_recompensa(item_id))
+    res = token_mgr.resgatar_recompensa(item_id)
+    if isinstance(res, dict) and res.get("sucesso"):
+        item = res.get("item") or {}
+        titulo_item = item.get("titulo") or res.get("titulo") or "Recompensa da Loja"
+        custo = item.get("custo_fichas") or res.get("custo") or ""
+        try:
+            eventos_mgr.registrar(
+                "COMPRA_LOJA",
+                f"🎁 Novo pedido na Loja: {titulo_item}",
+                f"{brain.name} trocou {custo} moedas por {titulo_item} na Loja!",
+                aba_destino="tesouros",
+                dados={"item_id": item_id, "titulo": titulo_item, "custo": custo},
+            )
+        except Exception:
+            pass
+    return json_response(res)
 
 
 @app.route("/api/fichas/historico", methods=["GET"])
@@ -1454,6 +1506,16 @@ def api_book_finished(request: Request):
     token_mgr.creditar_fichas(3, f"Leitura de Livro: {b_id}", "MISSAO")
     token_mgr.creditar_estrela(1)
     pet_mgr.brincar(15, "Leitura de Livro")
+    try:
+        eventos_mgr.registrar(
+            "LIVRO_LIDO",
+            "📖 Historinha concluída!",
+            f"{brain.name} terminou de ler uma historinha ({count} hoje)!",
+            aba_destino="status",
+            dados={"book_id": b_id, "books_read_today": count},
+        )
+    except Exception:
+        pass
     return json_response({"ok": True, "books_read_today": count})
 
 
@@ -1635,6 +1697,89 @@ def api_admin_apps_destravar(request: Request):
     except ValueError as exc:
         return json_response({"ok": False, "erro": str(exc)}, status_code=400)
     return json_response({"ok": True, "app": item})
+
+
+# ==============================================================================
+# SINCRONIZAÇÃO & NOTIFICAÇÕES EM TEMPO REAL PARA O APP SEPARADO DOS PAIS
+# ==============================================================================
+
+
+def _is_loopback_request(request: Request) -> bool:
+    try:
+        ip = str(request.client_addr[0]) if request.client_addr else ""
+        return ip in ("127.0.0.1", "::1", "localhost")
+    except Exception:
+        return False
+
+
+@app.route("/api/sync/info", methods=["GET"])
+def api_sync_info(request: Request):
+    """Informações seguras de pareamento (IP LAN, nome da criança e túnel ativo, sem segredos)."""
+    return json_response({"ok": True, **_montar_sync_info()})
+
+
+@app.route("/api/eventos/registrar_local", methods=["POST"])
+def api_eventos_registrar_local(request: Request):
+    """Recebe alertas do próprio aparelho (ex.: bloqueio de Configurações ou fim de tempo)."""
+    if not _is_loopback_request(request):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente."}, status_code=403)
+    data = request.json or {}
+    ev_id = eventos_mgr.registrar(
+        tipo=data.get("tipo", "ALERTA"),
+        titulo=data.get("titulo", "Alerta do JARVIS"),
+        mensagem=data.get("mensagem", ""),
+        aba_destino=data.get("aba_destino", "midia"),
+        dados=data.get("dados") if isinstance(data.get("dados"), dict) else {},
+    )
+    return json_response({"ok": True, "id": ev_id})
+
+
+@app.route("/api/admin/pin/validar_local", methods=["POST"])
+def api_admin_pin_validar_local(request: Request):
+    """Valida o PIN dos pais apenas para a tela nativa de bloqueio de Configurações (loopback)."""
+    if not _is_loopback_request(request):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente."}, status_code=403)
+    data = request.json or {}
+    tentativa = str(data.get("pin", "")).strip()
+    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    veredito = validar_credencial_parental_segura(tentativa, pin_salvo)
+    return json_response({"ok": bool(veredito.get("ok"))})
+
+
+@app.route("/api/admin/eventos", methods=["GET"])
+def api_admin_eventos(request: Request):
+    """Feed de notificações em tempo real consumido pelo app JARVIS Pais (Android e PC)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    try:
+        desde_id = int(request.args.get("desde_id", "0") or 0)
+    except (TypeError, ValueError):
+        desde_id = 0
+    eventos = eventos_mgr.listar_desde(desde_id=desde_id, limite=30)
+    try:
+        pendentes = len(token_mgr.listar_resgates_familia(status="PENDENTE") or [])
+    except Exception:
+        pendentes = 0
+    return json_response(
+        {
+            "ok": True,
+            "eventos": eventos,
+            "ultimo_id": eventos_mgr.ultimo_id(),
+            "pendentes_loja": pendentes,
+            "resgates_pendentes": pendentes,
+            "nome_crianca": brain.name,
+        }
+    )
+
+
+@app.route("/api/admin/eventos/ler", methods=["POST"])
+def api_admin_eventos_ler(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    ate_id = data.get("ate_id")
+    eventos_mgr.marcar_lidos(ate_id=int(ate_id) if ate_id is not None else None)
+    return json_response({"ok": True})
 
 
 @app.route("/api/remote/pause", methods=["POST"])
@@ -2047,6 +2192,17 @@ def api_arte_salvar(request: Request):
     if not imagem:
         return json_response({"ok": False, "erro": "Nenhuma imagem recebida."}, status_code=400)
     resultado = salvar_desenho_arte(imagem, titulo)
+    if isinstance(resultado, dict) and resultado.get("ok"):
+        try:
+            eventos_mgr.registrar(
+                "DESENHO_SALVO",
+                "🎨 Nova obra de arte!",
+                f"{brain.name} salvou um novo desenho: {titulo}",
+                aba_destino="arte",
+                dados={"titulo": titulo},
+            )
+        except Exception:
+            pass
     return json_response(resultado)
 
 

@@ -1,0 +1,36 @@
+#!/bin/bash
+set -e
+
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+ROOT_DIR="$( cd "$DIR/../.." && pwd )"
+cd "$DIR"
+
+if [ -f "$ROOT_DIR/VERSION" ]; then
+    DEFAULT_VER="$(cat "$ROOT_DIR/VERSION" | tr -d '[:space:]')"
+else
+    DEFAULT_VER="5.0.0"
+fi
+VERSION="${VERSION:-$DEFAULT_VER}"
+OUTPUT_APK="jarvis-pais-${VERSION}-android.apk"
+
+echo "=== Compilador Nativo de APK - JARVIS Pais (Controle Parental) ==="
+
+SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
+    SDK_DIR="/usr/local/lib/android/sdk"
+fi
+
+if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    gradle --no-daemon assembleDebug
+    BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    if [ -f "$BUILT_APK" ]; then
+        cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
+        echo "✅ APK JARVIS Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        exit 0
+    fi
+fi
+
+echo "❌ Gradle ou Android SDK nao encontrados para compilar JARVIS Pais."
+exit 1

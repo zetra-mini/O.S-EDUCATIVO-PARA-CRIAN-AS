@@ -1,0 +1,328 @@
+package br.com.jarviskids.os;
+
+import android.app.AppOpsManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.Process;
+import android.os.SystemClock;
+import android.provider.Settings;
+
+import org.json.JSONObject;
+
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Serviço universal (Android 7–15, sem root) que protege com senha (PIN dos pais)
+ * o acesso às Configurações do aparelho, lojas de apps (APKPure, Play Store, etc.)
+ * e instalador de pacotes.
+ *
+ * Usa as APIs oficiais UsageStatsManager + SYSTEM_ALERT_WINDOW. Quando a criança
+ * tenta abrir Configurações ou APKPure, abre imediatamente a PinLockActivity por cima
+ * e envia alerta em tempo real para o app separado JARVIS Pais.
+ */
+public class AppLockMonitorService extends Service {
+
+    private static final String PREF_NAME = "JarvisKidsPrefs";
+    private static final String KEY_LOCK_ENABLED = "settings_pin_lock_enabled";
+    private static final String CANAL = "jarvis_protecao_pais";
+    private static final int NOTIF_ID = 4301;
+    private static final long POLL_MS = 800L;
+
+    public static final Set<String> PACOTES_BLOQUEADOS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            // Configurações do Android e gerenciadores de sistema OEM
+            "com.android.settings",
+            "com.miui.securitycenter",
+            "com.samsung.android.lool",
+            "com.coloros.safecenter",
+            "com.huawei.systemmanager",
+            // Lojas de aplicativos (incluindo APKPure e Play Store)
+            "com.apkpure.aegon",
+            "com.android.vending",
+            "com.xiaomi.mipicks",
+            "com.sec.android.app.samsungapps",
+            "cm.aptoide.pt",
+            "com.uptodown",
+            // Instaladores de pacotes (evita instalar/desinstalar apps sem os pais)
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.miui.global.packageinstaller",
+            "com.samsung.android.packageinstaller"
+    )));
+
+    private static volatile boolean rodando = false;
+    private static volatile long liberadoAteElapsedMs = 0L;
+    private static volatile long ultimoBloqueioElapsedMs = 0L;
+    private static volatile long ultimoAlertaRedeElapsedMs = 0L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ExecutorService rede = Executors.newSingleThreadExecutor();
+    private String ultimoPacoteDetectado = "";
+
+    public static boolean isRodando() {
+        return rodando;
+    }
+
+    public static boolean isAtivo(Context ctx) {
+        if (ctx == null) return false;
+        SharedPreferences prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return prefs.getBoolean(KEY_LOCK_ENABLED, true);
+    }
+
+    public static void setAtivo(Context ctx, boolean ativo) {
+        if (ctx == null) return;
+        ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_LOCK_ENABLED, ativo)
+                .apply();
+        garantirEstado(ctx);
+    }
+
+    public static boolean temPermissaoUso(Context ctx) {
+        if (ctx == null) return false;
+        try {
+            AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
+            if (appOps == null) return false;
+            int mode;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                mode = appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
+            } else {
+                mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
+            }
+            return mode == AppOpsManager.MODE_ALLOWED;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean temPermissaoSobrepor(Context ctx) {
+        if (ctx == null) return false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        try {
+            return Settings.canDrawOverlays(ctx);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static void liberarTemporariamente(long duracaoMs) {
+        liberadoAteElapsedMs = SystemClock.elapsedRealtime() + Math.max(10000L, duracaoMs);
+    }
+
+    public static void travarAgora() {
+        liberadoAteElapsedMs = 0L;
+    }
+
+    public static int tempoRestanteLiberacaoSeg() {
+        long rem = liberadoAteElapsedMs - SystemClock.elapsedRealtime();
+        return rem > 0 ? (int) (rem / 1000L) : 0;
+    }
+
+    public static void garantirEstado(Context ctx) {
+        if (ctx == null) return;
+        boolean deveRodar = isAtivo(ctx) && temPermissaoUso(ctx);
+        Intent i = new Intent(ctx, AppLockMonitorService.class);
+        if (deveRodar) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(i);
+                } else {
+                    ctx.startService(i);
+                }
+            } catch (Exception ignored) {
+            }
+        } else if (rodando) {
+            try {
+                ctx.stopService(i);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!isAtivo(this) || !temPermissaoUso(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        criarCanal();
+        Notification n = montarNotificacao();
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(NOTIF_ID, n);
+        }
+        rodando = true;
+        handler.removeCallbacksAndMessages(null);
+        handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
+        return START_STICKY;
+    }
+
+    private void verificarPrimeiroPlano() {
+        if (!rodando) return;
+        try {
+            if (!isAtivo(this) || !temPermissaoUso(this)) {
+                stopSelf();
+                return;
+            }
+            long agora = SystemClock.elapsedRealtime();
+            if (agora < liberadoAteElapsedMs) {
+                handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
+                return;
+            }
+            String pkgAtual = obterPacotePrimeiroPlano();
+            if (pkgAtual != null && !pkgAtual.isEmpty()) {
+                ultimoPacoteDetectado = pkgAtual;
+            }
+            if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)
+                    && !PinLockActivity.isVisivel()
+                    && (agora - ultimoBloqueioElapsedMs) > 1500L) {
+                ultimoBloqueioElapsedMs = agora;
+                abrirTelaPin(ultimoPacoteDetectado);
+                notificarTentativaAosPais(ultimoPacoteDetectado);
+            }
+        } catch (Exception ignored) {
+        }
+        handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
+    }
+
+    private String obterPacotePrimeiroPlano() {
+        try {
+            UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
+            if (usm == null) return "";
+            long fim = System.currentTimeMillis();
+            long ini = fim - 5000L;
+            UsageEvents events = usm.queryEvents(ini, fim);
+            if (events == null) return "";
+            UsageEvents.Event ev = new UsageEvents.Event();
+            String ultimo = "";
+            while (events.hasNextEvent()) {
+                events.getNextEvent(ev);
+                int tipo = ev.getEventType();
+                if (tipo == UsageEvents.Event.MOVE_TO_FOREGROUND || tipo == 1) {
+                    if (ev.getPackageName() != null) {
+                        ultimo = ev.getPackageName();
+                    }
+                }
+            }
+            return ultimo;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void abrirTelaPin(String pacoteBloqueado) {
+        try {
+            Intent i = new Intent(this, PinLockActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            i.putExtra(PinLockActivity.EXTRA_PACOTE, pacoteBloqueado);
+            startActivity(i);
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static String nomeAmigavelPacote(String pacote) {
+        if (pacote == null) return "Área protegida";
+        if (pacote.contains("settings")) return "Configurações do aparelho";
+        if (pacote.contains("apkpure")) return "APKPure (Loja de Apps)";
+        if (pacote.contains("vending")) return "Play Store";
+        if (pacote.contains("packageinstaller")) return "Instalador de Aplicativos";
+        if (pacote.contains("securitycenter")) return "Segurança / Gerenciador de Apps";
+        return pacote;
+    }
+
+    private void notificarTentativaAosPais(final String pacote) {
+        long agora = SystemClock.elapsedRealtime();
+        if (agora - ultimoAlertaRedeElapsedMs < 30000L) {
+            return;
+        }
+        ultimoAlertaRedeElapsedMs = agora;
+        rede.execute(() -> {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL("http://127.0.0.1:8000/api/eventos/registrar_local").openConnection();
+                con.setRequestMethod("POST");
+                con.setConnectTimeout(2500);
+                con.setReadTimeout(2500);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                JSONObject body = new JSONObject();
+                body.put("tipo", "TENTATIVA_CONFIG");
+                body.put("titulo", "🔒 Acesso bloqueado com senha!");
+                body.put("mensagem", "Tentativa de abrir " + nomeAmigavelPacote(pacote) + " bloqueada pelo PIN dos pais.");
+                body.put("aba_destino", "midia");
+                try (OutputStream os = con.getOutputStream()) {
+                    os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                con.getResponseCode();
+            } catch (Exception ignored) {
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        });
+    }
+
+    private void criarCanal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(CANAL) == null) {
+                NotificationChannel c = new NotificationChannel(CANAL, "Proteção Infantil JARVIS", NotificationManager.IMPORTANCE_LOW);
+                c.setDescription("Protege Configurações do aparelho e lojas de apps com a senha dos pais");
+                c.setSound(null, null);
+                nm.createNotificationChannel(c);
+            }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private Notification montarNotificacao() {
+        Intent abrir = new Intent(this, MainActivity.class);
+        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int flagsPi = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flagsPi |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(this, 7, abrir, flagsPi);
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, CANAL)
+                : new Notification.Builder(this);
+        return b.setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setContentTitle("🛡️ Proteção JARVIS ativa")
+                .setContentText("Configurações e lojas protegidas com PIN dos pais")
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .build();
+    }
+
+    @Override
+    public void onDestroy() {
+        rodando = false;
+        handler.removeCallbacksAndMessages(null);
+        rede.shutdown();
+        super.onDestroy();
+    }
+}

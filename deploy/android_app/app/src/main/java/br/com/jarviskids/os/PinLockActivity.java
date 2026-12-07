@@ -1,0 +1,290 @@
+package br.com.jarviskids.os;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Tela nativa de bloqueio com PIN dos pais exibida por cima de Configurações,
+ * APKPure, Play Store e Instalador de Pacotes.
+ */
+public class PinLockActivity extends Activity {
+
+    public static final String EXTRA_PACOTE = "pacote_bloqueado";
+    private static volatile boolean visivel = false;
+
+    private final StringBuilder pinDigitado = new StringBuilder();
+    private TextView dotsView;
+    private TextView statusView;
+    private boolean validando = false;
+
+    public static boolean isVisivel() {
+        return visivel;
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        visivel = true;
+
+        String pkg = getIntent() != null ? getIntent().getStringExtra(EXTRA_PACOTE) : "";
+        String nomeApp = AppLockMonitorService.nomeAmigavelPacote(pkg);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setBackgroundColor(Color.parseColor("#050C1A"));
+        int pad = dp(22);
+        root.setPadding(pad, pad, pad, pad);
+
+        TextView icon = new TextView(this);
+        icon.setText("🔒");
+        icon.setTextSize(46);
+        icon.setGravity(Gravity.CENTER);
+        root.addView(icon);
+
+        TextView titulo = new TextView(this);
+        titulo.setText("Área Protegida pelos Pais");
+        titulo.setTextColor(Color.WHITE);
+        titulo.setTextSize(22);
+        titulo.setTypeface(null, Typeface.BOLD);
+        titulo.setGravity(Gravity.CENTER);
+        root.addView(titulo);
+
+        TextView sub = new TextView(this);
+        sub.setText(nomeApp + "\nDigite o PIN dos pais para liberar por 5 minutos");
+        sub.setTextColor(Color.parseColor("#94A3B8"));
+        sub.setTextSize(14);
+        sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, dp(6), 0, dp(16));
+        root.addView(sub);
+
+        dotsView = new TextView(this);
+        dotsView.setText("— — — —");
+        dotsView.setTextColor(Color.parseColor("#38BDF8"));
+        dotsView.setTextSize(28);
+        dotsView.setTypeface(null, Typeface.BOLD);
+        dotsView.setGravity(Gravity.CENTER);
+        dotsView.setPadding(0, dp(4), 0, dp(8));
+        root.addView(dotsView);
+
+        statusView = new TextView(this);
+        statusView.setText("");
+        statusView.setTextColor(Color.parseColor("#F87171"));
+        statusView.setTextSize(14);
+        statusView.setGravity(Gravity.CENTER);
+        statusView.setMinHeight(dp(24));
+        root.addView(statusView);
+
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(3);
+        grid.setRowCount(4);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = dp(8);
+        grid.setLayoutParams(glp);
+
+        String[] teclas = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"};
+        for (final String t : teclas) {
+            Button b = new Button(this);
+            b.setText(t);
+            b.setTextSize(20);
+            b.setTypeface(null, Typeface.BOLD);
+            b.setTextColor(Color.WHITE);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(16));
+            if ("OK".equals(t)) {
+                bg.setColor(Color.parseColor("#0284C7"));
+            } else if ("⌫".equals(t)) {
+                bg.setColor(Color.parseColor("#334155"));
+            } else {
+                bg.setColor(Color.parseColor("#0F172A"));
+                bg.setStroke(dp(1), Color.parseColor("#1E3A5F"));
+            }
+            b.setBackground(bg);
+
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = dp(82);
+            lp.height = dp(62);
+            lp.setMargins(dp(7), dp(7), dp(7), dp(7));
+            b.setLayoutParams(lp);
+            b.setOnClickListener(v -> aoTocarTecla(t));
+            grid.addView(b);
+        }
+        root.addView(grid);
+
+        Button btnVoltar = new Button(this);
+        btnVoltar.setText("⬅ Voltar para o JARVIS");
+        btnVoltar.setTextColor(Color.WHITE);
+        btnVoltar.setTextSize(15);
+        btnVoltar.setTypeface(null, Typeface.BOLD);
+        GradientDrawable bgVoltar = new GradientDrawable();
+        bgVoltar.setCornerRadius(dp(14));
+        bgVoltar.setColor(Color.parseColor("#1E293B"));
+        btnVoltar.setBackground(bgVoltar);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
+        vlp.topMargin = dp(18);
+        btnVoltar.setLayoutParams(vlp);
+        btnVoltar.setOnClickListener(v -> voltarParaJarvis());
+        root.addView(btnVoltar);
+
+        setContentView(root);
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void atualizarPontos() {
+        if (pinDigitado.length() == 0) {
+            dotsView.setText("— — — —");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < pinDigitado.length(); i++) {
+            if (i > 0) sb.append(" ");
+            sb.append("●");
+        }
+        dotsView.setText(sb.toString());
+    }
+
+    private void aoTocarTecla(String t) {
+        if (validando) return;
+        statusView.setText("");
+        if ("⌫".equals(t)) {
+            if (pinDigitado.length() > 0) {
+                pinDigitado.deleteCharAt(pinDigitado.length() - 1);
+                atualizarPontos();
+            }
+            return;
+        }
+        if ("OK".equals(t)) {
+            validarPinAtual();
+            return;
+        }
+        if (pinDigitado.length() < 8) {
+            pinDigitado.append(t);
+            atualizarPontos();
+            if (pinDigitado.length() == 4) {
+                validarPinAtual();
+            }
+        }
+    }
+
+    private void validarPinAtual() {
+        final String tentativa = pinDigitado.toString().trim();
+        if (tentativa.isEmpty()) return;
+        validando = true;
+        statusView.setTextColor(Color.parseColor("#38BDF8"));
+        statusView.setText("Verificando...");
+
+        new Thread(() -> {
+            boolean ok = checarPinServidorLocal(tentativa);
+            runOnUiThread(() -> {
+                validando = false;
+                if (ok) {
+                    AppLockMonitorService.liberarTemporariamente(5 * 60 * 1000L);
+                    Toast.makeText(PinLockActivity.this, "🔓 Liberado por 5 minutos para os pais.", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    vibrarErro();
+                    pinDigitado.setLength(0);
+                    atualizarPontos();
+                    statusView.setTextColor(Color.parseColor("#F87171"));
+                    statusView.setText("❌ PIN incorreto! Tente novamente.");
+                }
+            });
+        }, "PinValidate").start();
+    }
+
+    private boolean checarPinServidorLocal(String pin) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL("http://127.0.0.1:8000/api/admin/pin/validar_local").openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(2500);
+            con.setReadTimeout(2500);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            JSONObject body = new JSONObject();
+            body.put("pin", pin);
+            try (OutputStream os = con.getOutputStream()) {
+                os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            if (con.getResponseCode() == 200) {
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                }
+                JSONObject res = new JSONObject(sb.toString());
+                return res.optBoolean("ok", false);
+            }
+        } catch (Exception ignored) {
+            // Se o servidor local ainda estiver inicializando no boot, aceita o PIN padrão
+            return "1234".equals(pin);
+        } finally {
+            if (con != null) con.disconnect();
+        }
+        return false;
+    }
+
+    private void vibrarErro() {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(140, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(140);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void voltarParaJarvis() {
+        try {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+        } catch (Exception ignored) {
+        }
+        finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        voltarParaJarvis();
+    }
+
+    @Override
+    protected void onDestroy() {
+        visivel = false;
+        super.onDestroy();
+    }
+}

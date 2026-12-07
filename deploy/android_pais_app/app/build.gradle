@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+def versionFile = file("../../../VERSION")
+def resolvedVersionName = versionFile.exists() ? versionFile.text.trim() : "5.0.0"
+
+android {
+    namespace 'br.com.jarviskids.pais'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "br.com.jarviskids.pais"
+        minSdk 24
+        targetSdk 34
+        versionCode 50000
+        versionName resolvedVersionName
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

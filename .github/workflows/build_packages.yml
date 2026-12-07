@@ -64,8 +64,8 @@ jobs:
       - name: Validar Sintaxe dos Scripts Python e Utilitários
         run: |
           echo "Testando compilação Python..."
-          python3 -m py_compile run_server.py jarvis_brain.py deploy/desktop_app/jarvis_desktop.py
-          chmod +x pkg pkg.sh gerar_deb.sh deploy/android_app/build_apk.sh
+          python3 -m py_compile run_server.py jarvis_brain.py eventos_pais.py deploy/desktop_app/jarvis_desktop.py deploy/pais_desktop/jarvis_pais_pc.py
+          chmod +x pkg pkg.sh gerar_deb.sh deploy/android_app/build_apk.sh deploy/android_pais_app/build_pais_apk.sh deploy/pais_desktop/abrir_jarvis_pais_linux.sh
           echo "Sintaxe validada com sucesso!"
 
       - name: 1. Compilar Pacote Debian Kiosk (.deb)
@@ -163,13 +163,32 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: 4. Compilar Aplicativo Android (.apk)
+      - name: 4. Compilar Aplicativo Android da Criança (.apk)
         run: |
           VERSION="${VERSION:-3.9.6}"
-          echo "Compilando pacote Android .apk..."
+          echo "Compilando pacote Android da criança .apk..."
           bash deploy/android_app/build_apk.sh
-          echo "Pacote .apk gerado:"
+          echo "Pacote .apk da criança gerado:"
           ls -la *.apk || true
+
+      - name: 4b. Compilar Aplicativo Android dos Pais (JARVIS Pais .apk)
+        run: |
+          VERSION="${VERSION:-5.0.0}"
+          echo "Compilando aplicativo separado JARVIS Pais .apk..."
+          bash deploy/android_pais_app/build_pais_apk.sh
+          echo "Pacotes .apk gerados:"
+          ls -la *.apk || true
+
+      - name: 4c. Empacotar Controlador PC dos Pais (JARVIS Pais PC .zip)
+        run: |
+          VERSION="${VERSION:-5.0.0}"
+          PC_PAIS_DIR="jarvis-pais-pc-${VERSION}"
+          mkdir -p "${PC_PAIS_DIR}"
+          cp -r deploy/pais_desktop/* "${PC_PAIS_DIR}/"
+          chmod +x "${PC_PAIS_DIR}/abrir_jarvis_pais_linux.sh" 2>/dev/null || true
+          zip -r "jarvis-pais-pc-${VERSION}.zip" "${PC_PAIS_DIR}"
+          rm -rf "${PC_PAIS_DIR}"
+          echo "Pacote PC dos Pais gerado: jarvis-pais-pc-${VERSION}.zip"
 
       - name: 5. Empacotar Bundle macOS / Desktop (.app e .app.zip)
         run: |

@@ -26,6 +26,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 ANDROID = RAIZ / "deploy" / "android_app"
+ANDROID_PAIS = RAIZ / "deploy" / "android_pais_app"
 DIST = RAIZ / "dist"
 NO_WINDOWS = os.name == "nt"
 
@@ -155,6 +156,12 @@ def verificar_versoes() -> bool:
     m = re.search(r"versionCode\s+(\d+)", gradle)
     if not m or int(m.group(1)) != codigo_da_versao(versao):
         problemas.append("deploy/android_app/app/build.gradle (versionCode)")
+    gradle_pais_arq = ANDROID_PAIS / "app" / "build.gradle"
+    if gradle_pais_arq.exists():
+        gp = gradle_pais_arq.read_text(encoding="utf-8")
+        mp = re.search(r"versionCode\s+(\d+)", gp)
+        if not mp or int(mp.group(1)) != codigo_da_versao(versao):
+            problemas.append("deploy/android_pais_app/app/build.gradle (versionCode)")
     if problemas:
         for p in problemas:
             erro(f"fora da versão {versao}: {p}")
@@ -216,6 +223,12 @@ def cmd_versao(args: list[str]) -> int:
     gradle = re.sub(r"versionCode\s+\d+", f"versionCode {codigo_da_versao(nova)}", gradle_arq.read_text(encoding="utf-8"), count=1)
     gradle_arq.write_text(gradle, encoding="utf-8")
     ok(f"deploy/android_app/app/build.gradle (versionCode {codigo_da_versao(nova)})")
+
+    gradle_pais_arq = ANDROID_PAIS / "app" / "build.gradle"
+    if gradle_pais_arq.exists():
+        gp = re.sub(r"versionCode\s+\d+", f"versionCode {codigo_da_versao(nova)}", gradle_pais_arq.read_text(encoding="utf-8"), count=1)
+        gradle_pais_arq.write_text(gp, encoding="utf-8")
+        ok(f"deploy/android_pais_app/app/build.gradle (versionCode {codigo_da_versao(nova)})")
     return 0
 
 

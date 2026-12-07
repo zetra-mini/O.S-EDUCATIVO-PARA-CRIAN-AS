@@ -1140,6 +1140,35 @@
         • <b>Sem Modo Empresarial:</b> ao tocar no botão acima, o endereço <code style="color:#7dd3fc;">family.adguard-dns.com</code> é copiado e abrimos as configurações de rede — basta entrar em <b>DNS privado → Nome do host → Colar → Salvar</b>.
       </div>
     </div>
+
+    <!-- TRAVA COM SENHA (PIN) NAS CONFIGURAÇÕES DO APARELHO, APKPURE E INSTALADOR -->
+    <div class="card" id="adm-trava-config-card" style="border:1.5px solid #f59e0b;">
+      <div class="card-title" style="color:#fbbf24;">🔐 Trava com Senha nas Configurações, APKPure e Instalador</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        Impede que a criança abra as <b>Configurações do Android</b>, a loja <b>APKPure / Play Store</b> ou o <b>Instalador de pacotes</b> sem digitar o <b>PIN dos Pais</b> — funciona em qualquer celular Android 7–15 sem precisar de root.
+      </div>
+
+      <div id="adm-trava-config-status" style="background:#071120; border:1.5px solid #1e3a5f; border-radius:14px; padding:12px; font-size:0.86rem; color:#cbd5e1; line-height:1.5;">
+        📱 Abra este painel no celular da criança (ou pelo gesto secreto de 5 toques) para ativar as permissões nativas de trava.
+      </div>
+
+      <label id="adm-trava-config-toggle-wrap" style="display:none; color:#4ade80; font-weight:800; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem;">
+        <input type="checkbox" id="adm-trava-config-chk" style="width:18px; height:18px; flex:0 0 auto;" checked onchange="alternarTravaConfigAndroid(this.checked)" />
+        🔒 Exigir PIN dos Pais ao abrir Configurações, APKPure, Play Store e Instalador
+      </label>
+
+      <div id="adm-trava-config-btns" style="display:none; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="btn-trava-perm-uso" class="btn btn-warning" style="flex:1; min-width:170px;" onclick="pedirPermissaoUsoTravaConfig()">
+          1️⃣ Permitir Acesso de Uso
+        </button>
+        <button type="button" id="btn-trava-perm-overlay" class="btn btn-primary" style="flex:1; min-width:170px;" onclick="pedirPermissaoSobreporTravaConfig()">
+          2️⃣ Permitir Sobrepor Apps
+        </button>
+        <button type="button" id="btn-trava-manutencao" class="btn btn-secondary" style="flex:1; min-width:180px;" onclick="liberarManutencaoTravaConfig()">
+          🔓 Liberar 5 min (Manutenção)
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================= -->
@@ -1337,6 +1366,19 @@
     <div style="background:rgba(2,132,199,0.12); border:1.5px solid var(--cyan); border-radius:14px; padding:14px 18px; font-size:0.92rem; color:#e0f2fe; line-height:1.5;">
       💡 <strong>Esclarecimento Importante sobre Domínio:</strong><br/>
       O nome <code>jarvis.novaflix.app.br</code> citado anteriormente foi <strong>apenas um exemplo ilustrativo</strong>! Você <strong>NÃO precisa comprar nenhum domínio</strong> para acessar o Jarvis pelo celular fora de casa. Você pode usar o <strong>Túnel Rápido Gratuito</strong> com 1 clique abaixo ou conectar diretamente pelo Wi-Fi de casa!
+    </div>
+
+    <!-- 0. PAREAMENTO AUTOMÁTICO COM O APP JARVIS PAIS (CELULAR E PC) -->
+    <div class="card" id="adm-sync-pais-card" style="border:2px solid #8b5cf6; background:linear-gradient(180deg, #161130 0%, #071120 100%);">
+      <div class="card-title" style="color:#c4b5fd;">📡 App JARVIS Pais (Celular dos Pais & PC) — Descoberta Automática</div>
+      <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">
+        O botão de engrenagem foi removido da tela da criança. Para controlar este aparelho e receber <b>notificações em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos), instale o app <b>JARVIS Pais</b> no seu celular ou execute o controlador no PC:
+      </div>
+      <div id="adm-sync-pais-box" style="background:#050b18; border:1.5px solid #4c1d95; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; font-size:0.88rem;">
+        <div><span style="color:#94a3b8;">📱 Dispositivo da criança:</span> <b id="sync-pais-nome" style="color:#fff;">Carregando...</b></div>
+        <div><span style="color:#94a3b8;">🌐 Endereço direto (Wi-Fi):</span> <code id="sync-pais-url" style="color:#38bdf8; font-weight:800;">http://localhost:8000</code></div>
+        <div><span style="color:#94a3b8;">📡 Descoberta automática LAN:</span> <span id="sync-pais-udp" style="color:#4ade80; font-weight:800;">Ativa na porta UDP 41234</span></div>
+      </div>
     </div>
 
     <!-- 1. ACESSO LOCAL DIRETO (WI-FI DE CASA) -->
@@ -1684,6 +1726,11 @@
         if (data && data.ok) {
           sincronizarQuotaSessaoPainel('gate_attest_ok', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
+          try {
+            if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
+              window.JarvisPaisBridge.onLoginSucesso(val);
+            }
+          } catch (bridgeErr) {}
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
           showToast('🔓 Acesso liberado ao Painel dos Pais!');
@@ -1722,6 +1769,11 @@
         });
         const d = await res.json();
         if (d.ok) {
+          try {
+            if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
+              window.JarvisPaisBridge.onLoginSucesso(novo.trim());
+            }
+          } catch (bridgeErr) {}
           showToast('✅ Novo PIN de segurança salvo com sucesso!');
         } else {
           showToast(d.erro || 'Erro ao salvar PIN');
@@ -1789,12 +1841,12 @@
       if (tabId === 'livros') carregarLivrosAdmin();
       if (tabId === 'diag') carregarLogsAdmin();
       if (tabId === 'tesouros') { iniciarFormLoja(); carregarProdutosLojaAdmin(); carregarResgatesFamiliaAdmin(); }
-      if (tabId === 'remoto') carregarStatusNuvemAdmin();
+      if (tabId === 'remoto') { carregarStatusNuvemAdmin(); carregarInfoSyncPais(); }
       if (tabId === 'hardware') carregarHardwareAdmin();
       if (tabId === 'missoes') carregarMissoesAdmin();
       if (tabId === 'arte') carregarArteAdmin();
       if (tabId === 'status') carregarLinhaTempoAdmin();
-      if (tabId === 'midia') { atualizarCardCinemaAndroid(); atualizarCardAdblockAndroid(); carregarAppsAndroidAdmin(false); }
+      if (tabId === 'midia') { atualizarCardCinemaAndroid(); atualizarCardAdblockAndroid(); atualizarCardTravaConfigAndroid(); carregarAppsAndroidAdmin(false); }
     }
 
     function showToast(msg) {
@@ -2707,15 +2759,129 @@
       }
     }
 
+    // ---- Trava com PIN nas Configurações, APKPure e Instalador (Android) ----
+    function atualizarCardTravaConfigAndroid() {
+      const os = window.AndroidOS;
+      const statusEl = document.getElementById('adm-trava-config-status');
+      const wrapEl = document.getElementById('adm-trava-config-toggle-wrap');
+      const chkEl = document.getElementById('adm-trava-config-chk');
+      const btnsEl = document.getElementById('adm-trava-config-btns');
+      const btnUso = document.getElementById('btn-trava-perm-uso');
+      const btnOv = document.getElementById('btn-trava-perm-overlay');
+      const btnMan = document.getElementById('btn-trava-manutencao');
+      if (!os || typeof os.getStatusTravaConfig !== 'function') return;
+      let st = {};
+      try { st = JSON.parse(os.getStatusTravaConfig() || '{}'); } catch (e) {}
+      if (wrapEl) wrapEl.style.display = 'flex';
+      if (btnsEl) btnsEl.style.display = 'flex';
+      if (chkEl) chkEl.checked = st.ativa !== false;
+      const permUso = !!st.permissao_uso;
+      const permOv = !!st.permissao_sobrepor;
+      const manutSeg = Number(st.manutencao_restante_seg) || 0;
+      if (btnUso) {
+        btnUso.textContent = permUso ? '✔ Acesso de Uso OK' : '1️⃣ Permitir Acesso de Uso';
+        btnUso.className = permUso ? 'btn btn-success' : 'btn btn-warning';
+      }
+      if (btnOv) {
+        btnOv.textContent = permOv ? '✔ Sobrepor Apps OK' : '2️⃣ Permitir Sobrepor Apps';
+        btnOv.className = permOv ? 'btn btn-success' : 'btn btn-primary';
+      }
+      if (btnMan) {
+        btnMan.textContent = manutSeg > 0 ? `🔒 Travar agora (livre ${manutSeg}s)` : '🔓 Liberar 5 min (Manutenção)';
+      }
+      if (statusEl) {
+        if (!st.ativa) {
+          statusEl.innerHTML = '<span style="color:#94a3b8; font-weight:800;">⚪ Trava de Configurações pausada pelos pais.</span>';
+        } else if (manutSeg > 0) {
+          statusEl.innerHTML = `<span style="color:#38bdf8; font-weight:800;">🔓 Modo Manutenção ativo (${manutSeg}s restantes)</span> — Configurações e APKPure liberados temporariamente.`;
+        } else if (permUso) {
+          statusEl.innerHTML = `<span style="color:#4ade80; font-weight:800;">🛡️ PROTEÇÃO ATIVA!</span> Configurações do Android, APKPure, Play Store e Instalador exigem o PIN dos Pais.${permOv ? '' : '<br><span style="color:#fbbf24;">💡 Dica: ative também "Sobrepor Apps" para o bloqueio abrir instantaneamente em Android 10+.</span>'}`;
+        } else {
+          statusEl.innerHTML = '<span style="color:#fbbf24; font-weight:800;">⚠️ Falta 1 permissão obrigatória:</span> toque em <b>"1️⃣ Permitir Acesso de Uso"</b> abaixo e habilite o <b>JARVIS Kids OS</b>.';
+        }
+      }
+    }
+
+    function alternarTravaConfigAndroid(ativo) {
+      if (!window.AndroidOS || typeof window.AndroidOS.definirTravaConfig !== 'function') return;
+      try {
+        window.AndroidOS.definirTravaConfig(!!ativo);
+        atualizarCardTravaConfigAndroid();
+        showToast(ativo ? '🔐 Trava com PIN nas Configurações ativada!' : 'Trava de Configurações pausada.');
+      } catch (e) {}
+    }
+
+    function pedirPermissaoUsoTravaConfig() {
+      if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessoUso !== 'function') return;
+      try {
+        window.AndroidOS.pedirPermissaoAcessoUso();
+        showToast('Selecione "JARVIS Kids OS" na lista e ative "Permitir acesso de uso".');
+      } catch (e) {}
+    }
+
+    function pedirPermissaoSobreporTravaConfig() {
+      if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoSobrepor !== 'function') return;
+      try {
+        window.AndroidOS.pedirPermissaoSobrepor();
+        showToast('Ative "Permitir sobreposição a outros apps" para o JARVIS Kids OS.');
+      } catch (e) {}
+    }
+
+    function liberarManutencaoTravaConfig() {
+      if (!window.AndroidOS || typeof window.AndroidOS.liberarManutencaoPais !== 'function') return;
+      try {
+        let st = {};
+        try { st = JSON.parse(window.AndroidOS.getStatusTravaConfig() || '{}'); } catch (e) {}
+        const jaLiberado = (Number(st.manutencao_restante_seg) || 0) > 0;
+        window.AndroidOS.liberarManutencaoPais(jaLiberado ? 0 : 5);
+        atualizarCardTravaConfigAndroid();
+        showToast(jaLiberado ? '🔒 Trava reativada imediatamente!' : '🔓 Configurações e APKPure liberados por 5 minutos.');
+      } catch (e) {}
+    }
+
+    async function carregarInfoSyncPais() {
+      try {
+        const res = await fetch('/api/sync/info');
+        const info = await res.json();
+        if (!info || !info.ok) return;
+        const nomeEl = document.getElementById('sync-pais-nome');
+        const urlEl = document.getElementById('sync-pais-url');
+        const udpEl = document.getElementById('sync-pais-udp');
+        if (nomeEl) nomeEl.textContent = `${info.nome_crianca || 'JARVIS Kids'} (${info.dispositivo || 'dispositivo'} • v${info.versao || ''})`;
+        if (urlEl) urlEl.textContent = info.url_lan || location.origin;
+        if (udpEl) {
+          udpEl.textContent = info.url_remota
+            ? `UDP ${info.porta_descoberta_udp || 41234} ativo • Nuvem: ${info.url_remota}`
+            : `UDP ${info.porta_descoberta_udp || 41234} ativo (basta tocar em "Buscar no Wi-Fi" no app JARVIS Pais)`;
+        }
+      } catch (e) {}
+    }
+
+    function aplicarAbaPorHashUrl() {
+      try {
+        const raw = (location.hash || '').replace(/^#/, '');
+        const m = raw.match(/(?:^|&)tab=([a-z0-9_-]+)/i);
+        if (m && m[1] && document.getElementById(`pane-${m[1]}`)) {
+          switchAdminTab(m[1]);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('hashchange', aplicarAbaPorHashUrl);
+
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         atualizarCardCinemaAndroid();
         atualizarCardAdblockAndroid();
+        atualizarCardTravaConfigAndroid();
       }
     });
     window.addEventListener('load', () => {
       atualizarCardCinemaAndroid();
       atualizarCardAdblockAndroid();
+      atualizarCardTravaConfigAndroid();
+      carregarInfoSyncPais();
+      aplicarAbaPorHashUrl();
       // os pais estão aqui: pede para mostrar a notificação "faltam X minutos" (Android 13+)
       try { if (window.AndroidOS && window.AndroidOS.pedirPermissaoNotificacoes) window.AndroidOS.pedirPermissaoNotificacoes(); } catch (e) {}
     });

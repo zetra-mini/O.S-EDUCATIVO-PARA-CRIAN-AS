@@ -241,8 +241,39 @@ public class CinemaService extends Service {
             nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, "Toque para voltar para o Jarvis.", false, evFim));
         }
         trazerJarvisParaFrente(evFim);
+        notificarFimAosPais();
         // espera a voz terminar antes de desligar o serviço
         handler.postDelayed(this::stopSelf, 4500L);
+    }
+
+    private void notificarFimAosPais() {
+        final String tituloEv = MODO_APP.equals(modo) ? ("⏰ Tempo esgotado: " + nome) : "⏰ Tempo do desenho acabou!";
+        final String msgEv = MODO_APP.equals(modo)
+                ? ("O limite diário do app " + nome + " terminou e o Jarvis voltou para a frente.")
+                : ("O tempo combinado do desenho (" + nome + ") terminou.");
+        rede.execute(() -> {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL(servidor + "/api/eventos/registrar_local").openConnection();
+                con.setRequestMethod("POST");
+                con.setConnectTimeout(2500);
+                con.setReadTimeout(2500);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                JSONObject p = new JSONObject();
+                p.put("tipo", "TEMPO_ESGOTADO");
+                p.put("titulo", tituloEv);
+                p.put("mensagem", msgEv);
+                p.put("aba_destino", "midia");
+                try (OutputStream os = con.getOutputStream()) {
+                    os.write(p.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                con.getResponseCode();
+            } catch (Exception ignored) {
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        });
     }
 
     private void trazerJarvisParaFrente(String evFim) {

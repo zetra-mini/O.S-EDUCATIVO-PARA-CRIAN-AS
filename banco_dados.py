@@ -471,6 +471,23 @@ class DatabaseManager:
         )
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_uso_apps_dia ON uso_apps_diario (data_iso);")
 
+        # 11.2 FEED DE EVENTOS E NOTIFICAÇÕES PARA O APP SEPARADO DOS PAIS (CELULAR E PC)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS eventos_pais (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tipo TEXT NOT NULL,
+                titulo TEXT NOT NULL,
+                mensagem TEXT NOT NULL,
+                aba_destino TEXT NOT NULL DEFAULT 'status',
+                dados_json TEXT NOT NULL DEFAULT '{}',
+                lido INTEGER NOT NULL DEFAULT 0,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_eventos_pais_lido ON eventos_pais (lido, id DESC);")
+
         # 12. LOGS DO SISTEMA & DIAGNÓSTICO DE FALHAS
         cursor.execute(
             """
