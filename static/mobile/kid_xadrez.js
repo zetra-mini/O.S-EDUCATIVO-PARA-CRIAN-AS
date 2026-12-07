@@ -61,27 +61,109 @@
   const casa = (root, r, c) => root.querySelector(`.kx-casa[data-r="${r}"][data-c="${c}"]`);
 
   // ======================================================================
-  // 👑 Peças: conhecer cada peça e ver para onde ela anda
+  // 👑 Peças: conhecer cada peça e movimentá-la livremente no tabuleiro
   // ======================================================================
   K.registrar('xadrez_pecas', () => abrirTela('👑 Peças', (root, ctx) => {
     root.classList.add('kx-root', 'kx-com-escolha');
     root.innerHTML = `
       <div class="kx-area">${tabuleiroHtml()}</div>
       <div class="kx-escolha">${ORDEM.map(t => `<button type="button" class="kx-btn-peca" data-t="${t}" aria-label="${PECAS[t].nome}">${glifo(t)}<span class="kg-label">${PECAS[t].nome}</span></button>`).join('')}</div>`;
-    function mostrar(tipo) {
-      root.querySelectorAll('.kx-casa').forEach(x => { x.innerHTML = ''; x.classList.remove('pode', 'alvo'); });
-      root.querySelectorAll('.kx-btn-peca').forEach(b => b.classList.toggle('sel', b.dataset.t === tipo));
-      const r0 = tipo === 'peao' ? 3 : 2, c0 = 2;
-      casa(root, r0, c0).innerHTML = glifo(tipo);
-      const mv = movimentos(tipo, r0, c0, tipo === 'peao' ? { '2,1': 1, '2,3': 1 } : null);
-      if (tipo === 'peao') [[2, 1], [2, 3]].forEach(([r, c]) => { const x = casa(root, r, c); x.innerHTML = glifo('peao', 'preta'); x.classList.add('alvo'); });
-      // as bolinhas acendem uma a uma, para a criança acompanhar o caminho
-      mv.forEach(([r, c], k) => ctx.depois(120 * k, () => { const x = casa(root, r, c); x.classList.add('pode'); tom(500 + k * 25, 40); }));
-      falar(PECAS[tipo].fala);
+
+    let tipoAtual = null;
+    let pecaNoTabuleiro = null; // pode virar 'rainha' quando o peão chega no topo
+    let pos = [2, 2];
+    let inimigos = [];
+    let passoAnim = 0;
+
+    function mapaInimigos() {
+      return inimigos.length ? Object.fromEntries(inimigos.map(([r, c]) => [`${r},${c}`, 1])) : null;
     }
+
+    function desenhar(animarBolinhas) {
+      const meuPasso = ++passoAnim;
+      root.querySelectorAll('.kx-casa').forEach(x => {
+        x.innerHTML = '';
+        x.classList.remove('pode', 'alvo', 'eu', 'kx-coroa');
+      });
+      if (!pecaNoTabuleiro) return;
+      inimigos.forEach(([r, c]) => {
+        const x = casa(root, r, c);
+        if (x) { x.innerHTML = glifo('peao', 'preta'); x.classList.add('alvo'); }
+      });
+      const eu = casa(root, pos[0], pos[1]);
+      if (eu) { eu.innerHTML = glifo(pecaNoTabuleiro); eu.classList.add('eu'); }
+      const mv = movimentos(pecaNoTabuleiro, pos[0], pos[1], mapaInimigos());
+      if (animarBolinhas) {
+        // as bolinhas acendem uma a uma, para a criança acompanhar o caminho
+        mv.forEach(([r, c], k) => ctx.depois(90 * k, () => {
+          if (meuPasso !== passoAnim) return;
+          const x = casa(root, r, c);
+          if (x) { x.classList.add('pode'); tom(500 + k * 25, 35); }
+        }));
+      } else {
+        mv.forEach(([r, c]) => {
+          const x = casa(root, r, c);
+          if (x) x.classList.add('pode');
+        });
+      }
+    }
+
+    function mostrar(tipo) {
+      tipoAtual = tipo;
+      pecaNoTabuleiro = tipo;
+      pos = [tipo === 'peao' ? 3 : 2, 2];
+      inimigos = tipo === 'peao' ? [[2, 1], [2, 3]] : [];
+      root.querySelectorAll('.kx-btn-peca').forEach(b => b.classList.toggle('sel', b.dataset.t === tipo));
+      desenhar(true);
+      falar(`${PECAS[tipo].fala} Toque nas bolinhas verdes para andar!`);
+    }
+
+    root.querySelector('.kx-tab').addEventListener('click', ev => {
+      const x = ev.target.closest('.kx-casa');
+      if (!x || !pecaNoTabuleiro) return;
+      const r = +x.dataset.r, c = +x.dataset.c;
+      if (r === pos[0] && c === pos[1]) {
+        tom(600, 50);
+        falar(PECAS[pecaNoTabuleiro].fala);
+        return;
+      }
+      const permitidas = movimentos(pecaNoTabuleiro, pos[0], pos[1], mapaInimigos());
+      const valida = permitidas.some(([mr, mc]) => mr === r && mc === c);
+      if (!valida) {
+        tom(220, 110);
+        x.classList.remove('kx-nao'); void x.offsetWidth; x.classList.add('kx-nao');
+        falar(`${cap(PECAS[pecaNoTabuleiro].art)} ${PECAS[pecaNoTabuleiro].nome.toLowerCase()} não anda aí! Toque numa bolinha verde!`);
+        return;
+      }
+
+      pos = [r, c];
+      const idxAlvo = inimigos.findIndex(([ar, ac]) => ar === r && ac === c);
+      if (idxAlvo >= 0) {
+        inimigos.splice(idxAlvo, 1);
+        tom(784, 90); ctx.depois(90, () => tom(1047, 120));
+        if (pecaNoTabuleiro === 'peao' && r !== 0) falar('Oba! O peão pegou na diagonal!');
+      } else {
+        tom(560, 60);
+      }
+
+      if (pecaNoTabuleiro === 'peao' && r === 0) {
+        pecaNoTabuleiro = 'rainha';
+        desenhar(false);
+        const eu = casa(root, r, c);
+        if (eu) eu.classList.add('kx-coroa');
+        confete();
+        falar('O peão chegou no fim e virou rainha! Agora pode andar bem longe!');
+      } else {
+        desenhar(false);
+      }
+
+      const el = casa(root, r, c).querySelector('.kx-peca');
+      if (el) el.classList.add('kx-pula');
+    });
+
     root.querySelectorAll('.kx-btn-peca').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.t)));
-    falar('Toque numa peça para ver como ela anda!');
-    ctx.depois(2600, () => { if (!root.querySelector('.kx-btn-peca.sel')) mostrar('torre'); });
+    falar('Toque numa peça e depois nas bolinhas verdes para andar com ela!');
+    ctx.depois(2600, () => { if (!tipoAtual) mostrar('torre'); });
   }));
 
   // ======================================================================

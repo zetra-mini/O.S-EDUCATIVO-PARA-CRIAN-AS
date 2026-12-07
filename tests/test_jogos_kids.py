@@ -118,8 +118,13 @@ class TestXadrezKids(unittest.TestCase):
         self.assertNotIn(":has(", ler("static", "mobile", "kid_xadrez.css"))
 
     def test_xadrez_sem_settimeout_solto_e_ligado_a_voz(self):
-        self.assertNotIn("setTimeout(", ler("static", "mobile", "kid_xadrez.js"))
+        js = ler("static", "mobile", "kid_xadrez.js")
+        self.assertNotIn("setTimeout(", js)
         self.assertIn("openChessAcademyGame: 'xadrez'", ler("static", "mobile", "kid_app_shell.js"))
+        # Modo 👑 Peças permite movimentar a peça livremente no tabuleiro
+        bloco_pecas = js[js.index("K.registrar('xadrez_pecas'"):js.index("K.registrar('xadrez_quiz'")]
+        self.assertIn("querySelector('.kx-tab').addEventListener('click'", bloco_pecas)
+        self.assertIn("pecaNoTabuleiro = 'rainha'", bloco_pecas)
 
 
 class TestVozAndroidUniversal(unittest.TestCase):
