@@ -45,14 +45,14 @@
       ] },
     { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
       itens: [
+        { id: 'xadrez', kid: 'xadrez', nome: 'Xadrez', emoji: '♞' },
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
         { id: 'kid_numeros', kid: 'numeros', nome: 'Números', emoji: '🔢' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
         { id: 'kid_mais', kid: 'mais_menos', nome: 'Mais ou Menos', emoji: '⚖️' },
         { id: 'kid_tamanho', kid: 'tamanhos', nome: 'Grande', emoji: '🐘' },
         { id: 'kid_padrao', kid: 'padroes', nome: 'O que vem?', emoji: '🔴' },
-        { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
-        { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
+        { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true }
       ] },
     { id: 'descobrir', nome: 'Descobrir', emoji: '🌍', cor: '#16a34a', escura: '#15803d', fala: 'Vamos descobrir o mundo!',
       itens: [
