@@ -128,6 +128,8 @@ def verificar_js() -> bool:
         aviso("Node.js não instalado: pulando (instale para conferir os .js)")
         return True
     arquivos = sorted((RAIZ / "static" / "mobile").glob("*.js")) + sorted((RAIZ / "static" / "js").glob("*.js")) + [RAIZ / "static" / "sw.js"]
+    if (RAIZ / "static" / "pais-sw.js").exists():
+        arquivos.append(RAIZ / "static" / "pais-sw.js")
     falhas = 0
     for arq in arquivos:
         r = subprocess.run([node, "--check", str(arq)], capture_output=True, text=True)
@@ -148,6 +150,9 @@ def verificar_versoes() -> bool:
     sw = (RAIZ / "static" / "sw.js").read_text(encoding="utf-8")
     if f"jarvis-kids-os-v{versao}'" not in sw:
         problemas.append("static/sw.js (CACHE_NAME)")
+    pais_sw_arq = RAIZ / "static" / "pais-sw.js"
+    if pais_sw_arq.exists() and f"jarvis-pais-pwa-v{versao}'" not in pais_sw_arq.read_text(encoding="utf-8"):
+        problemas.append("static/pais-sw.js (PAIS_CACHE)")
     hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
     velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
     if velhos:
@@ -214,6 +219,12 @@ def cmd_versao(args: list[str]) -> int:
     sw_arq.write_text(sw, encoding="utf-8")
     ok("static/sw.js (o celular baixa os arquivos novos)")
 
+    pais_sw_arq = RAIZ / "static" / "pais-sw.js"
+    if pais_sw_arq.exists():
+        psw = re.sub(r"jarvis-pais-pwa-v[\d.]+'", f"jarvis-pais-pwa-v{nova}'", pais_sw_arq.read_text(encoding="utf-8"), count=1)
+        pais_sw_arq.write_text(psw, encoding="utf-8")
+        ok("static/pais-sw.js (PWA universal dos pais)")
+
     hud_arq = RAIZ / "templates" / "hud_jarvis.html"
     hud, n = re.subn(r'(/static/(?:mobile|css)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
     hud_arq.write_text(hud, encoding="utf-8")
@@ -229,6 +240,22 @@ def cmd_versao(args: list[str]) -> int:
         gp = re.sub(r"versionCode\s+\d+", f"versionCode {codigo_da_versao(nova)}", gradle_pais_arq.read_text(encoding="utf-8"), count=1)
         gradle_pais_arq.write_text(gp, encoding="utf-8")
         ok(f"deploy/android_pais_app/app/build.gradle (versionCode {codigo_da_versao(nova)})")
+
+    ios_yml = RAIZ / "deploy" / "ios_pais_app" / "project.yml"
+    if ios_yml.exists():
+        txt = ios_yml.read_text(encoding="utf-8")
+        txt = re.sub(r'MARKETING_VERSION:\s*"[\d.]+"', f'MARKETING_VERSION: "{nova}"', txt, count=1)
+        txt = re.sub(r'CURRENT_PROJECT_VERSION:\s*"\d+"', f'CURRENT_PROJECT_VERSION: "{codigo_da_versao(nova)}"', txt, count=1)
+        ios_yml.write_text(txt, encoding="utf-8")
+        ok(f"deploy/ios_pais_app/project.yml ({nova})")
+
+    ios_plist = RAIZ / "deploy" / "ios_pais_app" / "Info.plist"
+    if ios_plist.exists():
+        txt = ios_plist.read_text(encoding="utf-8")
+        txt = re.sub(r"(<key>CFBundleShortVersionString</key>\s*<string>)[\d.]+(</string>)", rf"\g<1>{nova}\g<2>", txt, count=1)
+        txt = re.sub(r"(<key>CFBundleVersion</key>\s*<string>)\d+(</string>)", rf"\g<1>{codigo_da_versao(nova)}\g<2>", txt, count=1)
+        ios_plist.write_text(txt, encoding="utf-8")
+        ok(f"deploy/ios_pais_app/Info.plist ({nova})")
     return 0
 
 

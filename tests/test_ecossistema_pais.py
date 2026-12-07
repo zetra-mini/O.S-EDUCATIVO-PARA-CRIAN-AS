@@ -164,3 +164,70 @@ def test_estrutura_app_crianca_trava_e_app_pais_separado():
     assert (pc_dir / "jarvis_pais_pc.py").is_file()
     assert (pc_dir / "abrir_jarvis_pais_windows.bat").is_file()
     assert (pc_dir / "abrir_jarvis_pais_linux.sh").is_file()
+
+
+def test_app_pais_universal_ios_webclip_qrcode_pwa_e_swift():
+    import json
+    import plistlib
+    from pais_universal import gerar_matriz_qr, gerar_mobileconfig_ios, gerar_qr_svg
+
+    # 1. Apple Web Clip (.mobileconfig) valido e com icone PNG real embutido
+    icone_bytes = (RAIZ / "static" / "icons" / "pais-icon-180.png").read_bytes()
+    assert icone_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+    xml_bytes = gerar_mobileconfig_ios("http://192.168.1.193:8000", nome_crianca="Leo", icone_png_bytes=icone_bytes)
+    profile = plistlib.loads(xml_bytes)
+    assert profile["PayloadType"] == "Configuration"
+    assert len(profile["PayloadContent"]) == 1
+    clip = profile["PayloadContent"][0]
+    assert clip["PayloadType"] == "com.apple.webClip.managed"
+    assert clip["FullScreen"] is True
+    assert clip["IsRemovable"] is True
+    assert clip["URL"] == "http://192.168.1.193:8000/pais"
+    assert clip["Icon"] == icone_bytes
+
+    # 2. QR Code SVG 100% offline para LAN e URL longa Cloudflare
+    mat_lan = gerar_matriz_qr("http://192.168.1.193:8000/pais")
+    assert len(mat_lan) in (21, 25, 29, 33, 37, 41)
+    assert mat_lan[0][0] == 1 and mat_lan[3][3] == 1  # finder top-left
+    assert mat_lan[0][-1] == 1 and mat_lan[-1][0] == 1  # finders top-right e bottom-left
+    svg_cf = gerar_qr_svg("https://exemplo-rapido-familia.trycloudflare.com/pais")
+    assert svg_cf.startswith("<svg ") and "</svg>" in svg_cf
+
+    # 3. Manifest dedicado PWA + Service Worker + Meta tags Apple iOS + Central de Alertas
+    manifest = json.loads((RAIZ / "static" / "pais-manifest.json").read_text(encoding="utf-8"))
+    assert manifest["start_url"] == "/pais"
+    assert manifest["display"] == "standalone"
+    assert any(i["src"].endswith("pais-icon-180.png") for i in manifest["icons"])
+
+    sw_pais = (RAIZ / "static" / "pais-sw.js").read_text(encoding="utf-8")
+    assert "notificationclick" in sw_pais
+    assert "/pais#tab=" in sw_pais
+
+    painel = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+    assert 'apple-mobile-web-app-capable' in painel
+    assert '/pais/manifest.json' in painel
+    assert 'pais-icon-180.png' in painel
+    assert 'viewport-fit=cover' in painel
+    assert 'modal-central-alertas' in painel
+    assert 'modal-guia-ios' in painel
+    assert '/api/pais/ios-profile' in painel
+    assert '/api/pais/qrcode.svg' in painel
+    assert 'window.webkit.messageHandlers.jarvisPais' in painel
+
+    # 4. Rotas universais no servidor
+    srv = (RAIZ / "run_server.py").read_text(encoding="utf-8")
+    assert '@app.route("/pais/manifest.json")' in srv
+    assert '@app.route("/pais/sw.js")' in srv
+    assert '@app.route("/api/pais/ios-profile"' in srv
+    assert '@app.route("/api/pais/qrcode.svg"' in srv
+
+    # 5. Projeto nativo iOS SwiftUI espelhado ao Android
+    ios_dir = RAIZ / "deploy" / "ios_pais_app"
+    assert (ios_dir / "project.yml").is_file()
+    assert (ios_dir / "Info.plist").is_file()
+    assert (ios_dir / "Sources" / "JarvisPaisApp.swift").is_file()
+    assert (ios_dir / "Sources" / "LanDiscoveryIOS.swift").is_file()
+    assert (ios_dir / "Sources" / "ParentMonitorIOS.swift").is_file()
+    assert "NSAllowsLocalNetworking" in (ios_dir / "Info.plist").read_text(encoding="utf-8")
+    assert "JARVIS_KIDS_DISCOVER_V1" in (ios_dir / "Sources" / "LanDiscoveryIOS.swift").read_text(encoding="utf-8")
+    assert "UNUserNotificationCenter" in (ios_dir / "Sources" / "ParentMonitorIOS.swift").read_text(encoding="utf-8")

@@ -64,7 +64,7 @@ jobs:
       - name: Validar Sintaxe dos Scripts Python e Utilitários
         run: |
           echo "Testando compilação Python..."
-          python3 -m py_compile run_server.py jarvis_brain.py eventos_pais.py deploy/desktop_app/jarvis_desktop.py deploy/pais_desktop/jarvis_pais_pc.py
+          python3 -m py_compile run_server.py jarvis_brain.py eventos_pais.py pais_universal.py deploy/desktop_app/jarvis_desktop.py deploy/pais_desktop/jarvis_pais_pc.py
           chmod +x pkg pkg.sh gerar_deb.sh deploy/android_app/build_apk.sh deploy/android_pais_app/build_pais_apk.sh deploy/pais_desktop/abrir_jarvis_pais_linux.sh
           echo "Sintaxe validada com sucesso!"
 
@@ -189,6 +189,16 @@ jobs:
           zip -r "jarvis-pais-pc-${VERSION}.zip" "${PC_PAIS_DIR}"
           rm -rf "${PC_PAIS_DIR}"
           echo "Pacote PC dos Pais gerado: jarvis-pais-pc-${VERSION}.zip"
+
+      - name: 4d. Empacotar Projeto Nativo iOS dos Pais (Xcode / SwiftUI .zip)
+        run: |
+          VERSION="${VERSION:-5.1.0}"
+          IOS_PAIS_DIR="jarvis-pais-ios-xcode-${VERSION}"
+          mkdir -p "${IOS_PAIS_DIR}"
+          cp -r deploy/ios_pais_app/* "${IOS_PAIS_DIR}/"
+          zip -r "jarvis-pais-ios-xcode-${VERSION}.zip" "${IOS_PAIS_DIR}"
+          rm -rf "${IOS_PAIS_DIR}"
+          echo "Pacote iOS Swift dos Pais gerado: jarvis-pais-ios-xcode-${VERSION}.zip"
 
       - name: 5. Empacotar Bundle macOS / Desktop (.app e .app.zip)
         run: |

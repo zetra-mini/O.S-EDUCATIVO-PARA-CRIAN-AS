@@ -88,6 +88,7 @@ from eventos_pais import (
     obter_ip_local_lan,
     tipo_dispositivo_atual,
 )
+from pais_universal import gerar_mobileconfig_ios, gerar_qr_svg
 from jarvis_brain import JarvisBrain
 from jarvis_pet_status import pet_mgr
 from mensagens_pais import messages_mgr
@@ -510,6 +511,89 @@ def manifest_kiosk(request: Request):
 def service_worker(request: Request):
     caminho = os.path.join(STATIC_DIR, "sw.js")
     return send_file(caminho, content_type="application/javascript; charset=utf-8")
+
+
+@app.route("/pais/manifest.json")
+def manifest_pais(request: Request):
+    caminho = os.path.join(STATIC_DIR, "pais-manifest.json")
+    return send_file(caminho, content_type="application/manifest+json; charset=utf-8")
+
+
+@app.route("/pais/sw.js")
+def service_worker_pais(request: Request):
+    caminho = os.path.join(STATIC_DIR, "pais-sw.js")
+    try:
+        with open(caminho, "rb") as f:
+            conteudo = f.read()
+    except OSError:
+        return Response("Service worker indisponivel", status_code=404)
+    return Response(
+        conteudo,
+        status_code=200,
+        headers={
+            "Content-Type": "application/javascript; charset=utf-8",
+            "Service-Worker-Allowed": "/",
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+def _resolver_url_painel_pais(request: Request) -> str:
+    modo = (request.args.get("modo", "") or "").strip().lower()
+    info = _montar_sync_info()
+    if modo == "remoto" and info.get("url_remota"):
+        return f"{info['url_remota'].rstrip('/')}/pais"
+    url_custom = (request.args.get("url", "") or "").strip()
+    if url_custom.startswith(("http://", "https://")) and len(url_custom) <= 130:
+        return url_custom
+    host = (request.headers.get("Host") or "").strip()
+    if host and not host.startswith(("127.0.0.1", "localhost")):
+        proto = "https" if (request.headers.get("X-Forwarded-Proto") == "https" or host.endswith(".trycloudflare.com")) else "http"
+        return f"{proto}://{host}/pais"
+    return f"{info['url_lan'].rstrip('/')}/pais"
+
+
+@app.route("/api/pais/ios-profile", methods=["GET"])
+def api_pais_ios_profile(request: Request):
+    """Perfil Apple Web Clip (.mobileconfig) para instalar o JARVIS Pais em tela cheia no iPhone/iPad."""
+    url_painel = _resolver_url_painel_pais(request)
+    icone_bytes = None
+    icone_path = os.path.join(STATIC_DIR, "icons", "pais-icon-180.png")
+    if os.path.isfile(icone_path):
+        try:
+            with open(icone_path, "rb") as f:
+                icone_bytes = f.read()
+        except OSError:
+            icone_bytes = None
+    perfil_xml = gerar_mobileconfig_ios(
+        url_painel=url_painel,
+        nome_crianca=brain.name,
+        icone_png_bytes=icone_bytes,
+    )
+    return Response(
+        perfil_xml,
+        status_code=200,
+        headers={
+            "Content-Type": "application/x-apple-aspen-config",
+            "Content-Disposition": 'attachment; filename="JARVIS-Pais.mobileconfig"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@app.route("/api/pais/qrcode.svg", methods=["GET"])
+def api_pais_qrcode_svg(request: Request):
+    """QR Code SVG 100% offline para parear iPhone ou Android apontando a camera."""
+    url_painel = _resolver_url_painel_pais(request)
+    svg = gerar_qr_svg(url_painel)
+    return Response(
+        svg,
+        status_code=200,
+        headers={
+            "Content-Type": "image/svg+xml; charset=utf-8",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 # ==============================================================================

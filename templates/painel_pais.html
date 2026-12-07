@@ -2,9 +2,16 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J.A.R.V.I.S. Kids OS — Painel dos Pais</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙️</text></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>JARVIS Pais — Controle Parental</title>
+  <meta name="theme-color" content="#0b1326" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JARVIS Pais" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/pais/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/pais-icon-192.png" />
   <style>
     :root {
       --bg: #030712;
@@ -21,12 +28,78 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       gap: 14px;
       max-width: 960px;
       margin: 0 auto;
+    }
+    .btn-alert-bell {
+      position: relative;
+      background: #1e293b;
+      color: #fde047;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-alert-bell:hover { border-color: #38bdf8; }
+    .alert-badge {
+      display: none;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+    }
+    .alert-modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .alert-modal-backdrop.open { display: flex; }
+    .alert-modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0b1326;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pwa-install-banner {
+      display: none;
+      background: linear-gradient(135deg, #0f294a 0%, #1d1542 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
     }
 
     header {
@@ -489,10 +562,72 @@
       <h1>⚙️ Painel dos Pais</h1>
       <div class="sub" id="mobile-active-tab-lbl">📊 Visão Geral & Presença</div>
     </div>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn-alert-bell" id="btn-central-alertas" onclick="abrirCentralAlertasPais()" title="Alertas em tempo real (iOS / Android / PC)">
+        🔔 <span class="alert-badge" id="alert-bell-badge">0</span>
+      </button>
       <button type="button" class="btn-top-hub" onclick="voltarAoJarvis()" style="border:none; cursor:pointer;">🤖 Robô</button>
     </div>
   </header>
+
+  <!-- FAIXA DE INSTALAÇÃO UNIVERSAL (iPhone / iPad / Android / PC) -->
+  <div class="pwa-install-banner" id="pwa-install-banner">
+    <div style="color:#e0f2fe; line-height:1.4;">
+      <b style="color:#38bdf8;">📲 Instale o app JARVIS Pais neste aparelho</b><br>
+      <span id="pwa-install-desc" style="color:#94a3b8; font-size:0.8rem;">Ícone próprio na Tela de Início + modo tela cheia + alertas em tempo real (iOS e Android).</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn btn-primary" id="btn-pwa-install-acao" style="padding:8px 14px; font-size:0.84rem;" onclick="acionarInstalacaoAppPais()">📲 Instalar App</button>
+      <button type="button" onclick="dispensarBannerInstalacaoPais()" style="background:transparent; border:1px solid #334155; color:#94a3b8; border-radius:8px; padding:6px 10px; cursor:pointer;">✕</button>
+    </div>
+  </div>
+
+  <!-- MODAL CENTRAL DE ALERTAS EM TEMPO REAL (UNIVERSAL iOS + ANDROID + PC) -->
+  <div class="alert-modal-backdrop" id="modal-central-alertas" onclick="if(event.target===this) fecharCentralAlertasPais()">
+    <div class="alert-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="font-size:1.05rem; font-weight:900; color:#38bdf8;">🔔 Alertas em Tempo Real</div>
+        <button type="button" onclick="fecharCentralAlertasPais()" style="background:#1e293b; border:1px solid #475569; color:#fff; border-radius:8px; padding:4px 10px; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-primary" id="btn-ativar-notif-web" style="flex:1; padding:8px 12px; font-size:0.82rem;" onclick="solicitarPermissaoNotifUniversal()">🔔 Ativar Notificações no Celular</button>
+        <button type="button" class="btn btn-secondary" style="padding:8px 12px; font-size:0.82rem;" onclick="marcarTodosAlertasLidosPais()">✔ Marcar lidos</button>
+      </div>
+      <div id="notif-web-status" style="font-size:0.78rem; color:#94a3b8; background:#071120; border:1px solid #1e293b; border-radius:10px; padding:8px 10px; line-height:1.4;">
+        Compras na loja, tentativas de abrir Configurações e fim de tempo aparecem aqui ao vivo.
+      </div>
+      <div id="central-alertas-lista" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="color:#94a3b8; font-size:0.85rem; text-align:center; padding:16px;">Nenhum alerta recente.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GUIA INSTALAÇÃO iPhone / iPad (iOS) -->
+  <div class="alert-modal-backdrop" id="modal-guia-ios" onclick="if(event.target===this) fecharGuiaIosPais()">
+    <div class="alert-modal-card" style="border-color:#a855f7;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:1.05rem; font-weight:900; color:#e9d5ff;">🍎 Instalar JARVIS Pais no iPhone / iPad</div>
+        <button type="button" onclick="fecharGuiaIosPais()" style="background:#1e293b; border:1px solid #475569; color:#fff; border-radius:8px; padding:4px 10px; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:0.86rem; color:#cbd5e1; line-height:1.55;">
+        Escolha o jeito mais fácil no seu iPhone ou iPad (sem precisar de App Store e sem expirar):
+      </div>
+      <div style="background:#071120; border:1.5px solid #0284c7; border-radius:12px; padding:12px; font-size:0.84rem; color:#e2e8f0; line-height:1.55;">
+        <b style="color:#38bdf8;">Opção 1 — Recomendado (iOS 16.4+ com Notificações):</b><br>
+        1. Abra este painel no <b>Safari</b>.<br>
+        2. Toque no ícone <b>Compartilhar ⬆️</b> (na barra inferior).<br>
+        3. Toque em <b>"Adicionar à Tela de Início"</b> → <b>Adicionar</b>.<br>
+        4. Abra o ícone <b>JARVIS Pais</b> criado e toque no sino <b>🔔 → Ativar Notificações</b>.
+      </div>
+      <div style="background:#071120; border:1.5px solid #7c3aed; border-radius:12px; padding:12px; font-size:0.84rem; color:#e2e8f0; line-height:1.55;">
+        <b style="color:#c4b5fd;">Opção 2 — Perfil Oficial Apple Web Clip (1 toque):</b><br>
+        Baixa o perfil oficial <code>.mobileconfig</code> com ícone do JARVIS Pais em tela cheia (após baixar, vá em <b>Ajustes → Perfil Baixado → Instalar</b>).
+        <div style="margin-top:10px;">
+          <a id="link-ios-profile-modal" href="/api/pais/ios-profile" class="btn btn-purple" style="display:block; text-align:center; text-decoration:none; padding:10px;">🍎 Baixar Perfil iPhone / iPad (.mobileconfig)</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- GAVETA / MODAL HAMBÚRGUER MOBILE -->
   <div class="mobile-drawer-backdrop" id="admin-drawer-backdrop" onclick="if(event.target===this) toggleAdminDrawer(false)">
@@ -1368,16 +1503,33 @@
       O nome <code>jarvis.novaflix.app.br</code> citado anteriormente foi <strong>apenas um exemplo ilustrativo</strong>! Você <strong>NÃO precisa comprar nenhum domínio</strong> para acessar o Jarvis pelo celular fora de casa. Você pode usar o <strong>Túnel Rápido Gratuito</strong> com 1 clique abaixo ou conectar diretamente pelo Wi-Fi de casa!
     </div>
 
-    <!-- 0. PAREAMENTO AUTOMÁTICO COM O APP JARVIS PAIS (CELULAR E PC) -->
+    <!-- 0. PAREAMENTO UNIVERSAL COM O APP JARVIS PAIS (iOS, ANDROID E PC) -->
     <div class="card" id="adm-sync-pais-card" style="border:2px solid #8b5cf6; background:linear-gradient(180deg, #161130 0%, #071120 100%);">
-      <div class="card-title" style="color:#c4b5fd;">📡 App JARVIS Pais (Celular dos Pais & PC) — Descoberta Automática</div>
+      <div class="card-title" style="color:#c4b5fd;">📡 App JARVIS Pais Universal (iPhone/iPad, Android & PC)</div>
       <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">
-        O botão de engrenagem foi removido da tela da criança. Para controlar este aparelho e receber <b>notificações em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos), instale o app <b>JARVIS Pais</b> no seu celular ou execute o controlador no PC:
+        O botão de engrenagem foi removido da tela da criança. Controle este aparelho e receba <b>alertas em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos) em qualquer <b>iPhone, iPad, Android ou PC</b>:
       </div>
-      <div id="adm-sync-pais-box" style="background:#050b18; border:1.5px solid #4c1d95; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; font-size:0.88rem;">
-        <div><span style="color:#94a3b8;">📱 Dispositivo da criança:</span> <b id="sync-pais-nome" style="color:#fff;">Carregando...</b></div>
-        <div><span style="color:#94a3b8;">🌐 Endereço direto (Wi-Fi):</span> <code id="sync-pais-url" style="color:#38bdf8; font-weight:800;">http://localhost:8000</code></div>
-        <div><span style="color:#94a3b8;">📡 Descoberta automática LAN:</span> <span id="sync-pais-udp" style="color:#4ade80; font-weight:800;">Ativa na porta UDP 41234</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:4px;">
+        <div style="background:#fff; padding:8px; border-radius:12px; width:136px; height:136px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;">
+          <img id="sync-pais-qr-img" src="/api/pais/qrcode.svg" alt="QR Code JARVIS Pais" style="width:120px; height:120px; display:block;" />
+        </div>
+        <div id="adm-sync-pais-box" style="flex:1; min-width:220px; background:#050b18; border:1.5px solid #4c1d95; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; font-size:0.86rem;">
+          <div><span style="color:#94a3b8;">📱 Aparelho da criança:</span> <b id="sync-pais-nome" style="color:#fff;">Carregando...</b></div>
+          <div><span style="color:#94a3b8;">🌐 Endereço Wi-Fi:</span> <code id="sync-pais-url" style="color:#38bdf8; font-weight:800;">http://localhost:8000</code></div>
+          <div><span style="color:#94a3b8;">📡 Descoberta automática:</span> <span id="sync-pais-udp" style="color:#4ade80; font-weight:800;">UDP 41234 ativo + QR Code offline</span></div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">📸 Aponte a câmera do <b>iPhone ou Android</b> para o QR Code ao lado para abrir e instalar o <b>JARVIS Pais</b> na hora.</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <button type="button" class="btn btn-purple" style="flex:1; min-width:185px; font-size:0.86rem;" onclick="abrirGuiaIosPais()">
+          🍎 Instalar no iPhone / iPad (iOS)
+        </button>
+        <a href="/api/pais/ios-profile" class="btn btn-secondary" style="flex:1; min-width:185px; font-size:0.86rem; text-align:center; text-decoration:none;">
+          📥 Baixar Web Clip iOS (.mobileconfig)
+        </a>
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:185px; font-size:0.86rem;" onclick="alternarModoQrPais()">
+          🔄 Alternar QR (Wi-Fi / 4G)
+        </button>
       </div>
     </div>
 
@@ -1726,11 +1878,8 @@
         if (data && data.ok) {
           sincronizarQuotaSessaoPainel('gate_attest_ok', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
-          try {
-            if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
-              window.JarvisPaisBridge.onLoginSucesso(val);
-            }
-          } catch (bridgeErr) {}
+          try { notificarAppNativoLoginPais(val); } catch (bridgeErr) {}
+          iniciarMonitorAlertasUniversalPais();
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
           showToast('🔓 Acesso liberado ao Painel dos Pais!');
@@ -1769,11 +1918,7 @@
         });
         const d = await res.json();
         if (d.ok) {
-          try {
-            if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
-              window.JarvisPaisBridge.onLoginSucesso(novo.trim());
-            }
-          } catch (bridgeErr) {}
+          try { notificarAppNativoLoginPais(novo.trim()); } catch (bridgeErr) {}
           showToast('✅ Novo PIN de segurança salvo com sucesso!');
         } else {
           showToast(d.erro || 'Erro ao salvar PIN');
@@ -2839,11 +2984,316 @@
       } catch (e) {}
     }
 
+    let _qrModoRemoto = false;
+    let _ultimoSyncInfo = null;
+    let _deferredPwaPrompt = null;
+    let _alertasTimerId = null;
+    let _ultimoEventoId = 0;
+    let _alertasRecentes = [];
+    let _swPaisReg = null;
+
+    function notificarAppNativoLoginPais(pin) {
+      if (!pin) return;
+      // Android app separado JARVIS Pais
+      try {
+        if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
+          window.JarvisPaisBridge.onLoginSucesso(pin);
+        }
+      } catch (e) {}
+      // iOS app nativo Swift (WKWebView)
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais) {
+          window.webkit.messageHandlers.jarvisPais.postMessage({ type: 'login', pin: String(pin) });
+        }
+      } catch (e) {}
+    }
+
+    function ehIosSafari() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function estaEmModoAppInstalado() {
+      return !!(
+        window.AndroidOS ||
+        window.JarvisPaisBridge ||
+        (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais) ||
+        window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      );
+    }
+
+    function registrarServiceWorkerPais() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.AndroidOS) return; // No app da crianca, mantem SW principal
+      navigator.serviceWorker.register('/pais/sw.js', { scope: '/' }).then((reg) => {
+        _swPaisReg = reg;
+      }).catch(() => {});
+      try {
+        navigator.serviceWorker.addEventListener('message', (ev) => {
+          if (ev.data && ev.data.type === 'OPEN_TAB' && ev.data.tab) {
+            switchAdminTab(ev.data.tab);
+          }
+        });
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _deferredPwaPrompt = e;
+      atualizarBannerInstalacaoPais();
+    });
+
+    function atualizarBannerInstalacaoPais() {
+      const banner = document.getElementById('pwa-install-banner');
+      const desc = document.getElementById('pwa-install-desc');
+      const btn = document.getElementById('btn-pwa-install-acao');
+      if (!banner) return;
+      if (estaEmModoAppInstalado() || localStorage.getItem('jarvis_pais_install_dismissed') === '1') {
+        banner.style.display = 'none';
+        return;
+      }
+      if (ehIosSafari()) {
+        if (desc) desc.textContent = 'No iPhone/iPad: instale na Tela de Início para abrir em tela cheia e receber alertas!';
+        if (btn) btn.textContent = '🍎 Instalar no iPhone';
+        banner.style.display = 'flex';
+      } else if (_deferredPwaPrompt) {
+        if (desc) desc.textContent = 'Instale como aplicativo no Android ou PC com 1 toque (tela cheia + alertas).';
+        if (btn) btn.textContent = '📲 Instalar App';
+        banner.style.display = 'flex';
+      }
+    }
+
+    function acionarInstalacaoAppPais() {
+      if (_deferredPwaPrompt) {
+        _deferredPwaPrompt.prompt();
+        _deferredPwaPrompt.userChoice.then(() => {
+          _deferredPwaPrompt = null;
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.style.display = 'none';
+        }).catch(() => {});
+        return;
+      }
+      abrirGuiaIosPais();
+    }
+
+    function dispensarBannerInstalacaoPais() {
+      try { localStorage.setItem('jarvis_pais_install_dismissed', '1'); } catch (e) {}
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function abrirGuiaIosPais() {
+      const m = document.getElementById('modal-guia-ios');
+      if (m) m.classList.add('open');
+    }
+
+    function fecharGuiaIosPais() {
+      const m = document.getElementById('modal-guia-ios');
+      if (m) m.classList.remove('open');
+    }
+
+    function alternarModoQrPais() {
+      _qrModoRemoto = !_qrModoRemoto;
+      const img = document.getElementById('sync-pais-qr-img');
+      const linkIos = document.getElementById('link-ios-profile-modal');
+      const modo = (_qrModoRemoto && _ultimoSyncInfo && _ultimoSyncInfo.url_remota) ? 'remoto' : 'lan';
+      if (modo === 'lan' && _qrModoRemoto) {
+        _qrModoRemoto = false;
+        showToast('Inicie o Túnel Rápido Cloudflare abaixo para gerar o QR Code 4G.');
+      }
+      const qs = modo === 'remoto' ? '?modo=remoto&t=' + Date.now() : '?t=' + Date.now();
+      if (img) img.src = '/api/pais/qrcode.svg' + qs;
+      if (linkIos) linkIos.href = '/api/pais/ios-profile' + (modo === 'remoto' ? '?modo=remoto' : '');
+      showToast(modo === 'remoto' ? '🌐 QR Code atualizado para acesso 4G (Cloudflare)!' : '🏠 QR Code atualizado para Wi-Fi local!');
+    }
+
+    function tocarSomAlertaPais() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+    }
+
+    function atualizarStatusNotifWebUi() {
+      const stEl = document.getElementById('notif-web-status');
+      const btn = document.getElementById('btn-ativar-notif-web');
+      if (!stEl) return;
+      if (!('Notification' in window)) {
+        stEl.innerHTML = ehIosSafari()
+          ? '🍎 <b>Dica para iPhone/iPad:</b> para liberar notificações nativas no iOS 16.4+, primeiro toque em <b>Compartilhar ⬆️ → Adicionar à Tela de Início</b> e abra o app pelo ícone criado.'
+          : 'ℹ️ Alertas em tempo real aparecem no sininho 🔔 com som enquanto o painel estiver aberto.';
+        if (btn) btn.style.display = 'none';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        stEl.innerHTML = '<span style="color:#4ade80; font-weight:800;">✔ Notificações nativas ATIVAS neste aparelho!</span> Você será avisado sobre compras na loja e alertas de segurança.';
+        if (btn) { btn.textContent = '✔ Notificações Ativas'; btn.className = 'btn btn-success'; }
+      } else if (Notification.permission === 'denied') {
+        stEl.innerHTML = '<span style="color:#fbbf24;">⚠️ Notificações bloqueadas no navegador.</span> Libere nas permissões do site ou use o sininho 🔔 ao vivo.';
+      } else {
+        stEl.innerHTML = 'Toque em <b>"🔔 Ativar Notificações no Celular"</b> acima para receber alertas de compras e segurança no iPhone, Android ou PC.';
+      }
+    }
+
+    async function solicitarPermissaoNotifUniversal() {
+      if (!('Notification' in window)) {
+        if (ehIosSafari()) abrirGuiaIosPais();
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        atualizarStatusNotifWebUi();
+        if (perm === 'granted') {
+          tocarSomAlertaPais();
+          showToast('🔔 Notificações ativadas com sucesso!');
+        }
+      } catch (e) {}
+    }
+
+    function dispararNotifNativaWeb(ev) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      // Evita duplicar se ja estiver rodando dentro do app nativo Android/iOS com servico proprio
+      if (window.JarvisPaisBridge || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais)) return;
+      const titulo = ev.titulo || 'Alerta JARVIS Kids';
+      const opts = {
+        body: ev.mensagem || '',
+        icon: '/static/icons/pais-icon-192.png',
+        badge: '/static/icons/pais-icon-180.png',
+        tag: 'jarvis-ev-' + (ev.id || Date.now()),
+        data: { aba_destino: ev.aba_destino || 'status' }
+      };
+      try {
+        if (_swPaisReg && typeof _swPaisReg.showNotification === 'function') {
+          _swPaisReg.showNotification(titulo, opts);
+          return;
+        }
+      } catch (e) {}
+      try {
+        const n = new Notification(titulo, opts);
+        n.onclick = () => {
+          window.focus();
+          if (ev.aba_destino) switchAdminTab(ev.aba_destino);
+        };
+      } catch (e) {}
+    }
+
+    function renderizarCentralAlertasPais() {
+      const badge = document.getElementById('alert-bell-badge');
+      const lista = document.getElementById('central-alertas-lista');
+      const naoLidos = _alertasRecentes.filter((e) => !e.lido).length;
+      if (badge) {
+        if (naoLidos > 0) {
+          badge.textContent = naoLidos > 9 ? '9+' : String(naoLidos);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+      if (!lista) return;
+      if (!_alertasRecentes.length) {
+        lista.innerHTML = '<div style="color:#94a3b8; font-size:0.85rem; text-align:center; padding:16px;">Nenhum alerta recente.</div>';
+        return;
+      }
+      lista.innerHTML = _alertasRecentes.slice(0, 25).map((ev) => {
+        const aba = String(ev.aba_destino || 'status').replace(/[^a-z0-9_-]/gi, '');
+        const borda = ev.lido ? '#1e293b' : '#38bdf8';
+        return `<div onclick="abrirAbaDoAlertaPais('${aba}')" style="background:#071120; border:1.5px solid ${borda}; border-radius:12px; padding:10px 12px; cursor:pointer;">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+            <b style="color:${ev.lido ? '#cbd5e1' : '#fde047'}; font-size:0.88rem;">${escHtml(ev.titulo || 'Alerta')}</b>
+            <span style="color:#64748b; font-size:0.72rem;">${escHtml(ev.criado_em || '')}</span>
+          </div>
+          <div style="color:#cbd5e1; font-size:0.82rem; margin-top:4px; line-height:1.4;">${escHtml(ev.mensagem || '')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function abrirAbaDoAlertaPais(aba) {
+      fecharCentralAlertasPais();
+      if (aba && document.getElementById('pane-' + aba)) {
+        switchAdminTab(aba);
+      }
+    }
+
+    function abrirCentralAlertasPais() {
+      const m = document.getElementById('modal-central-alertas');
+      atualizarStatusNotifWebUi();
+      renderizarCentralAlertasPais();
+      if (m) m.classList.add('open');
+      consultarEventosUniversalPais(true);
+    }
+
+    function fecharCentralAlertasPais() {
+      const m = document.getElementById('modal-central-alertas');
+      if (m) m.classList.remove('open');
+    }
+
+    async function marcarTodosAlertasLidosPais() {
+      try {
+        await fetch('/api/admin/eventos/ler', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ate_id: _ultimoEventoId || null })
+        });
+        _alertasRecentes = _alertasRecentes.map((e) => Object.assign({}, e, { lido: true }));
+        renderizarCentralAlertasPais();
+        showToast('✔ Alertas marcados como lidos.');
+      } catch (e) {}
+    }
+
+    async function consultarEventosUniversalPais(carregarHistorico) {
+      try {
+        const desde = carregarHistorico ? 0 : _ultimoEventoId;
+        const res = await fetch('/api/admin/eventos?desde_id=' + desde);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+        const evs = Array.isArray(data.eventos) ? data.eventos : [];
+        if (carregarHistorico || _ultimoEventoId === 0) {
+          _alertasRecentes = evs.slice().reverse();
+          _ultimoEventoId = Number(data.ultimo_id || 0);
+          renderizarCentralAlertasPais();
+          return;
+        }
+        if (evs.length > 0) {
+          evs.forEach((ev) => {
+            if (ev.id > _ultimoEventoId) _ultimoEventoId = ev.id;
+            _alertasRecentes.unshift(ev);
+            dispararNotifNativaWeb(ev);
+            showToast(`${ev.titulo || 'Alerta'}: ${ev.mensagem || ''}`);
+          });
+          tocarSomAlertaPais();
+          _alertasRecentes = _alertasRecentes.slice(0, 40);
+          renderizarCentralAlertasPais();
+        }
+      } catch (e) {}
+    }
+
+    function iniciarMonitorAlertasUniversalPais() {
+      if (_alertasTimerId) return;
+      consultarEventosUniversalPais(true);
+      _alertasTimerId = setInterval(() => consultarEventosUniversalPais(false), 8000);
+    }
+
     async function carregarInfoSyncPais() {
       try {
         const res = await fetch('/api/sync/info');
         const info = await res.json();
         if (!info || !info.ok) return;
+        _ultimoSyncInfo = info;
         const nomeEl = document.getElementById('sync-pais-nome');
         const urlEl = document.getElementById('sync-pais-url');
         const udpEl = document.getElementById('sync-pais-udp');
@@ -2851,8 +3301,8 @@
         if (urlEl) urlEl.textContent = info.url_lan || location.origin;
         if (udpEl) {
           udpEl.textContent = info.url_remota
-            ? `UDP ${info.porta_descoberta_udp || 41234} ativo • Nuvem: ${info.url_remota}`
-            : `UDP ${info.porta_descoberta_udp || 41234} ativo (basta tocar em "Buscar no Wi-Fi" no app JARVIS Pais)`;
+            ? `UDP ${info.porta_descoberta_udp || 41234} ativo • Nuvem 4G: ${info.url_remota}`
+            : `UDP ${info.porta_descoberta_udp || 41234} ativo + QR Code iOS/Android`;
         }
       } catch (e) {}
     }
@@ -2874,14 +3324,18 @@
         atualizarCardCinemaAndroid();
         atualizarCardAdblockAndroid();
         atualizarCardTravaConfigAndroid();
+        consultarEventosUniversalPais(false);
       }
     });
     window.addEventListener('load', () => {
+      registrarServiceWorkerPais();
+      atualizarBannerInstalacaoPais();
       atualizarCardCinemaAndroid();
       atualizarCardAdblockAndroid();
       atualizarCardTravaConfigAndroid();
       carregarInfoSyncPais();
       aplicarAbaPorHashUrl();
+      iniciarMonitorAlertasUniversalPais();
       // os pais estão aqui: pede para mostrar a notificação "faltam X minutos" (Android 13+)
       try { if (window.AndroidOS && window.AndroidOS.pedirPermissaoNotificacoes) window.AndroidOS.pedirPermissaoNotificacoes(); } catch (e) {}
     });
