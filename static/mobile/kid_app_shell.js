@@ -37,16 +37,16 @@
     { id: 'ler', nome: 'Ler', emoji: '📚', cor: '#f97316', escura: '#c2410c', fala: 'Vamos ler!',
       itens: [
         { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤' },
-        { id: 'historias', nome: 'Histórias', emoji: '📖' },
-        { id: 'idiomas', nome: 'Inglês', emoji: '🌎' },
-        { id: 'diccao', nome: 'Falar Bem', emoji: '🗣️' },
-        { id: 'leitner', nome: 'Baú Mágico', emoji: '🎁' }
+        { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖' },
+        { id: 'idiomas', kid: 'ingles', nome: 'Inglês', emoji: '🌎' },
+        { id: 'diccao', kid: 'falar_bem', nome: 'Falar Bem', emoji: '🗣️' },
+        { id: 'leitner', kid: 'memoria', nome: 'Baú Mágico', emoji: '🎁' }
       ] },
     { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
       itens: [
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
-        { id: 'relogio', nome: 'Relógio', emoji: '⏰' },
+        { id: 'relogio', kid: 'rotina', nome: 'Rotina', emoji: '⏰' },
         { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
         { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
       ] },
@@ -54,33 +54,33 @@
       itens: [
         { id: 'kid_bichos', kid: 'bichos_explorar', nome: 'Sons dos Bichos', emoji: '🦁' },
         { id: 'kid_bicho_som', kid: 'bichos_som', nome: 'Que Bicho É?', emoji: '🔊' },
-        { id: 'dinossauros', nome: 'Dinos', emoji: '🦖' },
-        { id: 'solar', nome: 'Planetas', emoji: '🪐' },
+        { id: 'dinossauros', kid: 'dinos', nome: 'Dinos', emoji: '🦖' },
+        { id: 'solar', kid: 'planetas', nome: 'Planetas', emoji: '🪐' },
         { id: 'clima', nome: 'Clima', emoji: '⛅' },
-        { id: 'ciencias', nome: 'Misturas', emoji: '🧪' },
-        { id: 'reciclagem', nome: 'Reciclar', emoji: '♻️' },
-        { id: 'datas', nome: 'Festas', emoji: '🎉' }
+        { id: 'ciencias', kid: 'misturas', nome: 'Misturas', emoji: '🧪' },
+        { id: 'reciclagem', kid: 'reciclar', nome: 'Reciclar', emoji: '♻️' },
+        { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' }
       ] },
     { id: 'criar', nome: 'Criar', emoji: '🎨', cor: '#db2777', escura: '#be185d', fala: 'Vamos criar!',
       itens: [
-        { id: 'pintura', nome: 'Pintar', emoji: '🖌️' },
+        { id: 'pintura', kid: 'pintar', nome: 'Pintar', emoji: '🖌️' },
         { id: 'kid_cores', kid: 'cores', nome: 'Cores', emoji: '🌈' },
-        { id: 'musica', nome: 'Música', emoji: '🎹' },
-        { id: 'engenharia', nome: 'Robô', emoji: '🤖' }
+        { id: 'musica', kid: 'musica', nome: 'Música', emoji: '🎹' },
+        { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖' }
       ] },
     { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
       itens: [
-        { id: 'higiene', nome: 'Limpinho', emoji: '🧼' },
-        { id: 'prato', nome: 'Comer Bem', emoji: '🍎' },
-        { id: 'emocoes', nome: 'Emoções', emoji: '😊' },
-        { id: 'semaforo', nome: 'Esperar', emoji: '🚦' }
+        { id: 'higiene', kid: 'limpinho', nome: 'Limpinho', emoji: '🧼' },
+        { id: 'prato', kid: 'comer_bem', nome: 'Comer Bem', emoji: '🍎' },
+        { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊' },
+        { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦' }
       ] },
     { id: 'brincar', nome: 'Brincar', emoji: '🎮', cor: '#dc2626', escura: '#b91c1c', fala: 'Hora de brincar!',
       itens: [
         { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
-        { id: 'detetive', nome: '7 Erros', emoji: '🔍' },
-        { id: 'corrida_turbo', nome: 'Corrida', emoji: '🏎️' },
-        { id: 'circuito_neon', nome: 'Cobrinha', emoji: '🐍' },
+        { id: 'detetive', kid: 'diferente', nome: 'Diferente', emoji: '🔍' },
+        { id: 'corrida_turbo', kid: 'corrida', nome: 'Corrida', emoji: '🏎️' },
+        { id: 'circuito_neon', kid: 'cobrinha', nome: 'Cobrinha', emoji: '🐍' },
         { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀', avancado: true },
         { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
         { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🧑‍🚀', avancado: true }
@@ -385,7 +385,10 @@
       }
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
-        if (it) { definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`; break; }
+        if (!it) continue;
+        // No celular, a voz e os atalhos também abrem a versão simples de 4 anos
+        if (it.kid && window.KidGames && window.KidGames.existe(it.kid)) { abrirItem(cat, it); return; }
+        definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`; break;
       }
       const r = original.apply(this, arguments);
       aplicarTituloFixo();

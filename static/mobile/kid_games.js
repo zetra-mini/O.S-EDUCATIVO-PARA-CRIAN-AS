@@ -161,6 +161,7 @@
       root.dataset.s = String(minhaSessao);
       body.appendChild(root);
 
+      const TOTAL = def.rodadas || RODADAS;
       let rodada = 0;
       let atual = null;
       let erros = 0;
@@ -168,7 +169,7 @@
 
       function estrelasHtml() {
         let h = '';
-        for (let i = 0; i < RODADAS; i++) h += `<span class="kg-star${i < rodada ? ' on' : ''}">★</span>`;
+        for (let i = 0; i < TOTAL; i++) h += `<span class="kg-star${i < rodada ? ' on' : ''}">★</span>`;
         return h;
       }
 
@@ -180,7 +181,7 @@
         const cols = atual.cols || (ops.length === 4 ? 2 : 3);
         root.innerHTML = `
           <div class="kg-top">
-            <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${RODADAS}">${estrelasHtml()}</div>
+            <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${TOTAL}">${estrelasHtml()}</div>
             <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
           </div>
           <div class="kg-main kg-n${ops.length}">
@@ -195,6 +196,7 @@
       }
 
       function perguntar() {
+        if (atual.perguntar) return atual.perguntar();
         if (atual.som) tocarSom(atual.som, () => { if (vivo()) falar(atual.fala); });
         else falar(atual.fala);
       }
@@ -211,7 +213,7 @@
           tom(523, 90); depois(90, () => tom(659, 90)); depois(180, () => tom(784, 160));
           confete();
           const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (falar(atual.elogio), 1900);
-          depois(espera, () => (rodada >= RODADAS ? fim() : montarRodada()));
+          depois(espera, () => (rodada >= TOTAL ? fim() : montarRodada()));
         } else {
           erros++;
           tom(220, 160);
@@ -226,29 +228,65 @@
       }
 
       function fim() {
-        recompensar(def.nomeJogo);
-        const nome = nomeCrianca();
-        root.innerHTML = `
-          <div class="kg-end">
-            <div class="kg-trophy">🏆</div>
-            <div class="kg-end-title"></div>
-            <div class="kg-end-stars">${'<span>★</span>'.repeat(RODADAS)}</div>
-            <div class="kg-end-actions">
-              <button type="button" class="kg-big kg-again"><span>🔁</span><span>De novo</span></button>
-              <button type="button" class="kg-big kg-exit"><span>🏠</span><span>Sair</span></button>
-            </div>
-          </div>`;
-        const tituloFim = root.querySelector('.kg-end-title');
-        if (tituloFim) tituloFim.textContent = `Parabéns, ${nome}!`;
-        confete(); depois(500, confete);
-        tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
-        falar(`Parabéns, ${nome}! Você ganhou cinco estrelas! O Jarvis ficou muito feliz!`);
-        root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); rodada = 0; montarRodada(); });
-        root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); chamar('voltarTelaModal'); });
+        telaFim(root, { nomeJogo: def.nomeJogo, estrelas: TOTAL, depois,
+          deNovo: () => { rodada = 0; montarRodada(); } });
       }
 
       montarRodada();
     }, true, limpar);
+  }
+
+  // Tela de comemoração (troféu, estrelas, De novo / Sair) usada por todos os jogos
+  function telaFim(root, o) {
+    recompensar(o.nomeJogo);
+    root.className = 'kg-root'; // tira layouts especiais do jogo (leitor, arcade...)
+    const nome = nomeCrianca();
+    const n = o.estrelas || RODADAS;
+    root.innerHTML = `
+      <div class="kg-end">
+        <div class="kg-trophy">🏆</div>
+        <div class="kg-end-title"></div>
+        <div class="kg-end-stars">${'<span>★</span>'.repeat(n)}</div>
+        <div class="kg-end-actions">
+          <button type="button" class="kg-big kg-again"><span>🔁</span><span>De novo</span></button>
+          <button type="button" class="kg-big kg-exit"><span>🏠</span><span>Sair</span></button>
+        </div>
+      </div>`;
+    const tituloFim = root.querySelector('.kg-end-title');
+    if (tituloFim) tituloFim.textContent = `Parabéns, ${nome}!`;
+    const depois = o.depois || ((ms, fn) => setTimeout(fn, ms));
+    confete(); depois(500, confete);
+    tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
+    falar(o.fala || `Parabéns, ${nome}! Você conseguiu! O Jarvis ficou muito feliz!`);
+    root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); o.deNovo(); });
+    root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); chamar('voltarTelaModal'); });
+  }
+
+  // Tela livre (para jogos que não são "pergunta → figura"): cuida da sessão,
+  // dos timers e da limpeza quando a criança sai (voltar, Android, Início).
+  function abrirTela(titulo, montar) {
+    const minhaSessao = ++sessao;
+    pararSom();
+    const limpezas = [];
+    const vivo = () => minhaSessao === sessao && !!document.querySelector(`.kg-root[data-s="${minhaSessao}"]`);
+    const ctx = {
+      vivo,
+      depois: (ms, fn) => { const t = setTimeout(() => { if (vivo()) fn(); }, ms); limpezas.push(() => clearTimeout(t)); return t; },
+      aoFechar: fn => limpezas.push(fn),
+      falar, tom, confete,
+      fim: (root, o) => telaFim(root, Object.assign({ depois: ctx.depois }, o))
+    };
+    chamar('pushModalScreen', titulo, (body) => {
+      body.innerHTML = '';
+      const root = document.createElement('div');
+      root.className = 'kg-root';
+      root.dataset.s = String(minhaSessao);
+      body.appendChild(root);
+      montar(root, ctx);
+    }, true, () => {
+      if (minhaSessao === sessao) { sessao++; pararSom(); }
+      while (limpezas.length) { try { limpezas.pop()(); } catch (e) {} }
+    });
   }
 
   // ======================================================================
@@ -429,6 +467,10 @@
       return true;
     },
     existe: id => !!JOGOS[id],
-    lista: () => Object.keys(JOGOS)
+    lista: () => Object.keys(JOGOS),
+    // Para outros arquivos (kid_games_mais.js) acrescentarem jogos com o mesmo motor
+    registrar: (id, fn) => { JOGOS[id] = fn; },
+    motor: { abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
+             recompensar, nomeCrianca, tocarSom, pararSom, chamar }
   };
 })();
