@@ -37,16 +37,20 @@
     { id: 'ler', nome: 'Ler', emoji: '📚', cor: '#f97316', escura: '#c2410c', fala: 'Vamos ler!',
       itens: [
         { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤' },
+        { id: 'kid_inicial', kid: 'inicial', nome: 'Começa com', emoji: '🅱️' },
         { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖' },
         { id: 'idiomas', kid: 'ingles', nome: 'Inglês', emoji: '🌎' },
         { id: 'diccao', kid: 'falar_bem', nome: 'Falar Bem', emoji: '🗣️' },
-        { id: 'leitner', kid: 'memoria', nome: 'Baú Mágico', emoji: '🎁' }
+        { id: 'leitner', kid: 'memoria', nome: 'Memória', emoji: '🎁' }
       ] },
     { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
       itens: [
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
+        { id: 'kid_numeros', kid: 'numeros', nome: 'Números', emoji: '🔢' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
-        { id: 'relogio', kid: 'rotina', nome: 'Rotina', emoji: '⏰' },
+        { id: 'kid_mais', kid: 'mais_menos', nome: 'Mais ou Menos', emoji: '⚖️' },
+        { id: 'kid_tamanho', kid: 'tamanhos', nome: 'Grande', emoji: '🐘' },
+        { id: 'kid_padrao', kid: 'padroes', nome: 'O que vem?', emoji: '🔴' },
         { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
         { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
       ] },
@@ -56,31 +60,35 @@
         { id: 'kid_bicho_som', kid: 'bichos_som', nome: 'Que Bicho É?', emoji: '🔊' },
         { id: 'dinossauros', kid: 'dinos', nome: 'Dinos', emoji: '🦖' },
         { id: 'solar', kid: 'planetas', nome: 'Planetas', emoji: '🪐' },
-        { id: 'clima', nome: 'Clima', emoji: '⛅' },
-        { id: 'ciencias', kid: 'misturas', nome: 'Misturas', emoji: '🧪' },
-        { id: 'reciclagem', kid: 'reciclar', nome: 'Reciclar', emoji: '♻️' },
-        { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' }
+        { id: 'clima', kid: 'tempo', nome: 'Clima', emoji: '⛅' },
+        { id: 'reciclagem', kid: 'reciclar', nome: 'Reciclar', emoji: '♻️' }
       ] },
     { id: 'criar', nome: 'Criar', emoji: '🎨', cor: '#db2777', escura: '#be185d', fala: 'Vamos criar!',
       itens: [
         { id: 'pintura', kid: 'pintar', nome: 'Pintar', emoji: '🖌️' },
         { id: 'kid_cores', kid: 'cores', nome: 'Cores', emoji: '🌈' },
+        { id: 'ciencias', kid: 'misturas', nome: 'Misturas', emoji: '🧪' },
+        { id: 'kid_carimbos', kid: 'carimbos', nome: 'Carimbos', emoji: '🌳' },
         { id: 'musica', kid: 'musica', nome: 'Música', emoji: '🎹' },
         { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖' }
       ] },
     { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
       itens: [
+        { id: 'relogio', kid: 'rotina', nome: 'Rotina', emoji: '⏰' },
         { id: 'higiene', kid: 'limpinho', nome: 'Limpinho', emoji: '🧼' },
         { id: 'prato', kid: 'comer_bem', nome: 'Comer Bem', emoji: '🍎' },
         { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊' },
-        { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦' }
+        { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦' },
+        { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' }
       ] },
     { id: 'brincar', nome: 'Brincar', emoji: '🎮', cor: '#dc2626', escura: '#b91c1c', fala: 'Hora de brincar!',
       itens: [
-        { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
+        { id: 'kid_baloes', kid: 'baloes', nome: 'Balões', emoji: '🎈' },
         { id: 'detetive', kid: 'diferente', nome: 'Diferente', emoji: '🔍' },
+        { id: 'kid_sombras', kid: 'sombras', nome: 'Sombras', emoji: '👤' },
         { id: 'corrida_turbo', kid: 'corrida', nome: 'Corrida', emoji: '🏎️' },
         { id: 'circuito_neon', kid: 'cobrinha', nome: 'Cobrinha', emoji: '🐍' },
+        { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
         { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀', avancado: true },
         { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
         { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🧑‍🚀', avancado: true }
@@ -249,7 +257,8 @@
          <div class="kid-page-title"><span id="kid-cat-title-emoji"></span><span id="kid-cat-title-text"></span></div>
          <span class="kid-page-spacer"></span>
        </header>
-       <div id="kid-cat-list"></div>`);
+       <div id="kid-cat-list"></div>
+       <nav id="kid-cat-pager" hidden></nav>`);
 
     [jogos, categoria].forEach(p => {
       p.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
@@ -283,25 +292,45 @@
     document.getElementById('kid-cat-title-emoji').textContent = cat.emoji;
     document.getElementById('kid-cat-title-text').textContent = cat.nome;
 
-    const lista = document.getElementById('kid-cat-list');
-    lista.innerHTML = '';
     const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
     const liberados = avancadosLiberados();
-    cat.itens
+    const itens = cat.itens
       .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
-      .filter(it => !it.avancado || liberados)
-      .forEach(it => {
-        lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
-          onclick: () => abrirItem(cat, it) },
-          `<span class="kid-act-emoji">${it.emoji}</span><span class="kid-act-name">${it.nome}</span>`));
-      });
-    lista.scrollTop = 0;
+      .filter(it => !it.avancado || liberados);
+    mostrarPaginaCategoria(cat, itens, 0);
 
     pilha.push('cat:' + cat.id);
     definirCor(cat.cor);
     mostrarPagina('kid-cat-screen', true);
     history.pushState({ kidPage: 'cat', id: cat.id }, '');
     falar(cat.fala);
+  }
+
+  // 6 blocos por página (2 x 3); com mais jogos, aparecem as setas ⬅️ ➡️
+  const POR_PAGINA = 6;
+  function mostrarPaginaCategoria(cat, itens, pagina) {
+    const lista = document.getElementById('kid-cat-list');
+    const pager = document.getElementById('kid-cat-pager');
+    const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+    pagina = Math.max(0, Math.min(total - 1, pagina));
+    lista.innerHTML = '';
+    itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).forEach(it => {
+      lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
+        onclick: () => abrirItem(cat, it) },
+        `<span class="kid-act-emoji">${it.emoji}</span><span class="kid-act-name">${it.nome}</span>`));
+    });
+    // completa a grade para os blocos manterem o mesmo tamanho
+    for (let k = lista.children.length; k < POR_PAGINA; k++) lista.appendChild(el('span', { class: 'kid-act-vazio', 'aria-hidden': 'true' }));
+    pager.innerHTML = '';
+    pager.hidden = total < 2;
+    if (total < 2) return;
+    pager.appendChild(el('button', { type: 'button', class: 'kid-pager-btn', 'aria-label': 'Jogos anteriores',
+      onclick: () => { bip(523); mostrarPaginaCategoria(cat, itens, pagina - 1); } }, '⬅️'));
+    pager.appendChild(el('div', { class: 'kid-pager-dots' }, Array.from({ length: total }, (_, k) => `<span class="${k === pagina ? 'on' : ''}"></span>`).join('')));
+    pager.appendChild(el('button', { type: 'button', class: 'kid-pager-btn', 'aria-label': 'Mais jogos',
+      onclick: () => { bip(784); mostrarPaginaCategoria(cat, itens, pagina + 1); } }, '➡️'));
+    pager.firstChild.disabled = pagina === 0;
+    pager.lastChild.disabled = pagina === total - 1;
   }
 
   function fecharTopo() {

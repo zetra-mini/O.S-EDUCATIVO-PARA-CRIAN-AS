@@ -214,6 +214,32 @@
 /* mobile_kids_4anos.css força height:auto em todo canvas do modal; aqui o canvas ocupa a área toda */
 .kg-root canvas.kg-game-canvas, .kg-root canvas.kg-canvas { height: 100% !important; max-width: none !important; }
 
+/* ---------- Jogos extras ---------- */
+.kg-big-letter { font-size: 5rem; font-size: min(78cqh, 60cqw); font-weight: 900; color: #facc15; line-height: 1; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+.kg-group { display: grid; grid-template-columns: repeat(var(--cc), auto); gap: 2cqh 3cqw; justify-content: center; align-content: center; }
+.kg-group span { font-size: min(calc(70cqh / var(--cr)), calc(62cqw / var(--cc))); line-height: 1.05; }
+.kg-seq { display: flex; align-items: center; justify-content: center; gap: 2cqw; flex-wrap: nowrap; }
+.kg-seq span { font-size: min(40cqh, 11.5cqw); line-height: 1; }
+.kg-seq-q { width: 1.2em; height: 1.2em; border-radius: 18px; border: 4px dashed rgba(255, 255, 255, 0.7); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; }
+.kg-seq-q.cheia { border-style: solid; animation: kgBounce 0.6s ease; }
+.kg-sombra { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); transition: filter 0.5s; }
+.kg-sombra.revelada { filter: none; }
+.kg-cena {
+  position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden; touch-action: none;
+  background: linear-gradient(#7dd3fc 0 62%, #4ade80 62% 100%); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
+}
+.kg-carimbo { position: absolute; transform: translate(-50%, -50%); font-size: clamp(2.6rem, 12vmin, 5rem); line-height: 1; pointer-events: none; animation: kgBounce 0.4s ease; }
+.kg-stamp { background: #fff; }
+.kg-ceu { background: linear-gradient(#38bdf8, #bae6fd); }
+.kg-balao {
+  -webkit-appearance: none; appearance: none; position: absolute; border: none; cursor: pointer; padding: 0; touch-action: none;
+  width: clamp(72px, 20vmin, 120px); aspect-ratio: 4 / 5; border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.6) 0 12%, transparent 13%), var(--c);
+  box-shadow: inset -6px -10px 0 rgba(0, 0, 0, 0.15); transition: transform 0.25s, opacity 0.25s;
+}
+.kg-balao::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 40%; background: rgba(255, 255, 255, 0.8); }
+.kg-balao.pop { transform: scale(1.6); opacity: 0; }
+
 @keyframes kgSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .kg-light.green, .kg-play.pronto, .kg-loading, .kg-r-danca, .kg-r-pula, .kg-r-gira, .kg-r-oi { animation: none; }

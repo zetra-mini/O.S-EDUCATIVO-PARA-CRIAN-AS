@@ -730,4 +730,215 @@
       });
     });
   }));
+  // ======================================================================
+  // Jogos extras para fechar 6 blocos em cada sessão
+  // ======================================================================
+
+  // 🅱️ Começa com: qual figura começa com a letra
+  const INICIAIS = {
+    A: [['abelha', '🐝'], ['avião', '✈️'], ['abacaxi', '🍍']], B: [['bola', '⚽'], ['banana', '🍌'], ['boné', '🧢']],
+    C: [['casa', '🏠'], ['cachorro', '🐶'], ['carro', '🚗']], D: [['dado', '🎲'], ['dente', '🦷']],
+    F: [['foguete', '🚀'], ['flor', '🌸'], ['fogo', '🔥']], G: [['gato', '🐱'], ['girafa', '🦒']],
+    L: [['leão', '🦁'], ['lua', '🌙'], ['livro', '📖']], M: [['maçã', '🍎'], ['macaco', '🐒'], ['mão', '✋']],
+    P: [['pato', '🦆'], ['peixe', '🐟'], ['pipoca', '🍿']], S: [['sol', '☀️'], ['sapo', '🐸'], ['sorvete', '🍦']],
+    U: [['uva', '🍇'], ['urso', '🐻']], V: [['vaca', '🐮'], ['violão', '🎸']]
+  };
+  K.registrar('inicial', () => {
+    let usadas = [];
+    abrirQuiz({
+      titulo: '🅱️ Começa com', nomeJogo: 'Começa com',
+      rodada: (i) => {
+        if (i === 0) usadas = [];
+        const letra = sortear(Object.keys(INICIAIS), 1, usadas)[0]; usadas.push(letra);
+        const certa = escolher(INICIAIS[letra]);
+        const outras = sortear(Object.keys(INICIAIS).filter(l => l !== letra), 2).map(l => escolher(INICIAIS[l]));
+        return {
+          fala: `Qual começa com a letra ${letra}?`, elogio: `Isso! ${cap(certa[0])} começa com ${letra}!`,
+          prompt: `<div class="kg-big-letter">${letra}</div>`, certa: certa[0], cols: 3,
+          opcoes: embaralhar([certa, ...outras]).map(([n, e]) => opt(n, cap(n), e))
+        };
+      }
+    });
+  });
+
+  // 🔢 Números: toque no número que o Jarvis falar
+  const NOME_NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+  K.registrar('numeros', () => {
+    let usados = [];
+    abrirQuiz({
+      titulo: '🔢 Números', nomeJogo: 'Números',
+      rodada: (i) => {
+        if (i === 0) usados = [];
+        const max = i < 3 ? 5 : 9;
+        const n = sortear([...Array(max)].map((_, k) => k + 1), 1, usados)[0]; usados.push(n);
+        const outros = sortear([...Array(9)].map((_, k) => k + 1).filter(x => x !== n), 2);
+        return {
+          fala: `Toque no número ${NOME_NUM[n]}!`, elogio: `Isso! Esse é o ${NOME_NUM[n]}!`,
+          prompt: `<div class="kg-count" style="--cc:${Math.min(n, 3)}; --cr:${Math.ceil(n / 3)}">${'<span class="kg-count-item">⭐</span>'.repeat(n)}</div>`,
+          certa: n, cols: 3,
+          opcoes: embaralhar([n, ...outros]).map(x => ({ id: x, nome: String(x), classe: 'kg-num', html: `<span class="kg-digit">${x}</span>` }))
+        };
+      }
+    });
+  });
+
+  // ⚖️ Mais ou Menos: onde tem mais (ou menos) coisas
+  const COISAS_MM = [['maçãs', '🍎'], ['estrelas', '⭐'], ['peixinhos', '🐟'], ['bolas', '⚽'], ['flores', '🌸'], ['carrinhos', '🚗']];
+  K.registrar('mais_menos', () => abrirQuiz({
+    titulo: '⚖️ Mais ou Menos', nomeJogo: 'Mais ou Menos',
+    rodada: (i) => {
+      const [nome, e] = escolher(COISAS_MM);
+      const mais = i % 2 === 0 || i === 4;
+      let a = 1 + Math.floor(Math.random() * 5), b;
+      do { b = 1 + Math.floor(Math.random() * 6); } while (Math.abs(a - b) < (i < 3 ? 2 : 1));
+      const certa = mais ? (a > b ? 'a' : 'b') : (a < b ? 'a' : 'b');
+      // mesmo tamanho de figura nos dois lados (senão a figura sozinha parece "maior")
+      const mx = Math.max(a, b);
+      const grupo = n => `<span class="kg-group" style="--cc:${Math.min(mx, 3)}; --cr:${Math.ceil(mx / 3)}">${`<span>${e}</span>`.repeat(n)}</span>`;
+      return {
+        fala: mais ? `Onde tem mais ${nome}?` : `Onde tem menos ${nome}?`,
+        elogio: mais ? 'Isso! Aqui tem mais!' : 'Isso! Aqui tem menos!',
+        prompt: `<div class="kg-big-emoji">${mais ? '➕' : '➖'}</div>`, certa, cols: 2,
+        opcoes: [{ id: 'a', nome: String(a), html: grupo(a) }, { id: 'b', nome: String(b), html: grupo(b) }]
+      };
+    }
+  }));
+
+  // 🐘 Grande e Pequeno: toque no maior ou no menor
+  const FIG_TAM = ['🐘', '🐻', '🍎', '⭐', '🚗', '🌳', '🐱', '🏠'];
+  K.registrar('tamanhos', () => abrirQuiz({
+    titulo: '🐘 Grande e Pequeno', nomeJogo: 'Grande e Pequeno',
+    rodada: (i) => {
+      const e = escolher(FIG_TAM), maior = i % 2 === 0;
+      const tam = embaralhar([0.35, 0.65, 1]);
+      const certa = String(maior ? tam.indexOf(1) : tam.indexOf(0.35));
+      return {
+        fala: maior ? 'Toque no maior!' : 'Toque no menor!', elogio: maior ? 'Isso! Esse é o maior!' : 'Isso! Esse é o menor!',
+        prompt: `<div class="kg-big-emoji">${maior ? '🐘' : '🐭'}</div>`, certa, cols: 3,
+        opcoes: tam.map((t, k) => ({ id: String(k), nome: 'Figura', html: `<span class="kg-emoji" style="transform:scale(${t})">${e}</span>` }))
+      };
+    }
+  }));
+
+  // 🔴 O que vem depois: completar a sequência
+  const PADROES = [['🔴', '🔵'], ['🐶', '🐱'], ['⭐', '🌙'], ['🍎', '🍌'], ['🟡', '🟢']];
+  K.registrar('padroes', () => abrirQuiz({
+    titulo: '🔴 O que vem?', nomeJogo: 'O que vem',
+    rodada: (i) => {
+      const [x, y] = escolher(PADROES);
+      const seq = i < 2 ? [x, y, x, y, x] : i < 4 ? [x, x, y, x, x] : [x, y, y, x, y];
+      const prox = i < 2 ? y : i < 4 ? y : y;
+      const outro = escolher(['🟣', '🐸', '🚗', '🌸'].filter(z => z !== x && z !== y));
+      return {
+        fala: 'O que vem depois? Toque na figura certa!', elogio: 'Isso! Você completou a fila!',
+        prompt: `<div class="kg-seq">${seq.map(z => `<span>${z}</span>`).join('')}<span class="kg-seq-q">?</span></div>`,
+        certa: prox, cols: 3,
+        opcoes: embaralhar([x, y, outro]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
+        aoAcertar: (root, dizer) => { const q = root.querySelector('.kg-seq-q'); if (q) { q.textContent = prox; q.classList.add('cheia'); } dizer('Isso! Você completou a fila!'); return 2000; }
+      };
+    }
+  }));
+
+  // ⛅ Clima: o que usar em cada tempo
+  const TEMPOS = [
+    { cena: '🌧️', fala: 'Está chovendo! O que a gente leva?', c: opt('guarda', 'Guarda-chuva', '☂️'), e: [opt('oculos', 'Óculos', '🕶️'), opt('bola', 'Bola', '⚽')], elogio: 'Isso! Guarda-chuva para não molhar!' },
+    { cena: '🥶', fala: 'Está muito frio! O que a gente veste?', c: opt('casaco', 'Casaco', '🧥'), e: [opt('bermuda', 'Bermuda', '🩳'), opt('chinelo', 'Chinelo', '🩴')], elogio: 'Isso! Casaco bem quentinho!' },
+    { cena: '☀️', fala: 'Está um sol bem forte! O que a gente usa?', c: opt('bone', 'Boné', '🧢'), e: [opt('cachecol', 'Cachecol', '🧣'), opt('luva', 'Luva', '🧤')], elogio: 'Isso! Boné para proteger do sol!' },
+    { cena: '🌬️', fala: 'Está ventando muito! O que voa no vento?', c: opt('pipa', 'Pipa', '🪁'), e: [opt('pedra', 'Pedra', '🪨'), opt('casa', 'Casa', '🏠')], elogio: 'Isso! A pipa voa no vento!' },
+    { cena: '🌦️', fala: 'Choveu e o sol apareceu. O que surge no céu?', c: opt('arco', 'Arco-íris', '🌈'), e: [opt('lua', 'Lua', '🌙'), opt('foguete', 'Foguete', '🚀')], elogio: 'Isso! Um arco-íris colorido!' },
+    { cena: '❄️', fala: 'Caiu neve! O que a gente pode fazer?', c: opt('boneco', 'Boneco de neve', '⛄'), e: [opt('sorvete', 'Praia', '🏖️'), opt('piscina', 'Piscina', '🏊')], elogio: 'Isso! Um boneco de neve!' }
+  ];
+  K.registrar('tempo', () => quizBanco({
+    titulo: '⛅ Clima', nomeJogo: 'Clima', banco: TEMPOS,
+    montar: (q) => ({ fala: q.fala, elogio: q.elogio, prompt: `<div class="kg-big-emoji">${q.cena}</div>`, certa: q.c.id, cols: 3, opcoes: embaralhar([q.c, ...q.e]) })
+  }));
+
+  // 👤 Sombras: de quem é essa sombra?
+  const SOMBRAS = ['🐘', '🦒', '🐢', '🐇', '🦀', '🐙', '🦋', '🐌', '🚲', '✈️', '🎸', '⚓', '🦕', '🐓'];
+  K.registrar('sombras', () => {
+    let usadas = [];
+    abrirQuiz({
+      titulo: '👤 Sombras', nomeJogo: 'Sombras',
+      rodada: (i) => {
+        if (i === 0) usadas = [];
+        const c = sortear(SOMBRAS, 1, usadas)[0]; usadas.push(c);
+        return {
+          fala: 'De quem é essa sombra?', elogio: escolher(['Isso! Achou a sombra!', 'Muito bem, detetive!']),
+          prompt: `<div class="kg-big-emoji kg-sombra">${c}</div>`, certa: c, cols: 3,
+          opcoes: embaralhar([c, ...sortear(SOMBRAS, 2, [c])]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
+          aoAcertar: (root, dizer) => { const s = root.querySelector('.kg-sombra'); if (s) s.classList.add('revelada'); dizer('Isso! Achou a sombra!'); return 2000; }
+        };
+      }
+    });
+  });
+
+  // 🌳 Carimbos: escolhe uma figura e carimba no cenário
+  const CARIMBOS = ['🌳', '🏠', '🐶', '🌸', '☀️', '🚗', '🐦', '⭐'];
+  K.registrar('carimbos', () => abrirTela('🌳 Carimbos', (root, ctx) => {
+    let atual = CARIMBOS[0];
+    root.innerHTML = `
+      <div class="kg-cena" aria-label="Cenário"></div>
+      <div class="kg-palette kg-stamps">
+        ${CARIMBOS.map((c, k) => `<button type="button" class="kg-tool kg-stamp${k === 0 ? ' sel' : ''}" data-c="${c}" aria-label="Carimbo">${c}</button>`).join('')}
+        <button type="button" class="kg-tool kg-clear" aria-label="Limpar">🗑️</button>
+      </div>`;
+    const cena = root.querySelector('.kg-cena');
+    cena.addEventListener('pointerdown', e => {
+      const r = cena.getBoundingClientRect();
+      if (cena.children.length > 60) cena.firstChild.remove();
+      const s = document.createElement('span');
+      s.className = 'kg-carimbo'; s.textContent = atual;
+      s.style.left = ((e.clientX - r.left) / r.width * 100) + '%';
+      s.style.top = ((e.clientY - r.top) / r.height * 100) + '%';
+      cena.appendChild(s); tom(500 + Math.random() * 500, 70);
+    });
+    root.querySelectorAll('.kg-stamp').forEach(b => b.addEventListener('click', () => {
+      root.querySelectorAll('.kg-stamp.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); atual = b.dataset.c; tom(700, 50);
+    }));
+    root.querySelector('.kg-clear').addEventListener('click', () => { cena.innerHTML = ''; tom(440, 90); falar('Cenário novo!'); });
+    falar('Escolha uma figura embaixo e toque na paisagem para carimbar!');
+  }));
+
+  // 🎈 Balões: estoure 10 balões que sobem
+  K.registrar('baloes', () => abrirTela('🎈 Balões', (root, ctx) => {
+    const META = 10, CORES_B = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#f97316', '#ec4899'];
+    root.innerHTML = `
+      <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🎈</span></div>
+      <div class="kg-arena kg-ceu"></div>`;
+    const ceu = root.querySelector('.kg-ceu'), fill = root.querySelector('.kg-progress-fill');
+    let estouros = 0, fim = false, gerar = 0, raf = 0, t0 = performance.now();
+    const baloes = [];
+    ctx.aoFechar(() => cancelAnimationFrame(raf));
+    function novo() {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'kg-balao'; b.setAttribute('aria-label', 'Balão');
+      b.style.setProperty('--c', escolher(CORES_B));
+      const obj = { el: b, x: 8 + Math.random() * 72, y: 105, v: 9 + Math.random() * 6 };
+      b.style.left = obj.x + '%';
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (b.classList.contains('pop')) return;
+        b.classList.add('pop'); estouros++; tom(900, 60); tom(300, 90);
+        fill.style.width = Math.min(100, estouros / META * 100) + '%';
+        setTimeout(() => b.remove(), 300);
+        if (estouros >= META && !fim) { fim = true; confete(); ctx.depois(800, () => ctx.fim(root, { nomeJogo: 'Balões', fala: 'Você estourou todos os balões!', deNovo: () => { chamar('voltarTelaModal'); K.abrir('baloes'); } })); }
+        else if (estouros % 3 === 0) falar(escolher(['Pou!', 'Boa!', 'Mais um!']));
+      });
+      ceu.appendChild(b); baloes.push(obj);
+    }
+    function passo(t) {
+      if (!ctx.vivo() || fim) return;
+      const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+      gerar -= dt;
+      if (gerar <= 0) { gerar = 0.9 + Math.random() * 0.6; novo(); }
+      for (let k = baloes.length - 1; k >= 0; k--) {
+        const o = baloes[k]; o.y -= o.v * dt;
+        o.el.style.top = o.y + '%';
+        if (o.y < -25 || !o.el.isConnected) { o.el.remove(); baloes.splice(k, 1); }
+      }
+      raf = requestAnimationFrame(passo);
+    }
+    falar('Estoure os balões! Toque neles!');
+    raf = requestAnimationFrame(passo);
+  }));
 })();
