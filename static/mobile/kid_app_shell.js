@@ -37,7 +37,7 @@
     { id: 'ler', nome: 'Ler', emoji: '📚', cor: '#f97316', escura: '#c2410c', fala: 'Vamos ler!',
       itens: [
         { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤' },
-        { id: 'historias', nome: 'Histórias', emoji: '📖' },
+        { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖' },
         { id: 'idiomas', nome: 'Inglês', emoji: '🌎' },
         { id: 'diccao', nome: 'Falar Bem', emoji: '🗣️' },
         { id: 'leitner', nome: 'Baú Mágico', emoji: '🎁' }
@@ -46,7 +46,7 @@
       itens: [
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
-        { id: 'relogio', nome: 'Relógio', emoji: '⏰' },
+        { id: 'relogio', kid: 'relogio', nome: 'Relógio', emoji: '⏰' },
         { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
         { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
       ] },
@@ -54,7 +54,7 @@
       itens: [
         { id: 'kid_bichos', kid: 'bichos_explorar', nome: 'Sons dos Bichos', emoji: '🦁' },
         { id: 'kid_bicho_som', kid: 'bichos_som', nome: 'Que Bicho É?', emoji: '🔊' },
-        { id: 'dinossauros', nome: 'Dinos', emoji: '🦖' },
+        { id: 'dinossauros', kid: 'dinos', nome: 'Dinos', emoji: '🦖' },
         { id: 'solar', nome: 'Planetas', emoji: '🪐' },
         { id: 'clima', nome: 'Clima', emoji: '⛅' },
         { id: 'ciencias', nome: 'Misturas', emoji: '🧪' },
@@ -70,7 +70,7 @@
       ] },
     { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
       itens: [
-        { id: 'higiene', nome: 'Limpinho', emoji: '🧼' },
+        { id: 'higiene', kid: 'higiene', nome: 'Limpinho', emoji: '🧼' },
         { id: 'prato', nome: 'Comer Bem', emoji: '🍎' },
         { id: 'emocoes', nome: 'Emoções', emoji: '😊' },
         { id: 'semaforo', nome: 'Esperar', emoji: '🚦' }
@@ -79,7 +79,7 @@
       itens: [
         { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
         { id: 'detetive', nome: '7 Erros', emoji: '🔍' },
-        { id: 'corrida_turbo', nome: 'Corrida', emoji: '🏎️' },
+        { id: 'corrida_turbo', kid: 'corrida', nome: 'Corrida', emoji: '🏎️' },
         { id: 'circuito_neon', nome: 'Cobrinha', emoji: '🐍' },
         { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀', avancado: true },
         { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
@@ -368,7 +368,11 @@
       }
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
-        if (it) { definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`; break; }
+        if (!it) continue;
+        // Jogo refeito para 4 anos: abre a versão nova
+        if (it.kid && window.KidGames && window.KidGames.existe(it.kid)) return abrirItem(cat, it);
+        definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`;
+        break;
       }
       const r = original.apply(this, arguments);
       aplicarTituloFixo();
@@ -376,6 +380,32 @@
     };
     f.__kid = true;
     window.acionarJogoMenu = f;
+  }
+
+  // Os jogos antigos também abrem por voz, pela gaveta e por outros botões
+  // (ex.: "Historinha" na Hora do Desenho). No celular, todos vão para a versão nova.
+  const SUBSTITUTOS = {
+    openBooksLibrary: 'historias',
+    openPersonalHygieneGame: 'higiene',
+    openMagicClockGame: 'relogio',
+    openDinosaurFossilsGame: 'dinos',
+    openTurboRacingGame: 'corrida'
+  };
+  function substituirJogosAntigos() {
+    if (!window.KidGames) return;
+    Object.keys(SUBSTITUTOS).forEach(fn => {
+      const kidId = SUBSTITUTOS[fn];
+      if (!window.KidGames.existe(kidId) || typeof window[fn] !== 'function' || window[fn].__kid) return;
+      const novo = function () {
+        for (const cat of CATEGORIAS) {
+          const it = cat.itens.find(i => i.kid === kidId);
+          if (it) return abrirItem(cat, it);
+        }
+        window.KidGames.abrir(kidId);
+      };
+      novo.__kid = true;
+      window[fn] = novo;
+    });
   }
   function observarModal() {
     const t = document.getElementById('modal-title');
@@ -450,6 +480,7 @@
     observarModal();
     observarMissoes();
     envolverAcionarJogo();
+    substituirJogosAntigos();
     envolverStatusPou();
     envolverFala();
     carregarCuidados();

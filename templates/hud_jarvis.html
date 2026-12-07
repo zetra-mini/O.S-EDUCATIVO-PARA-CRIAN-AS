@@ -2331,8 +2331,8 @@
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
   <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.0.24" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.4.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.5.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.5.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -10436,10 +10436,16 @@
       const body = openModal('📺 Hora do Desenho');
       body.innerHTML = '<div class="kg-root cine-root" id="cinema-kid"><div class="cine-carregando">📺</div></div>';
       if (modalNavStack.length) {
-        modalNavStack[modalNavStack.length - 1].cleanup = () => {
+        const tela = modalNavStack[modalNavStack.length - 1];
+        tela.cleanup = () => {
           // Saiu da tela do desenho: para de contar e fecha a janela do vídeo (navegador)
           pararContagemCinema();
           if (cinemaPopupWin) fecharJanelaEProcessoVideo();
+        };
+        // Voltando de uma historinha aberta daqui, a tela do desenho é desenhada de novo
+        tela.renderFn = (b) => {
+          b.innerHTML = '<div class="kg-root cine-root" id="cinema-kid"><div class="cine-carregando">📺</div></div>';
+          renderCinemaKid();
         };
       }
       await renderCinemaKid({ boasVindas: true });
@@ -21526,7 +21532,8 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.4.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.4.0"></script>
+  <script src="/static/mobile/kid_games.js?v=4.5.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.5.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.5.0"></script>
 </body>
 </html>
