@@ -3,9 +3,12 @@ package br.com.jarviskids.os;
 import android.Manifest;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -37,6 +40,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -456,6 +460,43 @@ public class AndroidBridge implements SensorEventListener {
         }
     }
 
+    // Pacotes essenciais do Android e do JARVIS (nunca podem ser ocultados/desativados pelo painel)
+    private static final Set<String> PACOTES_PROTEGIDOS = new HashSet<String>(Arrays.asList(
+            "com.google.android.webview",
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts",
+            "com.google.android.gms",
+            "com.google.android.gsf",
+            "com.android.settings",
+            "com.android.systemui",
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.google.android.permissioncontroller",
+            "com.android.permissioncontroller",
+            "com.google.android.inputmethod.latin",
+            "com.android.phone",
+            "com.android.providers.telephony"
+    ));
+
+    private boolean isPacoteProtegido(String pacote) {
+        if (pacote == null || pacote.trim().isEmpty()) return true;
+        String pkg = pacote.trim();
+        if (pkg.equals(activity.getPackageName()) || PACOTES_PROTEGIDOS.contains(pkg)) {
+            return true;
+        }
+        // Protege dinamicamente o provedor real do WebView neste aparelho (ex.: Chrome em alguns Androids)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                PackageInfo wv = WebView.getCurrentWebViewPackage();
+                if (wv != null && pkg.equals(wv.packageName)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
     /** Lista todos os apps com ícone no launcher instalados neste aparelho Android (Android 7–15). */
     @JavascriptInterface
     public String listarAppsInstalados() {
@@ -465,7 +506,7 @@ public class AndroidBridge implements SensorEventListener {
             Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> lista = pm.queryIntentActivities(mainIntent, 0);
-            if (lista == null) return "[]";
+            if (lista == null) lista = new ArrayList<ResolveInfo>();
 
             String meuPacote = activity.getPackageName();
             Set<String> vistos = new HashSet<String>();
@@ -492,17 +533,135 @@ public class AndroidBridge implements SensorEventListener {
                     CharSequence lbl = ri.loadLabel(pm);
                     String nome = (lbl != null && lbl.length() > 0) ? lbl.toString().trim() : pkg;
                     String icone = drawableParaDataUrl(ri.loadIcon(pm));
+                    boolean isSistema = ri.activityInfo.applicationInfo != null
+                            && (ri.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
                     JSONObject obj = new JSONObject();
                     obj.put("pacote", pkg);
                     obj.put("nome", nome);
                     obj.put("icone", icone);
+                    obj.put("sistema", isSistema);
+                    obj.put("protegido", isPacoteProtegido(pkg));
+                    obj.put("oculto", false);
                     arr.put(obj);
                 } catch (Exception ignored) {
+                }
+            }
+
+            // Inclui apps ocultados pelo próprio JARVIS (Modo Empresarial) para os pais poderem reativar
+            if (podeOcultarApps() && activity instanceof MainActivity) {
+                DevicePolicyManager dpm = (DevicePolicyManager) activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+                ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(activity);
+                List<String> ocultos = ((MainActivity) activity).obterAppsOcultos();
+                for (String pkg : ocultos) {
+                    if (pkg == null || pkg.isEmpty() || vistos.contains(pkg)) continue;
+                    try {
+                        boolean aindaOculto = dpm != null
+                                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                                && dpm.isApplicationHidden(admin, pkg);
+                        if (!aindaOculto) {
+                            ((MainActivity) activity).registrarAppOculto(pkg, false);
+                            continue;
+                        }
+                        String nome = pkg;
+                        String icone = "";
+                        boolean isSistema = true;
+                        try {
+                            ApplicationInfo ai = pm.getApplicationInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES);
+                            CharSequence lbl = pm.getApplicationLabel(ai);
+                            if (lbl != null && lbl.length() > 0) nome = lbl.toString().trim();
+                            icone = drawableParaDataUrl(pm.getApplicationIcon(ai));
+                            isSistema = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                        } catch (Exception ignored) {
+                        }
+                        JSONObject obj = new JSONObject();
+                        obj.put("pacote", pkg);
+                        obj.put("nome", nome);
+                        obj.put("icone", icone);
+                        obj.put("sistema", isSistema);
+                        obj.put("protegido", false);
+                        obj.put("oculto", true);
+                        arr.put(obj);
+                    } catch (Exception ignored) {
+                    }
                 }
             }
         } catch (Exception ignored) {
         }
         return arr.toString();
+    }
+
+    /** Indica se o JARVIS pode ocultar/reativar apps diretamente (requer Modo Empresarial / Device Owner). */
+    @JavascriptInterface
+    public boolean podeOcultarApps() {
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                    && dpm != null
+                    && dpm.isDeviceOwnerApp(activity.getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Oculta ou reativa um app no aparelho (Modo Empresarial), bloqueando sempre pacotes essenciais. */
+    @JavascriptInterface
+    public String alterarAppOculto(String pacote, boolean ocultar) {
+        JSONObject resp = new JSONObject();
+        try {
+            if (pacote == null || pacote.trim().isEmpty()) {
+                resp.put("ok", false);
+                resp.put("erro", "Pacote inválido.");
+                return resp.toString();
+            }
+            String pkg = pacote.trim();
+            if (ocultar && isPacoteProtegido(pkg)) {
+                resp.put("ok", false);
+                resp.put("erro", "Este app é essencial para o JARVIS/Android (WebView, voz ou sistema) e não pode ser ocultado.");
+                return resp.toString();
+            }
+            if (!podeOcultarApps()) {
+                resp.put("ok", false);
+                resp.put("precisa_device_owner", true);
+                resp.put("erro", "Ative o Modo Empresarial ou use o botão Desativar no Android.");
+                return resp.toString();
+            }
+            DevicePolicyManager dpm = (DevicePolicyManager) activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(activity);
+            boolean feito = dpm.setApplicationHidden(admin, pkg, ocultar);
+            if (feito && activity instanceof MainActivity) {
+                ((MainActivity) activity).registrarAppOculto(pkg, ocultar);
+            }
+            resp.put("ok", feito);
+            resp.put("oculto", ocultar);
+            if (!feito) {
+                resp.put("erro", "O Android não permitiu alterar o estado deste aplicativo.");
+            }
+        } catch (Exception e) {
+            try {
+                resp.put("ok", false);
+                resp.put("erro", "Erro ao alterar app: " + e.getMessage());
+            } catch (Exception ignored) {
+            }
+        }
+        return resp.toString();
+    }
+
+    /** Abre a tela nativa de Informações do App no Android para desativar/reativar manualmente (universal). */
+    @JavascriptInterface
+    public boolean abrirConfigAppAndroid(String pacote) {
+        if (pacote == null || pacote.trim().isEmpty()) return false;
+        final String pkg = pacote.trim();
+        if (isPacoteProtegido(pkg)) return false;
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + pkg));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception ignored) {
+            }
+        });
+        return true;
     }
 
     /** Abre um app instalado aprovado pelos pais e liga o cronômetro nativo por app (CinemaService). */

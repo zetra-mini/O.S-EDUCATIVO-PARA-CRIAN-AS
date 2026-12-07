@@ -1017,9 +1017,16 @@
         <button type="button" class="media-tab-btn" id="adm-apps-tab-todos" onclick="definirFiltroAppsAdmin('instalados')">
           📱 Todos do Celular (<span id="adm-apps-count-inst">0</span>)
         </button>
+        <button type="button" class="media-tab-btn" id="adm-apps-tab-ocultos" style="display:none;" onclick="definirFiltroAppsAdmin('ocultos')">
+          🙈 Ocultos (<span id="adm-apps-count-ocultos">0</span>)
+        </button>
       </div>
 
       <input id="adm-apps-busca" placeholder="🔍 Buscar aplicativo instalado pelo nome ou pacote..." oninput="renderizarAppsAndroidAdmin()" style="margin-top:4px;" />
+      <label id="adm-apps-filtro-sistema-wrap" style="display:none; color:#94a3b8; font-size:0.84rem; font-weight:700; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="adm-apps-esconder-sistema" style="width:18px; height:18px; flex:0 0 auto;" onchange="renderizarAppsAndroidAdmin()" />
+        🧹 Mostrar apenas jogos e apps instalados por você (ocultar apps padrão do sistema/Google)
+      </label>
 
       <!-- EDITOR DE REGRAS DO APP SELECIONADO -->
       <div id="adm-app-editor" style="display:none; background:#071120; border:2px solid #38bdf8; border-radius:14px; padding:14px; flex-direction:column; gap:10px;">
@@ -2201,12 +2208,62 @@
     }
 
     function definirFiltroAppsAdmin(filtro) {
-      appsAdminFiltro = filtro === 'instalados' ? 'instalados' : 'liberados';
+      appsAdminFiltro = (filtro === 'instalados' || filtro === 'ocultos') ? filtro : 'liberados';
       const bLib = document.getElementById('adm-apps-tab-lib');
       const bTod = document.getElementById('adm-apps-tab-todos');
+      const bOcu = document.getElementById('adm-apps-tab-ocultos');
       if (bLib) bLib.classList.toggle('active', appsAdminFiltro === 'liberados');
       if (bTod) bTod.classList.toggle('active', appsAdminFiltro === 'instalados');
+      if (bOcu) bOcu.classList.toggle('active', appsAdminFiltro === 'ocultos');
       renderizarAppsAndroidAdmin();
+    }
+
+    function podeOcultarAppsAndroid() {
+      try {
+        return !!(window.AndroidOS && typeof window.AndroidOS.podeOcultarApps === 'function' && window.AndroidOS.podeOcultarApps());
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function alternarOcultoAppAndroidAdmin(pacote, ocultar) {
+      if (!window.AndroidOS || typeof window.AndroidOS.alterarAppOculto !== 'function') {
+        showToast('Disponível apenas no aplicativo Android.');
+        return;
+      }
+      const item = appsAdminInstaladosCache.find(x => x.pacote === pacote);
+      const nome = item ? item.nome : pacote;
+      if (ocultar && !window.confirm(`Ocultar/desativar "${nome}" neste celular? Você poderá reativar quando quiser na aba "Ocultos".`)) {
+        return;
+      }
+      try {
+        const res = JSON.parse(window.AndroidOS.alterarAppOculto(pacote, !!ocultar) || '{}');
+        if (!res.ok) {
+          showToast('⚠️ ' + (res.erro || 'Não foi possível alterar este app.'));
+          return;
+        }
+        showToast(ocultar ? `🙈 ${nome} ocultado no celular!` : `👁️ ${nome} reativado!`);
+        carregarAppsAndroidAdmin(true);
+      } catch (e) {
+        showToast('Erro ao alterar visibilidade do app.');
+      }
+    }
+
+    function abrirConfigAppAndroidAdmin(pacote) {
+      if (!window.AndroidOS || typeof window.AndroidOS.abrirConfigAppAndroid !== 'function') {
+        showToast('Disponível apenas no aplicativo Android.');
+        return;
+      }
+      try {
+        const ok = window.AndroidOS.abrirConfigAppAndroid(pacote);
+        if (!ok) {
+          showToast('🛡️ Este app é essencial para o sistema e não pode ser desativado.');
+        } else {
+          showToast('⚙️ Toque em "Desativar" na tela do Android e depois volte para o Jarvis.');
+        }
+      } catch (e) {
+        showToast('Não foi possível abrir as configurações deste app.');
+      }
     }
 
     async function carregarAppsAndroidAdmin(relerCelular = false) {
@@ -2238,18 +2295,21 @@
         return;
       }
 
+      const ativosCelular = appsAdminInstaladosCache.filter(a => !a.oculto);
+      const ocultosCelular = appsAdminInstaladosCache.filter(a => !!a.oculto);
       const cLib = document.getElementById('adm-apps-count-lib');
       const cInst = document.getElementById('adm-apps-count-inst');
+      const cOcu = document.getElementById('adm-apps-count-ocultos');
+      const bOcu = document.getElementById('adm-apps-tab-ocultos');
       if (cLib) cLib.textContent = String(appsAdminLiberadosCache.length);
-      if (cInst) cInst.textContent = String(appsAdminInstaladosCache.length);
+      if (cInst) cInst.textContent = String(ativosCelular.length);
+      if (cOcu) cOcu.textContent = String(ocultosCelular.length);
+      if (bOcu) bOcu.style.display = (ocultosCelular.length > 0 || podeOcultarAppsAndroid()) ? '' : 'none';
 
       // Se ainda não há nenhum app liberado e estamos no celular, já mostra a lista do celular para facilitar!
-      if (!appsAdminLiberadosCache.length && appsAdminInstaladosCache.length && relerCelular) {
-        appsAdminFiltro = 'instalados';
-        const bLib = document.getElementById('adm-apps-tab-lib');
-        const bTod = document.getElementById('adm-apps-tab-todos');
-        if (bLib) bLib.classList.remove('active');
-        if (bTod) bTod.classList.add('active');
+      if (!appsAdminLiberadosCache.length && ativosCelular.length && relerCelular) {
+        definirFiltroAppsAdmin('instalados');
+        return;
       }
 
       renderizarAppsAndroidAdmin();
@@ -2259,6 +2319,9 @@
       const box = document.getElementById('adm-apps-lista');
       if (!box) return;
       const busca = (document.getElementById('adm-apps-busca')?.value || '').trim().toLowerCase();
+      const wrapSis = document.getElementById('adm-apps-filtro-sistema-wrap');
+      if (wrapSis) wrapSis.style.display = appsAdminFiltro === 'instalados' ? 'flex' : 'none';
+      const esconderSistema = !!document.getElementById('adm-apps-esconder-sistema')?.checked;
       const iconeOk = (u) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || ''));
       const porPkg = {};
       appsAdminLiberadosCache.forEach(a => { porPkg[a.pacote] = a; });
@@ -2317,16 +2380,24 @@
         return;
       }
 
-      // Aba "Todos do Celular"
+      // Aba "Ocultos" (Modo Empresarial) ou "Todos do Celular"
       if (!appsAdminInstaladosCache.length) {
         box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:16px; line-height:1.45;">Esta lista automática aparece quando o Painel dos Pais é aberto no celular (APK Android). Pelo PC, use a opção manual abaixo.</div>';
         return;
       }
-      const instFiltrados = appsAdminInstaladosCache.filter(a =>
+      const podeOcultar = podeOcultarAppsAndroid();
+      const temConfigApp = !!(window.AndroidOS && typeof window.AndroidOS.abrirConfigAppAndroid === 'function');
+      const baseLista = appsAdminFiltro === 'ocultos'
+        ? appsAdminInstaladosCache.filter(a => !!a.oculto)
+        : appsAdminInstaladosCache.filter(a => !a.oculto && (!esconderSistema || !a.sistema));
+      const instFiltrados = baseLista.filter(a =>
         !busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)
       );
       if (!instFiltrados.length) {
-        box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:14px;">Nenhum app encontrado para essa busca.</div>';
+        const msgVazia = appsAdminFiltro === 'ocultos'
+          ? 'Nenhum aplicativo ocultado pelo Modo Empresarial.'
+          : 'Nenhum app encontrado para esse filtro.';
+        box.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:14px;">${msgVazia}</div>`;
         return;
       }
       box.innerHTML = instFiltrados.map(a => {
@@ -2335,16 +2406,37 @@
           ? `<img src="${a.icone}" alt="" style="width:42px; height:42px; object-fit:contain; border-radius:10px; background:#0f172a; flex:0 0 auto;" />`
           : '<div style="width:42px; height:42px; border-radius:10px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex:0 0 auto;">📱</div>';
         const pkgEsc = escHtml(a.pacote);
+        const seloSis = a.protegido
+          ? '<span style="background:#1e3a5f; color:#7dd3fc; padding:1px 6px; border-radius:999px; font-size:0.68rem; font-weight:800;">🛡️ Essencial</span>'
+          : (a.sistema ? '<span style="background:#1e293b; color:#94a3b8; padding:1px 6px; border-radius:999px; font-size:0.68rem; font-weight:700;">Sistema</span>' : '');
+        let acoesHtml = '';
+        if (a.oculto) {
+          acoesHtml = `<button type="button" class="btn btn-primary" style="padding:8px 11px; font-size:0.8rem;" onclick="alternarOcultoAppAndroidAdmin('${pkgEsc}', false)">👁️ Reativar</button>`;
+        } else {
+          const btnLib = `<button type="button" class="btn ${ja ? 'btn-primary' : 'btn-success'}" style="padding:8px 11px; font-size:0.8rem;" onclick="abrirEditorAppAndroid('${pkgEsc}')">${ja ? `⚙️ ${ja.limite_minutos}m` : '✅ Liberar'}</button>`;
+          let btnDes = '';
+          if (!a.protegido) {
+            if (podeOcultar) {
+              btnDes = `<button type="button" class="btn" style="background:#334155; color:#f8fafc; padding:8px 10px; font-size:0.8rem;" onclick="alternarOcultoAppAndroidAdmin('${pkgEsc}', true)" title="Ocultar este app do aparelho">🙈 Ocultar</button>`;
+            } else if (temConfigApp) {
+              btnDes = `<button type="button" class="btn" style="background:#334155; color:#f8fafc; padding:8px 10px; font-size:0.8rem;" onclick="abrirConfigAppAndroidAdmin('${pkgEsc}')" title="Abrir tela do Android para desativar este app">⚙️ Desativar</button>`;
+            }
+          }
+          acoesHtml = `${btnLib}${btnDes}`;
+        }
         return `
-          <div style="background:#071120; border:1px solid ${ja ? '#10b981' : '#1e293b'}; border-radius:12px; padding:10px 12px; display:flex; align-items:center; gap:10px;">
+          <div style="background:#071120; border:1px solid ${ja ? '#10b981' : '#1e293b'}; border-radius:12px; padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
             ${fig}
-            <div style="min-width:0; flex:1;">
-              <div style="font-weight:800; color:#fff; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.nome)}</div>
-              <div style="font-size:0.72rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${pkgEsc}</div>
+            <div style="min-width:140px; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-weight:800; color:#fff; font-size:0.94rem;">${escHtml(a.nome)}</span>
+                ${seloSis}
+              </div>
+              <div style="font-size:0.72rem; color:#64748b; word-break:break-all;">${pkgEsc}</div>
             </div>
-            <button type="button" class="btn ${ja ? 'btn-primary' : 'btn-success'}" style="padding:8px 12px; font-size:0.82rem; flex:0 0 auto;" onclick="abrirEditorAppAndroid('${pkgEsc}')">
-              ${ja ? `⚙️ ${ja.limite_minutos}m` : '✅ Liberar'}
-            </button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; flex:0 0 auto;">
+              ${acoesHtml}
+            </div>
           </div>`;
       }).join('');
     }

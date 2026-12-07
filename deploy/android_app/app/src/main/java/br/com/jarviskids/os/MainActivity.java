@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     private static final String KEY_APP_MODE = "app_mode";
     private static final String KEY_KIOSK_AUTOBOOT = "kiosk_autoboot";
     private static final String KEY_ALLOWED_PACKAGES = "allowed_kiosk_packages";
+    private static final String KEY_HIDDEN_PACKAGES = "hidden_system_packages";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
     private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/";
 
@@ -242,6 +243,36 @@ public class MainActivity extends Activity {
             }
             prefs.edit().putString(KEY_ALLOWED_PACKAGES, arr.toString()).apply();
             aplicarLockTaskPackagesSeDeviceOwner();
+        } catch (Exception ignored) {
+        }
+    }
+
+    public List<String> obterAppsOcultos() {
+        List<String> lista = new ArrayList<String>();
+        try {
+            JSONArray arr = new JSONArray(prefs.getString(KEY_HIDDEN_PACKAGES, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                String p = arr.optString(i, "").trim();
+                if (!p.isEmpty() && !lista.contains(p)) lista.add(p);
+            }
+        } catch (Exception ignored) {
+        }
+        return lista;
+    }
+
+    public void registrarAppOculto(String pacote, boolean ocultar) {
+        if (pacote == null || pacote.trim().isEmpty()) return;
+        try {
+            String pkg = pacote.trim();
+            Set<String> atual = new LinkedHashSet<String>(obterAppsOcultos());
+            if (ocultar) {
+                atual.add(pkg);
+            } else {
+                atual.remove(pkg);
+            }
+            JSONArray arr = new JSONArray();
+            for (String p : atual) arr.put(p);
+            prefs.edit().putString(KEY_HIDDEN_PACKAGES, arr.toString()).apply();
         } catch (Exception ignored) {
         }
     }

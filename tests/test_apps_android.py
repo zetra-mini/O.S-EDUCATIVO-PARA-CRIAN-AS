@@ -153,7 +153,17 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         self.assertIn("android.intent.category.LAUNCHER", manifest)
 
         bridge = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AndroidBridge.java")
-        for metodo in ("listarAppsInstalados", "iniciarAppControlado", "pararAppControlado", "atualizarAppsLockTask"):
+        for metodo in (
+            "listarAppsInstalados",
+            "iniciarAppControlado",
+            "pararAppControlado",
+            "atualizarAppsLockTask",
+            "podeOcultarApps",
+            "alterarAppOculto",
+            "abrirConfigAppAndroid",
+            "getCurrentWebViewPackage",
+            "PACOTES_PROTEGIDOS",
+        ):
             self.assertIn(metodo, bridge)
 
         svc = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "CinemaService.java")
@@ -162,8 +172,15 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
 
         main_act = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
         self.assertIn("KEY_ALLOWED_PACKAGES", main_act)
+        self.assertIn("KEY_HIDDEN_PACKAGES", main_act)
         self.assertIn("atualizarPacotesPermitidosKiosk", main_act)
+        self.assertIn("registrarAppOculto", main_act)
         self.assertIn("onAppExternoVoltou", main_act)
+
+        painel = ler("templates", "painel_pais.html")
+        self.assertIn("adm-apps-esconder-sistema", painel)
+        self.assertIn("alternarOcultoAppAndroidAdmin", painel)
+        self.assertIn("abrirConfigAppAndroidAdmin", painel)
 
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
         hud = ler("templates", "hud_jarvis.html")
