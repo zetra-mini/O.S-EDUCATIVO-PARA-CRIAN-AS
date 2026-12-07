@@ -77,44 +77,172 @@ def eh_url_local_lan(url: str) -> bool:
     return low.startswith(("http://192.168.", "http://10.", "http://172.", "http://127.", "http://localhost"))
 
 
-def descobrir_dispositivos_lan(timeout: float = 1.6, porta: int = DISCOVERY_PORT) -> List[Dict[str, Any]]:
-    encontrados: Dict[str, Dict[str, Any]] = {}
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.settimeout(0.3)
-        for _ in range(2):
-            for alvo in ("255.255.255.255", "127.0.0.1"):
-                try:
-                    sock.sendto(DISCOVERY_TOKEN, (alvo, porta))
-                except OSError:
-                    pass
-            time.sleep(0.12)
+def _coletar_ips_e_broadcasts_locais() -> tuple[List[str], List[str]]:
+    ips: List[str] = []
+    alvos: List[str] = []
 
-        fim = time.monotonic() + max(0.4, timeout)
-        while time.monotonic() < fim:
-            try:
-                data, addr = sock.recvfrom(4096)
-            except socket.timeout:
-                continue
-            except OSError:
-                break
-            try:
-                payload = json.loads(data.decode("utf-8", errors="ignore"))
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(payload, dict) or (
-                payload.get("app") != "jarvis-kids-os" and payload.get("service") != "jarvis-kids-os"
-            ):
-                continue
-            ip_real = addr[0] if addr and addr[0] != "127.0.0.1" else payload.get("ip", "127.0.0.1")
-            porta_http = int(payload.get("porta", 8000) or 8000)
-            url_lan = f"http://{ip_real}:{porta_http}"
-            payload["ip"] = ip_real
-            payload["url_lan"] = url_lan
-            encontrados[url_lan] = payload
+    def _add(lista: List[str], val: str) -> None:
+        if val and val not in lista:
+            lista.append(val)
+
+    # 1. IP da rota padrao (mais confiavel no Windows/Linux/macOS)
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.settimeout(0.4)
+            s.connect(("8.8.8.8", 80))
+            _add(ips, s.getsockname()[0])
+        finally:
+            s.close()
+    except OSError:
+        pass
+
+    # 2. Todos os IPs IPv4 locais do host
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
+                _add(ips, ip)
+    except OSError:
+        pass
+
+    for ip in ips:
+        partes = ip.split(".")
+        if len(partes) == 4:
+            _add(alvos, f"{partes[0]}.{partes[1]}.{partes[2]}.255")
+
+    _add(alvos, "255.255.255.255")
+    _add(alvos, "127.0.0.1")
+    return ips, alvos
+
+
+def _sondar_http_jarvis(ip: str, porta_http: int = 8000, timeout: float = 0.35) -> Optional[Dict[str, Any]]:
+    # Teste TCP ultrarrapido antes de abrir HTTP
+    ts = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    ts.settimeout(timeout)
+    try:
+        if ts.connect_ex((ip, porta_http)) != 0:
+            return None
+    except OSError:
+        return None
     finally:
-        sock.close()
+        ts.close()
+
+    try:
+        req = urllib.request.Request(
+            f"http://{ip}:{porta_http}/api/sync/info",
+            headers={"Accept": "application/json", "User-Agent": "JarvisPaisPC/5.2"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=0.9) as resp:
+            if resp.status != 200:
+                return None
+            payload = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if isinstance(payload, dict) and (
+                payload.get("app") == "jarvis-kids-os" or payload.get("service") == "jarvis-kids-os"
+            ):
+                payload["ip"] = ip
+                payload["porta"] = porta_http
+                payload["url_lan"] = f"http://{ip}:{porta_http}"
+                return payload
+    except Exception:
+        return None
+    return None
+
+
+def _varrer_subrede_http(ips_locais: List[str], porta_http: int = 8000) -> List[Dict[str, Any]]:
+    """Fallback caso o roteador Wi-Fi ou firewall bloqueie broadcast UDP 41234."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    candidatos: List[str] = []
+    prefixos_vistos = set()
+    for ip in ips_locais:
+        partes = ip.split(".")
+        if len(partes) != 4:
+            continue
+        pref = f"{partes[0]}.{partes[1]}.{partes[2]}"
+        if pref in prefixos_vistos:
+            continue
+        prefixos_vistos.add(pref)
+        for host in range(1, 255):
+            alvo = f"{pref}.{host}"
+            if alvo != ip:
+                candidatos.append(alvo)
+
+    if not candidatos:
+        return []
+
+    achados: List[Dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=48) as pool:
+        for res in pool.map(lambda alvo: _sondar_http_jarvis(alvo, porta_http), candidatos):
+            if res:
+                achados.append(res)
+    return achados
+
+
+def descobrir_dispositivos_lan(
+    timeout: float = 1.6,
+    porta: int = DISCOVERY_PORT,
+    usar_fallback_http: bool = True,
+) -> List[Dict[str, Any]]:
+    encontrados: Dict[str, Dict[str, Any]] = {}
+    ips_locais, broadcasts = _coletar_ips_e_broadcasts_locais()
+    alvos_lan = [a for a in broadcasts if a != "127.0.0.1"]
+    alvos_loop = ["127.0.0.1"] if "127.0.0.1" in broadcasts else []
+
+    def _sondar_udp(destinos: List[str], espera: float) -> None:
+        if not destinos:
+            return
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            sock.settimeout(0.22)
+            for tentativa in range(2):
+                for alvo in destinos:
+                    try:
+                        sock.sendto(DISCOVERY_TOKEN, (alvo, porta))
+                    except OSError:
+                        pass
+                if tentativa == 0:
+                    time.sleep(0.08)
+
+            fim = time.monotonic() + max(0.3, espera)
+            while time.monotonic() < fim:
+                try:
+                    data, addr = sock.recvfrom(4096)
+                except (socket.timeout, ConnectionResetError):
+                    continue
+                except OSError as exc:
+                    if getattr(exc, "winerror", None) == 10054:
+                        continue
+                    break
+                try:
+                    payload = json.loads(data.decode("utf-8", errors="ignore"))
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(payload, dict) or (
+                    payload.get("app") != "jarvis-kids-os" and payload.get("service") != "jarvis-kids-os"
+                ):
+                    continue
+                ip_real = addr[0] if addr and addr[0] != "127.0.0.1" else payload.get("ip", "127.0.0.1")
+                porta_http = int(payload.get("porta", 8000) or 8000)
+                url_lan = f"http://{ip_real}:{porta_http}"
+                payload["ip"] = ip_real
+                payload["url_lan"] = url_lan
+                encontrados[url_lan] = payload
+        finally:
+            sock.close()
+
+    # 1. UDP rapido na LAN (e separado em loopback para evitar WSAECONNRESET no Windows)
+    _sondar_udp(alvos_lan, min(0.85, max(0.35, timeout)))
+    if not encontrados:
+        _sondar_udp(alvos_loop, 0.35)
+
+    # 2. Fallback automatico TCP/HTTP na porta 8000 (funciona mesmo quando Android filtra broadcast ou roteador bloqueia UDP)
+    if not encontrados and usar_fallback_http and porta == DISCOVERY_PORT and ips_locais:
+        for item in _varrer_subrede_http(ips_locais, porta_http=8000):
+            encontrados[item["url_lan"]] = item
+
     return list(encontrados.values())
 
 
@@ -414,27 +542,46 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
         webbrowser.open(destino)
 
     def buscar_lan() -> None:
-        status_var.set("Procurando aparelhos JARVIS Kids no Wi-Fi (UDP 41234)...")
+        status_var.set("Procurando aparelhos JARVIS Kids no Wi-Fi (UDP 41234 + varredura LAN)...")
         dev_list.delete(0, tk.END)
+        try:
+            btn_scan.config(text="⏳ Buscando...", state="disabled")
+        except Exception:
+            pass
 
         def _worker() -> None:
-            achados = descobrir_dispositivos_lan(timeout=1.6)
+            try:
+                achados = descobrir_dispositivos_lan(timeout=1.4)
+            except Exception as exc:
+                achados = []
+                erro_txt = str(exc)
+            else:
+                erro_txt = ""
             dispositivos_achados.clear()
             dispositivos_achados.extend(achados)
 
             def _ui() -> None:
+                try:
+                    btn_scan.config(text="🔍 Buscar no Wi-Fi", state="normal")
+                except Exception:
+                    pass
                 dev_list.delete(0, tk.END)
                 if not achados:
-                    status_var.set("Nenhum aparelho encontrado neste Wi-Fi. Digite o IP ou link Cloudflare acima.")
+                    if erro_txt:
+                        status_var.set(f"Erro ao buscar no Wi-Fi: {erro_txt}")
+                    else:
+                        status_var.set("Nenhum aparelho encontrado neste Wi-Fi. Digite o IP ou link Cloudflare acima.")
                     return
                 for d in achados:
-                    label = f"{d.get('nome_crianca', 'JARVIS Kids')} ({d.get('dispositivo', 'app')} v{d.get('versao', '')}) — {d.get('url_lan')}"
+                    cripto = f" • 🔒 {d.get('criptografia')}" if d.get("criptografia") else ""
+                    label = f"{d.get('nome_crianca', 'JARVIS Kids')} ({d.get('dispositivo', 'app')} v{d.get('versao', '')}){cripto} — {d.get('url_lan')}"
                     dev_list.insert(tk.END, label)
+                dev_list.selection_set(0)
                 if not url_var.get().strip():
                     url_var.set(achados[0].get("url_lan", ""))
                     if achados[0].get("url_remota") and not remota_var.get().strip():
                         remota_var.set(achados[0].get("url_remota", ""))
-                status_var.set(f"{len(achados)} aparelho(s) encontrado(s) no Wi-Fi! Clique duplo para selecionar.")
+                status_var.set(f"✔ {len(achados)} aparelho(s) encontrado(s) no Wi-Fi! Clique duplo para abrir.")
 
             root.after(0, _ui)
 
@@ -466,7 +613,8 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
         monitor.iniciar()
         status_var.set(f"Monitorando alertas em tempo real de {base}...")
 
-    tk.Button(btns, text="🔍 Buscar no Wi-Fi", command=buscar_lan, bg="#0284c7", fg="#fff", relief="flat", padx=12, pady=7, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
+    btn_scan = tk.Button(btns, text="🔍 Buscar no Wi-Fi", command=buscar_lan, bg="#0284c7", fg="#fff", relief="flat", padx=12, pady=7, font=("Segoe UI", 9, "bold"))
+    btn_scan.pack(side="left", padx=(0, 6))
     tk.Button(btns, text="🚀 Abrir Painel dos Pais", command=lambda: abrir_painel(""), bg="#15803d", fg="#fff", relief="flat", padx=12, pady=7, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
     tk.Button(btns, text="🔔 Ativar Alertas", command=ativar_monitor, bg="#7c3aed", fg="#fff", relief="flat", padx=12, pady=7, font=("Segoe UI", 9, "bold")).pack(side="left")
 

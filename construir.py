@@ -269,6 +269,8 @@ def preparar_python_do_apk() -> None:
     for arq in RAIZ.glob("*.py"):
         if arq.name not in FORA_DO_APK:
             shutil.copy2(arq, destino / arq.name)
+    if (RAIZ / "VERSION").is_file():
+        shutil.copy2(RAIZ / "VERSION", destino / "VERSION")
     ignorar = shutil.ignore_patterns("__pycache__", "*.pyc", "cache_tts", "uploads_recados")
     for pasta in ("templates", "static", "sounds"):
         if (RAIZ / pasta).is_dir():

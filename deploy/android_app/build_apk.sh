@@ -30,6 +30,9 @@ for pyfile in "$ROOT_DIR"/*.py; do
 done
 cp -r "$ROOT_DIR/templates" "$PYTHON_APP_DIR/"
 cp -r "$ROOT_DIR/static" "$PYTHON_APP_DIR/"
+if [ -f "$ROOT_DIR/VERSION" ]; then
+    cp "$ROOT_DIR/VERSION" "$PYTHON_APP_DIR/VERSION"
+fi
 if [ -d "$ROOT_DIR/sounds" ]; then
     cp -r "$ROOT_DIR/sounds" "$PYTHON_APP_DIR/"
 fi

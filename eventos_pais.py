@@ -205,40 +205,95 @@ class LanDiscoveryResponder:
                 continue
 
 
-def descobrir_dispositivos_lan(timeout: float = 2.0, porta: int = UDP_DISCOVERY_PORT) -> List[Dict[str, Any]]:
-    """Envia broadcast UDP na rede local e retorna todos os dispositivos JARVIS Kids encontrados."""
-    encontrados: Dict[str, Dict[str, Any]] = {}
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+def _sondar_http_sync(ip: str, porta_http: int = 8000) -> Optional[Dict[str, Any]]:
+    import urllib.request
+
+    ts = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    ts.settimeout(0.32)
     try:
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.settimeout(0.35)
-        for destino in ("255.255.255.255", "127.0.0.1"):
-            try:
-                sock.sendto(UDP_DISCOVERY_MAGIC, (destino, int(porta)))
-            except Exception:
-                pass
-        fim = time.monotonic() + max(0.3, float(timeout))
-        while time.monotonic() < fim:
-            try:
-                data, addr = sock.recvfrom(2048)
-                info = json.loads(data.decode("utf-8", errors="ignore"))
-                if isinstance(info, dict) and (info.get("app") == "jarvis-kids-os" or info.get("service") == "jarvis-kids-os"):
-                    ip = info.get("ip") or addr[0]
-                    if ip == "127.0.0.1" and addr[0] != "127.0.0.1":
-                        ip = addr[0]
-                    porta_http = int(info.get("porta") or 8000)
-                    chave = f"{ip}:{porta_http}"
-                    info["ip"] = ip
-                    info["porta"] = porta_http
-                    info["url"] = f"http://{ip}:{porta_http}"
-                    info["url_lan"] = f"http://{ip}:{porta_http}"
-                    encontrados[chave] = info
-            except socket.timeout:
-                continue
-            except Exception:
-                continue
+        if ts.connect_ex((ip, porta_http)) != 0:
+            return None
+    except OSError:
+        return None
     finally:
-        sock.close()
+        ts.close()
+    try:
+        with urllib.request.urlopen(f"http://{ip}:{porta_http}/api/sync/info", timeout=0.8) as resp:
+            if resp.status != 200:
+                return None
+            info = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if isinstance(info, dict) and (info.get("app") == "jarvis-kids-os" or info.get("service") == "jarvis-kids-os"):
+                info["ip"] = ip
+                info["porta"] = porta_http
+                info["url"] = f"http://{ip}:{porta_http}"
+                info["url_lan"] = f"http://{ip}:{porta_http}"
+                return info
+    except Exception:
+        return None
+    return None
+
+
+def descobrir_dispositivos_lan(timeout: float = 2.0, porta: int = UDP_DISCOVERY_PORT) -> List[Dict[str, Any]]:
+    """Envia broadcast UDP (direcionado por sub-rede + global) com fallback TCP/HTTP na porta 8000."""
+    encontrados: Dict[str, Dict[str, Any]] = {}
+    ip_local = obter_ip_local_lan()
+    alvos_lan: List[str] = []
+    if ip_local and not ip_local.startswith("127."):
+        partes = ip_local.split(".")
+        if len(partes) == 4:
+            alvos_lan.append(f"{partes[0]}.{partes[1]}.{partes[2]}.255")
+    alvos_lan.append("255.255.255.255")
+
+    def _sondar_udp(destinos: List[str], espera: float) -> None:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            sock.settimeout(0.25)
+            for destino in destinos:
+                try:
+                    sock.sendto(UDP_DISCOVERY_MAGIC, (destino, int(porta)))
+                except Exception:
+                    pass
+            fim = time.monotonic() + max(0.25, float(espera))
+            while time.monotonic() < fim:
+                try:
+                    data, addr = sock.recvfrom(2048)
+                    info = json.loads(data.decode("utf-8", errors="ignore"))
+                    if isinstance(info, dict) and (info.get("app") == "jarvis-kids-os" or info.get("service") == "jarvis-kids-os"):
+                        ip = info.get("ip") or addr[0]
+                        if ip == "127.0.0.1" and addr[0] != "127.0.0.1":
+                            ip = addr[0]
+                        porta_http = int(info.get("porta") or 8000)
+                        chave = f"{ip}:{porta_http}"
+                        info["ip"] = ip
+                        info["porta"] = porta_http
+                        info["url"] = f"http://{ip}:{porta_http}"
+                        info["url_lan"] = f"http://{ip}:{porta_http}"
+                        encontrados[chave] = info
+                except (socket.timeout, ConnectionResetError):
+                    continue
+                except Exception:
+                    continue
+        finally:
+            sock.close()
+
+    _sondar_udp(alvos_lan, min(0.85, max(0.3, float(timeout))))
+    if not encontrados:
+        _sondar_udp(["127.0.0.1"], 0.35)
+
+    # Fallback TCP/HTTP na porta 8000 quando o celular Android filtra broadcast UDP em economia de bateria
+    if not encontrados and int(porta) == UDP_DISCOVERY_PORT and ip_local and not ip_local.startswith("127."):
+        partes = ip_local.split(".")
+        if len(partes) == 4:
+            from concurrent.futures import ThreadPoolExecutor
+
+            pref = f"{partes[0]}.{partes[1]}.{partes[2]}"
+            candidatos = [f"{pref}.{h}" for h in range(1, 255) if f"{pref}.{h}" != ip_local]
+            with ThreadPoolExecutor(max_workers=48) as pool:
+                for item in pool.map(_sondar_http_sync, candidatos):
+                    if item:
+                        encontrados[f"{item['ip']}:{item['porta']}"] = item
+
     return list(encontrados.values())
 
 

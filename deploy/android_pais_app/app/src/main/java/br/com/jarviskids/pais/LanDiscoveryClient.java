@@ -6,19 +6,30 @@ import android.net.wifi.WifiManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.HttpURLConnection;
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
+import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Cliente de descoberta automatica na rede Wi-Fi (UDP porta 41234).
@@ -85,8 +96,16 @@ public final class LanDiscoveryClient {
                     for (InterfaceAddress ia : iface.getInterfaceAddresses()) {
                         InetAddress addr = ia.getAddress();
                         InetAddress bcast = ia.getBroadcast();
-                        if (addr instanceof Inet4Address && bcast != null) {
-                            alvos.add(bcast);
+                        if (addr instanceof Inet4Address) {
+                            if (bcast != null) {
+                                alvos.add(bcast);
+                            } else {
+                                byte[] raw = addr.getAddress();
+                                if (raw != null && raw.length == 4) {
+                                    raw[3] = (byte) 255;
+                                    try { alvos.add(InetAddress.getByAddress(raw)); } catch (Exception ignored2) {}
+                                }
+                            }
                         }
                     }
                 } catch (Exception ignored) {}
@@ -172,10 +191,104 @@ public final class LanDiscoveryClient {
             }
         }
 
+        // Fallback TCP/HTTP paralelo na sub-rede /24 porta 8000 caso o roteador ou Android em economia de energia filtre UDP broadcast
+        if (encontrados.isEmpty()) {
+            varrerSubredeHttp(encontrados);
+        }
+
         JSONArray arr = new JSONArray();
         for (JSONObject item : encontrados.values()) {
             arr.put(item);
         }
         return arr;
+    }
+
+    private static List<String> coletarIpsLocaisIpv4() {
+        List<String> ips = new ArrayList<>();
+        try {
+            Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
+            while (ifaces != null && ifaces.hasMoreElements()) {
+                NetworkInterface iface = ifaces.nextElement();
+                try {
+                    if (!iface.isUp() || iface.isLoopback()) continue;
+                    for (InterfaceAddress ia : iface.getInterfaceAddresses()) {
+                        InetAddress addr = ia.getAddress();
+                        if (addr instanceof Inet4Address) {
+                            String host = addr.getHostAddress();
+                            if (host != null && !host.startsWith("127.") && !host.startsWith("169.254.") && !ips.contains(host)) {
+                                ips.add(host);
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {}
+        return ips;
+    }
+
+    private static void varrerSubredeHttp(final Map<String, JSONObject> encontrados) {
+        List<String> ipsLocais = coletarIpsLocaisIpv4();
+        if (ipsLocais.isEmpty()) return;
+        Set<String> prefixos = new HashSet<>();
+        List<String> candidatos = new ArrayList<>();
+        for (String ip : ipsLocais) {
+            String[] p = ip.split("\\.");
+            if (p.length != 4) continue;
+            String pref = p[0] + "." + p[1] + "." + p[2];
+            if (!prefixos.add(pref)) continue;
+            for (int h = 1; h <= 254; h++) {
+                String alvo = pref + "." + h;
+                if (!alvo.equals(ip)) candidatos.add(alvo);
+            }
+        }
+        if (candidatos.isEmpty()) return;
+
+        ExecutorService pool = Executors.newFixedThreadPool(32);
+        for (final String alvo : candidatos) {
+            pool.execute(() -> {
+                Socket s = null;
+                try {
+                    s = new Socket();
+                    s.connect(new InetSocketAddress(alvo, 8000), 250);
+                } catch (Exception e) {
+                    return;
+                } finally {
+                    if (s != null) {
+                        try { s.close(); } catch (Exception ignored) {}
+                    }
+                }
+                HttpURLConnection conn = null;
+                try {
+                    URL u = new URL("http://" + alvo + ":8000/api/sync/info");
+                    conn = (HttpURLConnection) u.openConnection();
+                    conn.setConnectTimeout(700);
+                    conn.setReadTimeout(700);
+                    conn.setRequestProperty("Accept", "application/json");
+                    if (conn.getResponseCode() != 200) return;
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject obj = new JSONObject(sb.toString());
+                    String ident = !obj.optString("app").isEmpty() ? obj.optString("app") : obj.optString("service");
+                    if (!"jarvis-kids-os".equals(ident)) return;
+                    String urlLan = "http://" + alvo + ":8000";
+                    obj.put("ip", alvo);
+                    obj.put("porta", 8000);
+                    obj.put("url_lan", urlLan);
+                    synchronized (encontrados) {
+                        encontrados.put(urlLan, obj);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            });
+        }
+        pool.shutdown();
+        try {
+            pool.awaitTermination(2800, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException ignored) {}
     }
 }
