@@ -447,6 +447,12 @@
       flex-direction: column;
       gap: 14px;
     }
+    /* Celular/tablet: alvos de toque de no mínimo 44px (botões, abas e campos) */
+    @media (max-width: 600px), (pointer: coarse) {
+      .btn, .btn-top-hub, .media-tab-btn, select, input[type="text"], input[type="password"], input[type="number"] {
+        min-height: 44px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -975,12 +981,17 @@
       <div id="adm-cinema-android" style="display:none; margin-top:10px; padding:12px; border-radius:12px; border:1.5px solid #38bdf8; background:rgba(56,189,248,0.08);">
         <div style="font-weight:800; color:#7dd3fc;">📱 Fechar o desenho quando o tempo acabar</div>
         <div style="font-size:0.88rem; color:#cbd5e1; margin:6px 0 8px; line-height:1.4;">
-          No celular, o YouTube Kids e a Netflix abrem nos apps de verdade e o Jarvis conta o tempo.
+          No celular/tablet, o YouTube Kids e a Netflix abrem nos apps de verdade e o Jarvis conta o tempo.
           Para o Jarvis voltar sozinho para a frente quando o tempo acaba, permita
-          <b>"Sobrepor a outros apps"</b> (ou use o Modo Empresarial). Sem isso, ele só avisa por voz e notificação.
+          <b>"Sobrepor a outros apps"</b> (ou use o Modo Empresarial). Em alguns aparelhos Android, também é
+          preciso liberar <b>janelas pop-up / abrir em segundo plano</b> nas permissões do app. Sem isso, ele
+          avisa por voz e notificação.
         </div>
         <div id="adm-cinema-android-status" style="font-weight:700; margin-bottom:8px;"></div>
-        <button type="button" class="btn" id="adm-cinema-android-btn" onclick="permitirFecharVideoAndroid()">✅ Permitir</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn" id="adm-cinema-android-btn" onclick="permitirFecharVideoAndroid()">✅ Permitir sobrepor</button>
+          <button type="button" class="btn" id="adm-cinema-android-detalhes" onclick="abrirDetalhesAppAndroidPais()">⚙️ Permissões do App</button>
+        </div>
       </div>
 
       <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="salvarConfiguracoesAdmin()">
@@ -2018,9 +2029,14 @@
       }
       const btn = document.getElementById('adm-cinema-android-btn');
       if (btn) btn.style.display = pode ? 'none' : '';
+      const btnDet = document.getElementById('adm-cinema-android-detalhes');
+      if (btnDet) btnDet.style.display = (typeof os.abrirDetalhesAppAndroid === 'function') ? '' : 'none';
     }
     function permitirFecharVideoAndroid() {
       try { window.AndroidOS.pedirPermissaoFecharVideo(); } catch (e) {}
+    }
+    function abrirDetalhesAppAndroidPais() {
+      try { window.AndroidOS.abrirDetalhesAppAndroid(); } catch (e) {}
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarCardCinemaAndroid(); });
     window.addEventListener('load', () => {

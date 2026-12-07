@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
     private volatile boolean servidorPronto = false;
+    private volatile String cinemaEventoPendente = null;
     private boolean kioskPausado = false;
     private TextToSpeech nativeTts;
     private volatile boolean nativeTtsReady = false;
@@ -133,19 +134,41 @@ public class MainActivity extends Activity {
     /**
      * A criança voltou do YouTube Kids/Netflix (sozinha ou porque o tempo acabou):
      * para o cronômetro nativo e avisa a tela do Jarvis ("voltou" ou "fim").
+     * Mantém o evento pendente caso o Android tenha recriado a Activity e o WebView ainda esteja carregando.
      */
     private void tratarRetornoDoCinema() {
         String evento = CinemaService.consumirEvento();
+        if (evento == null && getIntent() != null) {
+            String fromIntent = getIntent().getStringExtra(CinemaService.EXTRA_EVENTO);
+            if (fromIntent != null && !fromIntent.isEmpty()) {
+                evento = fromIntent;
+                getIntent().removeExtra(CinemaService.EXTRA_EVENTO);
+            }
+        }
         if (CinemaService.isContando()) {
             CinemaService.parar(this);
             if (evento == null) evento = "voltou";
         }
-        if (evento == null || webView == null) return;
-        CinemaService.limparAvisos(this);
-        final String js = "if(window.onCinemaVoltou)window.onCinemaVoltou('" + evento + "');";
+        if (evento != null) {
+            cinemaEventoPendente = evento;
+            CinemaService.limparAvisos(this);
+        }
+        if (cinemaEventoPendente == null || webView == null) return;
+        entregarEventoCinemaNoWebView(600L);
+    }
+
+    private void entregarEventoCinemaNoWebView(long atrasoMs) {
+        final String ev = cinemaEventoPendente;
+        if (ev == null || webView == null) return;
+        final String js = "(function(){if(typeof window.onCinemaVoltou==='function'){window.onCinemaVoltou('" + ev + "');return 'ok';}return 'wait';})();";
         webView.postDelayed(() -> {
-            if (webView != null) webView.evaluateJavascript(js, null);
-        }, 600L);
+            if (webView == null || cinemaEventoPendente == null) return;
+            webView.evaluateJavascript(js, res -> {
+                if (res != null && res.contains("ok") && ev.equals(cinemaEventoPendente)) {
+                    cinemaEventoPendente = null;
+                }
+            });
+        }, atrasoMs);
     }
 
     @Override
@@ -337,6 +360,14 @@ public class MainActivity extends Activity {
                     return shouldOverrideUrlLoading(view, request.getUrl().toString());
                 }
                 return false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (cinemaEventoPendente != null && url != null && url.startsWith("http")) {
+                    entregarEventoCinemaNoWebView(400L);
+                }
             }
 
             @Override

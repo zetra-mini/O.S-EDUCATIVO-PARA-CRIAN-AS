@@ -2330,9 +2330,9 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.5.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.5.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.5.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.5.1" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -20786,8 +20786,9 @@
         if (data.media_permission) {
           appState.media_permission = data.media_permission;
           if (data.media_permission.allowed) {
-            // Avisa "chegou a hora do desenho" uma vez por dia (e não no meio de um jogo)
-            const hoje = new Date().toISOString().slice(0, 10);
+            // Avisa "chegou a hora do desenho" uma vez por dia local (evita virar o dia cedo em UTC)
+            const _agora = new Date();
+            const hoje = `${_agora.getFullYear()}-${String(_agora.getMonth() + 1).padStart(2, '0')}-${String(_agora.getDate()).padStart(2, '0')}`;
             const janelaKey = `${hoje}_${data.config ? data.config.media_start_time : ''}_${data.config ? data.config.media_end_time : ''}`;
             let jaAvisou = window._cinemaNotificadoKey === janelaKey;
             try { jaAvisou = jaAvisou || localStorage.getItem('jarvis_aviso_desenho') === janelaKey; } catch (e) {}
@@ -21532,8 +21533,8 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.5.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=4.5.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.5.0"></script>
+  <script src="/static/mobile/kid_games.js?v=4.5.1"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.5.1"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.5.1"></script>
 </body>
 </html>

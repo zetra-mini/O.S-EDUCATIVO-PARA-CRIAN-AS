@@ -49,6 +49,7 @@ public class CinemaService extends Service {
     public static final String EXTRA_EVENTO = "cinema_evento";
 
     private static final String CANAL = "jarvis_hora_do_desenho";
+    private static final String CANAL_FIM = "jarvis_hora_do_desenho_fim";
     private static final int NOTIF_CONTANDO = 4201;
     private static final int NOTIF_ACABOU = 4202;
     private static final long INTERVALO_MS = 15000L;
@@ -114,7 +115,7 @@ public class CinemaService extends Service {
             if (n != null && !n.trim().isEmpty()) nome = n.trim();
             restante = Math.max(0, intent.getIntExtra(EXTRA_SEGUNDOS, 0));
             String s = intent.getStringExtra(EXTRA_SERVIDOR);
-            if (s != null && s.startsWith("http")) {
+            if (isServidorLocalValido(s)) {
                 servidor = s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
             }
         }
@@ -245,6 +246,20 @@ public class CinemaService extends Service {
         }
     }
 
+    private boolean isServidorLocalValido(String s) {
+        if (s == null) return false;
+        try {
+            URL u = new URL(s.trim());
+            String proto = u.getProtocol();
+            String host = u.getHost();
+            if (!"http".equals(proto) && !"https".equals(proto)) return false;
+            return "127.0.0.1".equals(host) || "localhost".equals(host)
+                    || (host != null && (host.startsWith("192.168.") || host.startsWith("10.")));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void criarCanal() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -254,18 +269,26 @@ public class CinemaService extends Service {
                 c.setSound(null, null);
                 nm.createNotificationChannel(c);
             }
+            if (nm != null && nm.getNotificationChannel(CANAL_FIM) == null) {
+                NotificationChannel cf = new NotificationChannel(CANAL_FIM, "Fim da hora do desenho", NotificationManager.IMPORTANCE_HIGH);
+                cf.setDescription("Aviso quando o tempo combinado do desenho termina");
+                cf.setSound(null, null);
+                nm.createNotificationChannel(cf);
+            }
         }
     }
 
     @SuppressWarnings("deprecation")
     private Notification montarNotificacao(String titulo, String texto, boolean fixa) {
         Intent abrir = new Intent(this, MainActivity.class);
-        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (!fixa) abrir.putExtra(EXTRA_EVENTO, "fim");
         int flagsPi = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flagsPi |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getActivity(this, 0, abrir, flagsPi);
+        PendingIntent pi = PendingIntent.getActivity(this, fixa ? 0 : 1, abrir, flagsPi);
+        String canalAtual = fixa ? CANAL : CANAL_FIM;
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new Notification.Builder(this, CANAL)
+                ? new Notification.Builder(this, canalAtual)
                 : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle(titulo)
@@ -273,7 +296,12 @@ public class CinemaService extends Service {
                 .setContentIntent(pi)
                 .setOngoing(fixa)
                 .setAutoCancel(!fixa)
-                .setOnlyAlertOnce(true);
+                .setOnlyAlertOnce(fixa);
+        if (!fixa) {
+            b.setCategory(Notification.CATEGORY_ALARM)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setFullScreenIntent(pi, true);
+        }
         return b.build();
     }
 

@@ -49,6 +49,11 @@ class TestJogosClassicosKids(unittest.TestCase):
             self.assertIn(f"K.registrar('{kid}'", self.js)
             self.assertIn(f"kid: '{kid}'", shell)
 
+    def test_historias_evita_clique_ao_arrastar_e_voltar_fecha_modal(self):
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        self.assertIn("if (arrastou)", self.js)
+        self.assertIn("entradaModal", shell)
+
 
 if __name__ == "__main__":
     unittest.main()

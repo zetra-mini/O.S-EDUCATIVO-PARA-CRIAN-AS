@@ -468,6 +468,19 @@ html.kid-app #activity-modal .big-btn {
 }
 html.kid-app #activity-modal .big-btn:active { transform: scale(0.96); }
 
+/* Pílulas de filtro (Histórias, Inglês, Música) e topo do Início: alvo de toque >= 48px */
+html.kid-app #activity-modal .book-filter-btn,
+html.kid-app #activity-modal .quick-pill,
+html.kid-app #activity-modal .song-pill-btn {
+  min-height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html.kid-app .pou-top-bar .pou-coin-badge,
+html.kid-app #kid-stars-pill { min-height: 48px !important; }
+html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height: 48px !important; }
+
 /* Celular deitado */
 @media (orientation: landscape) and (max-height: 520px) {
   html.kid-app { --kid-tab-h: 64px; }

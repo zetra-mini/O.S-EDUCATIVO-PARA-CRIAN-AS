@@ -125,5 +125,32 @@ class TestRotaTick(unittest.TestCase):
             run_server.media_mgr = original
 
 
+class TestCinemaUniversalMobile(unittest.TestCase):
+    """Garante retorno confiável do Cinema, rotação universal e data local em qualquer aparelho."""
+
+    def test_android_suporta_rotacao_usuario_e_retorno_pos_recriacao(self):
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        manifest = open(os.path.join(raiz, "deploy", "android_app", "app", "src", "main", "AndroidManifest.xml"), encoding="utf-8").read()
+        main_java = open(os.path.join(raiz, "deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java"), encoding="utf-8").read()
+        bridge_java = open(os.path.join(raiz, "deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AndroidBridge.java"), encoding="utf-8").read()
+        cinema_java = open(os.path.join(raiz, "deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "CinemaService.java"), encoding="utf-8").read()
+
+        self.assertIn('android:screenOrientation="fullUser"', manifest)
+        self.assertIn("USE_FULL_SCREEN_INTENT", manifest)
+        self.assertIn("cinemaEventoPendente", main_java)
+        self.assertIn("onPageFinished", main_java)
+        self.assertIn("abrirDetalhesAppAndroid", bridge_java)
+        self.assertIn("setFullScreenIntent", cinema_java)
+        self.assertIn("isServidorLocalValido", cinema_java)
+
+    def test_aviso_diario_cinema_usa_data_local_nao_utc(self):
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        hud = open(os.path.join(raiz, "templates", "hud_jarvis.html"), encoding="utf-8").read()
+        idx = hud.index("jarvis_aviso_desenho")
+        trecho = hud[max(0, idx - 400):idx + 100]
+        self.assertNotIn("toISOString()", trecho)
+        self.assertIn("getFullYear()", trecho)
+
+
 if __name__ == "__main__":
     unittest.main()

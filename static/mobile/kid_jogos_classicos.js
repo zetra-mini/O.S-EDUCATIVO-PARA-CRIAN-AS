@@ -112,10 +112,11 @@
     blow: [[300, 120], [260, 160]],
     rocket_boost: [[300, 90], [500, 90], [800, 160]]
   };
-  function somDaCena(tipo) {
+  function somDaCena(tipo, agendar) {
     const seq = SONS_CENA[tipo] || [[784, 90], [988, 90], [1175, 160]];
+    const run = agendar || ((ms, fn) => setTimeout(fn, ms));
     let t = 0;
-    seq.forEach(([f, d]) => { if (f) setTimeout(() => tom(f, d), t); t += d + 30; });
+    seq.forEach(([f, d]) => { if (f) run(t, () => tom(f, d)); t += d + 30; });
   }
 
   async function carregarLivros() {
@@ -240,9 +241,12 @@
           </div>`;
 
         root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); ler(); });
+        let x0 = null;
+        let arrastou = false;
         const cena = root.querySelector('.kh-cena');
         cena.addEventListener('click', () => {
-          somDaCena(p.tap_sound);
+          if (arrastou) { arrastou = false; return; }
+          somDaCena(p.tap_sound, t.depois);
           vibrar(30);
           cena.classList.remove('kx-pulo');
           void cena.offsetWidth;
@@ -252,18 +256,20 @@
         root.querySelector('.kh-ant').addEventListener('click', () => irPara(pag - 1));
         root.querySelector('.kh-prox').addEventListener('click', () => (ultima ? terminar() : irPara(pag + 1)));
 
-        // Arrastar o dedo para o lado também vira a página
+        // Arrastar o dedo para o lado também vira a página (sem disparar o toque no desenho)
         const folha = root.querySelector('.kh-pagina');
-        let x0 = null;
-        folha.addEventListener('pointerdown', e => { x0 = e.clientX; });
+        folha.addEventListener('pointerdown', e => { x0 = e.clientX; arrastou = false; });
+        folha.addEventListener('pointermove', e => { if (x0 !== null && Math.abs(e.clientX - x0) >= 24) arrastou = true; });
         folha.addEventListener('pointerup', e => {
           if (x0 === null) return;
           const dx = e.clientX - x0;
           x0 = null;
           if (Math.abs(dx) < 60) return;
+          arrastou = true;
           if (dx < 0 && !ultima) irPara(pag + 1);
           else if (dx > 0 && pag > 0) irPara(pag - 1);
         });
+        folha.addEventListener('pointercancel', () => { x0 = null; arrastou = false; });
         ler();
       }
 
@@ -426,7 +432,7 @@
           item.addEventListener('click', () => {
             if (item.disabled) return;
             item.disabled = true;
-            tom(988, 90); setTimeout(() => tom(1319, 120), 100);
+            tom(988, 90); t.depois(100, () => tom(1319, 120));
             vibrar(25);
             for (let i = 0; i < 9; i++) {
               t.depois(i * 90, () => {
@@ -656,7 +662,7 @@
           it.el.classList.add('kc-pego');
           setTimeout(() => it.el.remove(), 400);
           estrelas++;
-          tom(988, 60); setTimeout(() => tom(1319, 90), 70);
+          tom(988, 60); t.depois(70, () => tom(1319, 90));
           vibrar(15);
           const pct = Math.min(100, (estrelas / META_CORRIDA) * 100);
           barra.style.width = pct + '%';

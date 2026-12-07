@@ -457,6 +457,20 @@ public class AndroidBridge implements SensorEventListener {
         });
     }
 
+    /** Abre as configurações do aplicativo no Android (útil para permissões extras de segundo plano em qualquer fabricante). */
+    @JavascriptInterface
+    public void abrirDetalhesAppAndroid() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + activity.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event == null || event.sensor.getType() != Sensor.TYPE_ACCELEROMETER) return;
