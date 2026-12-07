@@ -2360,11 +2360,11 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.8.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.8.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.8.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.8.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=4.8.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.8.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.8.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.8.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.8.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=4.8.1" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -4909,6 +4909,8 @@
     // =========================================================================
     let voiceState = 'idle'; // 'idle' | 'listening' | 'processing' | 'speaking'
     let silenceTimer = null;
+    let voiceListenTimeout = null;
+    let androidNativeSpeechDelay = null;
     let pushTranscript = '';
     let listeningSessionStart = 0;
     let micPointerDownTime = 0;
@@ -4925,6 +4927,10 @@
     function pararMicrofoneTotalmente() {
       clearTimeout(silenceTimer);
       silenceTimer = null;
+      clearTimeout(voiceListenTimeout);
+      voiceListenTimeout = null;
+      clearTimeout(androidNativeSpeechDelay);
+      androidNativeSpeechDelay = null;
 
       if (visualizerAnimFrame) {
         cancelAnimationFrame(visualizerAnimFrame);
@@ -5093,26 +5099,102 @@
       playTone(587, 80);
       setTimeout(() => playTone(880, 100), 80);
 
-      window.__onAndroidSpeechResult = (texto, isFinal) => {
-        if (voiceState !== 'listening') return;
-        pushTranscript = (texto || '').trim();
-        if (pushTranscript) {
-          clearTimeout(silenceTimer);
-          if (isFinal) {
+      const armVoiceListenTimeout = (ms = 12000) => {
+        clearTimeout(voiceListenTimeout);
+        voiceListenTimeout = setTimeout(() => {
+          if (voiceState === 'listening') {
             finishVoiceListeningAndProcess();
-          } else {
-            silenceTimer = setTimeout(() => {
-              if (voiceState === 'listening') finishVoiceListeningAndProcess();
-            }, 1400);
           }
-        }
-      };
-      window.__onAndroidSpeechError = () => {
-        if (voiceState === 'listening') finishVoiceListeningAndProcess();
+        }, ms);
       };
 
-      // 1. Reconhecimento de Fala Web Speech (Chrome/Edge nativo) com continuous = false!
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      window.__onAndroidSpeechPermissionPending = () => {
+        if (voiceState !== 'listening') return;
+        clearTimeout(voiceListenTimeout);
+        voiceListenTimeout = null;
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+        const heroLabel = document.getElementById('hero-talk-label');
+        if (heroLabel) heroLabel.textContent = 'Permita o microfone...';
+      };
+
+      window.__onAndroidSpeechReady = () => {
+        if (voiceState !== 'listening') return;
+        const heroLabel = document.getElementById('hero-talk-label');
+        if (heroLabel) heroLabel.textContent = 'Ouvindo você... (Toque p/ enviar)';
+        armVoiceListenTimeout(12000);
+      };
+
+      window.__onAndroidSpeechResult = (texto, isFinal) => {
+        if (voiceState !== 'listening') return;
+        const limpo = (texto || '').trim();
+        if (limpo) {
+          pushTranscript = limpo;
+        }
+        if (isFinal) {
+          clearTimeout(silenceTimer);
+          finishVoiceListeningAndProcess();
+        } else if (pushTranscript) {
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => {
+            if (voiceState === 'listening') finishVoiceListeningAndProcess();
+          }, 1800);
+        }
+      };
+
+      window.__onAndroidSpeechError = (code) => {
+        if (voiceState !== 'listening') return;
+        const errCode = Number(code);
+        console.warn('[AndroidSpeech] erro:', errCode);
+        if (pushTranscript && pushTranscript.trim()) {
+          finishVoiceListeningAndProcess();
+          return;
+        }
+        if (errCode === 9 || errCode === -3) {
+          showToast('🎙️ Libere o microfone! Toque em Permitir ou peça aos pais nas permissões do app.', true);
+          resetVoiceToIdle();
+          speak('Preciso da permissão do microfone! Peça ao papai ou à mamãe para liberar o microfone do aplicativo!');
+          return;
+        }
+        if (errCode === 1 || errCode === 2) {
+          showToast('📶 O reconhecimento de voz do celular precisou de internet (ou pacote PT-BR offline).', true);
+          resetVoiceToIdle();
+          speak('O reconhecimento de voz do celular precisou de internet! Peça aos pais para conferir o wi-fi!');
+          return;
+        }
+        if (errCode === -1) {
+          showToast('🎙️ Serviço de voz do Google não encontrado neste aparelho.', true);
+          resetVoiceToIdle();
+          speak('Este aparelho está sem o serviço de reconhecimento de voz ativado nas configurações.');
+          return;
+        }
+        if (errCode === 3) {
+          resetVoiceToIdle();
+          speak('O microfone estava ocupado agora. Toque no botão e fale comigo de novo!');
+          return;
+        }
+        finishVoiceListeningAndProcess();
+      };
+
+      // 1. No app Android, priorizar SEMPRE o SpeechRecognizer nativo (evita conflito de hardware com getUserMedia e stubs de WebView)
+      let startedNativeSpeech = false;
+      if (window.JarvisAndroidBridge
+          && typeof window.JarvisAndroidBridge.hasNativeSpeechRecognition === 'function'
+          && window.JarvisAndroidBridge.hasNativeSpeechRecognition()) {
+        startedNativeSpeech = true;
+        androidNativeSpeechDelay = setTimeout(() => {
+          androidNativeSpeechDelay = null;
+          if (voiceState !== 'listening') return;
+          try {
+            window.JarvisAndroidBridge.startNativeSpeechRecognition();
+          } catch (e) {
+            window.__onAndroidSpeechError(-2);
+          }
+        }, 180);
+      }
+
+      // 2. Fora do Android nativo: Reconhecimento de Fala Web Speech (Chrome/Edge) com continuous = false
+      const SpeechRec = !startedNativeSpeech ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
       let startedSpeechRec = false;
       if (SpeechRec) {
         try {
@@ -5129,7 +5211,8 @@
               text += ev.results[i][0].transcript + ' ';
               if (ev.results[i].isFinal) hasFinal = true;
             }
-            pushTranscript = text.trim();
+            const limpo = text.trim();
+            if (limpo) pushTranscript = limpo;
             if (pushTranscript) {
               clearTimeout(silenceTimer);
               const waitMs = hasFinal ? 850 : 1400;
@@ -5165,55 +5248,46 @@
         }
       }
 
-      if (!startedSpeechRec && window.JarvisAndroidBridge
-          && typeof window.JarvisAndroidBridge.hasNativeSpeechRecognition === 'function'
-          && window.JarvisAndroidBridge.hasNativeSpeechRecognition()) {
+      // 3. Gravação de áudio getUserMedia SOMENTE quando NÃO estamos no SpeechRecognizer nativo Android
+      // (No Android, abrir getUserMedia em paralelo trava o hardware do microfone e derruba o SpeechRecognizer!)
+      if (!startedNativeSpeech) {
         try {
-          window.JarvisAndroidBridge.startNativeSpeechRecognition();
-        } catch (e) {}
-      }
-
-      // 2. Gravação de áudio getUserMedia como backup inteligente de STT
-      try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          mediaStreamObj = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
-            }
-          });
-
-          if (typeof MediaRecorder !== 'undefined') {
-            let mime = '';
-            if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
-            else if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
-
-            mediaRecorderObj = mime ? new MediaRecorder(mediaStreamObj, { mimeType: mime }) : new MediaRecorder(mediaStreamObj);
-            mediaRecorderObj.ondataavailable = (ev) => {
-              if (ev.data && ev.data.size > 0) {
-                recordedAudioChunks.push(ev.data);
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            mediaStreamObj = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
               }
-            };
-            mediaRecorderObj.start(120);
+            });
+
+            if (typeof MediaRecorder !== 'undefined') {
+              let mime = '';
+              if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+              else if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+
+              mediaRecorderObj = mime ? new MediaRecorder(mediaStreamObj, { mimeType: mime }) : new MediaRecorder(mediaStreamObj);
+              mediaRecorderObj.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) {
+                  recordedAudioChunks.push(ev.data);
+                }
+              };
+              mediaRecorderObj.start(120);
+            }
+          }
+        } catch (err) {
+          console.warn('Acesso ao microfone negado ou indisponível:', err);
+          if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+            showToast('🎙️ Microfone bloqueado! Peça ao papai ou à mamãe para liberar o microfone nas permissões.', true);
+            speak('O microfone está bloqueado! Peça ao papai ou à mamãe para liberar nas permissões!');
+            resetVoiceToIdle();
+            return;
           }
         }
-      } catch (err) {
-        console.warn('Acesso ao microfone negado ou indisponível:', err);
-        if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
-          showToast('🎙️ Microfone bloqueado! Peça ao papai ou à mamãe para liberar o microfone nas permissões.', true);
-          speak('O microfone está bloqueado! Peça ao papai ou à mamãe para liberar nas permissões!');
-          resetVoiceToIdle();
-          return;
-        }
       }
 
-      // Trava de segurança: máximo de 10 segundos de escuta
-      setTimeout(() => {
-        if (voiceState === 'listening') {
-          finishVoiceListeningAndProcess();
-        }
-      }, 10000);
+      // Trava de segurança: máximo de 12 segundos de escuta (pausada se popup de permissão abrir)
+      armVoiceListenTimeout(12000);
     }
 
     // PROCESSAMENTO DO COMANDO E RESPOSTA AUDÍVEL
@@ -21566,10 +21640,10 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.8.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=4.8.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=4.8.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=4.8.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.8.0"></script>
+  <script src="/static/mobile/kid_games.js?v=4.8.1"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.8.1"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=4.8.1"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=4.8.1"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.8.1"></script>
 </body>
 </html>

@@ -437,6 +437,7 @@
     openMagicClockGame: 'relogio',
     openDinosaurFossilsGame: 'dinos',
     openTurboRacingGame: 'corrida',
+    openChessAcademyGame: 'xadrez',
     abrirLojaTesouro: 'loja'
   };
   function substituirJogosAntigos() {
@@ -512,7 +513,8 @@
       if (!lbl) return;
       const t = lbl.textContent || '';
       let n = 'Falar';
-      if (/ouvindo/i.test(t)) n = 'Ouvindo…';
+      if (/permita|microfone/i.test(t)) n = 'Microfone…';
+      else if (/ouvindo/i.test(t)) n = 'Ouvindo…';
       else if (/pensando/i.test(t)) n = 'Pensando…';
       else if (/falando|^parar$/i.test(t)) n = 'Parar';
       if (t !== n) lbl.textContent = n;

@@ -77,6 +77,7 @@ class TestJogosClassicosKids(unittest.TestCase):
             ("static", "mobile", "kid_app_shell.css"),
             ("static", "mobile", "kid_games.css"),
             ("static", "mobile", "kid_games_mais.css"),
+            ("static", "mobile", "kid_xadrez.css"),
         ):
             for num, linha in enumerate(ler(*partes).splitlines(), 1):
                 if "@supports" in linha:
@@ -108,4 +109,34 @@ class TestXadrezKids(unittest.TestCase):
 
     def test_xadrez_css_sem_has_para_webview_antigo(self):
         self.assertNotIn(":has(", ler("static", "mobile", "kid_xadrez.css"))
+
+    def test_xadrez_sem_settimeout_solto_e_ligado_a_voz(self):
+        self.assertNotIn("setTimeout(", ler("static", "mobile", "kid_xadrez.js"))
+        self.assertIn("openChessAcademyGame: 'xadrez'", ler("static", "mobile", "kid_app_shell.js"))
+
+
+class TestVozAndroidUniversal(unittest.TestCase):
+    def test_android_manifest_declara_queries_de_reconhecimento_de_voz(self):
+        manifest = ler("deploy", "android_app", "app", "src", "main", "AndroidManifest.xml")
+        self.assertIn("android.speech.RecognitionService", manifest)
+        self.assertIn("android.speech.action.RECOGNIZE_SPEECH", manifest)
+
+    def test_main_activity_solicita_record_audio_antes_do_speech_recognizer(self):
+        java = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+        self.assertIn("PERMISSION_SPEECH_CODE", java)
+        self.assertIn("EXTRA_CALLING_PACKAGE", java)
+        self.assertIn("__onAndroidSpeechPermissionPending", java)
+        self.assertIn("__onAndroidSpeechReady", java)
+        idx_perm = java.index("checkSelfPermission(Manifest.permission.RECORD_AUDIO)")
+        idx_start = java.index("nativeSpeechRecognizer.startListening(")
+        self.assertLess(idx_perm, idx_start)
+
+    def test_hud_prioriza_speech_nativo_android_e_evita_conflito_getusermedia(self):
+        hud = ler("templates", "hud_jarvis.html")
+        self.assertIn("let startedNativeSpeech = false;", hud)
+        self.assertIn("if (!startedNativeSpeech) {", hud)
+        idx_native = hud.index("window.JarvisAndroidBridge.startNativeSpeechRecognition()")
+        idx_gum = hud.index("if (!startedNativeSpeech) {")
+        self.assertLess(idx_native, idx_gum)
+
 

@@ -18,6 +18,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.text.InputType;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -47,6 +48,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private static final int PERMISSION_REQUEST_CODE = 1001;
+    private static final int PERMISSION_SPEECH_CODE = 1002;
+    private static final int REQUEST_SPEECH_ACTIVITY = 1003;
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_APP_MODE = "app_mode";
@@ -64,6 +67,9 @@ public class MainActivity extends Activity {
     private TextToSpeech nativeTts;
     private volatile boolean nativeTtsReady = false;
     private SpeechRecognizer nativeSpeechRecognizer;
+    private boolean pendingNativeSpeechAfterPermission = false;
+    private boolean usedSpeechActivityFallback = false;
+    private int speechSessionId = 0;
 
     // Controle do gesto secreto dos pais (5 toques no canto superior esquerdo em < 2.5s)
     private int secretTapCount = 0;
@@ -488,7 +494,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean hasNativeSpeechRecognition() {
             try {
-                return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+                if (SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+                    return true;
+                }
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                return intent.resolveActivity(getPackageManager()) != null;
             } catch (Exception e) {
                 return false;
             }
@@ -496,19 +506,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void startNativeSpeechRecognition() {
-            runOnUiThread(() -> iniciarEscutaNativaAndroid());
+            runOnUiThread(() -> {
+                usedSpeechActivityFallback = false;
+                iniciarEscutaNativaAndroid();
+            });
         }
 
         @JavascriptInterface
         public void stopNativeSpeechRecognition() {
-            runOnUiThread(() -> {
-                try {
-                    if (nativeSpeechRecognizer != null) {
-                        nativeSpeechRecognizer.stopListening();
-                    }
-                } catch (Exception ignored) {
-                }
-            });
+            runOnUiThread(MainActivity.this::pararEscutaNativaAndroid);
         }
     }
 
@@ -537,20 +543,85 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void pararEscutaNativaAndroid() {
+        speechSessionId++;
+        pendingNativeSpeechAfterPermission = false;
+        if (nativeSpeechRecognizer != null) {
+            try { nativeSpeechRecognizer.cancel(); } catch (Exception ignored) {}
+            try { nativeSpeechRecognizer.destroy(); } catch (Exception ignored) {}
+            nativeSpeechRecognizer = null;
+        }
+    }
+
+    private Intent criarIntentReconhecimentoVoz() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "pt-BR");
+        intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L);
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale com o JARVIS!");
+        return intent;
+    }
+
+    private boolean iniciarEscutaViaActivityAndroid() {
+        if (isDeviceOwner()) {
+            return false;
+        }
+        try {
+            Intent intent = criarIntentReconhecimentoVoz();
+            if (intent.resolveActivity(getPackageManager()) == null) {
+                return false;
+            }
+            usedSpeechActivityFallback = true;
+            enviarEventoFalaWebView("if(window.__onAndroidSpeechPermissionPending)window.__onAndroidSpeechPermissionPending();");
+            startActivityForResult(intent, REQUEST_SPEECH_ACTIVITY);
+            return true;
+        } catch (Exception e) {
+            Log.w("JarvisSpeech", "Falha no fallback ACTION_RECOGNIZE_SPEECH", e);
+            return false;
+        }
+    }
+
     private void iniciarEscutaNativaAndroid() {
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                pendingNativeSpeechAfterPermission = true;
+                enviarEventoFalaWebView("if(window.__onAndroidSpeechPermissionPending)window.__onAndroidSpeechPermissionPending();");
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_SPEECH_CODE);
+                return;
+            }
+            pendingNativeSpeechAfterPermission = false;
+
+            if (nativeTts != null) {
+                try { nativeTts.stop(); } catch (Exception ignored) {}
+            }
+
             if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                if (!usedSpeechActivityFallback && iniciarEscutaViaActivityAndroid()) {
+                    return;
+                }
                 enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(-1);");
                 return;
             }
+
+            final int mySession = ++speechSessionId;
             if (nativeSpeechRecognizer != null) {
+                try { nativeSpeechRecognizer.cancel(); } catch (Exception ignored) {}
                 try { nativeSpeechRecognizer.destroy(); } catch (Exception ignored) {}
                 nativeSpeechRecognizer = null;
             }
             nativeSpeechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
             nativeSpeechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override
-                public void onReadyForSpeech(Bundle params) {}
+                public void onReadyForSpeech(Bundle params) {
+                    if (mySession != speechSessionId) return;
+                    enviarEventoFalaWebView("if(window.__onAndroidSpeechReady)window.__onAndroidSpeechReady();");
+                }
 
                 @Override
                 public void onBeginningOfSpeech() {}
@@ -566,11 +637,20 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onError(int error) {
+                    if (mySession != speechSessionId) return;
+                    Log.w("JarvisSpeech", "SpeechRecognizer onError=" + error);
+                    if (!usedSpeechActivityFallback
+                            && (error == SpeechRecognizer.ERROR_CLIENT
+                                || error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)
+                            && iniciarEscutaViaActivityAndroid()) {
+                        return;
+                    }
                     enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(" + error + ");");
                 }
 
                 @Override
                 public void onResults(Bundle results) {
+                    if (mySession != speechSessionId) return;
                     ArrayList<String> matches = results != null
                             ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
                     String txt = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
@@ -580,6 +660,7 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onPartialResults(Bundle partialResults) {
+                    if (mySession != speechSessionId) return;
                     ArrayList<String> matches = partialResults != null
                             ? partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
                     String txt = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
@@ -593,12 +674,12 @@ public class MainActivity extends Activity {
                 public void onEvent(int eventType, Bundle params) {}
             });
 
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
-            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            nativeSpeechRecognizer.startListening(intent);
+            nativeSpeechRecognizer.startListening(criarIntentReconhecimentoVoz());
         } catch (Exception e) {
+            Log.w("JarvisSpeech", "Erro iniciando SpeechRecognizer", e);
+            if (!usedSpeechActivityFallback && iniciarEscutaViaActivityAndroid()) {
+                return;
+            }
             enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(-2);");
         }
     }
@@ -906,6 +987,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SPEECH_ACTIVITY) {
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                String txt = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                if (!txt.isEmpty()) {
+                    enviarEventoFalaWebView("if(window.__onAndroidSpeechResult)window.__onAndroidSpeechResult("
+                            + JSONObject.quote(txt) + ",true);");
+                    return;
+                }
+            }
+            enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(7);");
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
@@ -923,6 +1021,16 @@ public class MainActivity extends Activity {
                     pendingPermissionRequest.deny();
                 }
                 pendingPermissionRequest = null;
+            }
+        } else if (requestCode == PERMISSION_SPEECH_CODE) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingNativeSpeechAfterPermission) {
+                pendingNativeSpeechAfterPermission = false;
+                iniciarEscutaNativaAndroid();
+            } else {
+                pendingNativeSpeechAfterPermission = false;
+                enviarEventoFalaWebView("if(window.__onAndroidSpeechError)window.__onAndroidSpeechError(-3);");
             }
         }
     }

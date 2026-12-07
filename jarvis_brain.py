@@ -254,15 +254,20 @@ class JarvisBrain:
         return text
 
     def _ensure_ollama_running(self) -> bool:
-        """Verifica se o Ollama está respondendo; se não estiver, inicia-o automaticamente em background."""
+        """Verifica se o Ollama está respondendo; se for localhost e estiver parado, inicia em background."""
         url = self.config.get("ollama_url", "http://127.0.0.1:11434").rstrip("/")
         try:
             req = urllib.request.Request(f"{url}/api/tags")
-            with urllib.request.urlopen(req, timeout=1.5) as r:
+            with urllib.request.urlopen(req, timeout=2.5) as r:
                 if r.status == 200:
                     return True
         except Exception:
             pass
+
+        # Se o Ollama estiver configurado em outro dispositivo da rede (ex.: PC via Wi-Fi no celular),
+        # não faz sentido tentar subir 'ollama serve' localmente.
+        if "127.0.0.1" not in url and "localhost" not in url:
+            return False
 
         try:
             if sys.platform == "win32":
@@ -1355,7 +1360,7 @@ class JarvisBrain:
             # Descobre modelos disponíveis no Ollama para evitar 404
             available = []
             try:
-                with urllib.request.urlopen(f"{base_url}/api/tags", timeout=1.5) as r:
+                with urllib.request.urlopen(f"{base_url}/api/tags", timeout=3.0) as r:
                     tags = json.loads(r.read().decode("utf-8"))
                     available = [item.get("name") for item in tags.get("models", [])]
             except Exception:

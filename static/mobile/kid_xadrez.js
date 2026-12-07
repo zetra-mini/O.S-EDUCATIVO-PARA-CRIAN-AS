@@ -147,7 +147,7 @@
           const k = alvos.findIndex(([ar, ac]) => ar === r && ac === c);
           if (k >= 0) {
             alvos.splice(k, 1);
-            tom(784, 90); setTimeout(() => tom(1047, 120), 90);
+            tom(784, 90); ctx.depois(90, () => tom(1047, 120));
             if (!alvos.length) falar(escolher(['Muito bem!', 'Isso aí!', 'Você conseguiu!']));
             else falar(L.captura ? 'Pegou! Agora o outro!' : escolher(['Uma estrela!', 'Pegou!', 'Mais uma!']));
           } else tom(520, 60);
