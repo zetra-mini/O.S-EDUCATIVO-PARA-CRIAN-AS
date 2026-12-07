@@ -67,6 +67,24 @@ class TestJogosClassicosKids(unittest.TestCase):
         # deNovo nao deve fechar e reabrir o modal no mesmo tick
         self.assertNotIn("chamar('voltarTelaModal'); K.abrir(", g3)
 
+    def test_css_compativel_com_webview_antigo_sem_inset_solto(self):
+        # WebViews Android 9/10 (Chromium <= 86) ignoram a propriedade 'inset:';
+        # usar sempre top/right/bottom/left explicitos (exceto em @supports).
+        for partes in (
+            ("templates", "hud_jarvis.html"),
+            ("static", "css", "mobile_kids_4anos.css"),
+            ("static", "mobile", "kid_app_shell.css"),
+            ("static", "mobile", "kid_games.css"),
+            ("static", "mobile", "kid_games_mais.css"),
+        ):
+            for num, linha in enumerate(ler(*partes).splitlines(), 1):
+                if "@supports" in linha:
+                    continue
+                self.assertIsNone(
+                    re.search(r"\binset\s*:", linha),
+                    f"Use top/right/bottom/left em vez de inset: em {'/'.join(partes)}:{num}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

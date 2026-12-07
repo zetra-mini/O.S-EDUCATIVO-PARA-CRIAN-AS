@@ -70,7 +70,7 @@
 /* 3 respostas lado a lado: botões quase quadrados, a pergunta fica com o resto */
 .kg-main.kg-n3 { grid-template-rows: minmax(0, 1fr) auto; }
 .kg-main.kg-n3 .kg-options { align-content: end; }
-.kg-main.kg-n3 .kg-opt { aspect-ratio: 5 / 6; max-height: 46vh; }
+.kg-main.kg-n3 .kg-opt { min-height: clamp(110px, 22vh, 200px); aspect-ratio: 5 / 6; max-height: 46vh; }
 .kg-main.kg-n4 { grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 
 .kg-prompt {
@@ -189,17 +189,20 @@
 }
 .kg-color {
   display: block;
-  width: 70%;
+  width: clamp(68px, 22vmin, 130px);
+  height: clamp(68px, 22vmin, 130px);
   width: min(78cqh, 78cqw);
+  height: min(78cqh, 78cqw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55) 0 14%, transparent 15%), var(--c);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.55) 14%, transparent 15%), var(--c);
   box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.18);
 }
 .kg-shape {
-  width: 70%;
+  width: clamp(72px, 24vmin, 140px);
+  height: clamp(72px, 24vmin, 140px);
   width: min(80cqh, 80cqw);
-  height: auto;
+  height: min(80cqh, 80cqw);
   aspect-ratio: 1;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.25));
 }
@@ -391,7 +394,7 @@
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
   .kg-main.kg-n3 .kg-options { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
-  .kg-main.kg-n3 .kg-opt { aspect-ratio: auto; max-height: none; height: 72%; }
+  .kg-main.kg-n3 .kg-opt { min-height: 0; aspect-ratio: auto; max-height: none; height: 72%; }
   .kg-trophy { font-size: clamp(3rem, 22vmin, 6rem); }
   .cine-opcoes { grid-template-rows: minmax(0, 1fr); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cine-opcoes.cine-um { grid-template-columns: minmax(0, 1fr); }
@@ -462,8 +465,9 @@
   container-type: size;
   border: none;
   border-radius: clamp(18px, 5vmin, 28px);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%);
   background-color: var(--c);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, transparent 55%, rgba(0, 0, 0, 0.25) 100%), var(--c);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%);
   box-shadow: inset 10px 0 0 rgba(0, 0, 0, 0.18), 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 18px rgba(0, 0, 0, 0.3);
   margin-bottom: 6px;
   padding: 6px 8px 6px 16px;
@@ -529,8 +533,9 @@
   container-type: size;
   border: none;
   border-radius: 28px;
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 45%, transparent) 0%, rgba(255, 255, 255, 0.05) 70%);
   background-color: rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.22) 0%, rgba(255, 255, 255, 0.05) 70%);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 45%, transparent) 0%, rgba(255, 255, 255, 0.05) 70%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -574,6 +579,7 @@
   border: none;
   border-radius: clamp(20px, 5vmin, 30px);
   background: var(--c);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 18px rgba(0, 0, 0, 0.3);
   box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 65%, #000), 0 10px 18px rgba(0, 0, 0, 0.3);
   margin-bottom: 6px;
   display: flex;
@@ -585,7 +591,7 @@
   font-family: inherit;
   cursor: pointer;
 }
-.kl-missao:active { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 65%, #000); }
+.kl-missao:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 65%, #000); }
 .kl-missao-emoji { font-size: 3rem; font-size: min(52cqh, 60cqw); line-height: 1; }
 .kl-missao-nome { font-size: 1.2rem; font-size: max(1rem, min(14cqh, 13cqw)); font-weight: 900; }
 .kl-cena {
@@ -594,15 +600,16 @@
   min-height: 0;
   container-type: size;
   border-radius: 28px;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 40%, transparent) 0%, rgba(255, 255, 255, 0.05) 70%);
   background-color: rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.2) 0%, rgba(255, 255, 255, 0.05) 70%);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 40%, transparent) 0%, rgba(255, 255, 255, 0.05) 70%);
   overflow: hidden;
   touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.kl-alvo { position: relative; width: min(88cqh, 88cqw); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.kl-alvo { position: relative; width: min(56vw, 38vh); height: min(56vw, 38vh); width: min(88cqh, 88cqw); height: min(88cqh, 88cqw); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
 .kl-figura { font-size: 6rem; font-size: min(72cqh, 72cqw); line-height: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
 .kl-esfregando .kl-figura { animation: kgWiggle 1.6s ease-in-out infinite; }
 .kl-germe {
@@ -620,6 +627,7 @@
 .kl-item {
   -webkit-appearance: none;
   appearance: none;
+  width: clamp(84px, 24vmin, 130px);
   height: 100%;
   aspect-ratio: 1;
   border: none;
@@ -635,7 +643,7 @@
 .kl-dedo { font-size: clamp(2.6rem, 13vmin, 4.2rem); animation: kxEsfrega 1.2s ease-in-out infinite; }
 
 /* ---------- ⏰ Relógio ---------- */
-.kr-relogio { height: 92%; max-width: 92%; aspect-ratio: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
+.kr-relogio { width: min(72vw, 36vh); height: min(72vw, 36vh); max-width: 92%; max-height: 92%; aspect-ratio: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
 .kr-numeros text { font: 900 22px "Nunito", system-ui, sans-serif; fill: #1e293b; text-anchor: middle; dominant-baseline: central; }
 .kg-opt.kr-ceu { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 .kg-opt.kr-manha { background: linear-gradient(180deg, #fb923c 0%, #fde68a 100%); box-shadow: 0 6px 0 #c2410c, 0 10px 18px rgba(0, 0, 0, 0.3); }
@@ -663,7 +671,7 @@
   box-shadow: inset 12px 0 0 #22c55e, inset -12px 0 0 #22c55e, inset 18px 0 0 #f8fafc, inset -18px 0 0 #f8fafc;
   cursor: pointer;
 }
-.kc-linhas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.kc-linhas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
 .kc-linhas::before, .kc-linhas::after {
   content: "";
   position: absolute;
@@ -714,7 +722,10 @@
 }
 .kc-contagem {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -751,7 +762,10 @@
 .kd-achou .kd-dino { animation: kxPulo 0.6s ease; }
 .kd-areia {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: repeat(var(--linhas), minmax(0, 1fr));
@@ -802,8 +816,8 @@
   .kl-missao-tela, .kd-root { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
   .kl-missao-tela > .kg-top, .kd-root > .kg-top { grid-column: 1 / -1; }
   .kl-acao, .kd-rodape { height: auto; width: clamp(96px, 26vmin, 150px); }
-  .kl-item { height: auto; width: 100%; }
-  .kd-proximo { height: auto; width: 100%; aspect-ratio: 1; }
+  .kl-item { height: clamp(96px, 26vmin, 150px); width: 100%; }
+  .kd-proximo { height: clamp(96px, 26vmin, 150px); width: 100%; aspect-ratio: 1; }
   .kc-pista { max-width: min(560px, 80vh); }
 }
 
@@ -817,4 +831,11 @@
 @keyframes kcRodou { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .kx-chamando, .kl-item, .kl-dedo, .kd-pincel, .kd-proximo, .kl-germe, .kl-esfregando .kl-figura { animation: none; }
+}
+
+/* Fallback de espaçamento em Flexbox para WebViews Android antigos (Chromium <= 86) */
+@supports not (inset: 0) {
+  .kg-root > * + * { margin-top: var(--kg-gap); }
+  .kg-stars > * + *, .kh-progresso > * + *, .kh-bolinhas > * + * { margin-left: 6px; }
+  .kg-scene > * + *, .kg-mix > * + *, .kg-seq > * + * { margin-left: 10px; }
 }

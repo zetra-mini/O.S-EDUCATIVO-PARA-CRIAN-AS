@@ -71,6 +71,8 @@ html.kid-app .pou-top-bar .btn-parents {
 
 /* ===================== INÍCIO (estilo bichinho virtual) ===================== */
 html.kid-app #pou-app-container {
+  height: 100vh !important;
+  max-height: 100vh !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
   padding-bottom: calc(var(--kid-tab-h) + var(--kid-safe-b)) !important;
@@ -109,6 +111,8 @@ html.kid-app #pou-mascot {
   z-index: 2 !important;
 }
 html.kid-app #pou-mascot svg#pou-svg {
+  width: min(78vw, 46vh, 340px) !important;
+  height: min(78vw, 46vh, 340px) !important;
   width: min(78vw, 46dvh, 340px) !important;
   height: min(78vw, 46dvh, 340px) !important;
 }
@@ -165,7 +169,10 @@ html.kid-app .kid-care-btn.precisa {
 }
 html.kid-app .kid-care-ring {
   position: absolute;
-  inset: 6px;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
   border-radius: 50%;
   background: #f8fafc;
 }
@@ -211,7 +218,13 @@ html.kid-app #pou-floating-bubble::after {
 /* ===================== PÁGINAS (Jogos e Categoria) ===================== */
 html.kid-app .kid-page {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   z-index: 760;
   display: flex;
   flex-direction: column;
@@ -299,7 +312,7 @@ html.kid-app #kid-cat-list {
   gap: 14px;
   padding: 6px 14px calc(20px + var(--kid-safe-b));
 }
-html.kid-app #kid-cat-screen:has(#kid-cat-pager:not([hidden])) #kid-cat-list { padding-bottom: 8px; }
+html.kid-app #kid-cat-screen.com-pager #kid-cat-list { padding-bottom: 8px; }
 html.kid-app #kid-cat-pager {
   flex: 0 0 auto;
   display: grid;
@@ -311,6 +324,7 @@ html.kid-app #kid-cat-pager {
 html.kid-app #kid-cat-pager[hidden] { display: none; }
 html.kid-app .kid-pager-btn {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer;
+  height: clamp(64px, 10vh, 96px);
   height: clamp(64px, 10dvh, 96px); border-radius: 24px; background: #ffffff;
   font-size: clamp(2rem, 9vmin, 3rem); box-shadow: 0 6px 0 var(--cat-dark, #475569); margin-bottom: 6px;
 }
@@ -354,6 +368,7 @@ html.kid-app .kid-cat-tile:active {
   box-shadow: 0 1px 0 var(--tile-dark), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 html.kid-app .kid-cat-emoji {
+  font-size: clamp(2.8rem, 10vh, 4.6rem);
   font-size: clamp(2.8rem, 10dvh, 4.6rem);
   font-size: min(52cqh, 60cqw);
   line-height: 1;
@@ -517,10 +532,17 @@ html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height:
   /* 2 x 2 ao lado do Jarvis: cabe até em celular pequeno deitado (320px de altura) */
   html.kid-app #kid-care { display: grid; grid-template-columns: repeat(2, 52px); gap: 10px; align-content: center; }
   html.kid-app .kid-care-btn { width: 52px; height: 52px; }
-  html.kid-app #pou-mascot svg#pou-svg { width: min(54dvh, 44vw) !important; height: min(54dvh, 44vw) !important; }
+  html.kid-app #pou-mascot svg#pou-svg { width: min(54vh, 44vw) !important; height: min(54vh, 44vw) !important; width: min(54dvh, 44vw) !important; height: min(54dvh, 44vw) !important; }
   html.kid-app #pou-floating-bubble { position: absolute; top: 6px; right: 12px; max-width: 40%; }
   html.kid-app #kid-cat-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   html.kid-app #kid-cat-list { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   html.kid-app .kid-tab-emoji { font-size: 1.7rem; }
   html.kid-app #kid-tabbar #hero-talk-icon-box { width: 64px !important; height: 64px !important; margin-top: -30px !important; }
+}
+
+/* Fallback de espaçamento em Flexbox para WebViews Android antigos (Chromium <= 86) */
+@supports not (inset: 0) {
+  html.kid-app #kid-care > * + * { margin-left: 14px; }
+  html.kid-app .kid-pager-dots > * + * { margin-left: 8px; }
+  html.kid-app #kid-stars-pill { margin-left: 8px; }
 }

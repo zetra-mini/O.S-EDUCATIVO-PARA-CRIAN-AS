@@ -323,6 +323,8 @@
     for (let k = lista.children.length; k < POR_PAGINA; k++) lista.appendChild(el('span', { class: 'kid-act-vazio', 'aria-hidden': 'true' }));
     pager.innerHTML = '';
     pager.hidden = total < 2;
+    const telaCat = document.getElementById('kid-cat-screen');
+    if (telaCat) telaCat.classList.toggle('com-pager', total >= 2);
     if (total < 2) return;
     pager.appendChild(el('button', { type: 'button', class: 'kid-pager-btn', 'aria-label': 'Jogos anteriores',
       onclick: () => { bip(523); mostrarPaginaCategoria(cat, itens, pagina - 1); } }, '⬅️'));

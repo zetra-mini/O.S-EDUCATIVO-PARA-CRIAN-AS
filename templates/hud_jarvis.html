@@ -561,7 +561,7 @@
     /* MODAL DE ATIVIDADE FULLSCREEN RESPONSIVO (COMPATÍVEL COM ASUS ONE 1024x600 E COMPUTADORES) */
     .modal-overlay {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: radial-gradient(circle at 50% 30%, #0c1a2e 0%, #030712 100%);
       z-index: 800;
       display: none;
@@ -596,6 +596,7 @@
     .btn-back:active { transform: scale(0.95); }
     .modal-body {
       flex: 1;
+      min-height: 0;
       padding: 8px 12px;
       overflow-y: auto;
       overflow-x: hidden;
@@ -692,7 +693,7 @@
     /* DESAFIO MATEMÁTICO DOS PAIS (100% HTML) */
     .gate-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(2, 6, 23, 0.95);
       z-index: 9999;
       display: none;
@@ -807,7 +808,7 @@
     /* ESCUDO DE BLOQUEIO DO CINEMA */
     .lockdown-shield {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: radial-gradient(circle, #7f1d1d 0%, #040914 85%);
       z-index: 10000;
       display: none;
@@ -1013,7 +1014,7 @@
        ========================================================================= */
     .standby-screen {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: radial-gradient(circle at center, #0b2247 0%, #030814 85%);
       z-index: 7000;
       display: flex;
@@ -1952,7 +1953,7 @@
     /* BACKDROP DA GAVETA */
     .drawer-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(0,0,0,0.55);
       z-index: 340;
       display: none;
@@ -2123,6 +2124,8 @@
       /* Mascote Jarvis proporcional no celular */
       /* Largura explícita: com width:auto o SVG encolhia para 0px e o robô sumia */
       .lucky-mascot-box svg#pou-svg {
+        width: min(64vw, 32vh, 260px) !important;
+        height: min(64vw, 32vh, 260px) !important;
         width: min(64vw, 32dvh, 260px) !important;
         height: min(64vw, 32dvh, 260px) !important;
         max-height: none !important;
@@ -2330,10 +2333,10 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.6.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.6.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.6.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.6.1" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.6.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.6.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.6.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.6.2" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -2638,7 +2641,7 @@
         </svg>
 
         <!-- Camada de Corações Flutuantes -->
-        <div id="pou-hearts-layer" style="position:absolute; inset:0; pointer-events:none;"></div>
+        <div id="pou-hearts-layer" style="position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none;"></div>
       </div>
 
 
@@ -2832,7 +2835,7 @@
   </div>
 
   <!-- OVERLAY DE ALARME HEROICO DE ROTINA -->
-  <div id="routine-alarm-modal" style="display:none; position:fixed; inset:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:900; align-items:center; justify-content:center; padding:16px;">
+  <div id="routine-alarm-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:900; align-items:center; justify-content:center; padding:16px;">
     <div style="background:linear-gradient(145deg, #0c2044 0%, #061126 100%); border:3px solid #f59e0b; border-radius:24px; padding:24px 20px; max-width:540px; width:100%; text-align:center; box-shadow:0 0 50px rgba(245,158,11,0.6); animation:pulseMic 1.4s infinite; display:flex; flex-direction:column; align-items:center; gap:12px;">
       <div id="alarm-icon" style="font-size:4.2rem; filter:drop-shadow(0 0 20px #facc15);">⏰</div>
       <div style="font-size:1.45rem; font-weight:900; color:#fde047; text-transform:uppercase; letter-spacing:1px;" id="alarm-title">
@@ -7704,7 +7707,7 @@
                 <!-- FEED DE VÍDEO EXPANDIDO E ESPELHADO -->
                 <div id="fc-video-wrapper" style="position:relative; width:100%; max-width:440px; height:260px; max-height:280px; border-radius:14px; overflow:hidden; border:2.5px solid #00f0ff; background:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(0,240,255,0.3);">
                   <video id="fc-video-feed" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1); background:#000;"></video>
-                  <canvas id="fc-canvas-overlay" width="320" height="240" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; transform:scaleX(-1);"></canvas>
+                  <canvas id="fc-canvas-overlay" width="320" height="240" style="position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; pointer-events:none; transform:scaleX(-1);"></canvas>
                   <div id="fc-cam-badge" style="position:absolute; bottom:6px; left:6px; right:6px; background:rgba(15,23,42,0.92); color:#facc15; padding:5px 10px; border-radius:10px; font-weight:900; font-size:0.82rem; border:1.5px solid #eab308; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(6px);">
                     <span id="fc-cam-badge-text">🖐️ Levante os dedinhos na câmera!</span>
                     <span id="fc-cam-stability-bar" style="font-size:0.72rem; color:#38bdf8; font-weight:700;"></span>
@@ -9478,7 +9481,7 @@
           <!-- BARRA DE PROGRESSO DO SCROLL -->
           <div style="width:100%; max-width:360px; background:#0f172a; border:2px solid #334155; border-radius:999px; height:22px; overflow:hidden; position:relative; margin-top:6px;">
             <div id="wheel-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, #0284c7 0%, #38bdf8 100%); border-radius:999px; transition:width 0.15s ease-out;"></div>
-            <span id="wheel-progress-lbl" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:900; color:#ffffff;">0%</span>
+            <span id="wheel-progress-lbl" style="position:absolute; top:0; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:900; color:#ffffff;">0%</span>
           </div>
 
           <!-- BASE DA ARENA E CONTROLES TÁTEIS MOBILE -->
@@ -10005,7 +10008,7 @@
             <div id="music-prompt" style="font-size:1.4rem; font-weight:900; color:#fde047; text-align:center; text-shadow:0 0 15px rgba(250,204,21,0.6); z-index:2;">
               Toque nas teclas ou tambores abaixo para fazer música!
             </div>
-            <div id="music-stars-area" style="position:absolute; inset:0; pointer-events:none;"></div>
+            <div id="music-stars-area" style="position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none;"></div>
           </div>
 
           <!-- TECLADO / TAMBORES DINÂMICOS NA BASE -->
@@ -19516,7 +19519,7 @@
           <!-- ÁREA DO CANVAS INTERATIVO 2D (520x260) -->
           <div style="flex:1; background:#020617; border:2px solid #1e3a63; border-radius:14px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
             <canvas id="tangram-canvas" width="540" height="260" style="width:100%; height:100%; object-fit:contain; cursor:pointer; touch-action:none;"></canvas>
-            <div id="tangram-win-overlay" style="display:none; position:absolute; inset:0; background:rgba(2,6,23,0.85); flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;">
+            <div id="tangram-win-overlay" style="display:none; position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(2,6,23,0.85); flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;">
               <div style="font-size:3.2rem; animation:pulse 0.8s infinite;">🌟 🏆 🌟</div>
               <div style="font-size:1.4rem; font-weight:900; color:#facc15;">MUITO BEM, CAMPEÃO!</div>
               <div style="font-size:0.95rem; color:#bae6fd;">Figura concluída com encaixe magnético perfeito! +10 Moedas de Ouro!</div>
@@ -20343,7 +20346,7 @@
         const overlay = document.createElement('div');
         overlay.id = 'jarvis-eating-overlay';
         overlay.style.cssText = `
-          position: absolute; inset: 0; background: rgba(3, 7, 18, 0.94);
+          position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(3, 7, 18, 0.94);
           backdrop-filter: blur(12px); z-index: 1000;
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           padding: 20px; text-align: center; border-radius: 16px;
@@ -21514,7 +21517,7 @@
     carregarEstadoBootInicial();
   </script>
   <!-- OVERLAY DE LIBERAÇÃO DE HORÁRIO DE CINEMA COM PERGUNTA AO USUÁRIO -->
-  <div id="media-time-release-modal" style="display:none; position:fixed; inset:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
+  <div id="media-time-release-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
     <div class="cine-aviso">
       <div class="cine-aviso-emoji">📺🍿</div>
       <div class="cine-aviso-titulo">Chegou a hora do desenho!</div>
@@ -21525,7 +21528,7 @@
     </div>
   </div>
   <!-- TELA DE PAUSA REMOTA DOS PAIS (ALMOÇO / JANTAR) -->
-  <div id="remote-pause-screen" style="position:fixed; inset:0; background:radial-gradient(circle, #78350f 0%, #040914 90%); z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;">
+  <div id="remote-pause-screen" style="position:fixed; top:0; right:0; bottom:0; left:0; background:radial-gradient(circle, #78350f 0%, #040914 90%); z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;">
     <div style="font-size:6rem; margin-bottom:16px;">🍽️</div>
     <div style="font-size:2.6rem; font-weight:900; color:#facc15; margin-bottom:12px;" id="pause-title">HORA DO LANCHE & REFEIÇÃO!</div>
     <div style="font-size:1.5rem; color:#f1f5f9; max-width:680px; line-height:1.5; font-weight:700;" id="pause-desc">
@@ -21535,9 +21538,9 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.6.1"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=4.6.1"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=4.6.1"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.6.1"></script>
+  <script src="/static/mobile/kid_games.js?v=4.6.2"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.6.2"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=4.6.2"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.6.2"></script>
 </body>
 </html>
