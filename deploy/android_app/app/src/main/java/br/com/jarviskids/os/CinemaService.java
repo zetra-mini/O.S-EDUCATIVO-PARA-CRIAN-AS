@@ -47,6 +47,10 @@ public class CinemaService extends Service {
     public static final String EXTRA_SEGUNDOS = "segundos";
     public static final String EXTRA_SERVIDOR = "servidor";
     public static final String EXTRA_EVENTO = "cinema_evento";
+    public static final String EXTRA_MODO = "modo";
+    public static final String EXTRA_PACOTE = "pacote";
+    public static final String MODO_CINEMA = "cinema";
+    public static final String MODO_APP = "app";
 
     private static final String CANAL = "jarvis_hora_do_desenho";
     private static final String CANAL_FIM = "jarvis_hora_do_desenho_fim";
@@ -56,10 +60,14 @@ public class CinemaService extends Service {
 
     private static volatile boolean contando = false;
     private static volatile String eventoPendente = null;
+    private static volatile String modoAtual = MODO_CINEMA;
+    private static volatile String pacoteAtual = "";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
     private String nome = "Desenho";
+    private String modo = MODO_CINEMA;
+    private String pacote = "";
     private String servidor = "http://127.0.0.1:8000";
     private int restante = 0;
     private long ultimoTickMs = 0L;
@@ -69,12 +77,20 @@ public class CinemaService extends Service {
     private volatile boolean ttsPronto = false;
     private String falaPendente = null;
 
-    /** O serviço está contando o tempo (a criança saiu do Jarvis para assistir). */
+    /** O serviço está contando o tempo (a criança saiu do Jarvis para assistir ou jogar um app). */
     public static boolean isContando() {
         return contando;
     }
 
-    /** Devolve "fim" uma única vez quando o tempo acabou enquanto a criança assistia. */
+    public static String getModoAtual() {
+        return modoAtual;
+    }
+
+    public static String getPacoteAtual() {
+        return pacoteAtual;
+    }
+
+    /** Devolve o evento pendente uma única vez quando o tempo acabou enquanto a criança estava fora. */
     public static String consumirEvento() {
         String e = eventoPendente;
         eventoPendente = null;
@@ -83,6 +99,22 @@ public class CinemaService extends Service {
 
     public static void iniciar(Context ctx, String nome, int segundos, String servidor) {
         Intent i = new Intent(ctx, CinemaService.class);
+        i.putExtra(EXTRA_MODO, MODO_CINEMA);
+        i.putExtra(EXTRA_PACOTE, "");
+        i.putExtra(EXTRA_NOME, nome);
+        i.putExtra(EXTRA_SEGUNDOS, segundos);
+        i.putExtra(EXTRA_SERVIDOR, servidor);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ctx.startForegroundService(i);
+        } else {
+            ctx.startService(i);
+        }
+    }
+
+    public static void iniciarApp(Context ctx, String pacote, String nome, int segundos, String servidor) {
+        Intent i = new Intent(ctx, CinemaService.class);
+        i.putExtra(EXTRA_MODO, MODO_APP);
+        i.putExtra(EXTRA_PACOTE, pacote != null ? pacote.trim() : "");
         i.putExtra(EXTRA_NOME, nome);
         i.putExtra(EXTRA_SEGUNDOS, segundos);
         i.putExtra(EXTRA_SERVIDOR, servidor);
@@ -110,17 +142,27 @@ public class CinemaService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        modo = MODO_CINEMA;
+        pacote = "";
         if (intent != null) {
+            String m = intent.getStringExtra(EXTRA_MODO);
+            if (MODO_APP.equals(m)) modo = MODO_APP;
+            String p = intent.getStringExtra(EXTRA_PACOTE);
+            if (p != null) pacote = p.trim();
             String n = intent.getStringExtra(EXTRA_NOME);
             if (n != null && !n.trim().isEmpty()) nome = n.trim();
+            else nome = MODO_APP.equals(modo) ? "App" : "Desenho";
             restante = Math.max(0, intent.getIntExtra(EXTRA_SEGUNDOS, 0));
             String s = intent.getStringExtra(EXTRA_SERVIDOR);
             if (isServidorLocalValido(s)) {
                 servidor = s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
             }
         }
+        modoAtual = modo;
+        pacoteAtual = pacote;
         criarCanal();
-        Notification n = montarNotificacao("🎬 Hora do desenho: " + nome, textoRestante(), true);
+        String titulo = MODO_APP.equals(modo) ? ("🎮 " + nome) : ("🎬 Hora do desenho: " + nome);
+        Notification n = montarNotificacao(titulo, textoRestante(), true, null);
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_CONTANDO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
@@ -173,7 +215,11 @@ public class CinemaService extends Service {
         }
         if (!avisouDoisMinutos && restante <= 120) {
             avisouDoisMinutos = true;
-            falar("Faltam dois minutinhos para acabar o desenho!");
+            if (MODO_APP.equals(modo)) {
+                falar("Faltam dois minutinhos para acabar o tempo no " + nome + "!");
+            } else {
+                falar("Faltam dois minutinhos para acabar o desenho!");
+            }
         }
         atualizarNotificacao();
         handler.postDelayed(this::passo, Math.min(INTERVALO_MS, restante * 1000L + 300L));
@@ -182,24 +228,30 @@ public class CinemaService extends Service {
     private void terminar() {
         contando = false;
         acabou = true;
-        eventoPendente = "fim";
-        falar("O desenho acabou! Vamos voltar para o Jarvis.");
+        final String evFim = MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim";
+        eventoPendente = evFim;
+        if (MODO_APP.equals(modo)) {
+            falar("O tempo no " + nome + " acabou! Vamos voltar para o Jarvis.");
+        } else {
+            falar("O desenho acabou! Vamos voltar para o Jarvis.");
+        }
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.notify(NOTIF_ACABOU, montarNotificacao("⏰ O desenho acabou!", "Toque para voltar para o Jarvis.", false));
+            String tituloFim = MODO_APP.equals(modo) ? ("⏰ Tempo acabou: " + nome) : "⏰ O desenho acabou!";
+            nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, "Toque para voltar para o Jarvis.", false, evFim));
         }
-        trazerJarvisParaFrente();
+        trazerJarvisParaFrente(evFim);
         // espera a voz terminar antes de desligar o serviço
         handler.postDelayed(this::stopSelf, 4500L);
     }
 
-    private void trazerJarvisParaFrente() {
+    private void trazerJarvisParaFrente(String evFim) {
         try {
             Intent i = new Intent(this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                     | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                     | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            i.putExtra(EXTRA_EVENTO, "fim");
+            i.putExtra(EXTRA_EVENTO, evFim);
             startActivity(i);
         } catch (Exception ignored) {
             // Sem permissão para abrir por cima: ficam a voz e a notificação.
@@ -209,13 +261,20 @@ public class CinemaService extends Service {
     private JSONObject enviarTick(int segundos) {
         HttpURLConnection con = null;
         try {
-            con = (HttpURLConnection) new URL(servidor + "/api/media/tick").openConnection();
+            final boolean isApp = MODO_APP.equals(modo) && pacote != null && !pacote.isEmpty();
+            final String endpoint = isApp ? "/api/apps/tick" : "/api/media/tick";
+            con = (HttpURLConnection) new URL(servidor + endpoint).openConnection();
             con.setRequestMethod("POST");
             con.setConnectTimeout(4000);
             con.setReadTimeout(4000);
             con.setDoOutput(true);
             con.setRequestProperty("Content-Type", "application/json");
-            byte[] corpo = ("{\"seconds\":" + segundos + "}").getBytes(StandardCharsets.UTF_8);
+            JSONObject payload = new JSONObject();
+            payload.put("seconds", segundos);
+            if (isApp) {
+                payload.put("pacote", pacote);
+            }
+            byte[] corpo = payload.toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream os = con.getOutputStream()) {
                 os.write(corpo);
             }
@@ -242,7 +301,8 @@ public class CinemaService extends Service {
     private void atualizarNotificacao() {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.notify(NOTIF_CONTANDO, montarNotificacao("🎬 Hora do desenho: " + nome, textoRestante(), true));
+            String titulo = MODO_APP.equals(modo) ? ("🎮 " + nome) : ("🎬 Hora do desenho: " + nome);
+            nm.notify(NOTIF_CONTANDO, montarNotificacao(titulo, textoRestante(), true, null));
         }
     }
 
@@ -279,10 +339,10 @@ public class CinemaService extends Service {
     }
 
     @SuppressWarnings("deprecation")
-    private Notification montarNotificacao(String titulo, String texto, boolean fixa) {
+    private Notification montarNotificacao(String titulo, String texto, boolean fixa, String eventoFim) {
         Intent abrir = new Intent(this, MainActivity.class);
         abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        if (!fixa) abrir.putExtra(EXTRA_EVENTO, "fim");
+        if (!fixa) abrir.putExtra(EXTRA_EVENTO, eventoFim != null ? eventoFim : "fim");
         int flagsPi = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flagsPi |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getActivity(this, fixa ? 0 : 1, abrir, flagsPi);

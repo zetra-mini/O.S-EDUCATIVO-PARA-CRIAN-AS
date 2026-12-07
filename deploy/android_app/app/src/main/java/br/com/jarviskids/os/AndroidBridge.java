@@ -7,6 +7,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -23,14 +27,21 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Ponte nativa entre o WebView e os recursos de hardware/SO do Android (window.AndroidOS).
@@ -417,6 +428,151 @@ public class AndroidBridge implements SensorEventListener {
     @JavascriptInterface
     public void pararCinema() {
         CinemaService.parar(activity);
+    }
+
+    // ------------------------------------------------------------------
+    // APPS INSTALADOS NO CELULAR COM TEMPORIZADOR (WHITELIST DOS PAIS)
+    // ------------------------------------------------------------------
+    private String drawableParaDataUrl(Drawable drawable) {
+        if (drawable == null) return "";
+        Bitmap bmp = null;
+        try {
+            final int size = 48;
+            bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            drawable.setBounds(0, 0, size, size);
+            drawable.draw(canvas);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.PNG, 90, baos);
+            byte[] bytes = baos.toByteArray();
+            if (bytes.length > 90000) return "";
+            return "data:image/png;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+        } catch (Exception ignored) {
+            return "";
+        } finally {
+            if (bmp != null && !bmp.isRecycled()) {
+                bmp.recycle();
+            }
+        }
+    }
+
+    /** Lista todos os apps com ícone no launcher instalados neste aparelho Android (Android 7–15). */
+    @JavascriptInterface
+    public String listarAppsInstalados() {
+        JSONArray arr = new JSONArray();
+        try {
+            PackageManager pm = activity.getPackageManager();
+            Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+            mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> lista = pm.queryIntentActivities(mainIntent, 0);
+            if (lista == null) return "[]";
+
+            String meuPacote = activity.getPackageName();
+            Set<String> vistos = new HashSet<String>();
+            List<ResolveInfo> unicos = new ArrayList<ResolveInfo>();
+            for (ResolveInfo ri : lista) {
+                if (ri == null || ri.activityInfo == null) continue;
+                String pkg = ri.activityInfo.packageName;
+                if (pkg == null || pkg.isEmpty() || pkg.equals(meuPacote) || vistos.contains(pkg)) {
+                    continue;
+                }
+                vistos.add(pkg);
+                unicos.add(ri);
+            }
+
+            Collections.sort(unicos, (a, b) -> {
+                String na = String.valueOf(a.loadLabel(pm));
+                String nb = String.valueOf(b.loadLabel(pm));
+                return na.compareToIgnoreCase(nb);
+            });
+
+            for (ResolveInfo ri : unicos) {
+                try {
+                    String pkg = ri.activityInfo.packageName;
+                    CharSequence lbl = ri.loadLabel(pm);
+                    String nome = (lbl != null && lbl.length() > 0) ? lbl.toString().trim() : pkg;
+                    String icone = drawableParaDataUrl(ri.loadIcon(pm));
+                    JSONObject obj = new JSONObject();
+                    obj.put("pacote", pkg);
+                    obj.put("nome", nome);
+                    obj.put("icone", icone);
+                    arr.put(obj);
+                } catch (Exception ignored) {
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return arr.toString();
+    }
+
+    /** Abre um app instalado aprovado pelos pais e liga o cronômetro nativo por app (CinemaService). */
+    @JavascriptInterface
+    public boolean iniciarAppControlado(String pacote, String nome, int segundos, String servidor) {
+        if (pacote == null || pacote.trim().isEmpty() || segundos <= 0) return false;
+        final String pkg = pacote.trim();
+        if (pkg.equals(activity.getPackageName())) return false;
+        final String titulo = (nome != null && !nome.trim().isEmpty()) ? nome.trim() : pkg;
+
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).garantirPacoteNoKiosk(pkg);
+        }
+
+        Intent launch = null;
+        try {
+            launch = activity.getPackageManager().getLaunchIntentForPackage(pkg);
+        } catch (Exception ignored) {
+        }
+        if (launch == null) return false;
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        final Intent intentFinal = launch;
+
+        try {
+            CinemaService.iniciarApp(activity, pkg, titulo, segundos, servidor);
+        } catch (Exception e) {
+            return false;
+        }
+        activity.runOnUiThread(() -> {
+            try {
+                activity.startActivity(intentFinal);
+            } catch (Exception e) {
+                CinemaService.parar(activity);
+                dispatchJs("if(window.onAppExternoVoltou)window.onAppExternoVoltou(" + JSONObject.quote("app_erro:" + pkg) + ");");
+                return;
+            }
+            webView.postDelayed(() -> {
+                if (activity.hasWindowFocus() && CinemaService.isContando()) {
+                    CinemaService.parar(activity);
+                    dispatchJs("if(window.onAppExternoVoltou)window.onAppExternoVoltou(" + JSONObject.quote("app_erro:" + pkg) + ");");
+                }
+            }, 4000L);
+        });
+        return true;
+    }
+
+    @JavascriptInterface
+    public void pararAppControlado() {
+        CinemaService.parar(activity);
+    }
+
+    @JavascriptInterface
+    public boolean appControladoContando() {
+        return CinemaService.isContando() && CinemaService.MODO_APP.equals(CinemaService.getModoAtual());
+    }
+
+    /** Sincroniza os pacotes liberados pelos pais na whitelist do Modo Empresarial (LockTask). */
+    @JavascriptInterface
+    public void atualizarAppsLockTask(String pacotesJson) {
+        if (!(activity instanceof MainActivity)) return;
+        try {
+            JSONArray arr = new JSONArray(pacotesJson != null ? pacotesJson : "[]");
+            List<String> lista = new ArrayList<String>();
+            for (int i = 0; i < arr.length(); i++) {
+                String p = arr.optString(i, "").trim();
+                if (!p.isEmpty()) lista.add(p);
+            }
+            activity.runOnUiThread(() -> ((MainActivity) activity).atualizarPacotesPermitidosKiosk(lista));
+        } catch (Exception ignored) {
+        }
     }
 
     /** O Jarvis consegue se colocar na frente do vídeo quando o tempo acaba? */

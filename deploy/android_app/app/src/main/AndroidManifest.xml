@@ -25,6 +25,10 @@
         <package android:name="com.google.android.apps.youtube.kids" />
         <package android:name="com.google.android.youtube" />
         <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
         <intent>

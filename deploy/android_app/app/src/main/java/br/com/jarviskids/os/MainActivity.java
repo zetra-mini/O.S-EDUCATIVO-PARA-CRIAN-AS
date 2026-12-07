@@ -34,6 +34,7 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -42,8 +43,10 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends Activity {
 
@@ -54,6 +57,7 @@ public class MainActivity extends Activity {
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_APP_MODE = "app_mode";
     private static final String KEY_KIOSK_AUTOBOOT = "kiosk_autoboot";
+    private static final String KEY_ALLOWED_PACKAGES = "allowed_kiosk_packages";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
     private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/";
 
@@ -152,8 +156,12 @@ public class MainActivity extends Activity {
             }
         }
         if (CinemaService.isContando()) {
+            boolean eraApp = CinemaService.MODO_APP.equals(CinemaService.getModoAtual());
+            String pkg = CinemaService.getPacoteAtual();
             CinemaService.parar(this);
-            if (evento == null) evento = "voltou";
+            if (evento == null) {
+                evento = eraApp ? ("app_voltou:" + (pkg != null ? pkg : "")) : "voltou";
+            }
         }
         if (evento != null) {
             cinemaEventoPendente = evento;
@@ -166,7 +174,10 @@ public class MainActivity extends Activity {
     private void entregarEventoCinemaNoWebView(long atrasoMs) {
         final String ev = cinemaEventoPendente;
         if (ev == null || webView == null) return;
-        final String js = "(function(){if(typeof window.onCinemaVoltou==='function'){window.onCinemaVoltou('" + ev + "');return 'ok';}return 'wait';})();";
+        final String quoted = JSONObject.quote(ev);
+        final String js = ev.startsWith("app_")
+                ? "(function(){if(typeof window.onAppExternoVoltou==='function'){window.onAppExternoVoltou(" + quoted + ");return 'ok';}return 'wait';})();"
+                : "(function(){if(typeof window.onCinemaVoltou==='function'){window.onCinemaVoltou(" + quoted + ");return 'ok';}return 'wait';})();";
         webView.postDelayed(() -> {
             if (webView == null || cinemaEventoPendente == null) return;
             webView.evaluateJavascript(js, res -> {
@@ -204,6 +215,69 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String[] montarPacotesLockTask() {
+        Set<String> pkgs = new LinkedHashSet<String>();
+        pkgs.add(getPackageName());
+        pkgs.add(AndroidBridge.PKG_YOUTUBE_KIDS);
+        pkgs.add(AndroidBridge.PKG_NETFLIX);
+        try {
+            String raw = prefs.getString(KEY_ALLOWED_PACKAGES, "[]");
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                String p = arr.optString(i, "").trim();
+                if (!p.isEmpty()) pkgs.add(p);
+            }
+        } catch (Exception ignored) {
+        }
+        return pkgs.toArray(new String[0]);
+    }
+
+    public void atualizarPacotesPermitidosKiosk(List<String> pacotes) {
+        try {
+            JSONArray arr = new JSONArray();
+            if (pacotes != null) {
+                for (String p : pacotes) {
+                    if (p != null && !p.trim().isEmpty()) arr.put(p.trim());
+                }
+            }
+            prefs.edit().putString(KEY_ALLOWED_PACKAGES, arr.toString()).apply();
+            aplicarLockTaskPackagesSeDeviceOwner();
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void garantirPacoteNoKiosk(String pacote) {
+        if (pacote == null || pacote.trim().isEmpty()) return;
+        try {
+            String pkg = pacote.trim();
+            JSONArray arr = new JSONArray(prefs.getString(KEY_ALLOWED_PACKAGES, "[]"));
+            boolean existe = false;
+            for (int i = 0; i < arr.length(); i++) {
+                if (pkg.equals(arr.optString(i, ""))) {
+                    existe = true;
+                    break;
+                }
+            }
+            if (!existe) {
+                arr.put(pkg);
+                prefs.edit().putString(KEY_ALLOWED_PACKAGES, arr.toString()).apply();
+            }
+            aplicarLockTaskPackagesSeDeviceOwner();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void aplicarLockTaskPackagesSeDeviceOwner() {
+        try {
+            DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (dpm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
+                ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
+                dpm.setLockTaskPackages(admin, montarPacotesLockTask());
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private void ativarModoEmpresarialSeAutorizado() {
         try {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -211,9 +285,8 @@ public class MainActivity extends Activity {
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
             boolean ativarKiosk = isModoKiosk() && servidorPronto && !kioskPausado;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
-                // YouTube Kids e Netflix podem abrir dentro do Modo Empresarial (Hora do Desenho)
-                dpm.setLockTaskPackages(admin, new String[]{
-                        getPackageName(), AndroidBridge.PKG_YOUTUBE_KIDS, AndroidBridge.PKG_NETFLIX});
+                // YouTube Kids, Netflix e todos os apps liberados pelos pais podem abrir no Modo Empresarial
+                dpm.setLockTaskPackages(admin, montarPacotesLockTask());
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     dpm.setStatusBarDisabled(admin, ativarKiosk);
                 }

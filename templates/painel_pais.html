@@ -507,7 +507,7 @@
       <button type="button" class="drawer-item" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')">🎁 Tesouros & Recompensas</button>
       <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')">🤖 Motores de IA & Provedores</button>
       <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')">👦 Filho & Voz Neural</button>
-      <button type="button" class="drawer-item" data-tab="midia" onclick="selectMobileAdminTab('midia')">🎬 Cinema & Horários</button>
+      <button type="button" class="drawer-item" data-tab="midia" onclick="selectMobileAdminTab('midia')">🎬 Cinema & Apps</button>
       <button type="button" class="drawer-item" data-tab="livros" onclick="selectMobileAdminTab('livros')">📚 Histórias & Desenvolvimento</button>
       <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')">🌐 Conexão Remota</button>
       <button type="button" class="drawer-item" data-tab="hardware" onclick="selectMobileAdminTab('hardware')">💻 Hardware & Energia</button>
@@ -531,7 +531,7 @@
     <button type="button" class="tab-btn" onclick="switchAdminTab('tesouros')">🎁 Tesouros & Recompensas</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🤖 Motores de IA & Provedores</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">👦 Filho & Voz Neural</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">🎬 Cinema & Horários</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">🎬 Cinema & Apps</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('livros')">📚 Histórias & Desenvolvimento</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">🌐 Conexão Remota</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('hardware')">💻 Hardware & Energia</button>
@@ -997,6 +997,99 @@
       <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="salvarConfiguracoesAdmin()">
         💾 Salvar Regras de Cinema
       </button>
+    </div>
+
+    <!-- APPS INSTALADOS NO CELULAR COM TEMPORIZADOR (WHITELIST DOS PAIS) -->
+    <div class="card" id="adm-apps-android-card">
+      <div class="card-title">📱 Apps Instalados no Celular (Jogos & Temporizador)</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        Escolha quais aplicativos instalados no celular podem aparecer para a criança em <b>Jogos → Brincar → 📱 Meus Apps</b>.
+        Cada app tem seu próprio limite diário de minutos, aviso em voz alta faltando 2 minutos e retorno automático ao Jarvis (também liberado no Modo Empresarial).
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">
+        <button type="button" class="btn btn-primary" style="padding:10px 14px; font-size:0.9rem;" onclick="carregarAppsAndroidAdmin(true)">
+          🔄 Carregar Apps do Celular
+        </button>
+        <button type="button" class="media-tab-btn active" id="adm-apps-tab-lib" onclick="definirFiltroAppsAdmin('liberados')">
+          ✅ Liberados (<span id="adm-apps-count-lib">0</span>)
+        </button>
+        <button type="button" class="media-tab-btn" id="adm-apps-tab-todos" onclick="definirFiltroAppsAdmin('instalados')">
+          📱 Todos do Celular (<span id="adm-apps-count-inst">0</span>)
+        </button>
+      </div>
+
+      <input id="adm-apps-busca" placeholder="🔍 Buscar aplicativo instalado pelo nome ou pacote..." oninput="renderizarAppsAndroidAdmin()" style="margin-top:4px;" />
+
+      <!-- EDITOR DE REGRAS DO APP SELECIONADO -->
+      <div id="adm-app-editor" style="display:none; background:#071120; border:2px solid #38bdf8; border-radius:14px; padding:14px; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div id="adm-app-ed-icone" style="width:48px; height:48px; border-radius:12px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:1.8rem; overflow:hidden; flex:0 0 auto;">📱</div>
+          <div style="min-width:0; flex:1;">
+            <div id="adm-app-ed-titulo" style="font-weight:900; color:#fff; font-size:1.05rem;">Configurar App</div>
+            <div id="adm-app-ed-pacote" style="font-size:0.78rem; color:#94a3b8; word-break:break-all;"></div>
+          </div>
+        </div>
+        <input type="hidden" id="adm-app-ed-pkg" />
+        <input type="hidden" id="adm-app-ed-ico-data" />
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+          <div>
+            <label style="font-size:0.82rem; color:#cbd5e1; font-weight:700;">Nome mostrado para a criança:</label>
+            <input id="adm-app-ed-nome" style="margin-top:4px;" maxlength="60" />
+          </div>
+          <div>
+            <label style="font-size:0.82rem; color:var(--gold); font-weight:700;">Limite diário (minutos):</label>
+            <input id="adm-app-ed-limite" type="number" min="1" max="240" value="20" style="margin-top:4px;" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=10">10m</button>
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=15">15m</button>
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=20">20m</button>
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=30">30m</button>
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=45">45m</button>
+          <button type="button" class="media-tab-btn" onclick="document.getElementById('adm-app-ed-limite').value=60">60m</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+          <div>
+            <label style="font-size:0.82rem; color:#cbd5e1; font-weight:700;">Horário início (opcional, HH:MM):</label>
+            <input id="adm-app-ed-ini" placeholder="Livre (ex.: 09:00)" style="margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:0.82rem; color:#cbd5e1; font-weight:700;">Horário fim (opcional, HH:MM):</label>
+            <input id="adm-app-ed-fim" placeholder="Livre (ex.: 20:00)" style="margin-top:4px;" />
+          </div>
+        </div>
+
+        <label style="color:#4ade80; font-weight:700; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.88rem;">
+          <input type="checkbox" id="adm-app-ed-livro" style="width:18px; height:18px; flex:0 0 auto;" />
+          📚 Exigir 1 historinha lida hoje antes de liberar este app
+        </label>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+          <button type="button" class="btn btn-success" style="flex:1; min-width:140px;" onclick="salvarAppAndroidAdmin()">💾 Salvar e Liberar</button>
+          <button type="button" class="btn" style="background:#334155; color:#fff;" onclick="fecharEditorAppAndroid()">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="adm-apps-lista" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="color:#94a3b8; text-align:center; padding:14px;">Abra esta aba no celular para listar os apps instalados ou gerencie os apps já liberados.</div>
+      </div>
+
+      <details style="margin-top:4px; background:#071120; border:1px solid #1e293b; border-radius:12px; padding:10px 12px;">
+        <summary style="cursor:pointer; font-weight:800; color:#7dd3fc; font-size:0.86rem;">➕ Adicionar aplicativo pelo pacote manualmente (uso via PC / remoto)</summary>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-top:10px;">
+          <input id="adm-app-man-pkg" placeholder="Pacote (ex.: com.duolingo)" />
+          <input id="adm-app-man-nome" placeholder="Nome (ex.: Duolingo)" />
+          <input id="adm-app-man-lim" type="number" min="1" max="240" value="20" placeholder="Minutos" />
+        </div>
+        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:9px 14px; font-size:0.88rem;" onclick="adicionarAppManualAdmin()">
+          ➕ Adicionar App
+        </button>
+      </details>
     </div>
   </div>
 
@@ -1652,6 +1745,7 @@
       if (tabId === 'missoes') carregarMissoesAdmin();
       if (tabId === 'arte') carregarArteAdmin();
       if (tabId === 'status') carregarLinhaTempoAdmin();
+      if (tabId === 'midia') { atualizarCardCinemaAndroid(); carregarAppsAndroidAdmin(false); }
     }
 
     function showToast(msg) {
@@ -2091,6 +2185,315 @@
     }
     function abrirDetalhesAppAndroidPais() {
       try { window.AndroidOS.abrirDetalhesAppAndroid(); } catch (e) {}
+    }
+
+    // ---- Apps Instalados no Celular (Whitelist + Temporizador por App) ----
+    let appsAdminLiberadosCache = [];
+    let appsAdminInstaladosCache = [];
+    let appsAdminFiltro = 'liberados';
+
+    function sincronizarPacotesLockTaskPais(pacotes) {
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.atualizarAppsLockTask === 'function' && Array.isArray(pacotes)) {
+          window.AndroidOS.atualizarAppsLockTask(JSON.stringify(pacotes));
+        }
+      } catch (e) {}
+    }
+
+    function definirFiltroAppsAdmin(filtro) {
+      appsAdminFiltro = filtro === 'instalados' ? 'instalados' : 'liberados';
+      const bLib = document.getElementById('adm-apps-tab-lib');
+      const bTod = document.getElementById('adm-apps-tab-todos');
+      if (bLib) bLib.classList.toggle('active', appsAdminFiltro === 'liberados');
+      if (bTod) bTod.classList.toggle('active', appsAdminFiltro === 'instalados');
+      renderizarAppsAndroidAdmin();
+    }
+
+    async function carregarAppsAndroidAdmin(relerCelular = false) {
+      const box = document.getElementById('adm-apps-lista');
+      if (!box) return;
+
+      // 1. Lê apps instalados do Android nativo (quando aberto no APK)
+      if ((relerCelular || !appsAdminInstaladosCache.length)
+          && window.AndroidOS && typeof window.AndroidOS.listarAppsInstalados === 'function') {
+        try {
+          const bruto = window.AndroidOS.listarAppsInstalados();
+          const parsed = JSON.parse(bruto || '[]');
+          if (Array.isArray(parsed)) appsAdminInstaladosCache = parsed;
+        } catch (e) {}
+      }
+
+      // 2. Busca whitelist + uso diário no servidor
+      try {
+        const res = await fetch('/api/admin/apps', { cache: 'no-store' });
+        if (res.status === 401) {
+          box.innerHTML = '<div style="color:#fbbf24; padding:12px;">🔒 Entre no painel com o PIN dos pais para gerenciar os aplicativos.</div>';
+          return;
+        }
+        const data = await res.json();
+        appsAdminLiberadosCache = (data && Array.isArray(data.apps)) ? data.apps : [];
+        sincronizarPacotesLockTaskPais((data && data.pacotes_ativos) || []);
+      } catch (e) {
+        box.innerHTML = '<div style="color:#f87171; padding:12px;">Falha ao carregar lista de apps liberados.</div>';
+        return;
+      }
+
+      const cLib = document.getElementById('adm-apps-count-lib');
+      const cInst = document.getElementById('adm-apps-count-inst');
+      if (cLib) cLib.textContent = String(appsAdminLiberadosCache.length);
+      if (cInst) cInst.textContent = String(appsAdminInstaladosCache.length);
+
+      // Se ainda não há nenhum app liberado e estamos no celular, já mostra a lista do celular para facilitar!
+      if (!appsAdminLiberadosCache.length && appsAdminInstaladosCache.length && relerCelular) {
+        appsAdminFiltro = 'instalados';
+        const bLib = document.getElementById('adm-apps-tab-lib');
+        const bTod = document.getElementById('adm-apps-tab-todos');
+        if (bLib) bLib.classList.remove('active');
+        if (bTod) bTod.classList.add('active');
+      }
+
+      renderizarAppsAndroidAdmin();
+    }
+
+    function renderizarAppsAndroidAdmin() {
+      const box = document.getElementById('adm-apps-lista');
+      if (!box) return;
+      const busca = (document.getElementById('adm-apps-busca')?.value || '').trim().toLowerCase();
+      const iconeOk = (u) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || ''));
+      const porPkg = {};
+      appsAdminLiberadosCache.forEach(a => { porPkg[a.pacote] = a; });
+      const instPorPkg = {};
+      appsAdminInstaladosCache.forEach(a => { instPorPkg[a.pacote] = a; });
+
+      if (appsAdminFiltro === 'liberados') {
+        const filtrados = appsAdminLiberadosCache.filter(a =>
+          !busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)
+        );
+        if (!filtrados.length) {
+          const dica = appsAdminInstaladosCache.length
+            ? 'Nenhum app liberado ainda. Toque em <b>"📱 Todos do Celular"</b> acima para escolher os jogos!'
+            : 'Nenhum app liberado ainda. Abra esta aba no celular (APK) e toque em <b>"🔄 Carregar Apps do Celular"</b>.';
+          box.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:16px; line-height:1.45;">${dica}</div>`;
+          return;
+        }
+        box.innerHTML = filtrados.map(a => {
+          const ic = iconeOk(a.icone) ? a.icone : (instPorPkg[a.pacote] && iconeOk(instPorPkg[a.pacote].icone) ? instPorPkg[a.pacote].icone : '');
+          const fig = ic
+            ? `<img src="${ic}" alt="" style="width:46px; height:46px; object-fit:contain; border-radius:12px; background:#0f172a;" />`
+            : '<div style="width:46px; height:46px; border-radius:12px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">📱</div>';
+          const remMin = Math.ceil(Math.max(0, Number(a.remaining_sec) || 0) / 60);
+          const totMin = Math.round(Math.max(0, Number(a.total_sec) || 0) / 60);
+          const statusBadge = a.bloqueado_hoje
+            ? '<span style="background:#7f1d1d; color:#fecaca; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">🚫 Travado hoje</span>'
+            : (remMin <= 0
+                ? '<span style="background:#991b1b; color:#fecaca; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏰ Tempo esgotado hoje</span>'
+                : `<span style="background:#065f46; color:#bbf7d0; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏱ Restam ${remMin}m de ${totMin}m</span>`);
+          const extras = [
+            a.minutos_bonus ? `🎁 +${a.minutos_bonus}m bônus` : '',
+            a.schedule ? `🕓 ${a.schedule}` : '',
+            a.exigir_livro ? '📚 Exige 1 livro' : ''
+          ].filter(Boolean).map(t => `<span style="background:#1e293b; color:#cbd5e1; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700;">${escHtml(t)}</span>`).join(' ');
+          const pkgEsc = escHtml(a.pacote);
+          return `
+            <div style="background:#071120; border:1.5px solid #1e3a5f; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${fig}
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:900; color:#fff; font-size:1rem;">${escHtml(a.nome)}</div>
+                  <div style="font-size:0.74rem; color:#64748b; word-break:break-all;">${pkgEsc}</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">${statusBadge} ${extras}</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-success" style="padding:7px 11px; font-size:0.82rem;" onclick="bonusAppAndroidAdmin('${pkgEsc}', 15)">🎁 +15m</button>
+                ${a.bloqueado_hoje
+                  ? `<button type="button" class="btn btn-primary" style="padding:7px 11px; font-size:0.82rem;" onclick="destravarAppAndroidAdmin('${pkgEsc}', true)">🔓 Destravar</button>`
+                  : `<button type="button" class="btn btn-warning" style="padding:7px 11px; font-size:0.82rem;" onclick="travarAppAndroidAdmin('${pkgEsc}')">🚫 Travar hoje</button>`}
+                <button type="button" class="btn" style="background:#1e293b; color:#e2e8f0; padding:7px 11px; font-size:0.82rem;" onclick="abrirEditorAppAndroid('${pkgEsc}')">⚙️ Editar</button>
+                <button type="button" class="btn btn-danger" style="padding:7px 11px; font-size:0.82rem;" onclick="removerAppAndroidAdmin('${pkgEsc}')">🗑️</button>
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
+
+      // Aba "Todos do Celular"
+      if (!appsAdminInstaladosCache.length) {
+        box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:16px; line-height:1.45;">Esta lista automática aparece quando o Painel dos Pais é aberto no celular (APK Android). Pelo PC, use a opção manual abaixo.</div>';
+        return;
+      }
+      const instFiltrados = appsAdminInstaladosCache.filter(a =>
+        !busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)
+      );
+      if (!instFiltrados.length) {
+        box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:14px;">Nenhum app encontrado para essa busca.</div>';
+        return;
+      }
+      box.innerHTML = instFiltrados.map(a => {
+        const ja = porPkg[a.pacote];
+        const fig = iconeOk(a.icone)
+          ? `<img src="${a.icone}" alt="" style="width:42px; height:42px; object-fit:contain; border-radius:10px; background:#0f172a; flex:0 0 auto;" />`
+          : '<div style="width:42px; height:42px; border-radius:10px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex:0 0 auto;">📱</div>';
+        const pkgEsc = escHtml(a.pacote);
+        return `
+          <div style="background:#071120; border:1px solid ${ja ? '#10b981' : '#1e293b'}; border-radius:12px; padding:10px 12px; display:flex; align-items:center; gap:10px;">
+            ${fig}
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:800; color:#fff; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.nome)}</div>
+              <div style="font-size:0.72rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${pkgEsc}</div>
+            </div>
+            <button type="button" class="btn ${ja ? 'btn-primary' : 'btn-success'}" style="padding:8px 12px; font-size:0.82rem; flex:0 0 auto;" onclick="abrirEditorAppAndroid('${pkgEsc}')">
+              ${ja ? `⚙️ ${ja.limite_minutos}m` : '✅ Liberar'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function abrirEditorAppAndroid(pacote) {
+      const salvo = appsAdminLiberadosCache.find(x => x.pacote === pacote);
+      const inst = appsAdminInstaladosCache.find(x => x.pacote === pacote);
+      const base = salvo || inst;
+      if (!base) return;
+      const ic = (salvo && salvo.icone) || (inst && inst.icone) || '';
+      const ed = document.getElementById('adm-app-editor');
+      if (!ed) return;
+      document.getElementById('adm-app-ed-pkg').value = base.pacote;
+      document.getElementById('adm-app-ed-ico-data').value = ic;
+      document.getElementById('adm-app-ed-titulo').textContent = salvo ? `Editar: ${base.nome}` : `Liberar: ${base.nome}`;
+      document.getElementById('adm-app-ed-pacote').textContent = base.pacote;
+      document.getElementById('adm-app-ed-nome').value = base.nome || '';
+      document.getElementById('adm-app-ed-limite').value = salvo ? salvo.limite_minutos : 20;
+      document.getElementById('adm-app-ed-ini').value = salvo ? (salvo.horario_inicio || '') : '';
+      document.getElementById('adm-app-ed-fim').value = salvo ? (salvo.horario_fim || '') : '';
+      document.getElementById('adm-app-ed-livro').checked = !!(salvo && salvo.exigir_livro);
+      const boxIco = document.getElementById('adm-app-ed-icone');
+      if (boxIco) {
+        boxIco.innerHTML = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(ic)
+          ? `<img src="${ic}" alt="" style="width:42px; height:42px; object-fit:contain;" />`
+          : '📱';
+      }
+      ed.style.display = 'flex';
+      ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function fecharEditorAppAndroid() {
+      const ed = document.getElementById('adm-app-editor');
+      if (ed) ed.style.display = 'none';
+    }
+
+    async function salvarAppAndroidAdmin() {
+      const payload = {
+        pacote: (document.getElementById('adm-app-ed-pkg')?.value || '').trim(),
+        nome: (document.getElementById('adm-app-ed-nome')?.value || '').trim(),
+        icone: (document.getElementById('adm-app-ed-ico-data')?.value || '').trim(),
+        limite_minutos: parseInt(document.getElementById('adm-app-ed-limite')?.value, 10) || 20,
+        horario_inicio: (document.getElementById('adm-app-ed-ini')?.value || '').trim(),
+        horario_fim: (document.getElementById('adm-app-ed-fim')?.value || '').trim(),
+        exigir_livro: !!document.getElementById('adm-app-ed-livro')?.checked,
+        ativo: true
+      };
+      try {
+        const res = await fetch('/api/admin/apps/salvar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) {
+          showToast('⚠️ ' + (d.erro || 'Erro ao salvar app.'));
+          return;
+        }
+        fecharEditorAppAndroid();
+        sincronizarPacotesLockTaskPais(d.pacotes_ativos || []);
+        showToast(`✅ ${payload.nome || payload.pacote} liberado (${payload.limite_minutos}m/dia)!`);
+        appsAdminFiltro = 'liberados';
+        definirFiltroAppsAdmin('liberados');
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) {
+        showToast('Erro de comunicação ao salvar app.');
+      }
+    }
+
+    async function adicionarAppManualAdmin() {
+      const pacote = (document.getElementById('adm-app-man-pkg')?.value || '').trim();
+      const nome = (document.getElementById('adm-app-man-nome')?.value || '').trim();
+      const limite = parseInt(document.getElementById('adm-app-man-lim')?.value, 10) || 20;
+      if (!pacote) { showToast('Informe o pacote Android (ex.: com.duolingo).'); return; }
+      try {
+        const res = await fetch('/api/admin/apps/salvar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote, nome, limite_minutos: limite, ativo: true })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Pacote inválido.')); return; }
+        document.getElementById('adm-app-man-pkg').value = '';
+        document.getElementById('adm-app-man-nome').value = '';
+        sincronizarPacotesLockTaskPais(d.pacotes_ativos || []);
+        showToast(`✅ ${d.app.nome} adicionado (${d.app.limite_minutos}m/dia)!`);
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) {
+        showToast('Erro ao adicionar app.');
+      }
+    }
+
+    async function bonusAppAndroidAdmin(pacote, minutes = 15) {
+      try {
+        const res = await fetch('/api/admin/apps/bonus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote, minutes })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Erro ao dar bônus.')); return; }
+        showToast(`🎁 +${minutes}m liberados para ${d.app.nome}!`);
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) { showToast('Erro ao dar bônus.'); }
+    }
+
+    async function travarAppAndroidAdmin(pacote) {
+      try {
+        const res = await fetch('/api/admin/apps/travar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Erro ao travar.')); return; }
+        showToast(`🚫 ${d.app.nome} travado por hoje!`);
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) { showToast('Erro ao travar app.'); }
+    }
+
+    async function destravarAppAndroidAdmin(pacote, zerarUso = false) {
+      try {
+        const res = await fetch('/api/admin/apps/destravar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote, zerar_uso: zerarUso })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Erro ao destravar.')); return; }
+        showToast(`🔓 ${d.app.nome} liberado novamente!`);
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) { showToast('Erro ao destravar app.'); }
+    }
+
+    async function removerAppAndroidAdmin(pacote) {
+      const item = appsAdminLiberadosCache.find(x => x.pacote === pacote);
+      if (!window.confirm(`Remover "${item ? item.nome : pacote}" dos apps liberados da criança?`)) return;
+      try {
+        const res = await fetch('/api/admin/apps/remover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Erro ao remover.')); return; }
+        sincronizarPacotesLockTaskPais(d.pacotes_ativos || []);
+        showToast('🗑️ App removido da lista da criança.');
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) { showToast('Erro ao remover app.'); }
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarCardCinemaAndroid(); });
     window.addEventListener('load', () => {

@@ -1,0 +1,260 @@
+/*
+ * JARVIS Kids OS — Meus Apps (criança de 4 anos)
+ * Compatível com WebView Android antigo (Chromium 79–86) e moderno (105+).
+ */
+.ka-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.ka-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ka-card {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 7px 0 #cbd5e1, 0 10px 20px rgba(0, 0, 0, 0.25);
+  margin-bottom: 6px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.ka-card:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+
+.ka-card.ka-travado {
+  background: #e2e8f0;
+  color: #475569;
+  box-shadow: 0 6px 0 #94a3b8;
+}
+
+.ka-card.ka-travado .ka-ico {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.ka-vazio {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.ka-ico-wrap {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+}
+
+.ka-ico {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+}
+
+.ka-ico-emoji {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.ka-nome {
+  font-size: clamp(0.92rem, 3.9vw, 1.12rem);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.12;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+}
+
+.ka-pill {
+  font-size: 0.8rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #16a34a;
+  line-height: 1.2;
+}
+
+.ka-pill.aviso {
+  background: #d97706;
+}
+
+.ka-pill.fim {
+  background: #dc2626;
+}
+
+.ka-pill.bloqueio {
+  background: #64748b;
+}
+
+.ka-pager {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 2px 0;
+}
+
+.ka-pager[hidden] {
+  display: none;
+}
+
+.ka-pager-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  width: 58px;
+  height: 48px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #cbd5e1;
+  font-size: 1.45rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ka-pager-btn:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+.ka-pager-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ka-pager-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.ka-pager-dots span.on {
+  width: 24px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+/* Tela de estado (jogando, tempo acabou, bloqueado ou sem apps) */
+.ka-estado {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 26px;
+  color: #ffffff;
+}
+
+.ka-estado-ico {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.ka-estado-ico img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+.ka-estado-emoji {
+  font-size: 4.2rem;
+  line-height: 1;
+}
+
+.ka-estado-titulo {
+  font-size: clamp(1.35rem, 6vw, 1.85rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.ka-estado-sub {
+  font-size: clamp(0.96rem, 4vw, 1.15rem);
+  color: #e2e8f0;
+  font-weight: 700;
+  max-width: 340px;
+  line-height: 1.35;
+}
+
+.ka-barra-wrap {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  height: 22px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.ka-barra-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #22c55e;
+  transition: width 0.3s ease;
+}
+
+.ka-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+@supports not (inset: 0) {
+  .ka-acoes > * {
+    margin: 5px;
+  }
+}

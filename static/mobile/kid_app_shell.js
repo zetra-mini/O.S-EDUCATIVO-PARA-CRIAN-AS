@@ -88,6 +88,7 @@
         { id: 'kid_sombras', kid: 'sombras', nome: 'Sombras', emoji: '👤' },
         { id: 'corrida_turbo', kid: 'corrida', nome: 'Corrida', emoji: '🏎️' },
         { id: 'circuito_neon', kid: 'cobrinha', nome: 'Cobrinha', emoji: '🐍' },
+        { id: 'meus_apps', kid: 'meus_apps', nome: 'Meus Apps', emoji: '📱' },
         { id: 'cinema', nome: 'Desenhos', emoji: '📺' },
         { id: 'defensor_galactico', nome: 'Naves', emoji: '🚀', avancado: true },
         { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
@@ -438,6 +439,7 @@
     openDinosaurFossilsGame: 'dinos',
     openTurboRacingGame: 'corrida',
     openChessAcademyGame: 'xadrez',
+    abrirMeusApps: 'meus_apps',
     abrirLojaTesouro: 'loja'
   };
   function substituirJogosAntigos() {

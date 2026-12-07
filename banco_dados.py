@@ -440,6 +440,37 @@ class DatabaseManager:
             """
         )
 
+        # 11.1 APPS INSTALADOS LIBERADOS PELOS PAIS NO CELULAR (WHITELIST + TEMPORIZADOR POR APP)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS apps_permitidos (
+                pacote TEXT PRIMARY KEY,
+                nome TEXT NOT NULL,
+                icone TEXT NOT NULL DEFAULT '',
+                ativo INTEGER NOT NULL DEFAULT 1,
+                limite_minutos INTEGER NOT NULL DEFAULT 20,
+                horario_inicio TEXT NOT NULL DEFAULT '',
+                horario_fim TEXT NOT NULL DEFAULT '',
+                exigir_livro INTEGER NOT NULL DEFAULT 0,
+                atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS uso_apps_diario (
+                data_iso TEXT NOT NULL,
+                pacote TEXT NOT NULL,
+                segundos_usados INTEGER NOT NULL DEFAULT 0,
+                minutos_bonus INTEGER NOT NULL DEFAULT 0,
+                bloqueado_hoje INTEGER NOT NULL DEFAULT 0,
+                atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (data_iso, pacote)
+            );
+            """
+        )
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_uso_apps_dia ON uso_apps_diario (data_iso);")
+
         # 12. LOGS DO SISTEMA & DIAGNÓSTICO DE FALHAS
         cursor.execute(
             """

@@ -62,9 +62,15 @@ class TestJogosClassicosKids(unittest.TestCase):
         reg2 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", self.js))
         reg3 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", g3))
         reg4 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_xadrez.js")))
-        self.assertEqual((reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3) | (reg4 & (reg1 | reg2 | reg3)), set())
+        reg5 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_apps.js")))
+        self.assertEqual(
+            (reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3)
+            | (reg4 & (reg1 | reg2 | reg3))
+            | (reg5 & (reg1 | reg2 | reg3 | reg4)),
+            set(),
+        )
         usados = set(re.findall(r"kid:\s*'([a-z0-9_]+)'", shell))
-        self.assertEqual(usados - (reg1 | reg2 | reg3 | reg4), set())
+        self.assertEqual(usados - (reg1 | reg2 | reg3 | reg4 | reg5), set())
         # deNovo nao deve fechar e reabrir o modal no mesmo tick
         self.assertNotIn("chamar('voltarTelaModal'); K.abrir(", g3)
 
@@ -78,6 +84,7 @@ class TestJogosClassicosKids(unittest.TestCase):
             ("static", "mobile", "kid_games.css"),
             ("static", "mobile", "kid_games_mais.css"),
             ("static", "mobile", "kid_xadrez.css"),
+            ("static", "mobile", "kid_apps.css"),
         ):
             for num, linha in enumerate(ler(*partes).splitlines(), 1):
                 if "@supports" in linha:

@@ -80,6 +80,7 @@ from higiene_pessoal import hygiene_mgr
 import estudo_idiomas
 import escuta_jarvis
 from gestao_tempo_midia import MediaTimeManager
+from controle_apps_android import AndroidAppsManager
 from jarvis_brain import JarvisBrain
 from jarvis_pet_status import pet_mgr
 from mensagens_pais import messages_mgr
@@ -92,6 +93,7 @@ from escuta_jarvis import obter_audio_tts_em_cache
 app = Microdot()
 brain = JarvisBrain()
 media_mgr = MediaTimeManager(brain, database=db)
+apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
 
 # Inicializa localização meteorológica & geográfica
 weather_mgr.definir_localizacao(
@@ -1529,6 +1531,107 @@ def api_admin_media_zerar(request: Request):
 def api_media_close(request: Request):
     media_mgr.close_streaming()
     return json_response({"ok": True})
+
+
+# ==============================================================================
+# ROTAS DE APPS INSTALADOS NO CELULAR (WHITELIST + TEMPORIZADOR POR APP)
+# ==============================================================================
+
+
+@app.route("/api/apps/permitidos", methods=["GET"])
+def api_apps_permitidos(request: Request):
+    apps = apps_mgr.listar_apps_crianca()
+    return json_response({"ok": True, "apps": apps, "pacotes": [a["pacote"] for a in apps]})
+
+
+@app.route("/api/apps/tick", methods=["POST"])
+def api_apps_tick(request: Request):
+    data = request.json or {}
+    pacote = (data.get("pacote") or "").strip()
+    if not pacote:
+        return json_response({"ok": False, "allowed": False, "remaining_sec": 0, "erro": "Pacote obrigatório."}, status_code=400)
+    try:
+        perm = apps_mgr.registrar_uso(pacote, data.get("seconds", 0))
+    except ValueError as exc:
+        return json_response({"ok": False, "allowed": False, "remaining_sec": 0, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, **perm})
+
+
+@app.route("/api/admin/apps", methods=["GET"])
+def api_admin_apps_listar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    apps = apps_mgr.listar_apps_admin()
+    return json_response({"ok": True, "apps": apps, "pacotes_ativos": apps_mgr.pacotes_liberados()})
+
+
+@app.route("/api/admin/apps/salvar", methods=["POST"])
+def api_admin_apps_salvar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        item = apps_mgr.salvar_app(
+            pacote=data.get("pacote", ""),
+            nome=data.get("nome", ""),
+            icone=data.get("icone", ""),
+            limite_minutos=data.get("limite_minutos", 20),
+            horario_inicio=data.get("horario_inicio", ""),
+            horario_fim=data.get("horario_fim", ""),
+            exigir_livro=bool(data.get("exigir_livro", False)),
+            ativo=bool(data.get("ativo", True)),
+        )
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "app": item, "pacotes_ativos": apps_mgr.pacotes_liberados()})
+
+
+@app.route("/api/admin/apps/remover", methods=["POST"])
+def api_admin_apps_remover(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        apps_mgr.remover_app(data.get("pacote", ""))
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "pacotes_ativos": apps_mgr.pacotes_liberados()})
+
+
+@app.route("/api/admin/apps/bonus", methods=["POST"])
+def api_admin_apps_bonus(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        item = apps_mgr.conceder_bonus(data.get("pacote", ""), data.get("minutes", 15))
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "app": item})
+
+
+@app.route("/api/admin/apps/travar", methods=["POST"])
+def api_admin_apps_travar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        item = apps_mgr.travar_app_hoje(data.get("pacote", ""))
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "app": item})
+
+
+@app.route("/api/admin/apps/destravar", methods=["POST"])
+def api_admin_apps_destravar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        item = apps_mgr.destravar_app_hoje(data.get("pacote", ""), zerar_uso=bool(data.get("zerar_uso", False)))
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "app": item})
 
 
 @app.route("/api/remote/pause", methods=["POST"])
