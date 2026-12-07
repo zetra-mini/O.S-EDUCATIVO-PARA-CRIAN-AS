@@ -1121,6 +1121,60 @@
       </div>
     </div>
 
+    <!-- LOJA DO FILHO: PRODUTOS CADASTRADOS PELOS PAIS -->
+    <div class="card" id="adm-loja-card">
+      <div class="card-title">🛍️ Loja do Filho — Produtos para comprar com as moedas</div>
+      <div style="font-size:0.95rem; color:var(--text-muted); margin-bottom:12px;">
+        Cadastre qualquer coisa que o seu filho pode "comprar" com as moedas que ganha no Jarvis: um brinquedo da loja, um passeio, um doce, um adesivo… Ele vê a foto (ou o emoji) e o preço em moedas. Quando ele compra, o pedido aparece logo abaixo, em <strong>Privilégios Resgatados</strong>, para vocês entregarem.
+      </div>
+
+      <form id="adm-loja-form" autocomplete="off" style="display:flex; flex-direction:column; gap:12px; background:#071120; border:1.5px solid #334155; border-radius:14px; padding:14px;">
+        <input type="hidden" id="adm-loja-id" />
+        <div style="font-weight:900; color:#fff;" id="adm-loja-form-titulo">➕ Novo produto</div>
+        <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Nome (o Jarvis fala para a criança)
+          <input id="adm-loja-titulo" maxlength="60" placeholder="ex.: Carrinho de controle remoto" required />
+        </label>
+        <div style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Preço em moedas 🪙
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-secondary" onclick="ajustarPrecoLoja(-5)">−5</button>
+            <input id="adm-loja-preco" type="number" min="1" max="9999" value="20" inputmode="numeric" style="text-align:center; font-size:1.3rem; font-weight:900;" required />
+            <button type="button" class="btn btn-secondary" onclick="ajustarPrecoLoja(5)">+5</button>
+          </div>
+          <div id="adm-loja-dica-preco" style="font-size:0.82rem; color:#94a3b8; font-weight:600;"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-weight:800; color:#cbd5e1;">Figura
+          <div id="adm-loja-emojis" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input id="adm-loja-icone" maxlength="8" value="🎁" style="width:80px; text-align:center; font-size:1.5rem;" aria-label="Emoji do produto" />
+            <label class="btn btn-purple" style="cursor:pointer; margin:0;">📷 Usar foto
+              <input id="adm-loja-foto-input" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger" id="adm-loja-foto-tirar" style="display:none;" onclick="removerFotoLoja()">🗑️ Tirar foto</button>
+            <img id="adm-loja-foto-preview" alt="" style="display:none; width:64px; height:64px; object-fit:cover; border-radius:12px; border:2px solid #334155;" />
+          </div>
+        </div>
+        <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Link de loja (opcional, só vocês veem)
+          <input id="adm-loja-link" type="url" maxlength="300" placeholder="https://… (onde comprar o produto)" />
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:16px;">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#e2e8f0;"><input type="checkbox" id="adm-loja-surpresa" style="width:22px; height:22px;" /> 🎁 Surpresa (a criança só vê um presente embrulhado)</label>
+          <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#e2e8f0;"><input type="checkbox" id="adm-loja-umavez" style="width:22px; height:22px;" /> 1️⃣ Só uma vez (sai da loja depois de comprado)</label>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-success" id="adm-loja-salvar">💾 Salvar produto</button>
+          <button type="button" class="btn btn-secondary" id="adm-loja-cancelar" style="display:none;" onclick="limparFormLoja()">Cancelar edição</button>
+        </div>
+      </form>
+
+      <div style="margin-top:14px; font-weight:900; color:#fff;">Ideias rápidas (toque para preencher):</div>
+      <div id="adm-loja-ideias" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+
+      <div style="margin-top:18px; font-weight:900; color:#fff;">Produtos na loja</div>
+      <div id="adm-loja-lista" style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+        <div style="color:#94a3b8; text-align:center; padding:20px;">Carregando produtos...</div>
+      </div>
+    </div>
+
     <!-- PRIVILÉGIOS REAIS RESGATADOS -->
     <div class="card">
       <div class="card-title">🌟 Privilégios do Mundo Real Resgatados pelo Filho</div>
@@ -1592,7 +1646,7 @@
       }
       if (tabId === 'livros') carregarLivrosAdmin();
       if (tabId === 'diag') carregarLogsAdmin();
-      if (tabId === 'tesouros') carregarResgatesFamiliaAdmin();
+      if (tabId === 'tesouros') { iniciarFormLoja(); carregarProdutosLojaAdmin(); carregarResgatesFamiliaAdmin(); }
       if (tabId === 'remoto') carregarStatusNuvemAdmin();
       if (tabId === 'hardware') carregarHardwareAdmin();
       if (tabId === 'missoes') carregarMissoesAdmin();
@@ -2779,6 +2833,193 @@
       }
     }
 
+    // ===================== LOJA DO FILHO: PRODUTOS =====================
+    const EMOJIS_LOJA = ['🎁','🧸','🚗','⚽','🦖','🎨','📚','🍦','🍫','🍕','🎬','🌳','🚲','🎈','🧩','🎮','🦄','🏖️'];
+    const IDEIAS_LOJA = [
+      ['🍦', 'Sorvete', 25], ['🧸', 'Brinquedo novo', 80], ['🎬', 'Cinema em família', 60], ['🌳', 'Passeio no parque', 30],
+      ['🍫', 'Chocolate', 15], ['📚', 'Livro novo', 50], ['🎈', 'Balão', 10], ['⭐', 'Adesivos', 10]
+    ];
+    let fotoLojaAtual = '';
+    let produtosLojaCache = [];
+
+    function ajustarPrecoLoja(d) {
+      const el = document.getElementById('adm-loja-preco');
+      el.value = Math.max(1, Math.min(9999, (parseInt(el.value, 10) || 0) + d));
+      atualizarDicaPrecoLoja();
+    }
+    function atualizarDicaPrecoLoja() {
+      const v = parseInt(document.getElementById('adm-loja-preco').value, 10) || 0;
+      document.getElementById('adm-loja-dica-preco').textContent =
+        v <= 30 ? 'Preço baixo: bom para coisas do dia a dia (doce, adesivo, passeio curto).'
+        : v <= 80 ? 'Preço médio: a criança precisa juntar por alguns dias.'
+        : 'Preço alto: bom para brinquedos e passeios especiais. Ensina a esperar e poupar!';
+    }
+    function definirFotoLoja(dataUrl) {
+      fotoLojaAtual = dataUrl || '';
+      const prev = document.getElementById('adm-loja-foto-preview');
+      prev.style.display = fotoLojaAtual ? 'block' : 'none';
+      if (fotoLojaAtual) prev.src = fotoLojaAtual; else prev.removeAttribute('src');
+      document.getElementById('adm-loja-foto-tirar').style.display = fotoLojaAtual ? 'flex' : 'none';
+    }
+    function removerFotoLoja() { definirFotoLoja(''); document.getElementById('adm-loja-foto-input').value = ''; }
+    // Reduz a foto no próprio celular (lado maior 480px, JPEG) antes de enviar
+    function reduzirFotoLoja(arquivo) {
+      return new Promise((ok, erro) => {
+        const leitor = new FileReader();
+        leitor.onerror = () => erro(new Error('leitura'));
+        leitor.onload = () => {
+          const img = new Image();
+          img.onerror = () => erro(new Error('imagem'));
+          img.onload = () => {
+            const escala = Math.min(1, 480 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * escala)); c.height = Math.max(1, Math.round(img.height * escala));
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+            let q = 0.82, url = c.toDataURL('image/jpeg', q);
+            while (url.length > 380000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+            ok(url);
+          };
+          img.src = leitor.result;
+        };
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+    function limparFormLoja() {
+      document.getElementById('adm-loja-id').value = '';
+      document.getElementById('adm-loja-titulo').value = '';
+      document.getElementById('adm-loja-preco').value = 20;
+      document.getElementById('adm-loja-icone').value = '🎁';
+      document.getElementById('adm-loja-link').value = '';
+      document.getElementById('adm-loja-surpresa').checked = false;
+      document.getElementById('adm-loja-umavez').checked = false;
+      document.getElementById('adm-loja-form-titulo').textContent = '➕ Novo produto';
+      document.getElementById('adm-loja-cancelar').style.display = 'none';
+      removerFotoLoja(); atualizarDicaPrecoLoja();
+    }
+    function editarProdutoLoja(id) {
+      const p = produtosLojaCache.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('adm-loja-id').value = p.id;
+      document.getElementById('adm-loja-titulo').value = p.titulo || '';
+      document.getElementById('adm-loja-preco').value = p.custo_fichas || 1;
+      document.getElementById('adm-loja-icone').value = p.icone || '🎁';
+      document.getElementById('adm-loja-link').value = p.link || '';
+      document.getElementById('adm-loja-surpresa').checked = !!p.surpresa;
+      document.getElementById('adm-loja-umavez').checked = !!p.uma_vez;
+      definirFotoLoja(p.imagem || '');
+      document.getElementById('adm-loja-form-titulo').textContent = '✏️ Editando produto';
+      document.getElementById('adm-loja-cancelar').style.display = 'flex';
+      atualizarDicaPrecoLoja();
+      document.getElementById('adm-loja-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    async function chamarLojaAdmin(url, corpo) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 401) { showToast('🔒 Entre no painel com o PIN dos pais.'); return null; }
+      showToast(d.sucesso ? `✅ ${d.mensagem}` : `⚠️ ${d.mensagem || 'Não deu certo.'}`);
+      return d;
+    }
+    async function salvarProdutoLoja(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('adm-loja-salvar');
+      const id = document.getElementById('adm-loja-id').value;
+      const atual = produtosLojaCache.find(x => x.id === id);
+      const corpo = {
+        id: id || undefined,
+        titulo: document.getElementById('adm-loja-titulo').value.trim(),
+        custo_fichas: parseInt(document.getElementById('adm-loja-preco').value, 10),
+        icone: document.getElementById('adm-loja-icone').value.trim() || '🎁',
+        imagem: fotoLojaAtual,
+        link: document.getElementById('adm-loja-link').value.trim(),
+        surpresa: document.getElementById('adm-loja-surpresa').checked,
+        uma_vez: document.getElementById('adm-loja-umavez').checked,
+        disponivel: atual ? !!atual.disponivel : true
+      };
+      btn.disabled = true;
+      try {
+        const d = await chamarLojaAdmin('/api/admin/loja/produto', corpo);
+        if (d && d.sucesso) { limparFormLoja(); carregarProdutosLojaAdmin(); }
+      } catch (e) { showToast('Erro ao salvar o produto.'); }
+      btn.disabled = false;
+    }
+    async function alternarProdutoLoja(id, disponivel) {
+      const d = await chamarLojaAdmin('/api/admin/loja/produto/disponivel', { id, disponivel });
+      if (d && d.sucesso) carregarProdutosLojaAdmin();
+    }
+    async function apagarProdutoLoja(id) {
+      const p = produtosLojaCache.find(x => x.id === id);
+      if (!p || !window.confirm(`Apagar "${p.titulo}" da loja? Os pedidos antigos continuam no histórico.`)) return;
+      const d = await chamarLojaAdmin('/api/admin/loja/produto/remover', { id });
+      if (d && d.sucesso) carregarProdutosLojaAdmin();
+    }
+    async function carregarProdutosLojaAdmin() {
+      const box = document.getElementById('adm-loja-lista');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/loja/produtos', { cache: 'no-store' });
+        if (res.status === 401) { box.innerHTML = '<div style="color:#fbbf24; padding:14px;">🔒 Entre no painel com o PIN dos pais para ver os produtos.</div>'; return; }
+        const d = await res.json();
+        produtosLojaCache = (d && d.produtos) || [];
+        if (!produtosLojaCache.length) { box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:20px;">Nenhum produto ainda. Cadastre o primeiro acima!</div>'; return; }
+        const fotoOk = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || ''));
+        const linkOk = u => /^https?:\/\//i.test(String(u || ''));
+        box.innerHTML = produtosLojaCache.map(p => {
+          const id = escHtml(p.id);
+          const fig = fotoOk(p.imagem) ? `<img src="${p.imagem}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:12px;" />` : `<div style="font-size:2.3rem; width:56px; text-align:center;">${escHtml(p.icone || '🎁')}</div>`;
+          const selos = [
+            p.surpresa ? '🎁 Surpresa' : '', p.uma_vez ? '1️⃣ Só uma vez' : '', p.disponivel ? '' : '🙈 Escondido',
+            p.vezes_resgatado ? `🛒 comprado ${Number(p.vezes_resgatado)}x` : ''
+          ].filter(Boolean).map(t => `<span style="background:#1e293b; border-radius:999px; padding:2px 8px; font-size:0.78rem; font-weight:800; color:#cbd5e1;">${t}</span>`).join(' ');
+          return `
+            <div style="background:#0f172a; border:2px solid ${p.disponivel ? '#334155' : '#475569'}; opacity:${p.disponivel ? 1 : 0.65}; border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              ${fig}
+              <div style="flex:1 1 160px; min-width:0;">
+                <div style="font-weight:900; color:#fff; font-size:1.05rem;">${escHtml(p.titulo)}</div>
+                <div style="color:var(--gold); font-weight:900;">🪙 ${Number(p.custo_fichas || 0)} moedas</div>
+                <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">${selos}</div>
+                ${linkOk(p.link) ? `<a href="${escHtml(p.link)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; font-size:0.85rem; font-weight:800;">🔗 Abrir link da loja</a>` : ''}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" onclick="editarProdutoLoja('${id}')">✏️ Editar</button>
+                <button type="button" class="btn btn-warning" onclick="alternarProdutoLoja('${id}', ${p.disponivel ? 'false' : 'true'})">${p.disponivel ? '🙈 Esconder' : '👀 Mostrar'}</button>
+                <button type="button" class="btn btn-danger" onclick="apagarProdutoLoja('${id}')">🗑️</button>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div style="color:#ef4444; padding:14px;">Erro ao carregar os produtos.</div>';
+      }
+    }
+    function iniciarFormLoja() {
+      const form = document.getElementById('adm-loja-form');
+      if (!form || form.dataset.pronto) return;
+      form.dataset.pronto = '1';
+      form.addEventListener('submit', salvarProdutoLoja);
+      document.getElementById('adm-loja-preco').addEventListener('input', atualizarDicaPrecoLoja);
+      document.getElementById('adm-loja-emojis').innerHTML = EMOJIS_LOJA.map(e => `<button type="button" class="btn btn-secondary" style="font-size:1.5rem; padding:6px 10px;" data-e="${e}">${e}</button>`).join('');
+      document.getElementById('adm-loja-emojis').addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-e]');
+        if (b) { document.getElementById('adm-loja-icone').value = b.dataset.e; removerFotoLoja(); }
+      });
+      document.getElementById('adm-loja-ideias').innerHTML = IDEIAS_LOJA.map(([e, n, v], k) => `<button type="button" class="btn btn-secondary" style="font-size:0.9rem; padding:8px 12px;" data-k="${k}">${e} ${escHtml(n)} · 🪙${v}</button>`).join('');
+      document.getElementById('adm-loja-ideias').addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-k]');
+        if (!b) return;
+        const [e, n, v] = IDEIAS_LOJA[+b.dataset.k];
+        limparFormLoja();
+        document.getElementById('adm-loja-titulo').value = n;
+        document.getElementById('adm-loja-preco').value = v;
+        document.getElementById('adm-loja-icone').value = e;
+        atualizarDicaPrecoLoja();
+      });
+      document.getElementById('adm-loja-foto-input').addEventListener('change', async ev => {
+        const arq = ev.target.files && ev.target.files[0];
+        if (!arq) return;
+        try { definirFotoLoja(await reduzirFotoLoja(arq)); } catch (e) { showToast('⚠️ Não consegui abrir essa foto.'); }
+      });
+      atualizarDicaPrecoLoja();
+    }
+
     async function carregarResgatesFamiliaAdmin() {
       const box = document.getElementById('adm-resgates-lista');
       if (!box) return;
@@ -2802,7 +3043,7 @@
           return `
             <div style="background:#0f172a; border:2px solid ${isPendente ? 'var(--gold)' : '#10b981'}; border-radius:12px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 4px 15px rgba(0,0,0,0.3);">
               <div style="display:flex; align-items:center; gap:14px;">
-                <div style="font-size:2.4rem;">${escHtml(item.icone || '🎁')}</div>
+                ${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(item.imagem || '')) ? `<img src="${item.imagem}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:12px;" />` : `<div style="font-size:2.4rem;">${escHtml(item.icone || '🎁')}</div>`}
                 <div>
                   <div style="font-size:1.1rem; font-weight:900; color:#fff;">${escHtml(item.titulo)}</div>
                   <div style="font-size:0.85rem; color:#94a3b8;">

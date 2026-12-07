@@ -708,6 +708,8 @@ def api_familia_resgates(request: Request):
 
 @app.route("/api/familia/resgates/entregar", methods=["POST"])
 def api_familia_resgates_entregar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"sucesso": False, "mensagem": "Acesso só para os pais."}, status_code=401)
     data = request.json or {}
     resgate_id = data.get("id") or data.get("resgate_id")
     try:
@@ -715,6 +717,38 @@ def api_familia_resgates_entregar(request: Request):
     except (TypeError, ValueError):
         return json_response({"sucesso": False, "mensagem": "ID de resgate inválido."}, status_code=400)
     return json_response(token_mgr.marcar_resgate_entregue(resgate_id))
+
+
+# ---------- Loja do Filho: produtos cadastrados pelos pais ----------
+@app.route("/api/admin/loja/produtos", methods=["GET"])
+def api_admin_loja_produtos(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"sucesso": False, "mensagem": "Acesso só para os pais."}, status_code=401)
+    return json_response({"sucesso": True, "produtos": token_mgr.listar_produtos_admin()})
+
+
+@app.route("/api/admin/loja/produto", methods=["POST"])
+def api_admin_loja_produto_salvar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"sucesso": False, "mensagem": "Acesso só para os pais."}, status_code=401)
+    r = token_mgr.salvar_produto(request.json or {})
+    return json_response(r, status_code=200 if r.get("sucesso") else 400)
+
+
+@app.route("/api/admin/loja/produto/disponivel", methods=["POST"])
+def api_admin_loja_produto_disponivel(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"sucesso": False, "mensagem": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    return json_response(token_mgr.definir_disponivel(str(data.get("id") or ""), bool(data.get("disponivel"))))
+
+
+@app.route("/api/admin/loja/produto/remover", methods=["POST"])
+def api_admin_loja_produto_remover(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"sucesso": False, "mensagem": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    return json_response(token_mgr.remover_produto(str(data.get("id") or "")))
 
 
 @app.route("/api/fichas/bonificar", methods=["POST"])

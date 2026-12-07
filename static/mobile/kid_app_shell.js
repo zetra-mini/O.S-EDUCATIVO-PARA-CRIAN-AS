@@ -45,14 +45,14 @@
       ] },
     { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
       itens: [
+        { id: 'xadrez', kid: 'xadrez', nome: 'Xadrez', emoji: '♞' },
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
         { id: 'kid_numeros', kid: 'numeros', nome: 'Números', emoji: '🔢' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
         { id: 'kid_mais', kid: 'mais_menos', nome: 'Mais ou Menos', emoji: '⚖️' },
         { id: 'kid_tamanho', kid: 'tamanhos', nome: 'Grande', emoji: '🐘' },
         { id: 'kid_padrao', kid: 'padroes', nome: 'O que vem?', emoji: '🔴' },
-        { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true },
-        { id: 'xadrez', nome: 'Xadrez', emoji: '♞', avancado: true }
+        { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true }
       ] },
     { id: 'descobrir', nome: 'Descobrir', emoji: '🌍', cor: '#16a34a', escura: '#15803d', fala: 'Vamos descobrir o mundo!',
       itens: [
@@ -436,7 +436,8 @@
     openPersonalHygieneGame: 'higiene',
     openMagicClockGame: 'relogio',
     openDinosaurFossilsGame: 'dinos',
-    openTurboRacingGame: 'corrida'
+    openTurboRacingGame: 'corrida',
+    abrirLojaTesouro: 'loja'
   };
   function substituirJogosAntigos() {
     if (!window.KidGames) return;
@@ -493,7 +494,12 @@
     }
 
     nav.appendChild(el('button', { type: 'button', class: 'kid-tab', 'data-tab': 'loja', 'aria-label': 'Loja',
-      onclick: () => { bip(659); voltarAoInicio(); abrirModalCom('🎁 Loja', '#0d9488', 'abrirLojaTesouro'); } },
+      onclick: () => {
+        bip(659); voltarAoInicio();
+        // Loja de 4 anos (kid_games_mais.js); se não carregou, usa a loja antiga do HUD
+        if (window.KidGames && window.KidGames.existe('loja')) { definirCor('#0d9488'); tituloFixo = '🎁 Loja'; window.KidGames.abrir('loja'); aplicarTituloFixo(); }
+        else abrirModalCom('🎁 Loja', '#0d9488', 'abrirLojaTesouro');
+      } },
       '<span class="kid-tab-emoji">🎁</span><span class="kid-tab-name">Loja</span>'));
 
     document.body.appendChild(nav);

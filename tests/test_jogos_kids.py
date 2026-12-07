@@ -61,9 +61,10 @@ class TestJogosClassicosKids(unittest.TestCase):
         reg1 = set(re.findall(r"JOGOS\.([a-z0-9_]+)\s*=", g1))
         reg2 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", self.js))
         reg3 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", g3))
-        self.assertEqual((reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3), set())
+        reg4 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_xadrez.js")))
+        self.assertEqual((reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3) | (reg4 & (reg1 | reg2 | reg3)), set())
         usados = set(re.findall(r"kid:\s*'([a-z0-9_]+)'", shell))
-        self.assertEqual(usados - (reg1 | reg2 | reg3), set())
+        self.assertEqual(usados - (reg1 | reg2 | reg3 | reg4), set())
         # deNovo nao deve fechar e reabrir o modal no mesmo tick
         self.assertNotIn("chamar('voltarTelaModal'); K.abrir(", g3)
 
@@ -93,3 +94,18 @@ class TestJogosClassicosKids(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestXadrezKids(unittest.TestCase):
+    def test_xadrez_registrado_e_carregado_na_ordem(self):
+        js = ler("static", "mobile", "kid_xadrez.js")
+        for jogo in ("xadrez", "xadrez_pecas", "xadrez_quiz", "xadrez_andar", "xadrez_pegar"):
+            self.assertIn(f"K.registrar('{jogo}'", js)
+        hud = ler("templates", "hud_jarvis.html")
+        ordem = [hud.index(f"/static/mobile/{n}.js") for n in ("kid_games", "kid_games_mais", "kid_xadrez", "kid_app_shell")]
+        self.assertEqual(ordem, sorted(ordem))
+        self.assertIn("/static/mobile/kid_xadrez.js", ler("static", "sw.js"))
+
+    def test_xadrez_css_sem_has_para_webview_antigo(self):
+        self.assertNotIn(":has(", ler("static", "mobile", "kid_xadrez.css"))
+

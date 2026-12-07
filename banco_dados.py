@@ -239,6 +239,19 @@ class DatabaseManager:
             """
         )
 
+        # 2.01 Produtos cadastrados pelos pais: foto, link externo, surpresa e "só uma vez"
+        colunas_loja = {linha[1] for linha in cursor.execute("PRAGMA table_info(recompensas_loja);").fetchall()}
+        for coluna, definicao in (
+            ("imagem", "TEXT NOT NULL DEFAULT ''"),
+            ("link", "TEXT NOT NULL DEFAULT ''"),
+            ("surpresa", "INTEGER NOT NULL DEFAULT 0"),
+            ("uma_vez", "INTEGER NOT NULL DEFAULT 0"),
+            ("dos_pais", "INTEGER NOT NULL DEFAULT 0"),
+            ("criado_em", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if coluna not in colunas_loja:
+                cursor.execute(f"ALTER TABLE recompensas_loja ADD COLUMN {coluna} {definicao};")
+
         # 2.05 REGISTRO DE RESGATES DO TESOURO REAL EM FAMÍLIA (PAI & FILHO)
         cursor.execute(
             """

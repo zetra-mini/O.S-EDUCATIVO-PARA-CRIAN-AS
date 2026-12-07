@@ -70,7 +70,11 @@
 /* 3 respostas lado a lado: botões quase quadrados, a pergunta fica com o resto */
 .kg-main.kg-n3 { grid-template-rows: minmax(0, 1fr) auto; }
 .kg-main.kg-n3 .kg-options { align-content: end; }
-.kg-main.kg-n3 .kg-opt { min-height: clamp(110px, 22vh, 200px); aspect-ratio: 5 / 6; max-height: 46vh; }
+.kg-main.kg-n3 .kg-opt { aspect-ratio: 5 / 6; max-height: 46vh; }
+/* Só nos WebViews sem aspect-ratio: altura mínima (com aspect-ratio ela alargava o cartão além da coluna) */
+@supports not (aspect-ratio: 1 / 1) {
+  .kg-main.kg-n3 .kg-opt { min-height: clamp(110px, 22vh, 200px); }
+}
 .kg-main.kg-n4 { grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 
 .kg-prompt {
