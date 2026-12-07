@@ -22,9 +22,13 @@
       titulo: def.titulo,
       nomeJogo: def.nomeJogo,
       rodadas: def.rodadas,
-      rodada: (i) => {
-        if (i === 0) fila = def.emOrdem ? def.banco.slice() : embaralhar(def.banco);
-        return def.montar(fila[i % fila.length], i);
+      fases: def.fases,
+      rodada: (i, nivel) => {
+        if (i === 0) {
+          const banco = typeof def.banco === 'function' ? def.banco(nivel || 0) : def.banco;
+          fila = def.emOrdem ? banco.slice() : embaralhar(banco);
+        }
+        return def.montar(fila[i % fila.length], i, nivel || 0);
       }
     });
   }
@@ -58,45 +62,78 @@
     } catch (e) {}
     falar(palavra);
   }
+  // Fases do inglês: bichos → comidas → cores → números → tudo (4 opções)
+  const INGLES_FASES = [
+    INGLES.filter(w => ['Dog', 'Cat', 'Cow', 'Duck', 'Fish', 'Bird'].includes(w.en)),
+    [{ en: 'Apple', pt: 'maçã', e: '🍎' }, { en: 'Banana', pt: 'banana', e: '🍌' }, { en: 'Milk', pt: 'leite', e: '🥛' },
+     { en: 'Bread', pt: 'pão', e: '🍞' }, { en: 'Egg', pt: 'ovo', e: '🥚' }, { en: 'Cake', pt: 'bolo', e: '🍰' }, { en: 'Water', pt: 'água', e: '💧' }],
+    [{ en: 'Red', pt: 'vermelho', cor: '#ef4444' }, { en: 'Blue', pt: 'azul', cor: '#2563eb' }, { en: 'Green', pt: 'verde', cor: '#22c55e' },
+     { en: 'Yellow', pt: 'amarelo', cor: '#facc15' }, { en: 'Pink', pt: 'rosa', cor: '#f472b6' }, { en: 'Black', pt: 'preto', cor: '#111827' }],
+    [{ en: 'One', pt: 'um', n: 1 }, { en: 'Two', pt: 'dois', n: 2 }, { en: 'Three', pt: 'três', n: 3 }, { en: 'Four', pt: 'quatro', n: 4 }, { en: 'Five', pt: 'cinco', n: 5 }],
+    INGLES.concat([{ en: 'Milk', pt: 'leite', e: '🥛' }, { en: 'Bread', pt: 'pão', e: '🍞' }, { en: 'Egg', pt: 'ovo', e: '🥚' }])
+  ];
+  const figuraIngles = w => w.cor ? `<span class="kg-color" style="--c:${w.cor}"></span>`
+    : w.n ? `<span class="kg-digit">${w.n}</span>` : `<span class="kg-emoji">${w.e}</span>`;
   K.registrar('ingles', () => {
     let usadas = [];
     abrirQuiz({
       titulo: '🌎 Inglês',
       nomeJogo: 'Inglês',
-      rodada: (i) => {
+      fases: INGLES_FASES.length,
+      rodada: (i, nivel) => {
         if (i === 0) usadas = [];
-        const certa = sortear(INGLES, 1, usadas)[0];
+        const banco = INGLES_FASES[nivel] || INGLES;
+        const certa = sortear(banco, 1, usadas)[0] || escolher(banco);
         usadas.push(certa);
-        const ops = embaralhar([certa, ...sortear(INGLES, 2, [certa])]);
+        const ops = embaralhar([certa, ...sortear(banco, nivel >= 4 ? 3 : 2, [certa])]);
+        const intro = i === 0 ? ['Bichos em inglês!', 'Comidas em inglês!', 'Cores em inglês!', 'Números em inglês!', 'Tudo em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
         return {
-          perguntar: () => chamar('speak', i === 0 ? 'Escute a palavra em inglês e toque na figura!' : 'Toque no', { onEnd: () => falarIngles(certa.en) }),
+          perguntar: () => chamar('speak', intro, { onEnd: () => falarIngles(certa.en) }),
           elogio: `Isso! ${certa.en} é ${certa.pt}!`,
           prompt: `<div class="kg-word"><span class="kg-speaker">🔊</span><span class="kg-word-text">${certa.en}</span></div>`,
           certa: certa.en,
-          cols: 3,
-          opcoes: ops.map(w => ({ id: w.en, nome: w.en, html: `<span class="kg-emoji">${w.e}</span>` })),
+          cols: ops.length === 4 ? 2 : 3,
+          opcoes: ops.map(w => ({ id: w.en, nome: w.en, classe: w.n ? 'kg-num' : '', html: figuraIngles(w) })),
           aoAcertar: (root, dizer, agendar) => { falarIngles(certa.en); agendar(900, () => dizer(`Isso! ${certa.en} é ${certa.pt}!`)); return 2800; }
         };
       }
     });
   });
 
-  // 🗣️ Falar Bem: o Jarvis fala separando as sílabas e a criança repete
-  const PALAVRAS_FALA = [
-    { p: 'Cavalo', s: ['ca', 'va', 'lo'], e: '🐴' }, { p: 'Sapato', s: ['sa', 'pa', 'to'], e: '👟' },
-    { p: 'Banana', s: ['ba', 'na', 'na'], e: '🍌' }, { p: 'Tomate', s: ['to', 'ma', 'te'], e: '🍅' },
-    { p: 'Pipoca', s: ['pi', 'po', 'ca'], e: '🍿' }, { p: 'Macaco', s: ['ma', 'ca', 'co'], e: '🐒' },
-    { p: 'Rato', s: ['ra', 'to'], e: '🐭' }, { p: 'Girafa', s: ['gi', 'ra', 'fa'], e: '🦒' },
-    { p: 'Foguete', s: ['fo', 'gue', 'te'], e: '🚀' }, { p: 'Cachorro', s: ['ca', 'chor', 'ro'], e: '🐶' },
-    { p: 'Pirulito', s: ['pi', 'ru', 'li', 'to'], e: '🍭' }, { p: 'Tartaruga', s: ['tar', 'ta', 'ru', 'ga'], e: '🐢' }
+  // 🗣️ Falar Bem: o Jarvis fala separando as sílabas e a criança repete.
+  // Fases: 2 sílabas → 3 sílabas → 4 sílabas → frases curtas → trava-línguas
+  const FALA_FASES = [
+    [{ p: 'Bola', s: ['bo', 'la'], e: '⚽' }, { p: 'Pato', s: ['pa', 'to'], e: '🦆' }, { p: 'Casa', s: ['ca', 'sa'], e: '🏠' },
+     { p: 'Gato', s: ['ga', 'to'], e: '🐱' }, { p: 'Rato', s: ['ra', 'to'], e: '🐭' }, { p: 'Lua', s: ['lu', 'a'], e: '🌙' },
+     { p: 'Sapo', s: ['sa', 'po'], e: '🐸' }, { p: 'Uva', s: ['u', 'va'], e: '🍇' }],
+    [{ p: 'Cavalo', s: ['ca', 'va', 'lo'], e: '🐴' }, { p: 'Sapato', s: ['sa', 'pa', 'to'], e: '👟' },
+     { p: 'Banana', s: ['ba', 'na', 'na'], e: '🍌' }, { p: 'Tomate', s: ['to', 'ma', 'te'], e: '🍅' },
+     { p: 'Pipoca', s: ['pi', 'po', 'ca'], e: '🍿' }, { p: 'Macaco', s: ['ma', 'ca', 'co'], e: '🐒' },
+     { p: 'Girafa', s: ['gi', 'ra', 'fa'], e: '🦒' }, { p: 'Foguete', s: ['fo', 'gue', 'te'], e: '🚀' }, { p: 'Cachorro', s: ['ca', 'chor', 'ro'], e: '🐶' }],
+    [{ p: 'Pirulito', s: ['pi', 'ru', 'li', 'to'], e: '🍭' }, { p: 'Tartaruga', s: ['tar', 'ta', 'ru', 'ga'], e: '🐢' },
+     { p: 'Borboleta', s: ['bor', 'bo', 'le', 'ta'], e: '🦋' }, { p: 'Abacaxi', s: ['a', 'ba', 'ca', 'xi'], e: '🍍' },
+     { p: 'Dinossauro', s: ['di', 'nos', 'sau', 'ro'], e: '🦕' }, { p: 'Bicicleta', s: ['bi', 'ci', 'cle', 'ta'], e: '🚲' },
+     { p: 'Elefante', s: ['e', 'le', 'fan', 'te'], e: '🐘' }, { p: 'Helicóptero', s: ['he', 'li', 'cóp', 'te', 'ro'], e: '🚁' }],
+    [{ p: 'O gato pulou', s: ['O ga', 'to', 'pu', 'lou'], e: '🐱', frase: true }, { p: 'Eu gosto de banana', s: ['Eu gos', 'to de', 'ba', 'na', 'na'], e: '🍌', frase: true },
+     { p: 'A lua brilha', s: ['A lu', 'a', 'bri', 'lha'], e: '🌙', frase: true }, { p: 'O sapo pula', s: ['O sa', 'po', 'pu', 'la'], e: '🐸', frase: true },
+     { p: 'Eu amo a mamãe', s: ['Eu a', 'mo a', 'ma', 'mãe'], e: '❤️', frase: true }, { p: 'O carro é rápido', s: ['O car', 'ro é', 'rá', 'pi', 'do'], e: '🏎️', frase: true }],
+    [{ p: 'O rato roeu a roupa do rei', s: ['O ra', 'to ro', 'eu a', 'rou', 'pa do', 'rei'], e: '🐭', frase: true },
+     { p: 'Três pratos de trigo', s: ['Três', 'pra', 'tos de', 'tri', 'go'], e: '🍽️', frase: true },
+     { p: 'O sapo não lava o pé', s: ['O sa', 'po não', 'la', 'va o', 'pé'], e: '🐸', frase: true },
+     { p: 'A aranha arranha a rã', s: ['A a', 'ra', 'nha ar', 'ra', 'nha a', 'rã'], e: '🕷️', frase: true },
+     { p: 'Bote a bota no bote', s: ['Bo', 'te a', 'bo', 'ta no', 'bo', 'te'], e: '👢', frase: true }]
   ];
+  const PALAVRAS_FALA = FALA_FASES[1];
   K.registrar('falar_bem', () => quizBanco({
     titulo: '🗣️ Falar Bem',
     nomeJogo: 'Falar Bem',
-    banco: PALAVRAS_FALA,
-    montar: (w) => ({
-      fala: `Vamos falar juntos: ${w.s.join('... ')}. ${w.p}! Agora é a sua vez!`,
-      prompt: `<div class="kg-word"><span class="kg-big-emoji">${w.e}</span><span class="kg-sylls">${w.s.map(x => `<b>${x.toUpperCase()}</b>`).join('')}</span></div>`,
+    fases: FALA_FASES.length,
+    banco: nivel => FALA_FASES[nivel] || PALAVRAS_FALA,
+    montar: (w, i, nivel) => ({
+      fala: (i === 0 && nivel > 0 ? ['', 'Agora palavras maiores! ', 'Agora palavras bem compridas! ', 'Agora frases inteiras! ', 'Agora trava-línguas! Devagarinho! '][nivel] : '')
+        + (w.frase ? `Vamos falar juntos, bem devagar: ${w.p.split(' ').join('... ')}. Agora tudo junto: ${w.p}! Sua vez!` : `Vamos falar juntos: ${w.s.join('... ')}. ${w.p}! Agora é a sua vez!`),
+      // nas frases e trava-línguas os pedaços são as palavras (sílabas soltas ficavam estranhas)
+      prompt: `<div class="kg-word"><span class="kg-big-emoji">${w.e}</span><span class="kg-sylls${w.frase ? ' kg-sylls-frase' : ''}">${(w.frase ? w.p.split(' ') : w.s).map(x => `<b>${x.toUpperCase()}</b>`).join('')}</span></div>`,
       certa: 'falei',
       cols: 1,
       opcoes: [{ id: 'falei', nome: 'Eu falei!', classe: 'kg-said', html: '<span class="kg-emoji">🗣️</span><span class="kg-label">Eu falei!</span>' }],
@@ -106,8 +143,11 @@
 
   // 🎁 Baú Mágico: jogo da memória com baús que abrem
   const FIGURAS_MEMORIA = ['🐶', '🐱', '🦁', '🐸', '🍎', '🍌', '🚗', '⭐', '🌈', '🐢', '🦋', '🍓'];
-  K.registrar('memoria', () => abrirTela('🎁 Baú Mágico', (root, ctx) => {
-    const FASES = [3, 4, 6]; // pares por fase
+  K.registrar('memoria', () => abrirTela('🎁 Memória', (root, ctx) => {
+    // Cada fase do jogo tem 3 tabuleiros; a fase salva aumenta o número de pares
+    const FASES_MEM = [[3, 3, 4], [4, 4, 6], [6, 6, 8]];
+    let faseMem = Math.min(FASES_MEM.length - 1, M.lerFase('Memória'));
+    let FASES = FASES_MEM[faseMem]; // pares por tabuleiro
     let fase = 0;
     function montarFase() {
       const pares = FASES[fase];
@@ -117,6 +157,7 @@
       let abertas = [], achados = 0, travado = false;
       root.innerHTML = `
         <div class="kg-top">
+          <div class="kg-fase" aria-label="Fase ${faseMem + 1}"><span>🏅</span><b>${faseMem + 1}</b></div>
           <div class="kg-stars">${FASES.map((_, i) => `<span class="kg-star${i < fase ? ' on' : ''}">★</span>`).join('')}</div>
           <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
         </div>
@@ -141,13 +182,22 @@
             abertas = []; travado = false;
             if (achados === pares) {
               fase++; confete();
-              ctx.depois(1500, () => (fase >= FASES.length ? ctx.fim(root, { nomeJogo: 'Baú Mágico', estrelas: FASES.length, deNovo: () => { fase = 0; montarFase(); } }) : montarFase()));
+              ctx.depois(1500, () => (fase >= FASES.length ? terminar() : montarFase()));
             }
           });
         } else {
           ctx.depois(1000, () => { a.classList.remove('open'); b.classList.remove('open'); abertas = []; travado = false; });
         }
       }));
+    }
+    function terminar() {
+      const subiu = faseMem < FASES_MEM.length - 1;
+      if (subiu) M.salvarFase('Memória', faseMem + 1);
+      ctx.fim(root, {
+        nomeJogo: 'Memória', estrelas: FASES.length,
+        fala: subiu ? `Muito bem! Você passou para a fase ${faseMem + 2}! Agora com mais figuras!` : 'Você terminou todas as fases da memória! Que cabeça boa!',
+        deNovo: () => { faseMem = Math.min(FASES_MEM.length - 1, M.lerFase('Memória')); FASES = FASES_MEM[faseMem]; fase = 0; root.className = 'kg-root'; montarFase(); }
+      });
     }
     montarFase();
   }));
@@ -174,14 +224,16 @@
     let usados = [];
     abrirQuiz({
       titulo: '🪐 Planetas', nomeJogo: 'Planetas',
-      rodada: (i) => {
+      fases: 2,
+      rodada: (i, nivel) => {
         if (i === 0) usados = [];
         const c = sortear(ASTROS, 1, usados)[0]; usados.push(c);
+        const ops = embaralhar([c, ...sortear(ASTROS, nivel ? 3 : 2, [c])]);
         return {
           fala: `Toque ${c.art} ${c.nome}!`, elogio: c.fato,
           prompt: '<div class="kg-big-emoji kg-space">🔭</div>',
-          certa: c.id, cols: 3,
-          opcoes: embaralhar([c, ...sortear(ASTROS, 2, [c])]).map(a => opt(a.id, a.nome, a.e))
+          certa: c.id, cols: ops.length === 4 ? 2 : 3,
+          opcoes: ops.map(a => opt(a.id, a.nome, a.e))
         };
       }
     });
@@ -485,14 +537,17 @@
     let pares = [];
     abrirQuiz({
       titulo: '🔍 Diferente', nomeJogo: 'Diferente',
-      rodada: (i) => {
-        if (i === 0) pares = embaralhar(PARES_DIF.slice(0, 6)).slice(0, 3).concat(embaralhar(PARES_DIF.slice(6)).slice(0, 2));
-        const [igual, dif] = pares[i];
-        const pos = Math.floor(Math.random() * 4);
+      fases: 3,
+      rodada: (i, nivel) => {
+        const SUTIS = PARES_DIF.slice(6).concat([['🐶', '🐕'], ['🙂', '🙃'], ['🌕', '🌖'], ['🟥', '🟧'], ['🐢', '🐊']]);
+        if (i === 0) pares = nivel === 0 ? embaralhar(PARES_DIF.slice(0, 6)).slice(0, 5) : embaralhar(SUTIS).slice(0, 5);
+        const [igual, dif] = pares[i % pares.length];
+        const qtd = nivel >= 2 ? 6 : 4;
+        const pos = Math.floor(Math.random() * qtd);
         return {
           fala: 'Qual é diferente? Toque nele!', elogio: escolher(['Isso! Esse é diferente!', 'Olho de águia!', 'Achou!']),
-          prompt: '<div class="kg-big-emoji">🔍</div>', certa: 'd', cols: 2,
-          opcoes: [0, 1, 2, 3].map(k => ({ id: k === pos ? 'd' : 'i' + k, nome: 'Figura', html: `<span class="kg-emoji">${k === pos ? dif : igual}</span>` }))
+          prompt: '<div class="kg-big-emoji">🔍</div>', certa: 'd', cols: qtd === 6 ? 3 : 2,
+          opcoes: [...Array(qtd).keys()].map(k => ({ id: k === pos ? 'd' : 'i' + k, nome: 'Figura', html: `<span class="kg-emoji">${k === pos ? dif : igual}</span>` }))
         };
       }
     });
@@ -593,39 +648,59 @@
     P: [['pato', '🦆'], ['peixe', '🐟'], ['pipoca', '🍿']], S: [['sol', '☀️'], ['sapo', '🐸'], ['sorvete', '🍦']],
     U: [['uva', '🍇'], ['urso', '🐻']], V: [['vaca', '🐮'], ['violão', '🎸']]
   };
+  // Fases: vogais → consoantes → todas → todas com 4 opções
+  const INICIAIS_VOGAIS = {
+    A: [['abelha', '🐝'], ['avião', '✈️'], ['abacaxi', '🍍']], E: [['estrela', '⭐'], ['elefante', '🐘'], ['escova', '🪥']],
+    I: [['igreja', '⛪'], ['ilha', '🏝️'], ['iogurte', '🥛']], O: [['ovo', '🥚'], ['olho', '👁️'], ['onda', '🌊']], U: [['uva', '🍇'], ['urso', '🐻']]
+  };
+  const INICIAIS_FASES = [
+    INICIAIS_VOGAIS,
+    Object.fromEntries(Object.entries(INICIAIS).filter(([l]) => !'AEIOU'.includes(l))),
+    Object.assign({}, INICIAIS, INICIAIS_VOGAIS),
+    Object.assign({}, INICIAIS, INICIAIS_VOGAIS)
+  ];
   K.registrar('inicial', () => {
     let usadas = [];
     abrirQuiz({
       titulo: '🅱️ Começa com', nomeJogo: 'Começa com',
-      rodada: (i) => {
+      fases: INICIAIS_FASES.length,
+      rodada: (i, nivel) => {
         if (i === 0) usadas = [];
-        const letra = sortear(Object.keys(INICIAIS), 1, usadas)[0]; usadas.push(letra);
-        const certa = escolher(INICIAIS[letra]);
-        const outras = sortear(Object.keys(INICIAIS).filter(l => l !== letra), 2).map(l => escolher(INICIAIS[l]));
+        const tabela = INICIAIS_FASES[nivel] || INICIAIS;
+        const letra = sortear(Object.keys(tabela), 1, usadas)[0] || escolher(Object.keys(tabela)); usadas.push(letra);
+        const certa = escolher(tabela[letra]);
+        const outras = sortear(Object.keys(tabela).filter(l => l !== letra), nivel >= 3 ? 3 : 2).map(l => escolher(tabela[l]));
         return {
           fala: `Qual começa com a letra ${letra}?`, elogio: `Isso! ${cap(certa[0])} começa com ${letra}!`,
-          prompt: `<div class="kg-big-letter">${letra}</div>`, certa: certa[0], cols: 3,
+          prompt: `<div class="kg-big-letter">${letra}</div>`, certa: certa[0], cols: outras.length === 3 ? 2 : 3,
           opcoes: embaralhar([certa, ...outras]).map(([n, e]) => opt(n, cap(n), e))
         };
       }
     });
   });
 
-  // 🔢 Números: toque no número que o Jarvis falar
-  const NOME_NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+  // 🔢 Números: toque no número que o Jarvis falar.
+  // Fases: 1 a 5 → 1 a 9 → 1 a 10 com 4 opções → 10 a 20
+  const NOME_NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez',
+    'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
+  const FAIXA_NUM = [[1, 5, 2], [1, 9, 2], [1, 10, 3], [10, 20, 3]];
   K.registrar('numeros', () => {
     let usados = [];
     abrirQuiz({
       titulo: '🔢 Números', nomeJogo: 'Números',
-      rodada: (i) => {
+      fases: FAIXA_NUM.length,
+      rodada: (i, nivel) => {
         if (i === 0) usados = [];
-        const max = i < 3 ? 5 : 9;
-        const n = sortear([...Array(max)].map((_, k) => k + 1), 1, usados)[0]; usados.push(n);
-        const outros = sortear([...Array(9)].map((_, k) => k + 1).filter(x => x !== n), 2);
+        const [de, ate, nOutros] = FAIXA_NUM[nivel];
+        const faixa = [...Array(ate - de + 1)].map((_, k) => de + k);
+        const n = sortear(faixa, 1, usados)[0] || escolher(faixa); usados.push(n);
+        const outros = sortear(faixa.filter(x => x !== n), nOutros);
+        const dica = n <= 10
+          ? `<div class="kg-count" style="--cc:${Math.min(n, n > 6 ? 4 : 3)}; --cr:${Math.ceil(n / (n > 6 ? 4 : 3))}">${'<span class="kg-count-item">⭐</span>'.repeat(n)}</div>`
+          : '<div class="kg-big-emoji">🔢</div>';
         return {
           fala: `Toque no número ${NOME_NUM[n]}!`, elogio: `Isso! Esse é o ${NOME_NUM[n]}!`,
-          prompt: `<div class="kg-count" style="--cc:${Math.min(n, 3)}; --cr:${Math.ceil(n / 3)}">${'<span class="kg-count-item">⭐</span>'.repeat(n)}</div>`,
-          certa: n, cols: 3,
+          prompt: dica, certa: n, cols: outros.length === 3 ? 2 : 3,
           opcoes: embaralhar([n, ...outros]).map(x => ({ id: x, nome: String(x), classe: 'kg-num', html: `<span class="kg-digit">${x}</span>` }))
         };
       }
@@ -636,11 +711,15 @@
   const COISAS_MM = [['maçãs', '🍎'], ['estrelas', '⭐'], ['peixinhos', '🐟'], ['bolas', '⚽'], ['flores', '🌸'], ['carrinhos', '🚗']];
   K.registrar('mais_menos', () => abrirQuiz({
     titulo: '⚖️ Mais ou Menos', nomeJogo: 'Mais ou Menos',
-    rodada: (i) => {
+    fases: 3,
+    rodada: (i, nivel) => {
       const [nome, e] = escolher(COISAS_MM);
       const mais = i % 2 === 0 || i === 4;
-      let a = 1 + Math.floor(Math.random() * 5), b;
-      do { b = 1 + Math.floor(Math.random() * 6); } while (Math.abs(a - b) < (i < 3 ? 2 : 1));
+      // fase 1: diferença grande (3+) · fase 2: diferença 2 · fase 3: diferença 1 e até 9
+      const teto = nivel >= 2 ? 9 : 6, dif = [3, 2, 1][nivel];
+      let a = 1 + Math.floor(Math.random() * (teto - 1)), b, tentativas = 0;
+      do { b = 1 + Math.floor(Math.random() * teto); tentativas++; } while ((Math.abs(a - b) < dif || (nivel < 2 && Math.abs(a - b) > dif + 2) || a === b) && tentativas < 50);
+      if (a === b) b = a + dif;
       const certa = mais ? (a > b ? 'a' : 'b') : (a < b ? 'a' : 'b');
       // mesmo tamanho de figura nos dois lados (senão a figura sozinha parece "maior")
       const mx = Math.max(a, b);
@@ -658,13 +737,15 @@
   const FIG_TAM = ['🐘', '🐻', '🍎', '⭐', '🚗', '🌳', '🐱', '🏠'];
   K.registrar('tamanhos', () => abrirQuiz({
     titulo: '🐘 Grande e Pequeno', nomeJogo: 'Grande e Pequeno',
-    rodada: (i) => {
+    fases: 3,
+    rodada: (i, nivel) => {
       const e = escolher(FIG_TAM), maior = i % 2 === 0;
-      const tam = embaralhar([0.35, 0.65, 1]);
-      const certa = String(maior ? tam.indexOf(1) : tam.indexOf(0.35));
+      // fase 1: 3 tamanhos bem diferentes · fase 2: 4 tamanhos · fase 3: tamanhos parecidos
+      const tam = embaralhar([[0.35, 0.65, 1], [0.35, 0.55, 0.75, 1], [0.6, 0.73, 0.86, 1]][nivel]);
+      const certa = String(maior ? tam.indexOf(Math.max(...tam)) : tam.indexOf(Math.min(...tam)));
       return {
         fala: maior ? 'Toque no maior!' : 'Toque no menor!', elogio: maior ? 'Isso! Esse é o maior!' : 'Isso! Esse é o menor!',
-        prompt: `<div class="kg-big-emoji">${maior ? '🐘' : '🐭'}</div>`, certa, cols: 3,
+        prompt: `<div class="kg-big-emoji">${maior ? '🐘' : '🐭'}</div>`, certa, cols: tam.length === 4 ? 2 : 3,
         opcoes: tam.map((t, k) => ({ id: String(k), nome: 'Figura', html: `<span class="kg-emoji" style="transform:scale(${t})">${e}</span>` }))
       };
     }
@@ -672,18 +753,25 @@
 
   // 🔴 O que vem depois: completar a sequência
   const PADROES = [['🔴', '🔵'], ['🐶', '🐱'], ['⭐', '🌙'], ['🍎', '🍌'], ['🟡', '🟢']];
+  // Fases: AB → AAB → ABC → AABB
+  const MOLDES = [[[0, 1, 0, 1, 0], 1], [[0, 0, 1, 0, 0], 1], [[0, 1, 2, 0, 1], 2], [[0, 0, 1, 1, 0], 0]];
   K.registrar('padroes', () => abrirQuiz({
     titulo: '🔴 O que vem?', nomeJogo: 'O que vem',
-    rodada: (i) => {
+    fases: MOLDES.length,
+    rodada: (i, nivel) => {
       const [x, y] = escolher(PADROES);
-      const seq = i < 2 ? [x, y, x, y, x] : i < 4 ? [x, x, y, x, x] : [x, y, y, x, y];
-      const prox = i < 2 ? y : i < 4 ? y : y;
-      const outro = escolher(['🟣', '🐸', '🚗', '🌸'].filter(z => z !== x && z !== y));
+      const z = escolher(['🟣', '🐸', '🚗', '🌸'].filter(q => q !== x && q !== y));
+      const pecas = [x, y, z];
+      const [molde, proxIdx] = MOLDES[nivel];
+      const seq = molde.map(k => pecas[k]);
+      const prox = pecas[proxIdx];
+      const outro = escolher(['🟠', '🐝', '⚽', '🍓'].filter(q => !pecas.includes(q)));
+      const ops = nivel >= 2 ? [x, y, z, outro] : [x, y, z];
       return {
         fala: 'O que vem depois? Toque na figura certa!', elogio: 'Isso! Você completou a fila!',
-        prompt: `<div class="kg-seq">${seq.map(z => `<span>${z}</span>`).join('')}<span class="kg-seq-q">?</span></div>`,
-        certa: prox, cols: 3,
-        opcoes: embaralhar([x, y, outro]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
+        prompt: `<div class="kg-seq">${seq.map(q => `<span>${q}</span>`).join('')}<span class="kg-seq-q">?</span></div>`,
+        certa: prox, cols: ops.length === 4 ? 2 : 3,
+        opcoes: embaralhar(ops).map(q => ({ id: q, nome: 'Figura', html: `<span class="kg-emoji">${q}</span>` })),
         aoAcertar: (root, dizer) => { const q = root.querySelector('.kg-seq-q'); if (q) { q.textContent = prox; q.classList.add('cheia'); } dizer('Isso! Você completou a fila!'); return 2000; }
       };
     }
@@ -709,13 +797,17 @@
     let usadas = [];
     abrirQuiz({
       titulo: '👤 Sombras', nomeJogo: 'Sombras',
-      rodada: (i) => {
+      fases: 3,
+      rodada: (i, nivel) => {
         if (i === 0) usadas = [];
-        const c = sortear(SOMBRAS, 1, usadas)[0]; usadas.push(c);
+        // fase 3: bichos parecidos entre si
+        const banco = nivel >= 2 ? ['🐶', '🐱', '🐺', '🦊', '🐻', '🐼', '🐰', '🐭', '🦁', '🐯'] : SOMBRAS;
+        const c = sortear(banco, 1, usadas)[0] || escolher(banco); usadas.push(c);
+        const nOutros = nivel >= 1 ? 3 : 2;
         return {
           fala: 'De quem é essa sombra?', elogio: escolher(['Isso! Achou a sombra!', 'Muito bem, detetive!']),
-          prompt: `<div class="kg-big-emoji kg-sombra">${c}</div>`, certa: c, cols: 3,
-          opcoes: embaralhar([c, ...sortear(SOMBRAS, 2, [c])]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
+          prompt: `<div class="kg-big-emoji kg-sombra">${c}</div>`, certa: c, cols: nOutros === 3 ? 2 : 3,
+          opcoes: embaralhar([c, ...sortear(banco, nOutros, [c])]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
           aoAcertar: (root, dizer) => { const s = root.querySelector('.kg-sombra'); if (s) s.classList.add('revelada'); dizer('Isso! Achou a sombra!'); return 2000; }
         };
       }
@@ -803,6 +895,8 @@
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fotoSegura = u => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : '');
   const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ');
+  // 🪙 não existe nos Android antigos (aparece um quadradinho com x): usa a moeda desenhada do topo
+  const MOEDA = '<img class="kg-coin" src="/static/ui/star_coin.svg" alt="moedas" draggable="false" />';
   const getJson = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
   const postJson = (url, corpo) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }).then(r => r.json());
 
@@ -837,7 +931,7 @@
       const pend = pedidos.filter(x => x.status === 'PENDENTE').length;
       return `
         <div class="kg-loja-top">
-          <div class="kg-moedas" aria-label="Minhas moedas">🪙 <b>${saldo}</b></div>
+          <div class="kg-moedas" aria-label="Minhas moedas">${MOEDA} <b>${saldo}</b></div>
           <button type="button" class="kg-pedidos-btn" aria-label="Meus pedidos">📦${pend ? `<i>${pend}</i>` : ''}</button>
         </div>
         <div class="kg-abas">
@@ -867,7 +961,7 @@
             const vestido = aba === 'jarvis' && it.equipado;
             return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
               ${figura(it, 'kg-produto-fig')}
-              <span class="kg-preco">🪙 ${it.custo_fichas}</span>
+              <span class="kg-preco">${MOEDA} ${it.custo_fichas}</span>
               ${vestido ? '<span class="kg-selo">✓</span>' : ''}
               <span class="kg-barra"><span style="width:${Math.min(100, Math.round(saldo / it.custo_fichas * 100))}%"></span></span>
             </button>`;
@@ -894,7 +988,7 @@
       root.innerHTML = topo() + `
         <div class="kg-detalhe">
           <div class="kg-detalhe-fig">${figura(it, 'kg-detalhe-img')}</div>
-          <div class="kg-detalhe-preco">🪙 ${it.custo_fichas}</div>
+          <div class="kg-detalhe-preco">${MOEDA} ${it.custo_fichas}</div>
           ${pode || jaTem ? '' : `<div class="kg-falta">${'<span class="kg-falta-moeda"></span>'.repeat(Math.min(10, falta))}${falta > 10 ? '<b>…</b>' : ''}</div>`}
         </div>
         <div class="kg-detalhe-acoes">

@@ -843,3 +843,11 @@
   .kg-stars > * + *, .kh-progresso > * + *, .kh-bolinhas > * + * { margin-left: 6px; }
   .kg-scene > * + *, .kg-mix > * + *, .kg-seq > * + * { margin-left: 10px; }
 }
+
+/* ---------- Fases: medalha com o número da fase no topo do jogo ---------- */
+.kg-fase {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px;
+  border-radius: 999px; background: #fde68a; color: #78350f; box-shadow: 0 3px 0 #d97706;
+  font-size: clamp(1.1rem, 5vmin, 1.5rem); line-height: 1;
+}
+.kg-fase b { font-weight: 900; }

@@ -141,35 +141,118 @@
   // ======================================================================
   // INÍCIO — estilo bichinho virtual
   // ======================================================================
+  // Cuidados de ROBÔ: carregar a bateria, polir a lataria, brincar e descansar
   const CUIDADOS = [
-    { id: 'alimentacao', emoji: '🍎', nome: 'Comer', acao: () => chamar('alimentarPouRapido') },
-    { id: 'higiene', emoji: '🛁', nome: 'Banho', acao: () => chamar('darBanhoPouRapido') },
+    { id: 'alimentacao', emoji: '🔋', nome: 'Carregar', acao: () => carregarRobo() },
+    { id: 'higiene', emoji: '🧽', nome: 'Polir', acao: () => polirRobo() },
     { id: 'diversao', emoji: '⚽', nome: 'Brincar', acao: () => chamar('brincarBolaPou') },
-    { id: 'energia', emoji: '😴', nome: 'Dormir', acao: () => chamar('alternarAbajurSonoPou') }
+    { id: 'energia', emoji: '🌙', nome: 'Dormir', acao: () => chamar('alternarAbajurSonoPou') }
   ];
+  const tocar = (f, ms, atraso) => setTimeout(() => chamar('playTone', f, ms), atraso || 0);
+
+  // Partículas sobre o Jarvis (raios, brilhos, espuma)
+  function efeito(simbolos, classe, qtd, duracao) {
+    const palco = document.getElementById('pou-room-stage');
+    if (!palco) return;
+    let fx = document.getElementById('kid-fx');
+    if (!fx) { fx = el('div', { id: 'kid-fx', 'aria-hidden': 'true' }); palco.appendChild(fx); }
+    for (let i = 0; i < qtd; i++) {
+      const p = el('span', { class: 'kid-fx-p ' + classe }, simbolos[i % simbolos.length]);
+      p.style.left = (18 + Math.random() * 64) + '%';
+      p.style.top = (30 + Math.random() * 45) + '%';
+      p.style.animationDelay = (i * (duracao / qtd)) + 'ms';
+      fx.appendChild(p);
+      setTimeout(() => p.remove(), duracao + 1400);
+    }
+  }
+  function brilharPeito(ms) {
+    const m = document.getElementById('pou-mascot');
+    if (!m) return;
+    m.classList.add('kid-carregando');
+    setTimeout(() => m.classList.remove('kid-carregando'), ms);
+  }
+
+  // 🔋 Carregar: raios entram no peito do Jarvis e a bateria enche
+  let ocupado = false;
+  function carregarRobo() {
+    if (ocupado) return; ocupado = true;
+    chamar('mostrarFalaPou', '⚡ Bzzz... Carregando a bateria!');
+    efeito(['⚡'], 'kid-fx-raio', 8, 1200);
+    brilharPeito(1800);
+    [392, 440, 494, 523, 587, 659, 784].forEach((f, i) => tocar(f, 90, i * 180));
+    fetch('/api/pet/alimentar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pontos: 25, nome: 'Energia', moedas: 0 }) })
+      .then(r => r.json()).then(d => { if (d && d.status) chamar('atualizarStatusPou', d.status); chamar('atualizarPoteVisual'); })
+      .catch(() => {});
+    setTimeout(() => {
+      ocupado = false;
+      chamar('mostrarFalaPou', '🔋 Bateria cheia! Obrigado!');
+      chamar('speak', `Bateria cheia! Obrigado por me carregar, ${nomeCrianca()}! Bip bip!`);
+    }, 1700);
+  }
+  // 🧽 Polir: espuma e brilhos na lataria
+  function polirRobo() {
+    if (ocupado) return; ocupado = true;
+    chamar('mostrarFalaPou', '🧽 Esfrega, esfrega... polindo a lataria!');
+    efeito(['🫧', '🫧', '💧'], 'kid-fx-espuma', 9, 1000);
+    [660, 620, 700, 640, 720].forEach((f, i) => tocar(f, 70, i * 160));
+    setTimeout(() => efeito(['✨', '⭐'], 'kid-fx-brilho', 8, 700), 1100);
+    fetch('/api/pet/banho', { method: 'POST' })
+      .then(r => r.json()).then(d => { if (d && d.status) chamar('atualizarStatusPou', d.status); }).catch(() => {});
+    setTimeout(() => {
+      ocupado = false;
+      chamar('mostrarFalaPou', '✨ Brilhando! Que lataria limpinha!');
+      chamar('speak', 'Uau! Estou brilhando! Lataria limpinha!');
+      tocar(1047, 160); tocar(1319, 200, 150);
+    }, 1900);
+  }
+
+  // 🔋 Bateria do Jarvis (topo): média dos 4 cuidados
+  let bateriaAtual = 100;
+  function atualizarBateria(pet) {
+    const ids = ['alimentacao', 'higiene', 'diversao', 'energia'];
+    const vals = ids.map(k => Number(pet[k])).filter(v => !isNaN(v));
+    if (!vals.length) return;
+    bateriaAtual = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    const fill = document.getElementById('kid-bateria-fill');
+    if (!fill) return;
+    fill.style.width = Math.max(6, bateriaAtual) + '%';
+    const b = document.getElementById('kid-bateria');
+    b.classList.toggle('baixa', bateriaAtual < 35);
+    b.classList.toggle('media', bateriaAtual >= 35 && bateriaAtual < 65);
+  }
+  function falarBateria() {
+    bip(700);
+    const frase = bateriaAtual >= 65 ? 'Estou cheio de energia! Vamos brincar?'
+      : bateriaAtual >= 35 ? 'Minha bateria está pela metade. Cuida de mim? Escolha o que eu preciso!'
+      : 'Minha bateria está fraquinha! Me carrega, me limpa e brinca comigo!';
+    chamar('mostrarFalaPou', '🔋 ' + frase);
+    chamar('speak', frase);
+  }
 
   function montarInicio() {
     const topo = document.querySelector('.pou-top-bar');
     const palco = document.getElementById('pou-room-stage');
     if (!topo || !palco || document.getElementById('kid-care')) return;
 
-    // Estrelas (missões) ao lado das moedas
-    const esquerda = topo.firstElementChild;
-    if (esquerda) {
-      esquerda.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
-        onclick: () => { bip(659); abrirModalCom('⭐ Missões', '#ca8a04', 'abrirModalMissoesHeroi'); } },
-        '<span>⭐</span><span id="kid-stars-val">0</span>'));
-    }
+    // Topo: 🪙 moedas (do HUD) · 🔋 bateria do Jarvis · 📋 missões com selo de quantas faltam
+    topo.classList.add('kid-topo');
+    topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar do Jarvis', onclick: () => abrirCuidar() },
+      '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
+    topo.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
+      onclick: () => { bip(659); abrirModalCom('📋 Missões', '#7c3aed', 'abrirModalMissoesHeroi'); } },
+      '<span class="kid-missoes-ic">📋</span><span id="kid-stars-val" class="kid-selo">0</span>'));
 
-    // Os 4 cuidados (como no bichinho virtual): tocar faz a ação de verdade
-    const cuidados = el('div', { id: 'kid-care', role: 'group', 'aria-label': 'Cuidar do Jarvis' });
-    CUIDADOS.forEach(c => {
-      cuidados.appendChild(el('button', { type: 'button', class: 'kid-care-btn', 'data-need': c.id, 'aria-label': c.nome,
-        style: '--nivel: 100%;',
-        onclick: (ev) => { bip(700); c.acao(); animarToque(ev.currentTarget); } },
-        `<span class="kid-care-ring"></span><span class="kid-care-emoji">${c.emoji}</span>`));
-    });
-    palco.insertBefore(cuidados, palco.firstChild);
+    // Os 4 cuidados ficam numa segunda tela ("Cuidar do Jarvis"): abre tocando na
+    // bateria ou arrastando o Início para o lado. O Início fica só com o Jarvis.
+    montarPaginaCuidar();
+    let ini = null;
+    palco.addEventListener('touchstart', e => { const t = e.touches[0]; ini = { x: t.clientX, y: t.clientY }; }, { passive: true });
+    palco.addEventListener('touchend', e => {
+      if (!ini) return;
+      const t = e.changedTouches[0], dx = t.clientX - ini.x, dy = t.clientY - ini.y; ini = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) abrirCuidar();
+    }, { passive: true });
 
     // Balão de fala do Jarvis (o HUD usa estes ids em mostrarFalaPou)
     if (!document.getElementById('pou-floating-bubble')) {
@@ -177,6 +260,40 @@
       const mascote = document.getElementById('pou-mascot');
       palco.insertBefore(balao, mascote || null);
     }
+  }
+
+  function montarPaginaCuidar() {
+    if (document.getElementById('kid-page-cuidar')) return;
+    const pagina = el('section', { id: 'kid-page-cuidar', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0ea5e9; --cat-dark:#0369a1;' },
+      `<header class="kid-page-header">
+         <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
+         <div class="kid-page-title"><span>🔋</span><span>Cuidar do Jarvis</span></div>
+         <span class="kid-page-spacer"></span>
+       </header>
+       <div id="kid-care" role="group" aria-label="Cuidar do Jarvis"></div>`);
+    const grade = pagina.querySelector('#kid-care');
+    CUIDADOS.forEach(c => {
+      grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': c.nome,
+        onclick: () => {
+          bip(700);
+          // volta ao Início para a criança ver o Jarvis reagir
+          history.back();
+          setTimeout(() => c.acao(), 380);
+        } },
+        `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${c.emoji}</span></span>
+         <span class="kid-care-nome">${c.nome}</span>`));
+    });
+    pagina.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
+    document.body.appendChild(pagina);
+  }
+  function abrirCuidar() {
+    if (pilha[pilha.length - 1] === 'cuidar') return;
+    bip(700);
+    carregarCuidados();
+    pilha.push('cuidar');
+    mostrarPagina('kid-page-cuidar', true);
+    history.pushState({ kidPage: 'cuidar' }, '');
+    falarBateria();
   }
 
   function animarToque(b) {
@@ -194,8 +311,12 @@
       b.classList.toggle('precisa', v < 35);
       b.classList.toggle('medio', v >= 35 && v < 65);
     });
+    atualizarBateria(pet);
     const dormir = document.querySelector('.kid-care-btn[data-need="energia"] .kid-care-emoji');
-    if (dormir) dormir.textContent = pet.modo_dormir ? '☀️' : '😴';
+    if (dormir) dormir.textContent = pet.modo_dormir ? '☀️' : '🌙';
+    const nomeDormir = document.querySelector('.kid-care-btn[data-need="energia"]');
+    const rotulo = nomeDormir && nomeDormir.parentNode.querySelector('.kid-care-nome');
+    if (rotulo) rotulo.textContent = pet.modo_dormir ? 'Acordar' : 'Dormir';
   }
   function carregarCuidados() {
     fetch('/api/pet/status').then(r => r.json()).then(atualizarCuidados).catch(() => {});
@@ -214,7 +335,8 @@
     const alvo = () => document.getElementById('kid-stars-val');
     const copiar = () => {
       const m = (fonte && fonte.textContent || '').match(/\d+/);
-      if (alvo()) alvo().textContent = m ? m[0] : '0';
+      const n = m ? m[0] : '0';
+      if (alvo()) { alvo().textContent = n === '0' ? '✓' : n; alvo().classList.toggle('feito', n === '0'); }
     };
     if (fonte) new MutationObserver(copiar).observe(fonte, { childList: true, characterData: true, subtree: true });
     copiar();
@@ -340,6 +462,7 @@
     const topo = pilha.pop();
     if (!topo) return;
     if (topo === 'jogos') mostrarPagina('kid-page-jogos', false);
+    else if (topo === 'cuidar') mostrarPagina('kid-page-cuidar', false);
     else { mostrarPagina('kid-cat-screen', false); definirCor(COR_PADRAO); }
   }
 
@@ -529,6 +652,48 @@
   // ======================================================================
   // INICIALIZAÇÃO
   // ======================================================================
+  // ======================================================================
+  // 🪙 em Android antigo: o emoji de moeda (Unicode 13) não existe e vira um
+  // quadradinho com x. Se o aparelho não sabe desenhar, troca pela moeda do topo.
+  // ======================================================================
+  function emojiMoedaFunciona() {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g = c.getContext('2d');
+      g.textBaseline = 'top'; g.font = '28px sans-serif'; g.fillText('🪙', 0, 0);
+      const d = g.getImageData(0, 0, 32, 32).data;
+      // emoji de verdade é colorido; o quadradinho de "não existe" é cinza/preto
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 0 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) return true;
+      }
+      return false;
+    } catch (e) { return true; }
+  }
+  function trocarMoedas(raiz) {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null);
+    const nos = [];
+    while (w.nextNode()) if (w.currentNode.nodeValue.indexOf('🪙') >= 0) nos.push(w.currentNode);
+    nos.forEach(n => {
+      if (!n.parentNode || n.parentNode.closest('script, style, textarea, input')) return;
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split('🪙').forEach((parte, i) => {
+        if (i) frag.appendChild(el('img', { class: 'kg-coin', src: '/static/ui/star_coin.svg', alt: 'moeda', draggable: 'false' }));
+        if (parte) frag.appendChild(document.createTextNode(parte));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  function corrigirMoedaSemEmoji() {
+    if (emojiMoedaFunciona()) return;
+    document.documentElement.classList.add('sem-emoji-moeda');
+    trocarMoedas(document.body);
+    let agendado = false;
+    new MutationObserver(() => {
+      if (agendado) return; agendado = true;
+      requestAnimationFrame(() => { agendado = false; trocarMoedas(document.body); });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   function iniciar() {
     definirCor(COR_PADRAO);
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -544,6 +709,7 @@
     substituirJogosAntigos();
     envolverStatusPou();
     envolverFala();
+    corrigirMoedaSemEmoji();
     carregarCuidados();
     setInterval(() => { if (!document.hidden) carregarCuidados(); }, 60000);
     history.replaceState({ kidHome: true }, '');
@@ -552,5 +718,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, voltarAoInicio, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, CATEGORIAS };
 })();

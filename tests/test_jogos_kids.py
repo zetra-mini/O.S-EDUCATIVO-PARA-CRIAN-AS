@@ -152,3 +152,43 @@ class TestVozAndroidUniversal(unittest.TestCase):
         self.assertLess(idx_native, idx_gum)
 
 
+
+
+class TestInicioRoboEFases(unittest.TestCase):
+    def test_inicio_tem_bateria_missoes_e_cuidados_em_segunda_tela(self):
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        for trecho in ("kid-bateria", "kid-page-cuidar", "abrirCuidar", "carregarRobo", "polirRobo", "'Carregar'", "'Polir'"):
+            self.assertIn(trecho, shell)
+        # cuidados de robô (não de gente) e a tela inicial sem os círculos
+        self.assertNotIn("emoji: '🍎', nome: 'Comer'", shell)
+        self.assertNotIn("palco.insertBefore(cuidados", shell)
+
+    def test_moeda_sem_emoji_em_android_antigo(self):
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        self.assertIn("corrigirMoedaSemEmoji", shell)
+        loja = ler("static", "mobile", "kid_games_mais.js")
+        trecho_loja = loja[loja.index("K.registrar('loja'"):]
+        self.assertNotIn("🪙", trecho_loja)
+
+    def test_fases_no_motor_e_nos_jogos(self):
+        motor = ler("static", "mobile", "kid_games.js")
+        self.assertIn("function lerFase", motor)
+        self.assertIn("def.rodada(rodada, nivel)", motor)
+        mais = ler("static", "mobile", "kid_games_mais.js")
+        for jogo in ("FALA_FASES", "INGLES_FASES", "INICIAIS_FASES", "FAIXA_NUM", "MOLDES", "FASES_MEM"):
+            self.assertIn(jogo, mais)
+        self.assertGreaterEqual(motor.count("fases: "), 5)
+
+    def test_mais_livros_com_desenho_por_pagina(self):
+        import biblioteca_livros as b
+        livros = b.DEFAULT_DEVELOPMENT_BOOKS
+        self.assertGreaterEqual(len(livros), 16)
+        self.assertEqual(len({l["id"] for l in livros}), len(livros))
+        for l in livros:
+            for pg in l["pages"]:
+                self.assertTrue(pg["text"] and pg["word"])
+
+    def test_android_desenha_ate_o_entalhe_da_camera(self):
+        java = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+        self.assertIn("LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES", java)
+        self.assertIn("--kid-safe-t", java)

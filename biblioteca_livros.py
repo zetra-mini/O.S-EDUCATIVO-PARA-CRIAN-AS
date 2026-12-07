@@ -320,6 +320,343 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "text": "Campeão descobriu seu maior escudo: a gentileza é um SUPERPODER que cura corações e espalha luz por onde passa!"
             }
         ]
+    },
+    # --- Histórias curtas do dia a dia (4 anos) ---
+    {
+        "id": "dentinho_brilhante",
+        "title": "O Dentinho que Queria Brilhar",
+        "theme_color": "#06b6d4",
+        "cover_emoji": "🦷",
+        "category": "Hábitos & Saúde",
+        "moral": "Escovar os dentes todo dia deixa o sorriso forte e brilhante!",
+        "pages": [
+            {
+                "scene": "dentinho_brilhante_1",
+                "emoji": "🦷",
+                "word": "DENTE",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "O dentinho do Theo estava sujinho de chocolate. Ele queria brilhar!"
+            },
+            {
+                "scene": "dentinho_brilhante_2",
+                "emoji": "🪥",
+                "word": "ESCOVA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Theo pegou a escova e a pasta. Esfrega, esfrega, para cima e para baixo!"
+            },
+            {
+                "scene": "dentinho_brilhante_3",
+                "emoji": "💧",
+                "word": "ÁGUA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Depois, um golinho de água para enxaguar. Bluuub!"
+            },
+            {
+                "scene": "dentinho_brilhante_4",
+                "emoji": "😁",
+                "word": "SORRISO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "Pronto! O dentinho ficou branquinho e o Theo deu o maior SORRISO do mundo!"
+            }
+        ]
+    },
+    {
+        "id": "ursinho_dorminhoco",
+        "title": "O Ursinho e a Hora de Dormir",
+        "theme_color": "#6366f1",
+        "cover_emoji": "🧸",
+        "category": "Rotina & Sono",
+        "moral": "Dormir bem deixa a gente forte e feliz para brincar amanhã!",
+        "pages": [
+            {
+                "scene": "ursinho_dorminhoco_1",
+                "emoji": "🌙",
+                "word": "NOITE",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "A lua apareceu no céu. Era NOITE na floresta."
+            },
+            {
+                "scene": "ursinho_dorminhoco_2",
+                "emoji": "🧸",
+                "word": "SONO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "heartbeat",
+                "text": "O ursinho Bento bocejou: aaaah! Ele estava com SONO."
+            },
+            {
+                "scene": "ursinho_dorminhoco_3",
+                "emoji": "🛏️",
+                "word": "CAMA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "A mamãe ursa arrumou a CAMA e deu um abraço bem quentinho."
+            },
+            {
+                "scene": "ursinho_dorminhoco_4",
+                "emoji": "⭐",
+                "word": "SONHO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Bento fechou os olhinhos e teve um SONHO lindo com estrelas. Boa noite!"
+            }
+        ]
+    },
+    {
+        "id": "dividir_brinquedo",
+        "title": "A Bola de Todos",
+        "theme_color": "#22c55e",
+        "cover_emoji": "⚽",
+        "category": "Amizade & Partilha",
+        "moral": "Quando a gente divide, a brincadeira fica ainda mais gostosa!",
+        "pages": [
+            {
+                "scene": "dividir_brinquedo_1",
+                "emoji": "⚽",
+                "word": "BOLA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "A Lili ganhou uma BOLA nova e colorida."
+            },
+            {
+                "scene": "dividir_brinquedo_2",
+                "emoji": "😢",
+                "word": "TRISTE",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "heartbeat",
+                "text": "O amigo Pedro ficou olhando, um pouquinho TRISTE. Ele não tinha bola."
+            },
+            {
+                "scene": "dividir_brinquedo_3",
+                "emoji": "🤝",
+                "word": "DIVIDIR",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "Lili sorriu e disse: vamos brincar juntos? Ela quis DIVIDIR!"
+            },
+            {
+                "scene": "dividir_brinquedo_4",
+                "emoji": "🎉",
+                "word": "JUNTOS",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "Os dois chutaram, correram e riram muito. Brincar JUNTOS é mais legal!"
+            }
+        ]
+    },
+    {
+        "id": "ajudante_casa",
+        "title": "O Pequeno Ajudante",
+        "theme_color": "#f97316",
+        "cover_emoji": "🧹",
+        "category": "Responsabilidade",
+        "moral": "Ajudar em casa mostra que a gente cuida de quem a gente ama!",
+        "pages": [
+            {
+                "scene": "ajudante_casa_1",
+                "emoji": "🧸",
+                "word": "BAGUNÇA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "O quarto da Nina estava uma BAGUNÇA de brinquedos."
+            },
+            {
+                "scene": "ajudante_casa_2",
+                "emoji": "📦",
+                "word": "CAIXA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Nina pegou a CAIXA e guardou os blocos, os carrinhos e a boneca."
+            },
+            {
+                "scene": "ajudante_casa_3",
+                "emoji": "🍽️",
+                "word": "MESA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Depois ela ajudou o papai a colocar os pratos na MESA."
+            },
+            {
+                "scene": "ajudante_casa_4",
+                "emoji": "❤️",
+                "word": "AJUDAR",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "O papai deu um beijo: obrigado por AJUDAR, Nina! Ela ficou toda orgulhosa."
+            }
+        ]
+    },
+    {
+        "id": "patinho_chuva",
+        "title": "O Patinho e a Chuva",
+        "theme_color": "#0ea5e9",
+        "cover_emoji": "🦆",
+        "category": "Natureza & Curiosidade",
+        "moral": "A chuva molha as plantas e enche os rios: a natureza agradece!",
+        "pages": [
+            {
+                "scene": "patinho_chuva_1",
+                "emoji": "☁️",
+                "word": "NUVEM",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Uma NUVEM bem gorda apareceu no céu."
+            },
+            {
+                "scene": "patinho_chuva_2",
+                "emoji": "🌧️",
+                "word": "CHUVA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Plic, plic, plic! Começou a CHUVA."
+            },
+            {
+                "scene": "patinho_chuva_3",
+                "emoji": "🦆",
+                "word": "PATINHO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "O PATINHO adorou! Ele pulou nas poças: splash, splash!"
+            },
+            {
+                "scene": "patinho_chuva_4",
+                "emoji": "🌈",
+                "word": "ARCO-ÍRIS",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Depois o sol voltou e apareceu um ARCO-ÍRIS bem colorido!"
+            }
+        ]
+    },
+    {
+        "id": "robo_amigo",
+        "title": "O Robô que Queria um Amigo",
+        "theme_color": "#3b82f6",
+        "cover_emoji": "🤖",
+        "category": "Amizade & Gentileza",
+        "moral": "Um oi e um sorriso são o começo de uma grande amizade!",
+        "pages": [
+            {
+                "scene": "robo_amigo_1",
+                "emoji": "🤖",
+                "word": "ROBÔ",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Era uma vez um ROBÔ chamado Bip. Ele morava numa oficina."
+            },
+            {
+                "scene": "robo_amigo_2",
+                "emoji": "🥺",
+                "word": "SOZINHO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "heartbeat",
+                "text": "Bip se sentia SOZINHO. Ninguém brincava com ele."
+            },
+            {
+                "scene": "robo_amigo_3",
+                "emoji": "👋",
+                "word": "OI",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "Um dia, uma menina entrou e disse: OI, Bip! Quer brincar?"
+            },
+            {
+                "scene": "robo_amigo_4",
+                "emoji": "💙",
+                "word": "AMIGA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "As luzes do Bip piscaram de alegria! Ele ganhou uma AMIGA de verdade!"
+            }
+        ]
+    },
+    {
+        "id": "cinco_patinhos",
+        "title": "Contando com a Joaninha",
+        "theme_color": "#ef4444",
+        "cover_emoji": "🐞",
+        "category": "Números",
+        "moral": "Contar é divertido: um, dois, três, quatro, cinco!",
+        "pages": [
+            {
+                "scene": "cinco_patinhos_1",
+                "emoji": "🐞",
+                "word": "UM",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "No jardim tinha UMA joaninha vermelha."
+            },
+            {
+                "scene": "cinco_patinhos_2",
+                "emoji": "🌸",
+                "word": "DUAS",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Ela voou até DUAS flores cheirosas."
+            },
+            {
+                "scene": "cinco_patinhos_3",
+                "emoji": "🐛",
+                "word": "TRÊS",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "Encontrou TRÊS lagartinhas comendo folhas."
+            },
+            {
+                "scene": "cinco_patinhos_4",
+                "emoji": "🦋",
+                "word": "CINCO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "E viu CINCO borboletas dançando no céu! Um, dois, três, quatro, cinco!"
+            }
+        ]
+    },
+    {
+        "id": "cores_pintor",
+        "title": "O Pintor das Cores",
+        "theme_color": "#a855f7",
+        "cover_emoji": "🎨",
+        "category": "Cores",
+        "moral": "O mundo é cheio de cores: cada uma tem sua beleza!",
+        "pages": [
+            {
+                "scene": "cores_pintor_1",
+                "emoji": "🎨",
+                "word": "TINTA",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "swoosh",
+                "text": "O pintor Tom abriu suas latas de TINTA."
+            },
+            {
+                "scene": "cores_pintor_2",
+                "emoji": "🍎",
+                "word": "VERMELHO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Com o VERMELHO, ele pintou uma maçã bem redondinha."
+            },
+            {
+                "scene": "cores_pintor_3",
+                "emoji": "🌳",
+                "word": "VERDE",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "twinkle",
+                "text": "Com o VERDE, pintou uma árvore cheia de folhas."
+            },
+            {
+                "scene": "cores_pintor_4",
+                "emoji": "☀️",
+                "word": "AMARELO",
+                "tap_hint": "Toque no desenho!",
+                "tap_sound": "cheer",
+                "text": "E com o AMARELO fez um sol brilhante. Que quadro lindo!"
+            }
+        ]
     }
 ]
 
