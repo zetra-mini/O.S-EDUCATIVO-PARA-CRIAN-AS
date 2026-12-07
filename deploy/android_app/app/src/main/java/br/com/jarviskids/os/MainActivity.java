@@ -28,6 +28,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -318,6 +319,15 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
                 // YouTube Kids, Netflix e todos os apps liberados pelos pais podem abrir no Modo Empresarial
                 dpm.setLockTaskPackages(admin, montarPacotesLockTask());
+                if (Build.VERSION.SDK_INT >= 29) {
+                    String savedDns = AdBlockEngine.getSavedDnsHost(this);
+                    if (savedDns != null && !savedDns.isEmpty()) {
+                        try {
+                            dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, savedDns);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     dpm.setStatusBarDisabled(admin, ativarKiosk);
                 }
@@ -470,6 +480,18 @@ public class MainActivity extends Activity {
                     return shouldOverrideUrlLoading(view, request.getUrl().toString());
                 }
                 return false;
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && request != null && request.getUrl() != null) {
+                    String url = request.getUrl().toString();
+                    if (AdBlockEngine.isEnabled(MainActivity.this) && AdBlockEngine.isAdUrl(url)) {
+                        AdBlockEngine.incrementBlocked(MainActivity.this);
+                        return AdBlockEngine.emptyBlockedResponse();
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
             }
 
             @Override

@@ -1098,6 +1098,44 @@
         </button>
       </details>
     </div>
+
+    <!-- BLOQUEADOR DE ANÚNCIOS & FILTRO FAMÍLIA (WEBVIEW + DNS PRIVADO DO ANDROID) -->
+    <div class="card" id="adm-adblock-card">
+      <div class="card-title">🛡️ Bloqueador de Anúncios & Filtro Família</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        Proteção em <b>2 camadas</b> sem root para qualquer celular Android: bloqueia anúncios dentro do WebView do Jarvis
+        e também em <b>todos os jogos e apps instalados</b> (APKPure, jogos grátis, etc.) usando o DNS Privado criptografado do Android.
+      </div>
+
+      <div id="adm-adblock-status-box" style="background:#071120; border:1.5px solid #1e3a5f; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div id="adm-adblock-dns-status" style="font-weight:800; color:#fbbf24; font-size:0.92rem;">
+          🌐 DNS Privado do Sistema: abra no celular (APK) para conferir.
+        </div>
+        <div id="adm-adblock-webview-status" style="font-size:0.84rem; color:#cbd5e1;">
+          🛡️ Bloqueador embutido no WebView: ativo por padrão no APK.
+        </div>
+      </div>
+
+      <label id="adm-adblock-wv-toggle-wrap" style="display:none; color:#4ade80; font-weight:700; align-items:center; gap:8px; cursor:pointer; font-size:0.88rem;">
+        <input type="checkbox" id="adm-adblock-wv-chk" style="width:18px; height:18px; flex:0 0 auto;" checked onchange="alternarBloqueadorWebViewPais(this.checked)" />
+        🛡️ Bloquear anúncios e rastreadores dentro do navegador/WebView do Jarvis
+      </label>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-success" style="flex:1; min-width:190px;" onclick="ativarDnsAdblockPais('family.adguard-dns.com')">
+          🛡️ AdGuard Família (Anúncios + Infantil)
+        </button>
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:170px;" onclick="ativarDnsAdblockPais('dns.adguard-dns.com')">
+          🚫 AdGuard Padrão (Só Anúncios)
+        </button>
+      </div>
+
+      <div style="font-size:0.8rem; color:#94a3b8; line-height:1.45; background:#071120; border:1px solid #1e293b; border-radius:10px; padding:10px 12px;">
+        <b>Como funciona em qualquer Android 9–15:</b><br>
+        • <b>Com Modo Empresarial:</b> ativa automaticamente e a criança não consegue desligar.<br>
+        • <b>Sem Modo Empresarial:</b> ao tocar no botão acima, o endereço <code style="color:#7dd3fc;">family.adguard-dns.com</code> é copiado e abrimos as configurações de rede — basta entrar em <b>DNS privado → Nome do host → Colar → Salvar</b>.
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================= -->
@@ -1752,7 +1790,7 @@
       if (tabId === 'missoes') carregarMissoesAdmin();
       if (tabId === 'arte') carregarArteAdmin();
       if (tabId === 'status') carregarLinhaTempoAdmin();
-      if (tabId === 'midia') { atualizarCardCinemaAndroid(); carregarAppsAndroidAdmin(false); }
+      if (tabId === 'midia') { atualizarCardCinemaAndroid(); atualizarCardAdblockAndroid(); carregarAppsAndroidAdmin(false); }
     }
 
     function showToast(msg) {
@@ -2587,9 +2625,76 @@
         await carregarAppsAndroidAdmin(false);
       } catch (e) { showToast('Erro ao remover app.'); }
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarCardCinemaAndroid(); });
+    // ---- Bloqueador de Anúncios (WebView + DNS Privado Android) ----
+    function atualizarCardAdblockAndroid() {
+      const os = window.AndroidOS;
+      const dnsEl = document.getElementById('adm-adblock-dns-status');
+      const wvEl = document.getElementById('adm-adblock-webview-status');
+      const wvWrap = document.getElementById('adm-adblock-wv-toggle-wrap');
+      const wvChk = document.getElementById('adm-adblock-wv-chk');
+      if (!os || typeof os.getStatusBloqueadorAnuncios !== 'function') return;
+      let st = {};
+      try { st = JSON.parse(os.getStatusBloqueadorAnuncios() || '{}'); } catch (e) {}
+      if (wvWrap) wvWrap.style.display = 'flex';
+      if (wvChk) wvChk.checked = st.webview_ativo !== false;
+      if (wvEl) {
+        const qtd = Number(st.bloqueados) || 0;
+        wvEl.innerHTML = (st.webview_ativo !== false
+          ? `<span style="color:#4ade80; font-weight:800;">✔ WebView protegido</span> — <b>${qtd}</b> requisição(ões) de anúncio/rastreador bloqueada(s).`
+          : '<span style="color:#fbbf24; font-weight:800;">⚠ Bloqueador WebView desativado.</span>');
+      }
+      if (dnsEl) {
+        if (st.dns_ativo) {
+          dnsEl.innerHTML = `<span style="color:#4ade80;">✔ DNS Privado ATIVO em todo o celular:</span> <code style="color:#7dd3fc;">${escHtml(st.dns_host)}</code>`;
+        } else if (st.suporta_dns_privado === false) {
+          dnsEl.innerHTML = '<span style="color:#94a3b8;">ℹ️ Este Android (abaixo do 9) usa apenas o bloqueador embutido no WebView.</span>';
+        } else {
+          dnsEl.innerHTML = '<span style="color:#fbbf24;">⚠ DNS Privado ainda não configurado. Toque em "AdGuard Família" abaixo para bloquear anúncios nos jogos!</span>';
+        }
+      }
+    }
+
+    function alternarBloqueadorWebViewPais(ativo) {
+      if (!window.AndroidOS || typeof window.AndroidOS.definirBloqueadorWebView !== 'function') return;
+      try {
+        window.AndroidOS.definirBloqueadorWebView(!!ativo);
+        atualizarCardAdblockAndroid();
+        showToast(ativo ? '🛡️ Bloqueador de anúncios WebView ativado!' : 'Bloqueador WebView pausado.');
+      } catch (e) {}
+    }
+
+    function ativarDnsAdblockPais(host) {
+      if (!window.AndroidOS || typeof window.AndroidOS.aplicarDnsBloqueador !== 'function') {
+        try { navigator.clipboard.writeText(host); } catch (e) {}
+        showToast(`📋 Copiado "${host}". No Android, cole em Configurações → DNS Privado.`);
+        return;
+      }
+      try {
+        const res = JSON.parse(window.AndroidOS.aplicarDnsBloqueador(host) || '{}');
+        if (!res.ok) {
+          showToast('⚠️ ' + (res.erro || 'Não foi possível aplicar o DNS.'));
+          return;
+        }
+        if (res.aplicado_direto) {
+          showToast(`🛡️ Bloqueador ${host} ativado em todo o aparelho!`);
+          atualizarCardAdblockAndroid();
+        } else {
+          showToast(`📋 "${host}" copiado! Entre em DNS Privado → Nome do host → Colar → Salvar.`);
+        }
+      } catch (e) {
+        showToast('Erro ao configurar DNS Privado.');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        atualizarCardCinemaAndroid();
+        atualizarCardAdblockAndroid();
+      }
+    });
     window.addEventListener('load', () => {
       atualizarCardCinemaAndroid();
+      atualizarCardAdblockAndroid();
       // os pais estão aqui: pede para mostrar a notificação "faltam X minutos" (Android 13+)
       try { if (window.AndroidOS && window.AndroidOS.pedirPermissaoNotificacoes) window.AndroidOS.pedirPermissaoNotificacoes(); } catch (e) {}
     });

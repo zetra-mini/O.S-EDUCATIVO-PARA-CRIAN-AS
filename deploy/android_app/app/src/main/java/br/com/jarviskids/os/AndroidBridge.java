@@ -3,6 +3,8 @@ package br.com.jarviskids.os;
 import android.Manifest;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -662,6 +664,117 @@ public class AndroidBridge implements SensorEventListener {
             }
         });
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // BLOQUEADOR DE ANÚNCIOS (WEBVIEW EMBUTIDO + DNS PRIVADO DO SISTEMA)
+    // ------------------------------------------------------------------
+
+    @JavascriptInterface
+    public String getStatusBloqueadorAnuncios() {
+        JSONObject obj = new JSONObject();
+        try {
+            String dnsModo = "";
+            String dnsHost = "";
+            try {
+                String m = Settings.Global.getString(activity.getContentResolver(), "private_dns_mode");
+                String h = Settings.Global.getString(activity.getContentResolver(), "private_dns_specifier");
+                if (m != null) dnsModo = m.trim();
+                if (h != null) dnsHost = h.trim();
+            } catch (Exception ignored) {
+            }
+            boolean dnsAtivo = "hostname".equalsIgnoreCase(dnsModo) && !dnsHost.isEmpty();
+            obj.put("webview_ativo", AdBlockEngine.isEnabled(activity));
+            obj.put("bloqueados", AdBlockEngine.getBlockedCount(activity));
+            obj.put("dns_modo", dnsModo);
+            obj.put("dns_host", dnsHost);
+            obj.put("dns_ativo", dnsAtivo);
+            obj.put("pode_forcar_dns", podeOcultarApps() && Build.VERSION.SDK_INT >= 29);
+            obj.put("suporta_dns_privado", Build.VERSION.SDK_INT >= 28);
+            obj.put("host_familia", AdBlockEngine.FAMILY_DNS_HOST);
+            obj.put("host_padrao", AdBlockEngine.STANDARD_DNS_HOST);
+        } catch (Exception ignored) {
+        }
+        return obj.toString();
+    }
+
+    @JavascriptInterface
+    public boolean definirBloqueadorWebView(boolean ativo) {
+        AdBlockEngine.setEnabled(activity, ativo);
+        return AdBlockEngine.isEnabled(activity);
+    }
+
+    /**
+     * Ativa AdGuard Family DNS / AdGuard DNS no aparelho:
+     * - No Modo Empresarial (Android 10+): aplica direto via DevicePolicyManager.
+     * - Em qualquer outro Android: copia o host para a área de transferência e abre a tela de DNS/Rede.
+     */
+    @JavascriptInterface
+    public String aplicarDnsBloqueador(String host) {
+        JSONObject resp = new JSONObject();
+        try {
+            String h = host != null ? host.trim().toLowerCase(Locale.ROOT) : "";
+            if (!h.isEmpty()
+                    && !AdBlockEngine.FAMILY_DNS_HOST.equals(h)
+                    && !AdBlockEngine.STANDARD_DNS_HOST.equals(h)) {
+                resp.put("ok", false);
+                resp.put("erro", "Host DNS não suportado.");
+                return resp.toString();
+            }
+
+            if (podeOcultarApps() && Build.VERSION.SDK_INT >= 29) {
+                DevicePolicyManager dpm = (DevicePolicyManager) activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+                ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(activity);
+                if (dpm != null) {
+                    int ret = h.isEmpty()
+                            ? dpm.setGlobalPrivateDnsModeOpportunistic(admin)
+                            : dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, h);
+                    if (ret == DevicePolicyManager.PRIVATE_DNS_SET_NO_ERROR) {
+                        AdBlockEngine.setSavedDnsHost(activity, h);
+                        resp.put("ok", true);
+                        resp.put("aplicado_direto", true);
+                        resp.put("host", h);
+                        return resp.toString();
+                    }
+                }
+            }
+
+            // Universal em qualquer Android 9–15: copia o endereço e abre as Configurações de Rede / DNS
+            final String copiarHost = h.isEmpty() ? AdBlockEngine.FAMILY_DNS_HOST : h;
+            activity.runOnUiThread(() -> {
+                try {
+                    ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("AdGuard DNS", copiarHost));
+                    }
+                } catch (Exception ignored) {
+                }
+                try {
+                    Intent i = new Intent(Settings.ACTION_WIRELESS_SETTINGS);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(i);
+                } catch (Exception e) {
+                    try {
+                        Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(fallback);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+
+            resp.put("ok", true);
+            resp.put("aplicado_direto", false);
+            resp.put("copiado", true);
+            resp.put("host", copiarHost);
+        } catch (Exception e) {
+            try {
+                resp.put("ok", false);
+                resp.put("erro", "Erro ao configurar DNS: " + e.getMessage());
+            } catch (Exception ignored) {
+            }
+        }
+        return resp.toString();
     }
 
     /** Abre um app instalado aprovado pelos pais e liga o cronômetro nativo por app (CinemaService). */

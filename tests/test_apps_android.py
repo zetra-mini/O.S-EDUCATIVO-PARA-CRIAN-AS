@@ -181,6 +181,26 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         self.assertIn("adm-apps-esconder-sistema", painel)
         self.assertIn("alternarOcultoAppAndroidAdmin", painel)
         self.assertIn("abrirConfigAppAndroidAdmin", painel)
+        self.assertIn("adm-adblock-card", painel)
+        self.assertIn("family.adguard-dns.com", painel)
+        self.assertIn("ativarDnsAdblockPais", painel)
+
+    def test_bloqueador_de_anuncios_android_webview_e_dns_privado(self):
+        adblock = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AdBlockEngine.java")
+        for termo in ("family.adguard-dns.com", "dns.adguard-dns.com", "doubleclick.net", "unityads.unity3d.com", "applovin.com", "isAdUrl", "emptyBlockedResponse"):
+            self.assertIn(termo, adblock)
+        # Nunca deve bloquear localhost nem rede local da família
+        self.assertIn('"127.0.0.1".equals(host)', adblock)
+        self.assertIn('host.startsWith("192.168.")', adblock)
+
+        main_act = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+        self.assertIn("shouldInterceptRequest", main_act)
+        self.assertIn("AdBlockEngine.isAdUrl", main_act)
+        self.assertIn("setGlobalPrivateDnsModeSpecifiedHost", main_act)
+
+        bridge = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AndroidBridge.java")
+        for metodo in ("getStatusBloqueadorAnuncios", "definirBloqueadorWebView", "aplicarDnsBloqueador"):
+            self.assertIn(metodo, bridge)
 
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
         hud = ler("templates", "hud_jarvis.html")
