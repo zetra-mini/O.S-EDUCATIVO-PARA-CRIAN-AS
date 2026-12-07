@@ -17,6 +17,8 @@
   const estado = () => (typeof appState !== 'undefined' ? appState : window.appState);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  // Cor de livro vinda do servidor: só aceita #rgb/#rrggbb, senão usa a cor padrão
+  const corSegura = (c, padrao) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : padrao);
   const vibrar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
   // Guarda no aparelho o que já ganhou prêmio hoje (repetir é divertido, mas não dá moeda de novo)
@@ -169,7 +171,7 @@
         root.innerHTML = `
           <div class="kh-livros">
             ${lote.map((b, i) => `
-              <button type="button" class="kh-livro" data-i="${ini + i}" style="--c:${esc(b.theme_color || '#0284c7')}" aria-label="${esc(b.title)}">
+              <button type="button" class="kh-livro" data-i="${ini + i}" style="--c:${corSegura(b.theme_color, '#0284c7')}" aria-label="${esc(b.title)}">
                 <span class="kh-capa">${esc(b.cover_emoji || '📘')}</span>
                 <span class="kh-nome">${esc(b.title)}</span>
                 ${jaGanhouHoje('livros', b.id) ? '<span class="kx-feito" aria-hidden="true">✓</span>' : ''}
@@ -207,7 +209,7 @@
     let pag = 0;
     abrirTela('📖 ' + (livro.title || 'História'), (root, t) => {
       root.classList.add('kh-leitor');
-      root.style.setProperty('--c', livro.theme_color || '#0284c7');
+      root.style.setProperty('--c', corSegura(livro.theme_color, '#0284c7'));
 
       function ler() {
         const p = livro.pages[pag];
@@ -276,8 +278,8 @@
         registrarLeitura(livro);
         const nome = nomeCrianca();
         mostrarFim(root, {
-          trofeu: esc(livro.cover_emoji || '📚'),
-          titulo: `Muito bem, ${esc(nome)}!`,
+          trofeu: livro.cover_emoji || '📚',
+          titulo: `Muito bem, ${nome}!`,
           estrelas: 2,
           fala: `Parabéns, ${nome}! Você ouviu a história todinha!${livro.moral ? ' A lição de hoje é: ' + livro.moral : ''}`,
           iconeRepetir: '🔁', textoRepetir: 'De novo',
@@ -465,7 +467,7 @@
         const nome = nomeCrianca();
         mostrarFim(root, {
           trofeu: '✨' + m.emoji,
-          titulo: `Limpinho, ${esc(nome)}!`,
+          titulo: `Limpinho, ${nome}!`,
           estrelas: 3,
           fala: `Muito bem, ${nome}! ${m.fim}`,
           iconeRepetir: '🔁', textoRepetir: 'De novo',
@@ -719,7 +721,7 @@
             mostrarFim(root, {
               jogo: 'Corrida',
               trofeu: '🏆',
-              titulo: `Você chegou, ${esc(nome)}!`,
+              titulo: `Você chegou, ${nome}!`,
               estrelas: 5,
               fala: `Você cruzou a linha de chegada! Parabéns, ${nome}! Você pegou dez estrelas!`,
               aoRepetir: iniciar
@@ -890,7 +892,7 @@
         mostrarFim(root, {
           jogo: 'Dinos',
           trofeu: '🦖',
-          titulo: `Grande explorador, ${esc(nome)}!`,
+          titulo: `Grande explorador, ${nome}!`,
           estrelas: RODADAS_DINO,
           fala: `Parabéns, ${nome}! Você achou quatro dinossauros! Você é um grande explorador!`,
           aoRepetir: () => { rodada = 0; nova(); }
