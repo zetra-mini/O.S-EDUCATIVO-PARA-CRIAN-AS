@@ -45,11 +45,15 @@
   ];
   function falarIngles(palavra) {
     try {
-      if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
-        const u = new SpeechSynthesisUtterance(palavra);
-        u.lang = 'en-US'; u.rate = 0.8;
-        window.speechSynthesis.speak(u);
-        return;
+      if ('speechSynthesis' in window && window.SpeechSynthesisUtterance && typeof window.speechSynthesis.getVoices === 'function') {
+        const vozes = window.speechSynthesis.getVoices() || [];
+        const temEn = vozes.some(v => /^en/i.test(v.lang || ''));
+        if (temEn) {
+          const u = new SpeechSynthesisUtterance(palavra);
+          u.lang = 'en-US'; u.rate = 0.8;
+          window.speechSynthesis.speak(u);
+          return;
+        }
       }
     } catch (e) {}
     falar(palavra);
@@ -71,7 +75,7 @@
           certa: certa.en,
           cols: 3,
           opcoes: ops.map(w => ({ id: w.en, nome: w.en, html: `<span class="kg-emoji">${w.e}</span>` })),
-          aoAcertar: (root, dizer) => { falarIngles(certa.en); setTimeout(() => dizer(`Isso! ${certa.en} é ${certa.pt}!`), 900); return 2800; }
+          aoAcertar: (root, dizer, agendar) => { falarIngles(certa.en); agendar(900, () => dizer(`Isso! ${certa.en} é ${certa.pt}!`)); return 2800; }
         };
       }
     });
@@ -303,38 +307,43 @@
   K.registrar('esperar', () => abrirTela('🚦 Esperar', (root, ctx) => {
     const TOTAL = 5;
     let acertos = 0, verde = false, timer = null;
-    root.innerHTML = `
-      <div class="kg-top">
-        <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(TOTAL)}</div>
-        <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
-      </div>
-      <div class="kg-light-wrap"><button type="button" class="kg-light" aria-label="Luz"></button></div>`;
-    const luz = root.querySelector('.kg-light');
     const instr = 'Espere a luz ficar verde. Quando ficar verde, toque!';
-    root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(instr); });
     ctx.aoFechar(() => clearTimeout(timer));
-    function vermelho() {
-      verde = false; luz.className = 'kg-light red';
+    function iniciar() {
       clearTimeout(timer);
-      timer = ctx.depois(1800 + Math.random() * 2200, () => { verde = true; luz.className = 'kg-light green'; tom(880, 120); });
-    }
-    luz.addEventListener('click', () => {
-      if (verde) {
-        acertos++; verde = false; luz.className = 'kg-light ok';
-        root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < acertos));
-        tom(523, 90); ctx.depois(100, () => tom(784, 140)); confete();
-        falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
-        ctx.depois(1500, () => (acertos >= TOTAL ? ctx.fim(root, { nomeJogo: 'Esperar', deNovo: () => { chamar('voltarTelaModal'); K.abrir('esperar'); } }) : vermelho()));
-      } else if (luz.classList.contains('red')) {
-        tom(220, 140); luz.classList.add('kg-shake');
-        ctx.depois(450, () => luz.classList.remove('kg-shake'));
-        falar('Ainda não! Espere o verde.');
-        vermelho();
+      acertos = 0; verde = false;
+      root.className = 'kg-root';
+      root.innerHTML = `
+        <div class="kg-top">
+          <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(TOTAL)}</div>
+          <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
+        </div>
+        <div class="kg-light-wrap"><button type="button" class="kg-light red" aria-label="Luz"></button></div>`;
+      const luz = root.querySelector('.kg-light');
+      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(instr); });
+      function vermelho() {
+        verde = false; luz.className = 'kg-light red';
+        clearTimeout(timer);
+        timer = ctx.depois(1800 + Math.random() * 2200, () => { verde = true; luz.className = 'kg-light green'; tom(880, 120); });
       }
-    });
-    falar(instr);
-    ctx.depois(1500, vermelho);
-    luz.className = 'kg-light red';
+      luz.addEventListener('click', () => {
+        if (verde) {
+          acertos++; verde = false; luz.className = 'kg-light ok';
+          root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < acertos));
+          tom(523, 90); ctx.depois(100, () => tom(784, 140)); confete();
+          falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
+          ctx.depois(1500, () => (acertos >= TOTAL ? ctx.fim(root, { nomeJogo: 'Esperar', deNovo: iniciar }) : vermelho()));
+        } else if (luz.classList.contains('red')) {
+          tom(220, 140); luz.classList.add('kg-shake');
+          ctx.depois(450, () => luz.classList.remove('kg-shake'));
+          falar('Ainda não! Espere o verde.');
+          vermelho();
+        }
+      });
+      falar(instr);
+      timer = ctx.depois(1500, vermelho);
+    }
+    iniciar();
   }));
 
   // ======================================================================
@@ -365,15 +374,15 @@
       g.lineCap = 'round'; g.lineJoin = 'round';
     }
     const ro = new ResizeObserver(ajustar); ro.observe(cv); ctx.aoFechar(() => ro.disconnect());
-    const ponto = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ultimo = ponto(e); desenhar(e); });
+    const ponto = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / (r.width || 1), y: (e.clientY - r.top) * cv.height / (r.height || 1) }; };
+    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} ultimo = ponto(e); desenhar(e); });
     cv.addEventListener('pointermove', e => { if (ultimo) desenhar(e); });
     const parar = () => { ultimo = null; };
     cv.addEventListener('pointerup', parar); cv.addEventListener('pointercancel', parar);
     function desenhar(e) {
-      const p = ponto(e);
+      const p = ponto(e), rw = cv.getBoundingClientRect().width || 1;
       g.strokeStyle = borracha ? '#ffffff' : cor;
-      g.lineWidth = (borracha ? 40 : 16) * cv.width / cv.getBoundingClientRect().width;
+      g.lineWidth = (borracha ? 40 : 16) * cv.width / rw;
       g.beginPath(); g.moveTo(ultimo.x, ultimo.y); g.lineTo(p.x + 0.01, p.y); g.stroke();
       ultimo = p;
     }
@@ -440,9 +449,10 @@
     root.querySelectorAll('.kg-cmd').forEach(b => b.addEventListener('click', () => {
       if (rodando) return;
       if (fila.length >= 3) { falar('Agora aperte o play!'); play.classList.add('kg-hint'); return; }
-      const c = COMANDOS.find(x => x.id === b.dataset.id); fila.push(c); tom(600 + fila.length * 100, 70); falar(c.n);
+      const c = COMANDOS.find(x => x.id === b.dataset.id); if (!c) return;
+      fila.push(c); tom(600 + fila.length * 100, 70);
       desenharFila();
-      if (fila.length === 3) falar('Agora aperte o play verde!');
+      falar(fila.length === 3 ? `${c.n}! Agora aperte o play verde!` : c.n);
     }));
     root.querySelectorAll('.kg-slot').forEach(s => s.addEventListener('click', () => { if (rodando) return; fila.splice(+s.dataset.i, 1); tom(330, 60); desenharFila(); }));
     play.addEventListener('click', () => {
@@ -511,58 +521,64 @@
 
   // 🐍 Cobrinha: anda devagar, atravessa as bordas e nunca perde; coma 5 frutas
   K.registrar('cobrinha', () => abrirTela('🐍 Cobrinha', (root, ctx) => {
-    root.classList.add('kg-arcade', 'kg-arcade4');
     const META = 5, COLS = 7, LINS = 9, FRUTAS = ['🍎', '🍓', '🍌', '🍇', '🍉'];
-    root.innerHTML = `
-      <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🍎</span></div>
-      <div class="kg-arena"><canvas class="kg-game-canvas"></canvas></div>
-      <div class="kg-pad4">
-        <button type="button" class="kg-pad-btn" data-dx="0" data-dy="-1" aria-label="Cima">⬆️</button>
-        <button type="button" class="kg-pad-btn" data-dx="-1" data-dy="0" aria-label="Esquerda">⬅️</button>
-        <button type="button" class="kg-pad-btn" data-dx="1" data-dy="0" aria-label="Direita">➡️</button>
-        <button type="button" class="kg-pad-btn" data-dx="0" data-dy="1" aria-label="Baixo">⬇️</button>
-      </div>`;
-    let W = 1, H = 1, cobra = [{ x: 3, y: 4 }], dir = { x: 1, y: 0 }, prox = dir, fruta = null, comidas = 0, acc = 0, fim = false;
-    const c = montarCanvas(root, ctx, (w, h) => { W = w; H = h; });
-    const fill = root.querySelector('.kg-progress-fill');
-    function novaFruta() {
-      let p; do { p = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * LINS) }; } while (cobra.some(s => s.x === p.x && s.y === p.y));
-      fruta = Object.assign(p, { e: FRUTAS[comidas % FRUTAS.length] });
-    }
-    novaFruta();
-    const virar = (dx, dy) => { if (dx === -dir.x && dy === -dir.y && cobra.length > 1) return; prox = { x: dx, y: dy }; tom(620, 40); };
-    root.querySelectorAll('.kg-pad-btn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); virar(+b.dataset.dx, +b.dataset.dy); }));
-    let ini = null;
-    c.cv.addEventListener('pointerdown', e => { ini = { x: e.clientX, y: e.clientY }; });
-    c.cv.addEventListener('pointerup', e => {
-      if (!ini) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y; ini = null;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
-      Math.abs(dx) > Math.abs(dy) ? virar(Math.sign(dx), 0) : virar(0, Math.sign(dy));
-    });
-    falar('Leve a cobrinha até a fruta! Use as setas.');
-    c.loop(dt => {
-      acc += dt;
-      if (acc >= 0.55 && !fim) {
-        acc = 0; dir = prox;
-        const cab = { x: (cobra[0].x + dir.x + COLS) % COLS, y: (cobra[0].y + dir.y + LINS) % LINS };
-        cobra.unshift(cab);
-        if (cab.x === fruta.x && cab.y === fruta.y) {
-          comidas++; tom(784, 80); tom(1047, 120); fill.style.width = (comidas / META * 100) + '%';
-          falar(escolher(['Nham!', 'Gostoso!', 'Delícia!']));
-          if (comidas >= META) { fim = true; confete(); ctx.depois(900, () => { c.parar(); ctx.fim(root, { nomeJogo: 'Cobrinha', fala: 'A cobrinha comeu todas as frutas! Muito bem!', deNovo: () => { chamar('voltarTelaModal'); K.abrir('cobrinha'); } }); }); }
-          else novaFruta();
-        } else cobra.pop();
+    let canvasAtual = null;
+    function iniciar() {
+      if (canvasAtual) { canvasAtual.parar(); canvasAtual = null; }
+      root.className = 'kg-root kg-arcade kg-arcade4';
+      root.innerHTML = `
+        <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🍎</span></div>
+        <div class="kg-arena"><canvas class="kg-game-canvas"></canvas></div>
+        <div class="kg-pad4">
+          <button type="button" class="kg-pad-btn" data-dx="0" data-dy="-1" aria-label="Cima">⬆️</button>
+          <button type="button" class="kg-pad-btn" data-dx="-1" data-dy="0" aria-label="Esquerda">⬅️</button>
+          <button type="button" class="kg-pad-btn" data-dx="1" data-dy="0" aria-label="Direita">➡️</button>
+          <button type="button" class="kg-pad-btn" data-dx="0" data-dy="1" aria-label="Baixo">⬇️</button>
+        </div>`;
+      let W = 1, H = 1, cobra = [{ x: 3, y: 4 }], dir = { x: 1, y: 0 }, prox = dir, fruta = null, comidas = 0, acc = 0, fim = false;
+      const c = montarCanvas(root, ctx, (w, h) => { W = w; H = h; });
+      canvasAtual = c;
+      const fill = root.querySelector('.kg-progress-fill');
+      function novaFruta() {
+        let p; do { p = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * LINS) }; } while (cobra.some(s => s.x === p.x && s.y === p.y));
+        fruta = Object.assign(p, { e: FRUTAS[comidas % FRUTAS.length] });
       }
-      const g = c.g, cel = Math.min(W / COLS, H / LINS), ox = (W - cel * COLS) / 2, oy = (H - cel * LINS) / 2;
-      g.fillStyle = '#14532d'; g.fillRect(0, 0, W, H);
-      for (let y = 0; y < LINS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = (x + y) % 2 ? '#166534' : '#15803d'; g.fillRect(ox + x * cel, oy + y * cel, cel, cel); }
-      if (fruta) emojiEm(g, fruta.e, ox + (fruta.x + 0.5) * cel, oy + (fruta.y + 0.5) * cel, cel * 0.78);
-      cobra.forEach((s, i) => {
-        g.fillStyle = i === 0 ? '#facc15' : '#a3e635';
-        g.beginPath(); g.arc(ox + (s.x + 0.5) * cel, oy + (s.y + 0.5) * cel, cel * (i === 0 ? 0.45 : 0.38), 0, Math.PI * 2); g.fill();
-        if (i === 0) { g.fillStyle = '#111827'; g.beginPath(); g.arc(ox + (s.x + 0.5 + dir.x * 0.15 - dir.y * 0.18) * cel, oy + (s.y + 0.5 + dir.y * 0.15 - dir.x * 0.18) * cel, cel * 0.07, 0, 7); g.arc(ox + (s.x + 0.5 + dir.x * 0.15 + dir.y * 0.18) * cel, oy + (s.y + 0.5 + dir.y * 0.15 + dir.x * 0.18) * cel, cel * 0.07, 0, 7); g.fill(); }
+      novaFruta();
+      const virar = (dx, dy) => { if (dx === -dir.x && dy === -dir.y && cobra.length > 1) return; prox = { x: dx, y: dy }; tom(620, 40); };
+      root.querySelectorAll('.kg-pad-btn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); virar(+b.dataset.dx, +b.dataset.dy); }));
+      let ini = null;
+      c.cv.addEventListener('pointerdown', e => { ini = { x: e.clientX, y: e.clientY }; });
+      c.cv.addEventListener('pointerup', e => {
+        if (!ini) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y; ini = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+        Math.abs(dx) > Math.abs(dy) ? virar(Math.sign(dx), 0) : virar(0, Math.sign(dy));
       });
-    });
+      falar('Leve a cobrinha até a fruta! Use as setas.');
+      c.loop(dt => {
+        acc += dt;
+        if (acc >= 0.55 && !fim) {
+          acc = 0; dir = prox;
+          const cab = { x: (cobra[0].x + dir.x + COLS) % COLS, y: (cobra[0].y + dir.y + LINS) % LINS };
+          cobra.unshift(cab);
+          if (cab.x === fruta.x && cab.y === fruta.y) {
+            comidas++; tom(784, 80); ctx.depois(80, () => tom(1047, 120)); fill.style.width = (comidas / META * 100) + '%';
+            falar(escolher(['Nham!', 'Gostoso!', 'Delícia!']));
+            if (comidas >= META) { fim = true; confete(); ctx.depois(900, () => { c.parar(); ctx.fim(root, { nomeJogo: 'Cobrinha', fala: 'A cobrinha comeu todas as frutas! Muito bem!', deNovo: iniciar }); }); }
+            else novaFruta();
+          } else cobra.pop();
+        }
+        const g = c.g, cel = Math.min(W / COLS, H / LINS), ox = (W - cel * COLS) / 2, oy = (H - cel * LINS) / 2;
+        g.fillStyle = '#14532d'; g.fillRect(0, 0, W, H);
+        for (let y = 0; y < LINS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = (x + y) % 2 ? '#166534' : '#15803d'; g.fillRect(ox + x * cel, oy + y * cel, cel, cel); }
+        if (fruta) emojiEm(g, fruta.e, ox + (fruta.x + 0.5) * cel, oy + (fruta.y + 0.5) * cel, cel * 0.78);
+        cobra.forEach((s, i) => {
+          g.fillStyle = i === 0 ? '#facc15' : '#a3e635';
+          g.beginPath(); g.arc(ox + (s.x + 0.5) * cel, oy + (s.y + 0.5) * cel, cel * (i === 0 ? 0.45 : 0.38), 0, Math.PI * 2); g.fill();
+          if (i === 0) { g.fillStyle = '#111827'; g.beginPath(); g.arc(ox + (s.x + 0.5 + dir.x * 0.15 - dir.y * 0.18) * cel, oy + (s.y + 0.5 + dir.y * 0.15 - dir.x * 0.18) * cel, cel * 0.07, 0, 7); g.arc(ox + (s.x + 0.5 + dir.x * 0.15 + dir.y * 0.18) * cel, oy + (s.y + 0.5 + dir.y * 0.15 + dir.x * 0.18) * cel, cel * 0.07, 0, 7); g.fill(); }
+        });
+      });
+    }
+    iniciar();
   }));
   // ======================================================================
   // Jogos extras para fechar 6 blocos em cada sessão
@@ -736,43 +752,49 @@
   // 🎈 Balões: estoure 10 balões que sobem
   K.registrar('baloes', () => abrirTela('🎈 Balões', (root, ctx) => {
     const META = 10, CORES_B = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#f97316', '#ec4899'];
-    root.innerHTML = `
-      <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🎈</span></div>
-      <div class="kg-arena kg-ceu"></div>`;
-    const ceu = root.querySelector('.kg-ceu'), fill = root.querySelector('.kg-progress-fill');
-    let estouros = 0, fim = false, gerar = 0, raf = 0, t0 = performance.now();
-    const baloes = [];
+    let raf = 0;
     ctx.aoFechar(() => cancelAnimationFrame(raf));
-    function novo() {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'kg-balao'; b.setAttribute('aria-label', 'Balão');
-      b.style.setProperty('--c', escolher(CORES_B));
-      const obj = { el: b, x: 8 + Math.random() * 72, y: 105, v: 9 + Math.random() * 6 };
-      b.style.left = obj.x + '%';
-      b.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (b.classList.contains('pop')) return;
-        b.classList.add('pop'); estouros++; tom(900, 60); tom(300, 90);
-        fill.style.width = Math.min(100, estouros / META * 100) + '%';
-        setTimeout(() => b.remove(), 300);
-        if (estouros >= META && !fim) { fim = true; confete(); ctx.depois(800, () => ctx.fim(root, { nomeJogo: 'Balões', fala: 'Você estourou todos os balões!', deNovo: () => { chamar('voltarTelaModal'); K.abrir('baloes'); } })); }
-        else if (estouros % 3 === 0) falar(escolher(['Pou!', 'Boa!', 'Mais um!']));
-      });
-      ceu.appendChild(b); baloes.push(obj);
-    }
-    function passo(t) {
-      if (!ctx.vivo() || fim) return;
-      const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
-      gerar -= dt;
-      if (gerar <= 0) { gerar = 0.9 + Math.random() * 0.6; novo(); }
-      for (let k = baloes.length - 1; k >= 0; k--) {
-        const o = baloes[k]; o.y -= o.v * dt;
-        o.el.style.top = o.y + '%';
-        if (o.y < -25 || !o.el.isConnected) { o.el.remove(); baloes.splice(k, 1); }
+    function iniciar() {
+      cancelAnimationFrame(raf);
+      root.className = 'kg-root';
+      root.innerHTML = `
+        <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🎈</span></div>
+        <div class="kg-arena kg-ceu"></div>`;
+      const ceu = root.querySelector('.kg-ceu'), fill = root.querySelector('.kg-progress-fill');
+      let estouros = 0, fim = false, gerar = 0, t0 = performance.now();
+      const baloes = [];
+      function novo() {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'kg-balao'; b.setAttribute('aria-label', 'Balão');
+        b.style.setProperty('--c', escolher(CORES_B));
+        const obj = { el: b, x: 6 + Math.random() * 64, y: 105, v: 9 + Math.random() * 6 };
+        b.style.left = obj.x + '%';
+        b.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (b.classList.contains('pop')) return;
+          b.classList.add('pop'); estouros++; tom(900, 60); ctx.depois(65, () => tom(300, 90));
+          fill.style.width = Math.min(100, estouros / META * 100) + '%';
+          ctx.depois(300, () => b.remove());
+          if (estouros >= META && !fim) { fim = true; cancelAnimationFrame(raf); confete(); ctx.depois(800, () => ctx.fim(root, { nomeJogo: 'Balões', fala: 'Você estourou todos os balões!', deNovo: iniciar })); }
+          else if (estouros % 3 === 0) falar(escolher(['Pou!', 'Boa!', 'Mais um!']));
+        });
+        ceu.appendChild(b); baloes.push(obj);
       }
+      function passo(t) {
+        if (!ctx.vivo() || fim) return;
+        const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+        gerar -= dt;
+        if (gerar <= 0) { gerar = 0.9 + Math.random() * 0.6; novo(); }
+        for (let k = baloes.length - 1; k >= 0; k--) {
+          const o = baloes[k]; o.y -= o.v * dt;
+          o.el.style.top = o.y + '%';
+          if (o.y < -25 || !o.el.isConnected) { o.el.remove(); baloes.splice(k, 1); }
+        }
+        raf = requestAnimationFrame(passo);
+      }
+      falar('Estoure os balões! Toque neles!');
       raf = requestAnimationFrame(passo);
     }
-    falar('Estoure os balões! Toque neles!');
-    raf = requestAnimationFrame(passo);
+    iniciar();
   }));
 })();

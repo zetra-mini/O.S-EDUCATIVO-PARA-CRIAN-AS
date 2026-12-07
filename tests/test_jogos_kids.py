@@ -54,6 +54,19 @@ class TestJogosClassicosKids(unittest.TestCase):
         self.assertIn("if (arrastou)", self.js)
         self.assertIn("entradaModal", shell)
 
+    def test_todos_os_jogos_4anos_registrados_sem_duplicacao_e_de_novo_seguro(self):
+        g1 = ler("static", "mobile", "kid_games.js")
+        g3 = ler("static", "mobile", "kid_games_mais.js")
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        reg1 = set(re.findall(r"JOGOS\.([a-z0-9_]+)\s*=", g1))
+        reg2 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", self.js))
+        reg3 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", g3))
+        self.assertEqual((reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3), set())
+        usados = set(re.findall(r"kid:\s*'([a-z0-9_]+)'", shell))
+        self.assertEqual(usados - (reg1 | reg2 | reg3), set())
+        # deNovo nao deve fechar e reabrir o modal no mesmo tick
+        self.assertNotIn("chamar('voltarTelaModal'); K.abrir(", g3)
+
 
 if __name__ == "__main__":
     unittest.main()
