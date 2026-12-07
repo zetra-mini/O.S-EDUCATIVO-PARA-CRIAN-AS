@@ -436,7 +436,8 @@
     openPersonalHygieneGame: 'higiene',
     openMagicClockGame: 'relogio',
     openDinosaurFossilsGame: 'dinos',
-    openTurboRacingGame: 'corrida'
+    openTurboRacingGame: 'corrida',
+    abrirLojaTesouro: 'loja'
   };
   function substituirJogosAntigos() {
     if (!window.KidGames) return;
@@ -493,7 +494,12 @@
     }
 
     nav.appendChild(el('button', { type: 'button', class: 'kid-tab', 'data-tab': 'loja', 'aria-label': 'Loja',
-      onclick: () => { bip(659); voltarAoInicio(); abrirModalCom('🎁 Loja', '#0d9488', 'abrirLojaTesouro'); } },
+      onclick: () => {
+        bip(659); voltarAoInicio();
+        // Loja de 4 anos (kid_games_mais.js); se não carregou, usa a loja antiga do HUD
+        if (window.KidGames && window.KidGames.existe('loja')) { definirCor('#0d9488'); tituloFixo = '🎁 Loja'; window.KidGames.abrir('loja'); aplicarTituloFixo(); }
+        else abrirModalCom('🎁 Loja', '#0d9488', 'abrirLojaTesouro');
+      } },
       '<span class="kid-tab-emoji">🎁</span><span class="kid-tab-name">Loja</span>'));
 
     document.body.appendChild(nav);

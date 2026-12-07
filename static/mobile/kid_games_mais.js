@@ -797,4 +797,196 @@
     }
     iniciar();
   }));
+  // ======================================================================
+  // 🎁 LOJA (4 anos): prêmios cadastrados pelos pais + coisas para o Jarvis
+  // ======================================================================
+  const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fotoSegura = u => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : '');
+  const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ');
+  const getJson = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
+  const postJson = (url, corpo) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }).then(r => r.json());
+
+  K.registrar('loja', () => abrirTela('🎁 Loja', (root, ctx) => {
+    root.classList.add('kg-loja');
+    let aba = 'premios', pagina = 0, saldo = 0, premios = [], jarvis = [], pedidos = [];
+    const POR_PAGINA = 6;
+
+    function figura(item, classe) {
+      if (item.surpresa && !item.revelado) return `<span class="${classe} kg-surpresa">🎁</span>`;
+      const foto = fotoSegura(item.imagem);
+      return foto ? `<img class="${classe} kg-foto" src="${foto}" alt="" draggable="false" />` : `<span class="${classe}">${escHtml(item.icone || '🎁')}</span>`;
+    }
+    const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : (aba === 'jarvis' ? nomeCurto(it.nome) : nomeCurto(it.titulo));
+
+    async function carregar() {
+      const [st, p, j, r] = await Promise.all([
+        getJson('/api/fichas/status').catch(() => ({})),
+        getJson('/api/fichas/loja').catch(() => []),
+        getJson('/api/pet/acessorios').catch(() => ({})),
+        getJson('/api/familia/resgates').catch(() => [])
+      ]);
+      saldo = Number(st.saldo || 0);
+      premios = Array.isArray(p) ? p.filter(x => (x.tipo || 'REAL') === 'REAL') : [];
+      const ordem = { comida: 0 };
+      jarvis = ((j && j.acessorios) || []).slice().sort((a, b) => (ordem[a.categoria] ?? 1) - (ordem[b.categoria] ?? 1) || a.custo_fichas - b.custo_fichas);
+      pedidos = Array.isArray(r) ? r : [];
+      chamar('atualizarPoteVisual');
+    }
+
+    function topo() {
+      const pend = pedidos.filter(x => x.status === 'PENDENTE').length;
+      return `
+        <div class="kg-loja-top">
+          <div class="kg-moedas" aria-label="Minhas moedas">🪙 <b>${saldo}</b></div>
+          <button type="button" class="kg-pedidos-btn" aria-label="Meus pedidos">📦${pend ? `<i>${pend}</i>` : ''}</button>
+        </div>
+        <div class="kg-abas">
+          <button type="button" class="kg-aba${aba === 'premios' ? ' on' : ''}" data-aba="premios">🎁 <span>Prêmios</span></button>
+          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">🤖 <span>Jarvis</span></button>
+        </div>`;
+    }
+    function ligarTopo() {
+      root.querySelectorAll('.kg-aba').forEach(b => b.addEventListener('click', () => {
+        if (aba === b.dataset.aba) return;
+        aba = b.dataset.aba; pagina = 0; tom(700, 60);
+        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para o Jarvis!');
+        lista();
+      }));
+      root.querySelector('.kg-pedidos-btn').addEventListener('click', () => { tom(660, 60); verPedidos(); });
+    }
+
+    function lista() {
+      const itens = aba === 'premios' ? premios : jarvis;
+      const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+      pagina = Math.max(0, Math.min(total - 1, pagina));
+      const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+      root.innerHTML = topo() + (itens.length ? `
+        <div class="kg-vitrine">
+          ${pag.map((it, k) => {
+            const pode = saldo >= it.custo_fichas;
+            const vestido = aba === 'jarvis' && it.equipado;
+            return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
+              ${figura(it, 'kg-produto-fig')}
+              <span class="kg-preco">🪙 ${it.custo_fichas}</span>
+              ${vestido ? '<span class="kg-selo">✓</span>' : ''}
+              <span class="kg-barra"><span style="width:${Math.min(100, Math.round(saldo / it.custo_fichas * 100))}%"></span></span>
+            </button>`;
+          }).join('')}
+          ${'<span class="kg-produto-vazio"></span>'.repeat(POR_PAGINA - pag.length)}
+        </div>
+        ${total > 1 ? `<div class="kg-pager">
+          <button type="button" class="kg-pager-btn" data-d="-1" aria-label="Voltar" ${pagina === 0 ? 'disabled' : ''}>⬅️</button>
+          <div class="kg-pager-dots">${Array.from({ length: total }, (_, k) => `<span class="${k === pagina ? 'on' : ''}"></span>`).join('')}</div>
+          <button type="button" class="kg-pager-btn" data-d="1" aria-label="Mais" ${pagina === total - 1 ? 'disabled' : ''}>➡️</button>
+        </div>` : ''}` : `
+        <div class="kg-vazio"><span>🎁</span><b>${aba === 'premios' ? 'Peça para o papai ou a mamãe colocar prêmios na loja!' : 'Nada aqui ainda.'}</b></div>`);
+      ligarTopo();
+      root.querySelectorAll('.kg-produto').forEach(b => b.addEventListener('click', () => { tom(760, 60); detalhe(pag[+b.dataset.k]); }));
+      root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => { tom(600, 60); pagina += +b.dataset.d; lista(); }));
+    }
+
+    function detalhe(it) {
+      const pode = saldo >= it.custo_fichas;
+      const falta = it.custo_fichas - saldo;
+      const ehJarvis = aba === 'jarvis';
+      const ehComida = ehJarvis && it.categoria === 'comida';
+      const jaTem = ehJarvis && !ehComida && it.comprado;
+      root.innerHTML = topo() + `
+        <div class="kg-detalhe">
+          <div class="kg-detalhe-fig">${figura(it, 'kg-detalhe-img')}</div>
+          <div class="kg-detalhe-preco">🪙 ${it.custo_fichas}</div>
+          ${pode || jaTem ? '' : `<div class="kg-falta">${'<span class="kg-falta-moeda"></span>'.repeat(Math.min(10, falta))}${falta > 10 ? '<b>…</b>' : ''}</div>`}
+        </div>
+        <div class="kg-detalhe-acoes">
+          <button type="button" class="kg-big kg-voltar"><span>⬅️</span><span>Voltar</span></button>
+          ${jaTem
+            ? `<button type="button" class="kg-big kg-comprar"><span>${it.equipado ? '✓' : '👕'}</span><span>${it.equipado ? 'Vestido' : 'Vestir'}</span></button>`
+            : pode
+              ? `<button type="button" class="kg-big kg-comprar"><span>${ehComida ? '🍽️' : '🛒'}</span><span>${ehComida ? 'Dar' : 'Comprar'}</span></button>`
+              : `<button type="button" class="kg-big kg-ganhar"><span>🎮</span><span>Ganhar</span></button>`}
+        </div>`;
+      ligarTopo();
+      const nome = nomeFalado(it);
+      if (jaTem) falar(it.equipado ? `O Jarvis já está usando ${nome}!` : `Você já tem ${nome}. Quer vestir no Jarvis?`);
+      else if (pode) falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
+      else falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
+      root.querySelector('.kg-voltar').addEventListener('click', () => { tom(523, 60); lista(); });
+      const g = root.querySelector('.kg-ganhar');
+      if (g) g.addEventListener('click', () => { tom(700, 60); chamar('voltarTelaModal'); setTimeout(() => window.KidAppShell && window.KidAppShell.abrirJogos(), 350); });
+      const c = root.querySelector('.kg-comprar');
+      if (c) c.addEventListener('click', () => comprar(it, c));
+    }
+
+    async function comprar(it, botao) {
+      if (botao.disabled) return;
+      botao.disabled = true;
+      const ehJarvis = aba === 'jarvis';
+      let r;
+      try {
+        r = ehJarvis ? await postJson('/api/pet/acessorio/comprar', { item_id: it.id })
+                     : await postJson('/api/fichas/resgatar', { item_id: it.id });
+      } catch (e) { r = { sucesso: false }; }
+      if (!ctx.vivo()) return;
+      if (!r || !r.sucesso) {
+        botao.disabled = false; tom(220, 160);
+        falar('Ops! Não deu certo agora. Tente de novo.');
+        return;
+      }
+      await carregar();
+      if (!ctx.vivo()) return;
+      getJson('/api/pet/status').then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
+      comemorar(it, ehJarvis);
+    }
+
+    function comemorar(it, ehJarvis) {
+      const revelado = Object.assign({}, it, { revelado: true });
+      const ehComida = ehJarvis && it.categoria === 'comida';
+      root.innerHTML = `
+        <div class="kg-comprou">
+          <div class="kg-comprou-fig${it.surpresa ? ' abrindo' : ''}">${figura(it.surpresa ? it : revelado, 'kg-detalhe-img')}</div>
+          <div class="kg-end-actions">
+            ${ehJarvis ? '' : '<button type="button" class="kg-big kg-ver-pedidos"><span>📦</span><span>Pedidos</span></button>'}
+            <button type="button" class="kg-big kg-again"><span>🛍️</span><span>Loja</span></button>
+          </div>
+        </div>`;
+      tom(523, 120); ctx.depois(140, () => tom(659, 120)); ctx.depois(280, () => tom(784, 120)); ctx.depois(420, () => tom(1047, 260));
+      confete(); ctx.depois(500, confete);
+      if (it.surpresa) {
+        falar('Uma surpresa! Vamos abrir!');
+        ctx.depois(1600, () => {
+          const f = root.querySelector('.kg-comprou-fig');
+          if (f) { f.classList.remove('abrindo'); f.innerHTML = figura(revelado, 'kg-detalhe-img'); }
+          confete();
+          falar(`É ${nomeCurto(it.titulo)}! Peça para o papai ou a mamãe te entregar!`);
+        });
+      } else if (ehComida) falar('Nham nham! O Jarvis adorou o lanchinho!');
+      else if (ehJarvis) falar('Que lindo! O Jarvis ficou todo estiloso!');
+      else falar(`Você comprou ${nomeCurto(it.titulo)}! Agora peça para o papai ou a mamãe te entregar!`);
+      const vp = root.querySelector('.kg-ver-pedidos');
+      if (vp) vp.addEventListener('click', () => { tom(660, 60); verPedidos(); });
+      root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 60); lista(); });
+    }
+
+    function verPedidos() {
+      const lst = pedidos.slice(0, 6);
+      root.innerHTML = topo() + (lst.length ? `
+        <div class="kg-pedidos">${lst.map(x => `
+          <div class="kg-pedido ${x.status === 'PENDENTE' ? 'espera' : 'ok'}">
+            ${fotoSegura(x.imagem) ? `<img class="kg-pedido-fig kg-foto" src="${x.imagem}" alt="" draggable="false" />` : `<span class="kg-pedido-fig">${escHtml(x.icone || '🎁')}</span>`}
+            <span class="kg-pedido-status">${x.status === 'PENDENTE' ? '⏳' : '✅'}</span>
+          </div>`).join('')}</div>` : `<div class="kg-vazio"><span>📦</span><b>Você ainda não comprou nada.</b></div>`) + `
+        <div class="kg-detalhe-acoes"><button type="button" class="kg-big kg-voltar"><span>⬅️</span><span>Loja</span></button></div>`;
+      ligarTopo();
+      const pend = pedidos.filter(x => x.status === 'PENDENTE').length;
+      falar(pend ? `Você tem ${pend === 1 ? 'um presente esperando' : pend + ' presentes esperando'} o papai ou a mamãe entregar. O relógio mostra o que está esperando, e o certinho é o que já chegou!` : 'Aqui aparecem as coisas que você comprou!');
+      root.querySelector('.kg-voltar').addEventListener('click', () => { tom(523, 60); lista(); });
+    }
+
+    root.innerHTML = '<div class="kg-vazio"><span>🛍️</span></div>';
+    carregar().then(() => {
+      if (!ctx.vivo()) return;
+      lista();
+      falar(`Bem-vindo à loja! Você tem ${saldo} moedas. Toque num prêmio!`);
+    });
+  }));
 })();

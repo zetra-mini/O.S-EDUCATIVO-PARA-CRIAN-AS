@@ -3,6 +3,8 @@ Módulo de Economia de Fichas (Token Economy) & Pote do Tesouro Real para o Camp
 Gerencia moedas, estrelas, histórico paginado (com gerador yield) e resgate de privilégios reais.
 """
 
+import re
+import secrets
 from typing import Any, Dict, Generator, List, Optional
 from banco_dados import db
 
@@ -118,13 +120,93 @@ class TokenEconomyManager:
     def listar_recompensas_loja(self) -> List[Dict[str, Any]]:
         """Retorna todos os itens disponíveis na Loja do Tesouro Real."""
         return self.db.consultar_todos(
-            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, vezes_resgatado FROM recompensas_loja WHERE disponivel = 1 ORDER BY custo_fichas ASC;"
+            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, vezes_resgatado, imagem, surpresa, uma_vez "
+            "FROM recompensas_loja WHERE disponivel = 1 ORDER BY custo_fichas ASC;"
         )
+
+    # ------------------------------------------------------------------
+    # Produtos cadastrados pelos pais (Painel dos Pais → Loja do Filho)
+    # ------------------------------------------------------------------
+    LIMITE_IMAGEM = 400_000  # data URL de foto já reduzida no celular dos pais (~300 KB)
+
+    def listar_produtos_admin(self) -> List[Dict[str, Any]]:
+        """Todos os produtos (inclusive escondidos) para os pais gerenciarem."""
+        return self.db.consultar_todos(
+            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, disponivel, vezes_resgatado, imagem, link, surpresa, uma_vez, dos_pais "
+            "FROM recompensas_loja ORDER BY disponivel DESC, custo_fichas ASC;"
+        )
+
+    @staticmethod
+    def _validar_produto(dados: Dict[str, Any]) -> Dict[str, Any]:
+        titulo = str(dados.get("titulo") or "").strip()
+        if not 1 <= len(titulo) <= 60:
+            raise ValueError("O nome do produto precisa ter de 1 a 60 letras.")
+        try:
+            custo = int(dados.get("custo_fichas"))
+        except (TypeError, ValueError):
+            raise ValueError("O preço precisa ser um número de moedas.")
+        if not 1 <= custo <= 9999:
+            raise ValueError("O preço precisa ficar entre 1 e 9999 moedas.")
+        icone = str(dados.get("icone") or "🎁").strip()[:8] or "🎁"
+        descricao = str(dados.get("descricao") or "").strip()[:200]
+        imagem = str(dados.get("imagem") or "").strip()
+        if imagem and (not re.match(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", imagem) or len(imagem) > TokenEconomyManager.LIMITE_IMAGEM):
+            raise ValueError("A foto precisa ser JPG, PNG ou WEBP e não pode ser muito grande.")
+        link = str(dados.get("link") or "").strip()[:300]
+        if link and not re.match(r"^https?://", link, re.I):
+            raise ValueError("O link precisa começar com http:// ou https://")
+        return {
+            "titulo": titulo, "custo_fichas": custo, "icone": icone, "descricao": descricao,
+            "imagem": imagem, "link": link,
+            "surpresa": 1 if dados.get("surpresa") else 0,
+            "uma_vez": 1 if dados.get("uma_vez") else 0,
+            "disponivel": 0 if dados.get("disponivel") in (0, False, "0") else 1,
+        }
+
+    def salvar_produto(self, dados: Dict[str, Any]) -> Dict[str, Any]:
+        """Cria (sem id) ou atualiza (com id) um produto da loja."""
+        try:
+            p = self._validar_produto(dados or {})
+        except ValueError as e:
+            return {"sucesso": False, "mensagem": str(e)}
+        item_id = str((dados or {}).get("id") or "").strip()
+        if item_id:
+            if not self.db.consultar_um("SELECT id FROM recompensas_loja WHERE id = ?;", (item_id,)):
+                return {"sucesso": False, "mensagem": "Produto não encontrado."}
+            self.db.executar_escrita(
+                "UPDATE recompensas_loja SET titulo = ?, descricao = ?, custo_fichas = ?, icone = ?, imagem = ?, link = ?, "
+                "surpresa = ?, uma_vez = ?, disponivel = ? WHERE id = ?;",
+                (p["titulo"], p["descricao"], p["custo_fichas"], p["icone"], p["imagem"], p["link"],
+                 p["surpresa"], p["uma_vez"], p["disponivel"], item_id),
+            )
+            return {"sucesso": True, "mensagem": f"Produto '{p['titulo']}' atualizado!", "id": item_id}
+        item_id = "pais_" + secrets.token_hex(6)
+        self.db.executar_escrita(
+            "INSERT INTO recompensas_loja (id, titulo, descricao, custo_fichas, tipo, icone, disponivel, imagem, link, surpresa, uma_vez, dos_pais, criado_em) "
+            "VALUES (?, ?, ?, ?, 'REAL', ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP);",
+            (item_id, p["titulo"], p["descricao"], p["custo_fichas"], p["icone"], p["disponivel"],
+             p["imagem"], p["link"], p["surpresa"], p["uma_vez"]),
+        )
+        return {"sucesso": True, "mensagem": f"Produto '{p['titulo']}' cadastrado na loja!", "id": item_id}
+
+    def definir_disponivel(self, item_id: str, disponivel: bool) -> Dict[str, Any]:
+        if not self.db.consultar_um("SELECT id FROM recompensas_loja WHERE id = ?;", (item_id,)):
+            return {"sucesso": False, "mensagem": "Produto não encontrado."}
+        self.db.executar_escrita("UPDATE recompensas_loja SET disponivel = ? WHERE id = ?;", (1 if disponivel else 0, item_id))
+        return {"sucesso": True, "mensagem": "Produto aparecendo na loja!" if disponivel else "Produto escondido da loja."}
+
+    def remover_produto(self, item_id: str) -> Dict[str, Any]:
+        """Apaga o produto. Os pedidos antigos continuam no histórico (guardam nome e ícone)."""
+        item = self.db.consultar_um("SELECT id, titulo FROM recompensas_loja WHERE id = ?;", (item_id,))
+        if not item:
+            return {"sucesso": False, "mensagem": "Produto não encontrado."}
+        self.db.executar_escrita("DELETE FROM recompensas_loja WHERE id = ?;", (item_id,))
+        return {"sucesso": True, "mensagem": f"Produto '{item['titulo']}' apagado."}
 
     def resgatar_recompensa(self, item_id: str) -> Dict[str, Any]:
         """Resgata uma recompensa real ou virtual gastando fichas do pote."""
         item = self.db.consultar_um(
-            "SELECT id, titulo, custo_fichas, tipo, icone FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
+            "SELECT id, titulo, custo_fichas, tipo, icone, uma_vez, surpresa, imagem FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
             (item_id,),
         )
         if not item:
@@ -137,8 +219,10 @@ class TokenEconomyManager:
                 "mensagem": f"Fichas insuficientes! Você precisa de {custo} moedas no Pote do Tesouro.",
             }
 
+        # "Só uma vez": depois de comprado, o produto sai da loja
         self.db.executar_escrita(
-            "UPDATE recompensas_loja SET vezes_resgatado = vezes_resgatado + 1 WHERE id = ?;",
+            "UPDATE recompensas_loja SET vezes_resgatado = vezes_resgatado + 1, "
+            "disponivel = CASE WHEN uma_vez = 1 THEN 0 ELSE disponivel END WHERE id = ?;",
             (item_id,),
         )
 
@@ -161,14 +245,14 @@ class TokenEconomyManager:
 
     def listar_resgates_familia(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
         """Retorna histórico de resgates de privilégios reais para os pais acompanharem."""
-        if status:
-            return self.db.consultar_todos(
-                "SELECT id, item_id, titulo, icone, custo_fichas, status, solicitado_em, entregue_em FROM resgates_familia WHERE status = ? ORDER BY id DESC;",
-                (status,),
-            )
-        return self.db.consultar_todos(
-            "SELECT id, item_id, titulo, icone, custo_fichas, status, solicitado_em, entregue_em FROM resgates_familia ORDER BY id DESC;"
+        # A foto vem do produto (se ele ainda existir); o pedido guarda nome e ícone para sempre
+        base = (
+            "SELECT r.id, r.item_id, r.titulo, r.icone, r.custo_fichas, r.status, r.solicitado_em, r.entregue_em, "
+            "COALESCE(l.imagem, '') AS imagem FROM resgates_familia r LEFT JOIN recompensas_loja l ON l.id = r.item_id"
         )
+        if status:
+            return self.db.consultar_todos(base + " WHERE r.status = ? ORDER BY r.id DESC;", (status,))
+        return self.db.consultar_todos(base + " ORDER BY r.id DESC;")
 
     def marcar_resgate_entregue(self, resgate_id: int) -> Dict[str, Any]:
         """Permite aos pais confirmarem no painel que o privilégio real foi concedido ao filho."""
