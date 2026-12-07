@@ -323,3 +323,88 @@ def status_criptografia_aes256() -> Dict[str, Any]:
         "chave_configurada": len(chave) == 32,
         "origem_chave": "env:JARVIS_AES_KEY" if os.environ.get("JARVIS_AES_KEY") else "arquivo:.jarvis_master.key",
     }
+
+
+# ==============================================================================
+# Criptografia de Sincronização em Rede Ponta a Ponta (AES-256-GCM + PBKDF2)
+# Interoperável bit a bit com Python, Java (Android), Swift (iOS) e JS (Web/PWA)
+# ==============================================================================
+
+SYNC_PBKDF2_ITERATIONS = 100_000
+SYNC_AAD_PADRAO = "jarvis-sync-v1"
+
+
+def gerar_salt_sync_b64() -> str:
+    """Gera salt aleatório CSPRNG de 128 bits em Base64 padrão para derivação PBKDF2."""
+    return base64.b64encode(secrets.token_bytes(16)).decode("ascii")
+
+
+def derivar_chave_sync_aes256(
+    senha: str,
+    salt_b64: str,
+    iteracoes: int = SYNC_PBKDF2_ITERATIONS,
+) -> bytes:
+    """Deriva chave AES-256 (32 bytes) via PBKDF2-HMAC-SHA256 a partir da senha de rede."""
+    if not senha:
+        raise ValueError("Senha de sincronização vazia.")
+    salt = base64.b64decode(salt_b64.encode("ascii"))
+    if len(salt) < 8:
+        raise ValueError("Salt PBKDF2 inválido.")
+    it = int(iteracoes)
+    if it < 10_000 or it > 600_000:
+        raise ValueError("Número de iterações PBKDF2 fora da faixa segura.")
+    return hashlib.pbkdf2_hmac("sha256", senha.encode("utf-8"), salt, it, dklen=32)
+
+
+def criptografar_envelope_rede_aes256(
+    dados: Dict[str, Any],
+    senha: str,
+    salt_b64: str,
+    aad: str = SYNC_AAD_PADRAO,
+    iteracoes: int = SYNC_PBKDF2_ITERATIONS,
+) -> Dict[str, Any]:
+    """Cifra um dicionário JSON em envelope AES-256-GCM interoperável para tráfego na rede."""
+    chave = derivar_chave_sync_aes256(senha, salt_b64, iteracoes=iteracoes)
+    iv = secrets.token_bytes(12)
+    bruto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    cifrador = _criar_cifrador(chave)
+    ct_tag = cifrador.encrypt(iv, bruto, aad.encode("utf-8") if aad else None)
+    return {
+        "enc": "AES-256-GCM",
+        "v": 1,
+        "kdf": "PBKDF2-SHA256",
+        "iter": int(iteracoes),
+        "salt": salt_b64,
+        "iv": base64.b64encode(iv).decode("ascii"),
+        "aad": aad,
+        "ct": base64.b64encode(ct_tag).decode("ascii"),
+    }
+
+
+def descriptografar_envelope_rede_aes256(
+    envelope: Any,
+    senha: str,
+    aad_esperado: str = SYNC_AAD_PADRAO,
+) -> Optional[Dict[str, Any]]:
+    """Valida tag GCM de 128 bits e descriptografa envelope AES-256-GCM recebido pela rede."""
+    if not isinstance(envelope, dict) or not senha:
+        return None
+    if envelope.get("enc") != "AES-256-GCM" or int(envelope.get("v", 0) or 0) != 1:
+        return None
+    aad = str(envelope.get("aad") or "")
+    if aad_esperado and aad != aad_esperado:
+        return None
+    try:
+        salt_b64 = str(envelope["salt"])
+        iv = base64.b64decode(str(envelope["iv"]).encode("ascii"))
+        ct_tag = base64.b64decode(str(envelope["ct"]).encode("ascii"))
+        iteracoes = int(envelope.get("iter", SYNC_PBKDF2_ITERATIONS))
+        if len(iv) != 12 or len(ct_tag) < 16:
+            return None
+        chave = derivar_chave_sync_aes256(senha, salt_b64, iteracoes=iteracoes)
+        cifrador = _criar_cifrador(chave)
+        pt = cifrador.decrypt(iv, ct_tag, aad.encode("utf-8") if aad else None)
+        obj = json.loads(pt.decode("utf-8"))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None

@@ -185,6 +185,7 @@ jobs:
           PC_PAIS_DIR="jarvis-pais-pc-${VERSION}"
           mkdir -p "${PC_PAIS_DIR}"
           cp -r deploy/pais_desktop/* "${PC_PAIS_DIR}/"
+          cp seguranca_aes.py "${PC_PAIS_DIR}/"
           chmod +x "${PC_PAIS_DIR}/abrir_jarvis_pais_linux.sh" 2>/dev/null || true
           zip -r "jarvis-pais-pc-${VERSION}.zip" "${PC_PAIS_DIR}"
           rm -rf "${PC_PAIS_DIR}"

@@ -263,12 +263,14 @@ public class ParentMonitorService extends Service {
     private JSONObject buscarEventos(String baseUrl, String pin, int desdeId) {
         HttpURLConnection conn = null;
         try {
-            URL u = new URL(baseUrl + "/api/admin/eventos?desde_id=" + desdeId);
+            URL u = new URL(baseUrl + "/api/admin/eventos?desde_id=" + desdeId + "&cripto=1");
             conn = (HttpURLConnection) u.openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(4000);
-            conn.setReadTimeout(5000);
+            conn.setReadTimeout(6000);
+            conn.setRequestProperty("X-Sync-Password", pin);
             conn.setRequestProperty("X-Admin-Pin", pin);
+            conn.setRequestProperty("X-Jarvis-Crypto", "aes-256-gcm");
             conn.setRequestProperty("Accept", "application/json");
 
             int code = conn.getResponseCode();
@@ -281,7 +283,15 @@ public class ParentMonitorService extends Service {
                 sb.append(line);
             }
             br.close();
-            return new JSONObject(sb.toString());
+            JSONObject raw = new JSONObject(sb.toString());
+            if (raw.optBoolean("criptografado", false) && raw.has("envelope")) {
+                return Aes256SyncCrypto.descriptografarEnvelope(
+                        raw.optJSONObject("envelope"),
+                        pin,
+                        Aes256SyncCrypto.AAD_PADRAO
+                );
+            }
+            return raw;
         } catch (Exception e) {
             return null;
         } finally {

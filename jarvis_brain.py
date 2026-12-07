@@ -31,6 +31,7 @@ CAMPOS_SENSIVEIS_CONFIG = (
     "groq_api_key",
     "picovoice_access_key",
     "parental_pin",
+    "sync_password",
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +68,9 @@ DEFAULT_CONFIG = {
     "youtube_url": "https://www.youtubekids.com",
     "custom_books": [],
     "picovoice_access_key": "",
+    "sync_password": "",
+    "sync_salt": "",
+    "require_network_password": True,
 }
 
 

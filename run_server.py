@@ -23,8 +23,13 @@ from datetime import datetime
 from typing import Any, Dict
 
 from seguranca_aes import (
+    SYNC_AAD_PADRAO,
+    SYNC_PBKDF2_ITERATIONS,
+    criptografar_envelope_rede_aes256,
     criptografar_json_aes256,
+    descriptografar_envelope_rede_aes256,
     descriptografar_json_aes256,
+    gerar_salt_sync_b64,
     status_criptografia_aes256,
 )
 
@@ -105,31 +110,92 @@ apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
 eventos_mgr = EventosPaisManager(database=db)
 
 
-def _montar_sync_info() -> dict:
+def _obter_sync_salt() -> str:
+    salt = str(brain.config.get("sync_salt", "")).strip()
+    if len(salt) < 16:
+        salt = gerar_salt_sync_b64()
+        brain.config["sync_salt"] = salt
+        try:
+            brain.save_config()
+        except Exception:
+            pass
+    return salt
+
+
+def _tem_senha_rede_exclusiva() -> bool:
+    return bool(str(brain.config.get("sync_password", "")).strip())
+
+
+def _exige_senha_rede() -> bool:
+    return bool(brain.config.get("require_network_password", True))
+
+
+def _obter_senha_sync_efetiva() -> str:
+    senha_rede = str(brain.config.get("sync_password", "")).strip()
+    if senha_rede:
+        return senha_rede
+    pin = str(brain.config.get("parental_pin", "")).strip()
+    return pin or "1234"
+
+
+def _validar_senha_rede_segura(tentativa: str, eh_rede: bool = True) -> Dict[str, Any]:
+    """
+    Valida credencial de rede/sincronização:
+    - Se houver senha de rede exclusiva (`sync_password`), exige ela nos acessos pela rede
+      (ou aceita o PIN exclusivo apenas quando o acesso for físico/local).
+    - Caso contrário, usa a validação segura do PIN parental (rejeitando perguntas fáceis se
+      `require_network_password` estiver ativo e houver PIN customizado).
+    """
+    cand = str(tentativa or "").strip()
+    if not cand:
+        return {"ok": False, "modo": "vazio"}
+    senha_rede = str(brain.config.get("sync_password", "")).strip()
+    if senha_rede:
+        d_cand = derivar_compromisso_credencial(cand, "jarvis-sync-net-v1")
+        d_esp = derivar_compromisso_credencial(senha_rede, "jarvis-sync-net-v1")
+        if hmac.compare_digest(d_cand, d_esp):
+            return {"ok": True, "modo": "senha_rede_aes256"}
+        if eh_rede and _exige_senha_rede():
+            return {"ok": False, "modo": "senha_rede_exclusiva"}
+    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    veredito = validar_credencial_parental_segura(cand, pin_salvo)
+    if eh_rede and _exige_senha_rede() and veredito.get("modo") == "pergunta_resolvida" and pin_salvo and pin_salvo != "1234":
+        return {"ok": False, "modo": "pin_exclusivo"}
+    return veredito
+
+
+def _montar_sync_info(incluir_privados: bool = True) -> dict:
     porta_http = int(os.environ.get("JARVIS_PORT", "8000") or 8000)
     ip_lan = obter_ip_local_lan()
     url_remota = ""
-    try:
-        st = tunnel_mgr.state or {}
-        if st.get("ativo"):
-            url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
-    except Exception:
-        url_remota = ""
+    if incluir_privados:
+        try:
+            st = tunnel_mgr.state or {}
+            if st.get("ativo"):
+                url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
+        except Exception:
+            url_remota = ""
     return {
         "app": "jarvis-kids-os",
         "service": "jarvis-kids-os",
         "versao": ler_versao_sistema(),
-        "nome_crianca": brain.name,
+        "nome_crianca": brain.name if incluir_privados else "JARVIS Kids (Protegido)",
         "dispositivo": tipo_dispositivo_atual(),
         "ip": ip_lan,
         "porta": porta_http,
         "porta_descoberta_udp": 41234,
         "url_lan": f"http://{ip_lan}:{porta_http}",
         "url_remota": url_remota,
+        "criptografia": "AES-256-GCM",
+        "kdf": "PBKDF2-SHA256",
+        "sync_iter": SYNC_PBKDF2_ITERATIONS,
+        "sync_salt": _obter_sync_salt(),
+        "requer_senha_rede": _exige_senha_rede(),
+        "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
     }
 
 
-lan_discovery = LanDiscoveryResponder(_montar_sync_info)
+lan_discovery = LanDiscoveryResponder(lambda: _montar_sync_info(incluir_privados=not _tem_senha_rede_exclusiva()))
 if not os.environ.get("PYTEST_CURRENT_TEST"):
     lan_discovery.iniciar()
 
@@ -365,8 +431,11 @@ def esta_autenticado_admin(request: Request) -> bool:
         return True
 
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    senha_sync = _obter_senha_sync_efetiva()
+    salt_sync = _obter_sync_salt()
     token_esperado = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-cookie-v3")
-    pin_digest = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-pin-bind")[:16]
+    pin_digest = derivar_compromisso_credencial(f"{pin_salvo or '1234'}:{senha_sync}:{salt_sync}", "jarvis-pin-bind")[:16]
+    pin_digest_legado = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-pin-bind")[:16]
 
     cookie_str = request.headers.get("Cookie", "")
     for parte in cookie_str.split(";"):
@@ -374,17 +443,26 @@ def esta_autenticado_admin(request: Request) -> bool:
         if chave_val.startswith("admin_token="):
             valor_cookie = chave_val.split("=", 1)[1].strip()
             sess = descriptografar_json_aes256(valor_cookie, aad="jarvis-session-aes256")
-            if sess and int(sess.get("exp", 0)) > int(time.time()) and hmac.compare_digest(str(sess.get("p", "")), pin_digest):
-                return True
-            if hmac.compare_digest(valor_cookie, token_esperado) or validar_credencial_parental_segura(valor_cookie, pin_salvo)["ok"]:
+            if sess and int(sess.get("exp", 0)) > int(time.time()):
+                sp = str(sess.get("p", ""))
+                if hmac.compare_digest(sp, pin_digest) or (not _tem_senha_rede_exclusiva() and hmac.compare_digest(sp, pin_digest_legado)):
+                    return True
+            if not _tem_senha_rede_exclusiva() and (
+                hmac.compare_digest(valor_cookie, token_esperado)
+                or validar_credencial_parental_segura(valor_cookie, pin_salvo)["ok"]
+            ):
                 return True
 
     if not _verificar_rate_limit_admin(request):
         return False
 
-    x_pin = request.headers.get("X-Admin-Pin") or request.headers.get("X-Admin-Token")
+    x_pin = (
+        request.headers.get("X-Sync-Password")
+        or request.headers.get("X-Admin-Pin")
+        or request.headers.get("X-Admin-Token")
+    )
     if x_pin:
-        if validar_credencial_parental_segura(str(x_pin), pin_salvo)["ok"]:
+        if _validar_senha_rede_segura(str(x_pin), eh_rede=True)["ok"]:
             return True
         _registrar_falha_admin(request)
         return False
@@ -394,7 +472,7 @@ def esta_autenticado_admin(request: Request) -> bool:
         token = auth.split("Bearer ")[1].strip()
         if token.startswith("jarvis-"):
             token = token[7:]
-        if validar_credencial_parental_segura(token, pin_salvo)["ok"]:
+        if _validar_senha_rede_segura(token, eh_rede=True)["ok"]:
             return True
         _registrar_falha_admin(request)
         return False
@@ -671,6 +749,8 @@ def api_state(request: Request):
                 "mode": brain.provider,
                 "voice_profile": brain.config.get("voice_profile", "jarvis_antonio"),
                 "has_custom_pin": tem_pin_exclusivo,
+                "has_sync_password": _tem_senha_rede_exclusiva(),
+                "require_network_password": _exige_senha_rede(),
                 "has_gemini_key": bool(brain.get_effective_gemini_key()),
                 "has_groq_key": bool(brain.get_effective_groq_key()),
                 "has_openai_key": bool(brain.get_effective_openai_key()),
@@ -1568,9 +1648,11 @@ def api_config(request: Request):
     cfg_resp = {
         k: v
         for k, v in brain.config.items()
-        if k not in ("gemini_api_key", "openai_api_key", "groq_api_key", "picovoice_access_key", "parental_pin")
+        if k not in ("gemini_api_key", "openai_api_key", "groq_api_key", "picovoice_access_key", "parental_pin", "sync_password")
     }
     cfg_resp["has_custom_pin"] = bool(pin_cfg and pin_cfg != "1234")
+    cfg_resp["has_sync_password"] = _tem_senha_rede_exclusiva()
+    cfg_resp["require_network_password"] = _exige_senha_rede()
     cfg_resp["has_gemini_key"] = bool(brain.get_effective_gemini_key())
     cfg_resp["has_openai_key"] = bool(brain.get_effective_openai_key())
     cfg_resp["has_groq_key"] = bool(brain.get_effective_groq_key())
@@ -1790,16 +1872,151 @@ def api_admin_apps_destravar(request: Request):
 
 def _is_loopback_request(request: Request) -> bool:
     try:
+        if _possui_headers_proxy_remoto(request):
+            return False
         ip = str(request.client_addr[0]) if request.client_addr else ""
-        return ip in ("127.0.0.1", "::1", "localhost")
+        return ip in ("127.0.0.1", "::1", "localhost", "testclient")
     except Exception:
         return False
 
 
 @app.route("/api/sync/info", methods=["GET"])
 def api_sync_info(request: Request):
-    """Informações seguras de pareamento (IP LAN, nome da criança e túnel ativo, sem segredos)."""
-    return json_response({"ok": True, **_montar_sync_info()})
+    """Informações seguras de pareamento (IP LAN, parâmetros AES-256-GCM/PBKDF2; oculta dados privados sem auth na rede)."""
+    autorizado = _is_loopback_request(request) or esta_autenticado_admin(request)
+    info = _montar_sync_info(incluir_privados=autorizado)
+    info["acesso_via_rede"] = not _is_loopback_request(request)
+    info["autenticado"] = bool(autorizado)
+    return json_response({"ok": True, **info})
+
+
+@app.route("/api/sync/parear", methods=["POST"])
+def api_sync_parear(request: Request):
+    """
+    Handshake criptografado ponta a ponta em AES-256-GCM + PBKDF2-HMAC-SHA256.
+    Valida a senha de sincronização da rede sem trafegá-la em texto aberto no Wi-Fi,
+    emite cookie de sessão AES-256-GCM e devolve estado de sincronização cifrado.
+    """
+    if not _verificar_rate_limit_admin(request):
+        return json_response({"ok": False, "erro": "Muitas tentativas. Aguarde alguns minutos."}, status_code=429)
+
+    data = request.json or {}
+    envelope = data.get("envelope")
+    senha_efetiva = _obter_senha_sync_efetiva()
+    salt_atual = _obter_sync_salt()
+    dec = descriptografar_envelope_rede_aes256(envelope, senha_efetiva, aad_esperado=SYNC_AAD_PADRAO)
+    if not dec:
+        _registrar_falha_admin(request)
+        return json_response(
+            {"ok": False, "erro": "Senha de sincronização incorreta ou envelope AES-256-GCM inválido."},
+            status_code=401,
+        )
+
+    # Proteção anti-replay de 5 minutos quando o cliente inclui timestamp
+    ts_cli = dec.get("ts")
+    if ts_cli is not None:
+        try:
+            if abs(time.time() - float(ts_cli)) > 300:
+                return json_response({"ok": False, "erro": "Desafio expirado. Sincronize o relógio e tente novamente."}, status_code=401)
+        except (TypeError, ValueError):
+            pass
+
+    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    token_cookie = _emitir_token_sessao_aes256(pin_salvo)
+    try:
+        pendentes = len(token_mgr.listar_resgates_familia(status="PENDENTE") or [])
+    except Exception:
+        pendentes = 0
+    info_privada = _montar_sync_info(incluir_privados=True)
+    payload_seguro = {
+        "ok": True,
+        "nome_crianca": brain.name,
+        "versao": info_privada["versao"],
+        "url_lan": info_privada["url_lan"],
+        "url_remota": info_privada["url_remota"],
+        "ultimo_id": eventos_mgr.ultimo_id(),
+        "pendentes_loja": pendentes,
+        "resgates_pendentes": pendentes,
+        "criptografia": "AES-256-GCM",
+        "servidor_ts": int(time.time()),
+    }
+    envelope_resp = criptografar_envelope_rede_aes256(payload_seguro, senha_efetiva, salt_atual, aad=SYNC_AAD_PADRAO)
+    resp = Response(
+        body=json.dumps({"ok": True, "criptografado": True, "envelope": envelope_resp}, ensure_ascii=False),
+        status_code=200,
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
+    resp.set_cookie("admin_token", token_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
+    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
+        resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
+    return resp
+
+
+@app.route("/api/admin/sync/seguranca", methods=["GET"])
+def api_admin_sync_seguranca(request: Request):
+    """Retorna o status da criptografia AES-256-GCM e da senha de sincronização na rede."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response(
+        {
+            "ok": True,
+            "criptografia": status_criptografia_aes256(),
+            "requer_senha_rede": _exige_senha_rede(),
+            "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
+            "sync_salt": _obter_sync_salt(),
+            "sync_iter": SYNC_PBKDF2_ITERATIONS,
+        }
+    )
+
+
+@app.route("/api/admin/sync/senha", methods=["POST"])
+def api_admin_sync_senha(request: Request):
+    """Define ou altera a senha forte de sincronização pela rede (armazenada em AES-256-GCM)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    if "require_network_password" in data:
+        brain.config["require_network_password"] = bool(data["require_network_password"])
+
+    if data.get("limpar_senha_exclusiva"):
+        brain.config["sync_password"] = ""
+    elif "sync_password" in data:
+        nova = str(data.get("sync_password") or "").strip()
+        if len(nova) < 6:
+            return json_response(
+                {"ok": False, "erro": "A senha de rede deve ter pelo menos 6 caracteres."},
+                status_code=400,
+            )
+        brain.config["sync_password"] = nova
+
+    if data.get("rotacionar_salt") or ("sync_password" in data) or data.get("limpar_senha_exclusiva"):
+        brain.config["sync_salt"] = gerar_salt_sync_b64()
+
+    brain.save_config()
+    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    novo_cookie = _emitir_token_sessao_aes256(pin_salvo)
+    resp = Response(
+        body=json.dumps(
+            {
+                "ok": True,
+                "mensagem": "Criptografia AES-256-GCM e senha de rede atualizadas!",
+                "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
+                "requer_senha_rede": _exige_senha_rede(),
+                "sync_salt": _obter_sync_salt(),
+            },
+            ensure_ascii=False,
+        ),
+        status_code=200,
+        headers={"Content-Type": "application/json; charset=utf-8"},
+    )
+    resp.set_cookie("admin_token", novo_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
+    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
+        resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
+    return resp
 
 
 @app.route("/api/eventos/registrar_local", methods=["POST"])
@@ -1844,16 +2061,27 @@ def api_admin_eventos(request: Request):
         pendentes = len(token_mgr.listar_resgates_familia(status="PENDENTE") or [])
     except Exception:
         pendentes = 0
-    return json_response(
-        {
-            "ok": True,
-            "eventos": eventos,
-            "ultimo_id": eventos_mgr.ultimo_id(),
-            "pendentes_loja": pendentes,
-            "resgates_pendentes": pendentes,
-            "nome_crianca": brain.name,
-        }
+    payload = {
+        "ok": True,
+        "eventos": eventos,
+        "ultimo_id": eventos_mgr.ultimo_id(),
+        "pendentes_loja": pendentes,
+        "resgates_pendentes": pendentes,
+        "nome_crianca": brain.name,
+    }
+    quer_cripto = (
+        str(request.args.get("cripto", "")).strip().lower() in ("1", "true", "aes", "aes256")
+        or "aes-256-gcm" in str(request.headers.get("X-Jarvis-Crypto", "")).lower()
     )
+    if quer_cripto:
+        envelope = criptografar_envelope_rede_aes256(
+            payload,
+            _obter_senha_sync_efetiva(),
+            _obter_sync_salt(),
+            aad=SYNC_AAD_PADRAO,
+        )
+        return json_response({"ok": True, "criptografado": True, "envelope": envelope})
+    return json_response(payload)
 
 
 @app.route("/api/admin/eventos/ler", methods=["POST"])
@@ -1868,12 +2096,16 @@ def api_admin_eventos_ler(request: Request):
 
 @app.route("/api/remote/pause", methods=["POST"])
 def api_remote_pause(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     REMOTE_STATE["paused"] = True
     return json_response({"ok": True, "paused": True})
 
 
 @app.route("/api/remote/resume", methods=["POST"])
 def api_remote_resume(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     REMOTE_STATE["paused"] = False
     REMOTE_STATE["sos_action"] = None
     return json_response({"ok": True, "paused": False})
@@ -1881,12 +2113,16 @@ def api_remote_resume(request: Request):
 
 @app.route("/api/remote/night", methods=["POST"])
 def api_remote_night(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     REMOTE_STATE["night_mode"] = not REMOTE_STATE["night_mode"]
     return json_response({"ok": True, "night_mode": REMOTE_STATE["night_mode"]})
 
 
 @app.route("/api/remote/alarme", methods=["POST"])
 def api_remote_alarme(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     data = request.json or {}
     tipo = data.get("tipo", "dente")
     msg = data.get("mensagem", "")
@@ -1945,7 +2181,9 @@ def api_pin_status(request: Request):
 
 
 def _emitir_token_sessao_aes256(pin_salvo: str) -> str:
-    pin_digest = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-pin-bind")[:16]
+    senha_sync = _obter_senha_sync_efetiva()
+    salt_sync = _obter_sync_salt()
+    pin_digest = derivar_compromisso_credencial(f"{pin_salvo or '1234'}:{senha_sync}:{salt_sync}", "jarvis-pin-bind")[:16]
     return criptografar_json_aes256(
         {"p": pin_digest, "exp": int(time.time()) + (60 * 60 * 24 * 30)},
         aad="jarvis-session-aes256",
@@ -1955,18 +2193,51 @@ def _emitir_token_sessao_aes256(pin_salvo: str) -> str:
 @app.route("/api/admin/pin/verificar", methods=["POST"])
 @app.route("/api/parental/verify-pin", methods=["POST"])
 def api_pin_verificar(request: Request):
-    """Valida o PIN dos pais ou resposta da pergunta matemática infantil com proteção anti brute-force e cookie AES-256."""
+    """
+    Valida PIN dos pais ou Senha de Rede (aceitando envelope AES-256-GCM quando acessado pela rede)
+    com proteção anti brute-force e emissão de cookie de sessão AES-256-GCM.
+    """
     if not _verificar_rate_limit_admin(request):
         return json_response({"ok": False, "erro": "Muitas tentativas. Aguarde alguns minutos."}, status_code=429)
 
     data = request.json or {}
-    tentativa = str(data.get("pin", "")).strip()
+    eh_rede = not _is_loopback_request(request)
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    veredito = validar_credencial_parental_segura(tentativa, pin_salvo)
+    usou_envelope_aes = False
+
+    if isinstance(data.get("envelope"), dict):
+        dec = descriptografar_envelope_rede_aes256(
+            data["envelope"],
+            _obter_senha_sync_efetiva(),
+            aad_esperado=SYNC_AAD_PADRAO,
+        )
+        if dec:
+            ts_cli = dec.get("ts")
+            ts_ok = True
+            if ts_cli is not None:
+                try:
+                    ts_ok = abs(time.time() - float(ts_cli)) <= 300
+                except (TypeError, ValueError):
+                    ts_ok = False
+            if ts_ok:
+                veredito = {"ok": True, "modo": "senha_rede_aes256"}
+                usou_envelope_aes = True
+            else:
+                veredito = {"ok": False, "modo": "expirado"}
+        else:
+            veredito = {"ok": False, "modo": "senha_rede_exclusiva"}
+    else:
+        tentativa = str(data.get("pin", "")).strip()
+        veredito = _validar_senha_rede_segura(tentativa, eh_rede=eh_rede)
 
     if veredito["ok"]:
         token_cookie = _emitir_token_sessao_aes256(pin_salvo)
-        payload_ok: Dict[str, Any] = {"ok": True, "ledger_epoch": SESSION_LEDGER_STATE["epoch"]}
+        payload_ok: Dict[str, Any] = {
+            "ok": True,
+            "criptografado": usou_envelope_aes,
+            "criptografia": "AES-256-GCM",
+            "ledger_epoch": SESSION_LEDGER_STATE["epoch"],
+        }
         if veredito["modo"] == "pergunta_resolvida":
             payload_ok["parental_gate"] = "pergunta_resolvida"
         resp = Response(
@@ -1983,7 +2254,12 @@ def api_pin_verificar(request: Request):
         return resp
 
     _registrar_falha_admin(request)
-    msg_erro = "PIN incorreto!" if veredito["modo"] == "pin_exclusivo" else "Resposta incorreta. Tente novamente!"
+    if veredito["modo"] == "senha_rede_exclusiva":
+        msg_erro = "Senha de rede incorreta! Use a senha de sincronização configurada pelos pais."
+    elif veredito["modo"] == "expirado":
+        msg_erro = "Sessão de desafio expirada. Tente novamente."
+    else:
+        msg_erro = "PIN incorreto!" if veredito["modo"] == "pin_exclusivo" else "Resposta incorreta. Tente novamente!"
     return json_response({"ok": False, "erro": msg_erro}, status_code=401)
 
 

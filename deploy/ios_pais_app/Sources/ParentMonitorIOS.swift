@@ -110,14 +110,20 @@ final class ParentMonitorIOS: NSObject, ObservableObject, UNUserNotificationCent
     }
 
     private func buscar(baseUrl: String, pin: String, desdeId: Int) async -> [String: Any]? {
-        guard let url = URL(string: "\(baseUrl)/api/admin/eventos?desde_id=\(desdeId)") else { return nil }
-        var req = URLRequest(url: url, timeoutInterval: 5.0)
+        guard let url = URL(string: "\(baseUrl)/api/admin/eventos?desde_id=\(desdeId)&cripto=1") else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 6.0)
+        req.setValue(pin, forHTTPHeaderField: "X-Sync-Password")
         req.setValue(pin, forHTTPHeaderField: "X-Admin-Pin")
+        req.setValue("aes-256-gcm", forHTTPHeaderField: "X-Jarvis-Crypto")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
-            return try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            guard let raw = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+            if (raw["criptografado"] as? Bool) == true, let env = raw["envelope"] as? [String: Any] {
+                return Aes256SyncCryptoIOS.descriptografarEnvelope(env, senha: pin)
+            }
+            return raw
         } catch {
             return nil
         }

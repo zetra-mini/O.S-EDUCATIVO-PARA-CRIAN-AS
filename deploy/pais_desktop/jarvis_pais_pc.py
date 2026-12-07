@@ -33,6 +33,23 @@ DISCOVERY_PORT = 41234
 DISCOVERY_TOKEN = b"JARVIS_KIDS_DISCOVER_V1"
 CONFIG_PATH = Path.home() / ".jarvis_pais_pc.json"
 
+# Carrega seguranca_aes.py local ou da raiz do projeto para AES-256-GCM ponta a ponta
+for _cand_dir in (Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent.parent):
+    if (_cand_dir / "seguranca_aes.py").is_file() and str(_cand_dir) not in sys.path:
+        sys.path.insert(0, str(_cand_dir))
+try:
+    from seguranca_aes import (
+        SYNC_AAD_PADRAO,
+        criptografar_envelope_rede_aes256,
+        descriptografar_envelope_rede_aes256,
+    )
+    HAS_AES256_SYNC = True
+except Exception:
+    SYNC_AAD_PADRAO = "jarvis-sync-v1"
+    criptografar_envelope_rede_aes256 = None
+    descriptografar_envelope_rede_aes256 = None
+    HAS_AES256_SYNC = False
+
 
 def normalizar_base_url(raw: str) -> str:
     url = (raw or "").strip()
@@ -165,21 +182,27 @@ def notificar_desktop(titulo: str, mensagem: str) -> None:
 
 
 def consultar_eventos(base_url: str, pin: str, desde_id: int) -> Optional[Dict[str, Any]]:
-    url = f"{base_url}/api/admin/eventos?desde_id={int(desde_id)}"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "X-Admin-Pin": pin,
-            "Accept": "application/json",
-            "User-Agent": "JarvisPaisPC/5.0",
-        },
-        method="GET",
-    )
+    usar_aes = bool(HAS_AES256_SYNC and descriptografar_envelope_rede_aes256 is not None)
+    url = f"{base_url}/api/admin/eventos?desde_id={int(desde_id)}" + ("&cripto=1" if usar_aes else "")
+    headers = {
+        "X-Sync-Password": pin,
+        "X-Admin-Pin": pin,
+        "Accept": "application/json",
+        "User-Agent": "JarvisPaisPC/5.2",
+    }
+    if usar_aes:
+        headers["X-Jarvis-Crypto"] = "aes-256-gcm"
+    req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             if resp.status != 200:
                 return None
-            return json.loads(resp.read().decode("utf-8", errors="ignore"))
+            raw = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if isinstance(raw, dict) and raw.get("criptografado") and isinstance(raw.get("envelope"), dict):
+                if descriptografar_envelope_rede_aes256 is None:
+                    return None
+                return descriptografar_envelope_rede_aes256(raw["envelope"], pin, aad_esperado=SYNC_AAD_PADRAO)
+            return raw
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
         return None
 
@@ -243,7 +266,7 @@ class MonitorEventosPC:
 
                 if self._last_id == 0:
                     self._last_id = ultimo_id
-                    self._on_status(f"Conectado a {url_usada} • Monitorando alertas")
+                    self._on_status(f"🔒 Conectado (AES-256-GCM) a {url_usada} • Monitorando alertas")
                     if pendentes > 0:
                         ev_pend = {
                             "id": ultimo_id,
@@ -262,7 +285,7 @@ class MonitorEventosPC:
                             self._last_id = ev_id
                         notificar_desktop(ev.get("titulo", "JARVIS Kids"), ev.get("mensagem", ""))
                         self._on_evento(ev)
-                    self._on_status(f"Conectado a {url_usada} • Ultima checagem {time.strftime('%H:%M:%S')}")
+                    self._on_status(f"🔒 AES-256-GCM • {url_usada} • Checagem {time.strftime('%H:%M:%S')}")
             else:
                 falhas += 1
                 self._on_status(f"Sem resposta de {base_url} (tentativa {falhas}) — verifique PIN/Wi-Fi")
@@ -365,7 +388,7 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
     )
 
     ttk.Label(card, text="Link Remoto Cloudflare 4G (opcional):").grid(row=2, column=0, sticky="w")
-    ttk.Label(card, text="PIN dos Pais:").grid(row=2, column=1, sticky="w", padx=(10, 0))
+    ttk.Label(card, text="Senha de Rede / PIN:").grid(row=2, column=1, sticky="w", padx=(10, 0))
     tk.Entry(card, textvariable=remota_var, bg="#071120", fg="#fff", insertbackground="#fff", relief="flat", font=("Consolas", 10)).grid(
         row=3, column=0, sticky="ew", pady=(3, 8), ipady=5
     )

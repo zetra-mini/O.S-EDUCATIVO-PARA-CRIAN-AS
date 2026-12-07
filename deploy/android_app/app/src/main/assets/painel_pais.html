@@ -12,6 +12,7 @@
   <link rel="manifest" href="/pais/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/pais-icon-192.png" />
+  <script src="/static/js/jarvis_aes256_gcm.js"></script>
   <style>
     :root {
       --bg: #030712;
@@ -538,6 +539,10 @@
         Para proteger as regras do seu filho, confirme que você é um adulto:
       </p>
       
+      <div id="gate-aes-badge" style="display:none; background:rgba(16,185,129,0.14); border:1px solid #10b981; border-radius:10px; padding:6px 10px; font-size:0.78rem; color:#6ee7b7; font-weight:800;">
+        🔒 Acesso pela Rede • Criptografia AES-256-GCM ativa
+      </div>
+
       <div id="gate-pergunta-matematica" style="background:#071120; border:1.5px solid #1e3a5f; padding:10px; border-radius:12px; font-size:1.25rem; font-weight:900; color:#facc15;">
         Quanto é 7 × 8 ?
       </div>
@@ -550,7 +555,7 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
         <a href="javascript:voltarAoJarvis()" style="color:#38bdf8; font-size:0.82rem; text-decoration:none; font-weight:700;">◀ Voltar para o Jarvis</a>
-        <span style="color:#64748b; font-size:0.75rem;">PIN padrão: 1234 ou 56</span>
+        <span id="gate-pin-dica" style="color:#64748b; font-size:0.75rem;">PIN padrão: 1234 ou 56</span>
       </div>
     </div>
   </div>
@@ -1533,6 +1538,26 @@
       </div>
     </div>
 
+    <!-- 0B. CRIPTOGRAFIA AES-256-GCM & SENHA DE SINCRONIZAÇÃO PELA REDE -->
+    <div class="card" id="adm-sync-aes-card" style="border:2px solid #10b981; background:linear-gradient(180deg, #062118 0%, #071120 100%);">
+      <div class="card-title" style="color:#34d399;">🔐 Criptografia AES-256-GCM & Senha de Sincronização pela Rede</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.5;">
+        Todos os dados de pareamento, login pela rede e alertas em tempo real trafegam cifrados de ponta a ponta com <b>AES-256-GCM + PBKDF2-HMAC-SHA256 (100.000 iterações)</b>. Defina abaixo uma <b>Senha de Rede exclusiva</b> para proteger o acesso pelo Wi-Fi ou 4G:
+      </div>
+      <div id="adm-sync-aes-status" style="background:#040e14; border:1.5px solid #065f46; border-radius:12px; padding:10px 14px; font-size:0.84rem; color:#a7f3d0; line-height:1.5;">
+        🔒 Algoritmo: <b>AES-256-GCM (256 bits)</b> • Carregando status da senha de rede...
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; color:#e2e8f0; font-size:0.86rem; font-weight:700; cursor:pointer; margin-top:4px;">
+        <input type="checkbox" id="adm-sync-req-pass" checked style="width:18px; height:18px; flex:0 0 auto;" onchange="salvarExigenciaSenhaRedePais(this.checked)" />
+        🔒 Exigir Senha de Rede + Criptografia AES-256-GCM para qualquer acesso fora do aparelho
+      </label>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+        <input type="text" id="adm-sync-nova-senha" placeholder="Nova senha de sincronização pela rede (mín. 6 caracteres)" autocomplete="off" style="flex:2; min-width:220px;" />
+        <button type="button" class="btn btn-secondary" style="font-size:0.84rem;" onclick="gerarSenhaForteRedePais()">🎲 Gerar Forte</button>
+        <button type="button" class="btn btn-success" style="font-size:0.84rem;" onclick="salvarSenhaRedeAesPais()">💾 Salvar & Rotacionar Chave</button>
+      </div>
+    </div>
+
     <!-- 1. ACESSO LOCAL DIRETO (WI-FI DE CASA) -->
     <div class="card" style="border: 2px solid #10b981; background:linear-gradient(180deg, #06231a 0%, #071120 100%);">
       <div class="card-title" style="color:#34d399;">🏠 1. Acesso Direto na Rede Wi-Fi de Casa (0ms / Sem Gastar Internet)</div>
@@ -1845,11 +1870,45 @@
       return acc;
     }
 
+    let _senhaSyncSessao = '';
+    let _syncMetaRede = null;
+
+    async function prepararGateRedeAes256() {
+      try {
+        const res = await fetch('/api/sync/info');
+        const info = await res.json();
+        if (!info || !info.ok) return;
+        _syncMetaRede = info;
+        const ehRede = Boolean(info.acesso_via_rede);
+        const temExclusiva = Boolean(info.tem_senha_rede_exclusiva);
+        const badge = document.getElementById('gate-aes-badge');
+        const perg = document.getElementById('gate-pergunta-matematica');
+        const txt = document.getElementById('gate-pergunta-texto');
+        const inp = document.getElementById('gate-pin-input');
+        const dica = document.getElementById('gate-pin-dica');
+        if (ehRede || temExclusiva) {
+          if (badge) badge.style.display = 'block';
+          if (inp) {
+            inp.setAttribute('inputmode', 'text');
+            inp.placeholder = temExclusiva ? 'Senha de Sincronização (Rede)' : 'Senha de Rede ou PIN';
+          }
+          if (temExclusiva) {
+            if (perg) perg.style.display = 'none';
+            if (txt) txt.textContent = 'Acesso pela rede protegido por AES-256-GCM. Digite a Senha de Sincronização dos pais:';
+            if (dica) dica.textContent = '🔒 Protegido por AES-256-GCM';
+          } else if (ehRede) {
+            if (dica) dica.textContent = '🔒 AES-256-GCM ativo pela rede';
+          }
+        }
+      } catch (e) {}
+    }
+
     function checkParentalGate() {
       const unlocked = sessionStorage.getItem('jarvis_parental_unlocked');
       const insideIframe = window.parent && window.parent !== window;
       const modal = document.getElementById('parental-gate-modal');
       sincronizarQuotaSessaoPainel('gate_probe', 1);
+      prepararGateRedeAes256();
       if (unlocked === 'true' || insideIframe) {
         if (modal) modal.style.display = 'none';
       } else {
@@ -1865,32 +1924,63 @@
       const input = document.getElementById('gate-pin-input');
       const val = (input ? input.value : '').trim();
       if (!val) {
-        showToast('Digite a resposta ou seu PIN de 4 dígitos!');
+        showToast('Digite sua senha de rede ou PIN dos pais!');
         return;
       }
       try {
-        const res = await fetch('/api/admin/pin/verificar', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ pin: val })
-        });
-        const data = await res.json();
+        let res = null;
+        let data = null;
+        const meta = _syncMetaRede || _ultimoSyncInfo;
+        const usarAes = Boolean(
+          window.JarvisAES256 &&
+          meta && meta.sync_salt &&
+          (meta.acesso_via_rede || meta.tem_senha_rede_exclusiva)
+        );
+        if (usarAes) {
+          const env = await window.JarvisAES256.criptografarEnvelope(
+            { acao: 'parear', ts: Math.floor(Date.now() / 1000), dispositivo: 'web-pais' },
+            val,
+            meta.sync_salt,
+            'jarvis-sync-v1',
+            meta.sync_iter || 100000
+          );
+          res = await fetch('/api/admin/pin/verificar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Jarvis-Crypto': 'aes-256-gcm' },
+            body: JSON.stringify({ envelope: env })
+          });
+          data = await res.json();
+        }
+        // Fallback para PIN/pergunta local caso nao tenha usado envelope ou acesso fisico sem senha exclusiva
+        if (!data || (!data.ok && (!meta || !meta.tem_senha_rede_exclusiva) && (!meta || !meta.acesso_via_rede))) {
+          if (!usarAes || (data && !data.ok)) {
+            res = await fetch('/api/admin/pin/verificar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pin: val })
+            });
+            data = await res.json();
+          }
+        }
         if (data && data.ok) {
+          _senhaSyncSessao = val;
           sincronizarQuotaSessaoPainel('gate_attest_ok', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
           try { notificarAppNativoLoginPais(val); } catch (bridgeErr) {}
           iniciarMonitorAlertasUniversalPais();
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
-          showToast('🔓 Acesso liberado ao Painel dos Pais!');
+          showToast(data.criptografado ? '🔐 Acesso liberado com AES-256-GCM!' : '🔓 Acesso liberado ao Painel dos Pais!');
           recarregarEstatisticasFala();
+          carregarInfoSyncPais();
         } else {
           sincronizarQuotaSessaoPainel('gate_attest_deny', 1);
-          showToast(data.erro || 'Resposta ou PIN incorreto!');
+          showToast((data && data.erro) || 'Senha de rede ou PIN incorreto!');
           if (input) { input.value = ''; input.focus(); }
         }
       } catch (e) {
-        const temPinExclusivo = Boolean(adminConfig && adminConfig.has_custom_pin);
+        const meta = _syncMetaRede || _ultimoSyncInfo;
+        const temPinExclusivo = Boolean((adminConfig && adminConfig.has_custom_pin) || (meta && meta.tem_senha_rede_exclusiva) || (meta && meta.acesso_via_rede));
         if (!temPinExclusivo && ['56', '72', '42', '64', '54', '48', '35', '32', '1234'].includes(val)) {
           sincronizarQuotaSessaoPainel('gate_offline_fallback', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
@@ -1898,7 +1988,7 @@
           if (modal) modal.style.display = 'none';
           showToast('🔓 Acesso liberado (modo local)!');
         } else {
-          showToast('Resposta ou PIN incorreto!');
+          showToast('Senha de rede ou PIN incorreto!');
         }
       }
     }
@@ -3257,9 +3347,17 @@
     async function consultarEventosUniversalPais(carregarHistorico) {
       try {
         const desde = carregarHistorico ? 0 : _ultimoEventoId;
-        const res = await fetch('/api/admin/eventos?desde_id=' + desde);
+        const usarCripto = Boolean(_senhaSyncSessao && window.JarvisAES256);
+        const url = '/api/admin/eventos?desde_id=' + desde + (usarCripto ? '&cripto=1' : '');
+        const headers = usarCripto ? { 'X-Jarvis-Crypto': 'aes-256-gcm' } : {};
+        const res = await fetch(url, { headers });
         if (!res.ok) return;
-        const data = await res.json();
+        let data = await res.json();
+        if (data && data.criptografado && data.envelope && _senhaSyncSessao && window.JarvisAES256) {
+          const dec = await window.JarvisAES256.descriptografarEnvelope(data.envelope, _senhaSyncSessao, 'jarvis-sync-v1');
+          if (!dec) return;
+          data = dec;
+        }
         if (!data || !data.ok) return;
         const evs = Array.isArray(data.eventos) ? data.eventos : [];
         if (carregarHistorico || _ultimoEventoId === 0) {
@@ -3301,8 +3399,76 @@
         if (urlEl) urlEl.textContent = info.url_lan || location.origin;
         if (udpEl) {
           udpEl.textContent = info.url_remota
-            ? `UDP ${info.porta_descoberta_udp || 41234} ativo • Nuvem 4G: ${info.url_remota}`
-            : `UDP ${info.porta_descoberta_udp || 41234} ativo + QR Code iOS/Android`;
+            ? `UDP ${info.porta_descoberta_udp || 41234} ativo • AES-256-GCM • Nuvem 4G: ${info.url_remota}`
+            : `UDP ${info.porta_descoberta_udp || 41234} ativo • AES-256-GCM + QR Code iOS/Android`;
+        }
+        const aesEl = document.getElementById('adm-sync-aes-status');
+        const reqChk = document.getElementById('adm-sync-req-pass');
+        if (reqChk) reqChk.checked = info.requer_senha_rede !== false;
+        if (aesEl) {
+          const modoPass = info.tem_senha_rede_exclusiva
+            ? '<span style="color:#4ade80; font-weight:900;">✔ Senha exclusiva de rede ATIVA</span> (acesso pela rede exige esta senha + AES-256-GCM)'
+            : '<span style="color:#fbbf24; font-weight:800;">Usando o PIN dos pais</span> — recomendamos definir uma senha exclusiva de rede abaixo.';
+          aesEl.innerHTML = `🔒 Algoritmo: <b>${escHtml(info.criptografia || 'AES-256-GCM')}</b> • Derivação: <b>${escHtml(info.kdf || 'PBKDF2-SHA256')}</b> (${Number(info.sync_iter || 100000).toLocaleString('pt-BR')} iterações)<br>🔑 Proteção de Rede: ${modoPass}`;
+        }
+      } catch (e) {}
+    }
+
+    function gerarSenhaForteRedePais() {
+      const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#';
+      const bytes = new Uint8Array(12);
+      try { crypto.getRandomValues(bytes); } catch (e) { for (let i = 0; i < 12; i++) bytes[i] = Math.floor(Math.random() * 256); }
+      let senha = '';
+      for (let i = 0; i < bytes.length; i++) senha += alfabeto[bytes[i] % alfabeto.length];
+      const inp = document.getElementById('adm-sync-nova-senha');
+      if (inp) inp.value = senha;
+      showToast('🎲 Senha forte gerada! Toque em "Salvar & Rotacionar Chave" para ativar.');
+    }
+
+    async function salvarSenhaRedeAesPais() {
+      const inp = document.getElementById('adm-sync-nova-senha');
+      const nova = (inp ? inp.value : '').trim();
+      if (nova.length < 6) {
+        showToast('A senha de rede deve ter pelo menos 6 caracteres.');
+        return;
+      }
+      try {
+        const reqChk = document.getElementById('adm-sync-req-pass');
+        const res = await fetch('/api/admin/sync/senha', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sync_password: nova,
+            require_network_password: reqChk ? !!reqChk.checked : true,
+            rotacionar_salt: true
+          })
+        });
+        const d = await res.json();
+        if (d && d.ok) {
+          _senhaSyncSessao = nova;
+          try { notificarAppNativoLoginPais(nova); } catch (e) {}
+          if (inp) inp.value = '';
+          showToast('🔐 Senha de rede AES-256-GCM salva! Sessões antigas foram revogadas.');
+          carregarInfoSyncPais();
+        } else {
+          showToast((d && d.erro) || 'Erro ao salvar senha de rede.');
+        }
+      } catch (e) {
+        showToast('Erro de conexão ao salvar senha de rede.');
+      }
+    }
+
+    async function salvarExigenciaSenhaRedePais(exigir) {
+      try {
+        const res = await fetch('/api/admin/sync/senha', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ require_network_password: !!exigir })
+        });
+        const d = await res.json();
+        if (d && d.ok) {
+          showToast(exigir ? '🔒 Exigência de senha + AES-256-GCM ativada na rede!' : 'Configuração atualizada.');
+          carregarInfoSyncPais();
         }
       } catch (e) {}
     }

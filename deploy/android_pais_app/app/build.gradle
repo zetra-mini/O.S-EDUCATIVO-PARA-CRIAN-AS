@@ -13,7 +13,7 @@ android {
         applicationId "br.com.jarviskids.pais"
         minSdk 24
         targetSdk 34
-        versionCode 50100
+        versionCode 50200
         versionName resolvedVersionName
     }
 
