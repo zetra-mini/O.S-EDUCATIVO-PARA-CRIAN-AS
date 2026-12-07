@@ -313,22 +313,39 @@
 
   // Fecha todas as páginas e volta ao Início (usado pelos botões de baixo)
   function voltarAoInicio() {
-    const n = pilha.length;
+    const n = pilha.length + (entradaModal ? 1 : 0);
     if (!n) return;
+    entradaModal = false;
     while (pilha.length) fecharTopo();
     ignorarProximoPop = true;
     history.go(-n);
   }
 
+  // Cada jogo/loja aberto ganha uma entrada própria no histórico, para o voltar
+  // do celular fechar o jogo em vez de sair do app (inclusive quando aberto do Início).
+  let entradaModal = false;   // existe uma entrada {kidPage:'modal'} no topo do histórico
+  let empilharModalDepois = false;
+  function empilharModal() {
+    if (entradaModal) return;
+    if (ignorarProximoPop) { empilharModalDepois = true; return; } // espera o history.go() terminar
+    entradaModal = true;
+    history.pushState({ kidPage: 'modal' }, '');
+  }
+
   window.addEventListener('popstate', () => {
-    if (ignorarProximoPop) { ignorarProximoPop = false; return; }
-    // Com um jogo aberto, o voltar fecha o jogo e mantém a página atual
-    if (modalAberto()) {
-      chamar('voltarTelaModal');
-      const t = pilha[pilha.length - 1];
-      if (t) history.pushState({ kidPage: t }, '');
+    if (ignorarProximoPop) {
+      ignorarProximoPop = false;
+      if (empilharModalDepois) { empilharModalDepois = false; if (modalAberto()) empilharModal(); }
       return;
     }
+    // Com um jogo aberto, o voltar fecha o jogo (ou volta uma tela dentro dele)
+    if (modalAberto()) {
+      entradaModal = false;
+      chamar('voltarTelaModal');
+      if (modalAberto()) empilharModal();
+      return;
+    }
+    if (entradaModal) { entradaModal = false; return; }
     fecharTopo();
   });
 
@@ -382,7 +399,11 @@
     const m = document.getElementById('activity-modal');
     if (t) new MutationObserver(aplicarTituloFixo).observe(t, { childList: true, characterData: true, subtree: true });
     if (m) new MutationObserver(() => {
+      if (m.classList.contains('open')) { empilharModal(); return; }
       if (!m.classList.contains('open')) {
+        empilharModalDepois = false;
+        // Fechou pelo botão do jogo (ou pelo voltar nativo do Android): tira a entrada que sobrou
+        if (entradaModal) { entradaModal = false; ignorarProximoPop = true; history.back(); }
         tituloFixo = null;
         const topo = pilha[pilha.length - 1];
         const cat = topo && topo.startsWith('cat:') ? CATEGORIAS.find(c => 'cat:' + c.id === topo) : null;

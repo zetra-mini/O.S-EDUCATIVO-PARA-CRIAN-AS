@@ -447,6 +447,12 @@
       flex-direction: column;
       gap: 14px;
     }
+    /* Celular: alvos de toque de no mínimo 44px (botões, abas e seletores) */
+    @media (max-width: 600px), (pointer: coarse) {
+      .btn, .btn-top-hub, .media-tab-btn, select, input[type="text"], input[type="password"], input[type="number"] {
+        min-height: 44px;
+      }
+    }
   </style>
 </head>
 <body>
