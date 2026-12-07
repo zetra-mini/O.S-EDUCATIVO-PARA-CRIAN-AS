@@ -1,0 +1,192 @@
+/*
+ * JARVIS Kids OS — Visual dos jogos de kid_games_mais.js
+ * Mesmo estilo de kid_games.css: cartões brancos grandes, sombra embaixo,
+ * tudo proporcional à tela e sem rolagem.
+ */
+
+/* ---------- Falar Bem (1 botão grande) ---------- */
+.kg-main.kg-n1 { grid-template-rows: minmax(0, 1.4fr) minmax(0, 0.6fr); }
+.kg-main.kg-n1 .kg-options { --cols: 1; }
+.kg-opt.kg-said { background: #22c55e; color: #fff; box-shadow: 0 6px 0 #15803d; flex-direction: row; gap: 4cqw; }
+.kg-opt.kg-said .kg-emoji { font-size: min(60cqh, 30cqw); }
+.kg-opt.kg-said .kg-label { font-size: min(32cqh, 12cqw); }
+.kg-sylls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.kg-sylls b {
+  background: #fff; color: #7c3aed; border-radius: 14px; padding: 4px 12px;
+  font-size: clamp(1.6rem, 9vmin, 2.8rem); font-weight: 900; box-shadow: 0 4px 0 #c4b5fd;
+}
+
+/* ---------- Baú Mágico (memória) ---------- */
+.kg-mem {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr); gap: var(--kg-gap);
+}
+.kg-mem-card {
+  -webkit-appearance: none; appearance: none; container-type: size; position: relative;
+  border: none; border-radius: 20px; background: #f59e0b; box-shadow: 0 6px 0 #b45309;
+  margin-bottom: 6px; cursor: pointer; transition: transform 0.25s, background 0.25s;
+}
+.kg-mem-card span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(62cqh, 72cqw); line-height: 1; transition: opacity 0.2s; }
+.kg-mem-front { opacity: 0; }
+.kg-mem-card.open { background: #fff; box-shadow: 0 6px 0 #cbd5e1; transform: rotateY(180deg) scaleX(-1); }
+.kg-mem-card.open .kg-mem-back { opacity: 0; }
+.kg-mem-card.open .kg-mem-front { opacity: 1; }
+.kg-mem-card.found { background: #bbf7d0; box-shadow: 0 6px 0 #22c55e; animation: kgBounce 0.5s ease; }
+
+/* ---------- Planetas, Emoções ---------- */
+.kg-space { filter: drop-shadow(0 0 18px rgba(147, 197, 253, 0.6)); }
+.kg-scene { display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.kg-scene span { font-size: 4rem; font-size: min(60cqh, 38cqw); line-height: 1; }
+
+/* ---------- Misturas ---------- */
+.kg-mix { display: flex; align-items: center; justify-content: center; gap: 3cqw; width: 100%; }
+.kg-mix b { font-size: min(30cqh, 12cqw); font-weight: 900; }
+.kg-mix .kg-color.kg-blob { width: min(50cqh, 22cqw); }
+.kg-mix-res {
+  width: min(50cqh, 22cqw); aspect-ratio: 1; border-radius: 50%; border: 4px dashed rgba(255, 255, 255, 0.7);
+  display: flex; align-items: center; justify-content: center; font-size: min(36cqh, 14cqw); font-weight: 900;
+  transition: background 0.4s;
+}
+.kg-mix-res.cheia { border-style: solid; border-color: #fff; animation: kgBounce 0.6s ease; }
+
+/* ---------- Reciclar ---------- */
+.kg-bin {
+  display: flex; align-items: center; justify-content: center; width: min(66cqh, 70cqw); aspect-ratio: 1;
+  border-radius: 22%; background: var(--c); font-size: min(44cqh, 46cqw); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Esperar (semáforo) ---------- */
+.kg-light-wrap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.kg-light {
+  -webkit-appearance: none; appearance: none; border: 10px solid #1f2937; cursor: pointer;
+  width: min(78vw, 52vh); aspect-ratio: 1; border-radius: 50%; background: #374151;
+  box-shadow: 0 10px 0 #111827; transition: background 0.2s, box-shadow 0.2s;
+}
+.kg-light.red { background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 55%, #991b1b); }
+.kg-light.green { background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 55%, #166534); box-shadow: 0 10px 0 #111827, 0 0 60px #22c55e; animation: kgPulse 0.8s infinite; }
+.kg-light.ok { background: #facc15; }
+.kg-light.kg-shake { animation: kgShake 0.42s ease; }
+
+/* ---------- Pintar ---------- */
+.kg-paint { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 6px 0 #cbd5e1; }
+.kg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.kg-palette { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; justify-items: center; }
+.kg-palette > * { width: min(100%, 68px); }
+.kg-swatch, .kg-tool {
+  -webkit-appearance: none; appearance: none; border: 4px solid transparent; cursor: pointer; aspect-ratio: 1;
+  min-height: 44px; border-radius: 50%; background: var(--c, #fff); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); padding: 0;
+  font-size: clamp(1.2rem, 6vw, 1.8rem);
+}
+.kg-swatch.sel, .kg-tool.sel { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 3px #facc15; }
+
+/* ---------- Música ---------- */
+.kg-piano { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--kg-gap); }
+.kg-key {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; container-type: size; touch-action: none;
+  border-radius: 22px; background: var(--c); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35); margin-bottom: 8px;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10%;
+}
+.kg-key span { font-size: min(22cqh, 34cqw); font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.kg-key.on { transform: translateY(8px); box-shadow: 0 0 0 rgba(0, 0, 0, 0.35), 0 0 30px var(--c); filter: brightness(1.25); }
+.kg-song { background: #facc15; color: #78350f; box-shadow: 0 6px 0 #ca8a04; }
+
+/* ---------- Robô ---------- */
+.kg-robot-stage { flex: 1 1 auto; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.kg-robot { font-size: min(80cqh, 70cqw); line-height: 1; display: inline-block; }
+.kg-r-danca { animation: kgWiggle 0.35s ease-in-out 4; }
+.kg-r-pula { animation: kgBounce 0.45s ease 3; }
+.kg-r-gira { animation: kgSpin 1.2s ease; }
+.kg-r-luz { filter: drop-shadow(0 0 30px #facc15) brightness(1.3); }
+.kg-r-oi { animation: kgWiggle 0.6s ease 2; }
+.kg-slots { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; gap: 8px; }
+.kg-slot {
+  height: clamp(60px, 10vh, 84px); border-radius: 18px; border: 4px dashed rgba(255, 255, 255, 0.45);
+  display: flex; align-items: center; justify-content: center; font-size: clamp(1.8rem, 9vw, 2.6rem); cursor: pointer;
+}
+.kg-slot.cheio { border-style: solid; border-color: #fff; background: rgba(255, 255, 255, 0.15); }
+.kg-slot.agora { background: #facc15; border-color: #facc15; transform: scale(1.08); }
+.kg-play {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; border-radius: 18px;
+  background: #22c55e; box-shadow: 0 6px 0 #15803d; font-size: clamp(1.8rem, 9vw, 2.6rem);
+}
+.kg-play:disabled { opacity: 0.35; }
+.kg-play.pronto, .kg-play.kg-hint { animation: kgPulse 0.9s ease-in-out infinite; }
+.kg-cmds { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kg-cmd {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; container-type: size;
+  height: clamp(64px, 11vh, 92px); border-radius: 20px; background: #fff; box-shadow: 0 6px 0 #cbd5e1; margin-bottom: 6px;
+}
+.kg-cmd .kg-emoji { font-size: min(64cqh, 50cqw); }
+.kg-cmd:active, .kg-play:active { transform: translateY(5px); box-shadow: none; }
+
+/* ---------- Corrida e Cobrinha ---------- */
+.kg-progress { flex: 0 0 auto; position: relative; height: 34px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.kg-progress-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #facc15, #f59e0b); border-radius: 999px; transition: width 0.3s; }
+.kg-progress-coin { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; }
+.kg-arena { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); }
+.kg-game-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.kg-pad2, .kg-pad4 { flex: 0 0 auto; display: grid; gap: var(--kg-gap); }
+.kg-pad2 { grid-template-columns: 1fr 1fr; }
+.kg-pad4 { grid-template-columns: repeat(4, 1fr); }
+.kg-pad-btn {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; touch-action: none;
+  height: clamp(68px, 11vh, 96px); border-radius: 22px; background: #fff; box-shadow: 0 6px 0 #cbd5e1;
+  font-size: clamp(2rem, 10vw, 2.8rem); margin-bottom: 6px;
+}
+.kg-pad-btn:active { transform: translateY(5px); box-shadow: none; background: #fef08a; }
+
+/* Deitado: controles ao lado */
+@media (orientation: landscape) and (max-height: 520px) {
+  .kg-piano { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .kg-mem { grid-template-columns: repeat(calc(var(--cols, 3) * 2), minmax(0, 1fr)); }
+  .kg-pintar { flex-direction: row; }
+  /* Robô: robô à esquerda, comandos à direita */
+  .kg-robo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); }
+  .kg-robo .kg-robot-stage { grid-row: 1 / 3; }
+  .kg-robo .kg-cmds { align-content: center; }
+  /* Cobrinha: setas em cruz ao lado do campo */
+  .kg-arcade4 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 0.4fr); grid-template-rows: auto minmax(0, 1fr); }
+  .kg-arcade4 .kg-progress { grid-column: 1 / 3; }
+  .kg-arcade4 .kg-pad4 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); align-content: center; }
+  .kg-arcade4 .kg-pad-btn { height: auto; aspect-ratio: 1; margin: 0; }
+  .kg-arcade4 .kg-pad-btn[data-dy="-1"] { grid-area: 1 / 2; }
+  .kg-arcade4 .kg-pad-btn[data-dx="-1"] { grid-area: 2 / 1; }
+  .kg-arcade4 .kg-pad-btn[data-dx="1"] { grid-area: 2 / 3; }
+  .kg-arcade4 .kg-pad-btn[data-dy="1"] { grid-area: 3 / 2; }
+  .kg-pintar .kg-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(190px, 30vw); align-content: center; gap: 8px; }
+}
+
+/* mobile_kids_4anos.css força height:auto em todo canvas do modal; aqui o canvas ocupa a área toda */
+.kg-root canvas.kg-game-canvas, .kg-root canvas.kg-canvas { height: 100% !important; max-width: none !important; }
+
+/* ---------- Jogos extras ---------- */
+.kg-big-letter { font-size: 5rem; font-size: min(78cqh, 60cqw); font-weight: 900; color: #facc15; line-height: 1; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+.kg-group { display: grid; grid-template-columns: repeat(var(--cc), auto); gap: 2cqh 3cqw; justify-content: center; align-content: center; }
+.kg-group span { font-size: min(calc(70cqh / var(--cr)), calc(62cqw / var(--cc))); line-height: 1.05; }
+.kg-seq { display: flex; align-items: center; justify-content: center; gap: 2cqw; flex-wrap: nowrap; }
+.kg-seq span { font-size: min(40cqh, 11.5cqw); line-height: 1; }
+.kg-seq-q { width: 1.2em; height: 1.2em; border-radius: 18px; border: 4px dashed rgba(255, 255, 255, 0.7); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; }
+.kg-seq-q.cheia { border-style: solid; animation: kgBounce 0.6s ease; }
+.kg-sombra { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); transition: filter 0.5s; }
+.kg-sombra.revelada { filter: none; }
+.kg-cena {
+  position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden; touch-action: none;
+  background: linear-gradient(#7dd3fc 0 62%, #4ade80 62% 100%); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
+}
+.kg-carimbo { position: absolute; transform: translate(-50%, -50%); font-size: clamp(2.6rem, 12vmin, 5rem); line-height: 1; pointer-events: none; animation: kgBounce 0.4s ease; }
+.kg-stamp { background: #fff; }
+.kg-ceu { background: linear-gradient(#38bdf8, #bae6fd); }
+.kg-balao {
+  -webkit-appearance: none; appearance: none; position: absolute; border: none; cursor: pointer; padding: 0; touch-action: none;
+  width: clamp(72px, 20vmin, 120px); aspect-ratio: 4 / 5; border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.6) 0 12%, transparent 13%), var(--c);
+  box-shadow: inset -6px -10px 0 rgba(0, 0, 0, 0.15); transition: transform 0.25s, opacity 0.25s;
+}
+.kg-balao::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 40%; background: rgba(255, 255, 255, 0.8); }
+.kg-balao.pop { transform: scale(1.6); opacity: 0; }
+
+@keyframes kgSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kg-light.green, .kg-play.pronto, .kg-r-danca, .kg-r-pula, .kg-r-gira, .kg-r-oi { animation: none; }
+}

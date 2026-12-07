@@ -2330,9 +2330,10 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.5.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.5.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.5.1" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.6.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -14261,6 +14262,7 @@
                 const isHoraSel = (horaRelogioAtual % 12 === n % 12);
                 return `
                   <g style="cursor:pointer;" onclick="definirHoraDireta(${n})">
+                    <circle cx="${x}" cy="${y - 5}" r="19" fill="transparent" pointer-events="all" />
                     <circle cx="${x}" cy="${y - 5}" r="13" fill="${isHoraSel ? '#38bdf8' : '#1e293b'}" stroke="${isHoraSel ? '#ffffff' : '#475569'}" stroke-width="1.5" />
                     <text x="${x}" y="${y - 1}" font-size="11" font-weight="900" fill="${isHoraSel ? '#030712' : '#facc15'}" text-anchor="middle">${n}</text>
                   </g>
@@ -21533,8 +21535,9 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.5.1"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=4.5.1"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.5.1"></script>
+  <script src="/static/mobile/kid_games.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.6.0"></script>
 </body>
 </html>

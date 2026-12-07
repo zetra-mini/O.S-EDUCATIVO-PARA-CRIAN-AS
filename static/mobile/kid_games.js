@@ -161,6 +161,7 @@
       root.dataset.s = String(minhaSessao);
       body.appendChild(root);
 
+      const TOTAL = def.rodadas || RODADAS;
       let rodada = 0;
       let atual = null;
       let erros = 0;
@@ -168,7 +169,7 @@
 
       function estrelasHtml() {
         let h = '';
-        for (let i = 0; i < RODADAS; i++) h += `<span class="kg-star${i < rodada ? ' on' : ''}">★</span>`;
+        for (let i = 0; i < TOTAL; i++) h += `<span class="kg-star${i < rodada ? ' on' : ''}">★</span>`;
         return h;
       }
 
@@ -180,7 +181,7 @@
         const cols = atual.cols || (ops.length === 4 ? 2 : 3);
         root.innerHTML = `
           <div class="kg-top">
-            <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${RODADAS}">${estrelasHtml()}</div>
+            <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${TOTAL}">${estrelasHtml()}</div>
             <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
           </div>
           <div class="kg-main kg-n${ops.length}">
@@ -195,6 +196,7 @@
       }
 
       function perguntar() {
+        if (atual.perguntar) return atual.perguntar();
         if (atual.som) tocarSom(atual.som, () => { if (vivo()) falar(atual.fala); });
         else falar(atual.fala);
       }
@@ -211,7 +213,7 @@
           tom(523, 90); depois(90, () => tom(659, 90)); depois(180, () => tom(784, 160));
           confete();
           const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (falar(atual.elogio), 1900);
-          depois(espera, () => (rodada >= RODADAS ? fim() : montarRodada()));
+          depois(espera, () => (rodada >= TOTAL ? fim() : montarRodada()));
         } else {
           erros++;
           tom(220, 160);
@@ -226,10 +228,7 @@
       }
 
       function fim() {
-        mostrarFim(root, {
-          jogo: def.nomeJogo,
-          aoRepetir: () => { rodada = 0; montarRodada(); }
-        });
+        mostrarFim(root, { jogo: def.nomeJogo, estrelas: TOTAL, aoRepetir: () => { rodada = 0; montarRodada(); } });
       }
 
       montarRodada();
@@ -266,6 +265,39 @@
     falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! O Jarvis ficou muito feliz!`);
     root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); if (o.aoRepetir) o.aoRepetir(); });
     root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); if (o.aoSair) o.aoSair(); else chamar('voltarTelaModal'); });
+  }
+
+  // Comemoração usada pelos jogos de kid_games_mais.js (mesma tela de mostrarFim)
+  function telaFim(root, o) {
+    root.className = 'kg-root'; // tira layouts especiais do jogo (leitor, arcade...)
+    mostrarFim(root, { jogo: o.nomeJogo, estrelas: o.estrelas || RODADAS, fala: o.fala, aoRepetir: o.deNovo });
+  }
+
+  // Tela livre (para jogos que não são "pergunta → figura"): cuida da sessão,
+  // dos timers e da limpeza quando a criança sai (voltar, Android, Início).
+  function abrirTela(titulo, montar) {
+    const minhaSessao = ++sessao;
+    pararSom();
+    const limpezas = [];
+    const vivo = () => minhaSessao === sessao && !!document.querySelector(`.kg-root[data-s="${minhaSessao}"]`);
+    const ctx = {
+      vivo,
+      depois: (ms, fn) => { const t = setTimeout(() => { if (vivo()) fn(); }, ms); limpezas.push(() => clearTimeout(t)); return t; },
+      aoFechar: fn => limpezas.push(fn),
+      falar, tom, confete,
+      fim: (root, o) => telaFim(root, Object.assign({ depois: ctx.depois }, o))
+    };
+    chamar('pushModalScreen', titulo, (body) => {
+      body.innerHTML = '';
+      const root = document.createElement('div');
+      root.className = 'kg-root';
+      root.dataset.s = String(minhaSessao);
+      body.appendChild(root);
+      montar(root, ctx);
+    }, true, () => {
+      if (minhaSessao === sessao) { sessao++; pararSom(); }
+      while (limpezas.length) { try { limpezas.pop()(); } catch (e) {} }
+    });
   }
 
   // ======================================================================
@@ -447,7 +479,7 @@
     },
     existe: id => !!JOGOS[id],
     lista: () => Object.keys(JOGOS),
-    // Outros arquivos de jogos (kid_jogos_classicos.js) usam o mesmo motor e as mesmas regras
+    // Outros arquivos de jogos (kid_jogos_classicos.js e kid_games_mais.js) usam o mesmo motor
     registrar(id, fn) { JOGOS[id] = fn; },
     u: {
       chamar, falar, tom, embaralhar, sortear, escolher, nomeCrianca, pararSom, tocarSom,
@@ -455,6 +487,8 @@
       novaSessao: () => { pararSom(); return ++sessao; },
       ativa: s => s === sessao,
       encerrar: s => { if (s === sessao) { sessao++; pararSom(); } }
-    }
+    },
+    motor: { abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
+             recompensar, nomeCrianca, tocarSom, pararSom, chamar }
   };
 })();

@@ -1,5 +1,5 @@
 // Service Worker Oficial do JARVIS Kids OS - Suporte 100% Offline e PWA
-const CACHE_NAME = 'jarvis-kids-os-v4.5.1';
+const CACHE_NAME = 'jarvis-kids-os-v4.6.0';
 const ASSETS_TO_CACHE = [
   '/',
   '/pais',
@@ -12,6 +12,8 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/kid_games.css',
   '/static/mobile/kid_games.js',
   '/static/mobile/kid_jogos_classicos.js',
+  '/static/mobile/kid_games_mais.css',
+  '/static/mobile/kid_games_mais.js',
   '/static/js/android_bridge_fallback.js',
   '/static/js/game_router_ribs.js',
   '/static/js/mobile_canvas_adapter.js',
