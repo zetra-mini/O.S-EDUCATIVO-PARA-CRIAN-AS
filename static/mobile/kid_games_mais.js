@@ -275,7 +275,7 @@
     { e: '📰', n: 'o jornal', l: 'papel' }, { e: '📦', n: 'a caixa de papelão', l: 'papel' },
     { e: '🧴', n: 'a garrafa de plástico', l: 'plastico' }, { e: '🥤', n: 'o copo de plástico', l: 'plastico' },
     { e: '🥫', n: 'a latinha', l: 'metal' }, { e: '🍾', n: 'a garrafa de vidro', l: 'vidro' },
-    { e: '🫙', n: 'o pote de vidro', l: 'vidro' }, { e: '🍌', n: 'a casca de banana', l: 'organico' },
+    { e: '🥛', n: 'o copo de vidro', l: 'vidro' }, { e: '🍌', n: 'a casca de banana', l: 'organico' },
     { e: '🍎', n: 'o resto da maçã', l: 'organico' }
   ];
   K.registrar('reciclar', () => quizBanco({
@@ -650,7 +650,7 @@
   };
   // Fases: vogais → consoantes → todas → todas com 4 opções
   const INICIAIS_VOGAIS = {
-    A: [['abelha', '🐝'], ['avião', '✈️'], ['abacaxi', '🍍']], E: [['estrela', '⭐'], ['elefante', '🐘'], ['escova', '🪥']],
+    A: [['abelha', '🐝'], ['avião', '✈️'], ['abacaxi', '🍍']], E: [['estrela', '⭐'], ['elefante', '🐘'], ['esquilo', '🐿️']],
     I: [['igreja', '⛪'], ['ilha', '🏝️'], ['iogurte', '🥛']], O: [['ovo', '🥚'], ['olho', '👁️'], ['onda', '🌊']], U: [['uva', '🍇'], ['urso', '🐻']]
   };
   const INICIAIS_FASES = [
@@ -780,9 +780,9 @@
   // ⛅ Clima: o que usar em cada tempo
   const TEMPOS = [
     { cena: '🌧️', fala: 'Está chovendo! O que a gente leva?', c: opt('guarda', 'Guarda-chuva', '☂️'), e: [opt('oculos', 'Óculos', '🕶️'), opt('bola', 'Bola', '⚽')], elogio: 'Isso! Guarda-chuva para não molhar!' },
-    { cena: '🥶', fala: 'Está muito frio! O que a gente veste?', c: opt('casaco', 'Casaco', '🧥'), e: [opt('bermuda', 'Bermuda', '🩳'), opt('chinelo', 'Chinelo', '🩴')], elogio: 'Isso! Casaco bem quentinho!' },
+    { cena: '🥶', fala: 'Está muito frio! O que a gente veste?', c: opt('casaco', 'Casaco', '🧥'), e: [opt('bermuda', 'Bermuda', '🩳'), opt('sandalia', 'Sandália', '👡')], elogio: 'Isso! Casaco bem quentinho!' },
     { cena: '☀️', fala: 'Está um sol bem forte! O que a gente usa?', c: opt('bone', 'Boné', '🧢'), e: [opt('cachecol', 'Cachecol', '🧣'), opt('luva', 'Luva', '🧤')], elogio: 'Isso! Boné para proteger do sol!' },
-    { cena: '🌬️', fala: 'Está ventando muito! O que voa no vento?', c: opt('pipa', 'Pipa', '🪁'), e: [opt('pedra', 'Pedra', '🪨'), opt('casa', 'Casa', '🏠')], elogio: 'Isso! A pipa voa no vento!' },
+    { cena: '🌬️', fala: 'Está ventando muito! O que voa no vento?', c: opt('pipa', 'Pipa', '🪁'), e: [opt('pedra', 'Pedra', '⛰️'), opt('casa', 'Casa', '🏠')], elogio: 'Isso! A pipa voa no vento!' },
     { cena: '🌦️', fala: 'Choveu e o sol apareceu. O que surge no céu?', c: opt('arco', 'Arco-íris', '🌈'), e: [opt('lua', 'Lua', '🌙'), opt('foguete', 'Foguete', '🚀')], elogio: 'Isso! Um arco-íris colorido!' },
     { cena: '❄️', fala: 'Caiu neve! O que a gente pode fazer?', c: opt('boneco', 'Boneco de neve', '⛄'), e: [opt('sorvete', 'Praia', '🏖️'), opt('piscina', 'Piscina', '🏊')], elogio: 'Isso! Um boneco de neve!' }
   ];

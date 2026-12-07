@@ -194,7 +194,7 @@
   function polirRobo() {
     if (ocupado) return; ocupado = true;
     chamar('mostrarFalaPou', '🧽 Esfrega, esfrega... polindo a lataria!');
-    efeito(['🫧', '🫧', '💧'], 'kid-fx-espuma', 9, 1000);
+    efeito(['💦', '✨', '💧'], 'kid-fx-espuma', 9, 1000);
     [660, 620, 700, 640, 720].forEach((f, i) => tocar(f, 70, i * 160));
     setTimeout(() => efeito(['✨', '⭐'], 'kid-fx-brilho', 8, 700), 1100);
     fetch('/api/pet/banho', { method: 'POST' })

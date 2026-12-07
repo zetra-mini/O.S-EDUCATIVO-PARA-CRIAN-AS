@@ -306,7 +306,7 @@
     {
       id: 'lavar_maos', nome: 'Mãos', emoji: '🖐️', figura: '🙌', cor: '#0ea5e9', sujeira: '🦠',
       passos: [
-        { item: '🧼', fala: 'Vamos lavar as mãos! Toque no sabonete!', efeito: '🫧', feito: 'Que espuma cheirosa!' },
+        { item: '🧼', fala: 'Vamos lavar as mãos! Toque no sabonete!', efeito: '💦', feito: 'Que espuma cheirosa!' },
         { esfregar: true, fala: 'Agora esfregue as mãozinhas para tirar os germes!', feito: 'Xô, germes!' },
         { item: '🚰', fala: 'Toque na torneira para enxaguar!', efeito: '💧' }
       ],
@@ -315,7 +315,7 @@
     {
       id: 'escovar_dentes', nome: 'Dentes', emoji: '🦷', figura: '😁', cor: '#6366f1', sujeira: '🦠',
       passos: [
-        { item: '🪥', fala: 'Vamos escovar os dentes! Toque na escova!', efeito: '🫧', feito: 'Pasta na escova!' },
+        { item: '🦷', fala: 'Vamos escovar os dentes! Toque no dentinho!', efeito: '💦', feito: 'Pasta na escova!' },
         { esfregar: true, fala: 'Esfregue os dentinhos, para cima e para baixo!', feito: 'Dentes brilhando!' },
         { item: '💧', fala: 'Toque na água para bochechar!', efeito: '💧' }
       ],
@@ -324,7 +324,7 @@
     {
       id: 'banho_campeao', nome: 'Banho', emoji: '🛁', figura: '🧒', cor: '#10b981', sujeira: '🟤',
       passos: [
-        { item: '🧴', fala: 'Hora do banho! Toque no sabonete!', efeito: '🫧', feito: 'Quanta espuma!' },
+        { item: '🧴', fala: 'Hora do banho! Toque no sabonete!', efeito: '💦', feito: 'Quanta espuma!' },
         { esfregar: true, fala: 'Esfregue para tirar toda a sujeira!', feito: 'Tudo limpinho!' },
         { item: '🚿', fala: 'Toque no chuveiro para tirar a espuma!', efeito: '💧' }
       ],
@@ -333,9 +333,9 @@
     {
       id: 'cabelo_unhas', nome: 'Cabelo', emoji: '💇', figura: '👧', cor: '#a855f7', sujeira: '🌀',
       passos: [
-        { item: '🪮', fala: 'Vamos pentear o cabelo! Toque no pente!', efeito: '✨', feito: 'Pente na mão!' },
+        { item: '💇', fala: 'Vamos pentear o cabelo! Toque aqui!', efeito: '✨', feito: 'Pente na mão!' },
         { esfregar: true, fala: 'Passe o dedo para desembaraçar o cabelo!', feito: 'Cabelo arrumado!' },
-        { item: '🪞', fala: 'Toque no espelho para ver como ficou!', efeito: '✨' }
+        { item: '✨', fala: 'Toque no brilho para ver como ficou!', efeito: '✨' }
       ],
       fim: 'Que lindo! E lembre de pedir para o papai ou a mamãe cortar as unhas!'
     }
@@ -409,7 +409,7 @@
           esfregarEm(cena, (x, y) => {
             if (passo >= m.passos.length || !m.passos[passo].esfregar) return;
             const agora = Date.now();
-            if (agora - ultimaBolha > 90) { ultimaBolha = agora; efeito(cena, x, y, '🫧'); }
+            if (agora - ultimaBolha > 90) { ultimaBolha = agora; efeito(cena, x, y, '💦'); }
             germes.forEach(g => {
               if (g.classList.contains('kl-saiu')) return;
               const b = g.getBoundingClientRect();
@@ -499,7 +499,7 @@
     { e: '🐓', fala: 'O galo cantou e o sol está nascendo! Que hora do dia é?', certa: 'manha', elogio: 'Isso! De manhã o sol nasce!' },
     { e: '🥣', fala: 'Acordar e tomar o café da manhã! Que hora do dia é?', certa: 'manha', elogio: 'Isso! O café é de manhã!' },
     { e: '🍪', fala: 'Depois do almoço vem o lanchinho! Que hora do dia é?', certa: 'tarde', elogio: 'Isso! O lanchinho é de tarde!' },
-    { e: '🛝', fala: 'Depois do almoço, hora de brincar no parquinho! Que hora do dia é?', certa: 'tarde', elogio: 'Isso! De tarde a gente brinca!' },
+    { e: '🎠', fala: 'Depois do almoço, hora de brincar no parquinho! Que hora do dia é?', certa: 'tarde', elogio: 'Isso! De tarde a gente brinca!' },
     { e: '😴', fala: 'Hora de dormir na caminha! Que hora do dia é?', certa: 'noite', elogio: 'Isso! A gente dorme de noite!' },
     { e: '⭐', fala: 'As estrelas estão brilhando no céu escuro! Que hora do dia é?', certa: 'noite', elogio: 'Isso! As estrelas aparecem de noite!' },
     { e: '🦉', fala: 'A coruja acordou e o céu está escuro! Que hora do dia é?', certa: 'noite', elogio: 'Isso! A coruja passeia de noite!' }
@@ -826,7 +826,7 @@
           <div class="kd-cava">
             <img class="kd-dino" src="${imgDino(d.id)}" alt="" draggable="false">
             <div class="kd-areia" style="--cols:${COLS}; --linhas:${LINHAS}">
-              ${Array.from({ length: COLS * LINHAS }, (_, i) => `<span class="kd-bloco" style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg; --tom:${(Math.random() * 14 - 7).toFixed(0)}%">${i % 5 === 2 ? '🪨' : ''}</span>`).join('')}
+              ${Array.from({ length: COLS * LINHAS }, (_, i) => `<span class="kd-bloco" style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg; --tom:${(Math.random() * 14 - 7).toFixed(0)}%">${i % 5 === 2 ? '🦴' : ''}</span>`).join('')}
             </div>
             <span class="kd-pincel" aria-hidden="true">🖌️</span>
             <div class="kd-nome"></div>

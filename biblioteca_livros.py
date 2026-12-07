@@ -340,7 +340,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
             },
             {
                 "scene": "dentinho_brilhante_2",
-                "emoji": "🪥",
+                "emoji": "🧼",
                 "word": "ESCOVA",
                 "tap_hint": "Toque no desenho!",
                 "tap_sound": "swoosh",
