@@ -85,6 +85,11 @@ class TestJogosClassicosKids(unittest.TestCase):
                     f"Use top/right/bottom/left em vez de inset: em {'/'.join(partes)}:{num}",
                 )
 
+    def test_hud_ativa_classe_kid_app_no_head_sem_fouc(self):
+        hud = ler("templates", "hud_jarvis.html")
+        head = hud[:hud.index("</head>")]
+        self.assertIn("classList.add('kid-app')", head)
+
 
 if __name__ == "__main__":
     unittest.main()
