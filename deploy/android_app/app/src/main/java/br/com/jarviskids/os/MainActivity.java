@@ -25,7 +25,9 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -68,6 +70,7 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
     private volatile boolean servidorPronto = false;
+    private volatile boolean limparHistoricoAoCarregar = false;
     private volatile String cinemaEventoPendente = null;
     private boolean kioskPausado = false;
     private TextToSpeech nativeTts;
@@ -357,6 +360,7 @@ public class MainActivity extends Activity {
     }
 
     private void exibirSplashLocal() {
+        limparHistoricoAoCarregar = true;
         String splashHtml = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1.0'>"
                 + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;"
@@ -497,6 +501,10 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (limparHistoricoAoCarregar && url != null && url.startsWith("http")) {
+                    limparHistoricoAoCarregar = false;
+                    view.clearHistory();
+                }
                 if (cinemaEventoPendente != null && url != null && url.startsWith("http")) {
                     entregarEventoCinemaNoWebView(400L);
                 }
@@ -1161,29 +1169,72 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean isUrlSplash(String url) {
+        if (url == null) return true;
+        String u = url.trim().toLowerCase(Locale.ROOT);
+        return u.isEmpty() || u.startsWith("about:") || u.startsWith("data:");
+    }
+
+    private String urlPrincipalAtual() {
+        String cur = webView != null ? webView.getUrl() : "";
+        String base = extrairBaseUrl(cur);
+        if (!base.isEmpty()) return base + "/";
+        String saved = extrairBaseUrl(prefs != null ? prefs.getString(KEY_SERVER_URL, "") : "");
+        if (!saved.isEmpty()) return saved + "/";
+        return DEFAULT_LOCAL_URL;
+    }
+
+    private void voltarComSegurancaNoWebView() {
+        if (webView == null) return;
+        String curUrl = webView.getUrl();
+        if (isUrlSplash(curUrl)) {
+            limparHistoricoAoCarregar = true;
+            webView.loadUrl(urlPrincipalAtual());
+            return;
+        }
+
+        WebBackForwardList hist = webView.copyBackForwardList();
+        if (hist != null && hist.getCurrentIndex() > 0) {
+            WebHistoryItem anterior = hist.getItemAtIndex(hist.getCurrentIndex() - 1);
+            String prevUrl = anterior != null ? anterior.getUrl() : null;
+            if (!isUrlSplash(prevUrl)) {
+                webView.goBack();
+                return;
+            }
+            webView.clearHistory();
+        }
+
+        String curLower = curUrl != null ? curUrl.toLowerCase(Locale.ROOT) : "";
+        if (curLower.startsWith("file:")
+                || curLower.contains("/pais")
+                || curLower.contains("/admin")
+                || curLower.contains("/engenharia")) {
+            limparHistoricoAoCarregar = true;
+            webView.loadUrl(urlPrincipalAtual());
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (webView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             webView.evaluateJavascript(
-                "(function(){var m=document.getElementById('activity-modal');if(m&&m.classList.contains('open')&&typeof voltarTelaModal==='function'){voltarTelaModal();return 'CLOSED';}return 'NONE';})()",
+                "(function(){"
+                + "var m=document.getElementById('activity-modal');"
+                + "if(m&&m.classList.contains('open')&&typeof voltarTelaModal==='function'){voltarTelaModal();return 'HANDLED';}"
+                + "var p=document.querySelector('.kid-page.open');"
+                + "if(p){history.back();return 'HANDLED';}"
+                + "return 'NONE';"
+                + "})()",
                 value -> {
-                    if (value != null && value.contains("CLOSED")) {
+                    if (value != null && value.contains("HANDLED")) {
                         return;
                     }
-                    if (webView.canGoBack()) {
-                        webView.goBack();
-                    } else if (!isModoKiosk()) {
-                        MainActivity.super.onBackPressed();
-                    }
+                    voltarComSegurancaNoWebView();
                 }
             );
             return;
         }
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else if (!isModoKiosk()) {
-            super.onBackPressed();
-        }
+        voltarComSegurancaNoWebView();
     }
 
     @Override

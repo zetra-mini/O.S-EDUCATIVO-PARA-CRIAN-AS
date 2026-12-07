@@ -197,6 +197,10 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         self.assertIn("shouldInterceptRequest", main_act)
         self.assertIn("AdBlockEngine.isAdUrl", main_act)
         self.assertIn("setGlobalPrivateDnsModeSpecifiedHost", main_act)
+        self.assertIn("limparHistoricoAoCarregar", main_act)
+        self.assertIn("view.clearHistory()", main_act)
+        self.assertIn("voltarComSegurancaNoWebView", main_act)
+        self.assertIn("isUrlSplash", main_act)
 
         bridge = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AndroidBridge.java")
         for metodo in ("getStatusBloqueadorAnuncios", "definirBloqueadorWebView", "aplicarDnsBloqueador"):
