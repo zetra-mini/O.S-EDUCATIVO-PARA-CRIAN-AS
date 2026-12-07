@@ -90,6 +90,14 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Celulares com câmera no topo (entalhe): por padrão o Android deixa uma faixa preta
+        // em tela cheia. SHORT_EDGES desenha o app até o topo; a altura do entalhe vai para a
+        // página em --kid-safe-t (enviarMargemSegura) para nada ficar embaixo da câmera.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
         hideSystemUI();
 
         prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -134,7 +142,30 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             hideSystemUI();
+            enviarMargemSegura();
         }
+    }
+
+    /** Envia para a página a altura do entalhe da câmera (em px CSS) como --kid-safe-t. */
+    private void enviarMargemSegura() {
+        if (webView == null) return;
+        webView.postDelayed(() -> {
+            try {
+                int topoPx = 0;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    android.view.WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+                    if (insets != null && insets.getDisplayCutout() != null) {
+                        topoPx = insets.getDisplayCutout().getSafeInsetTop();
+                    }
+                }
+                float densidade = getResources().getDisplayMetrics().density;
+                int topoCss = Math.round(topoPx / (densidade > 0 ? densidade : 1f));
+                webView.evaluateJavascript(
+                        "document.documentElement.style.setProperty('--kid-safe-t','" + topoCss + "px');", null);
+            } catch (Exception e) {
+                Log.w("JarvisKids", "margem segura: " + e.getMessage());
+            }
+        }, 250);
     }
 
     @Override
@@ -511,6 +542,7 @@ public class MainActivity extends Activity {
                 if (cinemaEventoPendente != null && url != null && url.startsWith("http")) {
                     entregarEventoCinemaNoWebView(400L);
                 }
+                enviarMargemSegura();
             }
 
             @Override

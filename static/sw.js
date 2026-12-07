@@ -1,5 +1,5 @@
 // Service Worker Oficial do JARVIS Kids OS - Suporte 100% Offline e PWA
-const CACHE_NAME = 'jarvis-kids-os-v5.2.2';
+const CACHE_NAME = 'jarvis-kids-os-v5.3.0';
 const ASSETS_TO_CACHE = [
   '/',
   '/pais',

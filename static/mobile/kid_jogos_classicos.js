@@ -102,7 +102,8 @@
   const CENA_PADRAO = '📖';
   const cenaDe = (pagina, livro) => {
     const mapa = (typeof SCENE_ICONS !== 'undefined') ? SCENE_ICONS : {};
-    return mapa[pagina.scene] || livro.cover_emoji || CENA_PADRAO;
+    // páginas novas trazem o próprio desenho em "emoji"
+    return pagina.emoji || mapa[pagina.scene] || livro.cover_emoji || CENA_PADRAO;
   };
   const SONS_CENA = {
     heartbeat: [[110, 140], [0, 120], [110, 160]],

@@ -188,6 +188,7 @@
 .kg-balao.pop { transform: scale(1.6); opacity: 0; }
 
 /* ---------- Loja (4 anos) ---------- */
+.kg-coin { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
 .kg-loja-top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .kg-moedas {
   display: flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 999px;
@@ -283,3 +284,6 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 @media (prefers-reduced-motion: reduce) {
   .kg-surpresa, .kg-comprar, .kg-comprou-fig, .kg-light.green, .kg-play.pronto, .kg-r-danca, .kg-r-pula, .kg-r-gira, .kg-r-oi { animation: none; }
 }
+
+/* Falar Bem: frases e trava-línguas têm mais pedaços, então ficam um pouco menores */
+.kg-sylls.kg-sylls-frase b { font-size: clamp(1.1rem, 6vmin, 1.9rem); padding: 3px 9px; }

@@ -117,26 +117,72 @@ html.kid-app #pou-mascot svg#pou-svg {
   height: min(78vw, 46dvh, 340px) !important;
 }
 
-/* Estrelas (missões) ao lado das moedas */
-html.kid-app #kid-stars-pill {
-  -webkit-appearance: none;
-  appearance: none;
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  min-height: 42px;
-  border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
-  font-family: var(--kid-fonte);
-  font-size: 1.15rem;
-  font-weight: 900;
-  box-shadow: 0 4px 0 #d97706;
+/* ===================== TOPO DO INÍCIO: moedas · bateria · missões ===================== */
+/* Um fundo só para o app inteiro (antes topo e quarto tinham gradientes diferentes = "faixa") */
+html.kid-app #pou-app-container { background: var(--kid-fundo) !important; }
+html.kid-app .pou-top-bar.kid-topo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
 }
-html.kid-app #kid-stars-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 #d97706; }
+html.kid-app .pou-top-bar.kid-topo > div:first-child { flex: 0 0 auto !important; }
+/* a engrenagem/olho do netbook não aparece no celular */
+html.kid-app .pou-top-bar.kid-topo > div:nth-child(3) { display: none !important; }
+html.kid-app #kid-bateria {
+  -webkit-appearance: none; appearance: none; border: none; background: transparent; cursor: pointer;
+  position: relative; display: flex; align-items: center; padding: 6px 4px; margin: 0 auto;
+}
+html.kid-app .kid-bateria-corpo {
+  position: relative; display: block; width: 92px; height: 38px; border-radius: 10px;
+  border: 4px solid #e2e8f0; background: rgba(15, 23, 42, 0.6); overflow: hidden; box-sizing: border-box;
+}
+html.kid-app #kid-bateria-fill {
+  position: absolute; left: 3px; top: 3px; bottom: 3px; width: 80%; max-width: calc(100% - 6px);
+  border-radius: 5px; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width 0.6s ease, background 0.4s;
+}
+html.kid-app #kid-bateria.media #kid-bateria-fill { background: linear-gradient(90deg, #eab308, #facc15); }
+html.kid-app #kid-bateria.baixa #kid-bateria-fill { background: linear-gradient(90deg, #dc2626, #f87171); animation: kidPisca 1s ease-in-out infinite; }
+html.kid-app .kid-bateria-ponta { display: block; width: 7px; height: 16px; margin-left: 2px; border-radius: 0 4px 4px 0; background: #e2e8f0; }
+html.kid-app .kid-bateria-raio { position: absolute; left: 50%; top: 50%; transform: translate(-60%, -50%); font-size: 1.3rem; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+@keyframes kidPisca { 50% { opacity: 0.45; } }
+
+/* Missões: prancheta com selo vermelho de quantas faltam (✓ verde quando acabou) */
+html.kid-app #kid-stars-pill {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 54px; height: 54px; border-radius: 18px; padding: 0;
+  background: #ede9fe; box-shadow: 0 4px 0 #7c3aed; font-family: var(--kid-fonte);
+}
+html.kid-app .kid-missoes-ic { font-size: 1.9rem; line-height: 1; }
+html.kid-app .kid-selo {
+  position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box;
+  border-radius: 13px; background: #ef4444; color: #fff; font-size: 0.95rem; font-weight: 900; line-height: 26px; text-align: center;
+  box-shadow: 0 0 0 3px var(--kid-fundo);
+}
+html.kid-app .kid-selo.feito { background: #22c55e; }
+html.kid-app #kid-stars-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 #7c3aed; }
+
+/* Plataforma de recarga embaixo do Jarvis */
+html.kid-app #pou-mascot { position: relative !important; }
+html.kid-app #pou-mascot::after {
+  content: ""; position: absolute; left: 50%; top: calc(50% + min(39vw, 23vh, 170px) - 30px); width: min(60vw, 260px); height: 34px; margin-left: calc(min(60vw, 260px) / -2);
+  border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.55) 0%, rgba(56, 189, 248, 0.15) 55%, transparent 72%);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); pointer-events: none; z-index: -1;
+}
+html.kid-app #pou-mascot.kid-carregando svg#pou-svg { filter: drop-shadow(0 0 22px #facc15) drop-shadow(0 0 40px rgba(250, 204, 21, 0.6)); transition: filter 0.3s; }
+html.kid-app #pou-mascot.kid-carregando::after { background: radial-gradient(ellipse at 50% 50%, rgba(250, 204, 21, 0.8) 0%, rgba(250, 204, 21, 0.2) 55%, transparent 72%); }
+
+/* Partículas dos cuidados (raios, espuma, brilhos) */
+html.kid-app #kid-fx { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+html.kid-app .kid-fx-p { position: absolute; font-size: 2.2rem; line-height: 1; opacity: 0; animation-fill-mode: both; }
+html.kid-app .kid-fx-raio { animation: kidRaio 0.9s ease-in both; }
+html.kid-app .kid-fx-espuma { animation: kidEspuma 1.2s ease-out both; }
+html.kid-app .kid-fx-brilho { animation: kidBrilho 0.9s ease-out both; }
+@keyframes kidRaio { 0% { opacity: 0; transform: translateY(120px) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.2); } }
+@keyframes kidEspuma { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.4); } }
+@keyframes kidBrilho { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1.3) rotate(90deg); } 100% { opacity: 0; transform: scale(0.6) rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { html.kid-app .kid-fx-p, html.kid-app #kid-bateria.baixa #kid-bateria-fill { animation: none; } }
 
 /* Os 4 cuidados: anel que esvazia quando o Jarvis precisa de algo */
 html.kid-app #kid-care {
@@ -522,7 +568,6 @@ html.kid-app #activity-modal .song-pill-btn {
   justify-content: center !important;
 }
 html.kid-app .pou-top-bar .pou-coin-badge,
-html.kid-app #kid-stars-pill { min-height: 48px !important; }
 html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height: 48px !important; }
 
 /* Celular deitado */
@@ -545,4 +590,30 @@ html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height:
   html.kid-app #kid-care > * + * { margin-left: 14px; }
   html.kid-app .kid-pager-dots > * + * { margin-left: 8px; }
   html.kid-app #kid-stars-pill { margin-left: 8px; }
+}
+
+/* Moeda desenhada (troca o 🪙 em aparelhos sem esse emoji) */
+html.kid-app img.kg-coin { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
+
+/* ===================== CUIDAR DO JARVIS (segunda tela) ===================== */
+/* Os 4 cuidados saíram do Início: aqui ficam grandes, 2 x 2, com o nome embaixo */
+html.kid-app #kid-page-cuidar #kid-care {
+  flex: 1 1 auto; min-height: 0; display: grid; margin: 0;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px;
+  padding: 10px 16px calc(20px + var(--kid-safe-b));
+}
+html.kid-app .kid-care-tile {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; font-family: var(--kid-fonte);
+  border-radius: 28px; background: rgba(255, 255, 255, 0.08); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0;
+}
+html.kid-app .kid-care-tile:active { transform: translateY(5px); box-shadow: none; }
+html.kid-app #kid-page-cuidar .kid-care-btn {
+  width: min(30vw, 18vh, 150px); height: min(30vw, 18vh, 150px); pointer-events: none; margin: 0;
+}
+html.kid-app #kid-page-cuidar .kid-care-emoji { font-size: min(14vw, 8.5vh, 72px); }
+html.kid-app .kid-care-nome { color: #ffffff; font-weight: 900; font-size: clamp(1.3rem, 6vw, 2rem); }
+@media (orientation: landscape) {
+  html.kid-app #kid-page-cuidar #kid-care { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; }
+  html.kid-app #kid-page-cuidar .kid-care-btn { width: min(18vw, 34vh, 150px); height: min(18vw, 34vh, 150px); }
 }
