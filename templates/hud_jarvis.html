@@ -2360,12 +2360,12 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.10.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.10.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.10.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.10.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=4.10.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=4.10.2" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.11.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.11.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.11.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.11.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=4.11.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=4.11.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -4554,7 +4554,7 @@
 
       setSpeakingVisual(true);
 
-      if (navigator.onLine === false) {
+      if (navigator.onLine === false || (appState && appState.config && appState.config.prefer_neural_voice === false)) {
         speakBrowserFallback(text, () => {
           if (options.onEnd) options.onEnd();
         }, chosenProfile, thisSpeechId);
@@ -4564,12 +4564,15 @@
       const ctrl = new AbortController();
       ttsAbortCtrl = ctrl;
 
+      // Corrida inteligente de latência: voz neural HD se vier rápido (<= 1,3s em conversa),
+      // senão entra a voz nativa PT-BR instantânea do Android (0ms) sem deixar a criança esperando!
+      const ttsTimeoutMs = options.fast ? 1300 : 1800;
       let fallbackTimer = setTimeout(() => {
         if (thisSpeechId === currentSpeechId && ttsAbortCtrl === ctrl) {
           try { ctrl.abort(); } catch (e) {}
           speakBrowserFallback(text, options.onEnd, chosenProfile, thisSpeechId);
         }
-      }, 3000);
+      }, ttsTimeoutMs);
 
       try {
         const payload = { 
@@ -4614,17 +4617,28 @@
       destravarAudioNavegador();
       if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.speakNative === 'function') {
         try {
+          let terminou = false;
+          const finalizar = () => {
+            if (terminou) return;
+            terminou = true;
+            if (window._leituraTimer) {
+              clearTimeout(window._leituraTimer);
+              window._leituraTimer = null;
+            }
+            if (!speechId || speechId === currentSpeechId) {
+              isJarvisSpeaking = false;
+              setSpeakingVisual(false);
+            }
+            if (onEnd) onEnd();
+          };
+          window.__onAndroidTtsDone = () => {
+            if (!speechId || speechId === currentSpeechId) finalizar();
+          };
           if (window.JarvisAndroidBridge.speakNative(text)) {
             isJarvisSpeaking = true;
             setSpeakingVisual(true);
-            const estMs = Math.max(1500, Math.min(12000, text.length * 75));
-            window._leituraTimer = setTimeout(() => {
-              if (!speechId || speechId === currentSpeechId) {
-                isJarvisSpeaking = false;
-                setSpeakingVisual(false);
-              }
-              if (onEnd) onEnd();
-            }, estMs);
+            const estMs = Math.max(1800, Math.min(14000, text.length * 85));
+            window._leituraTimer = setTimeout(finalizar, estMs);
             return;
           }
         } catch (e) {}
@@ -5139,7 +5153,7 @@
           clearTimeout(silenceTimer);
           silenceTimer = setTimeout(() => {
             if (voiceState === 'listening') finishVoiceListeningAndProcess();
-          }, 1800);
+          }, 1200);
         }
       };
 
@@ -5191,7 +5205,7 @@
           } catch (e) {
             window.__onAndroidSpeechError(-2);
           }
-        }, 180);
+        }, 100);
       }
 
       // 2. Fora do Android nativo: Reconhecimento de Fala Web Speech (Chrome/Edge) com continuous = false
@@ -5633,6 +5647,7 @@
         if (speakWaves) speakWaves.style.display = 'block';
 
         speak(replyText, {
+          fast: true,
           onEnd: () => {
             if (speakWaves) speakWaves.style.display = 'none';
             resetVoiceToIdle();
@@ -21648,11 +21663,11 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.10.2"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=4.10.2"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=4.10.2"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=4.10.2"></script>
-  <script src="/static/mobile/kid_apps.js?v=4.10.2"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.10.2"></script>
+  <script src="/static/mobile/kid_games.js?v=4.11.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.11.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=4.11.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=4.11.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=4.11.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.11.0"></script>
 </body>
 </html>

@@ -206,6 +206,41 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         for metodo in ("getStatusBloqueadorAnuncios", "definirBloqueadorWebView", "aplicarDnsBloqueador"):
             self.assertIn(metodo, bridge)
 
+    def test_gemini_baixa_latencia_thinking_zero_e_voz_rapida(self):
+        from jarvis_brain import JarvisBrain
+
+        brain = JarvisBrain()
+        brain.local_history = [
+            {"role": "user", "content": "Por que o ceu e azul?"},
+            {"role": "assistant", "content": "Bip bip! A luz do Sol se espalha no ar e pinta o ceu de azul!"},
+        ]
+        p25 = brain._montar_payload_gemini("gemini-2.5-flash", "E de noite?", max_tokens=150)
+        self.assertEqual(p25["generationConfig"]["thinkingConfig"]["thinkingBudget"], 0)
+        self.assertEqual(p25["contents"][0]["role"], "user")
+        self.assertEqual(p25["contents"][1]["role"], "model")
+        self.assertEqual(p25["contents"][2]["parts"][0]["text"], "E de noite?")
+
+        p_lite = brain._montar_payload_gemini("gemini-2.5-flash-lite", "Oi!")
+        self.assertEqual(p_lite["generationConfig"]["thinkingConfig"]["thinkingBudget"], 0)
+
+        p20 = brain._montar_payload_gemini("gemini-2.0-flash", "Oi!")
+        self.assertNotIn("thinkingConfig", p20["generationConfig"])
+
+        main_act = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+        self.assertIn("UtteranceProgressListener", main_act)
+        self.assertIn("__onAndroidTtsDone", main_act)
+        self.assertIn("1300L", main_act)
+
+        hud = ler("templates", "hud_jarvis.html")
+        self.assertIn("prefer_neural_voice === false", hud)
+        self.assertIn("const ttsTimeoutMs = options.fast ? 1300 : 1800;", hud)
+        self.assertIn("fast: true", hud)
+
+        painel = ler("templates", "painel_pais.html")
+        self.assertIn("gemini-2.5-flash-lite", painel)
+        self.assertIn("adm-voz-instantanea", painel)
+        self.assertIn("payload.gemini_model", painel)
+
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
         hud = ler("templates", "hud_jarvis.html")
         ordem = [hud.index(f"/static/mobile/{n}.js") for n in ("kid_games", "kid_xadrez", "kid_apps", "kid_app_shell")]

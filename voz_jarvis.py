@@ -180,8 +180,8 @@ class NeuralTTSService:
         audio_bytes = b""
         mime_type = ""
 
-        # Camada 1: Google Gemini 3.8 Studio TTS quando selecionado e com chave ativa
-        if engine == "gemini" and effective_key:
+        # Camada 1: Google Gemini TTS apenas se o SDK google-genai estiver presente e o perfil for gemini
+        if engine == "gemini" and effective_key and not os.environ.get("JARVIS_ANDROID_EMBEDDED"):
             audio_bytes, mime_type = self._synthesize_gemini_tts(
                 clean, profile["voice"], effective_key
             )

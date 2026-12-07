@@ -17,6 +17,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.text.InputType;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -658,8 +659,22 @@ public class MainActivity extends Activity {
                 if (status == TextToSpeech.SUCCESS && nativeTts != null) {
                     int langRes = nativeTts.setLanguage(new Locale("pt", "BR"));
                     if (langRes != TextToSpeech.LANG_MISSING_DATA && langRes != TextToSpeech.LANG_NOT_SUPPORTED) {
-                        nativeTts.setSpeechRate(0.95f);
+                        nativeTts.setSpeechRate(1.0f);
                         nativeTts.setPitch(1.05f);
+                        nativeTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            @Override
+                            public void onStart(String utteranceId) {}
+
+                            @Override
+                            public void onDone(String utteranceId) {
+                                enviarEventoFalaWebView("if(window.__onAndroidTtsDone)window.__onAndroidTtsDone();");
+                            }
+
+                            @Override
+                            public void onError(String utteranceId) {
+                                enviarEventoFalaWebView("if(window.__onAndroidTtsDone)window.__onAndroidTtsDone();");
+                            }
+                        });
                         nativeTtsReady = true;
                     }
                 }
@@ -695,8 +710,8 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L);
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale com o JARVIS!");
         return intent;
     }

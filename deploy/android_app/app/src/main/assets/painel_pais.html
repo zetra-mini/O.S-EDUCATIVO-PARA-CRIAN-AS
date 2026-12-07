@@ -900,6 +900,10 @@
             </select>
             <button type="button" class="btn btn-purple" style="padding:8px 16px;" onclick="testarVozAdmin()">🔊 Testar</button>
           </div>
+          <label style="color:#4ade80; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px; font-size:0.84rem;">
+            <input type="checkbox" id="adm-voz-instantanea" style="width:18px; height:18px; flex:0 0 auto; margin-top:2px;" />
+            <span>⚡ Modo Voz Instantânea (0ms): fala direto na voz PT-BR do celular sem esperar áudio da nuvem (deixa a conversa com o Gemini ainda mais rápida para crianças).</span>
+          </label>
         </div>
       </div>
 
@@ -1913,6 +1917,8 @@
 
         const inpVoice = document.getElementById('adm-voice-profile');
         if (inpVoice && document.activeElement !== inpVoice && adminConfig.voice_profile) inpVoice.value = adminConfig.voice_profile;
+        const chkVozRapida = document.getElementById('adm-voz-instantanea');
+        if (chkVozRapida) chkVozRapida.checked = (adminConfig.prefer_neural_voice === false);
 
         const inpCidade = document.getElementById('adm-geo-cidade');
         if (inpCidade && inpCidade.dataset.modificado !== 'true' && adminConfig.geo_cidade) inpCidade.value = adminConfig.geo_cidade;
@@ -2035,19 +2041,33 @@
           </div>
         `;
       } else if (prov === 'gemini') {
+        const gModel = c.gemini_model || 'gemini-2.5-flash';
         box.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <div style="font-weight:900; color:#60a5fa; font-size:1.05rem;">✨ Google Gemini Cloud:</div>
+            <div style="font-weight:900; color:#60a5fa; font-size:1.05rem;">✨ Google Gemini Cloud (Modo Turbo Infantil):</div>
             <span style="background:#1e40af; color:#dbeafe; padding:2px 8px; border-radius:6px; font-size:0.8rem; font-weight:800;">ATIVADO</span>
           </div>
-          <div style="margin-bottom:8px;">
-            <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Chave de API do Gemini (AI Studio):</label>
-            <input id="adm-prov-key" type="password" placeholder="${c.has_gemini_key ? '•••••••••••••••• (Chave salva — cole outra para trocar)' : 'Cole sua chave AIzaSy... do Gemini'}" style="width:100%; margin-top:2px;" />
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Chave de API do Gemini (AI Studio):</label>
+              <input id="adm-prov-key" type="password" placeholder="${c.has_gemini_key ? '•••••••••••••••• (Chave salva — cole outra para trocar)' : 'Cole sua chave AIzaSy... do Gemini'}" style="width:100%; margin-top:2px;" />
+            </div>
+            <div>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo Gemini (Baixa Latência):</label>
+              <select id="adm-prov-model" style="width:100%; margin-top:2px;">
+                <option value="gemini-2.5-flash" ${gModel === 'gemini-2.5-flash' ? 'selected' : ''}>⚡ Gemini 2.5 Flash (Recomendado — Rápido + Melhor Qualidade)</option>
+                <option value="gemini-2.5-flash-lite" ${gModel === 'gemini-2.5-flash-lite' ? 'selected' : ''}>🚀 Gemini 2.5 Flash-Lite (Ultra-Rápido para Voz Infantil)</option>
+                <option value="gemini-2.0-flash" ${gModel === 'gemini-2.0-flash' ? 'selected' : ''}>✨ Gemini 2.0 Flash (Clássico Rápido)</option>
+              </select>
+            </div>
           </div>
-          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Obtenha sua chave gratuita em <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#60a5fa; text-decoration:underline;">aistudio.google.com/apikey</a>.</div>
+          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">
+            ⚡ Otimizado com <b>thinkingBudget: 0</b> e conexão <b>Keep-Alive</b> para responder em menos de 1 segundo!
+            Chave gratuita em <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#60a5fa; text-decoration:underline;">aistudio.google.com/apikey</a>.
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">✨ Testar Conexão Gemini</button>
-            <button type="button" class="btn btn-success" onclick="salvarProvedorAtual()">💾 Salvar Chave Gemini</button>
+            <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">✨ Testar Velocidade Gemini</button>
+            <button type="button" class="btn btn-success" onclick="salvarProvedorAtual()">💾 Salvar Chave & Modelo</button>
           </div>
         `;
       } else if (prov === 'openai') {
@@ -2128,6 +2148,7 @@
         if (modInp && modInp.value.trim()) payload.ollama_model = modInp.value.trim();
       } else if (currentAdminProvider === 'gemini') {
         if (keyInp && keyInp.value.trim()) payload.gemini_api_key = keyInp.value.trim();
+        if (modInp && modInp.value.trim()) payload.gemini_model = modInp.value.trim();
       } else if (currentAdminProvider === 'openai') {
         if (keyInp && keyInp.value.trim()) payload.openai_api_key = keyInp.value.trim();
       } else if (currentAdminProvider === 'groq') {
@@ -2703,6 +2724,7 @@
       const payload = {
         child_name: (document.getElementById('adm-child-name')?.value || '').trim() || 'Super Herói',
         voice_profile: document.getElementById('adm-voice-profile')?.value || 'jarvis_antonio',
+        prefer_neural_voice: !document.getElementById('adm-voz-instantanea')?.checked,
         geo_cidade: (document.getElementById('adm-geo-cidade')?.value || '').trim() || 'São Paulo',
         geo_estado: (document.getElementById('adm-geo-estado')?.value || '').trim() || 'Paraná',
         geo_pais: (document.getElementById('adm-geo-pais')?.value || '').trim() || 'Brasil',
@@ -2735,6 +2757,7 @@
       if (modInp && modInp.value.trim()) {
         if (currentAdminProvider === 'opencode') payload.opencode_model = modInp.value.trim();
         else if (currentAdminProvider === 'ollama') payload.ollama_model = modInp.value.trim();
+        else if (currentAdminProvider === 'gemini') payload.gemini_model = modInp.value.trim();
       }
 
       const urlInp = document.getElementById('adm-prov-url');

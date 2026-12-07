@@ -1375,6 +1375,7 @@ def api_config(request: Request):
         "active_provider",
         "mode",
         "voice_profile",
+        "prefer_neural_voice",
         "opencode_model",
         "opencode_server",
         "opencode_cli_path",
@@ -1424,6 +1425,8 @@ def api_config(request: Request):
         brain.config["groq_api_key"] = str(data["groq_api_key"]).strip()
 
     brain.save_config()
+    if brain.provider == "gemini" and brain.get_effective_gemini_key():
+        brain.preaquecer_conexao_gemini()
     gc.collect()
     pin_cfg = str(brain.config.get("parental_pin", "")).strip()
     cfg_resp = {
