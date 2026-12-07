@@ -39,6 +39,22 @@ Telas reais capturadas diretamente do sistema em execução na resolução nativ
 
 ---
 
+## 📱 Novidades da Versão 4.5.0 (Celular com cara de app para 4 anos)
+
+No celular (APK ou navegador com tela pequena) o sistema abre como um app infantil: o Jarvis na tela inicial, estilo bichinho virtual, e os jogos organizados por cor.
+
+* **Jogos para 4 anos:** uma tela só, sem rolar, tudo falado pelo Jarvis, botões grandes, e errar não tira nada. Entre eles:
+  * **Histórias:** capas grandes; o Jarvis lê cada página e a palavra mágica fica destacada. Livro lido conta para liberar o desenho.
+  * **Limpinho:** escovar os dentes, lavar as mãos, banho e cabelo. A criança esfrega os germes com o dedo.
+  * **Relógio:** manhã, tarde e noite, e horas cheias no relógio de ponteiro.
+  * **Corrida:** toque na pista para mudar de faixa e pegue 10 estrelas.
+  * **Dinos:** tire a areia com o dedo e descubra o dinossauro.
+* **Jogos de criança maior** (Xadrez, Continhas, Naves, Blocos e Voar) só aparecem se os pais liberarem no Painel dos Pais.
+* **Hora do Desenho:** abre o YouTube Kids ou a Netflix com o tempo do dia contado pelo celular. Quando o tempo acaba, o Jarvis avisa por voz. Para ele também voltar sozinho para a frente do vídeo, permita *"Sobrepor a outros apps"* no Painel dos Pais (ou use o Modo Empresarial).
+* **Construção:** `python3 construir.py` verifica tudo, e `python3 construir.py apk` gera o APK (veja a seção *Construir no seu computador*).
+
+---
+
 ## 🌟 Novidades da Versão 3.9.6 (Visão IA de Dedinhos Blindada, 24 Bichos com Som Real, Idiomas em 4 Colunas, Sistema Solar Equilibrado & Tangram 2D)
 
 ### 📸 1. Visão Computacional de Dedinhos & Mãozinhas Blindada (`@vladmandic/human`)

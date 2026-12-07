@@ -1,0 +1,361 @@
+package br.com.jarviskids.os;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Cronômetro da "Hora do Desenho" enquanto a criança assiste no app do YouTube Kids ou da Netflix.
+ *
+ * Quando outro app está na frente, o WebView do Jarvis pode ser congelado pelo Android e o
+ * cronômetro em JavaScript para. Este serviço em primeiro plano (com notificação) continua contando:
+ * - a cada 15 s desconta o tempo no servidor (/api/media/tick), que é quem sabe o saldo do dia
+ *   e também se os pais travaram o cinema pelo celular deles;
+ * - faltando 2 minutos, avisa em voz alta por cima do vídeo;
+ * - quando acaba, fala que o desenho terminou e traz o Jarvis de volta para a frente.
+ *   (Trazer de volta exige que os pais tenham permitido "Sobrepor a outros apps" ou que o
+ *   Jarvis seja o dono do aparelho no Modo Empresarial; sem isso fica a notificação e a voz.)
+ * Se a criança voltar sozinha para o Jarvis, a MainActivity para o serviço e o tempo restante
+ * fica guardado.
+ */
+public class CinemaService extends Service {
+
+    public static final String EXTRA_NOME = "nome";
+    public static final String EXTRA_SEGUNDOS = "segundos";
+    public static final String EXTRA_SERVIDOR = "servidor";
+    public static final String EXTRA_EVENTO = "cinema_evento";
+
+    private static final String CANAL = "jarvis_hora_do_desenho";
+    private static final String CANAL_FIM = "jarvis_hora_do_desenho_fim";
+    private static final int NOTIF_CONTANDO = 4201;
+    private static final int NOTIF_ACABOU = 4202;
+    private static final long INTERVALO_MS = 15000L;
+
+    private static volatile boolean contando = false;
+    private static volatile String eventoPendente = null;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ExecutorService rede = Executors.newSingleThreadExecutor();
+    private String nome = "Desenho";
+    private String servidor = "http://127.0.0.1:8000";
+    private int restante = 0;
+    private long ultimoTickMs = 0L;
+    private boolean avisouDoisMinutos = false;
+    private boolean acabou = false;
+    private TextToSpeech tts;
+    private volatile boolean ttsPronto = false;
+    private String falaPendente = null;
+
+    /** O serviço está contando o tempo (a criança saiu do Jarvis para assistir). */
+    public static boolean isContando() {
+        return contando;
+    }
+
+    /** Devolve "fim" uma única vez quando o tempo acabou enquanto a criança assistia. */
+    public static String consumirEvento() {
+        String e = eventoPendente;
+        eventoPendente = null;
+        return e;
+    }
+
+    public static void iniciar(Context ctx, String nome, int segundos, String servidor) {
+        Intent i = new Intent(ctx, CinemaService.class);
+        i.putExtra(EXTRA_NOME, nome);
+        i.putExtra(EXTRA_SEGUNDOS, segundos);
+        i.putExtra(EXTRA_SERVIDOR, servidor);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ctx.startForegroundService(i);
+        } else {
+            ctx.startService(i);
+        }
+    }
+
+    public static void parar(Context ctx) {
+        ctx.stopService(new Intent(ctx, CinemaService.class));
+    }
+
+    /** Some com o aviso "o desenho acabou" quando a criança já está de volta no Jarvis. */
+    public static void limparAvisos(Context ctx) {
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(NOTIF_ACABOU);
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null) {
+            String n = intent.getStringExtra(EXTRA_NOME);
+            if (n != null && !n.trim().isEmpty()) nome = n.trim();
+            restante = Math.max(0, intent.getIntExtra(EXTRA_SEGUNDOS, 0));
+            String s = intent.getStringExtra(EXTRA_SERVIDOR);
+            if (isServidorLocalValido(s)) {
+                servidor = s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
+            }
+        }
+        criarCanal();
+        Notification n = montarNotificacao("🎬 Hora do desenho: " + nome, textoRestante(), true);
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_CONTANDO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(NOTIF_CONTANDO, n);
+        }
+
+        if (restante <= 0) {
+            acabou = true;
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        contando = true;
+        acabou = false;
+        avisouDoisMinutos = restante <= 120;
+        eventoPendente = null;
+        ultimoTickMs = SystemClock.elapsedRealtime();
+        iniciarVoz();
+        handler.removeCallbacksAndMessages(null);
+        handler.postDelayed(this::passo, Math.min(INTERVALO_MS, restante * 1000L + 300L));
+        return START_NOT_STICKY;
+    }
+
+    /** Segundos que passaram desde o último desconto (guarda o resto para não perder tempo). */
+    private int segundosPassados() {
+        long agora = SystemClock.elapsedRealtime();
+        int s = (int) ((agora - ultimoTickMs) / 1000L);
+        ultimoTickMs += s * 1000L;
+        return Math.max(0, s);
+    }
+
+    private void passo() {
+        if (!contando) return;
+        final int passou = segundosPassados();
+        rede.execute(() -> {
+            final JSONObject r = enviarTick(passou);
+            handler.post(() -> aplicar(r, passou));
+        });
+    }
+
+    private void aplicar(JSONObject r, int passou) {
+        if (!contando) return;
+        if (r != null) {
+            restante = r.optBoolean("allowed", true) ? Math.max(0, r.optInt("remaining_sec", restante - passou)) : 0;
+        } else {
+            restante = Math.max(0, restante - passou);   // sem servidor: conta aqui mesmo
+        }
+        if (restante <= 0) {
+            terminar();
+            return;
+        }
+        if (!avisouDoisMinutos && restante <= 120) {
+            avisouDoisMinutos = true;
+            falar("Faltam dois minutinhos para acabar o desenho!");
+        }
+        atualizarNotificacao();
+        handler.postDelayed(this::passo, Math.min(INTERVALO_MS, restante * 1000L + 300L));
+    }
+
+    private void terminar() {
+        contando = false;
+        acabou = true;
+        eventoPendente = "fim";
+        falar("O desenho acabou! Vamos voltar para o Jarvis.");
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.notify(NOTIF_ACABOU, montarNotificacao("⏰ O desenho acabou!", "Toque para voltar para o Jarvis.", false));
+        }
+        trazerJarvisParaFrente();
+        // espera a voz terminar antes de desligar o serviço
+        handler.postDelayed(this::stopSelf, 4500L);
+    }
+
+    private void trazerJarvisParaFrente() {
+        try {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            i.putExtra(EXTRA_EVENTO, "fim");
+            startActivity(i);
+        } catch (Exception ignored) {
+            // Sem permissão para abrir por cima: ficam a voz e a notificação.
+        }
+    }
+
+    private JSONObject enviarTick(int segundos) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(servidor + "/api/media/tick").openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(4000);
+            con.setReadTimeout(4000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            byte[] corpo = ("{\"seconds\":" + segundos + "}").getBytes(StandardCharsets.UTF_8);
+            try (OutputStream os = con.getOutputStream()) {
+                os.write(corpo);
+            }
+            if (con.getResponseCode() != 200) return null;
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), StandardCharsets.UTF_8))) {
+                String linha;
+                while ((linha = br.readLine()) != null) sb.append(linha);
+            }
+            return new JSONObject(sb.toString());
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
+    private String textoRestante() {
+        int min = (restante + 59) / 60;
+        if (min <= 1) return "Falta 1 minutinho";
+        return "Faltam " + min + " minutos";
+    }
+
+    private void atualizarNotificacao() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.notify(NOTIF_CONTANDO, montarNotificacao("🎬 Hora do desenho: " + nome, textoRestante(), true));
+        }
+    }
+
+    private boolean isServidorLocalValido(String s) {
+        if (s == null) return false;
+        try {
+            URL u = new URL(s.trim());
+            String proto = u.getProtocol();
+            String host = u.getHost();
+            if (!"http".equals(proto) && !"https".equals(proto)) return false;
+            return "127.0.0.1".equals(host) || "localhost".equals(host)
+                    || (host != null && (host.startsWith("192.168.") || host.startsWith("10.")));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void criarCanal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(CANAL) == null) {
+                NotificationChannel c = new NotificationChannel(CANAL, "Hora do desenho", NotificationManager.IMPORTANCE_DEFAULT);
+                c.setDescription("Tempo que falta no YouTube Kids e na Netflix");
+                c.setSound(null, null);
+                nm.createNotificationChannel(c);
+            }
+            if (nm != null && nm.getNotificationChannel(CANAL_FIM) == null) {
+                NotificationChannel cf = new NotificationChannel(CANAL_FIM, "Fim da hora do desenho", NotificationManager.IMPORTANCE_HIGH);
+                cf.setDescription("Aviso quando o tempo combinado do desenho termina");
+                cf.setSound(null, null);
+                nm.createNotificationChannel(cf);
+            }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private Notification montarNotificacao(String titulo, String texto, boolean fixa) {
+        Intent abrir = new Intent(this, MainActivity.class);
+        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (!fixa) abrir.putExtra(EXTRA_EVENTO, "fim");
+        int flagsPi = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flagsPi |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(this, fixa ? 0 : 1, abrir, flagsPi);
+        String canalAtual = fixa ? CANAL : CANAL_FIM;
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, canalAtual)
+                : new Notification.Builder(this);
+        b.setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle(titulo)
+                .setContentText(texto)
+                .setContentIntent(pi)
+                .setOngoing(fixa)
+                .setAutoCancel(!fixa)
+                .setOnlyAlertOnce(fixa);
+        if (!fixa) {
+            b.setCategory(Notification.CATEGORY_ALARM)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setFullScreenIntent(pi, true);
+        }
+        return b.build();
+    }
+
+    private void iniciarVoz() {
+        if (tts != null) return;
+        try {
+            tts = new TextToSpeech(getApplicationContext(), status -> {
+                if (status == TextToSpeech.SUCCESS && tts != null) {
+                    tts.setLanguage(new Locale("pt", "BR"));
+                    tts.setSpeechRate(0.95f);
+                    ttsPronto = true;
+                    if (falaPendente != null) {
+                        falar(falaPendente);
+                        falaPendente = null;
+                    }
+                }
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void falar(String texto) {
+        if (!ttsPronto || tts == null) {
+            falaPendente = texto;
+            return;
+        }
+        try {
+            tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "cinema_" + SystemClock.elapsedRealtime());
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (contando) {
+            // A criança voltou antes do fim: desconta os últimos segundos assistidos.
+            contando = false;
+            final int passou = segundosPassados();
+            if (passou > 0) rede.execute(() -> enviarTick(passou));
+        }
+        rede.shutdown();
+        if (!acabou) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(NOTIF_ACABOU);
+        }
+        try {
+            if (tts != null) {
+                tts.stop();
+                tts.shutdown();
+            }
+        } catch (Exception ignored) {
+        }
+        tts = null;
+        super.onDestroy();
+    }
+}

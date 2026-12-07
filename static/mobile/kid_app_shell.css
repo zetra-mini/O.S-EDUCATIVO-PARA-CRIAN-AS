@@ -497,7 +497,7 @@ html.kid-app #activity-modal .big-btn {
 }
 html.kid-app #activity-modal .big-btn:active { transform: scale(0.96); }
 
-/* Pílulas de filtro (Histórias, Inglês, Música): alvo de toque de no mínimo 48px */
+/* Pílulas de filtro (Histórias, Inglês, Música) e topo do Início: alvo de toque >= 48px */
 html.kid-app #activity-modal .book-filter-btn,
 html.kid-app #activity-modal .quick-pill,
 html.kid-app #activity-modal .song-pill-btn {
@@ -506,7 +506,6 @@ html.kid-app #activity-modal .song-pill-btn {
   align-items: center !important;
   justify-content: center !important;
 }
-/* Topo do Início: moedas, estrelas e engrenagem com 48px de altura */
 html.kid-app .pou-top-bar .pou-coin-badge,
 html.kid-app #kid-stars-pill { min-height: 48px !important; }
 html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height: 48px !important; }

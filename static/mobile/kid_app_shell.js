@@ -74,8 +74,8 @@
       ] },
     { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
       itens: [
-        { id: 'relogio', kid: 'rotina', nome: 'Rotina', emoji: '⏰' },
-        { id: 'higiene', kid: 'limpinho', nome: 'Limpinho', emoji: '🧼' },
+        { id: 'relogio', kid: 'relogio', nome: 'Relógio', emoji: '⏰' },
+        { id: 'higiene', kid: 'higiene', nome: 'Limpinho', emoji: '🧼' },
         { id: 'prato', kid: 'comer_bem', nome: 'Comer Bem', emoji: '🍎' },
         { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊' },
         { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦' },
@@ -426,6 +426,32 @@
     f.__kid = true;
     window.acionarJogoMenu = f;
   }
+
+  // Os jogos antigos também abrem por voz, pela gaveta e por outros botões
+  // (ex.: "Historinha" na Hora do Desenho). No celular, todos vão para a versão nova.
+  const SUBSTITUTOS = {
+    openBooksLibrary: 'historias',
+    openPersonalHygieneGame: 'higiene',
+    openMagicClockGame: 'relogio',
+    openDinosaurFossilsGame: 'dinos',
+    openTurboRacingGame: 'corrida'
+  };
+  function substituirJogosAntigos() {
+    if (!window.KidGames) return;
+    Object.keys(SUBSTITUTOS).forEach(fn => {
+      const kidId = SUBSTITUTOS[fn];
+      if (!window.KidGames.existe(kidId) || typeof window[fn] !== 'function' || window[fn].__kid) return;
+      const novo = function () {
+        for (const cat of CATEGORIAS) {
+          const it = cat.itens.find(i => i.kid === kidId);
+          if (it) return abrirItem(cat, it);
+        }
+        window.KidGames.abrir(kidId);
+      };
+      novo.__kid = true;
+      window[fn] = novo;
+    });
+  }
   function observarModal() {
     const t = document.getElementById('modal-title');
     const m = document.getElementById('activity-modal');
@@ -503,6 +529,7 @@
     observarModal();
     observarMissoes();
     envolverAcionarJogo();
+    substituirJogosAntigos();
     envolverStatusPou();
     envolverFala();
     carregarCuidados();

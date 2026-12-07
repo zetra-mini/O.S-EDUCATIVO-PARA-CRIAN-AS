@@ -2,6 +2,7 @@ package br.com.jarviskids.os;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -17,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -337,6 +339,136 @@ public class AndroidBridge implements SensorEventListener {
         } catch (Exception ignored) {
         }
         return false;
+    }
+
+    // ------------------------------------------------------------------
+    // HORA DO DESENHO: YouTube Kids e Netflix pelos apps de verdade
+    // ------------------------------------------------------------------
+    static final String PKG_YOUTUBE_KIDS = "com.google.android.apps.youtube.kids";
+    static final String PKG_NETFLIX = "com.netflix.mediaclient";
+
+    private boolean appInstalado(String pacote) {
+        try {
+            return activity.getPackageManager().getLaunchIntentForPackage(pacote) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Quais apps de vídeo existem no celular e se o Jarvis consegue voltar sozinho no fim do tempo. */
+    @JavascriptInterface
+    public String appsDeVideo() {
+        return "{\"youtube_kids\":" + appInstalado(PKG_YOUTUBE_KIDS)
+                + ",\"netflix\":" + appInstalado(PKG_NETFLIX)
+                + ",\"pode_fechar\":" + podeFecharVideo() + "}";
+    }
+
+    /**
+     * Abre o YouTube Kids ou a Netflix e liga o cronômetro nativo (CinemaService).
+     * Nunca cai no YouTube comum: sem o app do YouTube Kids, abre o site youtubekids.com.
+     */
+    @JavascriptInterface
+    public boolean iniciarCinema(String servico, int segundos, String servidor) {
+        if (segundos <= 0) return false;
+        final boolean netflix = servico != null && servico.toLowerCase(Locale.ROOT).contains("netflix");
+        final String pacote = netflix ? PKG_NETFLIX : PKG_YOUTUBE_KIDS;
+        final String nome = netflix ? "Netflix" : "YouTube Kids";
+        Intent abrir = null;
+        try {
+            abrir = activity.getPackageManager().getLaunchIntentForPackage(pacote);
+        } catch (Exception ignored) {
+        }
+        if (abrir == null) {
+            abrir = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse(netflix ? "https://www.netflix.com/Kids" : "https://www.youtubekids.com"));
+        }
+        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        final Intent intentFinal = abrir;
+        try {
+            CinemaService.iniciar(activity, nome, segundos, servidor);
+        } catch (Exception e) {
+            return false;
+        }
+        activity.runOnUiThread(() -> {
+            try {
+                activity.startActivity(intentFinal);
+            } catch (Exception e) {
+                CinemaService.parar(activity);
+                dispatchJs("if(window.onCinemaVoltou)window.onCinemaVoltou('erro');");
+                return;
+            }
+            // Se depois de 4 s o Jarvis ainda está em foco, o app não abriu
+            // (ex.: Modo Empresarial bloqueou): para de contar o tempo.
+            webView.postDelayed(() -> {
+                if (activity.hasWindowFocus() && CinemaService.isContando()) {
+                    CinemaService.parar(activity);
+                    dispatchJs("if(window.onCinemaVoltou)window.onCinemaVoltou('erro');");
+                }
+            }, 4000L);
+        });
+        return true;
+    }
+
+    @JavascriptInterface
+    public boolean cinemaContando() {
+        return CinemaService.isContando();
+    }
+
+    @JavascriptInterface
+    public void pararCinema() {
+        CinemaService.parar(activity);
+    }
+
+    /** O Jarvis consegue se colocar na frente do vídeo quando o tempo acaba? */
+    @JavascriptInterface
+    public boolean podeFecharVideo() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        try {
+            if (Settings.canDrawOverlays(activity)) return true;
+            DevicePolicyManager dpm = (DevicePolicyManager) activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            return dpm != null && dpm.isDeviceOwnerApp(activity.getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Android 13+: pede para mostrar a notificação com o tempo que falta (só na Área dos Pais). */
+    @JavascriptInterface
+    public void pedirPermissaoNotificacoes() {
+        if (Build.VERSION.SDK_INT >= 33
+                && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            activity.runOnUiThread(() -> activity.requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2003));
+        }
+    }
+
+    /** Abre a tela do Android onde os pais permitem "Sobrepor a outros apps". */
+    @JavascriptInterface
+    public void pedirPermissaoFecharVideo() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + activity.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    /** Abre as configurações do aplicativo no Android (útil para permissões extras de segundo plano em qualquer fabricante). */
+    @JavascriptInterface
+    public void abrirDetalhesAppAndroid() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + activity.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     @Override

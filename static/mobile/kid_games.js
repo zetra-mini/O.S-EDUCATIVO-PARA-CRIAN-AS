@@ -228,38 +228,49 @@
       }
 
       function fim() {
-        telaFim(root, { nomeJogo: def.nomeJogo, estrelas: TOTAL, depois,
-          deNovo: () => { rodada = 0; montarRodada(); } });
+        mostrarFim(root, { jogo: def.nomeJogo, estrelas: TOTAL, aoRepetir: () => { rodada = 0; montarRodada(); } });
       }
 
       montarRodada();
     }, true, limpar);
   }
 
-  // Tela de comemoração (troféu, estrelas, De novo / Sair) usada por todos os jogos
-  function telaFim(root, o) {
-    recompensar(o.nomeJogo);
-    root.className = 'kg-root'; // tira layouts especiais do jogo (leitor, arcade...)
+  // Comemoração no fim de um jogo: troféu, estrelas, "De novo" e "Sair"
+  function mostrarFim(root, o) {
+    o = o || {};
+    if (o.jogo) recompensar(o.jogo);
     const nome = nomeCrianca();
-    const n = o.estrelas || RODADAS;
+    const estrelas = o.estrelas == null ? RODADAS : o.estrelas;
     root.innerHTML = `
       <div class="kg-end">
-        <div class="kg-trophy">🏆</div>
+        <div class="kg-trophy"></div>
         <div class="kg-end-title"></div>
-        <div class="kg-end-stars">${'<span>★</span>'.repeat(n)}</div>
+        ${estrelas ? `<div class="kg-end-stars">${'<span>★</span>'.repeat(estrelas)}</div>` : ''}
         <div class="kg-end-actions">
-          <button type="button" class="kg-big kg-again"><span>🔁</span><span>De novo</span></button>
-          <button type="button" class="kg-big kg-exit"><span>🏠</span><span>Sair</span></button>
+          <button type="button" class="kg-big kg-again"><span></span><span></span></button>
+          <button type="button" class="kg-big kg-exit"><span></span><span></span></button>
         </div>
       </div>`;
-    const tituloFim = root.querySelector('.kg-end-title');
-    if (tituloFim) tituloFim.textContent = `Parabéns, ${nome}!`;
-    const depois = o.depois || ((ms, fn) => setTimeout(fn, ms));
+    // Textos entram como texto puro: o nome da criança e os títulos nunca viram HTML
+    const texto = (sel, t) => { const el = root.querySelector(sel); if (el) el.textContent = t; };
+    texto('.kg-trophy', o.trofeu || '🏆');
+    texto('.kg-end-title', o.titulo || `Parabéns, ${nome}!`);
+    texto('.kg-again span:first-child', o.iconeRepetir || '🔁');
+    texto('.kg-again span:last-child', o.textoRepetir || 'De novo');
+    texto('.kg-exit span:first-child', o.iconeSair || '🏠');
+    texto('.kg-exit span:last-child', o.textoSair || 'Sair');
+    const depois = (ms, fn) => setTimeout(() => { if (root.isConnected && root.querySelector('.kg-end')) fn(); }, ms);
     confete(); depois(500, confete);
     tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
-    falar(o.fala || `Parabéns, ${nome}! Você conseguiu! O Jarvis ficou muito feliz!`);
-    root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); o.deNovo(); });
-    root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); chamar('voltarTelaModal'); });
+    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! O Jarvis ficou muito feliz!`);
+    root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); if (o.aoRepetir) o.aoRepetir(); });
+    root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); if (o.aoSair) o.aoSair(); else chamar('voltarTelaModal'); });
+  }
+
+  // Comemoração usada pelos jogos de kid_games_mais.js (mesma tela de mostrarFim)
+  function telaFim(root, o) {
+    root.className = 'kg-root'; // tira layouts especiais do jogo (leitor, arcade...)
+    mostrarFim(root, { jogo: o.nomeJogo, estrelas: o.estrelas || RODADAS, fala: o.fala, aoRepetir: o.deNovo });
   }
 
   // Tela livre (para jogos que não são "pergunta → figura"): cuida da sessão,
@@ -468,8 +479,15 @@
     },
     existe: id => !!JOGOS[id],
     lista: () => Object.keys(JOGOS),
-    // Para outros arquivos (kid_games_mais.js) acrescentarem jogos com o mesmo motor
-    registrar: (id, fn) => { JOGOS[id] = fn; },
+    // Outros arquivos de jogos (kid_jogos_classicos.js e kid_games_mais.js) usam o mesmo motor
+    registrar(id, fn) { JOGOS[id] = fn; },
+    u: {
+      chamar, falar, tom, embaralhar, sortear, escolher, nomeCrianca, pararSom, tocarSom,
+      confete, recompensar, abrirQuiz, mostrarFim, numPorExtenso,
+      novaSessao: () => { pararSom(); return ++sessao; },
+      ativa: s => s === sessao,
+      encerrar: s => { if (s === sessao) { sessao++; pararSom(); } }
+    },
     motor: { abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
              recompensar, nomeCrianca, tocarSom, pararSom, chamar }
   };

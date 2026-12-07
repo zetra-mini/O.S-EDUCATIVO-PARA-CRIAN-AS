@@ -1451,8 +1451,13 @@ def api_livros_excluir(request: Request):
 @app.route("/api/media/tick", methods=["POST"])
 def api_media_tick(request: Request):
     data = request.json or {}
-    secs = int(data.get("seconds", 5))
-    media_mgr.add_watched_seconds(secs)
+    try:
+        # cada aviso do cronômetro cobre no máximo 2 minutos (nunca negativo)
+        secs = max(0, min(120, int(data.get("seconds", 5))))
+    except (TypeError, ValueError):
+        secs = 0
+    if secs:
+        media_mgr.add_watched_seconds(secs)
     perm = media_mgr.check_permission()
     is_allowed = perm.get("allowed", False)
     rem = perm.get("remaining_sec", 0) if is_allowed else 0
@@ -1460,6 +1465,7 @@ def api_media_tick(request: Request):
         "ok": True,
         "allowed": is_allowed,
         "remaining_sec": rem,
+        "total_sec": perm.get("total_sec", 0),
         "reason": perm.get("reason", ""),
         "message": perm.get("message", "")
     })

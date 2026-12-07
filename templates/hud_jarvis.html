@@ -2330,10 +2330,10 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.5.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=4.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=4.6.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -2885,20 +2885,14 @@
 
   <!-- ESCUDO DE BLOQUEIO DE CINEMA (QUANDO O TEMPO ACABA) -->
   <div class="lockdown-shield" id="cinema-shield">
-    <div style="font-size: 5rem; margin-bottom: 12px;">⏰✨</div>
-    <h1 style="color: #fde047; font-size: 2.3rem; margin-bottom: 14px; font-weight: 900;">
-      O TEMPO DO VÍDEO TERMINOU!
-    </h1>
-    <p style="color: #ffffff; font-size: 1.45rem; max-width: 720px; line-height: 1.5; margin-bottom: 24px; font-weight: 700;">
-      Tudo tem o seu tempo, pequeno herói! Você cumpriu o combinado com muita sabedoria. Agora vamos para uma aventura mágica nos livros!
-    </p>
-    <div style="display: flex; gap: 18px;">
-      <button type="button" class="big-btn" style="background: #10b981; font-size: 1.3rem; padding: 16px 28px;" onclick="closeShieldAndGoBooks()">
-        📚 ABRIR LIVRO MÁGICO!
-      </button>
-      <button type="button" class="big-btn" style="background: #a855f7; font-size: 1.3rem; padding: 16px 28px;" onclick="closeShieldAndGoMusic()">
-        🎵 CRIAR UMA MELODIA
-      </button>
+    <div class="cine-aviso">
+      <div class="cine-aviso-emoji">⏰</div>
+      <div class="cine-aviso-titulo">O desenho acabou!</div>
+      <div class="cine-aviso-sub">Você cumpriu o combinado. Amanhã tem mais!</div>
+      <div class="kg-end-actions">
+        <button type="button" class="kg-big kg-again" onclick="closeShieldAndGoBooks()"><span>📖</span><span>Historinha</span></button>
+        <button type="button" class="kg-big kg-exit" onclick="closeShieldAndGoPaint()"><span>🎨</span><span>Pintar</span></button>
+      </div>
     </div>
   </div>
 
@@ -10338,77 +10332,86 @@
     }
 
     // =========================================================================
-    // 4. CINEMA STARK: JANELA CONTROLADA + ESCUDO DE BLOQUEIO INFALÍVEL
+    // 4. HORA DO DESENHO (YouTube Kids e Netflix com o tempo combinado pelos pais)
     // =========================================================================
+    // Regras (todas no servidor, gestao_tempo_midia.py): horário dos pais, minutos por dia,
+    // livro antes do vídeo e bônus. O tempo só conta enquanto a criança ASSISTE:
+    // - Celular (APK): abre o app de verdade do YouTube Kids ou da Netflix e o cronômetro roda
+    //   no Android (CinemaService), que avisa faltando 2 minutos e traz o Jarvis de volta no fim.
+    // - Navegador/netbook: abre uma janela do site e o cronômetro roda aqui; se a criança fechar
+    //   a janela, o tempo para e o resto fica guardado.
     let cinemaPopupWin = null;
-    let cinemaActiveSession = false;
+    let cinemaActiveSession = false;   // navegador: assistindo e contando o tempo aqui
+    let cinemaNativoAtivo = false;     // celular: assistindo no app, cronômetro no Android
     let cinemaTimerInterval = null;
     let cinemaLastTickTime = 0;
     let cinemaWarnedTwoMin = false;
 
+    const CINEMA_SERVICOS = {
+      youtube: { nome: 'YouTube Kids', urlCfg: 'youtube_url', url: 'https://www.youtubekids.com' },
+      netflix: { nome: 'Netflix', urlCfg: 'netflix_url', url: 'https://www.netflix.com/Kids' }
+    };
+    const CINEMA_LOGO_YT = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
+    const CINEMA_LOGO_NF = '<svg viewBox="0 0 111 160" aria-hidden="true"><path fill="#B1060E" d="M0 0h34.6v160H0z"/><path fill="#B1060E" d="M76.4 0H111v160H76.4z"/><path fill="#E50914" d="M0 0h34.6l41.8 160H41.8z"/></svg>';
+
+    function cinemaNativoDisponivel() {
+      return !!(window.AndroidOS && typeof window.AndroidOS.iniciarCinema === 'function');
+    }
+    function cinemaNomeCrianca() {
+      const n = appState.config && appState.config.child_name;
+      return n && !/super her|pequeno inventor/i.test(n) ? n : 'Campeão';
+    }
+    function cinemaMinutos(seg) {
+      const m = Math.ceil(Math.max(0, seg) / 60);
+      return m <= 1 ? '1 minutinho' : `${m} minutinhos`;
+    }
+    function cinemaAssistindo() {
+      return cinemaActiveSession || cinemaNativoAtivo || !!(cinemaPopupWin && !cinemaPopupWin.closed);
+    }
     function isCinemaModalAberto() {
       const modal = document.getElementById('activity-modal');
-      const title = document.getElementById('modal-title');
-      return !!(modal && modal.classList.contains('open') && title && title.textContent && title.textContent.includes('CINEMA'));
+      return !!(modal && modal.classList.contains('open') && document.getElementById('cinema-kid'));
     }
 
     function fecharJanelaEProcessoVideo() {
-      // 1. Fecha janela popup de streaming (YouTube Kids / Netflix)
+      // Navegador: fecha a janela do YouTube Kids / Netflix.
+      // (No celular quem fecha é o cronômetro do Android, que traz o Jarvis para a frente.)
       try {
-        if (cinemaPopupWin && !cinemaPopupWin.closed) {
-          cinemaPopupWin.close();
-        }
+        if (cinemaPopupWin && !cinemaPopupWin.closed) cinemaPopupWin.close();
       } catch (e) {}
       cinemaPopupWin = null;
-
-      // 2. Notifica o backend para encerrar processos nativos de navegadores se houver
       fetch('/api/media/close', { method: 'POST' }).catch(() => {});
     }
 
-    function encerrarSessaoCinema(dispararBloqueio = false) {
+    function pararContagemCinema() {
       cinemaActiveSession = false;
       if (cinemaTimerInterval) {
         clearInterval(cinemaTimerInterval);
         cinemaTimerInterval = null;
       }
-      if (activeInterval) {
-        clearInterval(activeInterval);
-        activeInterval = null;
-      }
-
-      fecharJanelaEProcessoVideo();
-
-      // Fecha o modal da atividade imediatamente se for a tela de assistir
-      if (isCinemaModalAberto()) {
-        closeModal(false);
-      }
-
-      if (dispararBloqueio) {
-        triggerCinemaLockdown();
-      }
     }
 
-    function triggerCinemaLockdown() {
-      // 1. Garante fechamento da janela e processos
+    function encerrarSessaoCinema(dispararBloqueio = false) {
+      pararContagemCinema();
+      cinemaNativoAtivo = false;
       fecharJanelaEProcessoVideo();
+      if (isCinemaModalAberto()) closeModal(false);
+      if (dispararBloqueio) triggerCinemaLockdown();
+    }
 
-      // 2. Fecha o modal de atividade (página de assistir)
+    function triggerCinemaLockdown(opts = {}) {
+      fecharJanelaEProcessoVideo();
       closeModal(false);
-
-      // 3. Efeitos sonoros amigáveis de aviso
+      const shield = document.getElementById('cinema-shield');
+      const jaAberto = shield && shield.classList.contains('open');
+      if (shield) shield.classList.add('open');
+      if (jaAberto) return;
       playTone(330, 250);
       setTimeout(() => playTone(220, 350), 280);
-
-      // 4. Exibe o escudo de bloqueio do cinema (z-index 10000)
-      const shield = document.getElementById('cinema-shield');
-      if (shield) {
-        shield.classList.add('open');
-      }
-
-      // 5. Fala pedagógica carinhosa do Jarvis
-      const childName = (appState.config && appState.config.child_name) || 'Campeão';
-      speak(`O tempo do filminho terminou por hoje, ${childName}! Parabéns por cumprir o combinado com sabedoria!`);
-      showHudToast('⏰ O tempo do vídeo terminou!');
+      const fala = `O desenho acabou, ${cinemaNomeCrianca()}! Parabéns por cumprir o combinado. Vamos brincar de outra coisa?`;
+      // No celular o Android já falou "o desenho acabou": espera ele terminar
+      if (opts.falarDepoisMs) setTimeout(() => speak(fala), opts.falarDepoisMs);
+      else speak(fala);
     }
 
     function closeShieldAndGoBooks() {
@@ -10423,216 +10426,245 @@
       openMusicComposer();
     }
 
+    function closeShieldAndGoPaint() {
+      const shield = document.getElementById('cinema-shield');
+      if (shield) shield.classList.remove('open');
+      if (typeof acionarJogoMenu === 'function') acionarJogoMenu('pintura');
+    }
+
     async function openCinemaStark() {
-      // Encerra qualquer sessão anterior residual
       encerrarSessaoCinema(false);
+      const body = openModal('📺 Hora do Desenho');
+      body.innerHTML = '<div class="kg-root cine-root" id="cinema-kid"><div class="cine-carregando">📺</div></div>';
+      if (modalNavStack.length) {
+        const tela = modalNavStack[modalNavStack.length - 1];
+        tela.cleanup = () => {
+          // Saiu da tela do desenho: para de contar e fecha a janela do vídeo (navegador)
+          pararContagemCinema();
+          if (cinemaPopupWin) fecharJanelaEProcessoVideo();
+        };
+        // Voltando de uma historinha aberta daqui, a tela do desenho é desenhada de novo
+        tela.renderFn = (b) => {
+          b.innerHTML = '<div class="kg-root cine-root" id="cinema-kid"><div class="cine-carregando">📺</div></div>';
+          renderCinemaKid();
+        };
+      }
+      await renderCinemaKid({ boasVindas: true });
+    }
 
-      const body = openModal('🎬 CINEMA STARK — TUDO TEM O SEU TEMPO');
-      await loadState(false);
-      const perm = appState.media_permission;
+    function cinemaRoot() {
+      return isCinemaModalAberto() ? document.getElementById('cinema-kid') : null;
+    }
 
-      if (!perm || !perm.allowed) {
-        const msg = perm ? perm.message : 'Horário de cinema indisponível no momento.';
-        speak(msg);
-        body.innerHTML = `
-          <div style="margin:auto; background:#0f172a; border:3px solid #f59e0b; border-radius:20px; padding:36px; max-width:820px; text-align:center;">
-            <div style="font-size:5rem; margin-bottom:14px;">${perm && perm.reason === 'need_book' ? '📚' : '⏰'}</div>
-            <h3 style="font-size:1.6rem; line-height:1.5; margin-bottom:24px;">${msg}</h3>
-            <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
-              <button type="button" class="big-btn" style="background:#10b981; font-size:1.2rem;" onclick="openBooksLibrary()">📚 LER UM LIVRO MÁGICO AGORA</button>
-              <button type="button" class="big-btn" style="background:#a855f7; font-size:1.2rem;" onclick="openMusicComposer()">🎵 CRIAR MELODIAS</button>
-            </div>
+    // Escolha do desenho (ou a explicação de por que ainda não pode)
+    async function renderCinemaKid(opts = {}) {
+      try { await loadState(false); } catch (e) {}
+      const root = cinemaRoot();
+      if (!root) return;
+      const perm = appState.media_permission || {};
+      const nome = cinemaNomeCrianca();
+      if (!perm.allowed) {
+        renderCinemaBloqueado(root, perm, opts);
+        return;
+      }
+      const rem = Math.max(0, perm.remaining_sec || 0);
+      const total = Math.max(rem, perm.total_sec || 0, 1);
+      // No celular, mostra só os apps instalados (a Netflix não funciona pelo site no celular)
+      let apps = { youtube_kids: true, netflix: true };
+      if (cinemaNativoDisponivel() && typeof window.AndroidOS.appsDeVideo === 'function') {
+        try { apps = JSON.parse(window.AndroidOS.appsDeVideo()); } catch (e) {}
+      }
+      const mostrarNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
+      root.innerHTML = `
+        ${cinemaBarraHtml(rem, total)}
+        <div class="cine-opcoes${mostrarNetflix ? '' : ' cine-um'}">
+          <button type="button" class="cine-btn cine-yt" data-servico="youtube">
+            <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>
+          </button>
+          ${mostrarNetflix ? `<button type="button" class="cine-btn cine-nf" data-servico="netflix">
+            <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>
+          </button>` : ''}
+        </div>`;
+      root.querySelectorAll('.cine-btn').forEach(b => {
+        b.onclick = () => assistirCinema(b.dataset.servico, rem, total);
+      });
+      if (opts.boasVindas) speak(`Oba, ${nome}! Hora do desenho! Você tem ${cinemaMinutos(rem)}. Escolha um.`);
+      else if (opts.voltou) speak(`Você voltou! Ainda tem ${cinemaMinutos(rem)} de desenho guardados.`);
+      else if (opts.fala) speak(opts.fala);
+    }
+
+    function cinemaBarraHtml(rem, total) {
+      const pct = Math.max(4, Math.min(100, Math.round((rem / total) * 100)));
+      const cor = rem <= 120 ? '#ef4444' : (rem <= 300 ? '#f59e0b' : '#22c55e');
+      return `
+        <div class="cine-tempo" role="img" aria-label="Falta ${cinemaMinutos(rem)}">
+          <span class="cine-relogio">⏰</span>
+          <div class="cine-barra"><div class="cine-barra-cheia" style="width:${pct}%; background:${cor};"></div></div>
+          <span class="cine-tempo-txt">${cinemaMinutos(rem)}</span>
+        </div>`;
+    }
+
+    function renderCinemaBloqueado(root, perm, opts = {}) {
+      const nome = cinemaNomeCrianca();
+      let tela;
+      if (perm.reason === 'need_book') {
+        tela = { emoji: '📚', titulo: 'Primeiro, uma historinha!', sub: 'Depois tem desenho.',
+          fala: `${nome}, primeiro vamos ler uma historinha. Depois tem desenho!` };
+      } else if (perm.reason === 'outside_schedule') {
+        tela = { emoji: '🕓', titulo: 'Ainda não é hora do desenho', sub: perm.schedule ? `Hora do desenho: ${perm.schedule}` : '',
+          fala: `Ainda não é hora do desenho, ${nome}. Vamos brincar de outra coisa?` };
+      } else {
+        tela = { emoji: '⏰', titulo: 'O desenho de hoje acabou', sub: 'Amanhã tem mais!',
+          fala: `O desenho de hoje acabou, ${nome}. Amanhã tem mais! Vamos brincar?` };
+      }
+      root.innerHTML = `
+        <div class="cine-bloqueio">
+          <div class="cine-bloqueio-emoji">${tela.emoji}</div>
+          <div class="cine-bloqueio-titulo">${tela.titulo}</div>
+          ${tela.sub ? `<div class="cine-bloqueio-sub">${tela.sub}</div>` : ''}
+          <div class="kg-end-actions">
+            <button type="button" class="kg-big kg-again" data-ir="livro"><span>📖</span><span>Historinha</span></button>
+            <button type="button" class="kg-big kg-exit" data-ir="pintar"><span>🎨</span><span>Pintar</span></button>
           </div>
-        `;
+        </div>`;
+      root.querySelector('[data-ir="livro"]').onclick = () => openBooksLibrary();
+      root.querySelector('[data-ir="pintar"]').onclick = () => acionarJogoMenu('pintura');
+      if (!opts.silencioso) speak(tela.fala);
+    }
+
+    function assistirCinema(servico, rem, total) {
+      const s = CINEMA_SERVICOS[servico] || CINEMA_SERVICOS.youtube;
+      const root = cinemaRoot();
+      if (!root || rem <= 0) return;
+      playTone(660, 90);
+
+      if (cinemaNativoDisponivel()) {
+        speak(`Abrindo ${s.nome}! Eu aviso quando faltar pouquinho.`);
+        let ok = false;
+        try { ok = window.AndroidOS.iniciarCinema(servico, rem, window.location.origin); } catch (e) { ok = false; }
+        if (!ok) {
+          speak('Não consegui abrir o desenho. Peça ajuda para o papai ou a mamãe.');
+          return;
+        }
+        cinemaNativoAtivo = true;
+        renderCinemaAssistindo(root, s, rem, total);
         return;
       }
 
+      const url = (appState.config && appState.config[s.urlCfg]) || s.url;
+      try { if (cinemaPopupWin && !cinemaPopupWin.closed) cinemaPopupWin.close(); } catch (e) {}
+      cinemaPopupWin = window.open(url, 'StarkCinemaWindow', 'width=1000,height=600');
+      if (!cinemaPopupWin) {
+        speak('Não consegui abrir o desenho. Peça ajuda para o papai ou a mamãe.');
+        return;
+      }
+      speak(`Abrindo ${s.nome}! Eu aviso quando faltar pouquinho.`);
+      renderCinemaAssistindo(root, s, rem, total);
+      iniciarContagemNavegador(rem, total);
+    }
+
+    function renderCinemaAssistindo(root, s, rem, total) {
+      root.innerHTML = `
+        <div class="cine-bloqueio cine-assistindo">
+          <div class="cine-bloqueio-emoji">📺</div>
+          <div class="cine-bloqueio-titulo">Assistindo ${s.nome}</div>
+          <div id="cine-barra-viva" style="width:100%;">${cinemaBarraHtml(rem, total)}</div>
+          <div class="kg-end-actions cine-uma-acao">
+            <button type="button" class="kg-big kg-exit" id="cine-parar"><span>✋</span><span>Parar o desenho</span></button>
+          </div>
+        </div>`;
+      root.querySelector('#cine-parar').onclick = () => pararCinemaAntes();
+    }
+
+    // A criança parou antes do fim: guarda o resto do tempo e ganha uma estrela
+    function pararCinemaAntes() {
+      playTone(523, 120);
+      if (cinemaNativoAtivo && window.AndroidOS && typeof window.AndroidOS.pararCinema === 'function') {
+        try { window.AndroidOS.pararCinema(); } catch (e) {}
+      }
+      cinemaNativoAtivo = false;
+      enviarUltimoTickNavegador();
+      pararContagemCinema();
+      fecharJanelaEProcessoVideo();
+      if (typeof addStar === 'function') addStar(1);
+      setTimeout(() => renderCinemaKid({ fala: `Muito bem, ${cinemaNomeCrianca()}! Você guardou o resto do desenho para depois e ganhou uma estrela!` }), 600);
+    }
+
+    function enviarUltimoTickNavegador() {
+      if (!cinemaActiveSession) return;
+      const passou = Math.round((Date.now() - cinemaLastTickTime) / 1000);
+      cinemaLastTickTime = Date.now();
+      if (passou > 0) {
+        fetch('/api/media/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ seconds: passou }) }).catch(() => {});
+      }
+    }
+
+    function atualizarBarraCinema(rem, total) {
+      const viva = document.getElementById('cine-barra-viva');
+      if (viva) viva.innerHTML = cinemaBarraHtml(rem, total);
+    }
+
+    function iniciarContagemNavegador(rem, total) {
+      pararContagemCinema();
       cinemaActiveSession = true;
-      cinemaWarnedTwoMin = false;
-      let rem = perm.remaining_sec || 0;
+      cinemaWarnedTwoMin = rem <= 120;
       cinemaLastTickTime = Date.now();
-
-      // Registra cleanup na pilha modal caso o usuário feche pelo botão Voltar ou Sala do Jarvis
-      if (modalNavStack.length) {
-        modalNavStack[modalNavStack.length - 1].cleanup = () => {
-          encerrarSessaoCinema(false);
-        };
-      }
-
-      speak(`Horário liberado, ${appState.config.child_name || 'Campeão'}! Escolha YouTube Kids ou Netflix Infantil. Quando o tempo acabar, a tela fechará automaticamente!`);
-
-      let isWatchingVideo = false;
-      let currentServiceLabel = '';
-      let lastVideoUrl = '';
-
-      function renderCinemaUI() {
-        const mins = String(Math.floor(rem / 60)).padStart(2, '0');
-        const secs = String(rem % 60).padStart(2, '0');
-        const timerColor = rem <= 120 ? '#ef4444' : (rem <= 300 ? '#f59e0b' : '#34d399');
-
-        if (!isWatchingVideo) {
-          body.innerHTML = `
-            <div id="cinema-timer" style="text-align:center; font-size:2.2rem; font-weight:900; color:${timerColor}; margin-bottom:18px;">
-              ⏱ Tempo disponível hoje: ${mins}:${secs}
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; flex:1; align-items:stretch; margin-bottom:12px;">
-              <!-- CARD OFICIAL YOUTUBE KIDS -->
-              <button type="button" class="big-btn" id="btn-yt" style="background:linear-gradient(145deg, #1f0b0b 0%, #100404 100%); border:3px solid #ff0000; border-radius:24px; padding:24px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; box-shadow:0 12px 32px rgba(255,0,0,0.35); transition:all 0.25s ease;">
-                <div style="background:#ffffff; border-radius:18px; padding:12px 20px; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(255,0,0,0.5);">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="68" height="48" fill="#FF0000" class="bi bi-youtube" viewBox="0 0 16 16">
-                    <path d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/>
-                  </svg>
-                </div>
-                <div style="font-size:1.85rem; font-weight:900; color:#ffffff; letter-spacing:0.5px;">YOUTUBE KIDS</div>
-                <div style="font-size:1.05rem; font-weight:700; color:#fca5a5;">▶ Desenhos, Clipes e Músicas</div>
-                <div style="background:rgba(239,68,68,0.25); border:1px solid #ef4444; border-radius:999px; padding:5px 16px; font-size:0.9rem; color:#fecaca; font-weight:700;">⏱ Cronômetro Stark Ativo</div>
-              </button>
-
-              <!-- CARD OFICIAL NETFLIX INFANTIL -->
-              <button type="button" class="big-btn" id="btn-nf" style="background:linear-gradient(145deg, #140505 0%, #080202 100%); border:3px solid #E50914; border-radius:24px; padding:24px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; box-shadow:0 12px 32px rgba(229,9,20,0.35); transition:all 0.25s ease;">
-                <div style="background:#000000; border:2px solid rgba(229,9,20,0.6); border-radius:18px; padding:8px 24px; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(229,9,20,0.5); min-height:72px;">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111 160" width="48" height="64" style="overflow:visible; display:block;">
-                    <path fill="#B1060E" d="M0 0h34.6v160H0z"/>
-                    <path fill="#B1060E" d="M76.4 0H111v160H76.4z"/>
-                    <path fill="#E50914" d="M0 0h34.6l41.8 160H41.8z" filter="drop-shadow(0 0 4px rgba(0,0,0,0.9))"/>
-                  </svg>
-                </div>
-                <div style="font-size:1.85rem; font-weight:900; color:#ffffff; letter-spacing:1px;">NETFLIX INFANTIL</div>
-                <div style="font-size:1.05rem; font-weight:700; color:#fca5a5;">🎬 Filmes e Séries Divertidas</div>
-                <div style="background:rgba(229,9,20,0.25); border:1px solid #E50914; border-radius:999px; padding:5px 16px; font-size:0.9rem; color:#fecaca; font-weight:700;">⏱ Cronômetro Stark Ativo</div>
-              </button>
-            </div>
-          `;
-
-          const bYt = document.getElementById('btn-yt');
-          const bNf = document.getElementById('btn-nf');
-          if (bYt) bYt.onclick = () => launchControlledVideo(appState.config.youtube_url || 'https://www.youtubekids.com', 'YouTube Kids');
-          if (bNf) bNf.onclick = () => launchControlledVideo(appState.config.netflix_url || 'https://www.netflix.com/Kids', 'Netflix Infantil');
-        } else {
-          // TELA DURANTE A REPRODUÇÃO DO VÍDEO (COM CRONÔMETRO E CONTROLE VISÍVEL)
-          body.innerHTML = `
-            <div style="margin:auto; max-width:800px; text-align:center; background:rgba(15,23,42,0.95); border:3px solid #38bdf8; border-radius:24px; padding:28px 20px; box-shadow:0 12px 32px rgba(0,0,0,0.8);">
-              <div style="font-size:3.5rem; margin-bottom:8px;">🎬✨</div>
-              <h2 style="font-size:1.6rem; color:#38bdf8; font-weight:900; margin-bottom:10px;">
-                ${currentServiceLabel.toUpperCase()} EM EXECUÇÃO
-              </h2>
-              <div id="cinema-timer" style="font-size:2.8rem; font-weight:900; color:${timerColor}; margin:14px 0;">
-                ⏱ Tempo Restante: ${mins}:${secs}
-              </div>
-              <p style="color:#cbd5e1; font-size:1.15rem; max-width:600px; margin:0 auto 20px auto; line-height:1.5;">
-                O cronômetro Stark está ativo! Quando o tempo terminar, a janela fechará automaticamente.
-              </p>
-              <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
-                <button type="button" class="big-btn" id="btn-refocus-cinema" style="background:#0284c7; font-size:1.1rem; padding:12px 24px;">
-                  🔍 Ver Janela do Vídeo
-                </button>
-                <button type="button" class="big-btn" id="btn-stop-cinema-early" style="background:#334155; border:2px solid #64748b; font-size:1.1rem; padding:12px 24px;">
-                  ⏹ Parar e Guardar Tempo
-                </button>
-              </div>
-            </div>
-          `;
-
-          const bRefocus = document.getElementById('btn-refocus-cinema');
-          if (bRefocus) {
-            bRefocus.onclick = () => {
-              if (cinemaPopupWin && !cinemaPopupWin.closed) {
-                cinemaPopupWin.focus();
-              } else {
-                launchControlledVideo(lastVideoUrl, currentServiceLabel);
-              }
-            };
-          }
-
-          const bStop = document.getElementById('btn-stop-cinema-early');
-          if (bStop) {
-            bStop.onclick = () => {
-              playTone(523, 120);
-              speak(`Muito bem, ${appState.config.child_name || 'Campeão'}! Você guardou seu tempo restante de vídeo para depois! Ganhou uma estrela!`);
-              addStar(1);
-              encerrarSessaoCinema(false);
-            };
-          }
-        }
-      }
-
-      function launchControlledVideo(url, label) {
-        lastVideoUrl = url;
-        currentServiceLabel = label;
-        isWatchingVideo = true;
-        speak(`Abrindo ${label}! Eu aviso você dois minutinhos antes de terminar!`);
-        fecharJanelaEProcessoVideo();
-        cinemaPopupWin = window.open(url, 'StarkCinemaWindow', 'width=1000,height=600');
-        renderCinemaUI();
-      }
-
-      renderCinemaUI();
-
-      // Inicia timer de contagem contínua e sincronização com o backend
-      cinemaLastTickTime = Date.now();
+      let restante = rem;
       cinemaTimerInterval = setInterval(async () => {
-        if (!cinemaActiveSession) {
-          clearInterval(cinemaTimerInterval);
-          return;
-        }
-
-        const now = Date.now();
-        const elapsedSec = Math.max(1, Math.round((now - cinemaLastTickTime) / 1000));
-        cinemaLastTickTime = now;
-
-        // Desconta os segundos no backend
+        if (!cinemaActiveSession) return pararContagemCinema();
+        const fechouJanela = !cinemaPopupWin || cinemaPopupWin.closed;
+        const passou = Math.round((Date.now() - cinemaLastTickTime) / 1000);
+        cinemaLastTickTime += passou * 1000;
         try {
-          const res = await fetch('/api/media/tick', {
+          const r = await fetch('/api/media/tick', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ seconds: elapsedSec })
+            body: JSON.stringify({ seconds: passou })
           });
-          const d = await res.json();
-          if (d.remaining_sec !== undefined) {
-            rem = d.remaining_sec;
-          } else {
-            rem = Math.max(0, rem - elapsedSec);
-          }
-
-          // Se o servidor indicar que não está mais liberado (tempo acabou ou horário expirou)
-          if (d.allowed === false || rem <= 0) {
-            encerrarSessaoCinema(true);
-            return;
-          }
+          const d = await r.json();
+          restante = d.allowed === false ? 0 : (typeof d.remaining_sec === 'number' ? d.remaining_sec : restante - passou);
         } catch (e) {
-          rem = Math.max(0, rem - elapsedSec);
-          if (rem <= 0) {
-            encerrarSessaoCinema(true);
-            return;
-          }
+          restante = Math.max(0, restante - passou);
         }
-
-        // Atualiza mostrador do timer
-        const timerEl = document.getElementById('cinema-timer');
-        if (timerEl) {
-          const mins = String(Math.floor(rem / 60)).padStart(2, '0');
-          const secs = String(rem % 60).padStart(2, '0');
-          const timerColor = rem <= 120 ? '#ef4444' : (rem <= 300 ? '#f59e0b' : '#34d399');
-          timerEl.style.color = timerColor;
-          timerEl.textContent = isWatchingVideo 
-            ? `⏱ Tempo Restante: ${mins}:${secs}`
-            : `⏱ Tempo disponível hoje: ${mins}:${secs}`;
+        if (!cinemaActiveSession) return;
+        if (restante <= 0) {
+          encerrarSessaoCinema(true);
+          return;
         }
-
-        // Aviso gentil aos 2 minutos
-        if (rem <= 120 && rem >= 110 && !cinemaWarnedTwoMin) {
+        if (fechouJanela) {
+          // A criança fechou a janela do vídeo: para de contar, o resto fica guardado
+          pararContagemCinema();
+          cinemaPopupWin = null;
+          renderCinemaKid({ voltou: true });
+          return;
+        }
+        if (!cinemaWarnedTwoMin && restante <= 120) {
           cinemaWarnedTwoMin = true;
           playTone(440, 150);
-          speak(`Atenção, ${appState.config.child_name || 'Campeão'}! Faltam dois minutinhos para terminar o filminho!`);
-          showHudToast('⏰ Faltam 2 minutos para terminar o cinema!');
+          speak(`Atenção, ${cinemaNomeCrianca()}! Faltam dois minutinhos para acabar o desenho!`);
+          showHudToast('⏰ Faltam 2 minutinhos de desenho!');
         }
-
-        // Se zerou, encerra na hora e fecha a tela!
-        if (rem <= 0) {
-          encerrarSessaoCinema(true);
-        }
+        atualizarBarraCinema(restante, total);
       }, 3000);
     }
+
+    // Chamado pelo Android quando a criança volta para o Jarvis:
+    // 'voltou' (antes do fim), 'fim' (o tempo acabou) ou 'erro' (o app não abriu)
+    window.onCinemaVoltou = function (evento) {
+      cinemaNativoAtivo = false;
+      if (evento === 'fim') {
+        triggerCinemaLockdown({ falarDepoisMs: 2600 });
+        return;
+      }
+      if (!isCinemaModalAberto()) return;
+      if (evento === 'erro') {
+        renderCinemaKid({ fala: 'Não consegui abrir o desenho. Peça ajuda para o papai ou a mamãe.' });
+        return;
+      }
+      // espera o Android descontar os últimos segundos antes de mostrar o tempo que sobrou
+      setTimeout(() => renderCinemaKid({ voltou: true }), 900);
+    };
 
     // =========================================================================
     // NOVO JOGO 1: PRATO COLORIDO DOS SUPER CAMPEÕES (EDUCAÇÃO ALIMENTAR)
@@ -20756,19 +20788,23 @@
         if (data.media_permission) {
           appState.media_permission = data.media_permission;
           if (data.media_permission.allowed) {
-            const janelaKey = `${data.media_permission.remaining_seconds > 0}_${data.config ? data.config.media_start_time : ''}_${data.config ? data.config.media_end_time : ''}`;
-            if (!window._cinemaNotificadoKey || window._cinemaNotificadoKey !== janelaKey) {
+            // Avisa "chegou a hora do desenho" uma vez por dia local (evita virar o dia cedo em UTC)
+            const _agora = new Date();
+            const hoje = `${_agora.getFullYear()}-${String(_agora.getMonth() + 1).padStart(2, '0')}-${String(_agora.getDate()).padStart(2, '0')}`;
+            const janelaKey = `${hoje}_${data.config ? data.config.media_start_time : ''}_${data.config ? data.config.media_end_time : ''}`;
+            let jaAvisou = window._cinemaNotificadoKey === janelaKey;
+            try { jaAvisou = jaAvisou || localStorage.getItem('jarvis_aviso_desenho') === janelaKey; } catch (e) {}
+            const atividadeAberta = document.getElementById('activity-modal')?.classList.contains('open')
+              || !!document.querySelector('.kid-page.open');
+            if (!jaAvisou && !atividadeAberta && !cinemaAssistindo()) {
               window._cinemaNotificadoKey = janelaKey;
-              const modalOverlay = document.getElementById('modal-overlay');
-              const isModalOpen = modalOverlay && modalOverlay.classList.contains('active');
-              if (!isModalOpen) {
-                const relModal = document.getElementById('media-time-release-modal');
-                if (relModal && relModal.style.display !== 'flex') {
-                  relModal.style.display = 'flex';
-                  pararTodosAudiosESpeech();
-                  playTone(587, 100);
-                  speak(`Atenção, super-herói ${appState.config.child_name || 'Campeão'}! O Cinema Stark foi liberado pelos seus pais! Você gostaria de assistir agora?`);
-                }
+              try { localStorage.setItem('jarvis_aviso_desenho', janelaKey); } catch (e) {}
+              const relModal = document.getElementById('media-time-release-modal');
+              if (relModal && relModal.style.display !== 'flex') {
+                relModal.style.display = 'flex';
+                pararTodosAudiosESpeech();
+                playTone(587, 100);
+                speak(`${cinemaNomeCrianca()}, chegou a hora do desenho! Quer assistir agora?`);
               }
             }
           } else {
@@ -20776,9 +20812,14 @@
             if (relModal && relModal.style.display === 'flex') {
               relModal.style.display = 'none';
             }
-            // Se o cinema estiver bloqueado/zerado e a sessão de assistir estiver ativa ou aberta, fecha imediatamente!
-            if (cinemaActiveSession || isCinemaModalAberto() || (cinemaPopupWin && !cinemaPopupWin.closed)) {
+            if (cinemaNativoAtivo) {
+              // Celular: o cronômetro do Android cuida do fim e traz o Jarvis de volta
+            } else if (cinemaActiveSession || (cinemaPopupWin && !cinemaPopupWin.closed)) {
+              // Assistindo e o tempo acabou (ou os pais travaram): fecha o vídeo
               encerrarSessaoCinema(true);
+            } else if (isCinemaModalAberto() && document.querySelector('#cinema-kid .cine-opcoes')) {
+              // Estava escolhendo o desenho e deixou de poder: mostra o porquê
+              renderCinemaKid();
             }
           }
         }
@@ -21400,14 +21441,15 @@
     function aceitarCinemaLiberado() {
       const m = document.getElementById('media-time-release-modal');
       if (m) m.style.display = 'none';
-      openCinemaStark();
+      if (typeof acionarJogoMenu === 'function') acionarJogoMenu('cinema');
+      else openCinemaStark();
     }
 
     function recusarCinemaLiberado() {
       const m = document.getElementById('media-time-release-modal');
       if (m) m.style.display = 'none';
       playTone(523, 80);
-      speak(`Combinado, ${appState.config.child_name || 'Campeão'}! Vamos continuar nos divertindo com as nossas brincadeiras!`);
+      speak(`Combinado, ${cinemaNomeCrianca()}! O desenho fica para depois.`);
     }
 
     // =========================================================================
@@ -21473,19 +21515,12 @@
   </script>
   <!-- OVERLAY DE LIBERAÇÃO DE HORÁRIO DE CINEMA COM PERGUNTA AO USUÁRIO -->
   <div id="media-time-release-modal" style="display:none; position:fixed; inset:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:linear-gradient(145deg, #1e1035 0%, #0c0618 100%); border:3px solid #c084fc; border-radius:24px; padding:24px 20px; max-width:540px; width:100%; text-align:center; box-shadow:0 0 50px rgba(192,132,252,0.6); display:flex; flex-direction:column; align-items:center; gap:14px; box-sizing:border-box;">
-      <div style="font-size:4.2rem; filter:drop-shadow(0 0 20px #c084fc);">🎬🍿</div>
-      <div style="font-size:1.35rem; font-weight:900; color:#f3e8ff;">CINEMA STARK LIBERADO PELA FAMÍLIA!</div>
-      <div id="media-release-text" style="font-size:1.05rem; color:#ffffff; line-height:1.4; background:rgba(15,23,42,0.7); border:1.5px solid #a855f7; border-radius:14px; padding:12px 16px; width:100%; box-sizing:border-box;">
-        O papai e a mamãe liberaram o Cinema Stark! Você gostaria de assistir aos seus vídeos favoritos agora ou prefere continuar brincando?
-      </div>
-      <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
-        <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:2px solid #34d399; font-size:1.1rem; padding:12px 20px; font-weight:900;" onclick="aceitarCinemaLiberado()">
-          🎬 SIM, QUERO ASSISTIR AGORA!
-        </button>
-        <button type="button" class="big-btn" style="background:#1e293b; border:2px solid #475569; font-size:1rem; padding:10px 20px; color:#cbd5e1; font-weight:800;" onclick="recusarCinemaLiberado()">
-          🎮 DEPOIS, QUERO CONTINUAR BRINCANDO!
-        </button>
+    <div class="cine-aviso">
+      <div class="cine-aviso-emoji">📺🍿</div>
+      <div class="cine-aviso-titulo">Chegou a hora do desenho!</div>
+      <div class="kg-end-actions">
+        <button type="button" class="kg-big kg-again" onclick="aceitarCinemaLiberado()"><span>▶️</span><span>Assistir</span></button>
+        <button type="button" class="kg-big kg-exit" onclick="recusarCinemaLiberado()"><span>🎮</span><span>Depois</span></button>
       </div>
     </div>
   </div>
@@ -21500,8 +21535,9 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=4.5.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=4.5.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=4.5.0"></script>
+  <script src="/static/mobile/kid_games.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=4.6.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=4.6.0"></script>
 </body>
 </html>
