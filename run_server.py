@@ -175,6 +175,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
                 url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
         except Exception:
             url_remota = ""
+    pin_atual = str(brain.config.get("parental_pin", "")).strip()
     return {
         "app": "jarvis-kids-os",
         "service": "jarvis-kids-os",
@@ -192,6 +193,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         "sync_salt": _obter_sync_salt(),
         "requer_senha_rede": _exige_senha_rede(),
         "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
+        "tem_pin_padrao": (not _tem_senha_rede_exclusiva()) and (pin_atual in ("", "1234")),
     }
 
 

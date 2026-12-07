@@ -549,7 +549,7 @@
 
       <input type="password" id="gate-pin-input" inputmode="numeric" placeholder="Resposta ou PIN" style="font-size:1.15rem; text-align:center; letter-spacing:1px; font-weight:900; padding:10px; border:2px solid #0284c7;" onkeydown="if(event.key==='Enter') validarGatePIN()" />
 
-      <button type="button" class="btn btn-primary" style="padding:10px; font-size:1rem;" onclick="validarGatePIN()">
+      <button type="button" id="btn-gate-entrar" class="btn btn-primary" style="padding:10px; font-size:1rem;" onclick="validarGatePIN()">
         🔓 Entrar no Painel dos Pais
       </button>
 
@@ -1890,14 +1890,21 @@
           if (badge) badge.style.display = 'block';
           if (inp) {
             inp.setAttribute('inputmode', 'text');
-            inp.placeholder = temExclusiva ? 'Senha de Sincronização (Rede)' : 'Senha de Rede ou PIN';
+            inp.placeholder = temExclusiva ? 'Senha de Sincronização (Rede)' : 'Digite a Senha de Rede ou PIN';
           }
-          if (temExclusiva) {
+          if (info.tem_pin_padrao && !temExclusiva) {
+            if (perg) {
+              perg.style.display = 'block';
+              perg.style.fontSize = '0.96rem';
+              perg.style.color = '#7dd3fc';
+              perg.textContent = '🔑 Primeiro acesso pela rede: use a senha padrão 1234';
+            }
+            if (txt) txt.textContent = 'Digite a senha padrão abaixo e depois defina sua senha pessoal em Conexão Remota:';
+            if (dica) dica.textContent = '🔒 Senha inicial: 1234';
+          } else {
             if (perg) perg.style.display = 'none';
-            if (txt) txt.textContent = 'Acesso pela rede protegido por AES-256-GCM. Digite a Senha de Sincronização dos pais:';
+            if (txt) txt.textContent = 'Acesso pela rede protegido por AES-256-GCM. Digite a Senha de Sincronização (ou PIN) dos pais:';
             if (dica) dica.textContent = '🔒 Protegido por AES-256-GCM';
-          } else if (ehRede) {
-            if (dica) dica.textContent = '🔒 AES-256-GCM ativo pela rede';
           }
         }
       } catch (e) {}
@@ -1927,6 +1934,8 @@
         showToast('Digite sua senha de rede ou PIN dos pais!');
         return;
       }
+      const btnEntrar = document.getElementById('btn-gate-entrar');
+      if (btnEntrar) { btnEntrar.disabled = true; btnEntrar.textContent = '🔐 Verificando (AES-256)...'; }
       try {
         let res = null;
         let data = null;
@@ -1937,6 +1946,8 @@
           (meta.acesso_via_rede || meta.tem_senha_rede_exclusiva)
         );
         if (usarAes) {
+          // Cede 1 frame para o navegador exibir o estado "Verificando (AES-256)..." antes do PBKDF2
+          await new Promise((r) => setTimeout(r, 20));
           const env = await window.JarvisAES256.criptografarEnvelope(
             { acao: 'parear', ts: Math.floor(Date.now() / 1000), dispositivo: 'web-pais' },
             val,
@@ -1975,7 +1986,8 @@
           carregarInfoSyncPais();
         } else {
           sincronizarQuotaSessaoPainel('gate_attest_deny', 1);
-          showToast((data && data.erro) || 'Senha de rede ou PIN incorreto!');
+          const dicaPadrao = (meta && meta.tem_pin_padrao) ? ' (Primeiro acesso: use 1234)' : '';
+          showToast(((data && data.erro) || 'Senha de rede ou PIN incorreto!') + dicaPadrao);
           if (input) { input.value = ''; input.focus(); }
         }
       } catch (e) {
@@ -1990,6 +2002,8 @@
         } else {
           showToast('Senha de rede ou PIN incorreto!');
         }
+      } finally {
+        if (btnEntrar) { btnEntrar.disabled = false; btnEntrar.textContent = '🔓 Entrar no Painel dos Pais'; }
       }
     }
 
