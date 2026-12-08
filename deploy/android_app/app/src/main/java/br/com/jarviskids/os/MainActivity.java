@@ -2,6 +2,7 @@ package br.com.jarviskids.os;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -13,6 +14,7 @@ import android.content.pm.PackageManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -74,7 +76,11 @@ public class MainActivity extends Activity {
     private volatile boolean servidorPronto = false;
     private volatile boolean limparHistoricoAoCarregar = false;
     private volatile String cinemaEventoPendente = null;
-    private boolean kioskPausado = false;
+    private static volatile boolean kioskPausado = false;
+
+    public static boolean isKioskPausado() {
+        return kioskPausado;
+    }
     private TextToSpeech nativeTts;
     private volatile boolean nativeTtsReady = false;
     private SpeechRecognizer nativeSpeechRecognizer;
@@ -138,12 +144,75 @@ public class MainActivity extends Activity {
         decorView.setSystemUiVisibility(flags);
     }
 
+    private boolean isTelaLigada() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return true;
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH
+                    ? pm.isInteractive()
+                    : pm.isScreenOn();
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private boolean isKioskRestritoAtivo() {
+        return isModoKiosk()
+                && !kioskPausado
+                && !CinemaService.isContando()
+                && !AppLockMonitorService.isLiberadoTemporariamente()
+                && !PinLockActivity.isVisivel();
+    }
+
+    private void reafirmarFocoKiosk() {
+        if (!isKioskRestritoAtivo() || !isTelaLigada()) return;
+        try {
+            // Em Android <= 11 / MIUI, fecha imediatamente a tela de Recentes e a barra de notificações
+            sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        } catch (Exception ignored) {
+        }
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                am.moveTaskToFront(getTaskId(), ActivityManager.MOVE_TASK_NO_USER_ACTION);
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            Intent voltar = new Intent(this, MainActivity.class);
+            voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(voltar);
+        } catch (Exception ignored) {
+        }
+        hideSystemUI();
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (isKioskRestritoAtivo() && isTelaLigada()) {
+            reafirmarFocoKiosk();
+        }
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             hideSystemUI();
             enviarMargemSegura();
+        } else if (isKioskRestritoAtivo() && isTelaLigada()) {
+            // Bloqueia botão de Recentes ("telas abertas") e barra de notificações no modo Kiosk
+            reafirmarFocoKiosk();
+            if (webView != null) {
+                webView.postDelayed(() -> {
+                    if (!hasWindowFocus() && isKioskRestritoAtivo() && isTelaLigada()) {
+                        reafirmarFocoKiosk();
+                    }
+                }, 180L);
+            }
         }
     }
 

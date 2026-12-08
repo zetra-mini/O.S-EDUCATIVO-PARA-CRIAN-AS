@@ -467,3 +467,12 @@ def test_persistencia_voz_neural_e_fallback_genero():
     main_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
     assert "speakNativeWithProfile" in main_java
     assert "aplicarPerfilVozNativaAndroid" in main_java
+    assert "reafirmarFocoKiosk" in main_java
+    assert "onUserLeaveHint" in main_java
+
+    lock_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AppLockMonitorService.java")
+    assert "trazerLumiParaFrente" in lock_java
+    assert "isLiberadoTemporariamente" in lock_java
+
+    manifest = _ler("deploy", "android_app", "app", "src", "main", "AndroidManifest.xml")
+    assert "REORDER_TASKS" in manifest

@@ -79,6 +79,18 @@ public class AppLockMonitorService extends Service {
             "com.samsung.android.packageinstaller"
     )));
 
+    private static final Set<String> PACOTES_SISTEMA_ESSENCIAIS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            "com.android.incallui",
+            "com.android.server.telecom",
+            "com.android.dialer",
+            "com.google.android.dialer",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.lbe.security.miui",
+            "com.android.inputmethod.latin",
+            "com.google.android.inputmethod.latin"
+    )));
+
     private static volatile boolean rodando = false;
     private static volatile long liberadoAteElapsedMs = 0L;
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
@@ -155,6 +167,16 @@ public class AppLockMonitorService extends Service {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public static boolean isLiberadoTemporariamente() {
+        return SystemClock.elapsedRealtime() < liberadoAteElapsedMs;
+    }
+
+    private static boolean isModoKioskAtivo(Context ctx) {
+        if (ctx == null) return false;
+        SharedPreferences prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return "kiosk".equals(prefs.getString("app_mode", "kiosk"));
     }
 
     public static void liberarTemporariamente(long duracaoMs) {
@@ -284,11 +306,45 @@ public class AppLockMonitorService extends Service {
                 ultimoBloqueioElapsedMs = agora;
                 abrirTelaPin(ultimoPacoteDetectado);
                 notificarTentativaAosPais(ultimoPacoteDetectado);
+            } else if (!noJarvis
+                    && !ultimoPacoteDetectado.isEmpty()
+                    && !PinLockActivity.isVisivel()
+                    && !MainActivity.isKioskPausado()
+                    && isModoKioskAtivo(this)
+                    && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)) {
+                // No modo Kiosk, só permite sair se for o app/desenho liberado pelo CinemaService
+                String pkgLiberado = CinemaService.isContando() ? CinemaService.getPacoteAtual() : "";
+                boolean ehCinemaLiberado = CinemaService.isContando()
+                        && CinemaService.MODO_CINEMA.equals(CinemaService.getModoAtual())
+                        && ("com.google.android.apps.youtube.kids".equals(ultimoPacoteDetectado)
+                        || "com.netflix.mediaclient".equals(ultimoPacoteDetectado));
+                boolean ehAppLiberado = CinemaService.isContando()
+                        && !pkgLiberado.isEmpty()
+                        && pkgLiberado.equals(ultimoPacoteDetectado);
+                if (!ehAppLiberado && !ehCinemaLiberado && (agora - ultimoBloqueioElapsedMs) > 650L) {
+                    ultimoBloqueioElapsedMs = agora;
+                    trazerLumiParaFrente(ultimoPacoteDetectado);
+                }
             }
         } catch (Exception ignored) {
         }
         if (rodando && telaLigada) {
             handler.postDelayed(this::verificarPrimeiroPlano, proximoIntervalo);
+        }
+    }
+
+    private void trazerLumiParaFrente(String pacoteBloqueado) {
+        try {
+            Intent voltar = new Intent(this, MainActivity.class);
+            voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(voltar);
+            if (pacoteBloqueado != null && !pacoteBloqueado.isEmpty()
+                    && !"com.android.systemui".equals(pacoteBloqueado)) {
+                CinemaService.encerrarAppEmSegundoPlano(this, pacoteBloqueado);
+            }
+        } catch (Exception ignored) {
         }
     }
 
