@@ -107,6 +107,32 @@ app = Microdot()
 brain = JarvisBrain()
 media_mgr = MediaTimeManager(brain, database=db)
 apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
+
+
+# Tempo de tela vendido na Loja do Filho: minutos extras nos Desenhos ou num app liberado
+def _tempo_tela_pode(alvo: str, minutos: int):
+    if alvo == "desenhos":
+        atual = int(media_mgr._load_usage().get("bonus_minutes", 0) or 0)
+        if atual + minutos > 45:
+            return False, "Hoje já tem bastante tempo extra de Desenhos. Amanhã tem mais!"
+        return True, ""
+    app_info = apps_mgr._buscar_app(alvo)
+    if not app_info or not int(app_info.get("ativo") or 0):
+        return False, "Esse app não está liberado agora. Peça para o papai ou a mamãe."
+    uso = apps_mgr._carregar_uso(alvo)
+    if int(uso.get("minutos_bonus", 0)) + minutos > 60:
+        return False, "Hoje já tem bastante tempo extra nesse app. Amanhã tem mais!"
+    return True, ""
+
+
+def _tempo_tela_aplicar(alvo: str, minutos: int):
+    if alvo == "desenhos":
+        media_mgr.grant_bonus_minutes(minutos)
+    else:
+        apps_mgr.conceder_bonus(alvo, minutos)
+
+
+token_mgr.tempo_tela = {"pode": _tempo_tela_pode, "aplicar": _tempo_tela_aplicar}
 eventos_mgr = EventosPaisManager(database=db)
 
 

@@ -30,7 +30,7 @@ class TestLojaDosPais(unittest.TestCase):
         for item_id in self.criados:
             db.executar_escrita("DELETE FROM resgates_familia WHERE item_id = ?;", (item_id,))
             token_mgr.remover_produto(item_id)
-        db.executar_escrita("DELETE FROM transacoes_fichas WHERE descricao IN ('teste da loja') OR descricao LIKE 'Resgate: Carrinho de controle%' OR descricao LIKE 'Resgate: Bola nova%';")
+        db.executar_escrita("DELETE FROM transacoes_fichas WHERE descricao IN ('teste da loja') OR descricao LIKE 'Resgate: Carrinho de controle%' OR descricao LIKE 'Resgate: Bola nova%' OR descricao LIKE 'Resgate: +1%';")
         db.executar_escrita("UPDATE pote_fichas SET saldo = ?, total_acumulado = ? WHERE id = 1;",
                             (self.saldo_antes["saldo"], self.saldo_antes["total_acumulado"]))
 
@@ -100,6 +100,45 @@ class TestLojaDosPais(unittest.TestCase):
             r = rodar(self.c.post(rota, body=corpo, headers=REMOTO))
             self.assertEqual(r.status_code, 401, rota)
         self.assertEqual(rodar(self.c.get("/api/admin/loja/produtos", headers=REMOTO)).status_code, 401)
+
+
+    def test_tempo_de_tela_desenhos_entra_na_hora_e_respeita_limite(self):
+        import run_server as srv
+        uso = srv.media_mgr._load_usage(); bonus_antes = int(uso.get("bonus_minutes", 0) or 0)
+        uso["bonus_minutes"] = 0; srv.media_mgr._save_usage(uso)
+        try:
+            token_mgr.creditar_fichas(10, "teste da loja", "CONQUISTA")
+            item_id = self.criar(titulo="+15 min de Desenhos", custo_fichas=1, tempo_minutos=15, tempo_alvo="desenhos")
+            r = rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id})).json
+            self.assertTrue(r["sucesso"], r)
+            self.assertEqual(int(srv.media_mgr._load_usage().get("bonus_minutes", 0)), 15)
+            pedido = next(p for p in rodar(self.c.get("/api/familia/resgates")).json if p["item_id"] == item_id)
+            self.assertEqual(pedido["status"], "ENTREGUE")
+            # mais 2 compras = 45 min (teto); a 4ª é recusada SEM cobrar
+            rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id}))
+            rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id}))
+            saldo = token_mgr.obter_saldo()
+            r = rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id})).json
+            self.assertFalse(r["sucesso"])
+            self.assertEqual(r.get("motivo"), "tempo_limite")
+            self.assertEqual(token_mgr.obter_saldo(), saldo)
+        finally:
+            uso = srv.media_mgr._load_usage(); uso["bonus_minutes"] = bonus_antes; srv.media_mgr._save_usage(uso)
+
+    def test_tempo_de_tela_validacao(self):
+        for ruim in ({"titulo": "T", "custo_fichas": 1, "tempo_minutos": 15, "tempo_alvo": ""},
+                     {"titulo": "T", "custo_fichas": 1, "tempo_minutos": 500, "tempo_alvo": "desenhos"},
+                     {"titulo": "T", "custo_fichas": 1, "tempo_minutos": 15, "tempo_alvo": "rm -rf"}):
+            r = rodar(self.c.post("/api/admin/loja/produto", body=ruim))
+            self.assertEqual(r.status_code, 400, ruim)
+
+    def test_tempo_de_tela_app_nao_liberado_nao_cobra(self):
+        token_mgr.creditar_fichas(3, "teste da loja", "CONQUISTA")
+        item_id = self.criar(titulo="+10 min de app", custo_fichas=1, tempo_minutos=10, tempo_alvo="com.exemplo.inexistente")
+        saldo = token_mgr.obter_saldo()
+        r = rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id})).json
+        self.assertFalse(r["sucesso"])
+        self.assertEqual(token_mgr.obter_saldo(), saldo)
 
 
 if __name__ == "__main__":

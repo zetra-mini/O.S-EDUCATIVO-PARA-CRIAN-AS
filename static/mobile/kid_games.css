@@ -851,3 +851,11 @@
   font-size: clamp(1.1rem, 5vmin, 1.5rem); line-height: 1;
 }
 .kg-fase b { font-weight: 900; }
+
+/* Contar tocando: cada objeto tocado ganha o número em cima */
+.kg-count-item { position: relative; cursor: pointer; }
+.kg-count-item.contado::after {
+  content: attr(data-n); position: absolute; top: -0.15em; right: -0.15em; min-width: 1.1em; height: 1.1em; padding: 0 0.15em;
+  border-radius: 0.55em; background: #22c55e; color: #fff; font-size: 0.38em; font-weight: 900; line-height: 1.1em; text-align: center;
+  font-family: system-ui, sans-serif; box-shadow: 0 2px 0 #15803d;
+}

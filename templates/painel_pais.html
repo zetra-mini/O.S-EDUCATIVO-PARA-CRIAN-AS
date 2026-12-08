@@ -1442,6 +1442,22 @@
       <form id="adm-loja-form" autocomplete="off" style="display:flex; flex-direction:column; gap:12px; background:#071120; border:1.5px solid #334155; border-radius:14px; padding:14px;">
         <input type="hidden" id="adm-loja-id" />
         <div style="font-weight:900; color:#fff;" id="adm-loja-form-titulo">➕ Novo produto</div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-weight:800; color:#cbd5e1;">O que é?
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="adm-loja-tipo-coisa" onclick="definirTipoLoja('coisa')">🎁 Coisa / passeio</button>
+            <button type="button" class="btn btn-secondary" id="adm-loja-tipo-tempo" onclick="definirTipoLoja('tempo')">⏱️ Tempo de tela</button>
+          </div>
+        </div>
+        <div id="adm-loja-tempo-box" style="display:none; flex-direction:column; gap:8px; background:#0b1a33; border:1.5px solid #0369a1; border-radius:12px; padding:10px;">
+          <div style="font-weight:800; color:#e0f2fe;">⏱️ Quando a criança comprar, o tempo entra na hora (não precisa entregar).</div>
+          <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Quantos minutos
+            <select id="adm-loja-tempo-min"><option value="10">10 minutos</option><option value="15" selected>15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option></select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Vale para
+            <select id="adm-loja-tempo-alvo"><option value="desenhos">📺 Desenhos (Hora do Desenho)</option></select>
+          </label>
+          <div style="font-size:0.82rem; color:#94a3b8; font-weight:600;">Limite de segurança: até 45 min extras por dia nos Desenhos e 60 min por app. Se passar disso, a compra é recusada e a criança não perde moedas.</div>
+        </div>
         <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Nome (o Jarvis fala para a criança)
           <input id="adm-loja-titulo" maxlength="60" placeholder="ex.: Carrinho de controle remoto" required />
         </label>
@@ -4260,7 +4276,8 @@
     const EMOJIS_LOJA = ['🎁','🧸','🚗','⚽','🦖','🎨','📚','🍦','🍫','🍕','🎬','🌳','🚲','🎈','🧩','🎮','🦄','🏖️'];
     const IDEIAS_LOJA = [
       ['🍦', 'Sorvete', 25], ['🧸', 'Brinquedo novo', 80], ['🎬', 'Cinema em família', 60], ['🌳', 'Passeio no parque', 30],
-      ['🍫', 'Chocolate', 15], ['📚', 'Livro novo', 50], ['🎈', 'Balão', 10], ['⭐', 'Adesivos', 10]
+      ['🍫', 'Chocolate', 15], ['📚', 'Livro novo', 50], ['🎈', 'Balão', 10], ['⭐', 'Adesivos', 10],
+      ['⏱️', '+15 min de Desenhos', 30, 'tempo']
     ];
     let fotoLojaAtual = '';
     let produtosLojaCache = [];
@@ -4307,6 +4324,39 @@
         leitor.readAsDataURL(arquivo);
       });
     }
+    let tipoLoja = 'coisa';
+    async function carregarAlvosTempoLoja() {
+      const sel = document.getElementById('adm-loja-tempo-alvo');
+      if (!sel || sel.dataset.pronto) return;
+      try {
+        const d = await fetch('/api/admin/apps', { cache: 'no-store' }).then(r => r.json());
+        ((d && d.apps) || []).filter(a => a.ativo).forEach(a => {
+          const o = document.createElement('option');
+          o.value = a.pacote; o.textContent = `${a.icone || '📱'} ${a.nome}`;
+          sel.appendChild(o);
+        });
+        sel.dataset.pronto = '1';
+      } catch (e) {}
+    }
+    function sugerirTituloTempoLoja() {
+      const t = document.getElementById('adm-loja-titulo');
+      const min = document.getElementById('adm-loja-tempo-min').value;
+      const sel = document.getElementById('adm-loja-tempo-alvo');
+      const nome = sel.value === 'desenhos' ? 'Desenhos' : (sel.options[sel.selectedIndex].textContent || '').replace(/^\S+\s/, '');
+      if (!t.value || t.dataset.auto === '1') { t.value = `+${min} min de ${nome}`; t.dataset.auto = '1'; }
+    }
+    function definirTipoLoja(tipo) {
+      tipoLoja = tipo;
+      document.getElementById('adm-loja-tipo-coisa').className = 'btn ' + (tipo === 'coisa' ? 'btn-primary' : 'btn-secondary');
+      document.getElementById('adm-loja-tipo-tempo').className = 'btn ' + (tipo === 'tempo' ? 'btn-primary' : 'btn-secondary');
+      document.getElementById('adm-loja-tempo-box').style.display = tipo === 'tempo' ? 'flex' : 'none';
+      if (tipo === 'tempo') {
+        carregarAlvosTempoLoja();
+        if (document.getElementById('adm-loja-icone').value === '🎁') document.getElementById('adm-loja-icone').value = '⏱️';
+        sugerirTituloTempoLoja();
+      }
+    }
+
     function limparFormLoja() {
       document.getElementById('adm-loja-id').value = '';
       document.getElementById('adm-loja-titulo').value = '';
@@ -4315,6 +4365,8 @@
       document.getElementById('adm-loja-link').value = '';
       document.getElementById('adm-loja-surpresa').checked = false;
       document.getElementById('adm-loja-umavez').checked = false;
+      document.getElementById('adm-loja-titulo').dataset.auto = '';
+      definirTipoLoja('coisa');
       document.getElementById('adm-loja-form-titulo').textContent = '➕ Novo produto';
       document.getElementById('adm-loja-cancelar').style.display = 'none';
       removerFotoLoja(); atualizarDicaPrecoLoja();
@@ -4329,6 +4381,14 @@
       document.getElementById('adm-loja-link').value = p.link || '';
       document.getElementById('adm-loja-surpresa').checked = !!p.surpresa;
       document.getElementById('adm-loja-umavez').checked = !!p.uma_vez;
+      document.getElementById('adm-loja-titulo').dataset.auto = '';
+      if (p.tempo_minutos) {
+        definirTipoLoja('tempo');
+        carregarAlvosTempoLoja().then(() => {
+          document.getElementById('adm-loja-tempo-min').value = String(p.tempo_minutos);
+          document.getElementById('adm-loja-tempo-alvo').value = p.tempo_alvo || 'desenhos';
+        });
+      } else definirTipoLoja('coisa');
       definirFotoLoja(p.imagem || '');
       document.getElementById('adm-loja-form-titulo').textContent = '✏️ Editando produto';
       document.getElementById('adm-loja-cancelar').style.display = 'flex';
@@ -4356,6 +4416,8 @@
         link: document.getElementById('adm-loja-link').value.trim(),
         surpresa: document.getElementById('adm-loja-surpresa').checked,
         uma_vez: document.getElementById('adm-loja-umavez').checked,
+        tempo_minutos: tipoLoja === 'tempo' ? parseInt(document.getElementById('adm-loja-tempo-min').value, 10) : 0,
+        tempo_alvo: tipoLoja === 'tempo' ? document.getElementById('adm-loja-tempo-alvo').value : '',
         disponivel: atual ? !!atual.disponivel : true
       };
       btn.disabled = true;
@@ -4390,6 +4452,7 @@
           const id = escHtml(p.id);
           const fig = fotoOk(p.imagem) ? `<img src="${p.imagem}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:12px;" />` : `<div style="font-size:2.3rem; width:56px; text-align:center;">${escHtml(p.icone || '🎁')}</div>`;
           const selos = [
+            p.tempo_minutos ? `⏱️ +${Number(p.tempo_minutos)} min ${p.tempo_alvo === 'desenhos' ? 'de Desenhos' : 'de app'}` : '',
             p.surpresa ? '🎁 Surpresa' : '', p.uma_vez ? '1️⃣ Só uma vez' : '', p.disponivel ? '' : '🙈 Escondido',
             p.vezes_resgatado ? `🛒 comprado ${Number(p.vezes_resgatado)}x` : ''
           ].filter(Boolean).map(t => `<span style="background:#1e293b; border-radius:999px; padding:2px 8px; font-size:0.78rem; font-weight:800; color:#cbd5e1;">${t}</span>`).join(' ');
@@ -4419,6 +4482,9 @@
       form.dataset.pronto = '1';
       form.addEventListener('submit', salvarProdutoLoja);
       document.getElementById('adm-loja-preco').addEventListener('input', atualizarDicaPrecoLoja);
+      document.getElementById('adm-loja-tempo-min').addEventListener('change', sugerirTituloTempoLoja);
+      document.getElementById('adm-loja-tempo-alvo').addEventListener('change', sugerirTituloTempoLoja);
+      document.getElementById('adm-loja-titulo').addEventListener('input', ev => { ev.target.dataset.auto = ''; });
       document.getElementById('adm-loja-emojis').innerHTML = EMOJIS_LOJA.map(e => `<button type="button" class="btn btn-secondary" style="font-size:1.5rem; padding:6px 10px;" data-e="${e}">${e}</button>`).join('');
       document.getElementById('adm-loja-emojis').addEventListener('click', ev => {
         const b = ev.target.closest('button[data-e]');
@@ -4428,8 +4494,9 @@
       document.getElementById('adm-loja-ideias').addEventListener('click', ev => {
         const b = ev.target.closest('button[data-k]');
         if (!b) return;
-        const [e, n, v] = IDEIAS_LOJA[+b.dataset.k];
+        const [e, n, v, tipo] = IDEIAS_LOJA[+b.dataset.k];
         limparFormLoja();
+        if (tipo === 'tempo') definirTipoLoja('tempo');
         document.getElementById('adm-loja-titulo').value = n;
         document.getElementById('adm-loja-preco').value = v;
         document.getElementById('adm-loja-icone').value = e;

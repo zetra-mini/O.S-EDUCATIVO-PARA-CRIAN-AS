@@ -207,6 +207,7 @@
           </div>`;
         root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); perguntar(); });
         root.querySelectorAll('.kg-opt').forEach(b => b.addEventListener('click', () => tocar(b)));
+        if (atual.aoMontar) atual.aoMontar(root);
         perguntar();
       }
 
@@ -381,7 +382,19 @@
         const linhas = Math.ceil(n / cols);
         const itens = Array.from({ length: n }, (_, k) => `<span class="kg-count-item" data-k="${k}">${coisa.e}</span>`).join('');
         return {
-          fala: `Quantos ${coisa.plural} tem aqui? Toque no número!`.replace('Quantos', coisa.f ? 'Quantas' : 'Quantos'),
+          fala: `Quantos ${coisa.plural} tem aqui? Toque em cada um para contar! Depois toque no número!`.replace('Quantos', coisa.f ? 'Quantas' : 'Quantos'),
+          // Contar de verdade: cada toque acende o objeto e o Jarvis fala o número
+          aoMontar: (root) => {
+            let contados = 0;
+            root.querySelectorAll('.kg-count-item').forEach(el => el.addEventListener('click', () => {
+              if (el.classList.contains('contado')) return;
+              contados++;
+              el.classList.add('contado', 'lit');
+              el.setAttribute('data-n', String(contados));
+              tom(440 + contados * 60, 90);
+              falar(numPorExtenso(contados, coisa.f) || String(contados));
+            }));
+          },
           prompt: `<div class="kg-count" style="--cc:${cols}; --cr:${linhas}">${itens}</div>`,
           certa: n,
           cols: 3,
