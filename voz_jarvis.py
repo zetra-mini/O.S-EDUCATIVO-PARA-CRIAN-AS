@@ -8,6 +8,7 @@ import os
 import platform
 import re
 import shutil
+import ssl
 import struct
 import subprocess
 import tempfile
@@ -254,15 +255,50 @@ class NeuralTTSService:
         self, text: str, voice_name: str, rate: str, pitch: str
     ) -> tuple[bytes, str]:
         try:
+            import inspect
             import edge_tts
 
+            cafile = ""
+            try:
+                import certifi
+
+                cafile = certifi.where()
+                if cafile and not os.environ.get("SSL_CERT_FILE"):
+                    os.environ["SSL_CERT_FILE"] = cafile
+            except Exception:
+                cafile = ""
+
             async def _run():
-                comm = edge_tts.Communicate(text, voice_name, rate=rate, pitch=pitch)
-                buf = bytearray()
-                async for chunk in comm.stream():
-                    if chunk.get("type") == "audio":
-                        buf.extend(chunk["data"])
-                return bytes(buf)
+                kwargs = {"rate": rate, "pitch": pitch}
+                connector = None
+                try:
+                    sig_params = inspect.signature(edge_tts.Communicate.__init__).parameters
+                    if "connect_timeout" in sig_params:
+                        kwargs["connect_timeout"] = 5
+                    if "receive_timeout" in sig_params:
+                        kwargs["receive_timeout"] = 10
+                    if "connector" in sig_params and cafile:
+                        import aiohttp
+
+                        ssl_ctx = ssl.create_default_context(cafile=cafile)
+                        connector = aiohttp.TCPConnector(ssl=ssl_ctx)
+                        kwargs["connector"] = connector
+                except Exception:
+                    connector = None
+
+                try:
+                    comm = edge_tts.Communicate(text, voice_name, **kwargs)
+                    buf = bytearray()
+                    async for chunk in comm.stream():
+                        if chunk.get("type") == "audio":
+                            buf.extend(chunk["data"])
+                    return bytes(buf)
+                finally:
+                    if connector is not None:
+                        try:
+                            await connector.close()
+                        except Exception:
+                            pass
 
             # Usar loop isolado para segurança em threads de servidores web
             loop = asyncio.new_event_loop()
@@ -274,8 +310,8 @@ class NeuralTTSService:
 
             if mp3_bytes:
                 return mp3_bytes, "audio/mpeg"
-        except BaseException:
-            pass
+        except BaseException as exc:
+            print(f"[NeuralTTS] Falha edge-tts ({voice_name}): {type(exc).__name__}: {exc}")
         return b"", ""
 
 

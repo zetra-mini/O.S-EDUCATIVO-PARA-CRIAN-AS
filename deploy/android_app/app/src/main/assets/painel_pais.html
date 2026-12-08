@@ -1073,6 +1073,10 @@
             </select>
             <button type="button" class="btn btn-purple" style="padding:8px 16px;" onclick="testarVozAdmin()">🔊 Testar</button>
           </div>
+          <div id="adm-tts-preview-box" style="display:none; margin-top:8px; padding:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:10px;">
+            <div id="adm-tts-preview-msg" style="font-size:0.8rem; color:#93c5fd; font-weight:700; margin-bottom:6px;"></div>
+            <audio id="adm-tts-player" controls style="width:100%; height:36px;"></audio>
+          </div>
           <label style="color:#4ade80; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px; font-size:0.84rem;">
             <input type="checkbox" id="adm-voz-instantanea" style="width:18px; height:18px; flex:0 0 auto; margin-top:2px;" onchange="this.dataset.modificado='true'" />
             <span>⚡ Modo Voz Instantânea (0ms): fala direto na voz PT-BR do celular sem esperar áudio da nuvem (deixa a conversa com o Gemini ainda mais rápida para crianças).</span>
@@ -4099,10 +4103,56 @@
       }
     }
 
+    function _falarFallbackDispositivoPais(frase, prof) {
+      try {
+        if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.falarTexto === 'function') {
+          window.JarvisPaisBridge.falarTexto(frase, prof || '');
+          showToast('🔊 Reproduzindo prévia na voz nativa do celular!');
+          return true;
+        }
+      } catch (e) {}
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.falarTexto === 'function') {
+          window.AndroidOS.falarTexto(frase, prof || '');
+          showToast('🔊 Reproduzindo prévia na voz nativa do aparelho!');
+          return true;
+        }
+      } catch (e) {}
+      if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
+        try {
+          const u = new SpeechSynthesisUtterance(frase);
+          u.lang = 'pt-BR';
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+          showToast('🔊 Tocando prévia na voz do dispositivo.');
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
     async function testarVozAdmin() {
-      const prof = document.getElementById('adm-voice-profile').value;
-      const n = document.getElementById('adm-child-name').value.trim() || 'Campeão';
+      const profEl = document.getElementById('adm-voice-profile');
+      const nameEl = document.getElementById('adm-child-name');
+      const prof = (profEl && profEl.value) || 'jarvis_antonio';
+      const n = (nameEl && nameEl.value.trim()) || 'Campeão';
       const frase = `Olá, família! Esta é a voz do Jarvis falando com o herói ${n}!`;
+      const prevBox = document.getElementById('adm-tts-preview-box');
+      const prevMsg = document.getElementById('adm-tts-preview-msg');
+      const player = document.getElementById('adm-tts-player');
+
+      // Desbloqueia canal de áudio no gesto síncrono do clique (necessário em iOS/WebView)
+      if (player) {
+        try {
+          player.pause();
+          if (window._jarvisTtsBlobUrl) {
+            URL.revokeObjectURL(window._jarvisTtsBlobUrl);
+            window._jarvisTtsBlobUrl = '';
+          }
+          player.load();
+        } catch (e) {}
+      }
+
       showToast('🔊 Gerando amostra de voz...');
       try {
         const res = await fetch('/api/tts', {
@@ -4114,27 +4164,40 @@
           const blob = await res.blob();
           if (blob && blob.size > 100) {
             const url = URL.createObjectURL(blob);
-            const audio = new Audio(url);
-            audio.onended = () => URL.revokeObjectURL(url);
-            await audio.play();
-            return;
+            window._jarvisTtsBlobUrl = url;
+            const audioEl = player || new Audio();
+            audioEl.src = url;
+            audioEl.onended = () => {
+              if (window._jarvisTtsBlobUrl === url) {
+                URL.revokeObjectURL(url);
+                window._jarvisTtsBlobUrl = '';
+              }
+            };
+            if (prevBox) prevBox.style.display = 'block';
+            if (prevMsg) prevMsg.textContent = '🔊 Amostra de voz neural pronta:';
+            try {
+              await audioEl.play();
+              showToast('🔊 Reproduzindo voz neural selecionada!');
+              return;
+            } catch (playErr) {
+              if (prevMsg) prevMsg.textContent = '▶️ Toque no player abaixo para ouvir (bloqueio automático do navegador):';
+              _falarFallbackDispositivoPais(frase, prof);
+              return;
+            }
           }
         }
+        if (prevBox) prevBox.style.display = 'none';
         if (prof.startsWith('gemini_') && !adminConfig.has_gemini_key) {
           showToast('⚠️ Voz Gemini Studio precisa da chave Gemini salva na aba Inteligência (IA).');
           return;
         }
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(frase);
-          u.lang = 'pt-BR';
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(u);
-          showToast('🔊 Tocando prévia na voz do dispositivo.');
-        } else {
+        if (!_falarFallbackDispositivoPais(frase, prof)) {
           showToast('⚠️ Áudio neural indisponível sem internet; salve para usar no aparelho da criança.');
         }
       } catch (e) {
-        showToast('⚠️ Não foi possível reproduzir o teste de voz neste navegador.');
+        if (!_falarFallbackDispositivoPais(frase, prof)) {
+          showToast('⚠️ Não foi possível reproduzir o teste de voz neste navegador.');
+        }
       }
     }
 

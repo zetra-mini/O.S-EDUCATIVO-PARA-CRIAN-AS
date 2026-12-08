@@ -12,6 +12,7 @@ struct ParentWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.add(context.coordinator, name: "jarvisPais")
 
         let webView = WKWebView(frame: .zero, configuration: cfg)

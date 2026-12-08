@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -38,6 +39,8 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 /**
  * Aplicativo separado JARVIS Pais (controle remoto para o celular dos pais).
  * - Descobre automaticamente dispositivos JARVIS Kids OS na rede Wi-Fi (UDP 41234).
@@ -54,6 +57,10 @@ public class MainActivity extends Activity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileUploadCallback;
     private boolean mostrandoSeletor = true;
+    private TextToSpeech nativeTts;
+    private boolean nativeTtsReady = false;
+    private String pendingTtsText = null;
+    private float pendingTtsPitch = 1.0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -362,6 +369,57 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (nativeTts != null) {
+            try {
+                nativeTts.stop();
+                nativeTts.shutdown();
+            } catch (Exception ignored) {}
+            nativeTts = null;
+            nativeTtsReady = false;
+        }
+        super.onDestroy();
+    }
+
+    private void falarTextoNativo(String texto, String perfil) {
+        if (texto == null || texto.trim().isEmpty()) return;
+        final String limpo = texto.trim();
+        final String prof = perfil != null ? perfil.toLowerCase(Locale.ROOT) : "";
+        final float pitch = (prof.contains("thalita") || prof.contains("francisca") || prof.contains("leticia")
+                || prof.contains("aoede") || prof.contains("kore") || prof.contains("sulafat")) ? 1.12f : 1.0f;
+
+        mainHandler.post(() -> {
+            if (nativeTts == null) {
+                pendingTtsText = limpo;
+                pendingTtsPitch = pitch;
+                nativeTts = new TextToSpeech(MainActivity.this, status -> {
+                    if (status == TextToSpeech.SUCCESS && nativeTts != null) {
+                        nativeTtsReady = true;
+                        try {
+                            nativeTts.setLanguage(new Locale("pt", "BR"));
+                        } catch (Exception ignored) {}
+                        if (pendingTtsText != null) {
+                            String tx = pendingTtsText;
+                            float p = pendingTtsPitch;
+                            pendingTtsText = null;
+                            nativeTts.setPitch(p);
+                            nativeTts.speak(tx, TextToSpeech.QUEUE_FLUSH, null, "jarvis_pais_tts");
+                        }
+                    }
+                });
+                return;
+            }
+            if (nativeTtsReady) {
+                nativeTts.setPitch(pitch);
+                nativeTts.speak(limpo, TextToSpeech.QUEUE_FLUSH, null, "jarvis_pais_tts");
+            } else {
+                pendingTtsText = limpo;
+                pendingTtsPitch = pitch;
+            }
+        });
+    }
+
     private class PaisJsBridge {
         @JavascriptInterface
         public String obterEstadoInicial() {
@@ -462,6 +520,11 @@ public class MainActivity extends Activity {
                 Toast.makeText(MainActivity.this, "Notificacoes pausadas.", Toast.LENGTH_SHORT).show();
                 abrirTelaSeletor();
             });
+        }
+
+        @JavascriptInterface
+        public void falarTexto(String texto, String perfil) {
+            falarTextoNativo(texto, perfil);
         }
     }
 

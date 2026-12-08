@@ -416,3 +416,25 @@ def test_busca_conhecimento_seguro_rag_e_fallback(monkeypatch, tmp_path):
     assert r_err1["ok"] is False and r_err2["ok"] is False
     assert r_err2["motivo"] == "cooldown_offline_bateria"
     assert len(chamadas_falha) == 1
+
+
+def test_tts_android_edge_tts_atualizado_e_ponte_pais():
+    gradle = _ler("deploy", "android_app", "app", "build.gradle")
+    assert "edge-tts==6.1.12" not in gradle
+    assert "edge-tts>=7.2.0" in gradle
+
+    pais_java = _ler("deploy", "android_pais_app", "app", "src", "main", "java", "br", "com", "jarviskids", "pais", "MainActivity.java")
+    assert "TextToSpeech" in pais_java
+    assert "falarTexto" in pais_java
+
+    ios_swift = _ler("deploy", "ios_pais_app", "Sources", "JarvisPaisApp.swift")
+    assert "mediaTypesRequiringUserActionForPlayback" in ios_swift
+
+    html = _ler("templates", "painel_pais.html")
+    assert "adm-tts-player" in html
+    assert "_falarFallbackDispositivoPais" in html
+    assert "JarvisPaisBridge.falarTexto" in html
+
+    voz_py = _ler("voz_jarvis.py")
+    assert "SSL_CERT_FILE" in voz_py
+    assert "ssl.create_default_context" in voz_py
