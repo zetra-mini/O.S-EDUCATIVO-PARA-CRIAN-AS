@@ -213,16 +213,22 @@ class AndroidAppsManager:
                 "schedule": schedule,
             }
 
-        if int(app.get("exigir_livro") or 0) and bonus_min == 0:
+        if int(app.get("exigir_livro") or 0):
             livros = 0
+            meta_livros = 1
             try:
                 livros = int(self.media_mgr.get_books_read_today())
+                if hasattr(self.media_mgr, "get_required_books_now"):
+                    meta_livros = max(1, int(self.media_mgr.get_required_books_now()))
             except Exception:
                 livros = 0
-            if livros < 1:
+                meta_livros = 1
+            if livros < meta_livros:
                 return {
                     "allowed": False,
                     "reason": "need_book",
+                    "books_read": livros,
+                    "books_required": meta_livros,
                     "remaining_sec": restante_seg,
                     "total_sec": total_seg,
                     "used_sec": usados_seg,
@@ -381,3 +387,60 @@ class AndroidAppsManager:
             "SELECT pacote FROM apps_permitidos WHERE ativo = 1 ORDER BY LOWER(nome) ASC;"
         )
         return [r["pacote"] for r in rows]
+
+    def sincronizar_catalogo_dispositivo(self, apps_instalados: List[Dict[str, Any]]) -> int:
+        """Persiste o catálogo de apps instalados no celular da criança para aparecer no App dos Pais."""
+        if not isinstance(apps_instalados, list):
+            return 0
+        validos = []
+        for item in apps_instalados[:250]:
+            if not isinstance(item, dict):
+                continue
+            try:
+                pkg = validar_pacote(str(item.get("pacote") or ""))
+            except ValueError:
+                continue
+            nome = (str(item.get("nome") or pkg)).strip()[:80]
+            icone = validar_icone(str(item.get("icone") or ""))
+            sistema = 1 if item.get("sistema") else 0
+            oculto = 1 if item.get("oculto") else 0
+            validos.append((pkg, nome, icone, sistema, oculto))
+        if not validos:
+            return 0
+        self.db.executar_escrita("DELETE FROM catalogo_apps_android;")
+        for pkg, nome, icone, sistema, oculto in validos:
+            self.db.executar_escrita(
+                """
+                INSERT INTO catalogo_apps_android (pacote, nome, icone, sistema, oculto, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(pacote) DO UPDATE SET
+                    nome = excluded.nome,
+                    icone = CASE WHEN excluded.icone != '' THEN excluded.icone ELSE catalogo_apps_android.icone END,
+                    sistema = excluded.sistema,
+                    oculto = excluded.oculto,
+                    atualizado_em = CURRENT_TIMESTAMP;
+                """,
+                (pkg, nome, icone, sistema, oculto),
+            )
+        return len(validos)
+
+    def listar_catalogo_dispositivo(self) -> List[Dict[str, Any]]:
+        """Retorna os apps instalados no celular da criança para o Painel dos Pais remoto (Android/iOS/PC)."""
+        rows = self.db.consultar_todos(
+            """
+            SELECT pacote, nome, icone, sistema, oculto, atualizado_em
+            FROM catalogo_apps_android
+            ORDER BY sistema ASC, LOWER(nome) ASC;
+            """
+        )
+        return [
+            {
+                "pacote": r["pacote"],
+                "nome": r["nome"],
+                "icone": r.get("icone") or "",
+                "sistema": bool(r.get("sistema")),
+                "oculto": bool(r.get("oculto")),
+                "atualizado_em": r.get("atualizado_em") or "",
+            }
+            for r in rows
+        ]

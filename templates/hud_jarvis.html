@@ -2360,12 +2360,12 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=5.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=5.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=5.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=5.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=5.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=5.5.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.0.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -3562,7 +3562,7 @@
 
     // PISCAR NATURAL (BLINKING)
     setInterval(() => {
-      if (pouDormindo) return;
+      if (document.hidden || pouDormindo) return;
       const eyeLLid = document.getElementById('pou-eyelid-left');
       const eyeRLid = document.getElementById('pou-eyelid-right');
       if (eyeLLid && eyeRLid) {
@@ -4890,7 +4890,7 @@
       if (data.missoes && Array.isArray(data.missoes)) {
         missoesHeroiCache = data.missoes;
         const total = missoesHeroiCache.length;
-        const pendentes = missoesHeroiCache.filter(m => !m.cumprida).length;
+        const pendentes = missoesHeroiCache.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
         if (typeof atualizarBadgeMissoesTop === 'function') {
           atualizarBadgeMissoesTop(pendentes, total);
         }
@@ -10635,8 +10635,15 @@
       const nome = cinemaNomeCrianca();
       let tela;
       if (perm.reason === 'need_book') {
-        tela = { emoji: '📚', titulo: 'Primeiro, uma historinha!', sub: 'Depois tem desenho.',
-          fala: `${nome}, primeiro vamos ler uma historinha. Depois tem desenho!` };
+        const reqB = Number(perm.books_required || 1);
+        const readB = Number(perm.books_read || 0);
+        const faltamB = Math.max(1, reqB - readB);
+        tela = {
+          emoji: '📚',
+          titulo: faltamB > 1 ? `Leia mais ${faltamB} historinhas!` : 'Primeiro, uma historinha!',
+          sub: reqB > 1 ? `Meta progressiva de hoje: ${readB} de ${reqB} livros lidos.` : 'Depois tem desenho.',
+          fala: `${nome}, ${faltamB > 1 ? `vamos ler mais ${faltamB} historinhas` : 'primeiro vamos ler uma historinha'}. Depois tem desenho!`
+        };
       } else if (perm.reason === 'outside_schedule') {
         tela = { emoji: '🕓', titulo: 'Ainda não é hora do desenho', sub: perm.schedule ? `Hora do desenho: ${perm.schedule}` : '',
           fala: `Ainda não é hora do desenho, ${nome}. Vamos brincar de outra coisa?` };
@@ -20855,10 +20862,58 @@
     }
 
     // =========================================================================
-    // ATUALIZAÇÃO PERIÓDICA DE ESTADO EM TEMPO REAL (SINCRONIZAÇÃO PAIS ➔ HUD 2.5s)
+    // POP-UP PRIORITÁRIO GLOBAL (SOBRESSAI SOBRE QUALQUER TELA / APP / NOTIFICAÇÃO)
     // =========================================================================
-    verificarMensagensSecretas();
-    setInterval(async () => {
+    function mostrarPopUpSobrepostoJarvis(alerta) {
+      if (!alerta || !alerta.id) return;
+      const titulo = String(alerta.titulo || 'Aviso do JARVIS');
+      const mensagem = String(alerta.mensagem || '');
+      const cor = String(alerta.cor || '#00e5ff');
+      // 1. Dispara overlay nativo Android TYPE_APPLICATION_OVERLAY (aparece por cima de YouTube, Netflix e jogos!)
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.mostrarAlertaGlobal === 'function') {
+          window.AndroidOS.mostrarAlertaGlobal(titulo, mensagem, cor);
+        }
+      } catch (e) {}
+      // 2. Pop-up HTML de prioridade máxima dentro da interface (z-index máximo)
+      try {
+        const ant = document.getElementById('jarvis-alerta-topo');
+        if (ant) ant.remove();
+        const box = document.createElement('div');
+        box.id = 'jarvis-alerta-topo';
+        box.style.borderColor = cor;
+        const txt = document.createElement('div');
+        txt.className = 'jat-txt';
+        const titEl = document.createElement('div');
+        titEl.className = 'jat-tit';
+        titEl.textContent = titulo;
+        const msgEl = document.createElement('div');
+        msgEl.className = 'jat-msg';
+        msgEl.textContent = mensagem;
+        txt.appendChild(titEl);
+        txt.appendChild(msgEl);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'jat-ok';
+        btn.textContent = 'OK!';
+        btn.onclick = () => box.remove();
+        box.appendChild(txt);
+        box.appendChild(btn);
+        document.body.appendChild(box);
+        setTimeout(() => { if (box.parentNode) box.remove(); }, 8000);
+      } catch (e) {}
+      try {
+        playTone(659, 110);
+        setTimeout(() => playTone(880, 140), 130);
+        if (mensagem && !document.hidden) speak(`${titulo} ${mensagem}`);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO PERIÓDICA DE ESTADO (ECONOMIA DE BATERIA: 6s + PAUSA EM SEGUNDO PLANO)
+    // =========================================================================
+    async function sincronizarEstadoTempoRealHud() {
+      if (document.hidden) return;
       try {
         verificarMensagensSecretas();
         const res = await fetch('/api/state');
@@ -20872,6 +20927,46 @@
           }
           if (data.config.child_name) {
             appState.config.child_name = data.config.child_name;
+          }
+        }
+
+        // 1.1 SINCRONIZAÇÃO DE MISSÕES, SELO DE NOTIFICAÇÃO E TRAVA DE TELA OBRIGATÓRIA
+        if (Array.isArray(data.missoes)) {
+          missoesHeroiCache = data.missoes;
+          const totalM = missoesHeroiCache.length;
+          const pendM = missoesHeroiCache.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
+          if (typeof atualizarBadgeMissoesTop === 'function') {
+            atualizarBadgeMissoesTop(pendM, totalM);
+          }
+          if (pendM === 0) {
+            const av = document.getElementById('kid-aviso-missao');
+            if (av) av.remove();
+          }
+        }
+        if (window.KidAppShell && typeof window.KidAppShell.atualizarTravaMissao === 'function') {
+          window.KidAppShell.atualizarTravaMissao(data.missao_bloqueante || null);
+        }
+
+        // 1.2 POP-UP PRIORITÁRIO GLOBAL (TEMPO LIBERADO / MISSÃO APROVADA)
+        if (data.alerta_overlay && data.alerta_overlay.id && data.alerta_overlay.id !== window._ultimoAlertaOverlayId) {
+          const idadeSeg = (Date.now() / 1000) - Number(data.alerta_overlay.ts || 0);
+          window._ultimoAlertaOverlayId = data.alerta_overlay.id;
+          if (idadeSeg < 90) {
+            mostrarPopUpSobrepostoJarvis(data.alerta_overlay);
+          }
+        }
+
+        // 1.3 RESET REMOTO DA TRAVA DE CONFIGURAÇÕES (EXIGE PIN NOVAMENTE)
+        if (typeof data.trava_reset_seq === 'number') {
+          if (window._ultimoTravaResetSeq === undefined) {
+            window._ultimoTravaResetSeq = data.trava_reset_seq;
+          } else if (data.trava_reset_seq > window._ultimoTravaResetSeq) {
+            window._ultimoTravaResetSeq = data.trava_reset_seq;
+            try {
+              if (window.AndroidOS && typeof window.AndroidOS.liberarManutencaoPais === 'function') {
+                window.AndroidOS.liberarManutencaoPais(0);
+              }
+            } catch (e) {}
           }
         }
 
@@ -20915,23 +21010,24 @@
         if (data.media_permission) {
           appState.media_permission = data.media_permission;
           if (data.media_permission.allowed) {
-            // Avisa "chegou a hora do desenho" uma vez por dia local (evita virar o dia cedo em UTC)
             const _agora = new Date();
             const hoje = `${_agora.getFullYear()}-${String(_agora.getMonth() + 1).padStart(2, '0')}-${String(_agora.getDate()).padStart(2, '0')}`;
             const janelaKey = `${hoje}_${data.config ? data.config.media_start_time : ''}_${data.config ? data.config.media_end_time : ''}`;
             let jaAvisou = window._cinemaNotificadoKey === janelaKey;
             try { jaAvisou = jaAvisou || localStorage.getItem('jarvis_aviso_desenho') === janelaKey; } catch (e) {}
-            const atividadeAberta = document.getElementById('activity-modal')?.classList.contains('open')
-              || !!document.querySelector('.kid-page.open');
-            if (!jaAvisou && !atividadeAberta && !cinemaAssistindo()) {
+            if (!jaAvisou && !cinemaAssistindo()) {
               window._cinemaNotificadoKey = janelaKey;
               try { localStorage.setItem('jarvis_aviso_desenho', janelaKey); } catch (e) {}
+              mostrarPopUpSobrepostoJarvis({
+                id: Date.now(),
+                titulo: '🎬 Hora do Desenho Liberada!',
+                mensagem: `${cinemaNomeCrianca()}, chegou a hora do desenho! Toque em Desenhos para assistir!`,
+                cor: '#00e5ff'
+              });
               const relModal = document.getElementById('media-time-release-modal');
               if (relModal && relModal.style.display !== 'flex') {
                 relModal.style.display = 'flex';
-                pararTodosAudiosESpeech();
-                playTone(587, 100);
-                speak(`${cinemaNomeCrianca()}, chegou a hora do desenho! Quer assistir agora?`);
+                relModal.style.zIndex = '2147483640';
               }
             }
           } else {
@@ -20942,10 +21038,8 @@
             if (cinemaNativoAtivo) {
               // Celular: o cronômetro do Android cuida do fim e traz o Jarvis de volta
             } else if (cinemaActiveSession || (cinemaPopupWin && !cinemaPopupWin.closed)) {
-              // Assistindo e o tempo acabou (ou os pais travaram): fecha o vídeo
               encerrarSessaoCinema(true);
             } else if (isCinemaModalAberto() && document.querySelector('#cinema-kid .cine-opcoes')) {
-              // Estava escolhendo o desenho e deixou de poder: mostra o porquê
               renderCinemaKid();
             }
           }
@@ -20961,7 +21055,12 @@
           dispararIntervencaoSosLocal(data.sos_action);
         }
       } catch (e) {}
-    }, 2500);
+    }
+    verificarMensagensSecretas();
+    setInterval(sincronizarEstadoTempoRealHud, 6000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) sincronizarEstadoTempoRealHud();
+    });
 
     let alarmeSomInterval = null;
 
@@ -21400,50 +21499,39 @@
 
     function cumprirMissaoKiosk(id) {
       const m = (missoesHeroiCache || []).find(x => x.id === id);
-      if (!m || m.cumprida) return;
+      if (!m || m.cumprida || m.aguardando_aprovacao) return;
 
       const childName = (appState.config && appState.config.child_name) || 'Campeão';
       const moedas = m.recompensa_moedas || 5;
 
-      // 1. Efeitos imediatos em 0ms (Web Audio API + Dopamina de Confetes)
-      playCelebrationFanfare();
-      playSfxCoin();
-      dispararConfetesDopamina(90);
-      dispararChuvaCoracoes(70);
+      playTone(587, 100);
+      setTimeout(() => playTone(784, 140), 120);
 
-      // 2. Atualização imediata do cache local
-      const agora = new Date();
-      const horaStr = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-      m.cumprida = 1;
-      m.hora_cumprida = horaStr;
+      m.aguardando_aprovacao = 1;
+      showToast(`📨 Papai e mamãe avisados! Aguardando confirmação para ganhar +${moedas} moedas.`);
 
-      // 3. Atualização imediata do pote no DOM
-      const pEl = document.getElementById('pote-fichas-val');
-      if (pEl) pEl.textContent = parseInt(pEl.textContent || '0') + moedas;
-      showToast(`🎉 Missão Concluída! +${moedas} Moedas de Ouro no Pote!`);
-
-      // 4. Re-renderização imediata da tela
       const b = document.getElementById('modal-body');
       if (b) renderMissoesHeroiView(b, false);
 
-      // 5. Narrar mensagem vibrante do Jarvis
-      const pendentesApos = (missoesHeroiCache || []).filter(x => !x.cumprida).length;
+      const pendentesApos = (missoesHeroiCache || []).filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
+      atualizarBadgeMissoesTop(pendentesApos, (missoesHeroiCache || []).length);
       if (pendentesApos === 0) {
-        speak(`Incrível, super campeão ${childName}! Você cumpriu a missão ${m.titulo} e ganhou ${moedas} moedas! E você completou todas as missões de rotina de hoje! Parabéns!`);
-      } else {
-        speak(`Parabéns, ${childName}! Você cumpriu a missão ${m.titulo} e ganhou ${moedas} moedas de ouro para o seu cofrinho! Restam apenas ${pendentesApos} missões!`);
+        const av = document.getElementById('kid-aviso-missao');
+        if (av) av.remove();
       }
 
-      // 6. Sincronização assíncrona com o backend
+      speak(`Legal, ${childName}! Avisei o papai e a mamãe que você terminou ${m.titulo}! Assim que eles aprovarem, as ${moedas} moedas entram no seu cofre!`);
+
       fetch('/api/missoes/cumprir', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ missao_id: id })
       }).then(res => res.json()).then(d => {
-        if (d && d.novo_saldo !== undefined && pEl) {
-          pEl.textContent = d.novo_saldo;
+        if (d && d.novo_saldo !== undefined) {
+          const pEl = document.getElementById('pote-fichas-val');
+          if (pEl) pEl.textContent = d.novo_saldo;
         }
-      }).catch(err => console.warn('Erro ao sincronizar missão cumprida:', err));
+      }).catch(err => console.warn('Erro ao sincronizar missão:', err));
     }
 
     // =========================================================================
@@ -21662,11 +21750,11 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=5.5.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=5.5.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=5.5.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=5.5.0"></script>
-  <script src="/static/mobile/kid_apps.js?v=5.5.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=5.5.0"></script>
+  <script src="/static/mobile/kid_games.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.0.0"></script>
 </body>
 </html>

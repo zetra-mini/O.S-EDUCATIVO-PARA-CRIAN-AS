@@ -60,6 +60,7 @@ from banco_dados import (
     adicionar_missao_rotina,
     cumprir_missao_rotina,
     db,
+    definir_trava_missao_rotina,
     excluir_desenho_arte,
     excluir_missao_rotina,
     limpar_logs,
@@ -70,10 +71,13 @@ from banco_dados import (
     listar_missoes_rotina,
     limpar_missoes_cumpridas,
     obter_logs,
+    obter_missao_bloqueante_hoje,
     obter_resumo_progresso_idiomas,
+    reabrir_missao_rotina,
     registrar_atividade_linha_tempo,
     registrar_log,
     salvar_desenho_arte,
+    sinalizar_missao_crianca,
 )
 from biblioteca_livros import BOOKS, library_mgr
 from clima_estacoes import weather_mgr
@@ -128,8 +132,21 @@ def _tempo_tela_pode(alvo: str, minutos: int):
 def _tempo_tela_aplicar(alvo: str, minutos: int):
     if alvo == "desenhos":
         media_mgr.grant_bonus_minutes(minutos)
+        _disparar_alerta_overlay(
+            "🎬 Tempo de Tela Liberado!",
+            f"Você ganhou +{minutos} min de desenhos! Aproveite!",
+            cor="#00e5ff",
+            tipo="tempo_liberado",
+        )
     else:
-        apps_mgr.conceder_bonus(alvo, minutos)
+        item = apps_mgr.conceder_bonus(alvo, minutos)
+        nome_app = (item or {}).get("nome") or alvo
+        _disparar_alerta_overlay(
+            "📱 Tempo de App Liberado!",
+            f"Você ganhou +{minutos} min em {nome_app}!",
+            cor="#22c55e",
+            tipo="tempo_liberado",
+        )
 
 
 token_mgr.tempo_tela = {"pode": _tempo_tela_pode, "aplicar": _tempo_tela_aplicar}
@@ -249,7 +266,23 @@ REMOTE_STATE = {
     "ultimo_tipo_alarme": None,
     "ultimo_alarme_concluido": None,
     "ultimo_recado_visto": None,
+    "alerta_overlay": None,
+    "trava_reset_seq": 0,
 }
+
+
+def _disparar_alerta_overlay(titulo: str, mensagem: str, cor: str = "#00e5ff", tipo: str = "alerta") -> Dict[str, Any]:
+    """Enfileira pop-up prioritário que sobresai sobre qualquer tela/app aberto na criança."""
+    alerta = {
+        "id": int(time.time() * 1000),
+        "titulo": str(titulo or "Aviso do JARVIS")[:90],
+        "mensagem": str(mensagem or "")[:220],
+        "cor": str(cor or "#00e5ff")[:16],
+        "tipo": str(tipo or "alerta")[:32],
+        "ts": time.time(),
+    }
+    REMOTE_STATE["alerta_overlay"] = alerta
+    return alerta
 
 
 def get_local_ip() -> str:
@@ -784,12 +817,15 @@ def api_state(request: Request):
                 "has_openai_key": bool(brain.get_effective_openai_key()),
                 "ollama_url": brain.config.get("ollama_url", "http://127.0.0.1:11434"),
                 "ollama_model": brain.config.get("ollama_model", "llama3.2:1b"),
+                "llama_local_url": brain.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions"),
+                "llama_local_model": brain.config.get("llama_local_model", "qwen2.5-1.5b-instruct-q4_k_m.gguf"),
                 "opencode_model": brain.config.get("opencode_model", "google/gemini-2.0-flash"),
                 "opencode_server": brain.config.get("opencode_server", ""),
                 "media_start_time": brain.config.get("media_start_time", "16:00"),
                 "media_end_time": brain.config.get("media_end_time", "17:00"),
                 "media_daily_minutes": brain.config.get("media_daily_minutes", 25),
                 "require_book_before_media": brain.config.get("require_book_before_media", True),
+                "book_difficulty_step": int(brain.config.get("book_difficulty_step", 1) or 1),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
                 "voice_enabled": brain.config.get("voice_enabled", True),
                 "youtube_url": brain.config.get("youtube_url", "https://www.youtubekids.com"),
@@ -807,6 +843,8 @@ def api_state(request: Request):
             "sos_action": REMOTE_STATE["sos_action"],
             "media_permission": perm,
             "books_read_today": media_mgr.get_books_read_today(),
+            "livros_necessarios": media_mgr.get_required_books_now(),
+            "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),
             "books": library_mgr.obter_todos_os_livros(),
             "voice_profiles": {k: v["label"] for k, v in VOICE_PROFILES.items()},
             "pet": pet_mgr.obter_status(),
@@ -814,10 +852,13 @@ def api_state(request: Request):
             "clima": weather_mgr.obter_clima_atual(),
             "calendario": calendar_mgr.obter_evento_hoje(),
             "alarme": REMOTE_STATE.get("alarme"),
+            "alerta_overlay": REMOTE_STATE.get("alerta_overlay"),
+            "trava_reset_seq": int(REMOTE_STATE.get("trava_reset_seq", 0)),
             "ultimo_alarme_concluido": REMOTE_STATE.get("ultimo_alarme_concluido"),
             "ultimo_recado_visto": REMOTE_STATE.get("ultimo_recado_visto"),
             "bateria": bat,
             "missoes": listar_missoes_rotina(),
+            "missao_bloqueante": obter_missao_bloqueante_hoje(),
         }
     )
 
@@ -1566,11 +1607,19 @@ def api_tts(request: Request):
 def api_provider_test(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    data = request.json or {}
-    provider = data.get("provider", "gemini")
-    key = data.get("api_key", "").strip()
-    model = data.get("model", "").strip()
-    url = data.get("ollama_url", "").strip()
+    try:
+        data = request.json or {}
+    except Exception:
+        data = {}
+    if not data and getattr(request, "body", None):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+        except Exception:
+            data = {}
+    provider = str(data.get("provider", "gemini") or "gemini").strip()
+    key = str(data.get("api_key", "") or "").strip()
+    model = str(data.get("model", "") or "").strip()
+    url = str(data.get("llama_local_url") or data.get("ollama_url") or data.get("url") or "").strip()
 
     ok, msg = brain.test_provider(provider, key, model, url)
     if ok:
@@ -1591,6 +1640,11 @@ def api_provider_test(request: Request):
                 brain.config["ollama_url"] = url
             if model:
                 brain.config["ollama_model"] = model
+        elif p == "llama_local":
+            if url:
+                brain.config["llama_local_url"] = url
+            if model:
+                brain.config["llama_local_model"] = model
         brain.config["active_provider"] = p
         brain.config["mode"] = p
         brain.save_config()
@@ -1625,6 +1679,8 @@ def api_config(request: Request):
         "opencode_cli_path",
         "ollama_url",
         "ollama_model",
+        "llama_local_url",
+        "llama_local_model",
         "gemini_model",
         "openai_model",
         "groq_model",
@@ -1633,6 +1689,7 @@ def api_config(request: Request):
         "media_end_time",
         "media_daily_minutes",
         "require_book_before_media",
+        "book_difficulty_step",
         "jogos_avancados",
         "netflix_url",
         "youtube_url",
@@ -1660,6 +1717,12 @@ def api_config(request: Request):
         brain.config.get("geo_estado", "São Paulo"),
         brain.config.get("geo_pais", "Brasil")
     )
+
+    if "book_difficulty_step" in brain.config:
+        try:
+            brain.config["book_difficulty_step"] = max(0, min(3, int(brain.config["book_difficulty_step"])))
+        except (TypeError, ValueError):
+            brain.config["book_difficulty_step"] = 1
 
     if "gemini_api_key" in data and str(data["gemini_api_key"]).strip():
         brain.config["gemini_api_key"] = str(data["gemini_api_key"]).strip()
@@ -1767,13 +1830,53 @@ def api_media_tick(request: Request):
 
 
 @app.route("/api/media/bonus", methods=["POST"])
+@app.route("/api/admin/media/bonus", methods=["POST"])
 def api_media_bonus(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
     mins = int(data.get("minutes", 15))
     novo_bonus = media_mgr.grant_bonus_minutes(mins)
-    return json_response({"ok": True, "added": mins, "total_bonus": novo_bonus})
+    _disparar_alerta_overlay(
+        "🎬 Tempo de Tela Liberado!",
+        f"Papai/Mamãe liberou +{mins} minutos de desenhos! Divirta-se!",
+        cor="#00e5ff",
+        tipo="tempo_liberado",
+    )
+    return json_response({
+        "ok": True,
+        "added": mins,
+        "total_bonus": novo_bonus,
+        "livros_necessarios": media_mgr.get_required_books_now(),
+        "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),
+    })
+
+
+@app.route("/api/admin/media/resetar_dificuldade", methods=["POST"])
+def api_admin_media_resetar_dificuldade(request: Request):
+    """Zera a progressão de dificuldade de livros de hoje (volta para 1 livro)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    media_mgr.reset_difficulty_today()
+    return json_response({
+        "ok": True,
+        "livros_necessarios": media_mgr.get_required_books_now(),
+        "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),
+        "mensagem": "Meta progressiva de livros resetada para 1 livro hoje!",
+    })
+
+
+@app.route("/api/admin/trava/reset", methods=["POST"])
+def api_admin_trava_reset(request: Request):
+    """Força o aparelho da criança a exigir o PIN imediatamente ao tentar abrir Configurações."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    REMOTE_STATE["trava_reset_seq"] = int(REMOTE_STATE.get("trava_reset_seq", 0)) + 1
+    return json_response({
+        "ok": True,
+        "trava_reset_seq": REMOTE_STATE["trava_reset_seq"],
+        "mensagem": "Trava das Configurações reativada! O PIN será exigido novamente.",
+    })
 
 
 @app.route("/api/media/zerar", methods=["POST"])
@@ -1821,7 +1924,23 @@ def api_admin_apps_listar(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     apps = apps_mgr.listar_apps_admin()
-    return json_response({"ok": True, "apps": apps, "pacotes_ativos": apps_mgr.pacotes_liberados()})
+    return json_response({
+        "ok": True,
+        "apps": apps,
+        "pacotes_ativos": apps_mgr.pacotes_liberados(),
+        "catalogo_dispositivo": apps_mgr.listar_catalogo_dispositivo(),
+    })
+
+
+@app.route("/api/admin/apps/catalogo_local", methods=["POST"])
+def api_admin_apps_catalogo_local(request: Request):
+    """Recebe do aparelho Android da criança (loopback) a lista de apps instalados para exibir no app remoto dos pais."""
+    if not _is_loopback_request(request):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente no aparelho da criança."}, status_code=403)
+    data = request.json or {}
+    lista = data.get("apps") if isinstance(data, dict) else []
+    qtd = apps_mgr.sincronizar_catalogo_dispositivo(lista if isinstance(lista, list) else [])
+    return json_response({"ok": True, "sincronizados": qtd})
 
 
 @app.route("/api/admin/apps/salvar", methods=["POST"])
@@ -1862,10 +1981,18 @@ def api_admin_apps_bonus(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
+    mins = int(data.get("minutes", 15))
     try:
-        item = apps_mgr.conceder_bonus(data.get("pacote", ""), data.get("minutes", 15))
+        item = apps_mgr.conceder_bonus(data.get("pacote", ""), mins)
     except ValueError as exc:
         return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    nome_app = (item or {}).get("nome") or data.get("pacote", "App")
+    _disparar_alerta_overlay(
+        "📱 Tempo de App Liberado!",
+        f"Papai/Mamãe liberou +{mins} min em {nome_app}!",
+        cor="#22c55e",
+        tipo="tempo_liberado",
+    )
     return json_response({"ok": True, "app": item})
 
 
@@ -2499,18 +2626,112 @@ def api_hardware_manutencao(request: Request):
 @app.route("/api/missoes", methods=["GET"])
 def api_missoes_kiosk(request: Request):
     """Lista missões ativas e status de hoje para o Kiosk do Campeão."""
-    return json_response({"ok": True, "missoes": listar_missoes_rotina()})
+    return json_response({
+        "ok": True,
+        "missoes": listar_missoes_rotina(),
+        "missao_bloqueante": obter_missao_bloqueante_hoje(),
+    })
 
 
 @app.route("/api/missoes/cumprir", methods=["POST"])
 def api_missoes_cumprir(request: Request):
-    """Marca uma missão como concluída pelo Campeão no Kiosk e premia com moedas."""
+    """
+    Criança avisa no Kiosk que realizou uma missão -> entra em aguardando aprovação dos pais
+    e dispara notificação para o app JARVIS Pais.
+    Somente pais autenticados (ou via /api/admin/missoes/aprovar) podem concluir e liberar tela/moedas.
+    """
     data = request.json or {}
     missao_id = data.get("missao_id") or data.get("id")
     if not missao_id:
         return json_response({"ok": False, "erro": "ID da missão não informado."}, status_code=400)
-    resultado = cumprir_missao_rotina(int(missao_id))
+
+    if data.get("aprovado_pelos_pais") is True and esta_autenticado_admin(request):
+        res = cumprir_missao_rotina(int(missao_id))
+        if res.get("ok"):
+            _disparar_alerta_overlay(
+                "🎉 Missão Aprovada!",
+                f"Parabéns! +{res.get('recompensa', 0)} moedas no seu cofre!",
+                cor="#22c55e",
+                tipo="missao_aprovada",
+            )
+        return json_response(res)
+
+    resultado = sinalizar_missao_crianca(int(missao_id))
+    if resultado.get("ok"):
+        titulo = resultado.get("titulo") or "Missão"
+        trava_txt = " (🔒 tela travada aguardando liberação)" if resultado.get("trava_tela") else ""
+        try:
+            eventos_mgr.registrar(
+                "MISSAO_AGUARDANDO",
+                f"⏳ Missão feita: {titulo}",
+                f"{brain.name} avisou que terminou '{titulo}'{trava_txt}. Aprove no Painel dos Pais!",
+                aba_destino="missoes",
+                dados={"missao_id": int(missao_id), "trava_tela": bool(resultado.get("trava_tela"))},
+            )
+        except Exception:
+            pass
     return json_response(resultado)
+
+
+@app.route("/api/admin/missoes/aprovar", methods=["POST"])
+def api_admin_missoes_aprovar(request: Request):
+    """Pais confirmam que a criança cumpriu a missão, creditando moedas e destravando a tela."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    missao_id = data.get("missao_id") or data.get("id")
+    if not missao_id:
+        return json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
+    res = cumprir_missao_rotina(int(missao_id))
+    if res.get("ok"):
+        msg = f"Parabéns! Você ganhou +{res.get('recompensa', 0)} moedas!"
+        if res.get("liberou_tela"):
+            msg = f"Tela liberada! Você ganhou +{res.get('recompensa', 0)} moedas!"
+        _disparar_alerta_overlay(
+            "🎉 Missão Confirmada!",
+            msg,
+            cor="#22c55e",
+            tipo="missao_aprovada",
+        )
+    res["missoes"] = listar_missoes_rotina()
+    res["missao_bloqueante"] = obter_missao_bloqueante_hoje()
+    return json_response(res)
+
+
+@app.route("/api/admin/missoes/reabrir", methods=["POST"])
+def api_admin_missoes_reabrir(request: Request):
+    """Pais devolvem uma missão para 'pendente' caso a criança ainda não tenha cumprido."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    missao_id = data.get("missao_id") or data.get("id")
+    if not missao_id:
+        return json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
+    res = reabrir_missao_rotina(int(missao_id))
+    return json_response({
+        "ok": bool(res.get("ok")) if isinstance(res, dict) else bool(res),
+        "missoes": listar_missoes_rotina(),
+        "missao_bloqueante": obter_missao_bloqueante_hoje(),
+    })
+
+
+@app.route("/api/admin/missoes/trava", methods=["POST"])
+def api_admin_missoes_trava(request: Request):
+    """Pais escolhem se uma missão trava a tela do aparelho até ser aprovada."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    missao_id = data.get("missao_id") or data.get("id")
+    if not missao_id:
+        return json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
+    trava = bool(data.get("trava_tela", False))
+    ok = definir_trava_missao_rotina(int(missao_id), trava)
+    return json_response({
+        "ok": ok,
+        "trava_tela": trava,
+        "missoes": listar_missoes_rotina(),
+        "missao_bloqueante": obter_missao_bloqueante_hoje(),
+    })
 
 
 @app.route("/api/missoes/limpar", methods=["POST"])
@@ -2539,12 +2760,29 @@ def api_admin_missoes(request: Request):
         recompensa = int(data.get("recompensa_moedas", 5))
         icone = str(data.get("icone", "⭐")).strip()
         categoria = str(data.get("categoria", "Geral")).strip()
+        trava_tela = bool(data.get("trava_tela", False))
         if not titulo:
             return json_response({"ok": False, "erro": "Título da missão obrigatório."}, status_code=400)
-        novo_id = adicionar_missao_rotina(titulo, descricao, recompensa, icone, categoria)
+        novo_id = adicionar_missao_rotina(titulo, descricao, recompensa, icone, categoria, trava_tela=trava_tela)
         registrar_atividade_linha_tempo("missao", f"Papai/Mamãe adicionou nova missão: {titulo}", f"Recompensa: +{recompensa} moedas", icone)
-        return json_response({"ok": True, "id": novo_id, "mensagem": "Missão criada com sucesso!"})
-    return json_response({"ok": True, "missoes": listar_missoes_rotina()})
+        if trava_tela:
+            _disparar_alerta_overlay(
+                "🔒 Missão Obrigatória dos Pais!",
+                f"{icone} {titulo} — faça e peça para papai ou mamãe liberar!",
+                cor="#f59e0b",
+                tipo="missao_trava",
+            )
+        return json_response({
+            "ok": True,
+            "id": novo_id,
+            "trava_tela": trava_tela,
+            "mensagem": "Missão criada com sucesso!",
+        })
+    return json_response({
+        "ok": True,
+        "missoes": listar_missoes_rotina(),
+        "missao_bloqueante": obter_missao_bloqueante_hoje(),
+    })
 
 
 @app.route("/api/admin/missoes/limpar", methods=["POST"])
@@ -2610,13 +2848,39 @@ def api_ia_classificar_desenho(request: Request):
 
 @app.route("/api/ia/status", methods=["GET"])
 def api_ia_status(request: Request):
-    """Retorna o status do motor de inteligência artificial de borda (TFLite/Edge)."""
+    """Retorna o status do motor de inteligência artificial de borda (TFLite/Edge + llama.cpp)."""
     try:
         from ai_edge_engine import edge_engine
         return json_response(edge_engine.obter_status())
     except Exception as e:
         registrar_log("ERRO", "ia_edge", f"Erro ao consultar status da IA local: {e}")
         return json_response({"ok": False, "erro": "Erro interno ao consultar motor local."}, status_code=500)
+
+
+@app.route("/api/edge/pausar_llama", methods=["POST"])
+def api_edge_pausar_llama(request: Request):
+    """Pausa o llama-server local antes de abrir YouTube Kids/Netflix/apps para preservar RAM na MIUI."""
+    if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente ou para pais."}, status_code=403)
+    try:
+        from ai_edge_engine import edge_engine
+        res = edge_engine.pausar_llama_para_app_externo()
+        return json_response({"ok": True, **res})
+    except Exception as e:
+        return json_response({"ok": False, "erro": str(e)}, status_code=500)
+
+
+@app.route("/api/edge/retomar_llama", methods=["POST"])
+def api_edge_retomar_llama(request: Request):
+    """Reativa o llama-server sob demanda ao voltar para o JARVIS."""
+    if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente ou para pais."}, status_code=403)
+    try:
+        from ai_edge_engine import edge_engine
+        res = edge_engine.retomar_llama_sob_demanda()
+        return json_response({"ok": True, **res})
+    except Exception as e:
+        return json_response({"ok": False, "erro": str(e)}, status_code=500)
 
 
 @app.route("/api/admin/arte", methods=["GET"])

@@ -41,6 +41,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -62,6 +66,8 @@ public class AndroidBridge implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor accelerometer;
     private long ultimoShakeMs = 0L;
+    private volatile String ultimoPacoteExterno = "";
+    private volatile long ultimaSincronizacaoCatalogoMs = 0L;
 
     public AndroidBridge(Activity activity, WebView webView) {
         this.activity = activity;
@@ -99,10 +105,81 @@ public class AndroidBridge implements SensorEventListener {
     public void onResume() {
         try {
             if (sensorManager != null && accelerometer != null) {
-                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+                // SENSOR_DELAY_NORMAL (~5 Hz) economiza muita bateria mantendo detecção de chacoalhar
+                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_NORMAL);
             }
         } catch (Exception ignored) {
         }
+    }
+
+    public String consumirUltimoPacoteExterno() {
+        String p = ultimoPacoteExterno;
+        ultimoPacoteExterno = "";
+        return p;
+    }
+
+    public void notificarLlamaEdge(final String servidorBase, final boolean pausar) {
+        new Thread(() -> {
+            HttpURLConnection con = null;
+            try {
+                String base = (servidorBase != null && servidorBase.startsWith("http"))
+                        ? (servidorBase.endsWith("/") ? servidorBase.substring(0, servidorBase.length() - 1) : servidorBase)
+                        : "http://127.0.0.1:8000";
+                String ep = pausar ? "/api/edge/pausar_llama" : "/api/edge/retomar_llama";
+                con = (HttpURLConnection) new URL(base + ep).openConnection();
+                con.setRequestMethod("POST");
+                con.setConnectTimeout(1500);
+                con.setReadTimeout(1500);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream os = con.getOutputStream()) {
+                    os.write("{}".getBytes(StandardCharsets.UTF_8));
+                }
+                con.getResponseCode();
+            } catch (Exception ignored) {
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        }, "JarvisLlamaEdgeSync").start();
+    }
+
+    public void sincronizarCatalogoAppsComServidor(final boolean forcar) {
+        long agora = System.currentTimeMillis();
+        if (!forcar && (agora - ultimaSincronizacaoCatalogoMs) < 300000L) {
+            return;
+        }
+        ultimaSincronizacaoCatalogoMs = agora;
+        new Thread(() -> {
+            HttpURLConnection con = null;
+            try {
+                String appsJson = listarAppsInstalados();
+                JSONObject payload = new JSONObject();
+                payload.put("apps", new JSONArray(appsJson));
+                con = (HttpURLConnection) new URL("http://127.0.0.1:8000/api/admin/apps/catalogo_local").openConnection();
+                con.setRequestMethod("POST");
+                con.setConnectTimeout(4000);
+                con.setReadTimeout(6000);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream os = con.getOutputStream()) {
+                    os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                con.getResponseCode();
+            } catch (Exception ignored) {
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        }, "JarvisSyncCatalogoApps").start();
+    }
+
+    @JavascriptInterface
+    public void sincronizarCatalogoAppsAgora() {
+        sincronizarCatalogoAppsComServidor(true);
+    }
+
+    @JavascriptInterface
+    public void mostrarAlertaGlobal(String titulo, String mensagem, String corHex) {
+        OverlayAlertaHelper.mostrar(activity, titulo, mensagem, corHex);
     }
 
     public void onPause() {
@@ -342,6 +419,8 @@ public class AndroidBridge implements SensorEventListener {
             for (String pkg : candidatos) {
                 Intent launch = pm.getLaunchIntentForPackage(pkg);
                 if (launch != null) {
+                    notificarLlamaEdge("http://127.0.0.1:8000", true);
+                    ultimoPacoteExterno = pkg;
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     activity.startActivity(launch);
                     return true;
@@ -401,8 +480,10 @@ public class AndroidBridge implements SensorEventListener {
         }
         abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         final Intent intentFinal = abrir;
+        notificarLlamaEdge(servidor, true);
+        ultimoPacoteExterno = pacote;
         try {
-            CinemaService.iniciar(activity, nome, segundos, servidor);
+            CinemaService.iniciar(activity, pacote, nome, segundos, servidor);
         } catch (Exception e) {
             return false;
         }
@@ -443,7 +524,7 @@ public class AndroidBridge implements SensorEventListener {
         if (drawable == null) return "";
         Bitmap bmp = null;
         try {
-            final int size = 48;
+            final int size = 36;
             bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bmp);
             drawable.setBounds(0, 0, size, size);
@@ -785,11 +866,15 @@ public class AndroidBridge implements SensorEventListener {
     public String getStatusTravaConfig() {
         JSONObject obj = new JSONObject();
         try {
-            obj.put("ativo", AppLockMonitorService.isAtivo(activity));
+            boolean ativa = AppLockMonitorService.isAtivo(activity);
+            int manutSeg = AppLockMonitorService.tempoRestanteLiberacaoSeg();
+            obj.put("ativo", ativa);
+            obj.put("ativa", ativa);
             obj.put("rodando", AppLockMonitorService.isRodando());
             obj.put("permissao_uso", AppLockMonitorService.temPermissaoUso(activity));
             obj.put("permissao_sobrepor", AppLockMonitorService.temPermissaoSobrepor(activity));
-            obj.put("manutencao_seg", AppLockMonitorService.tempoRestanteLiberacaoSeg());
+            obj.put("manutencao_seg", manutSeg);
+            obj.put("manutencao_restante_seg", manutSeg);
         } catch (Exception ignored) {
         }
         return obj.toString();
@@ -849,6 +934,8 @@ public class AndroidBridge implements SensorEventListener {
         if (launch == null) return false;
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         final Intent intentFinal = launch;
+        notificarLlamaEdge(servidor, true);
+        ultimoPacoteExterno = pkg;
 
         try {
             CinemaService.iniciarApp(activity, pkg, titulo, segundos, servidor);

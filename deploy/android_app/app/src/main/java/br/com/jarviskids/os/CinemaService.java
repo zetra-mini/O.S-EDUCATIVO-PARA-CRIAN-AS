@@ -1,5 +1,6 @@
 package br.com.jarviskids.os;
 
+import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -98,9 +99,13 @@ public class CinemaService extends Service {
     }
 
     public static void iniciar(Context ctx, String nome, int segundos, String servidor) {
+        iniciar(ctx, "", nome, segundos, servidor);
+    }
+
+    public static void iniciar(Context ctx, String pacote, String nome, int segundos, String servidor) {
         Intent i = new Intent(ctx, CinemaService.class);
         i.putExtra(EXTRA_MODO, MODO_CINEMA);
-        i.putExtra(EXTRA_PACOTE, "");
+        i.putExtra(EXTRA_PACOTE, pacote != null ? pacote.trim() : "");
         i.putExtra(EXTRA_NOME, nome);
         i.putExtra(EXTRA_SEGUNDOS, segundos);
         i.putExtra(EXTRA_SERVIDOR, servidor);
@@ -108,6 +113,21 @@ public class CinemaService extends Service {
             ctx.startForegroundService(i);
         } else {
             ctx.startService(i);
+        }
+    }
+
+    /** Encerra processos em segundo plano de um app liberado para preservar RAM e bateria na MIUI/Android. */
+    public static void encerrarAppEmSegundoPlano(Context ctx, String pacote) {
+        if (ctx == null || pacote == null) return;
+        String pkg = pacote.trim();
+        if (pkg.isEmpty() || pkg.equals(ctx.getPackageName())) return;
+        if (pkg.startsWith("com.android.systemui") || pkg.equals("android")) return;
+        try {
+            ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                am.killBackgroundProcesses(pkg);
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -215,11 +235,11 @@ public class CinemaService extends Service {
         }
         if (!avisouDoisMinutos && restante <= 120) {
             avisouDoisMinutos = true;
-            if (MODO_APP.equals(modo)) {
-                falar("Faltam dois minutinhos para acabar o tempo no " + nome + "!");
-            } else {
-                falar("Faltam dois minutinhos para acabar o desenho!");
-            }
+            String avisoTxt = MODO_APP.equals(modo)
+                    ? ("Faltam dois minutinhos para acabar o tempo no " + nome + "!")
+                    : "Faltam dois minutinhos para acabar o desenho!";
+            falar(avisoTxt);
+            OverlayAlertaHelper.mostrar(this, "⏰ Faltam 2 minutos!", avisoTxt, "#F59E0B");
         }
         atualizarNotificacao();
         handler.postDelayed(this::passo, Math.min(INTERVALO_MS, restante * 1000L + 300L));
@@ -235,12 +255,17 @@ public class CinemaService extends Service {
         } else {
             falar("O desenho acabou! Vamos voltar para o Jarvis.");
         }
+        final String tituloFim = MODO_APP.equals(modo) ? ("⏰ Tempo acabou: " + nome) : "⏰ O desenho acabou!";
+        OverlayAlertaHelper.mostrar(this, tituloFim, "Voltando para o JARVIS para economizar energia!", "#EF4444");
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            String tituloFim = MODO_APP.equals(modo) ? ("⏰ Tempo acabou: " + nome) : "⏰ O desenho acabou!";
             nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, "Toque para voltar para o Jarvis.", false, evFim));
         }
         trazerJarvisParaFrente(evFim);
+        final String pkgParaFechar = pacote;
+        if (pkgParaFechar != null && !pkgParaFechar.isEmpty()) {
+            handler.postDelayed(() -> encerrarAppEmSegundoPlano(getApplicationContext(), pkgParaFechar), 1200L);
+        }
         notificarFimAosPais();
         // espera a voz terminar antes de desligar o serviço
         handler.postDelayed(this::stopSelf, 4500L);

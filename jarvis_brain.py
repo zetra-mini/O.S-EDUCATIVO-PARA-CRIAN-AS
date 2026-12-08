@@ -56,6 +56,9 @@ DEFAULT_CONFIG = {
     "prefer_neural_voice": True,
     "ollama_url": "http://127.0.0.1:11434",
     "ollama_model": "llama3.2:1b",
+    "llama_local_url": "http://127.0.0.1:8081/v1/chat/completions",
+    "llama_local_model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "book_difficulty_step": 1,
     "voice_enabled": True,
     "media_start_time": "16:00",
     "media_end_time": "17:00",
@@ -1185,6 +1188,18 @@ class JarvisBrain:
             if ans_local:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
 
+        elif prov == "llama_local":
+            from ai_edge_engine import edge_engine
+            ep = str(self.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions") or "")
+            res_edge = edge_engine.consultar_llama_local(framed_input, nome_crianca=self.name, endpoint=ep)
+            if res_edge.get("ok") and res_edge.get("reply"):
+                return self.sanitizar_resposta_infantil(res_edge["reply"]), "llama_local"
+            if self.get_effective_gemini_key():
+                ans_gem = self._call_gemini_interactions(framed_input)
+                if ans_gem:
+                    return self.sanitizar_resposta_infantil(ans_gem), "gemini"
+            return self.sanitizar_resposta_infantil(res_edge.get("reply", "")), "edge_deterministico"
+
         elif prov == "ollama":
             ans_local = self._call_ollama(framed_input)
             if ans_local:
@@ -1489,6 +1504,17 @@ class JarvisBrain:
         """Testa e valida ao vivo qualquer um dos provedores no Painel dos Pais."""
         p = provider.lower()
         test_prompt = f"Dê um oi bem alegre de 1 frase dizendo que você está pronto para ser o melhor amigo robô de {self.name}!"
+
+        if p == "llama_local":
+            from ai_edge_engine import edge_engine
+            ep = (ollama_url or self.config.get("llama_local_url") or "http://127.0.0.1:8081/v1/chat/completions").strip()
+            res = edge_engine.consultar_llama_local(test_prompt, nome_crianca=self.name, endpoint=ep, forcar_probe=True)
+            if res.get("ok"):
+                return True, f"✅ llama.cpp local conectado ({res.get('latencia_ms', 0)} ms • {res.get('modelo')}): {res.get('reply', '')}"
+            return False, (
+                f"⚠️ llama-server offline em {ep} ({res.get('motivo', 'sem resposta')}). "
+                f"Fallback lúdico ativo: \"{res.get('reply', '')}\""
+            )
 
         if p == "opencode":
             cli = self.config.get("opencode_cli_path", "opencode")

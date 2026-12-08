@@ -12,6 +12,7 @@ import android.content.pm.ServiceInfo;
 import android.media.RingtoneManager;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -43,7 +44,8 @@ public class ParentMonitorService extends Service {
     private static final String CHANNEL_MONITOR = "jarvis_pais_monitor";
     private static final String CHANNEL_ALERTAS = "jarvis_pais_alertas";
     private static final int NOTIF_SERVICE_ID = 5001;
-    private static final int POLL_INTERVAL_MS = 10000;
+    private static final int POLL_INTERVAL_TELA_LIGADA_MS = 15000;
+    private static final int POLL_INTERVAL_TELA_APAGADA_MS = 45000;
 
     private final AtomicBoolean rodando = new AtomicBoolean(false);
     private Thread worker;
@@ -223,15 +225,24 @@ public class ParentMonitorService extends Service {
                 }
             } catch (Exception ignored) {}
 
-            // Espera fracionada para encerrar rapidamente no onDestroy
-            int restante = POLL_INTERVAL_MS;
+            // Espera adaptativa para economizar bateria no celular dos pais (15s tela acesa / 45s apagada)
+            boolean telaAtiva = true;
+            try {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null) {
+                    telaAtiva = Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH
+                            ? pm.isInteractive()
+                            : pm.isScreenOn();
+                }
+            } catch (Exception ignored) {}
+            int restante = telaAtiva ? POLL_INTERVAL_TELA_LIGADA_MS : POLL_INTERVAL_TELA_APAGADA_MS;
             while (rodando.get() && restante > 0) {
                 try {
-                    Thread.sleep(Math.min(500, restante));
+                    Thread.sleep(Math.min(1000, restante));
                 } catch (InterruptedException e) {
                     return;
                 }
-                restante -= 500;
+                restante -= 1000;
             }
         }
     }

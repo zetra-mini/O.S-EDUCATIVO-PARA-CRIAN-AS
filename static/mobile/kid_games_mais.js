@@ -1365,29 +1365,42 @@
     function progresso() {
       const feitas = missoes.filter(m => m.cumprida).length;
       return `<div class="kg-miss-prog" aria-label="${feitas} de ${missoes.length} missões">
-        ${missoes.map(m => `<span class="${m.cumprida ? 'on' : ''}">${m.cumprida ? '★' : '☆'}</span>`).join('')}
+        ${missoes.map(m => `<span class="${m.cumprida ? 'on' : (m.aguardando_aprovacao ? 'esp' : '')}">${m.cumprida ? '★' : (m.aguardando_aprovacao ? '⏳' : '☆')}</span>`).join('')}
       </div>`;
+    }
+    function atualizarSeloTopo() {
+      const faltamAcao = missoes.filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
+      chamar('atualizarBadgeMissoesTop', faltamAcao, missoes.length);
+      if (faltamAcao === 0) {
+        const av = document.getElementById('kid-aviso-missao');
+        if (av) av.remove();
+      }
     }
     function desenhar() {
       const todas = missoes.length && missoes.every(m => m.cumprida);
+      atualizarSeloTopo();
       root.innerHTML = progresso() + (missoes.length ? `
         ${todas ? '<div class="kg-miss-todas">🏆 <b>Todas feitas! Você é demais!</b></div>' : ''}
         <div class="kg-miss-lista">${missoes.map((m, k) => {
           const jogo = (LIGACOES_MISSAO.find(([re]) => re.test(m.titulo || '')) || [])[1];
-          return `<div class="kg-miss${m.cumprida ? ' feita' : ''}" data-k="${k}">
+          const esperando = !m.cumprida && !!m.aguardando_aprovacao;
+          const travaTag = m.trava_tela && !m.cumprida ? ' <span class="kg-miss-trava-tag">🔒</span>' : '';
+          return `<div class="kg-miss${m.cumprida ? ' feita' : (esperando ? ' esperando' : '')}" data-k="${k}">
             <button type="button" class="kg-miss-info" aria-label="${escHtml(m.titulo)}">
               <span class="kg-miss-ic">${escHtml(m.icone || '⭐')}</span>
-              <span class="kg-miss-txt"><b>${escHtml(m.titulo)}</b><span class="kg-miss-premio">+${Number(m.recompensa_moedas || 0)} ${MOEDA}</span></span>
+              <span class="kg-miss-txt"><b>${escHtml(m.titulo)}${travaTag}</b><span class="kg-miss-premio">${esperando ? '⏳ Esperando papai/mamãe' : `+${Number(m.recompensa_moedas || 0)} ${MOEDA}`}</span></span>
             </button>
             ${jogo && !m.cumprida && K.existe(jogo) ? `<button type="button" class="kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">▶️</button>` : ''}
-            ${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>'}
+            ${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}
           </div>`;
         }).join('')}</div>` : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>');
       root.querySelectorAll('.kg-miss').forEach(card => {
         const m = missoes[+card.dataset.k];
         card.querySelector('.kg-miss-info').addEventListener('click', () => {
           tom(700, 60);
-          falar(m.cumprida ? `${m.titulo}. Essa você já fez! Muito bem!` : `${m.titulo}. ${m.descricao || ''} Quando terminar, toque em Fiz!`);
+          if (m.cumprida) falar(`${m.titulo}. Essa os pais já aprovaram! Muito bem!`);
+          else if (m.aguardando_aprovacao) falar(`${m.titulo}. Já avisei o papai e a mamãe! Espere eles confirmarem.`);
+          else falar(`${m.titulo}. ${m.descricao || ''} Quando terminar, toque em Fiz!`);
         });
         const j = card.querySelector('.kg-miss-jogo');
         if (j) j.addEventListener('click', () => { tom(760, 60); K.abrir(j.dataset.jogo); });
@@ -1401,13 +1414,24 @@
       let r;
       try { r = await postJson('/api/missoes/cumprir', { missao_id: m.id }); } catch (e) { r = null; }
       if (!ctx.vivo()) return;
-      if (!r || !(r.sucesso || r.ja_cumprida)) { botao.disabled = false; tom(220, 140); falar('Ops! Não deu certo agora. Tente de novo.'); return; }
+      if (!r || !(r.ok || r.sucesso || r.ja_cumprida)) { botao.disabled = false; tom(220, 140); falar('Ops! Não deu certo agora. Tente de novo.'); return; }
+      if (r.aguardando_aprovacao) {
+        m.aguardando_aprovacao = 1;
+        card.classList.add('esperando', 'kg-pop-miss');
+        tom(587, 90); ctx.depois(120, () => tom(784, 140));
+        atualizarSeloTopo();
+        falar(`Legal! Avisei o papai e a mamãe que você terminou ${m.titulo}! Assim que eles confirmarem, você ganha ${m.recompensa_moedas} moedas!`);
+        ctx.depois(650, desenhar);
+        return;
+      }
       m.cumprida = 1;
+      m.aguardando_aprovacao = 0;
       card.classList.add('feita', 'kg-pop-miss');
       tom(523, 90); ctx.depois(110, () => tom(784, 110)); ctx.depois(230, () => tom(1047, 180));
       confete();
       chamar('atualizarPoteVisual');
-      const faltam = missoes.filter(x => !x.cumprida).length;
+      atualizarSeloTopo();
+      const faltam = missoes.filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
       falar(faltam ? `Muito bem! Você ganhou ${m.recompensa_moedas} moedas! Faltam ${faltam}.` : `Uau! Você fez todas as missões de hoje! Você é um campeão!`);
       ctx.depois(900, () => { desenhar(); if (!faltam) { confete(); ctx.depois(400, confete); } });
     }
@@ -1415,8 +1439,8 @@
     getJson('/api/missoes').then(d => { missoes = (d && d.missoes) || []; }).catch(() => { missoes = []; }).then(() => {
       if (!ctx.vivo()) return;
       desenhar();
-      const faltam = missoes.filter(m => !m.cumprida).length;
-      falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já fez todas as missões de hoje!');
+      const faltam = missoes.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
+      falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já mandou todas as missões de hoje para os pais!');
     });
   }));
 })();

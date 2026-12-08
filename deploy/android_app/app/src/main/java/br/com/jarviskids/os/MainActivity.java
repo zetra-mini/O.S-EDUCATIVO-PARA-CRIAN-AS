@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Economia extrema de bateria: NÃO manter a tela acesa indefinidamente (FLAG_KEEP_SCREEN_ON removida)
         // Celulares com câmera no topo (entalhe): por padrão o Android deixa uma faixa preta
         // em tela cheia. SHORT_EDGES desenha o app até o topo; a altura do entalhe vai para a
         // página em --kid-safe-t (enviarMargemSegura) para nada ficar embaixo da câmera.
@@ -172,20 +172,38 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemUI();
+        if (webView != null) {
+            try {
+                webView.onResume();
+                webView.resumeTimers();
+            } catch (Exception ignored) {
+            }
+        }
         if (androidBridge != null) {
             androidBridge.onResume();
         }
         ativarModoEmpresarialSeAutorizado();
+        AppLockMonitorService.resetarSeRetornouDeManutencao();
         AppLockMonitorService.garantirEstado(getApplicationContext());
         tratarRetornoDoCinema();
+        if (servidorPronto && androidBridge != null) {
+            androidBridge.sincronizarCatalogoAppsComServidor(false);
+        }
     }
 
     /**
-     * A criança voltou do YouTube Kids/Netflix (sozinha ou porque o tempo acabou):
-     * para o cronômetro nativo e avisa a tela do Jarvis ("voltou" ou "fim").
-     * Mantém o evento pendente caso o Android tenha recriado a Activity e o WebView ainda esteja carregando.
+     * A criança voltou do YouTube Kids/Netflix ou app liberado (sozinha ou porque o tempo acabou):
+     * para o cronômetro nativo, encerra o app externo em segundo plano para liberar RAM/bateria,
+     * reativa o llama-server sob demanda e avisa a tela do Jarvis ("voltou" ou "fim").
      */
     private void tratarRetornoDoCinema() {
+        String pkgParaEncerrar = CinemaService.getPacoteAtual();
+        if ((pkgParaEncerrar == null || pkgParaEncerrar.isEmpty()) && androidBridge != null) {
+            pkgParaEncerrar = androidBridge.consumirUltimoPacoteExterno();
+        } else if (androidBridge != null) {
+            androidBridge.consumirUltimoPacoteExterno();
+        }
+
         String evento = CinemaService.consumirEvento();
         if (evento == null && getIntent() != null) {
             String fromIntent = getIntent().getStringExtra(CinemaService.EXTRA_EVENTO);
@@ -197,9 +215,17 @@ public class MainActivity extends Activity {
         if (CinemaService.isContando()) {
             boolean eraApp = CinemaService.MODO_APP.equals(CinemaService.getModoAtual());
             String pkg = CinemaService.getPacoteAtual();
+            if (pkg != null && !pkg.isEmpty()) pkgParaEncerrar = pkg;
             CinemaService.parar(this);
             if (evento == null) {
                 evento = eraApp ? ("app_voltou:" + (pkg != null ? pkg : "")) : "voltou";
+            }
+        }
+        if (pkgParaEncerrar != null && !pkgParaEncerrar.isEmpty()) {
+            final String pkgFinal = pkgParaEncerrar;
+            CinemaService.encerrarAppEmSegundoPlano(getApplicationContext(), pkgFinal);
+            if (androidBridge != null) {
+                androidBridge.notificarLlamaEdge("http://127.0.0.1:8000", false);
             }
         }
         if (evento != null) {
@@ -237,6 +263,13 @@ public class MainActivity extends Activity {
     protected void onPause() {
         if (androidBridge != null) {
             androidBridge.onPause();
+        }
+        if (webView != null) {
+            try {
+                webView.onPause();
+                webView.pauseTimers();
+            } catch (Exception ignored) {
+            }
         }
         super.onPause();
     }
@@ -422,6 +455,9 @@ public class MainActivity extends Activity {
                             ? urlPreferida : DEFAULT_LOCAL_URL;
                     conectar(destino);
                     ativarModoEmpresarialSeAutorizado();
+                    if (androidBridge != null) {
+                        androidBridge.sincronizarCatalogoAppsComServidor(true);
+                    }
                 } else {
                     servidorPronto = false;
                     exibirErroInicializacaoLocal();

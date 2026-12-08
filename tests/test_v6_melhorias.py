@@ -1,0 +1,247 @@
+"""Testes abrangentes das entregas da versão 6.0.0 do JARVIS Kids OS."""
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+
+def _ler(*partes) -> str:
+    return (RAIZ.joinpath(*partes)).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# 1. Dificuldade progressiva de leitura ao liberar tempo de tela
+# ---------------------------------------------------------------------------
+def test_dificuldade_progressiva_livros_e_reset(tmp_path, monkeypatch):
+    from banco_dados import DatabaseManager
+    from gestao_tempo_midia import MediaTimeManager
+
+    db_teste = DatabaseManager(str(tmp_path / "prog.db"))
+
+    class FakeBrain:
+        name = "Campeão"
+        config = {
+            "require_book_before_media": True,
+            "book_difficulty_step": 1,
+            "media_start_time": "00:00",
+            "media_end_time": "23:59",
+            "media_daily_minutes": 15,
+        }
+
+        def load_config(self):
+            pass
+
+    mgr = MediaTimeManager(FakeBrain(), database=db_teste)
+    assert mgr.get_required_books_now() == 1
+    p0 = mgr.check_permission()
+    assert not p0["allowed"] and p0["reason"] == "need_book" and p0["books_required"] == 1
+
+    # Lê 1 livro -> libera 1º ciclo
+    mgr.record_book_read("livro_1")
+    p1 = mgr.check_permission()
+    assert p1["allowed"] is True
+
+    # Simula uso e nova liberação de tempo pelos pais -> dificuldade sobe para 2 livros!
+    mgr.add_watched_seconds(120)
+    mgr.grant_bonus_minutes(15)
+    assert mgr.get_cycles_unlocked_today() >= 1
+    assert mgr.get_required_books_now() == 2
+    p2 = mgr.check_permission()
+    assert not p2["allowed"] and p2["reason"] == "need_book" and p2["books_required"] == 2
+
+    # Lê 2º livro -> libera novamente
+    mgr.record_book_read("livro_2")
+    p3 = mgr.check_permission()
+    assert p3["allowed"] is True
+
+    # Reset pelos pais volta para 1 livro
+    mgr.reset_difficulty_today()
+    assert mgr.get_cycles_unlocked_today() == 0
+    assert mgr.get_required_books_now() == 1
+
+
+# ---------------------------------------------------------------------------
+# 2. Catálogo remoto de apps do celular da criança (Android/iOS/PC)
+# ---------------------------------------------------------------------------
+def test_catalogo_remoto_apps_sincronizacao(tmp_path):
+    from banco_dados import DatabaseManager
+    from controle_apps_android import AndroidAppsManager
+    from gestao_tempo_midia import MediaTimeManager
+
+    db_teste = DatabaseManager(str(tmp_path / "apps.db"))
+
+    class FakeBrain:
+        config = {"require_book_before_media": False}
+        def load_config(self):
+            pass
+
+    media = MediaTimeManager(FakeBrain(), database=db_teste)
+    apps_mgr = AndroidAppsManager(FakeBrain(), media, database=db_teste)
+    qtd = apps_mgr.sincronizar_catalogo_dispositivo([
+        {"pacote": "com.duolingo", "nome": "Duolingo", "icone": "", "sistema": False, "protegido": False, "oculto": False},
+        {"pacote": "com.netflix.mediaclient", "nome": "Netflix", "icone": "", "sistema": False, "protegido": False, "oculto": False},
+        {"pacote": "invalido!", "nome": "Ruim"},
+    ])
+    assert qtd == 2
+    lista = apps_mgr.listar_catalogo_dispositivo()
+    pacotes = [a["pacote"] for a in lista]
+    assert "com.duolingo" in pacotes and "com.netflix.mediaclient" in pacotes
+
+
+# ---------------------------------------------------------------------------
+# 3. Missões com trava de tela selecionável e aprovação obrigatória dos pais
+# ---------------------------------------------------------------------------
+def test_missoes_trava_tela_e_aprovacao_pais(tmp_path, monkeypatch):
+    import banco_dados as bd
+
+    db_teste = bd.DatabaseManager(str(tmp_path / "missoes.db"))
+    monkeypatch.setattr(bd, "db", db_teste)
+
+    mid = bd.adicionar_missao_rotina(
+        "Ler 1 livro mágico",
+        "Antes de assistir desenho",
+        10,
+        "📚",
+        "Leitura",
+        trava_tela=True,
+    )
+    bloq = bd.obter_missao_bloqueante_hoje()
+    assert bloq is not None and bloq["id"] == mid and bloq["trava_tela"] == 1
+
+    # Criança avisa "Já fiz!" -> aguarda aprovação e tela continua travada
+    av = bd.sinalizar_missao_crianca(mid)
+    assert av["ok"] and av["aguardando_aprovacao"] is True and av["trava_tela"] is True
+    bloq2 = bd.obter_missao_bloqueante_hoje()
+    assert bloq2 is not None and bloq2["aguardando_aprovacao"] == 1
+
+    # Pais aprovam -> conclui missão, destrava tela e credita moedas
+    ap = bd.cumprir_missao_rotina(mid)
+    assert ap["ok"] and ap["sucesso"] and ap["liberou_tela"] is True
+    assert bd.obter_missao_bloqueante_hoje() is None
+
+    # Pais podem reabrir e alternar trava
+    assert bd.reabrir_missao_rotina(mid)["ok"] is True
+    assert bd.obter_missao_bloqueante_hoje() is not None
+    assert bd.definir_trava_missao_rotina(mid, False) is True
+    assert bd.obter_missao_bloqueante_hoje() is None
+
+
+# ---------------------------------------------------------------------------
+# 4. IA local llama.cpp (Redmi Note 8 Pro) com fallback lúdico instantâneo
+# ---------------------------------------------------------------------------
+def test_ai_edge_llama_local_fallback_e_pausa():
+    from ai_edge_engine import EdgeAIEngine
+
+    eng = EdgeAIEngine()
+    eng.pausar_llama_para_app_externo()
+    st = eng.obter_status()
+    assert st["llama_pausado"] is True
+    assert "qwen2.5-1.5b-instruct-q4_k_m.gguf" in st["llama_modelo"]
+
+    # Quando pausado (ex.: durante YouTube Kids/Netflix), responde instantaneamente sem rede
+    r = eng.consultar_llama_local("Oi Jarvis, qual seu dinossauro favorito?", nome_crianca="Leo")
+    assert r["ok"] is False and r["engine"] == "edge_deterministico" and len(r["reply"]) > 10
+
+    eng.retomar_llama_sob_demanda()
+    assert eng.obter_status()["llama_pausado"] is False
+
+
+def test_rotas_servidor_v6_integracao(tmp_path):
+    import asyncio
+    import run_server
+    from microdot.test_client import TestClient
+
+    cliente = TestClient(run_server.app)
+
+    async def rodar():
+        # 1. Reset trava de configurações
+        r_trava = await cliente.post("/api/admin/trava/reset")
+        assert r_trava.status_code == 200 and r_trava.json["ok"] is True
+        seq = r_trava.json["trava_reset_seq"]
+        assert seq >= 1
+
+        # 2. Bônus de tempo dispara alerta_overlay global
+        r_bonus = await cliente.post(
+            "/api/media/bonus",
+            body=json.dumps({"minutes": 10}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_bonus.status_code == 200 and r_bonus.json["ok"] is True
+
+        # 3. /api/state expõe trava_reset_seq, alerta_overlay, livros_necessarios e llama_local_url
+        r_st = await cliente.get("/api/state")
+        assert r_st.status_code == 200
+        st = r_st.json
+        assert st["trava_reset_seq"] == seq
+        assert st["alerta_overlay"] is not None and "Tempo" in st["alerta_overlay"]["titulo"]
+        assert "llama_local_url" in st["config"]
+        assert "livros_necessarios" in st
+
+        # 4. Pausa e retomada do llama.cpp via loopback
+        r_p = await cliente.post("/api/edge/pausar_llama")
+        assert r_p.status_code == 200 and r_p.json["llama_pausado"] is True
+        r_r = await cliente.post("/api/edge/retomar_llama")
+        assert r_r.status_code == 200 and r_r.json["llama_pausado"] is False
+
+    asyncio.run(rodar())
+
+
+# ---------------------------------------------------------------------------
+# 5. Contrato das otimizações iOS, Painel dos Pais, HUD e Android nativo
+# ---------------------------------------------------------------------------
+def test_aes_cache_chaves_ios_performance():
+    js = _ler("static", "js", "jarvis_aes256_gcm.js")
+    assert "_pureKeyCache" in js
+    assert "pbkdf2Sha256PureCached" in js
+    assert "limparCacheChaves" in js
+
+
+def test_painel_pais_v6_recursos_e_mobile_limpo():
+    html = _ler("templates", "painel_pais.html")
+    for trecho in (
+        "X-Sync-Password",
+        "modo-dispositivo-android",
+        "pp-so-pc",
+        "atab-llama_local",
+        "nova-missao-trava",
+        "aprovarMissaoAdmin",
+        "alternarTravaMissaoAdmin",
+        "resetarTravaConfigRemoto",
+        "resetarDificuldadeLivrosAdmin",
+        "catalogo_dispositivo",
+        "adm-book-step",
+    ):
+        assert trecho in html, f"Trecho ausente no painel_pais.html: {trecho}"
+    # Remoção de backdrop-filter pesado no mobile
+    assert "backdrop-filter:" not in html
+
+
+def test_android_nativo_bateria_overlay_e_auto_reset():
+    main_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+    lock_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AppLockMonitorService.java")
+    cine_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "CinemaService.java")
+    ov_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "OverlayAlertaHelper.java")
+    bridge_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AndroidBridge.java")
+    manifest = _ler("deploy", "android_app", "app", "src", "main", "AndroidManifest.xml")
+    pais_srv = _ler("deploy", "android_pais_app", "app", "src", "main", "java", "br", "com", "jarviskids", "pais", "ParentMonitorService.java")
+
+    assert "addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)" not in main_java
+    assert "webView.pauseTimers()" in main_java
+    assert "resetarSeRetornouDeManutencao" in main_java
+    assert "ACTION_SCREEN_OFF" in lock_java
+    assert "encerrarAppEmSegundoPlano" in cine_java
+    assert "TYPE_APPLICATION_OVERLAY" in ov_java
+    assert "mostrarAlertaGlobal" in bridge_java
+    assert "sincronizarCatalogoAppsComServidor" in bridge_java
+    assert "KILL_BACKGROUND_PROCESSES" in manifest
+    assert "POLL_INTERVAL_TELA_APAGADA_MS" in pais_srv
+
+
+def test_doc_redmi_note_8_pro_tem_guia_llama():
+    doc = _ler("docs", "MODO_EMPRESARIAL_REDMI_NOTE_8_PRO.md")
+    assert "qwen2.5-1.5b-instruct-q4_k_m.gguf" in doc
+    assert "-c 512 -t 4" in doc
+    assert "8081" in doc

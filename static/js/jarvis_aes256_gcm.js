@@ -140,17 +140,48 @@
     };
   }
 
-  function pbkdf2Sha256Pure(passwordBytes, saltBytes, iterations) {
-    var prf = hmacSha256Precomputed(passwordBytes);
+  var _pureKeyCache = Object.create(null);
+  var _pureKeyOrder = [];
+  var _webKeyCache = Object.create(null);
+  var _webKeyOrder = [];
+  var MAX_KEY_CACHE = 8;
+
+  function _cachePut(map, order, k, v) {
+    if (!Object.prototype.hasOwnProperty.call(map, k)) {
+      order.push(k);
+      while (order.length > MAX_KEY_CACHE) {
+        var old = order.shift();
+        delete map[old];
+      }
+    }
+    map[k] = v;
+  }
+
+  function limparCacheChaves() {
+    _pureKeyCache = Object.create(null);
+    _pureKeyOrder = [];
+    _webKeyCache = Object.create(null);
+    _webKeyOrder = [];
+  }
+
+  async function pbkdf2Sha256PureCached(senha, saltB64, saltBytes, iterations) {
+    var cacheKey = String(senha) + '|' + String(saltB64) + '|' + String(iterations);
+    if (_pureKeyCache[cacheKey]) return _pureKeyCache[cacheKey];
+    var prf = hmacSha256Precomputed(utf8ToBytes(senha));
     var block = new Uint8Array(saltBytes.length + 4);
     block.set(saltBytes);
     block[saltBytes.length + 3] = 1; // bloco 1 = 32 bytes (256 bits)
     var u = prf(block);
     var out = new Uint8Array(u);
+    var chunk = 4000;
     for (var i = 1; i < iterations; i++) {
       u = prf(u);
       for (var j = 0; j < 32; j++) out[j] ^= u[j];
+      if ((i % chunk) === 0 && typeof setTimeout === 'function') {
+        await new Promise(function (resolve) { setTimeout(resolve, 0); });
+      }
     }
+    _cachePut(_pureKeyCache, _pureKeyOrder, cacheKey, out);
     return out;
   }
 
@@ -311,17 +342,21 @@
     return !!(global.crypto && global.crypto.subtle && typeof global.crypto.subtle.importKey === 'function');
   }
 
-  async function derivarChaveWebCrypto(senha, saltBytes, iter) {
+  async function derivarChaveWebCrypto(senha, saltB64, saltBytes, iter) {
+    var cacheKey = String(senha) + '|' + String(saltB64) + '|' + String(iter);
+    if (_webKeyCache[cacheKey]) return _webKeyCache[cacheKey];
     var baseKey = await global.crypto.subtle.importKey(
       'raw', utf8ToBytes(senha), { name: 'PBKDF2' }, false, ['deriveKey']
     );
-    return global.crypto.subtle.deriveKey(
+    var derived = await global.crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: saltBytes, iterations: iter, hash: 'SHA-256' },
       baseKey,
       { name: 'AES-GCM', length: 256 },
       false,
       ['encrypt', 'decrypt']
     );
+    _cachePut(_webKeyCache, _webKeyOrder, cacheKey, derived);
+    return derived;
   }
 
   async function criptografarEnvelope(obj, senha, saltB64, aad, iter) {
@@ -334,7 +369,7 @@
     var ctTag;
 
     if (hasWebCrypto()) {
-      var key = await derivarChaveWebCrypto(senha, saltBytes, it);
+      var key = await derivarChaveWebCrypto(senha, saltB64, saltBytes, it);
       var buf = await global.crypto.subtle.encrypt(
         { name: 'AES-GCM', iv: iv, additionalData: aadBytes, tagLength: 128 },
         key,
@@ -342,7 +377,7 @@
       );
       ctTag = new Uint8Array(buf);
     } else {
-      var rawKey = pbkdf2Sha256Pure(utf8ToBytes(senha), saltBytes, it);
+      var rawKey = await pbkdf2Sha256PureCached(senha, saltB64, saltBytes, it);
       ctTag = aesGcmEncryptPure(rawKey, iv, plain, aadBytes);
     }
 
@@ -373,7 +408,7 @@
       var pt;
 
       if (hasWebCrypto()) {
-        var key = await derivarChaveWebCrypto(senha, saltBytes, it);
+        var key = await derivarChaveWebCrypto(senha, envelope.salt, saltBytes, it);
         var buf = await global.crypto.subtle.decrypt(
           { name: 'AES-GCM', iv: iv, additionalData: aadBytes, tagLength: 128 },
           key,
@@ -381,7 +416,7 @@
         );
         pt = new Uint8Array(buf);
       } else {
-        var rawKey = pbkdf2Sha256Pure(utf8ToBytes(senha), saltBytes, it);
+        var rawKey = await pbkdf2Sha256PureCached(senha, envelope.salt, saltBytes, it);
         pt = aesGcmDecryptPure(rawKey, iv, ctTag, aadBytes);
         if (!pt) return null;
       }
@@ -394,7 +429,8 @@
   var api = {
     criptografarEnvelope: criptografarEnvelope,
     descriptografarEnvelope: descriptografarEnvelope,
-    hasWebCrypto: hasWebCrypto
+    hasWebCrypto: hasWebCrypto,
+    limparCacheChaves: limparCacheChaves
   };
 
   if (typeof module !== 'undefined' && module.exports) {

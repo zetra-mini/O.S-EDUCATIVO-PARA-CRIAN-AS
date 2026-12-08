@@ -438,6 +438,25 @@ class DatabaseManager:
                 livros_lidos INTEGER NOT NULL DEFAULT 0,
                 livros_ids_json TEXT NOT NULL DEFAULT '[]',
                 minutos_bonus INTEGER NOT NULL DEFAULT 0,
+                ciclos_liberados INTEGER NOT NULL DEFAULT 0,
+                atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+        try:
+            cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;")
+        except sqlite3.OperationalError:
+            pass
+
+        # 11.0B CATÁLOGO SINCRONIZADO DOS APPS INSTALADOS NO CELULAR DA CRIANÇA (VISÍVEL NO APP DOS PAIS)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS catalogo_apps_android (
+                pacote TEXT PRIMARY KEY,
+                nome TEXT NOT NULL,
+                icone TEXT NOT NULL DEFAULT '',
+                sistema INTEGER NOT NULL DEFAULT 0,
+                oculto INTEGER NOT NULL DEFAULT 0,
                 atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
             """
@@ -534,7 +553,22 @@ class DatabaseManager:
                 icone TEXT DEFAULT '⭐',
                 categoria TEXT DEFAULT 'Geral',
                 ativa INTEGER NOT NULL DEFAULT 1,
+                trava_tela INTEGER NOT NULL DEFAULT 0,
                 data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+        try:
+            cursor.execute("ALTER TABLE missoes_rotina ADD COLUMN trava_tela INTEGER NOT NULL DEFAULT 0;")
+        except sqlite3.OperationalError:
+            pass
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS missoes_aguardando (
+                missao_id INTEGER NOT NULL,
+                data_dia TEXT NOT NULL,
+                hora_sinalizada TEXT NOT NULL,
+                PRIMARY KEY (missao_id, data_dia)
             );
             """
         )
@@ -899,34 +933,85 @@ def obter_resumo_progresso_idiomas() -> dict:
 # ==============================================================================
 
 def listar_missoes_rotina(data_dia: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Lista todas as missões de rotina ativas e indica se já foram cumpridas na data especificada."""
+    """Lista todas as missões ativas com status de aprovação dos pais e flag de trava de tela."""
     import datetime
     dia = data_dia or datetime.date.today().isoformat()
     sql = """
         SELECT m.id, m.titulo, m.descricao, m.recompensa_moedas, m.icone, m.categoria, m.ativa,
+               COALESCE(m.trava_tela, 0) as trava_tela,
                CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END as cumprida,
-               c.hora_cumprida
+               CASE WHEN c.id IS NULL AND a.missao_id IS NOT NULL THEN 1 ELSE 0 END as aguardando_aprovacao,
+               c.hora_cumprida,
+               a.hora_sinalizada
         FROM missoes_rotina m
         LEFT JOIN missoes_cumpridas c ON m.id = c.missao_id AND c.data_dia = ?
+        LEFT JOIN missoes_aguardando a ON m.id = a.missao_id AND a.data_dia = ?
         WHERE m.ativa = 1
-        ORDER BY cumprida ASC, m.id ASC;
+        ORDER BY trava_tela DESC, cumprida ASC, aguardando_aprovacao DESC, m.id ASC;
     """
-    return db.consultar_todos(sql, (dia,))
+    rows = db.consultar_todos(sql, (dia, dia))
+    for r in rows:
+        if r.get("cumprida"):
+            r["status_aprovacao"] = "CONCLUIDA"
+        elif r.get("aguardando_aprovacao"):
+            r["status_aprovacao"] = "AGUARDANDO_PAIS"
+        else:
+            r["status_aprovacao"] = "PENDENTE"
+        r["trava_tela"] = int(r.get("trava_tela") or 0)
+    return rows
 
 
-def adicionar_missao_rotina(titulo: str, descricao: str = "", recompensa_moedas: int = 5, icone: str = "⭐", categoria: str = "Geral") -> int:
-    """Adiciona uma nova missão de rotina criada pelos pais."""
+def obter_missao_bloqueante_hoje(data_dia: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Retorna a primeira missão ativa com trava_tela=1 ainda não aprovada pelos pais hoje."""
+    for m in listar_missoes_rotina(data_dia=data_dia):
+        if m.get("trava_tela") and not m.get("cumprida"):
+            return m
+    return None
+
+
+def adicionar_missao_rotina(
+    titulo: str,
+    descricao: str = "",
+    recompensa_moedas: int = 5,
+    icone: str = "⭐",
+    categoria: str = "Geral",
+    trava_tela: bool = False,
+) -> int:
+    """Adiciona uma nova missão de rotina criada pelos pais (com opção de travar a tela até aprovação)."""
     sql = """
-        INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria, ativa)
-        VALUES (?, ?, ?, ?, ?, 1);
+        INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria, ativa, trava_tela)
+        VALUES (?, ?, ?, ?, ?, 1, ?);
     """
-    res = db.executar_escrita(sql, (titulo.strip(), descricao.strip(), max(1, int(recompensa_moedas)), icone.strip(), categoria.strip()))
+    res = db.executar_escrita(
+        sql,
+        (
+            titulo.strip(),
+            descricao.strip(),
+            max(1, int(recompensa_moedas)),
+            icone.strip(),
+            categoria.strip(),
+            1 if trava_tela else 0,
+        ),
+    )
     return int(res or 0)
+
+
+def definir_trava_missao_rotina(missao_id: int, trava_tela: bool) -> bool:
+    """Liga ou desliga a trava de tela de uma missão específica (seleção dos pais)."""
+    try:
+        db.executar_escrita(
+            "UPDATE missoes_rotina SET trava_tela = ? WHERE id = ?;",
+            (1 if trava_tela else 0, int(missao_id)),
+        )
+        return True
+    except Exception:
+        return False
 
 
 def excluir_missao_rotina(missao_id: int) -> bool:
     """Desativa ou exclui uma missão de rotina."""
     try:
+        db.executar_escrita("DELETE FROM missoes_aguardando WHERE missao_id = ?;", (int(missao_id),))
         db.executar_escrita("DELETE FROM missoes_rotina WHERE id = ?;", (int(missao_id),))
         return True
     except Exception:
@@ -934,13 +1019,15 @@ def excluir_missao_rotina(missao_id: int) -> bool:
 
 
 def limpar_missoes_cumpridas(data_dia: Optional[str] = None) -> int:
-    """Limpa ou reinicia as missões cumpridas do dia (ou todas se data_dia='todas'), permitindo novo ciclo de rotina."""
+    """Limpa ou reinicia as missões cumpridas e aguardando do dia (ou todas se data_dia='todas')."""
     import datetime
     try:
         if data_dia == "todas":
+            db.executar_escrita("DELETE FROM missoes_aguardando;")
             res = db.executar_escrita("DELETE FROM missoes_cumpridas;")
         else:
             dia = data_dia or datetime.date.today().isoformat()
+            db.executar_escrita("DELETE FROM missoes_aguardando WHERE data_dia = ?;", (dia,))
             res = db.executar_escrita("DELETE FROM missoes_cumpridas WHERE data_dia = ?;", (dia,))
         return int(res or 0)
     except Exception as e:
@@ -948,21 +1035,78 @@ def limpar_missoes_cumpridas(data_dia: Optional[str] = None) -> int:
         return 0
 
 
+def sinalizar_missao_crianca(missao_id: int, data_dia: Optional[str] = None) -> Dict[str, Any]:
+    """
+    A criança avisa que terminou a missão; entra em AGUARDANDO_PAIS sem liberar trava
+    nem creditar moedas até os pais confirmarem a conclusão.
+    """
+    import datetime
+    dia = data_dia or datetime.date.today().isoformat()
+    hora = datetime.datetime.now().strftime("%H:%M")
+
+    m = db.consultar_um(
+        "SELECT id, titulo, recompensa_moedas, icone, COALESCE(trava_tela, 0) as trava_tela FROM missoes_rotina WHERE id = ?;",
+        (int(missao_id),),
+    )
+    if not m:
+        return {"ok": False, "sucesso": False, "erro": "Missão não encontrada."}
+
+    ja = db.consultar_um("SELECT id FROM missoes_cumpridas WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
+    if ja:
+        return {"ok": True, "sucesso": True, "ja_cumprida": True, "status_aprovacao": "CONCLUIDA", "missao": m["titulo"], "titulo": m["titulo"]}
+
+    db.executar_escrita(
+        """
+        INSERT INTO missoes_aguardando (missao_id, data_dia, hora_sinalizada)
+        VALUES (?, ?, ?)
+        ON CONFLICT(missao_id, data_dia) DO UPDATE SET hora_sinalizada = excluded.hora_sinalizada;
+        """,
+        (int(missao_id), dia, hora),
+    )
+    return {
+        "ok": True,
+        "sucesso": True,
+        "aguardando_aprovacao": True,
+        "status_aprovacao": "AGUARDANDO_PAIS",
+        "missao_id": int(m["id"]),
+        "missao": m["titulo"],
+        "titulo": m["titulo"],
+        "trava_tela": bool(m.get("trava_tela")),
+        "hora": hora,
+        "mensagem": f"Aviso enviado! Peça para o papai ou a mamãe confirmar '{m['titulo']}' no app JARVIS Pais.",
+    }
+
+
+def reabrir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dict[str, Any]:
+    """Permite aos pais devolverem uma missão para PENDENTE (ex.: pedir para refazer)."""
+    import datetime
+    dia = data_dia or datetime.date.today().isoformat()
+    db.executar_escrita("DELETE FROM missoes_aguardando WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
+    db.executar_escrita("DELETE FROM missoes_cumpridas WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
+    return {"ok": True, "sucesso": True, "status_aprovacao": "PENDENTE"}
+
+
 def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dict[str, Any]:
-    """Marca uma missão como cumprida hoje, credita as moedas no cofre e registra na linha do tempo."""
+    """Confirma a conclusão da missão (aprovada pelos pais), credita as moedas e libera trava de tela."""
     import datetime
     dia = data_dia or datetime.date.today().isoformat()
     hora = datetime.datetime.now().strftime("%H:%M")
 
     # Verifica se a missão existe
-    m = db.consultar_um("SELECT id, titulo, recompensa_moedas, icone FROM missoes_rotina WHERE id = ?;", (int(missao_id),))
+    m = db.consultar_um(
+        "SELECT id, titulo, recompensa_moedas, icone, COALESCE(trava_tela, 0) as trava_tela FROM missoes_rotina WHERE id = ?;",
+        (int(missao_id),),
+    )
     if not m:
-        return {"sucesso": False, "erro": "Missão não encontrada."}
+        return {"ok": False, "sucesso": False, "erro": "Missão não encontrada."}
+
+    # Remove da fila de aguardando aprovação
+    db.executar_escrita("DELETE FROM missoes_aguardando WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
 
     # Verifica se já foi cumprida hoje
     ja = db.consultar_um("SELECT id FROM missoes_cumpridas WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
     if ja:
-        return {"sucesso": False, "erro": "Esta missão já foi concluída hoje!", "ja_cumprida": True}
+        return {"ok": False, "sucesso": False, "erro": "Esta missão já foi concluída hoje!", "ja_cumprida": True}
 
     moedas = int(m["recompensa_moedas"])
     db.executar_escrita(
@@ -984,11 +1128,16 @@ def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dic
     )
 
     return {
+        "ok": True,
         "sucesso": True,
+        "status_aprovacao": "CONCLUIDA",
         "missao": m["titulo"],
+        "titulo": m["titulo"],
         "moedas_ganhas": moedas,
+        "recompensa": moedas,
         "novo_saldo": status_pote.get("saldo", 0),
-        "hora": hora
+        "hora": hora,
+        "liberou_tela": bool(m.get("trava_tela")),
     }
 
 

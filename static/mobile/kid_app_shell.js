@@ -724,13 +724,81 @@
   let filaAvisos = [];
   function lerVistas() { try { return JSON.parse(localStorage.getItem(CHAVE_MISSOES)); } catch (e) { return null; } }
   function salvarVistas(ids) { try { localStorage.setItem(CHAVE_MISSOES, JSON.stringify(ids.slice(-200))); } catch (e) {} }
+  let missaoTravaAtualId = null;
+  function atualizarTravaMissao(bloqueante) {
+    const existente = document.getElementById('kid-missao-trava');
+    if (!bloqueante || bloqueante.cumprida) {
+      if (existente) {
+        existente.remove();
+        if (missaoTravaAtualId !== null) {
+          [523, 659, 784, 1047].forEach((f, i) => tocar(f, 120, i * 110));
+          chamar('speak', 'Oba! Papai e mamãe liberaram a tela! Muito bem!');
+        }
+      }
+      missaoTravaAtualId = null;
+      return;
+    }
+    const esperando = !!bloqueante.aguardando_aprovacao;
+    const mesmoEstado = existente
+      && existente.dataset.id === String(bloqueante.id)
+      && existente.dataset.esp === (esperando ? '1' : '0');
+    if (mesmoEstado) return;
+    if (existente) existente.remove();
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const trava = el('div', { id: 'kid-missao-trava', role: 'dialog', 'aria-modal': 'true', 'data-id': String(bloqueante.id), 'data-esp': esperando ? '1' : '0' },
+      `<div class="kid-trava-card">
+         <div class="kid-trava-topo">🔒 Missão Obrigatória dos Pais</div>
+         <div class="kid-trava-ic">${esc(bloqueante.icone || '⭐')}</div>
+         <div class="kid-trava-tit">${esc(bloqueante.titulo)}</div>
+         ${bloqueante.descricao ? `<div class="kid-trava-desc">${esc(bloqueante.descricao)}</div>` : ''}
+         <div class="kid-trava-desc" style="margin-top:10px; font-weight:800; color:#fde68a;">
+           ${esperando ? '⏳ Avisamos o papai e a mamãe! Aguarde eles aprovarem no celular deles.' : 'Cumpra esta missão primeiro para destravar o aparelho!'}
+         </div>
+         <button type="button" class="kid-trava-btn${esperando ? ' esperando' : ''}">
+           ${esperando ? '⏳ Aguardando aprovação dos pais...' : '🙋 Já fiz! Avisar os pais'}
+         </button>
+       </div>`);
+    document.body.appendChild(trava);
+    if (missaoTravaAtualId !== bloqueante.id) {
+      missaoTravaAtualId = bloqueante.id;
+      chamar('speak', `Atenção! Papai e mamãe enviaram uma missão obrigatória: ${bloqueante.titulo}. Quando terminar, toque no botão verde para avisar eles!`);
+    }
+    const btn = trava.querySelector('.kid-trava-btn');
+    if (btn && !esperando) {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = '📨 Avisando os pais...';
+        try {
+          await fetch('/api/missoes/cumprir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ missao_id: bloqueante.id })
+          });
+          bip(784);
+          chamar('speak', 'Legal! Avisei o papai e a mamãe! Agora espere eles liberarem no celular deles.');
+          atualizarTravaMissao(Object.assign({}, bloqueante, { aguardando_aprovacao: 1 }));
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = '🙋 Já fiz! Avisar os pais';
+        }
+      });
+    }
+  }
+
   function conferirMissoesNovas() {
     fetch('/api/missoes', { cache: 'no-store' }).then(r => r.json()).then(d => {
       const lista = ((d && d.missoes) || []).filter(m => m.ativa !== 0);
+      atualizarTravaMissao(d && d.missao_bloqueante ? d.missao_bloqueante : null);
+      const pendentesAcao = lista.filter(m => !m.cumprida && !m.aguardando_aprovacao);
+      chamar('atualizarBadgeMissoesTop', pendentesAcao.length, lista.length);
+      if (pendentesAcao.length === 0) {
+        const av = document.getElementById('kid-aviso-missao');
+        if (av) av.remove();
+      }
       const ids = lista.map(m => m.id);
       const vistas = lerVistas();
       if (!vistas) { salvarVistas(ids); return; } // primeira vez: só guarda, sem aviso
-      const novas = lista.filter(m => !vistas.includes(m.id) && !m.cumprida);
+      const novas = pendentesAcao.filter(m => !vistas.includes(m.id) && !m.trava_tela);
       if (!novas.length) return;
       salvarVistas(vistas.concat(novas.map(m => m.id)));
       filaAvisos = filaAvisos.concat(novas);
@@ -796,5 +864,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, CATEGORIAS };
 })();

@@ -384,8 +384,7 @@
         padding: 10px 12px;
         gap: 10px;
         border-radius: 16px;
-        background: rgba(15, 23, 42, 0.95);
-        backdrop-filter: blur(10px);
+        background: rgba(15, 23, 42, 0.98);
       }
       .btn-hamburger {
         display: inline-flex;
@@ -426,8 +425,7 @@
         right: 0;
         bottom: 0;
         z-index: 900;
-        background: rgba(7, 17, 32, 0.96);
-        backdrop-filter: blur(12px);
+        background: rgba(7, 17, 32, 0.98);
         border-top: 2px solid rgba(0, 240, 255, 0.35);
         padding: 6px 8px max(8px, env(safe-area-inset-bottom)) 8px;
         justify-content: space-around;
@@ -500,8 +498,7 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(3, 7, 18, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(3, 7, 18, 0.96);
       z-index: 99999;
       display: flex;
       align-items: center;
@@ -564,6 +561,7 @@
     .pp-entregues { margin-top:6px; }
     .pp-entregues summary { cursor:pointer; color:#34d399; font-weight:800; padding:8px 2px; }
     .pp-entregues > div { display:flex; flex-direction:column; gap:8px; }
+    body.modo-dispositivo-android .pp-so-pc { display:none !important; }
   </style>
 </head>
 <body>
@@ -591,7 +589,7 @@
       </button>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <a href="javascript:voltarAoJarvis()" style="color:#38bdf8; font-size:0.82rem; text-decoration:none; font-weight:700;">◀ Voltar para o Jarvis</a>
+        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()" style="color:#38bdf8; font-size:0.82rem; text-decoration:none; font-weight:700;">◀ Voltar para o Jarvis</a>
         <span id="gate-pin-dica" style="color:#64748b; font-size:0.75rem;">PIN padrão: 1234 ou 56</span>
       </div>
     </div>
@@ -689,7 +687,7 @@
       <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')">🧠 Inteligência (IA)</button>
       <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')">📡 Acesso de outro aparelho</button>
       <div class="drawer-grupo">Técnico</div>
-      <button type="button" class="drawer-item" data-tab="hardware" onclick="selectMobileAdminTab('hardware')">💻 Aparelho e energia</button>
+      <button type="button" class="drawer-item pp-so-pc" data-tab="hardware" onclick="selectMobileAdminTab('hardware')">💻 Aparelho e energia</button>
       <button type="button" class="drawer-item" data-tab="diag" onclick="selectMobileAdminTab('diag')">🛠️ Problemas e registros</button>
     </aside>
   </div>
@@ -714,7 +712,7 @@
     <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">👦 Criança e voz</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🧠 Inteligência (IA)</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">📡 Acesso de outro aparelho</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('hardware')">💻 Aparelho e energia</button>
+    <button type="button" class="tab-btn pp-so-pc" onclick="switchAdminTab('hardware')">💻 Aparelho e energia</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('diag')">🛠️ Problemas e registros</button>
   </nav>
 
@@ -739,7 +737,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-val" id="val-bateria">100%</div>
-          <div class="stat-lbl">🔋 Bateria Netbook</div>
+          <div class="stat-lbl" id="lbl-bateria-device">🔋 Bateria do Aparelho</div>
         </div>
         <div class="stat-box">
           <div class="stat-val" id="val-diccao" style="color:#ec4899;">0</div>
@@ -1028,11 +1026,12 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;" id="ai-tabs-admin">
-        <button type="button" class="btn btn-purple" id="atab-opencode" onclick="selecionarProvedorAdmin('opencode', true)" style="transition:all 0.2s ease;">⚡ OpenCode CLI</button>
-        <button type="button" class="btn" style="background:#334155; color:#fff; transition:all 0.2s ease;" id="atab-ollama" onclick="selecionarProvedorAdmin('ollama', true)">🏠 IA Local (Ollama)</button>
+        <button type="button" class="btn" style="background:#0f766e; color:#fff; transition:all 0.2s ease;" id="atab-llama_local" onclick="selecionarProvedorAdmin('llama_local', true)">📱 IA Local Celular</button>
         <button type="button" class="btn btn-primary" id="atab-gemini" onclick="selecionarProvedorAdmin('gemini', true)" style="transition:all 0.2s ease;">✨ Google Gemini</button>
         <button type="button" class="btn btn-success" id="atab-openai" onclick="selecionarProvedorAdmin('openai', true)" style="transition:all 0.2s ease;">🤖 OpenAI ChatGPT</button>
         <button type="button" class="btn btn-warning" id="atab-groq" onclick="selecionarProvedorAdmin('groq', true)" style="transition:all 0.2s ease;">⚡ Groq Cloud</button>
+        <button type="button" class="btn" style="background:#334155; color:#fff; transition:all 0.2s ease;" id="atab-ollama" onclick="selecionarProvedorAdmin('ollama', true)">🏠 IA Local (Ollama)</button>
+        <button type="button" class="btn btn-purple pp-so-pc" id="atab-opencode" onclick="selecionarProvedorAdmin('opencode', true)" style="transition:all 0.2s ease;">⚡ OpenCode CLI</button>
       </div>
 
       <div id="admin-provider-box" style="background:#071120; border:1px solid #1e293b; border-radius:14px; padding:16px; margin-top:14px;"></div>
@@ -1050,12 +1049,12 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
           <label style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Nome da Criança (chamado pelo Jarvis):</label>
-          <input id="adm-child-name" style="margin-top:4px;" placeholder="Ex: Super Herói" />
+          <input id="adm-child-name" style="margin-top:4px;" placeholder="Ex: Super Herói" oninput="this.dataset.modificado='true'" />
         </div>
         <div>
           <label style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Perfil de Voz Neural PT-BR (Ultra Fluida):</label>
           <div style="display:flex; gap:8px; margin-top:4px;">
-            <select id="adm-voice-profile" style="flex:1;">
+            <select id="adm-voice-profile" style="flex:1;" onchange="this.dataset.modificado='true'">
               <optgroup label="✨ Vozes Neurais Brasileiras (Offline & Edge-TTS)">
                 <option value="jarvis_antonio">J.A.R.V.I.S. Neural Clássico (Antonio PT-BR — Inteligente & Amigável)</option>
                 <option value="amiga_thalita">Amiga Neural Multilíngue (Thalita PT-BR — Expressiva & Calorosa)</option>
@@ -1075,7 +1074,7 @@
             <button type="button" class="btn btn-purple" style="padding:8px 16px;" onclick="testarVozAdmin()">🔊 Testar</button>
           </div>
           <label style="color:#4ade80; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px; font-size:0.84rem;">
-            <input type="checkbox" id="adm-voz-instantanea" style="width:18px; height:18px; flex:0 0 auto; margin-top:2px;" />
+            <input type="checkbox" id="adm-voz-instantanea" style="width:18px; height:18px; flex:0 0 auto; margin-top:2px;" onchange="this.dataset.modificado='true'" />
             <span>⚡ Modo Voz Instantânea (0ms): fala direto na voz PT-BR do celular sem esperar áudio da nuvem (deixa a conversa com o Gemini ainda mais rápida para crianças).</span>
           </label>
         </div>
@@ -1122,36 +1121,51 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
           <label style="font-size:0.88rem; color:var(--text-muted);">Link Direto YouTube Kids:</label>
-          <input id="adm-yt-url" style="margin-top:4px;" value="https://www.youtubekids.com" />
+          <input id="adm-yt-url" style="margin-top:4px;" value="https://www.youtubekids.com" oninput="this.dataset.modificado='true'" />
         </div>
         <div>
           <label style="font-size:0.88rem; color:var(--text-muted);">Link Direto Netflix Kids:</label>
-          <input id="adm-nf-url" style="margin-top:4px;" value="https://www.netflix.com/Kids" />
+          <input id="adm-nf-url" style="margin-top:4px;" value="https://www.netflix.com/Kids" oninput="this.dataset.modificado='true'" />
         </div>
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:8px;">
         <div>
           <label style="color:var(--gold); font-size:0.88rem; font-weight:700;">Início Cinema (HH:MM):</label>
-          <input id="adm-start-time" value="16:00" style="margin-top:4px;" />
+          <input id="adm-start-time" value="16:00" style="margin-top:4px;" oninput="this.dataset.modificado='true'" />
         </div>
         <div>
           <label style="color:var(--gold); font-size:0.88rem; font-weight:700;">Fim Cinema (HH:MM):</label>
-          <input id="adm-end-time" value="17:00" style="margin-top:4px;" />
+          <input id="adm-end-time" value="17:00" style="margin-top:4px;" oninput="this.dataset.modificado='true'" />
         </div>
         <div>
           <label style="color:var(--gold); font-size:0.88rem; font-weight:700;">Limite Diário (minutos):</label>
-          <input id="adm-daily-mins" type="number" value="25" style="margin-top:4px;" />
+          <input id="adm-daily-mins" type="number" value="25" style="margin-top:4px;" oninput="this.dataset.modificado='true'" />
         </div>
       </div>
 
       <label style="color:#4ade80; font-weight:700; display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:8px;">
-        <input type="checkbox" id="adm-req-book" style="width:20px; height:20px;" checked />
-        📚 Exigir a leitura de pelo menos 1 livro mágico antes de liberar YouTube / Netflix
+        <input type="checkbox" id="adm-req-book" style="width:20px; height:20px;" checked onchange="this.dataset.modificado='true'" />
+        📚 Exigir leitura progressiva de livros antes de liberar YouTube / Netflix / Apps
       </label>
 
+      <div style="background:#071120; border:1px solid #1e3a5f; border-radius:12px; padding:10px 12px; margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:0.86rem; color:#e2e8f0;">
+          📈 <b>Dificuldade Progressiva Hoje:</b> meta atual de <b id="adm-livros-meta-txt" style="color:#38bdf8;">1 livro(s)</b>
+          <span style="color:#94a3b8;">(ciclos liberados hoje: <b id="adm-ciclos-txt">0</b>)</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="adm-book-step" style="flex:1; min-width:190px;" onchange="this.dataset.modificado='true'">
+            <option value="1">📈 +1 livro a cada nova liberação (1 → 2 → 3...)</option>
+            <option value="2">🔥 +2 livros a cada nova liberação (1 → 3 → 5...)</option>
+            <option value="0">📘 Fixo (sempre 1 livro por dia)</option>
+          </select>
+          <button type="button" class="btn btn-secondary" style="padding:8px 12px; font-size:0.82rem;" onclick="resetarDificuldadeLivrosAdmin()">🔄 Resetar meta hoje</button>
+        </div>
+      </div>
+
       <label style="color:#fbbf24; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px;">
-        <input type="checkbox" id="adm-jogos-avancados" style="width:20px; height:20px; flex:0 0 auto; margin-top:2px;" />
+        <input type="checkbox" id="adm-jogos-avancados" style="width:20px; height:20px; flex:0 0 auto; margin-top:2px;" onchange="this.dataset.modificado='true'" />
         <span>🎮 Liberar jogos para crianças maiores no celular (Xadrez, Continhas, Naves, Blocos e Voar). Desligado, a criança pequena não vê esses jogos.</span>
       </label>
 
@@ -1342,6 +1356,11 @@
           🔓 Liberar 5 min (Manutenção)
         </button>
       </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+        <button type="button" id="btn-trava-reset-remoto" class="btn btn-danger" style="flex:1; min-width:200px;" onclick="resetarTravaConfigRemoto()">
+          🔒 Resetar Trava Agora (Exigir PIN Novamente)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1379,7 +1398,7 @@
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-diag">
     <div data-ajuda="saude" class="card">
-      <div class="card-title">🛠️ Saúde do Netbook & Integridade</div>
+      <div class="card-title" id="diag-titulo-device">🛠️ Saúde do Aparelho & Integridade</div>
       <div class="stat-grid">
         <div class="stat-box">
           <div class="stat-val" id="diag-bateria">100%</div>
@@ -1730,6 +1749,10 @@
           </select>
         </div>
       </div>
+      <label style="display:flex; align-items:flex-start; gap:8px; color:#fbbf24; font-weight:800; font-size:0.88rem; cursor:pointer; margin-bottom:12px; background:rgba(245,158,11,0.1); border:1px solid #f59e0b; border-radius:10px; padding:10px 12px;">
+        <input type="checkbox" id="nova-missao-trava" style="width:20px; height:20px; flex:0 0 auto; margin-top:2px;" />
+        <span>🔒 Travar a tela do aparelho até papai/mamãe aprovar a conclusão desta missão (ideal para tarefas obrigatórias como ler um livro, escovar dentes ou guardar brinquedos).</span>
+      </label>
       <button type="button" class="btn btn-primary" onclick="criarNovaMissaoAdmin()" style="font-size:0.95rem; padding:10px 22px;">
         ➕ Adicionar Missão à Prancheta do Campeão
       </button>
@@ -1907,7 +1930,50 @@
     }
 
     let _senhaSyncSessao = '';
+    try { _senhaSyncSessao = sessionStorage.getItem('jarvis_sync_pass') || ''; } catch (e) {}
     let _syncMetaRede = null;
+    let _ultimoRemotePaused = false;
+    let _dispositivoAlvo = '';
+
+    // Interceptador leve para garantir cookie + X-Sync-Password em todas as rotas administrativas (iOS/Android/LAN)
+    (function () {
+      const _origFetch = window.fetch ? window.fetch.bind(window) : null;
+      if (!_origFetch) return;
+      window.fetch = function (input, init) {
+        try {
+          const url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+          if (url && (url.startsWith('/api/') || url.startsWith('/manutencao') || url.startsWith('/volume'))) {
+            const opts = Object.assign({}, init || {});
+            if (!opts.credentials) opts.credentials = 'same-origin';
+            if (_senhaSyncSessao) {
+              const hdrs = new Headers(opts.headers || {});
+              if (!hdrs.has('X-Sync-Password')) hdrs.set('X-Sync-Password', _senhaSyncSessao);
+              opts.headers = hdrs;
+            }
+            return _origFetch(input, opts);
+          }
+        } catch (e) {}
+        return _origFetch(input, init);
+      };
+    })();
+
+    function aplicarAdaptacaoDispositivo(info) {
+      if (!info) return;
+      const disp = String(info.dispositivo || '').toLowerCase();
+      _dispositivoAlvo = disp;
+      const ehAndroid = disp === 'android';
+      document.body.classList.toggle('modo-dispositivo-android', ehAndroid);
+      const lblBat = document.getElementById('lbl-bateria-device');
+      if (lblBat) lblBat.textContent = ehAndroid ? '🔋 Bateria do Celular' : '🔋 Bateria do Aparelho';
+      const linkVoltar = document.getElementById('gate-link-voltar-jarvis');
+      const ehAppPaisSeparado = Boolean(
+        info.acesso_via_rede ||
+        window.JarvisPaisBridge ||
+        (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais) ||
+        window.navigator.standalone === true
+      );
+      if (linkVoltar) linkVoltar.style.display = ehAppPaisSeparado ? 'none' : '';
+    }
 
     async function prepararGateRedeAes256() {
       try {
@@ -1915,6 +1981,7 @@
         const info = await res.json();
         if (!info || !info.ok) return;
         _syncMetaRede = info;
+        aplicarAdaptacaoDispositivo(info);
         const ehRede = Boolean(info.acesso_via_rede);
         const temExclusiva = Boolean(info.tem_senha_rede_exclusiva);
         const badge = document.getElementById('gate-aes-badge');
@@ -2011,6 +2078,7 @@
         }
         if (data && data.ok) {
           _senhaSyncSessao = val;
+          try { sessionStorage.setItem('jarvis_sync_pass', val); } catch (e) {}
           sincronizarQuotaSessaoPainel('gate_attest_ok', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
           try { notificarAppNativoLoginPais(val); } catch (bridgeErr) {}
@@ -2185,11 +2253,13 @@
       }
     }
 
-    async function carregarEstadoGeral() {
+    async function carregarEstadoGeral(forcar = false) {
+      if (!forcar && document.hidden) return;
       try {
         const res = await fetch('/api/state');
         const data = await res.json();
         adminConfig = data.config || {};
+        _ultimoRemotePaused = Boolean(data.remote_paused);
 
         document.getElementById('val-books').textContent = data.books_read_today || 0;
         const rem = Number(data.media_permission && data.media_permission.remaining_seconds) || 0;
@@ -2201,6 +2271,10 @@
           document.getElementById('val-bateria').textContent = `${data.bateria.porcentagem}%`;
           document.getElementById('diag-bateria').textContent = `${data.bateria.porcentagem}%`;
         }
+        const metaTxt = document.getElementById('adm-livros-meta-txt');
+        if (metaTxt) metaTxt.textContent = `${data.livros_necessarios || 1} livro(s)`;
+        const ciclosTxt = document.getElementById('adm-ciclos-txt');
+        if (ciclosTxt) ciclosTxt.textContent = String(data.ciclos_liberados || 0);
 
         // SINCRONIZAÇÃO EM TEMPO REAL: PAUSA E MODO NOTURNO
         const btnPause = document.getElementById('btn-pause-toggle');
@@ -2248,44 +2322,51 @@
           }
         }
 
-        // Preenche campos apenas se não estiverem com foco do usuário digitando
+        // Preenche campos apenas se o usuário não estiver editando (evita reverter select/checkbox no celular!)
+        const podeAtualizar = (el) => el && document.activeElement !== el && el.dataset.modificado !== 'true';
+
         const inpName = document.getElementById('adm-child-name');
-        if (inpName && document.activeElement !== inpName) inpName.value = adminConfig.child_name || 'Super Herói';
+        if (podeAtualizar(inpName)) inpName.value = adminConfig.child_name || 'Super Herói';
 
         const inpVoice = document.getElementById('adm-voice-profile');
-        if (inpVoice && document.activeElement !== inpVoice && adminConfig.voice_profile) inpVoice.value = adminConfig.voice_profile;
+        if (podeAtualizar(inpVoice) && adminConfig.voice_profile) inpVoice.value = adminConfig.voice_profile;
         const chkVozRapida = document.getElementById('adm-voz-instantanea');
-        if (chkVozRapida) chkVozRapida.checked = (adminConfig.prefer_neural_voice === false);
+        if (podeAtualizar(chkVozRapida)) chkVozRapida.checked = (adminConfig.prefer_neural_voice === false);
 
         const inpCidade = document.getElementById('adm-geo-cidade');
-        if (inpCidade && inpCidade.dataset.modificado !== 'true' && adminConfig.geo_cidade) inpCidade.value = adminConfig.geo_cidade;
+        if (podeAtualizar(inpCidade) && adminConfig.geo_cidade) inpCidade.value = adminConfig.geo_cidade;
 
         const inpEstado = document.getElementById('adm-geo-estado');
-        if (inpEstado && inpEstado.dataset.modificado !== 'true' && adminConfig.geo_estado) inpEstado.value = adminConfig.geo_estado;
+        if (podeAtualizar(inpEstado) && adminConfig.geo_estado) inpEstado.value = adminConfig.geo_estado;
 
         const inpPais = document.getElementById('adm-geo-pais');
-        if (inpPais && inpPais.dataset.modificado !== 'true' && adminConfig.geo_pais) inpPais.value = adminConfig.geo_pais;
+        if (podeAtualizar(inpPais) && adminConfig.geo_pais) inpPais.value = adminConfig.geo_pais;
 
         const inpYt = document.getElementById('adm-yt-url');
-        if (inpYt && document.activeElement !== inpYt) inpYt.value = adminConfig.youtube_url || 'https://www.youtubekids.com';
+        if (podeAtualizar(inpYt)) inpYt.value = adminConfig.youtube_url || 'https://www.youtubekids.com';
 
         const inpNf = document.getElementById('adm-nf-url');
-        if (inpNf && document.activeElement !== inpNf) inpNf.value = adminConfig.netflix_url || 'https://www.netflix.com/Kids';
+        if (podeAtualizar(inpNf)) inpNf.value = adminConfig.netflix_url || 'https://www.netflix.com/Kids';
 
         const inpStart = document.getElementById('adm-start-time');
-        if (inpStart && document.activeElement !== inpStart) inpStart.value = adminConfig.media_start_time || '16:00';
+        if (podeAtualizar(inpStart)) inpStart.value = adminConfig.media_start_time || '16:00';
 
         const inpEnd = document.getElementById('adm-end-time');
-        if (inpEnd && document.activeElement !== inpEnd) inpEnd.value = adminConfig.media_end_time || '17:00';
+        if (podeAtualizar(inpEnd)) inpEnd.value = adminConfig.media_end_time || '17:00';
 
         const inpMins = document.getElementById('adm-daily-mins');
-        if (inpMins && document.activeElement !== inpMins) inpMins.value = adminConfig.media_daily_minutes || 25;
+        if (podeAtualizar(inpMins)) inpMins.value = adminConfig.media_daily_minutes || 25;
 
         const chkBook = document.getElementById('adm-req-book');
-        if (chkBook && document.activeElement !== chkBook) chkBook.checked = !!adminConfig.require_book_before_media;
+        if (podeAtualizar(chkBook)) chkBook.checked = !!adminConfig.require_book_before_media;
+
+        const selStep = document.getElementById('adm-book-step');
+        if (podeAtualizar(selStep) && adminConfig.book_difficulty_step !== undefined) {
+          selStep.value = String(adminConfig.book_difficulty_step);
+        }
 
         const chkAvancados = document.getElementById('adm-jogos-avancados');
-        if (chkAvancados && document.activeElement !== chkAvancados) chkAvancados.checked = !!adminConfig.jogos_avancados;
+        if (podeAtualizar(chkAvancados)) chkAvancados.checked = !!adminConfig.jogos_avancados;
 
         const savedProv = adminConfig.active_provider || adminConfig.mode || 'ollama';
         const pillName = document.getElementById('admin-active-pill-name');
@@ -2299,6 +2380,7 @@
     }
 
     const NOMES_PROVEDORES_AI = {
+      'llama_local': 'IA Local no Celular (llama.cpp • Qwen 2.5 1.5B)',
       'opencode': 'OpenCode CLI (Motor Autônomo)',
       'ollama': 'IA Local - Ollama (100% Offline)',
       'gemini': 'Google Gemini Cloud',
@@ -2330,7 +2412,32 @@
       if (pillName) pillName.textContent = NOMES_PROVEDORES_AI[prov] || prov;
 
       // Renderiza a caixa com controles e botão individual de salvar
-      if (prov === 'opencode') {
+      if (prov === 'llama_local') {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="font-weight:900; color:#2dd4bf; font-size:1.05rem;">📱 IA Local no Celular (llama.cpp • 100% Offline):</div>
+            <span style="background:#115e59; color:#ccfbf1; padding:2px 8px; border-radius:6px; font-size:0.8rem; font-weight:800;">REDMI NOTE 8 PRO</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Endpoint llama-server local:</label>
+              <input id="adm-prov-url" value="${escHtml(c.llama_local_url || 'http://127.0.0.1:8081/v1/chat/completions')}" placeholder="http://127.0.0.1:8081/v1/chat/completions" style="width:100%; margin-top:2px;" />
+            </div>
+            <div>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (4-bit CPU ARM64):</label>
+              <select id="adm-prov-model" style="width:100%; margin-top:2px;">
+                <option value="qwen2.5-1.5b-instruct-q4_k_m.gguf" ${(c.llama_local_model === 'qwen2.5-1.5b-instruct-q4_k_m.gguf' || !c.llama_local_model) ? 'selected' : ''}>⭐ Qwen 2.5 1.5B Q4_K_M (~1 GB • Melhor PT-BR)</option>
+                <option value="Llama-3.2-1B-Instruct-Q4_K_M.gguf" ${c.llama_local_model === 'Llama-3.2-1B-Instruct-Q4_K_M.gguf' ? 'selected' : ''}>⚡ Llama 3.2 1B Q4_K_M (~0,8 GB • Ultra-leve)</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Roda 100% offline na CPU do celular (<code>-c 512 -t 4 --port 8081</code>), pausa automaticamente ao abrir YouTube Kids/Netflix para economizar RAM e usa fallback lúdico instantâneo se estiver desligado.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">📱 Testar llama.cpp Local</button>
+            <button type="button" class="btn btn-success" onclick="salvarProvedorAtual()">💾 Salvar IA Local Celular</button>
+          </div>
+        `;
+      } else if (prov === 'opencode') {
         box.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div style="font-weight:900; color:#c084fc; font-size:1.05rem;">⚡ OpenCode CLI (Autonomia de Código):</div>
@@ -2477,7 +2584,10 @@
       const urlInp = document.getElementById('adm-prov-url');
       const modInp = document.getElementById('adm-prov-model');
 
-      if (currentAdminProvider === 'opencode') {
+      if (currentAdminProvider === 'llama_local') {
+        if (urlInp && urlInp.value.trim()) payload.llama_local_url = urlInp.value.trim();
+        if (modInp && modInp.value.trim()) payload.llama_local_model = modInp.value.trim();
+      } else if (currentAdminProvider === 'opencode') {
         if (modInp && modInp.value.trim()) payload.opencode_model = modInp.value.trim();
         if (servInp) payload.opencode_server = servInp.value.trim();
       } else if (currentAdminProvider === 'ollama') {
@@ -2504,8 +2614,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (data.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
           adminConfig = Object.assign({}, adminConfig, data.config || {});
           if (keyInp && keyInp.value.trim()) {
             keyInp.value = '';
@@ -2515,33 +2625,38 @@
           sBox.innerHTML = `✅ Configurações de <strong>${NOMES_PROVEDORES_AI[currentAdminProvider] || currentAdminProvider}</strong> salvas e ativadas com sucesso!`;
           showToast('✅ Configurações salvas e aplicadas com sucesso!');
         } else {
+          const msgErro = data.erro || data.message || `Erro HTTP ${res.status} — faça login com o PIN novamente.`;
           sBox.style.background = '#7f1d1d';
-          sBox.textContent = 'Erro ao salvar configurações no servidor.';
+          sBox.textContent = '⚠️ ' + msgErro;
+          showToast('⚠️ ' + msgErro);
         }
       } catch (err) {
         sBox.style.background = '#7f1d1d';
         sBox.textContent = 'Falha ao salvar no servidor.';
+        showToast('⚠️ Falha de conexão ao salvar no servidor.');
       }
     }
 
     async function testarConexaoIa() {
+      const prov = currentAdminProvider || adminConfig.active_provider || 'gemini';
       const keyInp = document.getElementById('adm-prov-key');
       const urlInp = document.getElementById('adm-prov-url');
       const modInp = document.getElementById('adm-prov-model');
       const servInp = document.getElementById('adm-prov-server');
 
       const payload = {
-        provider: currentAdminProvider,
+        provider: prov,
         api_key: keyInp ? keyInp.value.trim() : (servInp ? servInp.value.trim() : ''),
         model: modInp ? modInp.value.trim() : '',
-        ollama_url: urlInp ? urlInp.value.trim() : ''
+        ollama_url: urlInp ? urlInp.value.trim() : '',
+        llama_local_url: prov === 'llama_local' && urlInp ? urlInp.value.trim() : ''
       };
 
       const sBox = document.getElementById('admin-ai-status');
       sBox.style.display = 'block';
       sBox.style.background = '#1e293b';
       sBox.style.color = '#fff';
-      sBox.textContent = `⏳ Conectando e testando ${currentAdminProvider.toUpperCase()}...`;
+      sBox.textContent = `⏳ Conectando e testando ${prov.toUpperCase()}...`;
 
       try {
         const res = await fetch('/api/provider/test', {
@@ -2549,11 +2664,16 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        sBox.style.background = data.ok ? '#065f46' : '#7f1d1d';
-        sBox.textContent = data.ok ? `✅ Sucesso! Resposta: "${data.message}"` : `⚠️ Erro: ${data.message}`;
-        if (data.ok) {
-          await carregarEstadoGeral();
+        const data = await res.json().catch(() => ({}));
+        const msg = data.message || data.erro || `Erro HTTP ${res.status}`;
+        sBox.style.background = (res.ok && data.ok) ? '#065f46' : '#7f1d1d';
+        sBox.textContent = (res.ok && data.ok) ? `✅ Sucesso! ${msg}` : `⚠️ ${msg}`;
+        if (res.ok && data.ok) {
+          if (keyInp && keyInp.value.trim()) {
+            keyInp.value = '';
+            keyInp.placeholder = '•••••••••••••••• (Chave salva e testada!)';
+          }
+          await carregarEstadoGeral(true);
         }
       } catch (err) {
         sBox.style.background = '#7f1d1d';
@@ -2666,17 +2786,24 @@
       const box = document.getElementById('adm-apps-lista');
       if (!box) return;
 
-      // 1. Lê apps instalados do Android nativo (quando aberto no APK)
+      // 1. Lê apps instalados do Android nativo (quando aberto no APK da criança) e sincroniza no SQLite
       if ((relerCelular || !appsAdminInstaladosCache.length)
           && window.AndroidOS && typeof window.AndroidOS.listarAppsInstalados === 'function') {
         try {
           const bruto = window.AndroidOS.listarAppsInstalados();
           const parsed = JSON.parse(bruto || '[]');
-          if (Array.isArray(parsed)) appsAdminInstaladosCache = parsed;
+          if (Array.isArray(parsed)) {
+            appsAdminInstaladosCache = parsed;
+            fetch('/api/admin/apps/catalogo_local', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ apps: parsed })
+            }).catch(() => {});
+          }
         } catch (e) {}
       }
 
-      // 2. Busca whitelist + uso diário no servidor
+      // 2. Busca whitelist + uso diário + catálogo sincronizado do celular da criança (para app remoto dos pais!)
       try {
         const res = await fetch('/api/admin/apps', { cache: 'no-store' });
         if (res.status === 401) {
@@ -2685,6 +2812,11 @@
         }
         const data = await res.json();
         appsAdminLiberadosCache = (data && Array.isArray(data.apps)) ? data.apps : [];
+        if (data && Array.isArray(data.catalogo_dispositivo) && data.catalogo_dispositivo.length > 0) {
+          if (!window.AndroidOS || !appsAdminInstaladosCache.length) {
+            appsAdminInstaladosCache = data.catalogo_dispositivo;
+          }
+        }
         sincronizarPacotesLockTaskPais((data && data.pacotes_ativos) || []);
       } catch (e) {
         box.innerHTML = '<div style="color:#f87171; padding:12px;">Falha ao carregar lista de apps liberados.</div>';
@@ -3120,8 +3252,41 @@
         const jaLiberado = (Number(st.manutencao_restante_seg) || 0) > 0;
         window.AndroidOS.liberarManutencaoPais(jaLiberado ? 0 : 5);
         atualizarCardTravaConfigAndroid();
-        showToast(jaLiberado ? '🔒 Trava reativada imediatamente!' : '🔓 Configurações e APKPure liberados por 5 minutos.');
+        showToast(jaLiberado ? '🔒 Trava reativada imediatamente!' : '🔓 Configurações e APKPure liberados por 5 minutos (trava volta automaticamente ao sair).');
       } catch (e) {}
+    }
+
+    async function resetarTravaConfigRemoto() {
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.liberarManutencaoPais === 'function') {
+          window.AndroidOS.liberarManutencaoPais(0);
+          atualizarCardTravaConfigAndroid();
+        }
+        const res = await fetch('/api/admin/trava/reset', { method: 'POST' });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d.ok) {
+          showToast('🔒 Trava das Configurações resetada! O PIN será exigido novamente.');
+        } else {
+          showToast('⚠️ ' + (d.erro || 'Não foi possível resetar a trava.'));
+        }
+      } catch (e) {
+        showToast('⚠️ Erro de conexão ao resetar trava.');
+      }
+    }
+
+    async function resetarDificuldadeLivrosAdmin() {
+      try {
+        const res = await fetch('/api/admin/media/resetar_dificuldade', { method: 'POST' });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d.ok) {
+          showToast('📚 ' + (d.mensagem || 'Meta progressiva resetada para 1 livro hoje!'));
+          await carregarEstadoGeral(true);
+        } else {
+          showToast('⚠️ ' + (d.erro || 'Erro ao resetar dificuldade.'));
+        }
+      } catch (e) {
+        showToast('⚠️ Erro de conexão ao resetar dificuldade.');
+      }
     }
 
     let _qrModoRemoto = false;
@@ -3433,7 +3598,9 @@
     function iniciarMonitorAlertasUniversalPais() {
       if (_alertasTimerId) return;
       consultarEventosUniversalPais(true);
-      _alertasTimerId = setInterval(() => consultarEventosUniversalPais(false), 8000);
+      _alertasTimerId = setInterval(() => {
+        if (!document.hidden) consultarEventosUniversalPais(false);
+      }, 15000);
     }
 
     async function carregarInfoSyncPais() {
@@ -3442,6 +3609,7 @@
         const info = await res.json();
         if (!info || !info.ok) return;
         _ultimoSyncInfo = info;
+        aplicarAdaptacaoDispositivo(info);
         const nomeEl = document.getElementById('sync-pais-nome');
         const urlEl = document.getElementById('sync-pais-url');
         const udpEl = document.getElementById('sync-pais-udp');
@@ -3557,6 +3725,7 @@
     });
 
     async function salvarConfiguracoesAdmin() {
+      const stepEl = document.getElementById('adm-book-step');
       const payload = {
         child_name: (document.getElementById('adm-child-name')?.value || '').trim() || 'Super Herói',
         voice_profile: document.getElementById('adm-voice-profile')?.value || 'jarvis_antonio',
@@ -3570,6 +3739,7 @@
         media_end_time: (document.getElementById('adm-end-time')?.value || '').trim() || '17:00',
         media_daily_minutes: parseInt(document.getElementById('adm-daily-mins')?.value, 10) || 25,
         require_book_before_media: !!document.getElementById('adm-req-book')?.checked,
+        book_difficulty_step: stepEl ? parseInt(stepEl.value, 10) : 1,
         jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked
       };
 
@@ -3591,24 +3761,43 @@
 
       const modInp = document.getElementById('adm-prov-model');
       if (modInp && modInp.value.trim()) {
-        if (currentAdminProvider === 'opencode') payload.opencode_model = modInp.value.trim();
+        if (currentAdminProvider === 'llama_local') payload.llama_local_model = modInp.value.trim();
+        else if (currentAdminProvider === 'opencode') payload.opencode_model = modInp.value.trim();
         else if (currentAdminProvider === 'ollama') payload.ollama_model = modInp.value.trim();
         else if (currentAdminProvider === 'gemini') payload.gemini_model = modInp.value.trim();
       }
 
       const urlInp = document.getElementById('adm-prov-url');
-      if (urlInp && urlInp.value.trim()) payload.ollama_url = urlInp.value.trim();
+      if (urlInp && urlInp.value.trim()) {
+        if (currentAdminProvider === 'llama_local') payload.llama_local_url = urlInp.value.trim();
+        else payload.ollama_url = urlInp.value.trim();
+      }
 
       try {
-        await fetch('/api/config', {
+        const res = await fetch('/api/config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        showToast('✅ Configurações salvas e aplicadas com sucesso!');
-        await carregarEstadoGeral();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast('⚠️ ' + (data.erro || `Falha ao salvar (HTTP ${res.status}). Entre com o PIN novamente.`));
+          return;
+        }
+        adminConfig = Object.assign({}, adminConfig, data.config || payload);
+        [
+          'adm-child-name', 'adm-voice-profile', 'adm-voz-instantanea',
+          'adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais',
+          'adm-yt-url', 'adm-nf-url', 'adm-start-time', 'adm-end-time',
+          'adm-daily-mins', 'adm-req-book', 'adm-book-step', 'adm-jogos-avancados'
+        ].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.dataset.modificado = 'false';
+        });
+        showToast('✅ Configurações, perfil e voz salvos com sucesso!');
+        await carregarEstadoGeral(true);
       } catch (e) {
-        showToast('Erro ao salvar configurações.');
+        showToast('⚠️ Erro de conexão ao salvar configurações.');
       }
     }
 
@@ -3672,23 +3861,55 @@
     async function testarVozAdmin() {
       const prof = document.getElementById('adm-voice-profile').value;
       const n = document.getElementById('adm-child-name').value.trim() || 'Campeão';
+      const frase = `Olá, família! Esta é a voz do Jarvis falando com o herói ${n}!`;
+      showToast('🔊 Gerando amostra de voz...');
       try {
         const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: `Olá, família! Esta é a voz do Jarvis falando com o herói ${n}!`, voice_profile: prof })
+          body: JSON.stringify({ text: frase, voice_profile: prof })
         });
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.play();
-      } catch (e) {}
+        if (res.status === 200) {
+          const blob = await res.blob();
+          if (blob && blob.size > 100) {
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.onended = () => URL.revokeObjectURL(url);
+            await audio.play();
+            return;
+          }
+        }
+        if (prof.startsWith('gemini_') && !adminConfig.has_gemini_key) {
+          showToast('⚠️ Voz Gemini Studio precisa da chave Gemini salva na aba Inteligência (IA).');
+          return;
+        }
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(frase);
+          u.lang = 'pt-BR';
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+          showToast('🔊 Tocando prévia na voz do dispositivo.');
+        } else {
+          showToast('⚠️ Áudio neural indisponível sem internet; salve para usar no aparelho da criança.');
+        }
+      } catch (e) {
+        showToast('⚠️ Não foi possível reproduzir o teste de voz neste navegador.');
+      }
     }
 
     async function giveBonus(mins) {
-      await fetch('/api/media/bonus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ minutes: mins }) });
-      showToast(`🎁 +${mins} minutos concedidos com sucesso!`);
-      await carregarEstadoGeral();
+      try {
+        const res = await fetch('/api/media/bonus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ minutes: mins }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          showToast('⚠️ ' + (d.erro || 'Não autorizado. Entre com o PIN novamente.'));
+          return;
+        }
+        showToast(`🎁 +${mins} minutos liberados! Pop-up enviado para a tela da criança!`);
+        await carregarEstadoGeral(true);
+      } catch (e) {
+        showToast('⚠️ Erro de conexão ao liberar tempo.');
+      }
     }
 
     async function zerarTempoCinema() {
@@ -3699,20 +3920,32 @@
         showToast('🚫 ' + (d.message || 'Cinema travado e tempo zerado!'));
         const el = document.getElementById('val-cinema');
         if (el) el.textContent = '0m';
-        await carregarEstadoGeral();
+        await carregarEstadoGeral(true);
       } catch (e) {
         showToast('Erro ao zerar tempo de cinema.');
       }
     }
 
     async function togglePause() {
-      await fetch('/api/remote/pause', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-      showToast('Comando de pausa alternado com sucesso!');
+      const rota = _ultimoRemotePaused ? '/api/remote/resume' : '/api/remote/pause';
+      try {
+        const res = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Não autorizado.')); return; }
+        _ultimoRemotePaused = Boolean(d.paused);
+        showToast(_ultimoRemotePaused ? '⏸️ Tela da criança pausada!' : '▶️ Tela da criança liberada novamente!');
+        await carregarEstadoGeral(true);
+      } catch (e) { showToast('⚠️ Erro ao alternar pausa.'); }
     }
 
     async function toggleNight() {
-      await fetch('/api/remote/night', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-      showToast('Modo noturno alternado!');
+      try {
+        const res = await fetch('/api/remote/night', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Não autorizado.')); return; }
+        showToast(d.night_mode ? '🌙 Modo sono ativado!' : '☀️ Modo sono desativado!');
+        await carregarEstadoGeral(true);
+      } catch (e) { showToast('⚠️ Erro ao alternar modo sono.'); }
     }
 
     // =========================================================================
@@ -4794,7 +5027,7 @@
     // =========================================================================
 
     // =========================================================================
-    // PILAR 1: MISSÕES DE ROTINA & HÁBITOS
+    // PILAR 1: MISSÕES DE ROTINA & HÁBITOS (COM APROVAÇÃO E TRAVA DE TELA)
     // =========================================================================
     async function carregarMissoesAdmin() {
       const container = document.getElementById('missoes-admin-lista');
@@ -4812,27 +5045,45 @@
         missoes.forEach(m => {
           const item = document.createElement('div');
           const isCumprida = Boolean(m.cumprida);
-          item.style.cssText = isCumprida
-            ? 'background:rgba(16, 185, 129, 0.08); border:1px solid #10b981; border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;'
-            : 'background:#071224; border:1px solid #1e3a5f; border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;';
+          const isAguardando = !isCumprida && Boolean(m.aguardando_aprovacao);
+          const isTrava = Boolean(m.trava_tela);
+          let borda = '#1e3a5f';
+          let fundo = '#071224';
+          if (isCumprida) { borda = '#10b981'; fundo = 'rgba(16, 185, 129, 0.08)'; }
+          else if (isAguardando) { borda = '#f59e0b'; fundo = 'rgba(245, 158, 11, 0.12)'; }
+          else if (isTrava) { borda = '#ef4444'; fundo = 'rgba(239, 68, 68, 0.08)'; }
+          item.style.cssText = `background:${fundo}; border:1.5px solid ${borda}; border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;`;
           const missaoIdNum = parseInt(m.id, 10) || 0;
+          const badgeStatus = isCumprida
+            ? `<span style="background:#10b981; color:#022c22; font-weight:900; font-size:0.78rem; padding:4px 10px; border-radius:12px;">✅ Aprovada às ${escHtml(m.hora_cumprida || '')}</span>`
+            : (isAguardando
+                ? `<span style="background:#f59e0b; color:#020617; font-weight:900; font-size:0.78rem; padding:4px 10px; border-radius:12px;">🙋 Criança disse "Já fiz!" (${escHtml(m.hora_aguardando || 'agora')})</span>`
+                : '<span style="background:#334155; color:#cbd5e1; font-weight:700; font-size:0.78rem; padding:4px 10px; border-radius:12px;">⏳ Pendente</span>');
+          const badgeTrava = isTrava
+            ? '<span style="background:#7f1d1d; color:#fecaca; font-weight:800; font-size:0.74rem; padding:3px 8px; border-radius:10px;">🔒 Trava tela até aprovação</span>'
+            : '';
           item.innerHTML = `
-            <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px;">
               <span style="font-size:2rem;">${escHtml(m.icone || '⭐')}</span>
               <div>
-                <div style="font-weight:900; font-size:1.05rem; color:#fff;">
-                  ${escHtml(m.titulo)}
-                  <span style="margin-left:8px; font-size:0.85rem; font-weight:800; color:var(--gold);">+${Number(m.recompensa_moedas || 0)} 🪙</span>
+                <div style="font-weight:900; font-size:1.02rem; color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                  <span>${escHtml(m.titulo)}</span>
+                  <span style="font-size:0.84rem; font-weight:800; color:var(--gold);">+${Number(m.recompensa_moedas || 0)} 🪙</span>
+                  ${badgeTrava}
                 </div>
-                <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">${escHtml(m.descricao || '')} (${escHtml(m.categoria || 'Geral')})</div>
+                <div style="font-size:0.83rem; color:#94a3b8; margin-top:2px;">${escHtml(m.descricao || '')} (${escHtml(m.categoria || 'Geral')})</div>
+                <div style="margin-top:6px;">${badgeStatus}</div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              ${isCumprida
-                ? `<span style="background:#10b981; color:#022c22; font-weight:900; font-size:0.8rem; padding:4px 10px; border-radius:12px;">✅ Concluída hoje às ${escHtml(m.hora_cumprida || '')}</span>`
-                : '<span style="background:#334155; color:#cbd5e1; font-weight:700; font-size:0.8rem; padding:4px 10px; border-radius:12px;">⏳ Pendente</span>'
-              }
-              <button type="button" class="btn btn-danger" style="font-size:0.8rem; padding:6px 10px;" onclick="excluirMissaoAdmin(${missaoIdNum})">🗑️</button>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+              ${!isCumprida
+                ? `<button type="button" class="btn btn-success" style="font-size:0.82rem; padding:7px 12px;" onclick="aprovarMissaoAdmin(${missaoIdNum})">✅ Aprovar${isTrava ? ' & Liberar' : ''}</button>`
+                : ''}
+              ${(isCumprida || isAguardando)
+                ? `<button type="button" class="btn btn-secondary" style="font-size:0.8rem; padding:7px 10px;" onclick="reabrirMissaoAdmin(${missaoIdNum})">↩️ Refazer</button>`
+                : ''}
+              <button type="button" class="btn" style="background:${isTrava ? '#b45309' : '#1e293b'}; color:#fff; font-size:0.78rem; padding:7px 10px;" onclick="alternarTravaMissaoAdmin(${missaoIdNum}, ${!isTrava})">${isTrava ? '🔒 Travando tela' : '🔓 Travar tela'}</button>
+              <button type="button" class="btn btn-danger" style="font-size:0.8rem; padding:7px 10px;" onclick="excluirMissaoAdmin(${missaoIdNum})">🗑️</button>
             </div>
           `;
           container.appendChild(item);
@@ -4847,6 +5098,8 @@
       const desc = (document.getElementById('nova-missao-desc').value || '').trim();
       const moedas = parseInt(document.getElementById('nova-missao-moedas').value || 10);
       const icone = document.getElementById('nova-missao-icone').value || '⭐';
+      const travaEl = document.getElementById('nova-missao-trava');
+      const trava_tela = Boolean(travaEl && travaEl.checked);
       if (!tit) {
         showToast('Por favor, informe o título da missão!');
         return;
@@ -4855,19 +5108,68 @@
         const res = await fetch('/api/admin/missoes', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ titulo: tit, descricao: desc, recompensa_moedas: moedas, icone })
+          body: JSON.stringify({ titulo: tit, descricao: desc, recompensa_moedas: moedas, icone, trava_tela })
         });
         const d = await res.json();
-        if (d.ok) {
-          showToast('✅ Missão adicionada com sucesso!');
+        if (res.ok && d.ok) {
+          showToast(trava_tela ? '🔒 Missão criada com trava de tela até sua aprovação!' : '✅ Missão adicionada com sucesso!');
           document.getElementById('nova-missao-titulo').value = '';
           document.getElementById('nova-missao-desc').value = '';
+          if (travaEl) travaEl.checked = false;
           carregarMissoesAdmin();
           carregarLinhaTempoAdmin();
         } else {
           showToast(d.erro || 'Falha ao criar missão');
         }
       } catch (e) { showToast('Erro de comunicação'); }
+    }
+
+    async function aprovarMissaoAdmin(id) {
+      try {
+        const res = await fetch('/api/admin/missoes/aprovar', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ missao_id: id })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          showToast(d.liberou_tela ? '🎉 Missão aprovada e tela da criança liberada!' : `🎉 Missão aprovada (+${d.recompensa || 0} moedas)!`);
+          carregarMissoesAdmin();
+          carregarEstadoGeral(true);
+        } else {
+          showToast('⚠️ ' + (d.erro || d.mensagem || 'Não foi possível aprovar.'));
+        }
+      } catch (e) { showToast('Erro ao aprovar missão.'); }
+    }
+
+    async function reabrirMissaoAdmin(id) {
+      try {
+        const res = await fetch('/api/admin/missoes/reabrir', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ missao_id: id })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          showToast('↩️ Missão voltou para pendente.');
+          carregarMissoesAdmin();
+        }
+      } catch (e) { showToast('Erro ao reabrir missão.'); }
+    }
+
+    async function alternarTravaMissaoAdmin(id, trava) {
+      try {
+        const res = await fetch('/api/admin/missoes/trava', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ missao_id: id, trava_tela: !!trava })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          showToast(trava ? '🔒 Tela da criança travada até você aprovar esta missão!' : '🔓 Trava de tela desativada nesta missão.');
+          carregarMissoesAdmin();
+        }
+      } catch (e) { showToast('Erro ao atualizar trava.'); }
     }
 
     async function excluirMissaoAdmin(id) {
@@ -5153,13 +5455,16 @@
       } catch (e) {}
     }
 
-    // Inicialização e Polling Rápido em Tempo Real (3s)
-    carregarEstadoGeral();
+    // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
+    carregarEstadoGeral(true);
     carregarRecados();
     carregarLinhaTempoAdmin();
-    carregarStatusWifiAdmin();
-    setInterval(carregarEstadoGeral, 3000);
-    setInterval(carregarRecados, 4000);
+    setInterval(() => { if (!document.hidden) carregarEstadoGeral(false); }, 12000);
+    setInterval(() => {
+      if (document.hidden) return;
+      const stPane = document.getElementById('pane-status');
+      if (stPane && stPane.classList.contains('active')) carregarRecados();
+    }, 15000);
   </script>
   <!-- ===== Painel organizado: guia de cada tela, ℹ️ em cada cartão e cartões recolhíveis ===== -->
   <div class="pp-ajuda-fundo" id="pp-ajuda" onclick="if(event.target===this) fecharAjudaPais()">

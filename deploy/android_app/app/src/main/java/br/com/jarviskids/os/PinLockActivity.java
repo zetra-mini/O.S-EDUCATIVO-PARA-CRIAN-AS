@@ -208,7 +208,8 @@ public class PinLockActivity extends Activity {
                 validando = false;
                 if (ok) {
                     AppLockMonitorService.liberarTemporariamente(5 * 60 * 1000L);
-                    Toast.makeText(PinLockActivity.this, "🔓 Liberado por 5 minutos para os pais.", Toast.LENGTH_SHORT).show();
+                    AppLockMonitorService.marcarUsoEmManutencao();
+                    Toast.makeText(PinLockActivity.this, "🔓 Liberado para os pais (trava volta automaticamente ao sair).", Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
                     vibrarErro();

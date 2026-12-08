@@ -40,6 +40,12 @@ class MediaTimeManager:
         self.browser_proc = None
         self.session_active = False
         self.warned_two_min = False
+        try:
+            self.db.executar_escrita(
+                "ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;"
+            )
+        except Exception:
+            pass
 
     def _today_key(self) -> str:
         return datetime.date.today().isoformat()
@@ -47,7 +53,7 @@ class MediaTimeManager:
     def _load_usage(self) -> dict:
         today = self._today_key()
         row = self.db.consultar_um(
-            "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus FROM uso_tempo_midia WHERE data_iso = ?;",
+            "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados FROM uso_tempo_midia WHERE data_iso = ?;",
             (today,),
         )
         if row:
@@ -61,17 +67,18 @@ class MediaTimeManager:
                 "books_read": int(row["livros_lidos"]),
                 "book_ids": b_ids,
                 "bonus_minutes": int(row["minutos_bonus"]),
+                "cycles_unlocked": int(row.get("ciclos_liberados", 0) or 0),
             }
 
         # Inicializa o dia no SQLite
         self.db.executar_escrita(
             """
-            INSERT OR IGNORE INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus)
-            VALUES (?, 0, 0, '[]', 0);
+            INSERT OR IGNORE INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados)
+            VALUES (?, 0, 0, '[]', 0, 0);
             """,
             (today,),
         )
-        return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0}
+        return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0}
 
     def _save_usage(self, data: dict):
         today = self._today_key()
@@ -79,13 +86,14 @@ class MediaTimeManager:
             b_json = json.dumps(data.get("book_ids", []), ensure_ascii=False)
             self.db.executar_escrita(
                 """
-                INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, atualizado_em)
-                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(data_iso) DO UPDATE SET
                     segundos_assistidos = excluded.segundos_assistidos,
                     livros_lidos = excluded.livros_lidos,
                     livros_ids_json = excluded.livros_ids_json,
                     minutos_bonus = excluded.minutos_bonus,
+                    ciclos_liberados = excluded.ciclos_liberados,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
                 (
@@ -94,6 +102,7 @@ class MediaTimeManager:
                     int(data.get("books_read", 0)),
                     b_json,
                     int(data.get("bonus_minutes", 0)),
+                    max(0, int(data.get("cycles_unlocked", 0))),
                 ),
             )
         except Exception:
@@ -110,13 +119,41 @@ class MediaTimeManager:
     def get_books_read_today(self) -> int:
         return int(self._load_usage().get("books_read", 0))
 
-    def grant_bonus_minutes(self, minutes: int = 15):
-        """Libera tempo extra temporário com teto seguro para não ser cumulativo infinito."""
+    def get_required_books_now(self) -> int:
+        """
+        Escada progressiva de dificuldade de leitura para tempo de tela:
+        1ª liberação do dia exige 1 livro; 2ª liberação exige 2 livros; 3ª exige 3 livros...
+        """
+        cfg = self.brain.config
+        if not bool(cfg.get("require_book_before_media", True)):
+            return 0
+        passo = max(1, min(5, int(cfg.get("book_difficulty_step", 1) or 1)))
+        ciclos = max(0, int(self._load_usage().get("cycles_unlocked", 0)))
+        return 1 + ciclos * passo
+
+    def get_cycles_unlocked_today(self) -> int:
+        return max(0, int(self._load_usage().get("cycles_unlocked", 0)))
+
+    def reset_difficulty_today(self) -> dict:
         data = self._load_usage()
-        # Não permite acúmulo descontrolado: teto máximo de 45 minutos adicionais
+        data["cycles_unlocked"] = 0
+        self._save_usage(data)
+        return {"ok": True, "cycles_unlocked": 0, "books_required": self.get_required_books_now()}
+
+    def grant_bonus_minutes(self, minutes: int = 15, incrementar_dificuldade: bool = True):
+        """
+        Libera tempo extra temporário com teto seguro e aplica dificuldade progressiva:
+        - Se já houve sessão/liberação anterior hoje, aumenta a meta de livros (+1 por ciclo)
+          para que cada nova liberação de tempo de tela exija mais leitura cumprida.
+        """
+        data = self._load_usage()
         atual = int(data.get("bonus_minutes", 0))
+        assistido = int(data.get("seconds_watched", 0))
+        ja_teve_liberacao = (atual > 0) or (assistido > 0)
         novo_bonus = min(45, max(atual, 0) + minutes)
         data["bonus_minutes"] = novo_bonus
+        if incrementar_dificuldade and ja_teve_liberacao:
+            data["cycles_unlocked"] = max(0, int(data.get("cycles_unlocked", 0))) + 1
         self._save_usage(data)
         return novo_bonus
 
@@ -162,14 +199,21 @@ class MediaTimeManager:
         books_read = int(usage.get("books_read", 0))
         watched_sec = int(usage.get("seconds_watched", 0))
 
-        # 1. Regra de Hábito de Leitura Principal
-        if require_book and books_read < 1 and bonus_min == 0:
+        # 1. Regra de Hábito de Leitura Principal (Dificuldade progressiva a cada liberação)
+        meta_livros = self.get_required_books_now() if require_book else 0
+        if require_book and books_read < meta_livros:
+            faltam = max(1, meta_livros - books_read)
+            suf = "livrinho" if faltam == 1 else "livrinhos"
             return {
                 "allowed": False,
                 "reason": "need_book",
+                "books_read": books_read,
+                "books_required": meta_livros,
+                "cycles_unlocked": int(usage.get("cycles_unlocked", 0)),
                 "message": (
-                    f"{self.brain.name}, antes do Cinema Stark temos nossa missão principal de herói: "
-                    f"ler pelo menos um livrinho hoje na Biblioteca! Vamos escolher uma história juntos?"
+                    f"{self.brain.name}, para liberar esta sessão do Cinema precisamos cumprir nossa meta de leitura: "
+                    f"ler {meta_livros} {'livrinho' if meta_livros == 1 else 'livrinhos'} hoje! "
+                    f"Você já leu {books_read}, falta só {faltam} {suf}!"
                 ),
             }
 

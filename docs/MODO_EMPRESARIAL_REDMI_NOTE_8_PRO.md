@@ -85,3 +85,51 @@ Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem d
   ```bash
   adb shell dpm remove-active-admin br.com.jarviskids.os/.JarvisDeviceAdminReceiver
   ```
+
+---
+
+## 6. IA Local Offline no Redmi Note 8 Pro (`llama.cpp` + `qwen2.5-1.5b-instruct-q4_k_m.gguf`)
+
+No **Redmi Note 8 Pro** (MediaTek Helio G90T, 6 GB RAM, GPU Mali-G76), o modo mais estável e rápido para rodar IA 100% offline **sem a MIUI matar o app por falta de RAM** é o **`llama-server` na CPU ARM64** (núcleos Cortex-A76 com `dotprod`), consumindo ~1 GB de RAM.
+
+### 6.1 Pasta oficial dos modelos no aparelho
+Salve o arquivo `.gguf` **fora do APK**, na pasta de dados do app no armazenamento interno:
+
+```text
+/sdcard/Android/data/br.com.jarviskids.os/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+```
+
+### 6.2 Passo a passo para colocar o `llama-server` (ARM64) e o modelo no Redmi Note 8 Pro
+1. **No Termux** (instalado via F-Droid ou GitHub oficial), compile o `llama.cpp` nativo para ARM64 (leva ~3 minutos uma única vez):
+   ```bash
+   pkg update -y && pkg install -y git cmake clang make wget
+   git clone --depth 1 https://github.com/ggml-org/llama.cpp.git ~/llama.cpp
+   cd ~/llama.cpp
+   cmake -B build -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=OFF
+   cmake --build build --target llama-server -j4
+   ```
+   O binário final ficará em `~/llama.cpp/build/bin/llama-server`.
+
+2. **Baixe o modelo `qwen2.5-1.5b-instruct-q4_k_m.gguf` (~1,0 GB)** no PC (ou direto no Termux) e copie via cabo USB (`adb`) para a pasta oficial do JARVIS:
+   ```bash
+   # No PC com o Redmi conectado via USB:
+   adb shell mkdir -p /sdcard/Android/data/br.com.jarviskids.os/files/models
+   adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /sdcard/Android/data/br.com.jarviskids.os/files/models/
+   ```
+   *(Alternativa mais leve, ~0,8 GB: `Llama-3.2-1B-Instruct-Q4_K_M.gguf` — evite modelos 3B/7B em 6 GB RAM com MIUI.)*
+
+3. **Comando exato para iniciar o `llama-server` no Redmi Note 8 Pro:**
+   ```bash
+   ~/llama.cpp/build/bin/llama-server \
+     -m /sdcard/Android/data/br.com.jarviskids.os/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+     -c 512 -t 4 --host 127.0.0.1 --port 8081
+   ```
+   - `-c 512`: contexto curto ideal para criança de 4 anos (economiza RAM e acelera a 1ª palavra).
+   - `-t 4`: usa 2 núcleos Cortex-A76 + 2 intermediários sem esquentar nem travar o WebView.
+   - `ai_edge_engine.py` conecta automaticamente em `http://127.0.0.1:8081/v1/chat/completions` com `max_tokens=60`, `temperature=0.45` e `timeout=6s`.
+
+4. **Regra de ouro para economia de RAM e bateria na MIUI:**
+   - No Painel dos Pais → aba **🤖 Motores de IA**, escolha **📱 IA Local no Celular (`llama.cpp 127.0.0.1:8081`)** e toque em **Testar**.
+   - Antes de abrir **YouTube Kids**, **Netflix** ou qualquer jogo instalado, o JARVIS chama automaticamente `/api/edge/pausar_llama` para liberar memória e volta a consultar o `llama-server` sob demanda quando a criança retorna (se o `llama-server` estiver parado, responde instantaneamente com o fallback lúdico sem travar a tela).
+   - Em *Configurações → Apps → JARVIS Kids OS → Economia de bateria*, marque **Sem restrições**.
+

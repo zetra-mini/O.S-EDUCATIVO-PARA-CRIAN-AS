@@ -8,14 +8,17 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -48,7 +51,8 @@ public class AppLockMonitorService extends Service {
     private static final String KEY_LOCK_ENABLED = "settings_pin_lock_enabled";
     private static final String CANAL = "jarvis_protecao_pais";
     private static final int NOTIF_ID = 4301;
-    private static final long POLL_MS = 800L;
+    private static final long POLL_MS_ATIVO = 900L;
+    private static final long POLL_MS_JARVIS = 2200L;
 
     public static final Set<String> PACOTES_BLOQUEADOS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
             // Configurações do Android e gerenciadores de sistema OEM
@@ -73,12 +77,35 @@ public class AppLockMonitorService extends Service {
 
     private static volatile boolean rodando = false;
     private static volatile long liberadoAteElapsedMs = 0L;
+    private static volatile boolean usouAppProtegidoNaLiberacao = false;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
     private static volatile long ultimoAlertaRedeElapsedMs = 0L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
     private String ultimoPacoteDetectado = "";
+    private volatile boolean telaLigada = true;
+    private boolean screenReceiverRegistrado = false;
+
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            String acao = intent.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(acao)) {
+                // Tela apagada: zera polling para economizar bateria e retrava Configurações
+                telaLigada = false;
+                handler.removeCallbacksAndMessages(null);
+                travarAgora();
+            } else if (Intent.ACTION_SCREEN_ON.equals(acao)) {
+                telaLigada = true;
+                if (rodando) {
+                    handler.removeCallbacksAndMessages(null);
+                    handler.postDelayed(AppLockMonitorService.this::verificarPrimeiroPlano, 350L);
+                }
+            }
+        }
+    };
 
     public static boolean isRodando() {
         return rodando;
@@ -128,10 +155,23 @@ public class AppLockMonitorService extends Service {
 
     public static void liberarTemporariamente(long duracaoMs) {
         liberadoAteElapsedMs = SystemClock.elapsedRealtime() + Math.max(10000L, duracaoMs);
+        usouAppProtegidoNaLiberacao = false;
+    }
+
+    public static void marcarUsoEmManutencao() {
+        usouAppProtegidoNaLiberacao = true;
     }
 
     public static void travarAgora() {
         liberadoAteElapsedMs = 0L;
+        usouAppProtegidoNaLiberacao = false;
+    }
+
+    /** Retrava imediatamente assim que os pais saem das Configurações/APKPure e voltam ao JARVIS. */
+    public static void resetarSeRetornouDeManutencao() {
+        if (usouAppProtegidoNaLiberacao) {
+            travarAgora();
+        }
     }
 
     public static int tempoRestanteLiberacaoSeg() {
@@ -166,6 +206,25 @@ public class AppLockMonitorService extends Service {
     }
 
     @Override
+    public void onCreate() {
+        super.onCreate();
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                telaLigada = Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH
+                        ? pm.isInteractive()
+                        : pm.isScreenOn();
+            }
+            IntentFilter f = new IntentFilter();
+            f.addAction(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
+            registerReceiver(screenReceiver, f);
+            screenReceiverRegistrado = true;
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (!isAtivo(this) || !temPermissaoUso(this)) {
             stopSelf();
@@ -180,26 +239,41 @@ public class AppLockMonitorService extends Service {
         }
         rodando = true;
         handler.removeCallbacksAndMessages(null);
-        handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
+        if (telaLigada) {
+            handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS_ATIVO);
+        }
         return START_STICKY;
     }
 
     private void verificarPrimeiroPlano() {
-        if (!rodando) return;
+        if (!rodando || !telaLigada) return;
+        long proximoIntervalo = POLL_MS_ATIVO;
         try {
             if (!isAtivo(this) || !temPermissaoUso(this)) {
                 stopSelf();
                 return;
             }
             long agora = SystemClock.elapsedRealtime();
-            if (agora < liberadoAteElapsedMs) {
-                handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
-                return;
-            }
             String pkgAtual = obterPacotePrimeiroPlano();
             if (pkgAtual != null && !pkgAtual.isEmpty()) {
                 ultimoPacoteDetectado = pkgAtual;
             }
+            boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
+            if (noJarvis) {
+                proximoIntervalo = POLL_MS_JARVIS;
+            }
+
+            if (agora < liberadoAteElapsedMs) {
+                if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)) {
+                    usouAppProtegidoNaLiberacao = true;
+                } else if (usouAppProtegidoNaLiberacao && noJarvis) {
+                    // Pais terminaram de usar Configurações/APKPure e voltaram ao JARVIS -> exigir PIN de novo!
+                    travarAgora();
+                }
+                handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS_JARVIS);
+                return;
+            }
+
             if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)
                     && !PinLockActivity.isVisivel()
                     && (agora - ultimoBloqueioElapsedMs) > 1500L) {
@@ -209,7 +283,9 @@ public class AppLockMonitorService extends Service {
             }
         } catch (Exception ignored) {
         }
-        handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS);
+        if (rodando && telaLigada) {
+            handler.postDelayed(this::verificarPrimeiroPlano, proximoIntervalo);
+        }
     }
 
     private String obterPacotePrimeiroPlano() {
@@ -322,6 +398,10 @@ public class AppLockMonitorService extends Service {
     public void onDestroy() {
         rodando = false;
         handler.removeCallbacksAndMessages(null);
+        if (screenReceiverRegistrado) {
+            try { unregisterReceiver(screenReceiver); } catch (Exception ignored) {}
+            screenReceiverRegistrado = false;
+        }
         rede.shutdown();
         super.onDestroy();
     }
