@@ -241,10 +241,12 @@ class EdgeAIEngine:
         nome_crianca: str = "Campeão",
         endpoint: str = "",
         forcar_probe: bool = False,
+        contexto_fato: str = "",
     ) -> dict:
         """
         Consulta o llama.cpp local (llama-server em 127.0.0.1:8081) otimizado para Redmi Note 8 Pro
-        (Helio G90T / 6 GB RAM / qwen2.5-1.5b-instruct-q4_k_m.gguf).
+        (Helio G90T / 6 GB RAM / qwen2.5-1.5b-instruct-q4_k_m.gguf ou Llama 3.2 1B).
+        Opcionalmente recebe `contexto_fato` (resumo curto de fonte curada) para RAG seguro.
         Se estiver pausado ou fora do ar, devolve imediatamente resposta lúdica determinística.
         """
         url = (endpoint or self.llama_endpoint or LLAMA_LOCAL_ENDPOINT).strip()
@@ -267,11 +269,21 @@ class EdgeAIEngine:
                 "reply": self._resposta_ludica_deterministica(pergunta, nome_crianca),
             }
 
+        pergunta_limpa = str(pergunta or "").strip()[:260]
+        fato_limpo = str(contexto_fato or "").strip()[:320]
+        conteudo_usuario = (
+            f"Fato verificado (Wikipédia PT-BR): {fato_limpo}\n"
+            f"Pergunta da criança: {pergunta_limpa}\n"
+            "Explique com palavras simples para 4 anos em até 2 frases alegres:"
+            if fato_limpo
+            else pergunta_limpa
+        )
+
         payload = {
             "model": self.llama_model,
             "messages": [
                 {"role": "system", "content": f"{LLAMA_SYSTEM_PROMPT_4ANOS} O nome da criança é {nome_crianca}."},
-                {"role": "user", "content": str(pergunta or "").strip()[:300]},
+                {"role": "user", "content": conteudo_usuario},
             ],
             "max_tokens": self.llama_max_tokens,
             "temperature": self.llama_temperature,

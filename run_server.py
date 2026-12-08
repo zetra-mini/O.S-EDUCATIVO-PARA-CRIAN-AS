@@ -821,6 +821,7 @@ def api_state(request: Request):
                 "ollama_model": brain.config.get("ollama_model", "llama3.2:1b"),
                 "llama_local_url": brain.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions"),
                 "llama_local_model": brain.config.get("llama_local_model", "qwen2.5-1.5b-instruct-q4_k_m.gguf"),
+                "llama_local_web_rag": bool(brain.config.get("llama_local_web_rag", True)),
                 "opencode_model": brain.config.get("opencode_model", "google/gemini-2.0-flash"),
                 "opencode_server": brain.config.get("opencode_server", ""),
                 "media_start_time": brain.config.get("media_start_time", "16:00"),
@@ -1683,6 +1684,7 @@ def api_config(request: Request):
         "ollama_model",
         "llama_local_url",
         "llama_local_model",
+        "llama_local_web_rag",
         "gemini_model",
         "openai_model",
         "groq_model",
@@ -1726,6 +1728,13 @@ def api_config(request: Request):
             brain.config["prefer_neural_voice"] = val_pn.strip().lower() not in ("false", "0", "no", "nao")
         else:
             brain.config["prefer_neural_voice"] = bool(val_pn)
+
+    if "llama_local_web_rag" in brain.config:
+        val_wr = brain.config["llama_local_web_rag"]
+        if isinstance(val_wr, str):
+            brain.config["llama_local_web_rag"] = val_wr.strip().lower() not in ("false", "0", "no", "nao")
+        else:
+            brain.config["llama_local_web_rag"] = bool(val_wr)
 
     if "book_difficulty_step" in brain.config:
         try:

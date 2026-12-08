@@ -283,6 +283,8 @@ def test_painel_pais_v6_recursos_e_mobile_limpo():
         "obterNomeProvedorAtivo",
         "LLAMA_MODELOS_LABELS",
         "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+        "adm-llama-web-rag",
+        "llama_local_web_rag",
     ):
         assert trecho in html, f"Trecho ausente no painel_pais.html: {trecho}"
     # Remoção de backdrop-filter pesado no mobile
@@ -315,3 +317,75 @@ def test_doc_redmi_note_8_pro_tem_guia_llama():
     assert "qwen2.5-1.5b-instruct-q4_k_m.gguf" in doc
     assert "-c 512 -t 4" in doc
     assert "8081" in doc
+
+
+def test_busca_conhecimento_seguro_rag_e_fallback(monkeypatch, tmp_path):
+    import busca_conhecimento_seguro as bcs
+    from jarvis_brain import JarvisBrain
+
+    bcs.limpar_cache_busca_segura()
+
+    # 1. Extração limpa de tópico PT-BR e detecção de conversa curta
+    assert bcs.extrair_termo_busca_ptbr("Oi Jarvis, o que é uma girafa?") == "girafa"
+    assert bcs.extrair_termo_busca_ptbr("Oi Jarvis, tudo bem") == ""
+    assert bcs.eh_conteudo_seguro("Como funciona um vulcão") is True
+    assert bcs.eh_conteudo_seguro("falar sobre arma de fogo e violencia") is False
+
+    # 2. Bloqueio preventivo não faz chamada HTTP
+    chamadas = []
+
+    def fake_get_json(url, timeout=2.2):
+        chamadas.append(url)
+        if "Girafa" in url or "girafa" in url:
+            return {
+                "type": "standard",
+                "title": "Girafa",
+                "extract": "A girafa é um mamífero africano e o animal terrestre mais alto do mundo. Ela usa seu pescoço comprido para comer folhas no topo das árvores.",
+            }
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(bcs, "_http_get_json", fake_get_json)
+
+    bloq = bcs.buscar_fato_educativo_seguro("me fala sobre pornografia")
+    assert bloq["ok"] is False
+    assert chamadas == []
+
+    # 3. Busca segura funciona e armazena em cache
+    res_ok = bcs.buscar_fato_educativo_seguro("O que é uma girafa?")
+    assert res_ok["ok"] is True
+    assert res_ok["titulo"] == "Girafa"
+    assert "pescoço" in res_ok["resumo"]
+    qtd_antes = len(chamadas)
+    res_cache = bcs.buscar_fato_educativo_seguro("O que é uma girafa?")
+    assert res_cache["cache_hit"] is True
+    assert len(chamadas) == qtd_antes
+
+    # 4. Integração com JarvisBrain em modo llama_local (RAG + fallback offline)
+    monkeypatch.setattr("jarvis_brain.CONFIG_PATH", str(tmp_path / "cfg_rag.json"))
+    brain = JarvisBrain()
+    brain.config["active_provider"] = "llama_local"
+    brain.config["mode"] = "llama_local"
+    brain.config["llama_local_model"] = "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+    brain.config["llama_local_web_rag"] = True
+
+    from ai_edge_engine import edge_engine
+    monkeypatch.setattr(
+        edge_engine,
+        "consultar_llama_local",
+        lambda *a, **kw: {
+            "ok": False,
+            "engine": "edge_deterministico",
+            "reply": "fallback",
+            "ctx_recebido": kw.get("contexto_fato", ""),
+        },
+    )
+
+    resp_web, eng_web = brain._try_smart_conversation("O que é uma girafa?")
+    assert eng_web == "edge_local_web"
+    assert "animal terrestre mais alto" in resp_web
+
+    # Quando pais desligam llama_local_web_rag, nenhuma busca web acontece
+    brain.config["llama_local_web_rag"] = False
+    resp_off, eng_off = brain._try_smart_conversation("O que é uma girafa?")
+    assert eng_off == "edge_local_celular"
+    assert "girafa" not in resp_off.lower() or "descoberta legal" not in resp_off.lower()

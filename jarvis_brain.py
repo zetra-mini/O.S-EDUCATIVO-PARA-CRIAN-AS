@@ -59,6 +59,7 @@ DEFAULT_CONFIG = {
     "ollama_model": "llama3.2:1b",
     "llama_local_url": "http://127.0.0.1:8081/v1/chat/completions",
     "llama_local_model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "llama_local_web_rag": True,
     "book_difficulty_step": 1,
     "voice_enabled": True,
     "media_start_time": "16:00",
@@ -1087,6 +1088,12 @@ class JarvisBrain:
             "engine_used": "offline",
         }
 
+    def _pick_offline_topic(self, topic: str) -> str:
+        """Retorna uma fala offline de um tópico sem disparar recursão na IA."""
+        options = self.topics.get(topic, self.topics["elogio"])
+        chosen = random.choice(options)
+        return f"{self.name}, {chosen[0].lower()}{chosen[1:]}" if chosen else ""
+
     def ask_custom(self, question: str) -> str:
         return self.ask_custom_detailed(question)["reply"]
 
@@ -1111,17 +1118,17 @@ class JarvisBrain:
         if re.search(r"\b(oi|ol[áa]|bom dia|boa tarde|boa noite|tudo bem)\b", q_low):
             return f"Oi, {self.name}! Eu estou super feliz em conversar com você! Sobre o que você quer brincar agora: dinossauros, foguetes ou histórias?"
         if any(w in q_low for w in ["sol", "lua", "estrela", "planeta", "espaço", "espaco", "foguete"]):
-            return self.ask_topic("espaco")
+            return self._pick_offline_topic("espaco")
         if any(w in q_low for w in ["dino", "rex", "tiranossauro"]):
-            return self.ask_topic("dinossauros")
-        if any(w in q_low for w in ["conta", "número", "numero", "quantos", "um", "dois"]):
-            return self.ask_topic("numeros")
+            return self._pick_offline_topic("dinossauros")
+        if any(w in q_low for w in ["conta", "contar", "número", "numero", "quantos"]) or re.search(r"\b(um|dois|tr[êe]s)\b", q_low):
+            return self._pick_offline_topic("numeros")
         if any(w in q_low for w in ["bicho", "animal", "leão", "leao", "cachorro", "gato", "elefante", "macaco"]):
-            return self.ask_topic("animais")
+            return self._pick_offline_topic("animais")
         if any(w in q_low for w in ["história", "historia", "livro", "era uma vez"]):
             return f"Eu adoro histórias, {self.name}! Que tal abrirmos a Biblioteca de Histórias para ver os Três Porquinhos ou o Tito Dinossauro?"
         if any(w in q_low for w in ["adivinha", "brincar", "jogo", "charada"]):
-            return self.ask_topic("adivinha")
+            return self._pick_offline_topic("adivinha")
         if any(w in q_low for w in ["cor", "cores", "azul", "vermelho", "amarelo", "verde", "rosa", "roxo"]):
             return f"As cores são mágicas, {self.name}! O azul é da cor do céu, o amarelo é do Sol quentinho e o vermelho é do Reator Stark! Qual é a sua cor preferida?"
         if any(w in q_low for w in ["carro", "avião", "aviao", "trem", "barco", "foguete", "caminhão", "caminhao"]):
@@ -1152,7 +1159,7 @@ class JarvisBrain:
         if any(w in q_low for w in ["vingadores", "liga da justiça", "liga da justica", "super heroi", "super-heroi"]):
             return "Os super-heróis trabalham sempre em equipe com muito amor e coragem! Qual é o seu herói favorito?"
         if any(w in q_low for w in ["stark", "ferro", "armadura", "jarvis", "robô", "robo"]):
-            return self.ask_topic("heroi")
+            return self._pick_offline_topic("heroi")
         return f"Que legal o que você falou, {self.name}! Segure o botão para me contar mais ou toque num desenho colorido para brincarmos juntos!"
 
     def _try_smart_conversation(self, user_input: str) -> tuple[str, str]:
@@ -1207,9 +1214,28 @@ class JarvisBrain:
         elif prov == "llama_local":
             edge_engine = self.sync_edge_llama_config()
             ep = str(self.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions") or "")
-            res_edge = edge_engine.consultar_llama_local(framed_input, nome_crianca=self.name, endpoint=ep)
+            fato_web = {}
+            if bool(self.config.get("llama_local_web_rag", True)):
+                try:
+                    from busca_conhecimento_seguro import buscar_fato_educativo_seguro
+                    fato_web = buscar_fato_educativo_seguro(user_input, timeout=2.2)
+                except Exception:
+                    fato_web = {}
+            contexto_rag = fato_web.get("resumo", "") if fato_web.get("ok") else ""
+            res_edge = edge_engine.consultar_llama_local(
+                framed_input,
+                nome_crianca=self.name,
+                endpoint=ep,
+                contexto_fato=contexto_rag,
+            )
             if res_edge.get("ok") and res_edge.get("reply"):
-                return self.sanitizar_resposta_infantil(res_edge["reply"]), "llama_local"
+                motor = "llama_local_web" if contexto_rag else "llama_local"
+                return self.sanitizar_resposta_infantil(res_edge["reply"]), motor
+            if contexto_rag:
+                from busca_conhecimento_seguro import formatar_resposta_infantil_com_fato
+                resp_rag = formatar_resposta_infantil_com_fato(fato_web, self.name)
+                if resp_rag:
+                    return self.sanitizar_resposta_infantil(resp_rag), "edge_local_web"
             # Se llama-server estiver desligado/pausado para economia de RAM, processa 100% no celular da criança
             local_ans = self._offline_conversational_fallback(user_input)
             return self.sanitizar_resposta_infantil(local_ans or res_edge.get("reply", "")), "edge_local_celular"
@@ -1534,10 +1560,11 @@ class JarvisBrain:
             arch = platform.machine() or "arm64"
             resposta_local = self.sanitizar_resposta_infantil(res.get("reply") or self._offline_conversational_fallback(test_prompt))
             lat_local = max(1, int((time.perf_counter() - t0) * 1000))
+            web_rag_lbl = "Busca Segura Wikipédia PT-BR: ATIVA" if bool(self.config.get("llama_local_web_rag", True)) else "Busca Web: DESLIGADA (Offline puro)"
             dica_gguf = (
-                f"Arquivo GGUF detectado ({modelos_gguf[0]['nome']}); inicie o llama-server na porta 8081 para geração neural completa ({edge_engine.llama_model})."
+                f"Arquivo GGUF detectado ({modelos_gguf[0]['nome']}); inicie o llama-server na porta 8081 para geração neural completa ({edge_engine.llama_model}) | {web_rag_lbl}."
                 if modelos_gguf
-                else f"Motor Edge Local ativo (0 MB RAM extras). Preferência: {edge_engine.llama_model}. Baixe o .gguf abaixo para ativar geração neural."
+                else f"Motor Edge Local ativo (0 MB RAM extras). Preferência: {edge_engine.llama_model} | {web_rag_lbl}. Baixe o .gguf abaixo para ativar geração neural."
             )
             return True, f"📱 Processado no celular da criança ({arch} • {lat_local}ms): \"{resposta_local}\" | ℹ️ {dica_gguf}"
 

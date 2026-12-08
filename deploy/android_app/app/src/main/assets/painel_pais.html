@@ -2467,6 +2467,12 @@
               </select>
             </div>
           </div>
+          <div style="margin-bottom:10px; padding:8px 10px; background:#0f172a; border:1px solid #1e3a5f; border-radius:10px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.84rem; color:#e2e8f0; font-weight:700;">
+              <input type="checkbox" id="adm-llama-web-rag" onchange="salvarModeloProvedorInstantaneo()" ${(c.llama_local_web_rag !== false) ? 'checked' : ''} style="width:18px; height:18px;" />
+              <span>🌐 Busca Educativa Segura (Wikipédia PT-BR com filtro infantil) — enriquece respostas quando houver Wi-Fi e faz fallback offline automático</span>
+            </label>
+          </div>
           <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Processa perguntas direto no celular da criança (usando <code>llama-server</code> na porta 8081 quando ativo, ou Motor Edge embutido sem erro de rede) e devolve a resposta aqui no app dos pais. O arquivo <strong>.gguf</strong> é o cérebro compacto da IA salvo no celular para rodar 100% offline.</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">📱 Testar IA Local no Celular</button>
@@ -2687,6 +2693,7 @@
       const prov = currentAdminProvider || adminConfig.active_provider || adminConfig.mode || 'llama_local';
       const modInp = document.getElementById('adm-prov-model');
       const urlInp = document.getElementById('adm-prov-url');
+      const webRagChk = document.getElementById('adm-llama-web-rag');
       const payload = { active_provider: prov, mode: prov };
       if (prov === 'llama_local') {
         if (modInp && modInp.value.trim()) {
@@ -2696,6 +2703,10 @@
         if (urlInp && urlInp.value.trim()) {
           payload.llama_local_url = urlInp.value.trim();
           adminConfig.llama_local_url = payload.llama_local_url;
+        }
+        if (webRagChk) {
+          payload.llama_local_web_rag = !!webRagChk.checked;
+          adminConfig.llama_local_web_rag = payload.llama_local_web_rag;
         }
       } else if (prov === 'ollama') {
         if (modInp && modInp.value.trim()) {
@@ -2762,6 +2773,8 @@
       if (currentAdminProvider === 'llama_local') {
         if (urlInp && urlInp.value.trim()) payload.llama_local_url = urlInp.value.trim();
         if (modInp && modInp.value.trim()) payload.llama_local_model = modInp.value.trim();
+        const webRagChk = document.getElementById('adm-llama-web-rag');
+        if (webRagChk) payload.llama_local_web_rag = !!webRagChk.checked;
       } else if (currentAdminProvider === 'opencode') {
         if (modInp && modInp.value.trim()) payload.opencode_model = modInp.value.trim();
         if (servInp) payload.opencode_server = servInp.value.trim();
@@ -3994,6 +4007,10 @@
       if (urlInp && urlInp.value.trim()) {
         if (currentAdminProvider === 'llama_local') payload.llama_local_url = urlInp.value.trim();
         else payload.ollama_url = urlInp.value.trim();
+      }
+      const webRagChkAll = document.getElementById('adm-llama-web-rag');
+      if (currentAdminProvider === 'llama_local' && webRagChkAll) {
+        payload.llama_local_web_rag = !!webRagChkAll.checked;
       }
 
       try {
