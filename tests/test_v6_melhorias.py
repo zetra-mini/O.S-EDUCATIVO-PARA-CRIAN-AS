@@ -233,9 +233,24 @@ def test_rotas_servidor_v6_integracao(tmp_path):
             body=json.dumps({"pacote": "com.exemplo.semprelivre"}),
             headers={"Content-Type": "application/json"},
         )
+
+        # 8. Preferência do modelo Llama 3.2 GGUF persiste em /api/config -> /api/state -> /api/edge/llama/status
+        mod_orig = run_server.brain.config.get("llama_local_model", "qwen2.5-1.5b-instruct-q4_k_m.gguf")
+        r_mod = await cliente.post(
+            "/api/config",
+            body=json.dumps({"active_provider": "llama_local", "llama_local_model": "Llama-3.2-1B-Instruct-Q4_K_M.gguf"}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_mod.status_code == 200 and r_mod.json["config"]["llama_local_model"] == "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        r_st3 = await cliente.get("/api/state")
+        assert r_st3.status_code == 200 and r_st3.json["config"]["llama_local_model"] == "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        r_llst = await cliente.get("/api/edge/llama/status")
+        assert r_llst.status_code == 200 and r_llst.json["llama_modelo"] == "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        run_server.brain.config["llama_local_model"] = mod_orig
         run_server.brain.config["active_provider"] = prov_orig
         run_server.brain.config["mode"] = prov_orig
         run_server.brain.save_config()
+        run_server.brain.sync_edge_llama_config()
 
     asyncio.run(rodar())
 
@@ -264,6 +279,10 @@ def test_painel_pais_v6_recursos_e_mobile_limpo():
         "resetarDificuldadeLivrosAdmin",
         "catalogo_dispositivo",
         "adm-book-step",
+        "salvarModeloProvedorInstantaneo",
+        "obterNomeProvedorAtivo",
+        "LLAMA_MODELOS_LABELS",
+        "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
     ):
         assert trecho in html, f"Trecho ausente no painel_pais.html: {trecho}"
     # Remoção de backdrop-filter pesado no mobile

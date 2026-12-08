@@ -153,6 +153,21 @@ class JarvisBrain:
                 self.config["active_provider"] = "offline"
                 self.config["mode"] = "offline"
             self.save_config()
+        try:
+            self.sync_edge_llama_config()
+        except Exception:
+            pass
+
+    def sync_edge_llama_config(self):
+        """Sincroniza endpoint e modelo GGUF escolhidos pelos pais com o EdgeAIEngine."""
+        from ai_edge_engine import edge_engine
+        ep = str(self.config.get("llama_local_url") or "").strip()
+        mod = str(self.config.get("llama_local_model") or "").strip()
+        if ep:
+            edge_engine.llama_endpoint = ep
+        if mod:
+            edge_engine.llama_model = mod
+        return edge_engine
 
     def save_config(self):
         tmp_path = f"{CONFIG_PATH}.tmp"
@@ -1190,7 +1205,7 @@ class JarvisBrain:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
 
         elif prov == "llama_local":
-            from ai_edge_engine import edge_engine
+            edge_engine = self.sync_edge_llama_config()
             ep = str(self.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions") or "")
             res_edge = edge_engine.consultar_llama_local(framed_input, nome_crianca=self.name, endpoint=ep)
             if res_edge.get("ok") and res_edge.get("reply"):
@@ -1505,10 +1520,12 @@ class JarvisBrain:
         test_prompt = f"Dê um oi bem alegre de 1 frase dizendo que você está pronto para ser o melhor amigo robô de {self.name}!"
 
         if p == "llama_local":
-            from ai_edge_engine import edge_engine
+            edge_engine = self.sync_edge_llama_config()
             t0 = time.perf_counter()
             ep = (ollama_url or self.config.get("llama_local_url") or "http://127.0.0.1:8081/v1/chat/completions").strip()
-            edge_engine.llama_model = (model.strip() or self.config.get("llama_local_model") or "qwen2.5-1.5b-instruct-q4_k_m.gguf")
+            edge_engine.llama_endpoint = ep
+            if model.strip():
+                edge_engine.llama_model = model.strip()
             res = edge_engine.consultar_llama_local(test_prompt, nome_crianca=self.name, endpoint=ep, forcar_probe=True)
             if res.get("ok"):
                 return True, f"✅ llama.cpp rodando no celular da criança ({res.get('latencia_ms', 0)} ms • {res.get('modelo')}): \"{res.get('reply', '')}\""
@@ -1518,9 +1535,9 @@ class JarvisBrain:
             resposta_local = self.sanitizar_resposta_infantil(res.get("reply") or self._offline_conversational_fallback(test_prompt))
             lat_local = max(1, int((time.perf_counter() - t0) * 1000))
             dica_gguf = (
-                f"Arquivo GGUF detectado ({modelos_gguf[0]['nome']}); inicie o llama-server na porta 8081 para geração neural completa."
+                f"Arquivo GGUF detectado ({modelos_gguf[0]['nome']}); inicie o llama-server na porta 8081 para geração neural completa ({edge_engine.llama_model})."
                 if modelos_gguf
-                else "Motor Edge Local ativo (0 MB RAM extras). Para respostas generativas com Qwen 2.5, baixe o modelo .gguf abaixo."
+                else f"Motor Edge Local ativo (0 MB RAM extras). Preferência: {edge_engine.llama_model}. Baixe o .gguf abaixo para ativar geração neural."
             )
             return True, f"📱 Processado no celular da criança ({arch} • {lat_local}ms): \"{resposta_local}\" | ℹ️ {dica_gguf}"
 

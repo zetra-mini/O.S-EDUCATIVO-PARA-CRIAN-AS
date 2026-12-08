@@ -2381,8 +2381,7 @@
         if (podeAtualizar(chkAvancados)) chkAvancados.checked = !!adminConfig.jogos_avancados;
 
         const savedProv = adminConfig.active_provider || adminConfig.mode || 'ollama';
-        const pillName = document.getElementById('admin-active-pill-name');
-        if (pillName) pillName.textContent = NOMES_PROVEDORES_AI[savedProv] || savedProv;
+        atualizarPillMotorAtivo(savedProv, adminConfig);
 
         if (!currentAdminProvider) {
           currentAdminProvider = savedProv;
@@ -2392,13 +2391,35 @@
     }
 
     const NOMES_PROVEDORES_AI = {
-      'llama_local': 'IA Local no Celular (llama.cpp • Qwen 2.5 1.5B)',
+      'llama_local': 'IA Local no Celular (llama.cpp)',
       'opencode': 'OpenCode CLI (Motor Autônomo)',
       'ollama': 'IA Local - Ollama (100% Offline)',
       'gemini': 'Google Gemini Cloud',
       'openai': 'OpenAI ChatGPT',
       'groq': 'Groq Cloud (Llama 3.3 Ultra-Rápido)'
     };
+
+    const LLAMA_MODELOS_LABELS = {
+      'qwen2.5-1.5b-instruct-q4_k_m.gguf': 'Qwen 2.5 1.5B',
+      'qwen2.5-0.5b-instruct-q4_k_m.gguf': 'Qwen 2.5 0.5B',
+      'Llama-3.2-1B-Instruct-Q4_K_M.gguf': 'Llama 3.2 1B'
+    };
+
+    function obterNomeProvedorAtivo(prov, cfg) {
+      const p = prov || 'ollama';
+      const c = cfg || adminConfig || {};
+      if (p === 'llama_local') {
+        const mod = c.llama_local_model || 'qwen2.5-1.5b-instruct-q4_k_m.gguf';
+        const modLabel = LLAMA_MODELOS_LABELS[mod] || mod.replace('.gguf', '');
+        return `IA Local no Celular (llama.cpp • ${modLabel})`;
+      }
+      return NOMES_PROVEDORES_AI[p] || p;
+    }
+
+    function atualizarPillMotorAtivo(prov, cfg) {
+      const pillName = document.getElementById('admin-active-pill-name');
+      if (pillName) pillName.textContent = obterNomeProvedorAtivo(prov, cfg);
+    }
 
     async function selecionarProvedorAdmin(prov, autoSave = false) {
       currentAdminProvider = prov;
@@ -2420,8 +2441,7 @@
         activeTabBtn.style.transform = 'scale(1.02)';
       }
 
-      const pillName = document.getElementById('admin-active-pill-name');
-      if (pillName) pillName.textContent = NOMES_PROVEDORES_AI[prov] || prov;
+      atualizarPillMotorAtivo(prov, adminConfig);
 
       // Renderiza a caixa com controles e botão individual de salvar
       if (prov === 'llama_local') {
@@ -2436,18 +2456,18 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:10px;">
             <div>
               <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Endpoint llama-server local:</label>
-              <input id="adm-prov-url" value="${escHtml(c.llama_local_url || 'http://127.0.0.1:8081/v1/chat/completions')}" placeholder="http://127.0.0.1:8081/v1/chat/completions" style="width:100%; margin-top:2px;" />
+              <input id="adm-prov-url" onchange="salvarModeloProvedorInstantaneo()" value="${escHtml(c.llama_local_url || 'http://127.0.0.1:8081/v1/chat/completions')}" placeholder="http://127.0.0.1:8081/v1/chat/completions" style="width:100%; margin-top:2px;" />
             </div>
             <div>
               <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (CPU ARM64 do celular):</label>
-              <select id="adm-prov-model" style="width:100%; margin-top:2px;">
+              <select id="adm-prov-model" onchange="salvarModeloProvedorInstantaneo()" style="width:100%; margin-top:2px;">
                 <option value="qwen2.5-1.5b-instruct-q4_k_m.gguf" ${(c.llama_local_model === 'qwen2.5-1.5b-instruct-q4_k_m.gguf' || !c.llama_local_model) ? 'selected' : ''}>⭐ Qwen 2.5 1.5B Q4_K_M (~1,0 GB • Melhor PT-BR)</option>
                 <option value="qwen2.5-0.5b-instruct-q4_k_m.gguf" ${c.llama_local_model === 'qwen2.5-0.5b-instruct-q4_k_m.gguf' ? 'selected' : ''}>🚀 Qwen 2.5 0.5B Q4_K_M (~469 MB • Rápido)</option>
                 <option value="Llama-3.2-1B-Instruct-Q4_K_M.gguf" ${c.llama_local_model === 'Llama-3.2-1B-Instruct-Q4_K_M.gguf' ? 'selected' : ''}>⚡ Llama 3.2 1B Q4_K_M (~770 MB • Leve)</option>
               </select>
             </div>
           </div>
-          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Processa perguntas direto no celular da criança (usando <code>llama-server</code> na porta 8081 quando ativo, ou Motor Edge embutido sem erro de rede) e devolve a resposta aqui no app dos pais.</div>
+          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Processa perguntas direto no celular da criança (usando <code>llama-server</code> na porta 8081 quando ativo, ou Motor Edge embutido sem erro de rede) e devolve a resposta aqui no app dos pais. O arquivo <strong>.gguf</strong> é o cérebro compacto da IA salvo no celular para rodar 100% offline.</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">📱 Testar IA Local no Celular</button>
             <button type="button" class="btn btn-success" onclick="salvarProvedorAtual()">💾 Salvar IA Local Celular</button>
@@ -2490,7 +2510,7 @@
             </div>
             <div>
               <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo Local Instalado:</label>
-              <select id="adm-prov-model" style="width:100%; margin-top:2px;">
+              <select id="adm-prov-model" onchange="salvarModeloProvedorInstantaneo()" style="width:100%; margin-top:2px;">
                 <option value="llama3.2:1b" ${(c.ollama_model === 'llama3.2:1b' || !c.ollama_model) ? 'selected' : ''}>🦙 Llama 3.2 (1B - Meta IA Local Recomendado)</option>
                 <option value="qwen2.5:0.5b" ${c.ollama_model === 'qwen2.5:0.5b' ? 'selected' : ''}>⚡ Qwen 2.5 (0.5B - Ultra-Leve para Atom)</option>
               </select>
@@ -2516,7 +2536,7 @@
             </div>
             <div>
               <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo Gemini (Baixa Latência):</label>
-              <select id="adm-prov-model" style="width:100%; margin-top:2px;">
+              <select id="adm-prov-model" onchange="salvarModeloProvedorInstantaneo()" style="width:100%; margin-top:2px;">
                 <option value="gemini-2.5-flash" ${gModel === 'gemini-2.5-flash' ? 'selected' : ''}>⚡ Gemini 2.5 Flash (Recomendado — Rápido + Melhor Qualidade)</option>
                 <option value="gemini-2.5-flash-lite" ${gModel === 'gemini-2.5-flash-lite' ? 'selected' : ''}>🚀 Gemini 2.5 Flash-Lite (Ultra-Rápido para Voz Infantil)</option>
                 <option value="gemini-2.0-flash" ${gModel === 'gemini-2.0-flash' ? 'selected' : ''}>✨ Gemini 2.0 Flash (Clássico Rápido)</option>
@@ -2578,12 +2598,14 @@
           if (res.ok && d.ok) {
             adminConfig.active_provider = prov;
             adminConfig.mode = prov;
+            atualizarPillMotorAtivo(prov, adminConfig);
+            const nomeAtivo = obterNomeProvedorAtivo(prov, adminConfig);
             const sBox = document.getElementById('admin-ai-status');
             sBox.style.display = 'block';
             sBox.style.background = '#065f46';
             sBox.style.color = '#fff';
-            sBox.innerHTML = `✅ <strong>MOTOR ATIVADO COM SUCESSO:</strong> O Jarvis agora responderá perguntas usando <strong>${NOMES_PROVEDORES_AI[prov] || prov}</strong>!`;
-            showToast(`✅ Motor ${NOMES_PROVEDORES_AI[prov] || prov} ativado e salvo!`);
+            sBox.innerHTML = `✅ <strong>MOTOR ATIVADO COM SUCESSO:</strong> O Jarvis agora responderá perguntas usando <strong>${escHtml(nomeAtivo)}</strong>!`;
+            showToast(`✅ Motor ${nomeAtivo} ativado e salvo!`);
           } else {
             showToast('⚠️ ' + (d.erro || 'Entre com o PIN dos pais para ativar o motor.'));
           }
@@ -2605,12 +2627,15 @@
         const st = await res.json();
         const modelos = Array.isArray(st.modelos_gguf_instalados) ? st.modelos_gguf_instalados : [];
         const dl = st.download_gguf || {};
+        const modSel = st.llama_modelo || adminConfig.llama_local_model || 'qwen2.5-1.5b-instruct-q4_k_m.gguf';
+        const modLabel = LLAMA_MODELOS_LABELS[modSel] || modSel;
         const srvTxt = st.llama_online
           ? '<span style="color:#4ade80; font-weight:900;">🟢 llama-server ATIVO na porta 8081</span>'
           : '<span style="color:#38bdf8; font-weight:800;">⚡ Motor Edge Embutido ATIVO</span> (llama-server opcional aguardando na porta 8081)';
+        const prefTxt = `<br><span style="color:#e2e8f0;">🤖 Modelo salvo: <strong style="color:#2dd4bf;">${escHtml(modLabel)}</strong> (<code>${escHtml(modSel)}</code>)</span>`;
         const modTxt = modelos.length
-          ? `<span style="color:#4ade80;">📦 Modelo(s) no celular: ${modelos.map(m => `${escHtml(m.nome)} (${m.tamanho_mb} MB)`).join(', ')}</span>`
-          : '<span style="color:#fbbf24;">📦 Nenhum arquivo .gguf baixado ainda no celular da criança.</span>';
+          ? `<br><span style="color:#4ade80;">📦 Arquivo(s) .gguf no celular: ${modelos.map(m => `${escHtml(m.nome)} (${m.tamanho_mb} MB)`).join(', ')}</span>`
+          : '<br><span style="color:#fbbf24;">📦 Nenhum arquivo .gguf baixado ainda no celular da criança.</span>';
         let dlTxt = '';
         if (dl.em_andamento) {
           dlTxt = `<br><span style="color:#38bdf8; font-weight:800;">⬇️ Baixando ${escHtml(dl.modelo)} no celular: ${dl.progresso_pct || 0}% (${dl.baixados_mb || 0}/${dl.total_mb || 0} MB)</span>`;
@@ -2618,7 +2643,7 @@
         } else if (dl.erro) {
           dlTxt = `<br><span style="color:#f87171;">⚠️ Falha no download: ${escHtml(dl.erro)}</span>`;
         }
-        box.innerHTML = `${srvTxt}<br>${modTxt}${dlTxt}`;
+        box.innerHTML = `${srvTxt}${prefTxt}${modTxt}${dlTxt}`;
       } catch (e) {
         box.innerHTML = '📱 Motor Edge local pronto no celular da criança.';
       }
@@ -2627,8 +2652,19 @@
     async function baixarModeloLlamaNoCelular() {
       const modInp = document.getElementById('adm-prov-model');
       const modelo = (modInp && modInp.value) || 'qwen2.5-0.5b-instruct-q4_k_m.gguf';
-      if (!confirm(`Baixar o arquivo "${modelo}" diretamente na memória do celular da criança via Wi-Fi?`)) return;
+      if (!confirm(`Salvar "${modelo}" como preferido e baixar diretamente na memória do celular da criança via Wi-Fi?`)) return;
       try {
+        // Garante que a preferência do modelo também fique salva ao iniciar o download
+        adminConfig.active_provider = 'llama_local';
+        adminConfig.mode = 'llama_local';
+        adminConfig.llama_local_model = modelo;
+        atualizarPillMotorAtivo('llama_local', adminConfig);
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active_provider: 'llama_local', mode: 'llama_local', llama_local_model: modelo })
+        }).catch(() => {});
+
         showToast('⬇️ Iniciando download do modelo no celular da criança...');
         const res = await fetch('/api/edge/llama/baixar_modelo', {
           method: 'POST',
@@ -2644,6 +2680,71 @@
         atualizarStatusLlamaLocalAdmin();
       } catch (e) {
         showToast('⚠️ Erro ao solicitar download ao celular.');
+      }
+    }
+
+    async function salvarModeloProvedorInstantaneo() {
+      const prov = currentAdminProvider || adminConfig.active_provider || adminConfig.mode || 'llama_local';
+      const modInp = document.getElementById('adm-prov-model');
+      const urlInp = document.getElementById('adm-prov-url');
+      const payload = { active_provider: prov, mode: prov };
+      if (prov === 'llama_local') {
+        if (modInp && modInp.value.trim()) {
+          payload.llama_local_model = modInp.value.trim();
+          adminConfig.llama_local_model = payload.llama_local_model;
+        }
+        if (urlInp && urlInp.value.trim()) {
+          payload.llama_local_url = urlInp.value.trim();
+          adminConfig.llama_local_url = payload.llama_local_url;
+        }
+      } else if (prov === 'ollama') {
+        if (modInp && modInp.value.trim()) {
+          payload.ollama_model = modInp.value.trim();
+          adminConfig.ollama_model = payload.ollama_model;
+        }
+        if (urlInp && urlInp.value.trim()) {
+          payload.ollama_url = urlInp.value.trim();
+          adminConfig.ollama_url = payload.ollama_url;
+        }
+      } else if (prov === 'gemini') {
+        if (modInp && modInp.value.trim()) {
+          payload.gemini_model = modInp.value.trim();
+          adminConfig.gemini_model = payload.gemini_model;
+        }
+      } else if (prov === 'opencode') {
+        if (modInp && modInp.value.trim()) {
+          payload.opencode_model = modInp.value.trim();
+          adminConfig.opencode_model = payload.opencode_model;
+        }
+      }
+      adminConfig.active_provider = prov;
+      adminConfig.mode = prov;
+      atualizarPillMotorAtivo(prov, adminConfig);
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          adminConfig = Object.assign({}, adminConfig, data.config || payload);
+          atualizarPillMotorAtivo(prov, adminConfig);
+          const nomeAtivo = obterNomeProvedorAtivo(prov, adminConfig);
+          const sBox = document.getElementById('admin-ai-status');
+          if (sBox) {
+            sBox.style.display = 'block';
+            sBox.style.background = '#065f46';
+            sBox.style.color = '#fff';
+            sBox.innerHTML = `✅ <strong>PREFERÊNCIA SALVA:</strong> ${escHtml(nomeAtivo)} ativo no celular da criança!`;
+          }
+          if (prov === 'llama_local') atualizarStatusLlamaLocalAdmin();
+          showToast(`✅ ${nomeAtivo} salvo!`);
+        } else {
+          showToast('⚠️ ' + (data.erro || 'Entre com o PIN dos pais para salvar o modelo.'));
+        }
+      } catch (e) {
+        showToast('⚠️ Falha de conexão ao salvar modelo selecionado.');
       }
     }
 
@@ -2690,14 +2791,17 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
-          adminConfig = Object.assign({}, adminConfig, data.config || {});
+          adminConfig = Object.assign({}, adminConfig, data.config || payload);
+          atualizarPillMotorAtivo(currentAdminProvider, adminConfig);
+          const nomeAtivo = obterNomeProvedorAtivo(currentAdminProvider, adminConfig);
           if (keyInp && keyInp.value.trim()) {
             keyInp.value = '';
             keyInp.placeholder = '•••••••••••••••• (Chave salva no sistema — cole outra para trocar)';
           }
           sBox.style.background = '#065f46';
-          sBox.innerHTML = `✅ Configurações de <strong>${NOMES_PROVEDORES_AI[currentAdminProvider] || currentAdminProvider}</strong> salvas e ativadas com sucesso!`;
-          showToast('✅ Configurações salvas e aplicadas com sucesso!');
+          sBox.innerHTML = `✅ Configurações de <strong>${escHtml(nomeAtivo)}</strong> salvas e ativadas com sucesso!`;
+          if (currentAdminProvider === 'llama_local') atualizarStatusLlamaLocalAdmin();
+          showToast(`✅ ${nomeAtivo} salvo e ativado!`);
         } else {
           const msgErro = data.erro || data.message || `Erro HTTP ${res.status} — faça login com o PIN novamente.`;
           sBox.style.background = '#7f1d1d';
@@ -3904,6 +4008,7 @@
           return;
         }
         adminConfig = Object.assign({}, adminConfig, data.config || payload);
+        atualizarPillMotorAtivo(adminConfig.active_provider || adminConfig.mode, adminConfig);
         [
           'adm-child-name', 'adm-voice-profile', 'adm-voz-instantanea',
           'adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais',

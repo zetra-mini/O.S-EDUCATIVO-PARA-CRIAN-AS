@@ -1741,6 +1741,10 @@ def api_config(request: Request):
         brain.config["groq_api_key"] = str(data["groq_api_key"]).strip()
 
     brain.save_config()
+    try:
+        brain.sync_edge_llama_config()
+    except Exception:
+        pass
     if brain.provider == "gemini" and brain.get_effective_gemini_key():
         brain.preaquecer_conexao_gemini()
     gc.collect()
@@ -2908,7 +2912,7 @@ def api_ia_classificar_desenho(request: Request):
 def api_ia_status(request: Request):
     """Retorna o status do motor de inteligência artificial de borda (TFLite/Edge + llama.cpp)."""
     try:
-        from ai_edge_engine import edge_engine
+        edge_engine = brain.sync_edge_llama_config()
         return json_response(edge_engine.obter_status())
     except Exception as e:
         registrar_log("ERRO", "ia_edge", f"Erro ao consultar status da IA local: {e}")
@@ -2947,7 +2951,7 @@ def api_edge_llama_status(request: Request):
     if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     try:
-        from ai_edge_engine import edge_engine
+        edge_engine = brain.sync_edge_llama_config()
         return json_response(edge_engine.obter_status())
     except Exception as e:
         return json_response({"ok": False, "erro": str(e)}, status_code=500)
@@ -2961,7 +2965,10 @@ def api_edge_llama_baixar_modelo(request: Request):
     data = request.json or {}
     modelo = str(data.get("modelo", "")).strip()
     try:
-        from ai_edge_engine import edge_engine
+        if modelo:
+            brain.config["llama_local_model"] = modelo
+            brain.save_config()
+        edge_engine = brain.sync_edge_llama_config()
         res = edge_engine.iniciar_download_modelo_gguf(modelo)
         return json_response(res)
     except Exception as e:
