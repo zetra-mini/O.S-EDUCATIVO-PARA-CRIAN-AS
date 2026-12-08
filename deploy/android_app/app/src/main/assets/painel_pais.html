@@ -1387,6 +1387,13 @@
       </div>
     </div>
 
+    <div data-ajuda="colecoes" class="card" id="adm-colecoes-card">
+      <div class="card-title">📚 Coleções de livros</div>
+      <div id="adm-colecoes-lista" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <div style="color:#94a3b8;">Carregando coleções...</div>
+      </div>
+    </div>
+
     <div data-ajuda="estante" class="card">
       <div class="card-title">📚 Acervo Ativo de Histórias na Estante</div>
       <div id="admin-books-list" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
@@ -4343,10 +4350,41 @@
       } catch (e) {}
     }
 
+    let colecoesLivrosAdmin = [];
+    function desenharColecoesAdmin() {
+      const box = document.getElementById('adm-colecoes-lista');
+      if (!box) return;
+      box.innerHTML = colecoesLivrosAdmin.map(c => `
+        <label style="display:flex; align-items:center; gap:10px; background:#071120; border:2px solid ${c.oculta ? '#334155' : '#38bdf8'}; border-radius:14px; padding:10px 12px; cursor:pointer; opacity:${c.oculta ? 0.6 : 1};">
+          <input type="checkbox" data-colecao="${escHtml(c.id)}" ${c.oculta ? '' : 'checked'} style="width:22px; height:22px; flex:0 0 auto;" onchange="salvarColecoesAdmin(this)" />
+          <span style="font-size:1.8rem; line-height:1;">${escHtml(c.emoji)}</span>
+          <span style="display:flex; flex-direction:column;">
+            <b style="color:#fff;">${escHtml(c.nome)}</b>
+            <span style="color:#94a3b8; font-size:0.8rem;">${Number(c.total || 0)} livros • ${c.oculta ? 'escondida' : 'na estante'}</span>
+          </span>
+        </label>`).join('');
+    }
+    async function salvarColecoesAdmin(chk) {
+      const ocultas = Array.from(document.querySelectorAll('#adm-colecoes-lista input[data-colecao]'))
+        .filter(i => !i.checked).map(i => i.dataset.colecao);
+      try {
+        const res = await fetch('/api/admin/livros/colecoes', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ocultas })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { showToast('🔒 Entre no painel com o PIN dos pais.'); }
+        else if (d.ok) { showToast('📚 ' + (d.mensagem || 'Estante atualizada.')); }
+        else { showToast('⚠️ ' + (d.mensagem || 'Não deu certo.')); }
+      } catch (e) { showToast('⚠️ Não consegui salvar.'); }
+      carregarLivrosAdmin();
+    }
+
     async function carregarLivrosAdmin() {
       try {
-        const res = await fetch('/api/livros');
+        const res = await fetch('/api/livros?todos=1');
         const data = await res.json();
+        if (Array.isArray(data.colecoes)) { colecoesLivrosAdmin = data.colecoes; desenharColecoesAdmin(); }
+        const nomeColecao = id => { const c = colecoesLivrosAdmin.find(x => x.id === (id || 'licoes')); return c ? `${c.emoji} ${c.nome}` : ''; };
         const box = document.getElementById('admin-books-list');
         box.innerHTML = (data.livros || []).map(b => `
           <div style="background:#071120; border:1px solid #1e293b; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -4354,7 +4392,7 @@
               <span style="font-size:2.2rem;">${escHtml(b.cover_emoji || '📖')}</span>
               <div>
                 <div style="font-size:1.05rem; font-weight:900; color:#fff;">${escHtml(b.title)}</div>
-                <div style="font-size:0.82rem; color:#bae6fd;">${escHtml(b.category || 'Desenvolvimento')} • ${(b.pages || []).length} páginas</div>
+                <div style="font-size:0.82rem; color:#bae6fd;">${escHtml(nomeColecao(b.colecao))} • ${(b.pages || []).length} páginas ilustradas</div>
                 ${b.moral ? `<div style="font-size:0.78rem; color:#fde047; font-style:italic;">"${escHtml(b.moral)}"</div>` : ''}
               </div>
             </div>
@@ -5495,8 +5533,8 @@
       arte: { ico: '🎨', nome: 'Galeria', resumo: 'Os desenhos que a criança fez e mandou para vocês.',
         usar: ['Abra para ver os desenhos novos.', 'Se o último não aparecer, toque em Atualizar.'],
         funciona: 'Na lousa do app, quando a criança toca em "📸 Mandar desenho", o desenho é salvo aqui e você recebe um alerta.' },
-      livros: { ico: '📚', nome: 'Histórias', resumo: 'Criar histórias novas e ver a estante da criança.',
-        usar: ['Escolha uma lição (coragem, paciência, gratidão…).', 'Toque em Gerar história.', 'A história nova aparece na estante do app.'],
+      livros: { ico: '📚', nome: 'Histórias', resumo: 'Coleções de livros, histórias novas e a estante da criança.',
+        usar: ['Em Coleções, escolha o que a criança vê: Lições, Contos, Escola e Bíblia.', 'Para criar uma história nova, escolha uma lição e toque em Gerar história.', 'A história nova aparece na estante do app.'],
         funciona: 'O Jarvis usa a inteligência artificial configurada para escrever uma história curta e ilustrada sobre a lição escolhida.' },
       perfil: { ico: '👦', nome: 'Criança e voz', resumo: 'O nome da criança e a voz do Jarvis.',
         usar: ['Escreva o nome do jeito que o Jarvis deve chamar.', 'Escolha uma voz e toque em Salvar.'],
@@ -5533,6 +5571,7 @@
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['Toque em AdGuard Família (recomendado).', 'Siga o passo a passo que aparece.'], funciona: 'Bloqueia anúncios e sites impróprios no celular todo, inclusive dentro dos jogos, usando o DNS privado do Android.' },
       trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ative a opção e dê as permissões pedidas.'], funciona: 'Ao tentar abrir Configurações, Play Store, APKPure ou o instalador, o celular pede o PIN dos pais.' },
       nova_hist: { t: '✨ Criar história nova', usar: ['Escolha a lição.', 'Toque em Gerar história e espere alguns segundos.'], funciona: 'A IA escreve a história e ela vai para a estante do app.' },
+      colecoes: { t: '📚 Coleções de livros', usar: ['Marque as coleções que a criança pode ver.', 'Desmarque para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma coleção fica sempre na estante.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📚 Estante da criança', usar: ['Veja as histórias disponíveis.', 'Apague as que não quiser mais.'], funciona: 'Estas são as histórias que a criança vê em Ler → Histórias.' },
       perfil: { t: '👦 Nome e voz', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.'], funciona: 'O Jarvis passa a chamar a criança por esse nome e a falar com essa voz.' },
       ia: { t: '🧠 Cérebro do Jarvis', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },

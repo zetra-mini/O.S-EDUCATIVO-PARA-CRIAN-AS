@@ -2360,12 +2360,12 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.0.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.0.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.0.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.0.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.0.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.0.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.1.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.1.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -7115,7 +7115,7 @@
         <div style="flex:1; background:#0b192c; border:3px solid ${book.theme_color}; border-radius:18px; display:grid; grid-template-columns:340px 1fr; gap:24px; padding:20px; align-items:center;">
           <div style="background:#081221; border-radius:16px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; gap:14px; text-align:center;">
             <div id="interactive-scene" style="font-size:5.5rem; cursor:pointer; filter:drop-shadow(0 0 16px ${book.theme_color}); transition:transform 0.15s;" title="Toque no desenho para fuçar!">
-              ${SCENE_ICONS[page.scene] || '🌟'}
+              ${SCENE_ICONS[page.scene] || page.emoji || book.cover_emoji || '🌟'}
             </div>
             <div style="color:#38bdf8; font-weight:800; font-size:0.95rem;">
               👉 ${page.tap_hint || 'Toque no desenho para fuçar!'}
@@ -21750,11 +21750,12 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.0.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.0.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.0.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.0.0"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.0.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.0.0"></script>
+  <script src="/static/mobile/kid_games.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.1.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.1.0"></script>
 </body>
 </html>

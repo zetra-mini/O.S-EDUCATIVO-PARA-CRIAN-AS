@@ -80,6 +80,7 @@ from banco_dados import (
     sinalizar_missao_crianca,
 )
 from biblioteca_livros import BOOKS, library_mgr
+from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 from clima_estacoes import weather_mgr
 from cognicao_jogos import cognition_mgr
 from datas_comemorativas import calendar_mgr
@@ -1776,9 +1777,38 @@ def api_book_finished(request: Request):
     return json_response({"ok": True, "books_read_today": count})
 
 
+def _colecoes_ocultas() -> list:
+    ocultas = brain.config.get("colecoes_livros_ocultas", [])
+    return [c for c in ocultas if c in IDS_COLECOES] if isinstance(ocultas, list) else []
+
+
 @app.route("/api/livros", methods=["GET"])
 def api_livros_listar(request: Request):
-    return json_response({"ok": True, "livros": library_mgr.obter_todos_os_livros()})
+    # A criança recebe só as coleções liberadas; o painel dos pais pede todas (?todos=1)
+    ocultas = _colecoes_ocultas()
+    todos = request.args.get("todos") == "1"
+    livros = library_mgr.obter_todos_os_livros(None if todos else ocultas)
+    contagem = {}
+    for b in (livros if todos else library_mgr.obter_todos_os_livros()):
+        contagem[b.get("colecao", "licoes")] = contagem.get(b.get("colecao", "licoes"), 0) + 1
+    colecoes = [dict(c, total=contagem.get(c["id"], 0), oculta=c["id"] in ocultas) for c in COLECOES_LIVROS]
+    return json_response({"ok": True, "livros": livros, "colecoes": colecoes})
+
+
+@app.route("/api/admin/livros/colecoes", methods=["POST"])
+def api_admin_livros_colecoes(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "mensagem": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    ocultas = data.get("ocultas", [])
+    if not isinstance(ocultas, list):
+        return json_response({"ok": False, "mensagem": "Lista inválida."}, status_code=400)
+    ocultas = sorted({str(c) for c in ocultas if str(c) in IDS_COLECOES})
+    if len(ocultas) >= len(IDS_COLECOES):
+        return json_response({"ok": False, "mensagem": "Deixe pelo menos uma coleção na estante."}, status_code=400)
+    brain.config["colecoes_livros_ocultas"] = ocultas
+    brain.save_config()
+    return json_response({"ok": True, "ocultas": ocultas, "mensagem": "Estante atualizada."})
 
 
 @app.route("/api/livros/gerar", methods=["POST"])

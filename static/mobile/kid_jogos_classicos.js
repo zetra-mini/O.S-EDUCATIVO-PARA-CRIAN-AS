@@ -120,11 +120,15 @@
     seq.forEach(([f, d]) => { if (f) run(t, () => tom(f, d)); t += d + 30; });
   }
 
+  let colecoesLivros = [];
+  const ILU = () => window.KidIlustracao || null;
+
   async function carregarLivros() {
     let livros = null;
     try {
       const r = await fetch('/api/livros');
       const d = await r.json();
+      if (d && Array.isArray(d.colecoes)) colecoesLivros = d.colecoes.filter(c => c && !c.oculta && c.total > 0);
       if (d && Array.isArray(d.livros) && d.livros.length) {
         livros = d.livros;
         const st = estado();
@@ -152,29 +156,65 @@
 
   const POR_PAGINA = 4;
   let paginaEstante = 0;
+  const CHAVE_COLECAO = 'jk_colecao_livros';
+  const FALA_COLECAO = {
+    licoes: 'Histórias de lições para crescer forte!',
+    contos: 'Contos de fadas: os três porquinhos, a chapeuzinho e muito mais!',
+    escola: 'Histórias da escola!',
+    biblia: 'Histórias da Bíblia!'
+  };
+  function lerColecao() { try { return localStorage.getItem(CHAVE_COLECAO) || ''; } catch (e) { return ''; } }
+  function salvarColecao(c) { try { localStorage.setItem(CHAVE_COLECAO, c); } catch (e) {} }
+
+  // Capa = fundo da primeira página + o desenho do livro
+  function desenharCapa(alvo, livro) {
+    const ilu = ILU();
+    if (!ilu) { alvo.innerHTML = `<span class="kh-capa">${esc(livro.cover_emoji || '📘')}</span>`; return; }
+    const primeira = (livro.pages || [])[0];
+    const cena = ilu.cenaDaPagina(primeira, livro);
+    ilu.desenhar(alvo, { fundo: cena.fundo, itens: [[livro.cover_emoji || '📘', 50, 94, 2.4, '']] }, { mini: true });
+  }
 
   K.registrar('historias', () => {
     abrirTela('📖 Histórias', async (root, t) => {
       root.classList.add('kh-estante');
       root.innerHTML = '<div class="kx-carregando">📚</div>';
-      const livros = await carregarLivros();
+      const todos = await carregarLivros();
       if (!t.vivo()) return;
-      if (!livros.length) {
+      if (!todos.length) {
         root.innerHTML = '<div class="kx-vazio"><span>📚</span></div>';
         falar('Ainda não tem histórias aqui. Peça para o papai ou a mamãe criar uma!');
         return;
       }
-      const total = Math.ceil(livros.length / POR_PAGINA);
-      if (paginaEstante >= total) paginaEstante = 0;
+      const colecoes = colecoesLivros.filter(c => todos.some(b => (b.colecao || 'licoes') === c.id));
+      let colecao = lerColecao();
+      if (!colecoes.some(c => c.id === colecao)) colecao = colecoes.length ? colecoes[0].id : '';
+      let livros = [];
+      let total = 1;
+
+      function escolherColecao(c) {
+        colecao = c;
+        livros = colecao ? todos.filter(b => (b.colecao || 'licoes') === colecao) : todos;
+        total = Math.max(1, Math.ceil(livros.length / POR_PAGINA));
+        if (paginaEstante >= total) paginaEstante = 0;
+      }
+      escolherColecao(colecao);
 
       function desenhar() {
         const ini = paginaEstante * POR_PAGINA;
         const lote = livros.slice(ini, ini + POR_PAGINA);
         root.innerHTML = `
+          ${colecoes.length > 1 ? `
+            <div class="kh-colecoes" role="tablist">
+              ${colecoes.map(c => `
+                <button type="button" class="kh-colecao${c.id === colecao ? ' on' : ''}" data-c="${esc(c.id)}" role="tab" aria-selected="${c.id === colecao}">
+                  <span class="kh-colecao-ic">${esc(c.emoji)}</span><span class="kh-colecao-nome">${esc(c.nome)}</span>
+                </button>`).join('')}
+            </div>` : ''}
           <div class="kh-livros">
             ${lote.map((b, i) => `
               <button type="button" class="kh-livro" data-i="${ini + i}" style="--c:${corSegura(b.theme_color, '#0284c7')}" aria-label="${esc(b.title)}">
-                <span class="kh-capa">${esc(b.cover_emoji || '📘')}</span>
+                <span class="kh-capa-cena"></span>
                 <span class="kh-nome">${esc(b.title)}</span>
                 ${jaGanhouHoje('livros', b.id) ? '<span class="kx-feito" aria-hidden="true">✓</span>' : ''}
               </button>`).join('')}
@@ -185,18 +225,32 @@
               <div class="kh-bolinhas">${Array.from({ length: total }, (_, i) => `<span class="${i === paginaEstante ? 'on' : ''}"></span>`).join('')}</div>
               <button type="button" class="kh-seta" data-d="1" aria-label="Mais livros">▶</button>
             </div>` : ''}`;
-        root.querySelectorAll('.kh-livro').forEach(btn => btn.addEventListener('click', () => {
-          tom(784, 90);
-          abrirLivro(livros[+btn.dataset.i]);
-        }));
+        root.querySelectorAll('.kh-livro').forEach(btn => {
+          desenharCapa(btn.querySelector('.kh-capa-cena'), livros[+btn.dataset.i]);
+          btn.addEventListener('click', () => {
+            tom(784, 90);
+            abrirLivro(livros[+btn.dataset.i]);
+          });
+        });
         root.querySelectorAll('.kh-seta').forEach(btn => btn.addEventListener('click', () => {
           tom(587, 70);
           paginaEstante = (paginaEstante + (+btn.dataset.d) + total) % total;
           desenhar();
         }));
+        root.querySelectorAll('.kh-colecao').forEach(btn => btn.addEventListener('click', () => {
+          if (btn.dataset.c === colecao) return;
+          tom(659, 80);
+          paginaEstante = 0;
+          escolherColecao(btn.dataset.c);
+          salvarColecao(colecao);
+          desenhar();
+          falar(FALA_COLECAO[colecao] || 'Escolha uma história!');
+        }));
       }
       desenhar();
-      falar(total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para o Jarvis ler!');
+      falar(colecoes.length > 1
+        ? 'Escolha uma história! Lá em cima tem contos, escola e muito mais.'
+        : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para o Jarvis ler!'));
     });
   });
 
@@ -206,6 +260,8 @@
     const p = esc(palavra).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return t.replace(new RegExp(`(${p})`, 'i'), '<b>$1</b>');
   }
+
+  let dicaMostrada = false;
 
   function abrirLivro(livro) {
     let pag = 0;
@@ -233,7 +289,7 @@
             <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
           </div>
           <div class="kh-pagina">
-            <button type="button" class="kh-cena" aria-label="Tocar no desenho"><span>${esc(cenaDe(p, livro))}</span></button>
+            <div class="kh-cena"><span>${esc(cenaDe(p, livro))}</span></div>
             <div class="kh-texto">${destacarPalavra(p.text, p.word)}</div>
           </div>
           <div class="kh-controles">
@@ -245,15 +301,41 @@
         let x0 = null;
         let arrastou = false;
         const cena = root.querySelector('.kh-cena');
-        cena.addEventListener('click', () => {
-          if (arrastou) { arrastou = false; return; }
-          somDaCena(p.tap_sound, t.depois);
-          vibrar(30);
-          cena.classList.remove('kx-pulo');
-          void cena.offsetWidth;
-          cena.classList.add('kx-pulo');
-          if (p.word) falar(`A palavra mágica é ${p.word.toLowerCase()}!`);
-        });
+        const ilu = ILU();
+        if (ilu) {
+          cena.classList.add('kh-ilustrada');
+          ilu.desenhar(cena, ilu.cenaDaPagina(p, livro), {
+            dica: pag === 0 && !dicaMostrada,
+            podeTocar: () => { if (arrastou) { arrastou = false; return false; } return true; },
+            aoTocar: item => {
+              dicaMostrada = true;
+              if (item[5]) falar(String(item[5]));
+            }
+          });
+        } else {
+          cena.addEventListener('click', () => {
+            if (arrastou) { arrastou = false; return; }
+            somDaCena(p.tap_sound, t.depois);
+            vibrar(30);
+            cena.classList.remove('kx-pulo');
+            void cena.offsetWidth;
+            cena.classList.add('kx-pulo');
+            if (p.word) falar(`A palavra mágica é ${p.word.toLowerCase()}!`);
+          });
+        }
+        // Tocar na palavra mágica: o Jarvis fala a palavra
+        const magica = root.querySelector('.kh-texto b');
+        if (magica) {
+          magica.setAttribute('role', 'button');
+          magica.addEventListener('click', () => {
+            if (arrastou) { arrastou = false; return; }
+            tom(880, 70);
+            magica.classList.remove('kx-pulo');
+            void magica.offsetWidth;
+            magica.classList.add('kx-pulo');
+            falar(`${p.word.toLowerCase()}!`);
+          });
+        }
         root.querySelector('.kh-ant').addEventListener('click', () => irPara(pag - 1));
         root.querySelector('.kh-prox').addEventListener('click', () => (ultima ? terminar() : irPara(pag + 1)));
 
@@ -277,8 +359,11 @@
       function irPara(n) {
         if (n < 0 || n >= livro.pages.length) return;
         tom(n > pag ? 698 : 523, 80);
+        const frente = n > pag;
         pag = n;
         desenhar();
+        const folha = root.querySelector('.kh-pagina');
+        if (folha) folha.classList.add(frente ? 'kh-vira-frente' : 'kh-vira-tras');
       }
 
       function terminar() {
