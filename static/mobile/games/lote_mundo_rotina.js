@@ -1,5 +1,5 @@
 /* ============================================================================
-   JARVIS KIDS OS — LOTE MUNDO, ROTINA & DESCOBERTAS (12 TELAS MOBILE)
+   Lumi KIDS OS — LOTE MUNDO, ROTINA & DESCOBERTAS (12 TELAS MOBILE)
    Público: criança de 4 anos (não leitora) | Alvos >= 72px | 100% offline-first
    Telas: dinossauros, animais, biblioteca, pet, desenhos, rotinas,
           higiene, alimentacao, emocoes, idiomas, recados, engenharia
@@ -710,7 +710,7 @@
         activeBook = null;
         root.innerHTML = `
           <div class="jk-card" style="background:var(--jk-sky-container); border-color:var(--jk-primary);">
-            <div style="font-size:1.15rem; font-weight:900;">Escolha um livro para o Jarvis ler! 📖</div>
+            <div style="font-size:1.15rem; font-weight:900;">Escolha um livro para Lumi ler! 📖</div>
           </div>
           <div class="jk-grid-2">
             ${books.map((bk, i) => `
@@ -777,7 +777,7 @@
             pageIndex += 1;
             renderReader(true);
           } else {
-            Core.speak('Parabéns campeão! Você terminou a história!');
+            Core.speak('Parabéns estrela! Você terminou a história!');
             Core.toast('🎉 História concluída! +1 estrela!');
             playNotes([{ freq: 523, dur: 0.12, step: 0.12 }, { freq: 659, dur: 0.12, step: 0.12 }, { freq: 784, dur: 0.25 }]);
             await Core.apiPost('/api/book-finished', { book_id: activeBook.id });
@@ -832,7 +832,7 @@
       };
 
       const body = Core.renderSubScreen(container, {
-        title: 'Meu Pet Jarvis',
+        title: 'Meu Pet Lumi',
         badge: '🤖 Poupy',
         backTo: 'home',
         bodyHtml: `
@@ -940,7 +940,7 @@
         },
         carinho: {
           emoji: '🥰',
-          msg: 'Que abraço gostoso, campeão!',
+          msg: 'Que abraço gostoso, estrela!',
           legacyUrl: '/api/pet/carinho',
           applyFallback() {
             petState.diversao = clamp(petState.diversao + 20);
@@ -1230,7 +1230,7 @@
     { id: 'escovar_dentes', nome: 'Escovar Dentes', emoji: '🪥', fala: 'Escovando os dentinhos pra cima e pra baixo! Que sorriso brilhante!' },
     { id: 'lavar_maos', nome: 'Lavar Mãos', emoji: '🧼', fala: 'Lavar as mãozinhas com bastante sabão deixa os bichinhos longe!' },
     { id: 'banho', nome: 'Banho', emoji: '🚿', fala: 'Hora do banho gostoso! Água quentinha e muita espuma!' },
-    { id: 'pentear_cabelo', nome: 'Pentear Cabelo', emoji: '🪮', fala: 'Cabelo penteado e cheiroso! Você ficou lindo, campeão!' },
+    { id: 'pentear_cabelo', nome: 'Pentear Cabelo', emoji: '💇', fala: 'Cabelo penteado e cheiroso! Que cabelo lindo, estrela!' },
   ];
 
   Screens.higiene = {
@@ -1644,7 +1644,7 @@
   const FALLBACK_RECADO = {
     id: 0,
     remetente: 'Papai e Mamãe',
-    texto: 'Oi campeão! Lembre-se que nós te amamos muito! Divirta-se brincando e aprendendo com o Jarvis!',
+    texto: 'Oi estrela! Lembre-se que nós te amamos muito! Divirta-se brincando e aprendendo com Lumi!',
   };
 
   Screens.recados = {

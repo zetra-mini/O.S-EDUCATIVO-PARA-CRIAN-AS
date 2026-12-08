@@ -1,5 +1,5 @@
 """
-Módulo de Economia de Fichas (Token Economy) & Pote do Tesouro Real para o Campeão.
+Módulo de Economia de Fichas (Token Economy) & Pote do Tesouro Real para a criança.
 Gerencia moedas, estrelas, histórico paginado (com gerador yield) e resgate de privilégios reais.
 """
 
@@ -50,7 +50,7 @@ class TokenEconomyManager:
         return True
 
     def creditar_fichas(self, quantidade: int, motivo: str, categoria: str = "ROTINA") -> Dict[str, Any]:
-        """Credita fichas na conta do Campeão com limite pedagógico para controle de dopamina."""
+        """Credita fichas na conta da criança com limite pedagógico para controle de dopamina."""
         if quantidade <= 0:
             return self.obter_status_pote()
 
@@ -87,7 +87,7 @@ class TokenEconomyManager:
         return self.obter_status_pote()
 
     def creditar_estrela(self, quantidade: int = 1) -> int:
-        """Adiciona estrelas Stark por conquistas cognitivas/leitura."""
+        """Adiciona estrelas por conquistas cognitivas/leitura."""
         self.db.executar_escrita(
             "UPDATE pote_fichas SET estrelas = estrelas + ? WHERE id = 1;",
             (quantidade,),
@@ -265,7 +265,7 @@ class TokenEconomyManager:
         novo_status = self.obter_status_pote()
         return {
             "sucesso": True,
-            "mensagem": f"Parabéns, Campeão! Você resgatou '{item['titulo']}'!",
+            "mensagem": f"Parabéns, Estrela! Você resgatou '{item['titulo']}'!",
             "item": dict(item),
             "saldo_restante": novo_status["saldo"],
         }
@@ -282,7 +282,7 @@ class TokenEconomyManager:
         return self.db.consultar_todos(base + " ORDER BY r.id DESC;")
 
     def marcar_resgate_entregue(self, resgate_id: int) -> Dict[str, Any]:
-        """Permite aos pais confirmarem no painel que o privilégio real foi concedido ao filho."""
+        """Permite aos pais confirmarem no painel que o privilégio real foi concedido à criança."""
         res = self.db.consultar_um("SELECT id, titulo FROM resgates_familia WHERE id = ?;", (resgate_id,))
         if not res:
             return {"sucesso": False, "mensagem": "Resgate não encontrado."}

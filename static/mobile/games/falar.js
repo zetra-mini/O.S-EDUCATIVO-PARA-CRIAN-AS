@@ -1,4 +1,4 @@
-/* MÓDULO 4 — FALAR COM JARVIS */
+/* MÓDULO 4 — FALAR COM Lumi */
 (function (global) {
   'use strict';
   const R = global.MobileRouter;
@@ -37,13 +37,13 @@
         });
         if (res.ok) {
           const data = await res.json();
-          const resp = data.resposta || data.response || 'Oi campeão! Vamos brincar!';
+          const resp = data.resposta || data.response || 'Oi estrela! Vamos brincar!';
           msgEl.textContent = resp;
           R.speak(resp);
           return;
         }
       } catch (_) {}
-      const fallback = 'Oi campeão! Estou aqui para brincar com você!';
+      const fallback = 'Oi estrela! Estou aqui para brincar com você!';
       msgEl.textContent = fallback;
       R.speak(fallback);
     };

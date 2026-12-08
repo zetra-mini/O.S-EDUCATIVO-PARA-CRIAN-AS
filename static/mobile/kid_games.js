@@ -1,12 +1,12 @@
 /*
- * JARVIS Kids OS — Jogos para crianças de 4 anos (celular)
+ * Lumi Kids — Jogos para crianças de 4 anos (celular)
  * ---------------------------------------------------------
  * Regras de todos os jogos daqui:
- *   • Nada para ler: o Jarvis fala a pergunta e o botão 🔊 repete.
+ *   • Nada para ler: Lumi fala a pergunta e o botão 🔊 repete.
  *   • Uma tarefa por tela, com 3 ou 4 figuras grandes.
- *   • Errar não tira nada: a figura balança, o Jarvis incentiva e, depois de
+ *   • Errar não tira nada: a figura balança, Lumi incentiva e, depois de
  *     2 erros, a resposta certa pisca para ajudar.
- *   • 5 rodadas curtas e uma comemoração no fim (deixa o Jarvis mais feliz).
+ *   • 5 rodadas curtas e uma comemoração no fim (deixa Lumi mais feliz).
  *
  * Abre dentro da tela de atividade do HUD (pushModalScreen), então o botão
  * voltar, o voltar do Android e o cabeçalho colorido funcionam igual aos outros jogos.
@@ -35,9 +35,9 @@
       // appState é um "let" global do HUD: visível pelo nome, mas não em window
       const st = typeof appState !== 'undefined' ? appState : window.appState;
       const n = (st && st.config && st.config.child_name) || '';
-      if (n && !/super her|pequeno inventor/i.test(n)) return n;
+      if (n && !/super her|pequeno inventor|^\s*campe[ãa]o\s*$|^\s*superestrela\s*$/i.test(n)) return n;
     } catch (e) {}
-    return 'Campeão';
+    return 'Estrela';
   }
   function pararSom() {
     if (timerSom) { clearTimeout(timerSom); timerSom = null; }
@@ -257,7 +257,7 @@
           trofeu: subiu ? '🏅' : '🏆',
           titulo: subiu ? `Fase ${feita} completa!` : `Todas as fases, ${nome}!`,
           fala: subiu ? `Parabéns, ${nome}! Você passou para a fase ${numPorExtenso(nivel + 1) || nivel + 1}! Vai ficar um pouquinho mais difícil. Vamos?`
-                      : `Uau, ${nome}! Você terminou todas as fases! Você é um campeão!`,
+                      : `Uau, ${nome}! Você terminou todas as fases! Você é um estrela!`,
           iconeRepetir: subiu ? '🚀' : '🔁',
           textoRepetir: subiu ? `Fase ${nivel + 1}` : 'De novo',
           aoRepetir: () => { rodada = 0; montarRodada(); }
@@ -295,7 +295,7 @@
     const depois = (ms, fn) => setTimeout(() => { if (root.isConnected && root.querySelector('.kg-end')) fn(); }, ms);
     confete(); depois(500, confete);
     tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
-    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! O Jarvis ficou muito feliz!`);
+    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Lumi ficou muito feliz!`);
     root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); if (o.aoRepetir) o.aoRepetir(); });
     root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); if (o.aoSair) o.aoSair(); else chamar('voltarTelaModal'); });
   }
@@ -383,7 +383,7 @@
         const itens = Array.from({ length: n }, (_, k) => `<span class="kg-count-item" data-k="${k}">${coisa.e}</span>`).join('');
         return {
           fala: `Quantos ${coisa.plural} tem aqui? Toque em cada um para contar! Depois toque no número!`.replace('Quantos', coisa.f ? 'Quantas' : 'Quantos'),
-          // Contar de verdade: cada toque acende o objeto e o Jarvis fala o número
+          // Contar de verdade: cada toque acende o objeto e Lumi fala o número
           aoMontar: (root) => {
             let contados = 0;
             root.querySelectorAll('.kg-count-item').forEach(el => el.addEventListener('click', () => {

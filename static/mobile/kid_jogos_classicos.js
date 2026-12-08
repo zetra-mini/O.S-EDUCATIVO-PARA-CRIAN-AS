@@ -1,10 +1,10 @@
 /*
- * JARVIS Kids OS — Os jogos antigos refeitos para 4 anos (celular)
+ * Lumi Kids — Os jogos antigos refeitos para 4 anos (celular)
  * ----------------------------------------------------------------
  * Histórias, Limpinho, Relógio, Corrida e Dinos, com as mesmas regras de
  * kid_games.js: uma tela só, sem rolar, tudo falado, botões grandes e errar
  * não tira nada. Usa o motor de kid_games.js (KidGames.u) e as mesmas rotas
- * do servidor dos jogos antigos (livro lido, missões de higiene, Jarvis feliz).
+ * do servidor dos jogos antigos (livro lido, missões de higiene, Lumi feliz).
  */
 (function () {
   'use strict';
@@ -97,7 +97,7 @@
   }
 
   // ======================================================================
-  // 📖 HISTÓRIAS: estante com capas grandes e livro que o Jarvis lê
+  // 📖 HISTÓRIAS: estante com capas grandes e livro que Lumi lê
   // ======================================================================
   const CENA_PADRAO = '📖';
   const cenaDe = (pagina, livro) => {
@@ -250,7 +250,7 @@
       desenhar();
       falar(colecoes.length > 1
         ? 'Escolha uma história! Lá em cima tem contos, escola e muito mais.'
-        : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para o Jarvis ler!'));
+        : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para Lumi ler!'));
     });
   });
 
@@ -323,7 +323,7 @@
             if (p.word) falar(`A palavra mágica é ${p.word.toLowerCase()}!`);
           });
         }
-        // Tocar na palavra mágica: o Jarvis fala a palavra
+        // Tocar na palavra mágica: Lumi fala a palavra
         const magica = root.querySelector('.kh-texto b');
         if (magica) {
           magica.setAttribute('role', 'button');
@@ -984,9 +984,9 @@
         mostrarFim(root, {
           jogo: 'Dinos',
           trofeu: '🦖',
-          titulo: `Grande explorador, ${nome}!`,
+          titulo: `Que aventura, ${nome}!`,
           estrelas: RODADAS_DINO,
-          fala: `Parabéns, ${nome}! Você achou quatro dinossauros! Você é um grande explorador!`,
+          fala: `Parabéns, ${nome}! Você achou quatro dinossauros! Que exploração incrível!`,
           aoRepetir: () => { rodada = 0; nova(); }
         });
       }

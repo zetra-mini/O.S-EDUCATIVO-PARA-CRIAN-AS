@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S. Kids OS — Módulo de Integrações Externas & APIs Públicas
+Lumi Kids — Módulo de Integrações Externas & APIs Públicas
 Projetado com arquitetura Offline-First & Resiliência Extrema para Netbooks (Intel Atom / 1GB RAM)
 Garante 0% de travamento na interface: timeouts de 1.5s, cache local em memória/disco e fallbacks matemáticos/autônomos.
 """
@@ -56,7 +56,7 @@ def obter_posicao_iss():
                 "altitude_km": 420,
                 "velocidade_kmh": 27600,
                 "astronautas_contagem": 7,
-                "status_texto": "🛰️ Sinal ao vivo da Estação Espacial conectado via telemetria Stark!",
+                "status_texto": "🛰️ Sinal ao vivo da Estação Espacial conectado via telemetria!",
                 "timestamp": int(time.time())
             }
             _set_cache('iss_position', resultado)
@@ -79,7 +79,7 @@ def obter_posicao_iss():
         "altitude_km": 420,
         "velocidade_kmh": 27600,
         "astronautas_contagem": 7,
-        "status_texto": "🛰️ Posição estimada por modelo orbital Stark (Modo Offline Autônomo).",
+        "status_texto": "🛰️ Posição estimada por modelo orbital (Modo Offline Autônomo).",
         "timestamp": int(agora)
     }
     return fallback
@@ -90,7 +90,7 @@ def obter_posicao_iss():
 # ==============================================================================
 PAISES_OFFLINE = [
     {"codigo": "BRA", "nome": "Brasil", "capital": "Brasília", "continente": "América do Sul", "idioma": "Português", "moeda": "Real (R$)", "bandeira": "🇧🇷", "curiosidade": "O Brasil abriga a maior floresta tropical do mundo, a Floresta Amazônica!"},
-    {"codigo": "USA", "nome": "Estados Unidos", "capital": "Washington, D.C.", "continente": "América do Norte", "idioma": "Inglês", "moeda": "Dólar ($)", "bandeira": "🇺🇸", "curiosidade": "Onde fica a base dos Vingadores e os laboratórios Stark nas histórias em quadrinhos!"},
+    {"codigo": "USA", "nome": "Estados Unidos", "capital": "Washington, D.C.", "continente": "América do Norte", "idioma": "Inglês", "moeda": "Dólar ($)", "bandeira": "🇺🇸", "curiosidade": "Onde fica a base dos Vingadores e os laboratórios nas histórias em quadrinhos!"},
     {"codigo": "JPN", "nome": "Japão", "capital": "Tóquio", "continente": "Ásia", "idioma": "Japonês", "moeda": "Iene (¥)", "bandeira": "🇯🇵", "curiosidade": "Famoso pelos trens-bala super velozes, robôs modernos e histórias em anime!"},
     {"codigo": "FRA", "nome": "França", "capital": "Paris", "continente": "Europa", "idioma": "Francês", "moeda": "Euro (€)", "bandeira": "🇫🇷", "curiosidade": "Lar da famosa Torre Eiffel, que cresce alguns centímetros no calor do verão!"},
     {"codigo": "ITA", "nome": "Itália", "capital": "Roma", "continente": "Europa", "idioma": "Italiano", "moeda": "Euro (€)", "bandeira": "🇮🇹", "curiosidade": "O país onde nasceram a pizza, a lasanha e o Coliseu dos antigos gladiadores!"},
@@ -137,7 +137,7 @@ FATOS_NUMEROS_OFFLINE = {
     30: "A maioria dos meses do ano tem entre 30 e 31 dias no nosso calendário!",
     50: "50 representa metade exata de uma centena inteira (100)!",
     60: "Um minuto tem 60 segundos e uma hora tem 60 minutos!",
-    100: "Cem é uma centena inteira, uma pontuação máxima digna de um super-herói Stark!"
+    100: "Cem é uma centena inteira, uma pontuação máxima digna de um superestrela!"
 }
 
 def obter_fato_numero(numero: int):
@@ -150,7 +150,7 @@ def obter_fato_numero(numero: int):
         return {
             "numero": num,
             "fato": FATOS_NUMEROS_OFFLINE[num],
-            "fonte": "Memória Stark"
+            "fonte": "Memória"
         }
 
     # Tenta obter via Numbers API com timeout super curto (1.2s)
@@ -175,7 +175,7 @@ def obter_fato_numero(numero: int):
 
     # Fallback genérico educativo
     fato_generico = f"O número {num} é um número incrível! É formado por {len(str(num))} algarismos e {'é par' if num % 2 == 0 else 'é ímpar'}!"
-    return { "numero": num, "fato": fato_generico, "fonte": "Cálculo Stark" }
+    return { "numero": num, "fato": fato_generico, "fonte": "Cálculo" }
 
 
 # ==============================================================================
@@ -206,8 +206,8 @@ def consultar_dicionario(termo: str):
         return {
             "palavra": termo.capitalize(),
             "significado": DICIONARIO_INFANTIL_OFFLINE[termo_limpo],
-            "exemplo": f"Exemplo do Jarvis: 'Praticar {termo_limpo} é uma atitude de verdadeiros campeões!'",
-            "fonte": "Dicionário Stark Kids"
+            "exemplo": f"Exemplo de Lumi: 'Praticar {termo_limpo} é uma atitude de verdadeiros campeões!'",
+            "fonte": "Dicionário Kids"
         }
 
     # 2. Tenta via Free Dictionary API com fallback rápido
@@ -243,7 +243,7 @@ def consultar_dicionario(termo: str):
         "palavra": termo.capitalize(),
         "significado": f"Uma palavra muito bonita da nossa língua! Pergunte também ao papai ou à mamãe sobre como usar '{termo_limpo}' no dia a dia.",
         "exemplo": f"A palavra '{termo_limpo}' enriquece o nosso vocabulário de herói!",
-        "fonte": "Sabedoria do Jarvis"
+        "fonte": "Sabedoria de Lumi"
     }
 
 
@@ -253,7 +253,7 @@ def consultar_dicionario(termo: str):
 def obter_fase_lua():
     """
     Calcula matematicamente com alta precisão astronômica a fase da Lua atual,
-    porcentagem de iluminação e conselho carinhoso do Jarvis. 100% autônomo offline!
+    porcentagem de iluminação e conselho carinhoso de Lumi. 100% autônomo offline!
     """
     # Algoritmo Astronômico de Conway para a Lua
     agora = datetime.now(timezone.utc)

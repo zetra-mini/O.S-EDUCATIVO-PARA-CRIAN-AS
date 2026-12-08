@@ -1,9 +1,9 @@
 /*
- * JARVIS Kids OS — Casca de Aplicativo para Celular (criança de 4 anos)
+ * Lumi Kids — Casca de Aplicativo para Celular (criança de 4 anos)
  * ---------------------------------------------------------------------
  * Ativa apenas em celulares. Reaproveita todos os jogos do HUD (JOGOS_KATALOGO).
  *
- *   Início (estilo bichinho virtual): só o Jarvis grande, os 4 cuidados no topo
+ *   Início (estilo bichinho virtual): só Lumi grande, os 4 cuidados no topo
  *   (comer, banho, brincar, dormir) e embaixo: Jogos · FALAR · Loja.
  *   Jogos → 6 categorias → até 7 atividades → jogo em tela cheia.
  *
@@ -126,22 +126,31 @@
     try {
       const st = estadoHud();
       const n = (st && st.config && st.config.child_name) || localStorage.getItem('child_name');
-      if (n && !/super her|pequeno inventor/i.test(n)) return n;
+      if (n && !/super her|pequeno inventor|^\s*campe[ãa]o\s*$|^\s*superestrela\s*$/i.test(n)) return n;
     } catch (e) {}
-    return 'Campeão';
+    return 'Estrela';
   }
   function modalAberto() {
     const m = document.getElementById('activity-modal');
     return !!(m && m.classList.contains('open'));
   }
+  // Cor da seção (Ler, Números...). Sem seção: vale a cor do tema escolhido pelos pais.
   function definirCor(cor) {
-    document.documentElement.style.setProperty('--kid-cor', cor || COR_PADRAO);
+    if (cor && cor !== COR_PADRAO) document.documentElement.style.setProperty('--kid-cor', cor);
+    else document.documentElement.style.removeProperty('--kid-cor');
   }
 
   // ======================================================================
   // INÍCIO — estilo bichinho virtual
   // ======================================================================
   // Cuidados de ROBÔ: carregar a bateria, polir a lataria, brincar e descansar
+  // Robô carrega e é polido; gatinho, dino e unicórnio comem e tomam banho (a lógica é a mesma)
+  const MASCOTE_EMOJI = { robo: '🤖', gato: '🐱', dino: '🦖', unicornio: '🦄' };
+  function mascoteAtual() { return document.documentElement.getAttribute('data-mascote') || 'robo'; }
+  function ehRobo() { return mascoteAtual() === 'robo' || !MASCOTE_EMOJI[mascoteAtual()]; }
+  const CUIDADO_BICHO = { alimentacao: { emoji: '🍎', nome: 'Comer' }, higiene: { emoji: '🛁', nome: 'Banho' } };
+  function rotuloCuidado(c) { return (!ehRobo() && CUIDADO_BICHO[c.id]) || c; }
+
   const CUIDADOS = [
     { id: 'alimentacao', emoji: '🔋', nome: 'Carregar', acao: () => carregarRobo() },
     { id: 'higiene', emoji: '🧽', nome: 'Polir', acao: () => polirRobo() },
@@ -150,7 +159,7 @@
   ];
   const tocar = (f, ms, atraso) => setTimeout(() => chamar('playTone', f, ms), atraso || 0);
 
-  // Partículas sobre o Jarvis (raios, brilhos, espuma)
+  // Partículas sobre Lumi (raios, brilhos, espuma)
   function efeito(simbolos, classe, qtd, duracao) {
     const palco = document.getElementById('pou-room-stage');
     if (!palco) return;
@@ -172,12 +181,13 @@
     setTimeout(() => m.classList.remove('kid-carregando'), ms);
   }
 
-  // 🔋 Carregar: raios entram no peito do Jarvis e a bateria enche
+  // 🔋 Carregar: raios entram no peito de Lumi e a bateria enche
   let ocupado = false;
   function carregarRobo() {
     if (ocupado) return; ocupado = true;
-    chamar('mostrarFalaPou', '⚡ Bzzz... Carregando a bateria!');
-    efeito(['⚡'], 'kid-fx-raio', 8, 1200);
+    const robo = ehRobo();
+    chamar('mostrarFalaPou', robo ? '⚡ Bzzz... Carregando a bateria!' : '🍎 Nham, nham... que comidinha gostosa!');
+    efeito(robo ? ['⚡'] : ['🍎', '🍓', '🥕'], 'kid-fx-raio', 8, 1200);
     brilharPeito(1800);
     [392, 440, 494, 523, 587, 659, 784].forEach((f, i) => tocar(f, 90, i * 180));
     fetch('/api/pet/alimentar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -186,14 +196,20 @@
       .catch(() => {});
     setTimeout(() => {
       ocupado = false;
-      chamar('mostrarFalaPou', '🔋 Bateria cheia! Obrigado!');
-      chamar('speak', `Bateria cheia! Obrigado por me carregar, ${nomeCrianca()}! Bip bip!`);
+      if (robo) {
+        chamar('mostrarFalaPou', '🔋 Bateria cheia! Valeu!');
+        chamar('speak', `Bateria cheia! Valeu por me carregar, ${nomeCrianca()}! Bip bip!`);
+      } else {
+        chamar('mostrarFalaPou', '😋 Barriguinha cheia! Valeu!');
+        chamar('speak', `Que delícia! Barriguinha cheia! Valeu pela comidinha, ${nomeCrianca()}!`);
+      }
     }, 1700);
   }
   // 🧽 Polir: espuma e brilhos na lataria
   function polirRobo() {
     if (ocupado) return; ocupado = true;
-    chamar('mostrarFalaPou', '🧽 Esfrega, esfrega... polindo a lataria!');
+    const robo = ehRobo();
+    chamar('mostrarFalaPou', robo ? '🧽 Esfrega, esfrega... polindo a lataria!' : '🛁 Esfrega, esfrega... banho de espuma!');
     efeito(['💦', '✨', '💧'], 'kid-fx-espuma', 9, 1000);
     [660, 620, 700, 640, 720].forEach((f, i) => tocar(f, 70, i * 160));
     setTimeout(() => efeito(['✨', '⭐'], 'kid-fx-brilho', 8, 700), 1100);
@@ -201,13 +217,13 @@
       .then(r => r.json()).then(d => { if (d && d.status) chamar('atualizarStatusPou', d.status); }).catch(() => {});
     setTimeout(() => {
       ocupado = false;
-      chamar('mostrarFalaPou', '✨ Brilhando! Que lataria limpinha!');
-      chamar('speak', 'Uau! Estou brilhando! Lataria limpinha!');
+      chamar('mostrarFalaPou', robo ? '✨ Brilhando! Que lataria limpinha!' : '✨ Que cheirinho bom de banho!');
+      chamar('speak', robo ? 'Uau! Estou brilhando! Lataria limpinha!' : 'Que banho gostoso! Agora estou cheirosinho de flor!');
       tocar(1047, 160); tocar(1319, 200, 150);
     }, 1900);
   }
 
-  // 🔋 Bateria do Jarvis (topo): média dos 4 cuidados
+  // 🔋 Bateria de Lumi (topo): média dos 4 cuidados
   let bateriaAtual = 100;
   function atualizarBateria(pet) {
     const ids = ['alimentacao', 'higiene', 'diversao', 'energia'];
@@ -235,16 +251,16 @@
     const palco = document.getElementById('pou-room-stage');
     if (!topo || !palco || document.getElementById('kid-care')) return;
 
-    // Topo: 🪙 moedas (do HUD) · 🔋 bateria do Jarvis · 📋 missões com selo de quantas faltam
+    // Topo: 🪙 moedas (do HUD) · 🔋 bateria de Lumi · 📋 missões com selo de quantas faltam
     topo.classList.add('kid-topo');
-    topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar do Jarvis', onclick: () => abrirCuidar() },
+    topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar de Lumi', onclick: () => abrirCuidar() },
       '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
     topo.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
       onclick: () => { bip(659); abrirModalCom('📋 Missões', '#7c3aed', 'abrirModalMissoesHeroi'); } },
       '<span class="kid-missoes-ic">📋</span><span id="kid-stars-val" class="kid-selo">0</span>'));
 
-    // Os 4 cuidados ficam numa segunda tela ("Cuidar do Jarvis"): abre tocando na
-    // bateria ou arrastando o Início para o lado. O Início fica só com o Jarvis.
+    // Os 4 cuidados ficam numa segunda tela ("Cuidar de Lumi"): abre tocando na
+    // bateria ou arrastando o Início para o lado. O Início fica só com Lumi.
     montarPaginaCuidar();
     let ini = null;
     palco.addEventListener('touchstart', e => { const t = e.touches[0]; ini = { x: t.clientX, y: t.clientY }; }, { passive: true });
@@ -254,7 +270,7 @@
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) abrirCuidar();
     }, { passive: true });
 
-    // Balão de fala do Jarvis (o HUD usa estes ids em mostrarFalaPou)
+    // Balão de fala de Lumi (o HUD usa estes ids em mostrarFalaPou)
     if (!document.getElementById('pou-floating-bubble')) {
       const balao = el('div', { id: 'pou-floating-bubble', style: 'display:none;' }, '<span id="pou-bubble-text"></span>');
       const mascote = document.getElementById('pou-mascot');
@@ -267,24 +283,24 @@
     const pagina = el('section', { id: 'kid-page-cuidar', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0ea5e9; --cat-dark:#0369a1;' },
       `<header class="kid-page-header">
          <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
-         <div class="kid-page-title"><span>🔋</span><span>Cuidar do Jarvis</span></div>
+         <div class="kid-page-title"><span class="kid-cuidar-ic">${MASCOTE_EMOJI[mascoteAtual()] || '🤖'}</span><span>Cuidar de Lumi</span></div>
          <span class="kid-page-spacer"></span>
        </header>
-       <div id="kid-care" role="group" aria-label="Cuidar do Jarvis"></div>`);
+       <div id="kid-care" role="group" aria-label="Cuidar de Lumi"></div>`);
     const grade = pagina.querySelector('#kid-care');
     CUIDADOS.forEach(c => {
       grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': c.nome,
         onclick: () => {
           bip(700);
-          // volta ao Início para a criança ver o Jarvis reagir
+          // volta ao Início para a criança ver Lumi reagir
           history.back();
           setTimeout(() => c.acao(), 380);
         } },
-        `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${c.emoji}</span></span>
-         <span class="kid-care-nome">${c.nome}</span>`));
+        `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${rotuloCuidado(c).emoji}</span></span>
+         <span class="kid-care-nome">${rotuloCuidado(c).nome}</span>`));
     });
-    // 👕 Tirar a roupa do Jarvis (só aparece quando ele está usando algum acessório)
-    const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa do Jarvis',
+    // 👕 Tirar a roupa de Lumi (só aparece quando ele está usando algum acessório)
+    const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa de Lumi',
       onclick: () => {
         bip(660);
         fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
@@ -307,10 +323,26 @@
       .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado); })
       .catch(() => { b.hidden = true; });
   }
+  // Se os pais trocaram o mascote, os botões de cuidado acompanham
+  function rotularCuidados() {
+    CUIDADOS.forEach(c => {
+      if (c.id === 'energia') return;
+      const b = document.querySelector(`.kid-care-btn[data-need="${c.id}"]`);
+      if (!b) return;
+      const r = rotuloCuidado(c);
+      b.querySelector('.kid-care-emoji').textContent = r.emoji;
+      const nome = b.parentNode.querySelector('.kid-care-nome');
+      if (nome) nome.textContent = r.nome;
+      b.parentNode.setAttribute('aria-label', r.nome);
+    });
+    const ic = document.querySelector('#kid-page-cuidar .kid-cuidar-ic');
+    if (ic) ic.textContent = MASCOTE_EMOJI[mascoteAtual()] || '🤖';
+  }
   function abrirCuidar() {
     if (pilha[pilha.length - 1] === 'cuidar') return;
     bip(700);
     carregarCuidados();
+    rotularCuidados();
     atualizarBotaoRoupa();
     pilha.push('cuidar');
     mostrarPagina('kid-page-cuidar', true);
@@ -322,7 +354,7 @@
     b.classList.remove('kid-pop'); void b.offsetWidth; b.classList.add('kid-pop');
   }
 
-  // Níveis do Jarvis (0 a 100, 100 = satisfeito)
+  // Níveis de Lumi (0 a 100, 100 = satisfeito)
   function atualizarCuidados(pet) {
     if (!pet) return;
     CUIDADOS.forEach(c => {
@@ -364,7 +396,7 @@
     copiar();
   }
 
-  // O que o Jarvis fala também aparece no balão (criança vê e ouve)
+  // O que Lumi fala também aparece no balão (criança vê e ouve)
   function envolverFala() {
     const original = window.speak;
     if (typeof original !== 'function' || original.__kid) return;

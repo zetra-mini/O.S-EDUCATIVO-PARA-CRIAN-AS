@@ -20,7 +20,7 @@ USAGE_PATH = os.path.join(DATA_DIR, "uso_diario.json")
 
 # Perfil separado só para o vídeo (YouTube Kids / Netflix). Assim o navegador do vídeo
 # roda num processo próprio, que pode ser fechado sem derrubar o Chromium do kiosk,
-# onde o próprio Jarvis está aberto.
+# onde o próprio Lumi está aberto.
 CINEMA_PERFIL = os.path.join(tempfile.gettempdir(), "jarvis-cinema-perfil")
 
 
@@ -183,7 +183,7 @@ class MediaTimeManager:
             "ok": True,
             "allowed": False,
             "remaining_seconds": 0,
-            "message": "Cinema Stark travado com sucesso! Todo o tempo liberado foi removido pelos pais."
+            "message": "Cinema travado com sucesso! Todo o tempo liberado foi removido pelos pais."
         }
 
     def check_permission(self) -> dict:
@@ -248,8 +248,8 @@ class MediaTimeManager:
                 "schedule": f"{start_str} às {end_str}",
                 "message": (
                     f"{self.brain.name}, cada coisa tem o seu tempo especial! "
-                    f"O horário do Cinema Stark é das {start_str} até as {end_str}. "
-                    f"Enquanto não chega a hora, vamos brincar na Biblioteca de Livros ou na Academia Stark!"
+                    f"O horário do Cinema é das {start_str} até as {end_str}. "
+                    f"Enquanto não chega a hora, vamos brincar na Biblioteca de Livros ou na Academia!"
                 ),
             }
 
@@ -315,7 +315,7 @@ class MediaTimeManager:
         if platform.system().lower() == "linux" and shutil.which("pkill"):
             # Fecha só os processos do navegador do vídeo (perfil próprio).
             # Antes era "pkill -f firefox|chromium|falkon", que derrubava também o
-            # Chromium do kiosk e fechava o Jarvis sempre que uma atividade era fechada.
+            # Chromium do kiosk e fechava Lumi sempre que uma atividade era fechada.
             try:
                 subprocess.run(
                     ["pkill", "-f", CINEMA_PERFIL],
@@ -328,7 +328,7 @@ class MediaTimeManager:
 
 
 class CinemaStarkModal:
-    """Tela pedagógica do Cinema Stark (YouTube Kids & Netflix Kids com Relógio Educativo)."""
+    """Tela pedagógica do Cinema (YouTube Kids & Netflix Kids com Relógio Educativo)."""
 
     def __init__(self, os_app):
         self.os_app = os_app
@@ -510,6 +510,6 @@ class CinemaStarkModal:
         self.os_app._add_star()
         self.os_app.say(
             f"O tempo de vídeo terminou, {self.os_app.brain.name}! Parabéns por respeitar o combinado! "
-            f"Agora o Járvis preparou uma nova missão especial para você na Biblioteca de Livros!"
+            f"Agora Lumi preparou uma nova missão especial para você na Biblioteca de Livros!"
         )
         self.os_app.root.after(2500, self.os_app._open_book_library)

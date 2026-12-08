@@ -35,7 +35,7 @@ CARDS_INICIAIS = [
     ("NUMEROS", "Quantas patinhas tem o cachorrinho ou o gatinho?", "4️⃣ Quatro Patas", ["4️⃣ Quatro Patas", "2️⃣ Duas Patas", "3️⃣ Três Patas", "6️⃣ Seis Patas"]),
     ("NUMEROS", "Quantos dedinhos você tem em uma mãozinha?", "5️⃣ Cinco Dedos", ["5️⃣ Cinco Dedos", "3️⃣ Três Dedos", "2️⃣ Dois Dedos", "🔟 Dez Dedos"]),
     ("LETRAS", "Qual a primeira letra da palavra BOLA?", "⚽ Letra B", ["⚽ Letra B", "🚗 Letra C", "🍎 Letra A", "🌙 Letra M"]),
-    ("LETRAS", "Qual a letrinha que começa o nome do assistente JARVIS?", "🤖 Letra J", ["🤖 Letra J", "⚽ Letra B", "☀️ Letra S", "🚀 Letra R"]),
+    ("LETRAS", "Qual a letrinha que começa o nome do assistente Lumi?", "🤖 Letra J", ["🤖 Letra J", "⚽ Letra B", "☀️ Letra S", "🚀 Letra R"]),
     ("LETRAS", "Qual a letrinha mágica de AVIÃO e AMIGO?", "✈️ Letra A", ["✈️ Letra A", "🦆 Letra P", "🐱 Letra G", "⭐ Letra E"]),
 ]
 
@@ -84,10 +84,10 @@ class CognitionGamesManager:
         """Registra pontuação do semáforo de forma construtiva."""
         if acertou:
             token_mgr.creditar_fichas(1, "Controle Inibitório (Desafio do Semáforo)", "JOGO")
-            pet_mgr.brincar(10, "Semáforo Stark")
+            pet_mgr.brincar(10, "Semáforo")
             return {
                 "sucesso": True,
-                "mensagem": "⚡ Excelente reflexo e paciência, Campeão! Você sabe a hora certa de agir!",
+                "mensagem": "⚡ Excelente reflexo e paciência, Estrela! Você sabe a hora certa de agir!",
                 "fichas_ganhas": 3,
                 "saldo": token_mgr.obter_status_pote()["saldo"],
             }
@@ -250,14 +250,14 @@ class CognitionGamesManager:
                 "confetes": True,
                 "fichas_ganhas": 5,
                 "saldo": token_mgr.obter_status_pote()["saldo"],
-                "mensagem": "🎉 Maravilha, Campeão! Você tem um super ouvido de biólogo! Ganhou +5 Moedas e +1 Estrela!",
+                "mensagem": "🎉 Maravilha, Estrela! Você tem um super ouvido de biólogo! Ganhou +5 Moedas e +1 Estrela!",
             }
         else:
             return {
                 "acertou": False,
                 "confetes": False,
                 "fichas_ganhas": 0,
-                "mensagem": "Quase lá, super-herói! Aperte para ouvir de novo e tente mais uma vez!",
+                "mensagem": "Quase lá, superestrela! Aperte para ouvir de novo e tente mais uma vez!",
             }
 
 

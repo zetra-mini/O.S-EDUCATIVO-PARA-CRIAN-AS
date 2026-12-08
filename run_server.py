@@ -1,5 +1,5 @@
 """
-Servidor Web Ultraleve ASGI / WSGI em Microdot para o JARVIS Kids OS v2.6.
+Servidor Web Ultraleve ASGI / WSGI em Microdot para Lumi Kids OS v2.6.
 Projetado especificamente para rodar com menos de 30 MB de RAM no Intel Atom N450:
 1. Micro-framework Microdot com suporte assíncrono nativo (substitui Flask/Django/FastAPI).
 2. Streaming de arquivos estáticos direto do disco em chunks (send_file com stream=True).
@@ -55,7 +55,7 @@ from microdot import Microdot, Request, Response, send_file
 Request.max_content_length = 30 * 1024 * 1024  # 30 MB
 Request.max_body_length = 30 * 1024 * 1024     # 30 MB
 
-# Importa módulos de negócio do Jarvis Kids OS
+# Importa módulos de negócio de Lumi Kids OS
 from banco_dados import (
     adicionar_missao_rotina,
     cumprir_missao_rotina,
@@ -81,6 +81,9 @@ from banco_dados import (
 )
 from biblioteca_livros import BOOKS, library_mgr
 from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
+
+MASCOTES = ("robo", "gato", "dino", "unicornio")
+TEMAS_COR = ("azul", "rosa", "roxo", "verde")
 from clima_estacoes import weather_mgr
 from cognicao_jogos import cognition_mgr
 from datas_comemorativas import calendar_mgr
@@ -224,7 +227,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         "app": "jarvis-kids-os",
         "service": "jarvis-kids-os",
         "versao": ler_versao_sistema(),
-        "nome_crianca": brain.name if incluir_privados else "JARVIS Kids (Protegido)",
+        "nome_crianca": brain.name if incluir_privados else "Lumi Kids (Protegido)",
         "dispositivo": tipo_dispositivo_atual(),
         "ip": ip_lan,
         "porta": porta_http,
@@ -276,7 +279,7 @@ def _disparar_alerta_overlay(titulo: str, mensagem: str, cor: str = "#00e5ff", t
     """Enfileira pop-up prioritário que sobresai sobre qualquer tela/app aberto na criança."""
     alerta = {
         "id": int(time.time() * 1000),
-        "titulo": str(titulo or "Aviso do JARVIS")[:90],
+        "titulo": str(titulo or "Aviso de Lumi")[:90],
         "mensagem": str(mensagem or "")[:220],
         "cor": str(cor or "#00e5ff")[:16],
         "tipo": str(tipo or "alerta")[:32],
@@ -544,7 +547,7 @@ def esta_autenticado_admin(request: Request) -> bool:
 
 @app.route("/")
 def index(request: Request):
-    """Serve a interface principal do Jarvis EXCLUSIVAMENTE em modo Kiosk."""
+    """Serve a interface principal de Lumi EXCLUSIVAMENTE em modo Kiosk."""
     conteudo = obter_template_cache("hud_jarvis.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
@@ -695,7 +698,7 @@ def _resolver_url_painel_pais(request: Request) -> str:
 
 @app.route("/api/pais/ios-profile", methods=["GET"])
 def api_pais_ios_profile(request: Request):
-    """Perfil Apple Web Clip (.mobileconfig) para instalar o JARVIS Pais em tela cheia no iPhone/iPad."""
+    """Perfil Apple Web Clip (.mobileconfig) para instalar Lumi Pais em tela cheia no iPhone/iPad."""
     url_painel = _resolver_url_painel_pais(request)
     icone_bytes = None
     icone_path = os.path.join(STATIC_DIR, "icons", "pais-icon-180.png")
@@ -830,6 +833,8 @@ def api_state(request: Request):
                 "require_book_before_media": brain.config.get("require_book_before_media", True),
                 "book_difficulty_step": int(brain.config.get("book_difficulty_step", 1) or 1),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
+                "mascote": brain.config.get("mascote", "robo") if brain.config.get("mascote") in MASCOTES else "robo",
+                "tema_cor": brain.config.get("tema_cor", "azul") if brain.config.get("tema_cor") in TEMAS_COR else "azul",
                 "voice_enabled": brain.config.get("voice_enabled", True),
                 "youtube_url": brain.config.get("youtube_url", "https://www.youtubekids.com"),
                 "netflix_url": brain.config.get("netflix_url", "https://www.netflix.com/Kids"),
@@ -837,7 +842,7 @@ def api_state(request: Request):
                 "geo_estado": brain.config.get("geo_estado", "São Paulo"),
                 "geo_pais": brain.config.get("geo_pais", "Brasil"),
             },
-            "greeting": f"Olá, {brain.name}! Eu sou o Járvis! Seu companheiro de aventuras está pronto para brincar!",
+            "greeting": f"Olá, {brain.name}! Eu sou Lumi! Seu companheiro de aventuras está pronto para brincar!",
             "local_ip": local_ip,
             "remote_url": f"http://{local_ip}:{port}/pais",
             "remote_paused": REMOTE_STATE["paused"],
@@ -867,7 +872,7 @@ def api_state(request: Request):
 
 
 # ==============================================================================
-# ROTAS DO BICHINHO VIRTUAL (POU / B-BOT JARVIS)
+# ROTAS DO BICHINHO VIRTUAL (POU / B-BOT Lumi)
 # ==============================================================================
 
 
@@ -896,7 +901,7 @@ def api_pet_brincar(request: Request):
         pontos = max(0, min(40, int(data.get("pontos", 20))))
     except (TypeError, ValueError):
         pontos = 20
-    jogo = str(data.get("jogo", "Bolinha do Jarvis")).strip()[:60] or "Bolinha do Jarvis"
+    jogo = str(data.get("jogo", "Bolinha de Lumi")).strip()[:60] or "Bolinha de Lumi"
     return json_response(pet_mgr.brincar(pontos=pontos, jogo_nome=jogo))
 
 
@@ -1261,7 +1266,7 @@ def api_mensagens_marcar_aberta(request: Request):
         "msg_id": msg_id,
         "horario": datetime.now().strftime("%H:%M:%S"),
         "timestamp": time.time(),
-        "status": "Assistido pelo Campeão",
+        "status": "Assistido pelo Estrela",
         "recompensa": 1
     }
     return json_response(res)
@@ -1332,7 +1337,7 @@ def api_admin_sistema_atualizar(request: Request):
     return json_response(
         {
             "status": "sucesso",
-            "mensagem": "Atualização remota iniciada! Puxando código do GitHub e reiniciando o Jarvis em 5 segundos...",
+            "mensagem": "Atualização remota iniciada! Puxando código do GitHub e reiniciando Lumi em 5 segundos...",
         }
     )
 
@@ -1488,7 +1493,7 @@ def api_idiomas_progresso(request: Request):
 
 
 # ==============================================================================
-# ROTAS DO CÉREBRO JARVIS & ÁUDIO EXTERNO
+# ROTAS DO CÉREBRO Lumi & ÁUDIO EXTERNO
 # ==============================================================================
 
 
@@ -1530,7 +1535,7 @@ def api_comando_interpretar(request: Request):
         return json_response({
             "ok": True,
             "intencao": "conversa",
-            "resposta_voz": "Sim, Campeão! Estou aqui pronto para te ouvir! O que você quer fazer agora?",
+            "resposta_voz": "Sim, Estrela! Estou aqui pronto para te ouvir! O que você quer fazer agora?",
             "acao_frontend": "nenhuma",
             "dados": {},
         })
@@ -1695,6 +1700,8 @@ def api_config(request: Request):
         "require_book_before_media",
         "book_difficulty_step",
         "jogos_avancados",
+        "mascote",
+        "tema_cor",
         "netflix_url",
         "youtube_url",
         "picovoice_access_key",
@@ -1704,6 +1711,12 @@ def api_config(request: Request):
     ):
         if key in data:
             brain.config[key] = data[key]
+
+    # Mascote e cor só aceitam as opções conhecidas
+    if brain.config.get("mascote") not in MASCOTES:
+        brain.config["mascote"] = "robo"
+    if brain.config.get("tema_cor") not in TEMAS_COR:
+        brain.config["tema_cor"] = "azul"
 
     # Garante sincronismo total entre active_provider e mode
     if "active_provider" in data:
@@ -1836,7 +1849,7 @@ def api_admin_livros_colecoes(request: Request):
 def api_livros_gerar(request: Request):
     data = request.json or {}
     tema = data.get("tema", "Resiliência")
-    child_name = data.get("child_name") or brain.config.get("child_name", "Campeão")
+    child_name = data.get("child_name") or brain.config.get("child_name", "Estrela")
     novo = library_mgr.gerar_historia_ia(tema=tema, child_name=child_name)
     token_mgr.creditar_fichas(2, f"Criação de Nova História: {novo.get('title')}", "EDUCATIVO")
     return json_response({"ok": True, "livro": novo})
@@ -2253,7 +2266,7 @@ def api_eventos_registrar_local(request: Request):
     data = request.json or {}
     ev_id = eventos_mgr.registrar(
         tipo=data.get("tipo", "ALERTA"),
-        titulo=data.get("titulo", "Alerta do JARVIS"),
+        titulo=data.get("titulo", "Alerta de Lumi"),
         mensagem=data.get("mensagem", ""),
         aba_destino=data.get("aba_destino", "midia"),
         dados=data.get("dados") if isinstance(data.get("dados"), dict) else {},
@@ -2275,7 +2288,7 @@ def api_admin_pin_validar_local(request: Request):
 
 @app.route("/api/admin/eventos", methods=["GET"])
 def api_admin_eventos(request: Request):
-    """Feed de notificações em tempo real consumido pelo app JARVIS Pais (Android e PC)."""
+    """Feed de notificações em tempo real consumido pelo app Lumi Pais (Android e PC)."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     try:
@@ -2354,11 +2367,11 @@ def api_remote_alarme(request: Request):
     msg = data.get("mensagem", "")
 
     mensagens_padrao = {
-        "dente": "Hora de escovar os dentinhos, Campeão! Deixe o sorriso de super-herói bem brilhante!",
+        "dente": "Hora de escovar os dentinhos, Estrela! Deixe o sorriso de superestrela bem brilhante!",
         "brinquedos": "Operação Quarto Limpo! Hora de guardar todos os brinquedos no baú!",
-        "almoco": "Hora do Almoço dos Campeões! Vamos comer comidinha gostosa e saudável para carregar a bateria!",
-        "dormir": "Hora de dormir, Campeão! Vamos descansar os olhinhos e sonhar com grandes aventuras!",
-        "personalizado": msg or "Atenção Campeão! O papai e a mamãe têm um recado especial de rotina para você!"
+        "almoco": "Hora do Almoço das Estrelas! Vamos comer comidinha gostosa e saudável para carregar a bateria!",
+        "dormir": "Hora de dormir, Estrela! Vamos descansar os olhinhos e sonhar com grandes aventuras!",
+        "personalizado": msg or "Atenção Estrela! O papai e a mamãe têm um recado especial de rotina para você!"
     }
     texto_final = msg if (tipo == "personalizado" and msg) else mensagens_padrao.get(tipo, mensagens_padrao["dente"])
 
@@ -2696,7 +2709,7 @@ def api_hardware_manutencao(request: Request):
 
 @app.route("/api/missoes", methods=["GET"])
 def api_missoes_kiosk(request: Request):
-    """Lista missões ativas e status de hoje para o Kiosk do Campeão."""
+    """Lista missões ativas e status de hoje para o Kiosk da criança."""
     return json_response({
         "ok": True,
         "missoes": listar_missoes_rotina(),
@@ -2708,7 +2721,7 @@ def api_missoes_kiosk(request: Request):
 def api_missoes_cumprir(request: Request):
     """
     Criança avisa no Kiosk que realizou uma missão -> entra em aguardando aprovação dos pais
-    e dispara notificação para o app JARVIS Pais.
+    e dispara notificação para o app Lumi Pais.
     Somente pais autenticados (ou via /api/admin/missoes/aprovar) podem concluir e liberar tela/moedas.
     """
     data = request.json or {}
@@ -2882,7 +2895,7 @@ def api_admin_missoes_delete(request: Request, id: str):
 
 @app.route("/api/arte/salvar", methods=["POST"])
 def api_arte_salvar(request: Request):
-    """Salva um desenho feito pelo Campeão na Lousa Neon para os pais verem."""
+    """Salva um desenho feito pelo Estrela na Lousa Neon para os pais verem."""
     data = request.json or {}
     imagem = data.get("imagem") or data.get("imagem_base64")
     titulo = data.get("titulo", "Desenho Lousa Neon")
@@ -2905,7 +2918,7 @@ def api_arte_salvar(request: Request):
 
 @app.route("/api/ia/classificar_desenho", methods=["POST"])
 def api_ia_classificar_desenho(request: Request):
-    """Classifica o desenho feito na Lousa Neon pelo Campeão com IA de borda ultraleve."""
+    """Classifica o desenho feito na Lousa Neon pelo Estrela com IA de borda ultraleve."""
     try:
         from ai_edge_engine import edge_engine
         data = request.json or {}
@@ -2943,7 +2956,7 @@ def api_edge_pausar_llama(request: Request):
 
 @app.route("/api/edge/retomar_llama", methods=["POST"])
 def api_edge_retomar_llama(request: Request):
-    """Reativa o llama-server sob demanda ao voltar para o JARVIS."""
+    """Reativa o llama-server sob demanda ao voltar para Lumi."""
     if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
         return json_response({"ok": False, "erro": "Permitido apenas localmente ou para pais."}, status_code=403)
     try:
@@ -3058,7 +3071,7 @@ if __name__ == "__main__":
         porta = int(os.environ["JARVIS_PORT"])
 
     print("==============================================================================")
-    print(f"[*] JARVIS Kids OS v2.6 [Microdot Ultraleve]")
+    print(f"[*] Lumi Kids v2.6 [Microdot Ultraleve]")
     print(f"[*] Servidor ASGI rodando em http://0.0.0.0:{porta} (Memoria < 30 MB)")
     print(f"[*] Painel dos Pais: http://{get_local_ip()}:{porta}/pais")
     print(f"[*] Banco de dados: banco_educativo.db (Modo WAL + Single-Writer Ativo)")
@@ -3067,7 +3080,7 @@ if __name__ == "__main__":
     picokey = brain.config.get("picovoice_access_key", "").strip()
     if picokey:
         if escuta_jarvis.iniciar_escuta_segura(picokey):
-            print("[*] Picovoice Porcupine ativo escutando a palavra 'Jarvis'")
+            print("[*] Picovoice Porcupine ativo escutando a palavra 'Jarvis' (palavra de ativação do Porcupine)")
         else:
             print("[!] Porcupine não iniciado (usando escuta nativa no navegador)")
 

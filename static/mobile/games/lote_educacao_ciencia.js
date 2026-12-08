@@ -1428,7 +1428,7 @@
         const found = nv.diffs.find((x) => x.id === id);
         if (found) Core.speak(`Achou! ${found.nome}!`);
         if (achados.size === 3) {
-          infoEl.textContent = '🎉 Detetive campeão! Achou tudo!';
+          infoEl.textContent = '🎉 Detetive estrela! Achou tudo!';
           Core.toast('3 de 3! Próxima cena! 🕵️⭐');
           clearTimeout(this._timer);
           this._timer = setTimeout(() => {

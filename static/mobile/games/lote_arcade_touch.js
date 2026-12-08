@@ -1211,7 +1211,7 @@
           ctx.restore();
         });
 
-        // Heroi Jarvis com jetpack
+        // Heroi Lumi com jetpack
         ctx.save();
         if (state.invuln > 0 && Math.floor(state.invuln * 12) % 2 === 0) {
           ctx.globalAlpha = 0.45;
@@ -1221,7 +1221,7 @@
         ctx.beginPath();
         roundRectPath(ctx, 52, state.y - 10, 14, 24, 5);
         ctx.fill();
-        // Cabeca / capacete Jarvis
+        // Cabeca / capacete Lumi
         ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#0057B9';
         ctx.lineWidth = 3;

@@ -145,14 +145,14 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "word": "BAÚ",
                 "tap_hint": "Toque na fechadura dourada do baú!",
                 "tap_sound": "twinkle",
-                "text": "Campeão encontrou um BAÚ de madeira mágica no seu quarto. A fechadura só abria quando alguém dizia três coisas boas do dia!"
+                "text": "Estrela encontrou um BAÚ de madeira mágica no seu quarto. A fechadura só abria quando alguém dizia três coisas boas do dia!"
             },
             {
                 "scene": "chest_food",
                 "word": "OBRIGADO",
                 "tap_hint": "Toque no prato de comidinha gostosa!",
                 "tap_sound": "bell",
-                "text": "Campeão sorriu: 'OBRIGADO pelo prato gostoso que o papai e a mamãe prepararam para me deixar forte e saudável!'"
+                "text": "Estrela sorriu: 'OBRIGADO pelo prato gostoso que o papai e a mamãe prepararam para me deixar forte e saudável!'"
             },
             {
                 "scene": "chest_hug",
@@ -248,7 +248,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
     },
     {
         "id": "cientista_ideias",
-        "title": "O Pequeno Cientista Stark e a Lâmpada das Ideias",
+        "title": "O Pequeno Cientista e a Lâmpada das Ideias",
         "theme_color": "#06b6d4",
         "cover_emoji": "💡",
         "category": "Foco & Curiosidade",
@@ -259,7 +259,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "word": "INVENTAR",
                 "tap_hint": "Toque nos circuitos brilhantes da bancada!",
                 "tap_sound": "twinkle",
-                "text": "No laboratório do robô Jarvis, o pequeno cientista adorava INVENTAR máquinas para ajudar as pessoas e cuidar dos animais."
+                "text": "No laboratório de Lumi, o pequeno cientista adorava INVENTAR máquinas para ajudar as pessoas e cuidar dos animais."
             },
             {
                 "scene": "question_mark",
@@ -278,9 +278,9 @@ DEFAULT_DEVELOPMENT_BOOKS = [
             {
                 "scene": "robot_applause",
                 "word": "GENIAL",
-                "tap_hint": "Toque no robô Jarvis aplaudindo!",
+                "tap_hint": "Toque em Lumi aplaudindo!",
                 "tap_sound": "party",
-                "text": "O Jarvis comemorou com luzes neon: 'Você é um herói GENIAL, Campeão! A sua curiosidade vai transformar o mundo!'"
+                "text": "Lumi comemorou com luzes neon: 'Que ideia GENIAL! A sua curiosidade vai transformar o mundo!'"
             }
         ]
     },
@@ -304,7 +304,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "word": "BONDADE",
                 "tap_hint": "Toque no coração que se aproxima!",
                 "tap_sound": "heartbeat",
-                "text": "Campeão se aproximou com BONDADE e disse: 'Não fique triste, Bidu! Nós podemos construir outro castelo ainda mais bonito juntos!'"
+                "text": "Estrela se aproximou com BONDADE e disse: 'Não fique triste, Bidu! Nós podemos construir outro castelo ainda mais bonito juntos!'"
             },
             {
                 "scene": "smile_magic",
@@ -318,7 +318,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "word": "SUPERPODER",
                 "tap_hint": "Toque no escudo brilhante de flores!",
                 "tap_sound": "cheer",
-                "text": "Campeão descobriu seu maior escudo: a gentileza é um SUPERPODER que cura corações e espalha luz por onde passa!"
+                "text": "Estrela descobriu seu maior escudo: a gentileza é um SUPERPODER que cura corações e espalha luz por onde passa!"
             }
         ]
     },
@@ -758,7 +758,7 @@ class DynamicLibraryManager:
         res = self.db.executar_escrita("DELETE FROM livros_dinamicos WHERE id = ?;", (book_id,))
         return res is not None
 
-    def gerar_historia_ia(self, tema: str = "Resiliência", child_name: str = "Campeão") -> Dict[str, Any]:
+    def gerar_historia_ia(self, tema: str = "Resiliência", child_name: str = "Estrela") -> Dict[str, Any]:
         """
         Gera uma nova história dinâmica focada em desenvolvimento pessoal.
         Garante estrutura de 4 páginas com palavras de apoio e moral prática.
@@ -809,7 +809,7 @@ class DynamicLibraryManager:
                 "p4": ("FLOR", f"Plim! Brotou uma FLOR linda e perfumada, coroando a paciência de herói!", "cheer"),
             },
             "disciplina": {
-                "title": f"{child_name} e a Rotina do Campeão",
+                "title": f"{child_name} e a Rotina da criança",
                 "emoji": "🏆",
                 "color": "#dc2626",
                 "category": "Disciplina & Hábitos",
@@ -817,7 +817,7 @@ class DynamicLibraryManager:
                 "p1": ("ARRUMAR", f"A primeira vitória do dia foi ARRUMAR a caminha com capricho de herói.", "knock"),
                 "p2": ("ALIMENTAR", f"Na mesa, soube se ALIMENTAR com comidinha saudável para crescer forte.", "bell"),
                 "p3": ("ESTUDAR", f"Depois dedicou um tempinho para ESTUDAR as letrinhas e os números.", "twinkle"),
-                "p4": ("VITÓRIA", f"O Jarvis tocou uma fanfarra: é a grande VITÓRIA da dedicação e foco!", "party"),
+                "p4": ("VITÓRIA", f"Lumi tocou uma fanfarra: é a grande VITÓRIA da dedicação e foco!", "party"),
             }
         }
 

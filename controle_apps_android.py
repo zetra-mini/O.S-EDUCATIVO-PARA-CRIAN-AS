@@ -30,7 +30,7 @@ def validar_pacote(pacote: str) -> str:
     if not p or len(p) > 160 or not _PACOTE_RE.match(p):
         raise ValueError("Nome de pacote Android inválido.")
     if p == _PACOTE_PROPRIO:
-        raise ValueError("O próprio JARVIS Kids OS não precisa ser adicionado na lista.")
+        raise ValueError("O próprio Lumi Kids não precisa ser adicionado na lista.")
     return p
 
 

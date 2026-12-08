@@ -3,7 +3,7 @@ Módulo de Educação Alimentar e Nutricional (EAN) Gamificada.
 Ensina conceitos de nutrição saudável sem imposições rígidas:
 1. Prato Colorido dos Superpoderes (Cenoura, Brócolis, Melancia, Feijão).
 2. Semáforo dos Alimentos (Verde = Sempre, Amarelo = Moderação, Vermelho = Dias Especiais).
-3. Conexão real com a alimentação do Campeão através do Painel dos Pais.
+3. Conexão real com a alimentação da criança através do Painel dos Pais.
 """
 
 from typing import Any, Dict, List

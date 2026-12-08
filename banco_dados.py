@@ -186,7 +186,7 @@ class DatabaseManager:
             gc.collect()
 
     def inicializar_tabelas(self) -> None:
-        """Cria e estrutura todas as tabelas necessárias para o ecossistema educativo do Campeão."""
+        """Cria e estrutura todas as tabelas necessárias para o ecossistema educativo da criança."""
         conn = sqlite3.connect(self.db_path, timeout=5.0)
         configurar_pragmas(conn)
         cursor = conn.cursor()
@@ -223,7 +223,7 @@ class DatabaseManager:
             """
         )
 
-        # 2. LOJA DO TESOURO REAL & ACESSÓRIOS VIRTUAIS DO JARVIS
+        # 2. LOJA DO TESOURO REAL & ACESSÓRIOS VIRTUAIS DO Lumi
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS recompensas_loja (
@@ -271,7 +271,7 @@ class DatabaseManager:
             """
         )
 
-        # 2.1 INVENTÁRIO DE ACESSÓRIOS VESTÍVEIS REAIS DO JARVIS (ARMÁRIO)
+        # 2.1 INVENTÁRIO DE ACESSÓRIOS VESTÍVEIS REAIS DO Lumi (ARMÁRIO)
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS inventario_acessorios (
@@ -287,7 +287,7 @@ class DatabaseManager:
             """
         )
 
-        # 3. STATUS DO BICHINHO VIRTUAL (POU / B-BOT JARVIS)
+        # 3. STATUS DO BICHINHO VIRTUAL (POU / B-BOT Lumi)
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS bixinho_status (
@@ -597,7 +597,7 @@ class DatabaseManager:
             """
             CREATE TABLE IF NOT EXISTS galeria_arte (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                titulo TEXT DEFAULT 'Obra de Arte do Campeão',
+                titulo TEXT DEFAULT 'Obra de Arte da criança',
                 imagem_base64 TEXT NOT NULL,
                 data_dia TEXT NOT NULL,
                 hora TEXT NOT NULL,
@@ -631,13 +631,13 @@ class DatabaseManager:
             ("passeio_parque", "🌳 Passeio no Parque com o Papai", "Uma tarde divertida ao ar livre escolhendo a brincadeira favorita!", 40, "REAL", "🌳"),
             ("escolher_filme", "🎬 Escolher o Filme do Cinema em Família", "Direito especial de escolher o desenho animado de sexta à noite!", 30, "REAL", "🎬"),
             ("brincadeira_extra", "🧩 +30 Minutos de Massinha ou Lego", "Tempo livre de brincadeira com o pai antes do banho da noite!", 20, "REAL", "🧩"),
-            ("andar_bicicleta", "🚲 Passeio de Bicicleta ou Patinete", "Passeio veloz de super piloto na pracinha com o papai!", 35, "REAL", "🚲"),
+            ("andar_bicicleta", "🚲 Passeio de Bicicleta ou Patinete", "Passeio veloz na pracinha com o papai!", 35, "REAL", "🚲"),
             ("noite_cabaninha", "⛺ Noite da Cabaninha de Lençol", "Construir uma cabaninha gigante de almofadas na sala para brincar!", 45, "REAL", "⛺"),
             ("fazer_panquecas", "🥞 Fazer Panquecas ou Bolo Juntos", "Receita deliciosa na cozinha para misturar a massa e saborear!", 25, "REAL", "🥞"),
             ("tres_historias", "📖 3 Histórias Especiais antes de Dormir", "O papai ou a mamãe leem três livrinhos mágicos na cama!", 15, "REAL", "📖"),
             ("passeio_sorvete", "🍦 Passeio na Sorveteria com 2 Sabores", "Escolher dois sabores deliciosos de sorvete na casquinha!", 35, "REAL", "🍦"),
-            ("tarde_pintura", "🎨 Tarde de Pintura com Tinta Guache", "Fazer um quadro artístico de herói com as cores favoritas!", 25, "REAL", "🎨"),
-            ("dia_campeao", "🌟 Dia do Super Campeão (Escolhe o Almoço)", "Direito de escolher o cardápio do almoço especial de domingo!", 50, "REAL", "🌟"),
+            ("tarde_pintura", "🎨 Tarde de Pintura com Tinta Guache", "Fazer um quadro artístico com as cores favoritas!", 25, "REAL", "🎨"),
+            ("dia_campeao", "🌟 Dia da Superestrela (Escolhe o Almoço)", "Direito de escolher o cardápio do almoço especial de domingo!", 50, "REAL", "🌟"),
             ("banho_espuma", "🛁 Banho Mágico de Espuma e Brinquedos", "Banho quentinho super divertido com montanhas de espuma!", 15, "REAL", "🛁"),
             ("dormir_tarde", "⏰ +20 Minutos Acordado na Sexta", "Ficar um tempinho a mais acordado para conversar e rir com a família!", 25, "REAL", "⏰"),
         ]
@@ -645,38 +645,44 @@ class DatabaseManager:
             "INSERT OR IGNORE INTO recompensas_loja (id, titulo, descricao, custo_fichas, tipo, icone) VALUES (?, ?, ?, ?, ?, ?);",
             itens_loja,
         )
+        cursor.executemany(
+            "UPDATE recompensas_loja SET titulo = ?, descricao = ? WHERE id = ? AND (titulo LIKE '%Stark%' OR titulo LIKE '%Jarvis%' "
+            "OR titulo LIKE '%Campe%' OR titulo LIKE '%Her_i%' OR descricao LIKE '%Stark%' OR descricao LIKE '%Jarvis%' "
+            "OR descricao LIKE '%Campe%' OR descricao LIKE '%her_i%');",
+            [(i[1], i[2], i[0]) for i in itens_loja],
+        )
 
-        # POPULAR ACESSÓRIOS VESTÍVEIS, COMIDINHAS & SKINS DO JARVIS (INSERT OR IGNORE)
+        # POPULAR ACESSÓRIOS VESTÍVEIS, COMIDINHAS & SKINS DO Lumi (INSERT OR IGNORE)
         acessorios = [
-            # COMIDINHAS & RECARGA DE ENERGIA DO JARVIS (Consumíveis de alta tecnologia - 2 a 4 moedas)
-            ("bateria_plasma", "Bateria Quântica de Plasma", "Super carga de íons de plasma que recarrega a bateria do Jarvis instantaneamente!", 2, "🔋", "comida", 0, 0),
-            ("reator_arc_mini", "Célula de Energia Arc Stark", "Poder atômico limpo que faz o Reator Arc no peito do Jarvis brilhar intensamente!", 3, "💠", "comida", 0, 0),
+            # COMIDINHAS & RECARGA DE ENERGIA DO Lumi (Consumíveis de alta tecnologia - 2 a 4 moedas)
+            ("bateria_plasma", "Bateria Quântica de Plasma", "Super carga de íons de plasma que recarrega a bateria de Lumi instantaneamente!", 2, "🔋", "comida", 0, 0),
+            ("reator_arc_mini", "Célula de Energia Brilhante", "Energia limpinha que faz o coração de luz de Lumi brilhar!", 3, "💠", "comida", 0, 0),
             ("picole_eletrico", "Picolé de Eletricidade Cósmica", "Picolé azul neon com faíscas cósmicas refrescantes para os circuitos!", 2, "⚡", "comida", 0, 0),
-            ("oleo_turbo_stark", "Óleo Super Turbo Stark", "Lubrificante de titânio de alta velocidade para engrenagens rodarem macias!", 3, "🛢️", "comida", 0, 0),
+            ("oleo_turbo_stark", "Óleo Super Turbo", "Lubrificante de titânio de alta velocidade para engrenagens rodarem macias!", 3, "🛢️", "comida", 0, 0),
             ("biscoito_nanobots", "Biscoito Nanotec com Chocolate", "Biscoito crocante com nanobots inteligentes que reparam microchips!", 2, "🍪", "comida", 0, 0),
-            ("pocao_combustivel", "Hiper-Combustível Stark Neon", "Frasco de energia luminosa que dobra a velocidade de raciocínio do robô!", 4, "🧪", "comida", 0, 0),
+            ("pocao_combustivel", "Hiper-Combustível Neon", "Frasco de energia luminosa que dobra a velocidade de raciocínio do robô!", 4, "🧪", "comida", 0, 0),
             ("maca_dourada", "Maçã Biocibernética Dourada", "Maçã dourada fortificada com vitaminas e microchips de alta voltagem!", 2, "🍏", "comida", 0, 0),
             ("pizza_espacial", "Micro-Pizza Termonuclear", "Pedacinho quentinho de pizza com queijo cósmico e alta energia!", 3, "🍕", "comida", 0, 0),
             ("suco_estelar", "Suco de Plasma Estelar", "Bebida refrescante de néon para resfriar os processadores do mascote!", 2, "🥤", "comida", 0, 0),
 
             ("gravata_stark", "Gravata Borboleta Elegante", "Gravata azul e amarela super estilosa para festas!", 8, "🎀", "pescoco", 0, 0),
             ("cachecol_espacial", "Cachecol Quentinho das Estrelas", "Cachecol macio e quentinho com listras douradas!", 10, "🧣", "pescoco", 0, 0),
-            ("oculos_stark", "Óculos Stark Neon", "Lentes futuristas espelhadas de alta tecnologia!", 12, "🕶️", "olhos", 0, 0),
+            ("oculos_stark", "Óculos Neon", "Lentes futuristas espelhadas de alta tecnologia!", 12, "🕶️", "olhos", 0, 0),
             ("oculos_pixel", "Óculos Pixelados Gamer", "Óculos escuros em cubinhos estilo Minecraft!", 14, "🕶️", "olhos", 0, 0),
-            ("bone_heroi", "Boné Espacial de Campeão", "Boné estiloso de explorador do universo!", 15, "🧢", "cabeca", 0, 0),
-            ("orelhas_gato", "Orelhinhas de Gatinho Fofas", "Orelhas peludinhas e amigáveis para o Jarvis miar de alegria!", 12, "🐱", "cabeca", 0, 0),
+            ("bone_heroi", "Boné Espacial de Estrela", "Boné estiloso de explorador do universo!", 15, "🧢", "cabeca", 0, 0),
+            ("orelhas_gato", "Orelhinhas de Gatinho Fofas", "Orelhas peludinhas e amigáveis para Lumi miar de alegria!", 12, "🐱", "cabeca", 0, 0),
             ("tiara_dino", "Tiara de Dinossauro Rex", "Chifrinhos verdes de dinossauro corajoso!", 14, "🦖", "cabeca", 0, 0),
             ("faixa_ninja", "Faixa de Mestre Ninja", "Faixa vermelha de agilidade e concentração!", 12, "🥋", "cabeca", 0, 0),
             ("chapeu_safari", "Chapéu de Aventureiro Safari", "Chapéu de explorador da selva e das savanas!", 15, "🤠", "cabeca", 0, 0),
-            ("mascara_ninja", "Máscara Cibernética Ninja", "Máscara de herói misterioso e veloz!", 16, "🥷", "olhos", 0, 0),
+            ("mascara_ninja", "Máscara Cibernética Ninja", "Máscara misteriosa e veloz!", 16, "🥷", "olhos", 0, 0),
             ("oculos_mergulho", "Óculos de Mergulhador Aquático", "Máscara de mergulho para explorar corais e oceanos!", 14, "🥽", "olhos", 0, 0),
             ("antena_radar", "Antena Holográfica de Radar", "Antena giratória que detecta estrelas cadentes!", 15, "📡", "cabeca", 0, 0),
 
             # ACESSÓRIOS MÉDIOS & HEROICOS (18 a 35 moedas)
-            ("capa_heroi", "Capa de Super-Herói Vermelha", "Capa mágica de super campeão com fecho dourado!", 18, "🦸", "costas", 0, 0),
+            ("capa_heroi", "Capa de Superestrela Vermelha", "Capa mágica de superestrela com fecho dourado!", 18, "🦸", "costas", 0, 0),
             ("chapeu_mago", "Chapéu de Mago Estelar", "Chapéu azul decorado com estrelas cósmicas!", 20, "🧙", "cabeca", 0, 0),
             ("headset_gamer", "Headset Gamer Neon Pro", "Fones luminosos com microfone de comunicação galáctica!", 20, "🎧", "cabeca", 0, 0),
-            ("escudo_vibranium", "Escudo Mágico Stark", "Escudo brilhante de proteção contra monstrinhos!", 22, "🛡️", "braco", 0, 0),
+            ("escudo_vibranium", "Escudo Mágico", "Escudo brilhante de proteção contra monstrinhos!", 22, "🛡️", "braco", 0, 0),
             ("coroa_ouro", "Coroa Real de Ouro", "Coroa brilhante de mestre de missões cumpridas!", 25, "👑", "cabeca", 0, 0),
             ("capacete_astronauta", "Capacete de Astronauta", "Capacete espacial com visor protetor holográfico!", 25, "👨‍🚀", "cabeca", 0, 0),
             ("espada_laser", "Sabre de Luz Laser Neon", "Espada de plasma luminoso para iluminar a escuridão!", 25, "⚔️", "braco", 0, 0),
@@ -686,16 +692,27 @@ class DatabaseManager:
             ("skate_hoverboard", "Skate Voador Hoverboard", "Prancha magnética que flutua a 1 metro do chão!", 35, "🛹", "pe", 0, 0),
 
             # ITENS ÉPICOS & TEMAS DE QUARTO (45 a 100 moedas - Metas de Longo Prazo!)
-            ("tema_quarto_espacial", "Quarto Estação Espacial", "Transforma o quarto do Jarvis em uma cabine de nave cósmica!", 45, "🌌", "tema", 0, 0),
+            ("tema_quarto_espacial", "Quarto Estação Espacial", "Transforma o quarto de Lumi em uma cabine de nave cósmica!", 45, "🌌", "tema", 0, 0),
             ("tema_quarto_castelo", "Quarto Castelo dos Cavaleiros", "Paredes de pedra mágica e tochas medievais brilhantes!", 50, "🏰", "tema", 0, 0),
             ("tema_quarto_dino", "Quarto Floresta dos Dinossauros", "Cenário jurássico com folhagens e pegadas gigantes!", 50, "🌴", "tema", 0, 0),
             ("tema_quarto_corrida", "Quarto Garagem de Super Carros", "Pista de corrida neon e troféus de velocidade!", 45, "🏎️", "tema", 0, 0),
-            ("skin_jarvis_dourado", "Armadura Dourada Stark Mark 85", "Visual dourado reluzente de tecnologia de ponta!", 75, "⚡", "skin", 0, 0),
-            ("skin_jarvis_diamante", "Skin Diamante Estelar Puro", "O maior troféu do jogo: Jarvis esculpido em diamante cintilante!", 100, "💎", "skin", 0, 0),
+            ("skin_jarvis_dourado", "Armadura Dourada Mark 85", "Visual dourado reluzente de tecnologia de ponta!", 75, "⚡", "skin", 0, 0),
+            ("laco_fofo", "Laço Fofo", "Um laço rosa bem bonito para a cabeça!", 12, "🎀", "cabeca", 0, 0),
+            ("tiara_flores", "Tiara de Flores", "Coroinha de flores do jardim mágico!", 15, "🌸", "cabeca", 0, 0),
+            ("oculos_coracao", "Óculos de Coração", "Óculos divertidos em forma de coração!", 14, "💖", "olhos", 0, 0),
+            ("skin_jarvis_diamante", "Skin Diamante Estelar Puro", "O maior troféu do jogo: Lumi esculpido em diamante cintilante!", 100, "💎", "skin", 0, 0),
         ]
         cursor.executemany(
             "INSERT OR IGNORE INTO inventario_acessorios (id, nome, descricao, custo_fichas, icone, categoria, comprado, equipado) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
             acessorios,
+        )
+        # Lumi para todo mundo: instalações antigas recebem os nomes novos (sem Stark, Jarvis ou Campeão).
+        # Só troca o texto que ainda tem os nomes antigos; preço, compra e roupa vestida continuam iguais.
+        _antigo = "(nome LIKE '%Stark%' OR nome LIKE '%Jarvis%' OR nome LIKE '%Campe%' OR nome LIKE '%Her_i%' " \
+                  "OR descricao LIKE '%Stark%' OR descricao LIKE '%Jarvis%' OR descricao LIKE '%Campe%' OR descricao LIKE '%her_i%')"
+        cursor.executemany(
+            f"UPDATE inventario_acessorios SET nome = ?, descricao = ? WHERE id = ? AND {_antigo};",
+            [(a[1], a[2], a[0]) for a in acessorios],
         )
 
         # POPULAR DATAS COMEMORATIVAS SE VAZIA
@@ -704,11 +721,11 @@ class DatabaseManager:
             datas = [
                 (22, 3, "Dia Mundial da Água", "natureza", "A água é a fonte da vida do nosso planeta! Vamos lembrar de fechar a torneira!", "gotinha.png", "missao_real", 20),
                 (22, 4, "Dia do Planeta Terra", "natureza", "A Terra é a nossa grande casa! Que tal cuidar de uma plantinha hoje?", "folhinha.png", "missao_real", 20),
-                (5, 6, "Dia Mundial do Meio Ambiente", "natureza", "Proteger as florestas e os animais é dever de todo pequeno herói!", "arvore.png", "minigame", 20),
+                (5, 6, "Dia Mundial do Meio Ambiente", "natureza", "Proteger as florestas e os animais é dever de toda criança!", "arvore.png", "minigame", 20),
                 (24, 6, "Festa Junina & Tradições", "brasil", "Pula a fogueira com alegria e comidinhas de milho gostosas!", "chapeu_palha.png", "quiz", 20),
                 (20, 7, "Dia do Amigo & Espaço", "ciencia", "Um viva para os grandes amigos que viajam com a gente pelo universo!", "capacete_espaco.png", "quiz", 20),
                 (21, 9, "Dia da Árvore", "natureza", "As árvores dão sombra fresquinha e ar puro para respirarmos bem fundo!", "folhinha.png", "missao_real", 20),
-                (12, 10, "Dia das Crianças & Imaginação", "brasil", "Hoje o dia é todo seu, Campeão! Muita brincadeira, sorrisos e afeto!", "coroa_ouro.png", "minigame", 30),
+                (12, 10, "Dia das Crianças & Imaginação", "brasil", "Hoje o dia é todo seu, Estrela! Muita brincadeira, sorrisos e afeto!", "coroa_ouro.png", "minigame", 30),
                 (29, 10, "Dia Nacional do Livro", "brasil", "Cada história é uma nave espacial que nos leva a lugares mágicos!", "livro_magico.png", "missao_real", 25),
             ]
             cursor.executemany(
@@ -742,7 +759,7 @@ class DatabaseManager:
                 ("almoço_forte", "🍽️ Almoço dos Superpoderes", "12:00", 10, "escolha_dirigida", "🍽️", "Qual verdura ou legume vamos provar hoje?", 2),
                 ("quarto_limpo", "🧸 Operação Quarto Limpo (Guardar Brinquedos)", "17:30", 5, "escolha_dirigida", "🧸", "Quer guardar os carrinhos ou os blocos primeiro?", 2),
                 ("banho_relax", "🛁 Hora do Banho Quentinho & Limpeza", "19:00", 5, "desafio_tempo", "🛁", "Lavar o corpo para recarregar as energias!", 2),
-                ("dormir_abajur", "🌙 Apagar o Abajur & Hora do Sono", "20:30", 5, "desafio_tempo", "🌙", "Puxar a cordinha do abajur do Jarvis para dormir!", 3),
+                ("dormir_abajur", "🌙 Apagar o Abajur & Hora do Sono", "20:30", 5, "desafio_tempo", "🌙", "Puxar a cordinha do abajur de Lumi para dormir!", 3),
             ]
             cursor.executemany(
                 "INSERT INTO agenda_rotina_diaria (id, titulo, horario, aviso_previo_minutos, tipo_acao, icone, pergunta_escolha, recompensa_fichas) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
@@ -753,11 +770,11 @@ class DatabaseManager:
         cursor.execute("SELECT COUNT(*) FROM missoes_rotina;")
         if cursor.fetchone()[0] == 0:
             missoes_iniciais = [
-                ("Escovar os Dentes", "Deixar os dentes limpinhos e sorriso brilhante de super-herói!", 2, "🪥", "Higiene"),
+                ("Escovar os Dentes", "Deixar os dentes limpinhos e sorriso brilhante de superestrela!", 2, "🪥", "Higiene"),
                 ("Guardar os Brinquedos", "Deixar o quarto organizado como um quartel-general!", 2, "🧸", "Organização"),
-                ("Beber Água Fresquinha", "Hidratação de super-herói para recarregar as forças!", 1, "💧", "Saúde"),
+                ("Beber Água Fresquinha", "Hidratação de superestrela para recarregar as forças!", 1, "💧", "Saúde"),
                 ("Comer Frutas ou Salada", "Alimentação forte com superpoderes e vitaminas!", 2, "🍎", "Saúde"),
-                ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível no Jarvis!", 3, "📚", "Estudos"),
+                ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível em Lumi!", 3, "📚", "Estudos"),
             ]
             cursor.executemany(
                 "INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria) VALUES (?, ?, ?, ?, ?);",
@@ -1078,7 +1095,7 @@ def sinalizar_missao_crianca(missao_id: int, data_dia: Optional[str] = None) -> 
         "titulo": m["titulo"],
         "trava_tela": bool(m.get("trava_tela")),
         "hora": hora,
-        "mensagem": f"Aviso enviado! Peça para o papai ou a mamãe confirmar '{m['titulo']}' no app JARVIS Pais.",
+        "mensagem": f"Aviso enviado! Peça para o papai ou a mamãe confirmar '{m['titulo']}' no app Lumi Pais.",
     }
 
 
@@ -1119,7 +1136,7 @@ def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dic
         (int(missao_id), dia, hora, moedas)
     )
 
-    # Credita as moedas no pote de fichas do Campeão
+    # Credita as moedas no pote de fichas da criança
     from economia_fichas import TokenEconomyManager
     econ = TokenEconomyManager(db)
     status_pote = econ.creditar_fichas(moedas, f"Missão cumprida: {m['titulo']}", categoria="MISSAO")
@@ -1151,7 +1168,7 @@ def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dic
 # ==============================================================================
 
 def salvar_desenho_arte(imagem_base64: str, titulo: str = "Desenho Lousa Neon") -> Dict[str, Any]:
-    """Salva um desenho feito pelo Campeão no banco de dados com validação de formato e tamanho."""
+    """Salva um desenho feito pelo Estrela no banco de dados com validação de formato e tamanho."""
     import datetime
     import re
     raw_img = str(imagem_base64 or "").strip()
@@ -1159,7 +1176,7 @@ def salvar_desenho_arte(imagem_base64: str, titulo: str = "Desenho Lousa Neon") 
         return {"sucesso": False, "erro": "Formato ou tamanho de desenho inválido."}
     dia = datetime.date.today().isoformat()
     hora = datetime.datetime.now().strftime("%H:%M")
-    tit = (titulo or "Desenho do Campeão").strip()[:120]
+    tit = (titulo or "Desenho da criança").strip()[:120]
 
     sql = """
         INSERT INTO galeria_arte (titulo, imagem_base64, data_dia, hora)
@@ -1199,7 +1216,7 @@ def excluir_desenho_arte(arte_id: int) -> bool:
 # ==============================================================================
 
 def registrar_atividade_linha_tempo(tipo: str, titulo: str, descricao: str = "", icone: str = "🌟") -> None:
-    """Registra uma atividade recente do Campeão na linha do tempo diária para os pais."""
+    """Registra uma atividade recente da criança na linha do tempo diária para os pais."""
     import datetime
     dia = datetime.date.today().isoformat()
     hora = datetime.datetime.now().strftime("%H:%M")
@@ -1217,7 +1234,7 @@ def registrar_atividade_linha_tempo(tipo: str, titulo: str, descricao: str = "",
 
 
 def listar_linha_tempo(data_dia: Optional[str] = None, limite: int = 50) -> List[Dict[str, Any]]:
-    """Consulta a linha do tempo de atividades do Campeão para uma determinada data."""
+    """Consulta a linha do tempo de atividades da criança para uma determinada data."""
     import datetime
     dia = data_dia or datetime.date.today().isoformat()
     sql = """

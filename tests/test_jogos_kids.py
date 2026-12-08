@@ -160,7 +160,9 @@ class TestInicioRoboEFases(unittest.TestCase):
         for trecho in ("kid-bateria", "kid-page-cuidar", "abrirCuidar", "carregarRobo", "polirRobo", "'Carregar'", "'Polir'"):
             self.assertIn(trecho, shell)
         # cuidados de robô (não de gente) e a tela inicial sem os círculos
-        self.assertNotIn("emoji: '🍎', nome: 'Comer'", shell)
+        # O robô carrega e é polido; "Comer" e "Banho" só valem para os bichinhos (gatinho, dino, unicórnio)
+        self.assertIn("{ id: 'alimentacao', emoji: '🔋', nome: 'Carregar'", shell)
+        self.assertIn("CUIDADO_BICHO = { alimentacao: { emoji: '🍎', nome: 'Comer' }", shell)
         self.assertNotIn("palco.insertBefore(cuidados", shell)
 
     def test_moeda_sem_emoji_em_android_antigo(self):

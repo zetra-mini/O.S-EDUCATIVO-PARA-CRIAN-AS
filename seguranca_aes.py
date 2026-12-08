@@ -1,5 +1,5 @@
 """
-Módulo de Criptografia Autenticada AES-256-GCM (seguranca_aes.py) — JARVIS Kids OS
+Módulo de Criptografia Autenticada AES-256-GCM (seguranca_aes.py) — Lumi Kids
 =================================================================================
 Protege segredos locais (chaves de API Gemini/OpenAI/Groq/Picovoice, PIN parental),
 sessões administrativas e recados privados da família com criptografia autenticada

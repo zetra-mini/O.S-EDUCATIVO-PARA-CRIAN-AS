@@ -17,7 +17,7 @@ from voz_jarvis import JarvisVoice
 
 class JarvisKidsOS:
     """
-    JARVIS Kids OS v2.0 — Central Educativa Estilo Homem de Ferro para Crianças de ~4 Anos.
+    Lumi Kids v2.0 — Central Educativa Estilo Homem de Ferro para Crianças de ~4 Anos.
     Pilares:
       1. Hábito de Ler Livros (Base Principal — Biblioteca Ilustrada e Narrada)
       2. Gestão das Emoções (Roda de Sentimentos e Reator da Calma)
@@ -49,7 +49,7 @@ class JarvisKidsOS:
         self.voice.muted = not self.brain.config.get("voice_enabled", True)
 
         self.root = tk.Tk()
-        self.root.title("J.A.R.V.I.S. Kids OS v2.0 — Stark Educational System")
+        self.root.title("Lumi Kids v2.0 — Educational System")
         self.root.configure(bg=self.BG_DARK)
         self.root.geometry("1024x600")
         self.root.minsize(860, 540)
@@ -66,7 +66,7 @@ class JarvisKidsOS:
         self.angle = 0
         self.pulse = 0
         self.stars_earned = 0
-        self.subtitle_var = tk.StringVar(value="Inicializando sistemas educativos Stark...")
+        self.subtitle_var = tk.StringVar(value="Inicializando sistemas educativos...")
         self.mode_badge_var = tk.StringVar()
         self._update_mode_badge()
 
@@ -104,8 +104,8 @@ class JarvisKidsOS:
         books_today = self.media_mgr.get_books_read_today()
         if books_today == 0:
             msg = (
-                f"Olá, {self.brain.name}! Eu sou o Járvis! "
-                f"Que tal começarmos o dia abrindo um livro mágico na Biblioteca Stark?"
+                f"Olá, {self.brain.name}! Eu sou Lumi! "
+                f"Que tal começarmos o dia abrindo um livro mágico na Biblioteca?"
             )
         else:
             msg = self.brain.get_greeting()
@@ -121,7 +121,7 @@ class JarvisKidsOS:
 
         tk.Label(
             top_bar,
-            text="◈ J.A.R.V.I.S. KIDS OS",
+            text="◈ Lumi KIDS OS",
             fg=self.CYAN,
             bg="#071120",
             font=("Consolas", 13, "bold"),
@@ -228,7 +228,7 @@ class JarvisKidsOS:
             title="CINEMA NO HORÁRIO",
             subtitle="YouTube Kids & Netflix",
             color=self.RED_STARK,
-            voice_hint="Cinema Stark! Lembre-se: tudo tem o seu tempo combinado!",
+            voice_hint="Cinema! Lembre-se: tudo tem o seu tempo combinado!",
             command=self._open_cinema_stark,
         )
 
@@ -247,7 +247,7 @@ class JarvisKidsOS:
             font=("Arial", 9, "bold"),
         ).pack(pady=(0, 4))
 
-        # COLUNA DIREITA: Jogos GCompris, Pintura Tux Paint, Música e Conversa JARVIS
+        # COLUNA DIREITA: Jogos GCompris, Pintura Tux Paint, Música e Conversa Lumi
         self._make_big_module_btn(
             right_col,
             icon="★",
@@ -281,7 +281,7 @@ class JarvisKidsOS:
             title="CONVERSAR & CONTAR",
             subtitle="Dinos, Espaço e Foguetes",
             color=self.PINK,
-            voice_hint="Conversar com o Járvis sobre espaço, dinossauros e foguetes!",
+            voice_hint="Conversar com Lumi sobre espaço, dinossauros e foguetes!",
             command=self._open_talk_hub,
         )
 
@@ -415,7 +415,7 @@ class JarvisKidsOS:
             with sr.Microphone() as source:
                 r.adjust_for_ambient_noise(source, duration=0.5)
                 audio = r.listen(source, timeout=6, phrase_time_limit=10)
-                self.root.after(0, lambda: self.subtitle_var.set("🧠 Járvis processando sua voz..."))
+                self.root.after(0, lambda: self.subtitle_var.set("🧠 Lumi processando sua voz..."))
                 recognized_text = r.recognize_google(audio, language="pt-BR")
         except Exception as e:
             print(f"Aviso de captura local: {e}")
@@ -504,7 +504,7 @@ class JarvisKidsOS:
 
         tk.Button(
             header,
-            text="⬅ VOLTAR AO JARVIS",
+            text="⬅ VOLTAR AO Lumi",
             fg="#ffffff",
             bg=self.RED_STARK,
             activebackground="#dc2626",
@@ -534,7 +534,7 @@ class JarvisKidsOS:
 
         current_color = tk.StringVar(value="#00f0ff")
         colors = [
-            ("Azul Stark", "#00f0ff"),
+            ("Azul", "#00f0ff"),
             ("Vermelho", "#ef4444"),
             ("Amarelo Sol", "#facc15"),
             ("Verde", "#22c55e"),
@@ -684,7 +684,7 @@ class JarvisKidsOS:
         def check_choice(picked: str):
             if picked == target["name"]:
                 self._add_star()
-                self.say(f"Isso mesmo! Você achou o {picked}! Ganhou uma estrela Stark!")
+                self.say(f"Isso mesmo! Você achou o {picked}! Ganhou uma estrela!")
                 win.after(2200, next_round)
             else:
                 self.voice.play_tone(220, 200)
@@ -693,7 +693,7 @@ class JarvisKidsOS:
         next_round()
 
     def _open_talk_hub(self):
-        win = self._create_activity_window("🚀 CONVERSAR COM O JARVIS & CONTAR FOGUETES")
+        win = self._create_activity_window("🚀 CONVERSAR COM Lumi & CONTAR FOGUETES")
 
         ans_box = tk.Label(
             win,
@@ -719,7 +719,7 @@ class JarvisKidsOS:
             ("🦁 ANIMAIS DA SELVA", "animais", "#ea580c"),
             ("🦸 SUPER-HERÓI STARK", "heroi", "#dc2626"),
             ("🔢 CONTAR ATÉ DEZ", "numeros", "#9333ea"),
-            ("⭐ ELOGIO DO JARVIS", "elogio", "#ca8a04"),
+            ("⭐ ELOGIO DO Lumi", "elogio", "#ca8a04"),
         ]
 
         def trigger_topic(t_key):
@@ -802,7 +802,7 @@ class JarvisKidsOS:
         q_entry.bind("<Return>", send_custom)
         tk.Button(
             ask_bar,
-            text="Perguntar ao JARVIS",
+            text="Perguntar para Lumi",
             bg=self.CYAN,
             fg="#040914",
             font=("Arial", 12, "bold"),
@@ -867,7 +867,7 @@ class JarvisKidsOS:
         form.pack(fill="both", expand=True, padx=24)
 
         tk.Label(form, text="Nome da Criança:", fg="#cbd5e1", bg=self.PANEL_BG).grid(row=0, column=0, sticky="w", pady=5)
-        name_var = tk.StringVar(value=self.brain.config.get("child_name", "Pequeno Inventor"))
+        name_var = tk.StringVar(value=self.brain.config.get("child_name", "Estrela"))
         tk.Entry(form, textvariable=name_var, width=32, font=("Arial", 11)).grid(row=0, column=1, sticky="w", pady=5)
 
         tk.Label(form, text="Horário Permitido Netflix/YouTube (HH:MM):", fg="#fde047", bg=self.PANEL_BG, font=("Arial", 10, "bold")).grid(row=1, column=0, sticky="w", pady=5)
@@ -917,7 +917,7 @@ class JarvisKidsOS:
         voice_var = tk.BooleanVar(value=self.brain.config.get("voice_enabled", True))
         tk.Checkbutton(
             form,
-            text="Ativar Voz Neural PT-BR do JARVIS e Efeitos Sonoros",
+            text="Ativar Voz Neural PT-BR de Lumi e Efeitos Sonoros",
             variable=voice_var,
             bg=self.PANEL_BG,
             fg="#ffffff",
@@ -928,7 +928,7 @@ class JarvisKidsOS:
             self.media_mgr.grant_bonus_minutes(15)
             messagebox.showinfo(
                 "Sessão Liberada",
-                "Foram liberados +15 minutos imediatos de Cinema Stark para hoje (mesmo fora do horário padrão)!",
+                "Foram liberados +15 minutos imediatos de Cinema para hoje (mesmo fora do horário padrão)!",
                 parent=cfg_win,
             )
 
@@ -944,7 +944,7 @@ class JarvisKidsOS:
         ).grid(row=8, column=0, columnspan=2, sticky="w", pady=8)
 
         def save_all():
-            self.brain.config["child_name"] = name_var.get().strip() or "Pequeno Inventor"
+            self.brain.config["child_name"] = name_var.get().strip() or "Estrela"
             self.brain.config["media_start_time"] = start_var.get().strip() or "16:00"
             self.brain.config["media_end_time"] = end_var.get().strip() or "17:00"
             try:
@@ -975,7 +975,7 @@ class JarvisKidsOS:
 
         tk.Button(
             btn_bar,
-            text="🚪 Fechar JARVIS (Sair p/ Desktop)",
+            text="🚪 Fechar Lumi (Sair p/ Desktop)",
             bg=self.ORANGE,
             fg="#ffffff",
             font=("Arial", 10, "bold"),

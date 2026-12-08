@@ -1,10 +1,10 @@
 """
-Módulo de Higiene Pessoal & Autocuidado dos Pequenos Campeões.
+Módulo de Higiene Pessoal & Autocuidado dos Pequenos Estrelas.
 Ensina hábitos essenciais de saúde, autonomia e virtude:
 1. Lavar as Mãos (Xô Bactérias e Germes!).
 2. Escovação Mágica dos Dentinhos (Sorriso Brilhante e Xô Cáries!).
-3. Banho dos Campeões (Corpinho Cheiroso e Relaxante).
-4. Unhas Limpinhas & Cabelo de Super-Herói.
+3. Banho das Estrelas (Corpinho Cheiroso e Relaxante).
+4. Unhas Limpinhas & Cabelo de Superestrela.
 """
 
 from typing import Any, Dict, List
@@ -44,7 +44,7 @@ class PersonalHygieneManager:
             },
             {
                 "id": "banho_campeao",
-                "titulo": "Super Banho dos Campeões",
+                "titulo": "Super Banho das Estrelas",
                 "icone": "🚿",
                 "cor": "#10b981",
                 "moedas": 3,
@@ -54,7 +54,7 @@ class PersonalHygieneManager:
             },
             {
                 "id": "cabelo_unhas",
-                "titulo": "Unhas Limpas & Penteado Stark",
+                "titulo": "Unhas Limpas & Penteado",
                 "icone": "✂️",
                 "cor": "#a855f7",
                 "moedas": 2,
@@ -77,7 +77,7 @@ class PersonalHygieneManager:
         token_mgr.creditar_fichas(fichas, f"Higiene: {missao['titulo']}", "ROTINA")
         token_mgr.creditar_estrela(1)
 
-        # Atualiza a higiene do pet/robô Jarvis
+        # Atualiza a higiene do pet/robô Lumi
         pet_mgr.limpar(35)
 
         mensagem_voz = f"Parabéns! {missao['fala_jarvis']} Você ganhou {fichas} moedas de ouro!"

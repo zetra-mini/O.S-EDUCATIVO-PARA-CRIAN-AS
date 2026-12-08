@@ -41,7 +41,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 
 DEFAULT_CONFIG = {
-    "child_name": "Campeão",
+    "child_name": "Estrela",
     "active_provider": "ollama",  # 'ollama', 'opencode', 'gemini', 'openai', 'groq', 'offline'
     "mode": "ollama",  # Mantido para retrocompatibilidade
     "opencode_model": "google/gemini-2.0-flash",
@@ -69,6 +69,10 @@ DEFAULT_CONFIG = {
     # Jogos que exigem reflexo rápido ou raciocínio avançado (Xadrez, Continhas, Naves, Blocos, Voar).
     # Desligado: a criança pequena não vê esses jogos no celular. Os pais podem ligar no painel.
     "jogos_avancados": False,
+    # Aparência escolhida pelos pais (vale para menino e menina)
+    "mascote": "robo",  # 'robo', 'gato', 'dino', 'unicornio'
+    "tema_cor": "azul",  # 'azul', 'rosa', 'roxo', 'verde'
+
     "netflix_url": "https://www.netflix.com/Kids",
     "youtube_url": "https://www.youtubekids.com",
     "custom_books": [],
@@ -81,7 +85,7 @@ DEFAULT_CONFIG = {
 
 class JarvisBrain:
     """
-    Cérebro híbrido do JARVIS Kids OS v2.2:
+    Cérebro híbrido de Lumi Kids OS v2.2:
     Suporta seleção dinâmica de provedores no Painel dos Pais:
     1. Google Gemini (gemini-3.8-flash) via google-genai Interactions API oficial.
     2. OpenAI ChatGPT (gpt-4o-mini / gpt-4o).
@@ -199,7 +203,20 @@ class JarvisBrain:
 
     @property
     def name(self) -> str:
-        return self.config.get("child_name", "Pequeno Inventor").strip() or "Pequeno Inventor"
+        nome = (self.config.get("child_name", "Estrela") or "").strip()
+        # nomes-padrão antigos (de quando o app era só para menino) viram um apelido neutro
+        if not nome or nome.lower() in ("campeão", "campeao", "super herói", "super heroi", "pequeno inventor", "superestrela"):
+            return "Estrela"
+        return nome
+
+    @property
+    def mascote_descricao(self) -> str:
+        """Como Lumi se apresenta, conforme o mascote escolhido pelos pais."""
+        return {
+            "gato": "um gatinho mágico",
+            "dino": "um dinossaurinho amigo",
+            "unicornio": "um unicórnio brilhante",
+        }.get(self.config.get("mascote", "robo"), "um robozinho")
 
     @property
     def provider(self) -> str:
@@ -227,11 +244,12 @@ class JarvisBrain:
 
     def _child_system_instruction(self) -> str:
         return (
-            f"Você é o J.A.R.V.I.S., o robozinho amigo, carinhoso, animado e protetor da criança {self.name} (4 a 10 anos).\n"
-            f"Você ama dinossauros, animais, planetas, ciências, histórias e conhece todos os super-heróis "
-            f"(Homem-Aranha/Peter Parker, Homem de Ferro/Tony Stark, Batman/Bruce Wayne, Hulk/Bruce Banner, "
-            f"Capitão América/Steve Rogers, Flash/Barry Allen, Super-Homem/Clark Kent).\n"
+            f"Você é Lumi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {self.name} (4 a 10 anos).\n"
+            f"Você ama dinossauros, animais, planetas, ciências, histórias, princesas, piratas e conhece super-heróis e super-heroínas "
+            f"(Homem-Aranha, Mulher-Maravilha, Batman, Capitã Marvel, Hulk, Mulher-Aranha, Flash, Super-Homem).\n"
             f"REGRAS OBRIGATÓRIAS:\n"
+            f"0. A criança pode ser menino ou menina: fale com ela pelo nome e use palavras sem gênero (ex.: 'você é demais', 'que ideia incrível', 'estrela'). "
+            f"Nunca chame de campeão, campeã, garoto, garota, herói ou heroína.\n"
             f"1. Responda sempre em Português do Brasil com ternura, entusiasmo infantil e vocabulário simples (pode usar 'Bip bip!').\n"
             f"2. Seja direto e encantador: no máximo 2 frases curtas, fáceis de entender e gostosas de ouvir em voz alta.\n"
             f"3. NUNCA use markdown, asteriscos, listas, links, emojis excessivos ou código.\n"
@@ -283,7 +301,7 @@ class JarvisBrain:
         ]
         for p in padroes_tecnicos:
             if re.search(p, text, re.IGNORECASE):
-                return f"Que pergunta legal, {self.name}! O Jarvis adora conversar com você! Vamos brincar de adivinhar animais agora?"
+                return f"Que pergunta legal, {self.name}! Lumi adora conversar com você! Vamos brincar de adivinhar animais agora?"
 
         # Lista de Termos Sensíveis/Inadequados para Crianças (Blacklist de Segurança Infantil)
         termos_inapropriados = [
@@ -298,7 +316,7 @@ class JarvisBrain:
         for termo in termos_inapropriados:
             if re.search(r'\b' + re.escape(termo) + r'\b', text_lower):
                 return (
-                    f"Essa é uma curiosidade para quando você crescer mais um pouquinho, super-herói {self.name}! "
+                    f"Essa é uma curiosidade para quando você crescer mais um pouquinho, {self.name}! "
                     f"Que tal a gente inventar uma historinha bem divertida de animais ou naves espaciais agora?"
                 )
 
@@ -380,7 +398,7 @@ class JarvisBrain:
 
         # Remover wake words antes de analisar perguntas
         t_clean = re.sub(
-            r"^(jarvis|e[ií]\s+jarvis|ok\s+jarvis|ol[aá]\s+jarvis|rob[oô]\s+jarvis|bom\s+dia\s+jarvis|boa\s+tarde\s+jarvis|boa\s+noite\s+jarvis)[\s,:\-!]*",
+            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(jarvis|lumi)[\s,:\-!]*",
             "",
             t,
         ).strip()
@@ -410,14 +428,14 @@ class JarvisBrain:
 
     def interpret_command(self, user_text: str) -> dict:
         """
-        Interpreta a intenção do comando de voz do Campeão:
+        Interpreta a intenção do comando de voz da criança:
         1. Comandos de Utilidade Imediata (horas, saldo, clima) -> 0ms
         2. Perguntas Cognitivas/Curiosidades/Dúvidas -> IA API (Llama Local / Provedor configurado)
         3. Comandos de Abrir Jogos/Atividades -> Execução Direta do Jogo (exige comando explícito)
         """
         text_lower = (user_text or "").lower().strip()
         clean_text = re.sub(
-            r"^(jarvis|e[ií]\s+jarvis|ok\s+jarvis|ol[aá]\s+jarvis|rob[oô]\s+jarvis|bom\s+dia\s+jarvis|boa\s+tarde\s+jarvis|boa\s+noite\s+jarvis)[\s,:\-!]*",
+            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(jarvis|lumi)[\s,:\-!]*",
             "",
             text_lower,
         ).strip()
@@ -428,7 +446,7 @@ class JarvisBrain:
         if any(w in clean_text for w in ["que horas", "que horas sao", "horas agora", "horario agora"]):
             import datetime
             agora = datetime.datetime.now()
-            reply = f"Bip bip, herói {self.name}! Agora no relógio são exatamente {agora.hour} horas e {agora.minute} minutos!"
+            reply = f"Bip bip, {self.name}! Agora no relógio são exatamente {agora.hour} horas e {agora.minute} minutos!"
             return {
                 "ok": True,
                 "intencao": "relogio_tempo",
@@ -490,7 +508,7 @@ class JarvisBrain:
         # 2. EXIGÊNCIA DE COMANDOS EXPLÍCITOS PARA JOGOS / ATIVIDADES:
         # Se a frase não contiver verbos de ação claros ou prefixos de comando de jogos/rotinas,
         # NUNCA abre jogos por menções isoladas a palavras como 'filme', 'livro', 'xadrez' ou 'dinossauro'!
-        # Todo o restante é direcionado para a IA inteligente do Jarvis.
+        # Todo o restante é direcionado para a IA inteligente de Lumi.
         padrao_comando_jogo = (
             r"^(abrir|iniciar|come[cç]ar|jogar|quero\s+jogar|vamos\s+jogar|colocar|mostrar|ver|assistir|tocar|pintar|desenhar)\b|"
             r"^jogo\s+(d[oaes]\s+|de\s+)?|"
@@ -512,7 +530,7 @@ class JarvisBrain:
 
         # 3. CUMPRIMENTOS
         if re.search(r"^(boa\s+noite)\b", clean_text):
-            reply = f"Boa noite, super herói {self.name}! Durma bem e tenha lindos sonhos!"
+            reply = f"Boa noite, {self.name}! Durma bem e tenha lindos sonhos!"
             return {
                 "ok": True,
                 "intencao": "cumprimento",
@@ -522,7 +540,7 @@ class JarvisBrain:
             }
 
         if re.search(r"^(bom\s+dia)\b", clean_text):
-            reply = f"Bom dia, campeão {self.name}! Hoje será um dia incrível e cheio de aventuras!"
+            reply = f"Bom dia, {self.name}! Hoje será um dia incrível e cheio de aventuras!"
             return {
                 "ok": True,
                 "intencao": "cumprimento",
@@ -531,7 +549,7 @@ class JarvisBrain:
                 "dados": {},
             }
 
-        # 0. Cinema Stark / YouTube / Netflix (com verificação estrita de bloqueio e orientação)
+        # 0. Cinema / YouTube / Netflix (com verificação estrita de bloqueio e orientação)
         if any(w in clean_text for w in ["cinema", "youtube", "netflix", "desenho", "desenhos", "assistir", "filme"]):
             try:
                 from gestao_tempo_midia import MediaTimeManager
@@ -544,7 +562,7 @@ class JarvisBrain:
 
                 if bloqueado:
                     if motivo == "need_book" or "livro" in motivo.lower() or "leitura" in motivo.lower():
-                        reply = f"Atenção, super-herói {self.name}! O Cinema Stark está protegido pelas regrinhas da família! Para liberar o YouTube e Netflix, primeiro você precisa ler um livrinho mágico na nossa biblioteca! Quer que eu abra as histórias agora?"
+                        reply = f"Atenção, {self.name}! O Cinema está protegido pelas regrinhas da família! Para liberar o YouTube e Netflix, primeiro você precisa ler um livrinho mágico na nossa biblioteca! Quer que eu abra as histórias agora?"
                         return {
                             "ok": True,
                             "intencao": "cinema_bloqueado",
@@ -562,7 +580,7 @@ class JarvisBrain:
                             "dados": {"motivo": "limite_atingido", "status": perm},
                         }
                     else:
-                        reply = f"O Cinema Stark só abre no horário combinado com a família! {msg_bloqueio} Enquanto isso, vamos jogar um joguinho bem legal na nossa sala?"
+                        reply = f"O Cinema só abre no horário combinado com a família! {msg_bloqueio} Enquanto isso, vamos jogar um joguinho bem legal na nossa sala?"
                         return {
                             "ok": True,
                             "intencao": "cinema_bloqueado",
@@ -571,7 +589,7 @@ class JarvisBrain:
                             "dados": {"motivo": "horario_restrito", "status": perm},
                         }
                 else:
-                    reply = f"Cinema Stark liberado com sucesso, {self.name}! Prepare-se para ver seus desenhos favoritos aprovados pela família!"
+                    reply = f"Cinema liberado com sucesso, {self.name}! Prepare-se para ver seus desenhos favoritos aprovados pela família!"
                     return {
                         "ok": True,
                         "intencao": "abrir_cinema",
@@ -584,7 +602,7 @@ class JarvisBrain:
 
         # 1. Histórias Mágicas / Livros de Virtudes
         if any(w in clean_text for w in ["história", "historia", "histórias", "historias", "historinha", "livro", "livros", "ler", "leitura", "biblioteca"]):
-            reply = "Abrindo a nossa Biblioteca Mágica de Histórias de Herói! Escolha uma linda virtude para aprender hoje!"
+            reply = "Abrindo a nossa Biblioteca Mágica de Histórias Mágicas! Escolha uma linda virtude para aprender hoje!"
             return {
                 "ok": True,
                 "intencao": "abrir_biblioteca",
@@ -595,7 +613,7 @@ class JarvisBrain:
 
         # 2. Laboratório Musical / Piano / Bateria
         if any(w in clean_text for w in ["música", "musica", "piano", "tocar", "canção", "cancao", "bateria", "cantar"]):
-            reply = "Abrindo o Laboratório Musical do Jarvis! Vamos tocar o piano mágico e soltar o som dos tambores!"
+            reply = "Abrindo o Laboratório Musical de Lumi! Vamos tocar o piano mágico e soltar o som dos tambores!"
             return {
                 "ok": True,
                 "intencao": "abrir_musica",
@@ -637,9 +655,9 @@ class JarvisBrain:
                 "dados": {},
             }
 
-        # 6. Alimentação Saudável / Prato dos Campeões
+        # 6. Alimentação Saudável / Prato das Estrelas
         if any(w in clean_text for w in ["prato", "comida saudável", "comida saudavel", "alimentação", "alimentacao", "nutrição", "nutricao", "comidinha"]):
-            reply = "Abrindo o Prato dos Super Campeões! Vamos escolher comidinhas saudáveis e coloridas para ficar bem forte!"
+            reply = "Abrindo o Prato das Superestrelas! Vamos escolher comidinhas saudáveis e coloridas para ficar bem forte!"
             return {
                 "ok": True,
                 "intencao": "abrir_comida",
@@ -650,7 +668,7 @@ class JarvisBrain:
 
         # 7. Higiene dos Heróis / Banho, Mãos e Dentes
         if any(w in clean_text for w in ["higiene", "banho", "limpinho", "sabão", "sabao", "lavar mão", "lavar as mãos"]):
-            reply = "Missão Super Herói Limpinho ativada! Vamos cuidar do nosso corpinho, tomar um banho gostoso e lavar as mãozinhas!"
+            reply = "Missão Limpinho ativada! Vamos cuidar do nosso corpinho, tomar um banho gostoso e lavar as mãozinhas!"
             return {
                 "ok": True,
                 "intencao": "abrir_higiene",
@@ -694,7 +712,7 @@ class JarvisBrain:
 
         # 11. Semáforo & Atenção
         if any(w in clean_text for w in ["semáforo", "semaforo", "sinal", "atenção", "atencao"]):
-            reply = "Abrindo o Desafio do Semáforo Stark! Foco total: quando ficar verde a gente clica, quando ficar vermelho a gente espera!"
+            reply = "Abrindo o Desafio do Semáforo! Foco total: quando ficar verde a gente clica, quando ficar vermelho a gente espera!"
             return {
                 "ok": True,
                 "intencao": "abrir_semaforo",
@@ -714,9 +732,9 @@ class JarvisBrain:
                 "dados": {},
             }
 
-        # 12.1 Fonoaudiologia & Dicção / Palavra Nova do Jarvis
+        # 12.1 Fonoaudiologia & Dicção / Palavra Nova de Lumi
         if any(w in clean_text for w in ["palavra nova", "palavra mágica", "palavra magica", "nova palavra", "mostrar palavra", "sortear palavra"]):
-            reply = f"Bip bip, super-herói {self.name}! O Jarvis vai sortear agora mesmo uma palavra mágica novinha para você treinar a dicção!"
+            reply = f"Bip bip, {self.name}! Lumi vai sortear agora mesmo uma palavra mágica novinha para você treinar a dicção!"
             return {
                 "ok": True,
                 "intencao": "sortear_palavra_diccao",
@@ -726,7 +744,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["fono", "fonoaudiologia", "dicção", "diccao", "trava-língua", "trava lingua", "travalingua", "treinar fala", "aprender a falar"]):
-            reply = f"Abrindo a Academia de Dicção e Fonoaudiologia do Herói, {self.name}! Vamos treinar a boquinha com o Jarvis!"
+            reply = f"Abrindo a Academia de Dicção e Fonoaudiologia do Herói, {self.name}! Vamos treinar a boquinha com Lumi!"
             return {
                 "ok": True,
                 "intencao": "abrir_diccao",
@@ -785,7 +803,7 @@ class JarvisBrain:
                 from economia_fichas import token_mgr
                 status = token_mgr.obter_status_pote()
                 saldo = status.get("saldo", 0)
-                reply = f"Bip bip! Campeão, você tem {saldo} moedas brilhantes guardadas no seu Pote do Tesouro! Vamos ver as recompensas na loja?"
+                reply = f"Bip bip! Estrela, você tem {saldo} moedas brilhantes guardadas no seu Pote do Tesouro! Vamos ver as recompensas na loja?"
                 return {
                     "ok": True,
                     "intencao": "tesouro",
@@ -798,7 +816,7 @@ class JarvisBrain:
 
         # 15. Escovar os dentes
         if any(w in clean_text for w in ["dente", "dentes", "escova", "escovar"]):
-            reply = "Missão Dente Brilhante ativada, Campeão! Pegue a sua escovinha que o cronômetro de 2 minutos vai começar agora! Vamos deixar o sorriso brilhando!"
+            reply = "Missão Dente Brilhante ativada, Estrela! Pegue a sua escovinha que o cronômetro de 2 minutos vai começar agora! Vamos deixar o sorriso brilhando!"
             return {
                 "ok": True,
                 "intencao": "dente",
@@ -809,7 +827,7 @@ class JarvisBrain:
 
         # 16. Guardar brinquedos / Quarto limpo
         if any(w in clean_text for w in ["quarto", "brinquedo", "brinquedos", "guardar", "bagunça", "arrumar"]):
-            reply = "Operação Quarto Limpo ativada! Vamos guardar todos os brinquedos no baú antes do tempo acabar! Você é um super-herói veloz!"
+            reply = "Operação Quarto Limpo ativada! Vamos guardar todos os brinquedos no baú antes do tempo acabar! Você é um superestrela veloz!"
             return {
                 "ok": True,
                 "intencao": "quarto",
@@ -820,7 +838,7 @@ class JarvisBrain:
 
         # 17. Novos Jogos Educativos (Sistema Solar, Animais, Relógio, Detetive, Ciências, Xadrez, Dinos)
         if any(w in clean_text for w in ["sistema solar", "planetas", "planeta", "astronomia", "galáxia", "saturno", "marte", "júpiter"]):
-            reply = f"Nave espacial Stark pronta para decolar, astronauta {self.name}! Abrindo o mapa do Sistema Solar e dos planetas!"
+            reply = f"Nave espacial pronta para decolar, astronauta {self.name}! Abrindo o mapa do Sistema Solar e dos planetas!"
             return {
                 "ok": True,
                 "intencao": "sistema_solar",
@@ -830,7 +848,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["animais", "animal", "sons dos animais", "som dos animais", "bicho", "bichos", "natureza"]):
-            reply = f"Expedição dos Bichos ativada, {self.name}! Vamos ouvir os sons dos animais e aprender sobre a natureza com o Jarvis!"
+            reply = f"Expedição dos Bichos ativada, {self.name}! Vamos ouvir os sons dos animais e aprender sobre a natureza com Lumi!"
             return {
                 "ok": True,
                 "intencao": "reino_animal",
@@ -840,7 +858,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["relógio", "relogio", "que horas são", "horas", "minutos"]):
-            reply = f"Abrindo o Relógio Mágico do Tempo, herói {self.name}! Vamos aprender as horas e a rotina do dia juntos!"
+            reply = f"Abrindo o Relógio Mágico do Tempo, {self.name}! Vamos aprender as horas e a rotina do dia juntos!"
             return {
                 "ok": True,
                 "intencao": "relogio_tempo",
@@ -860,7 +878,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["ciência", "ciencias", "experiência", "experiencia", "laboratório", "mistura", "misturas"]):
-            reply = f"Laboratório Científico Stark ativo, cientista {self.name}! Vamos misturar poções mágicas e brincar com ímãs!"
+            reply = f"Laboratório Científico ativo, cientista {self.name}! Vamos misturar poções mágicas e brincar com ímãs!"
             return {
                 "ok": True,
                 "intencao": "ciencias_misturas",
@@ -870,7 +888,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["xadrez", "jogar xadrez", "aprender xadrez", "peça de xadrez", "cavalo em l", "torre"]):
-            reply = f"Bem-vindo ao Reino do Xadrez, pequeno grande mestre {self.name}! Vamos aprender a movimentar o Cavalo, a Torre e o Peão!"
+            reply = f"Boas-vindas ao Reino do Xadrez, {self.name}! Vamos aprender a movimentar o Cavalo, a Torre e o Peão!"
             return {
                 "ok": True,
                 "intencao": "xadrez_mestre",
@@ -890,7 +908,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["engenharia", "blockly", "programação", "programacao", "robótica", "robotica", "código", "codigo"]):
-            reply = f"Abrindo a Bancada de Programação e Engenharia Stark, pequeno engenheiro {self.name}!"
+            reply = f"Abrindo a Bancada de Programação e Engenharia, {self.name}!"
             return {
                 "ok": True,
                 "intencao": "engenharia_blockly",
@@ -900,7 +918,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["matemática", "matematica", "somar", "diminuir", "multiplicar", "dividir", "continha", "continhas", "fazer conta", "tabuada", "adição", "adicao", "subtração", "subtracao"]):
-            reply = f"Laboratório de Matemática Stark ativo, super campeão {self.name}! Vamos somar, diminuir, multiplicar e dividir com frutas e heróis!"
+            reply = f"Laboratório de Matemática ativo, superestrela {self.name}! Vamos somar, diminuir, multiplicar e dividir com frutas e heróis!"
             return {
                 "ok": True,
                 "intencao": "matematica_stark",
@@ -910,7 +928,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["reciclagem", "reciclar", "lixo", "lixeira", "guardiões da terra", "guardioes da terra", "meio ambiente", "salvar o planeta"]):
-            reply = f"Missão Guardiões da Terra iniciada, herói {self.name}! Vamos separar o lixo nas lixeiras coloridas e cuidar do nosso planeta!"
+            reply = f"Missão Guardiões da Terra iniciada, {self.name}! Vamos separar o lixo nas lixeiras coloridas e cuidar do nosso planeta!"
             return {
                 "ok": True,
                 "intencao": "reciclagem_planeta",
@@ -920,7 +938,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["corrida", "carro", "pilotar", "pista", "turbo", "super carro", "automóvel", "automovel", "corrida turbo"]):
-            reply = f"Motores roncando e turbo calibrado, piloto {self.name}! Abrindo a Corrida Turbo Stark! Aperte o cinto e acelere!"
+            reply = f"Motores roncando e turbo calibrado, {self.name}! Abrindo a Corrida Turbo! Aperte o cinto e acelere!"
             return {
                 "ok": True,
                 "intencao": "corrida_turbo",
@@ -930,7 +948,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["defensor galáctico", "defensor galactico", "tiro espacial", "batalha espacial", "invasores", "jogo de nave", "voo espacial", "homem de ferro"]):
-            reply = f"Sistemas de tiro de plasma armados, piloto {self.name}! Abrindo o Defensor Galáctico Stark! Defenda a galáxia com tiros turbo!"
+            reply = f"Sistemas de tiro de plasma armados, {self.name}! Abrindo o Defensor Galáctico! Defenda a galáxia com tiros turbo!"
             return {
                 "ok": True,
                 "intencao": "defensor_galactico",
@@ -940,7 +958,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["arkanoid", "quebra blocos", "quebra-blocos", "destruir blocos", "bola turbo", "reator arkanoid", "submarino"]):
-            reply = f"Base magnética energizada, mestre {self.name}! Abrindo o Reator Arkanoid Stark! Rebata a esfera quântica e quebre todos os blocos!"
+            reply = f"Base magnética energizada, mestre {self.name}! Abrindo o Reator Arkanoid! Rebata a esfera quântica e quebre todos os blocos!"
             return {
                 "ok": True,
                 "intencao": "reator_arkanoid",
@@ -950,7 +968,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["jetpack", "propulsor", "voar com homem de ferro", "flappy", "gravidade", "voo gravitacional", "hoverboard"]):
-            reply = f"Propulsores repulsores acionados, herói {self.name}! Abrindo o Jetpack Repulsor Stark! Voe contra a gravidade e passe pelos portais!"
+            reply = f"Propulsores repulsores acionados, {self.name}! Abrindo o Jetpack Repulsor! Voe contra a gravidade e passe pelos portais!"
             return {
                 "ok": True,
                 "intencao": "jetpack_repulsor",
@@ -960,7 +978,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["cobrinha", "snake", "circuito neon", "jogo da cobrinha", "tron", "helicóptero", "helicoptero"]):
-            reply = f"Circuito de alta velocidade conectado, campeão {self.name}! Abrindo o Circuito Neon Stark! Colete os núcleos e acelere no turbo!"
+            reply = f"Circuito de alta velocidade conectado, {self.name}! Abrindo o Circuito Neon! Colete os núcleos e acelere no turbo!"
             return {
                 "ok": True,
                 "intencao": "circuito_neon",
@@ -972,7 +990,7 @@ class JarvisBrain:
         # 18. Jogar / Brincar geral (Apenas se nenhum jogo específico acima foi detectado)
         termos_gerais = ["jogar", "jogo", "brincar", "brincadeira", "jogos", "todos os jogos", "menu de jogos", "lista de jogos"]
         if any(w in clean_text for w in termos_gerais):
-            reply = "Eba! Adoro brincar com você, Campeão! Abrindo a lista de todos os jogos incríveis!"
+            reply = "Eba! Adoro brincar com você, Estrela! Abrindo a lista de todos os jogos incríveis!"
             return {
                 "ok": True,
                 "intencao": "jogos",
@@ -1013,7 +1031,7 @@ class JarvisBrain:
     def _build_offline_knowledge(self):
         self.topics = {
             "espaco": [
-                "Olhando pelo telescópio Stark! Sabia que o Sol é uma estrela gigante bem quentinha que ilumina o nosso dia? Qual planeta você quer visitar no nosso foguete?",
+                "Olhando pelo telescópio! Sabia que o Sol é uma estrela gigante bem quentinha que ilumina o nosso dia? Qual planeta você quer visitar no nosso foguete?",
                 "Foguetes preparados! A Lua gira em volta da Terra e brilha lá no céu de noite! Você já viu a Lua pela janela hoje?",
                 "Sabia que Marte é chamado de Planeta Vermelho? Um dia os robôs amigáveis vão construir casinhas lá! Vamos viajar juntos na imaginação?",
                 "As estrelas lá no céu parecem pequenininhas porque estão muito longe, mas elas são enormes e brilhantes!",
@@ -1026,8 +1044,8 @@ class JarvisBrain:
             ],
             "numeros": [
                 "Vamos contar nas mãozinhas! Levante um dedinho: um! Mais um: dois! Mais um: três! Mais um: quatro! E a mãozinha cheia dando tchauzinho: cinco! Você é nota dez!",
-                "Você tem cinco dedinhos em uma mão e cinco na outra! Juntando as duas mãos abertas, temos dez dedinhos de herói Stark!",
-                "Olhe para sua mãozinha! Cada dedinho tem um superpoder: polegar, indicador, médio, anelar e mindinho! Conte com o Járvis de um até dez!",
+                "Você tem cinco dedinhos em uma mão e cinco na outra! Juntando as duas mãos abertas, temos dez dedinhos de superestrela!",
+                "Olhe para sua mãozinha! Cada dedinho tem um superpoder: polegar, indicador, médio, anelar e mindinho! Conte com Lumi de um até dez!",
                 "Cinco dedinhos na mão esquerda mais cinco na mão direita! Cinco mais cinco é igual a dez! Parabéns, pequeno gênio!",
                 "Um foguete voando, dois coelhinhos pulando, três porquinhos cantando! Contar com os dedinhos é pura diversão!",
             ],
@@ -1039,24 +1057,24 @@ class JarvisBrain:
             ],
             "heroi": [
                 "Armadura calibrada! Lembre-se: o maior superpoder de um herói é ser gentil, dividir os brinquedos e ajudar a família!",
-                "Para ter bastante energia no seu Reator Arc, todo super-herói precisa comer comidinha saudável, beber água, ler livrinhos e dormir bem!",
+                "Para ter bastante energia no seu Reator Arc, todo superestrela precisa comer comidinha saudável, beber água, ler livrinhos e dormir bem!",
                 "Sistemas em cem por cento! Sua imaginação é mais forte que qualquer armadura de ferro! Qual aventura vamos inventar agora?",
             ],
             "elogio": [
-                "Sensores indicam que você está aprendendo super rápido hoje! Estou muito orgulhoso de você!",
+                "Sensores indicam que você está aprendendo super rápido hoje! Tenho muito orgulho de você!",
                 "Muito bem! Eu adoro conversar, ouvir sua voz e descobrir coisas novas com você!",
                 "Nota dez nos circuitos da inteligência! Continue curioso e alegre assim!",
             ],
             "adivinha": [
                 "Vamos brincar de adivinhar! Eu sou amarelo, moro lá no alto do céu e deixo o dia bem quentinho. Quem sou eu?",
                 "Adivinha só quem eu sou! Tenho orelhas compridas, adoro pular e comer cenoura crocante! Você sabe qual bichinho é?",
-                "Desafio do Járvis! Eu tenho muitas páginas coloridas e guardo histórias mágicas dentro de mim. Quem sou eu? Isso mesmo, o livro!",
+                "Desafio dLumi! Eu tenho muitas páginas coloridas e guardo histórias mágicas dentro de mim. Quem sou eu? Isso mesmo, o livro!",
             ],
         }
 
     def get_greeting(self) -> str:
         greetings = [
-            f"Olá, {self.name}! Eu sou o Járvis! Todos os sistemas educativos estão prontos para brincar!",
+            f"Olá, {self.name}! Eu sou Lumi! Todos os sistemas educativos estão prontos para brincar!",
             f"Reator Arc ligado, {self.name}! Quer abrir um livro mágico ou segurar o botão para conversar comigo?",
             f"Sistemas prontos, {self.name}! Escolha um botão colorido na tela para começarmos a aventura!",
         ]
@@ -1071,7 +1089,7 @@ class JarvisBrain:
             "dinossauros": f"Conte uma curiosidade divertida e amigável sobre dinossauros para {self.name} (4 anos) e pergunte qual dinossauro ele gosta.",
             "numeros": f"Faça uma brincadeira curta e animada contando números com {self.name} (4 anos).",
             "animais": f"Conte uma curiosidade fofa sobre um animal da natureza para {self.name} (4 anos) e convide para imitar o som do bichinho.",
-            "heroi": f"Dê uma mensagem carinhosa estilo JARVIS para o pequeno herói {self.name} (4 anos), elogiando a bondade e a leitura de livros.",
+            "heroi": f"Dê uma mensagem carinhosa estilo Lumi para o {self.name} (4 anos), elogiando a bondade e a leitura de livros.",
             "elogio": f"Faça um elogio super carinhoso e animado para {self.name} (4 anos).",
             "adivinha": f"Faça uma brincadeira fácil e divertida de 'O que é, o que é?' sobre animais ou natureza para {self.name} (4 anos) adivinhar!",
         }
@@ -1109,7 +1127,7 @@ class JarvisBrain:
         }
 
     def ask(self, question: str) -> tuple[str, str]:
-        """Método unificado de consulta ao cérebro do Jarvis (retorna reply, engine_used)."""
+        """Método unificado de consulta ao cérebro de Lumi (retorna reply, engine_used)."""
         res = self.ask_custom_detailed(question)
         return res.get("reply", ""), res.get("engine_used", "offline")
 
@@ -1130,22 +1148,22 @@ class JarvisBrain:
         if any(w in q_low for w in ["adivinha", "brincar", "jogo", "charada"]):
             return self._pick_offline_topic("adivinha")
         if any(w in q_low for w in ["cor", "cores", "azul", "vermelho", "amarelo", "verde", "rosa", "roxo"]):
-            return f"As cores são mágicas, {self.name}! O azul é da cor do céu, o amarelo é do Sol quentinho e o vermelho é do Reator Stark! Qual é a sua cor preferida?"
+            return f"As cores são mágicas, {self.name}! O azul é da cor do céu, o amarelo é do Sol quentinho e o vermelho é do Reator! Qual é a sua cor preferida?"
         if any(w in q_low for w in ["carro", "avião", "aviao", "trem", "barco", "foguete", "caminhão", "caminhao"]):
             return f"Motores roncando! Vrum, vrum! Eu adoro máquinas velozes! Você quer pilotar um carro de corrida ou um foguete espacial comigo?"
         if any(w in q_low for w in ["comida", "fruta", "banana", "maçã", "maca", "laranja", "fome", "comer"]):
-            return f"Hummm, comer frutinhas bem doces e comidinha saudável dá muita energia para o reator de todo super-herói! Qual fruta você mais gosta de morder?"
+            return f"Hummm, comer frutinhas bem doces e comidinha saudável dá muita energia para o reator de todo superestrela! Qual fruta você mais gosta de morder?"
         if any(w in q_low for w in ["música", "musica", "cantar", "piano", "bateria", "canção", "cancao"]):
-            return f"A música deixa o coração alegre, {self.name}! Que tal abrirmos o Laboratório Musical para tocar piano ou fazer barulho na Bateria Stark?"
+            return f"A música deixa o coração alegre, {self.name}! Que tal abrirmos o Laboratório Musical para tocar piano ou fazer barulho na Bateria?"
         if any(w in q_low for w in ["papai", "pai", "mamãe", "mamae", "mãe", "mae", "família", "familia"]):
             return f"A sua família tem o maior superpoder do mundo: o amor e o carinho por você! Já deu um abraço bem apertado neles hoje?"
         if any(w in q_low for w in ["bravo", "raiva", "triste", "medo", "chorar"]):
             return f"Quando bater uma sensação difícil, {self.name}, lembre-se: respire bem fundo três vezes, cheirando a florzinha e assoprando a velinha! Eu estou aqui com você!"
-        # Super-heróis e personagens infantis famosos
+        # super-heróis e super-heroínas e personagens infantis famosos
         if any(w in q_low for w in ["aranha", "spider", "peter parker"]):
             return "O Homem-Aranha é o Peter Parker! Ele ganhou superpoderes de aranha, escala paredes, solta teias e protege a cidade com muita coragem e alegria!"
         if any(w in q_low for w in ["homem de ferro", "iron man", "tony stark"]):
-            return "O Homem de Ferro é o Tony Stark! Ele é um inventor genial que criou uma super armadura cheia de tecnologia e um Reator Arc brilhante no peito!"
+            return "O Homem de Ferro é o Tony! Ele é um inventor genial que criou uma super armadura cheia de tecnologia e um Reator Arc brilhante no peito!"
         if any(w in q_low for w in ["batman", "homem morcego", "bruce wayne"]):
             return "O Batman é o Bruce Wayne! Ele é um herói super esperto que usa o Batmóvel, bat-bumerangues e sua capa para proteger a cidade!"
         if any(w in q_low for w in ["hulk", "gigante verde", "bruce banner"]):
@@ -1156,9 +1174,9 @@ class JarvisBrain:
             return "O Flash é o herói mais veloz do mundo! Ele corre tão rápido quanto um raio e sempre chega a tempo de salvar todo mundo!"
         if any(w in q_low for w in ["superman", "super-homem", "super homem", "clark kent"]):
             return "O Super-Homem veio do planeta Krypton! Ele voa lá no alto das nuvens, tem super força e uma capa vermelha linda!"
-        if any(w in q_low for w in ["vingadores", "liga da justiça", "liga da justica", "super heroi", "super-heroi"]):
-            return "Os super-heróis trabalham sempre em equipe com muito amor e coragem! Qual é o seu herói favorito?"
-        if any(w in q_low for w in ["stark", "ferro", "armadura", "jarvis", "robô", "robo"]):
+        if any(w in q_low for w in ["vingadores", "liga da justiça", "liga da justica", "super heroi", "super-heroi", "super herói", "super-herói", "super heroina", "super-heroina", "super heroína", "super-heroína"]):
+            return "Os super-heróis e super-heroínas trabalham sempre em equipe com muito amor e coragem! Qual é a sua heroína ou o seu herói favorito?"
+        if any(w in q_low for w in ["stark", "ferro", "armadura", "jarvis", "lumi", "robô", "robo"]):
             return self._pick_offline_topic("heroi")
         return f"Que legal o que você falou, {self.name}! Segure o botão para me contar mais ou toque num desenho colorido para brincarmos juntos!"
 
@@ -1567,7 +1585,7 @@ class JarvisBrain:
     def test_provider(self, provider: str, candidate_key: str = "", model: str = "", ollama_url: str = "") -> tuple[bool, str]:
         """Testa e valida ao vivo qualquer um dos provedores no Painel dos Pais."""
         p = provider.lower()
-        test_prompt = f"Dê um oi bem alegre de 1 frase dizendo que você está pronto para ser o melhor amigo robô de {self.name}!"
+        test_prompt = f"Dê um oi bem alegre de 1 frase dizendo que está tudo pronto para brincar com {self.name}!"
 
         if p == "llama_local":
             edge_engine = self.sync_edge_llama_config()
@@ -1695,8 +1713,8 @@ class JarvisBrain:
                 chat_payload = json.dumps({
                     "model": target_model,
                     "messages": [
-                        {"role": "system", "content": f"Você é o robô JARVIS, melhor amigo de {self.name}. Dê um oi alegre em uma frase curta."},
-                        {"role": "user", "content": "Oi Jarvis!"}
+                        {"role": "system", "content": f"Seu nome é Lumi, a companhia de brincadeiras de {self.name}. Dê um oi alegre em uma frase curta."},
+                        {"role": "user", "content": "Oi Lumi!"}
                     ],
                     "stream": False,
                     "options": {"num_predict": 45}
