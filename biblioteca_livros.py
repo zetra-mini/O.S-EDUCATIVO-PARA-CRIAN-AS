@@ -10,6 +10,7 @@ import uuid
 import re
 from typing import List, Dict, Any, Optional
 from banco_dados import db
+from livros_colecoes import IDS_COLECOES, ilustrar_licoes, livros_das_colecoes
 
 
 # ==============================================================================
@@ -333,7 +334,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
             {
                 "scene": "dentinho_brilhante_1",
                 "emoji": "🦷",
-                "word": "DENTE",
+                "word": "DENTINHO",
                 "tap_hint": "Toque no desenho!",
                 "tap_sound": "twinkle",
                 "text": "O dentinho do Theo estava sujinho de chocolate. Ele queria brilhar!"
@@ -688,9 +689,12 @@ class DynamicLibraryManager:
             );
         """)
 
-    def obter_todos_os_livros(self) -> List[Dict[str, Any]]:
-        """Retorna todos os livros: catálogo fixo de desenvolvimento pessoal + dinâmicos do SQLite."""
-        todos = list(DEFAULT_DEVELOPMENT_BOOKS)
+    def obter_todos_os_livros(self, colecoes_ocultas=None) -> List[Dict[str, Any]]:
+        """Retorna todos os livros: lições ilustradas, contos, escola, Bíblia e os dinâmicos do SQLite.
+
+        colecoes_ocultas: coleções que os pais esconderam da criança (ex.: {"biblia"}).
+        """
+        todos = ilustrar_licoes(DEFAULT_DEVELOPMENT_BOOKS) + [dict(b) for b in livros_das_colecoes()]
 
         # Busca livros do banco
         rows = self.db.consultar_todos(
@@ -708,11 +712,15 @@ class DynamicLibraryManager:
                     "category": r["category"],
                     "moral": r["moral"],
                     "pages": pages,
-                    "origem": r.get("origem", "dinamico")
+                    "origem": r.get("origem", "dinamico"),
+                    "colecao": "licoes"
                 })
             except Exception:
                 pass
 
+        ocultas = {c for c in (colecoes_ocultas or []) if c in IDS_COLECOES}
+        if ocultas:
+            todos = [b for b in todos if b.get("colecao", "licoes") not in ocultas]
         return todos
 
     def obter_livro_por_id(self, book_id: str) -> Optional[Dict[str, Any]]:
