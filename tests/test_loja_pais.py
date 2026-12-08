@@ -102,10 +102,18 @@ class TestLojaDosPais(unittest.TestCase):
         self.assertEqual(rodar(self.c.get("/api/admin/loja/produtos", headers=REMOTO)).status_code, 401)
 
 
-    def test_tempo_de_tela_desenhos_entra_na_hora_e_respeita_limite(self):
+    def _uso_desenhos(self, **campos):
+        """Guarda o uso de Desenhos de hoje e deixa só os campos pedidos (o teste restaura depois)."""
         import run_server as srv
-        uso = srv.media_mgr._load_usage(); bonus_antes = int(uso.get("bonus_minutes", 0) or 0)
-        uso["bonus_minutes"] = 0; srv.media_mgr._save_usage(uso)
+        antes = dict(srv.media_mgr._load_usage())
+        uso = dict(antes); uso.update({"bonus_minutes": 0, "cycles_unlocked": 0, "books_read": 1, "seconds_watched": 0})
+        uso.update(campos)
+        srv.media_mgr._save_usage(uso)
+        self.addCleanup(srv.media_mgr._save_usage, antes)
+        return srv
+
+    def test_tempo_de_tela_desenhos_entra_na_hora_e_respeita_limite(self):
+        srv = self._uso_desenhos()
         try:
             token_mgr.creditar_fichas(10, "teste da loja", "CONQUISTA")
             item_id = self.criar(titulo="+15 min de Desenhos", custo_fichas=1, tempo_minutos=15, tempo_alvo="desenhos")
@@ -123,7 +131,36 @@ class TestLojaDosPais(unittest.TestCase):
             self.assertEqual(r.get("motivo"), "tempo_limite")
             self.assertEqual(token_mgr.obter_saldo(), saldo)
         finally:
-            uso = srv.media_mgr._load_usage(); uso["bonus_minutes"] = bonus_antes; srv.media_mgr._save_usage(uso)
+            pass
+
+    def test_comprar_tempo_nao_aumenta_a_meta_de_leitura(self):
+        # já assistiu um pouco hoje: antes, cada compra subia a meta de livros e travava os Desenhos
+        srv = self._uso_desenhos(seconds_watched=300)
+        token_mgr.creditar_fichas(5, "teste da loja", "CONQUISTA")
+        item_id = self.criar(titulo="+10 min de Desenhos", custo_fichas=1, tempo_minutos=10, tempo_alvo="desenhos")
+        meta = srv.media_mgr.get_required_books_now()
+        for _ in range(2):
+            r = rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id})).json
+            self.assertTrue(r["sucesso"], r)
+        self.assertEqual(srv.media_mgr.get_required_books_now(), meta)
+        perm = srv.media_mgr.check_permission()
+        self.assertTrue(perm["allowed"], perm)
+        self.assertEqual(perm["total_sec"], (int(srv.brain.config.get("media_daily_minutes", 25)) + 20) * 60)
+
+    def test_comprar_tempo_sem_ler_o_livro_e_recusado_sem_cobrar(self):
+        self._uso_desenhos(books_read=0)
+        import run_server as srv
+        if not srv.brain.config.get("require_book_before_media", True):
+            self.skipTest("regra de leitura desligada nesta configuração")
+        token_mgr.creditar_fichas(3, "teste da loja", "CONQUISTA")
+        item_id = self.criar(titulo="+10 min de Desenhos", custo_fichas=1, tempo_minutos=10, tempo_alvo="desenhos")
+        saldo = token_mgr.obter_saldo()
+        r = rodar(self.c.post("/api/fichas/resgatar", body={"item_id": item_id})).json
+        self.assertFalse(r["sucesso"])
+        self.assertEqual(r.get("motivo"), "tempo_limite")
+        self.assertIn("ler", r.get("mensagem", ""))
+        self.assertEqual(token_mgr.obter_saldo(), saldo)
+        self.assertEqual(int(srv.media_mgr._load_usage().get("bonus_minutes", 0)), 0)
 
     def test_tempo_de_tela_validacao(self):
         for ruim in ({"titulo": "T", "custo_fichas": 1, "tempo_minutos": 15, "tempo_alvo": ""},
