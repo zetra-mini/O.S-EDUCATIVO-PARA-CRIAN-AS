@@ -2463,7 +2463,7 @@
               <input id="adm-prov-url" onchange="salvarModeloProvedorInstantaneo()" value="${escHtml(c.llama_local_url || 'http://127.0.0.1:8081/v1/chat/completions')}" placeholder="http://127.0.0.1:8081/v1/chat/completions" style="width:100%; margin-top:2px;" />
             </div>
             <div>
-              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (CPU do celular • 32/64-bit):</label>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (CPU do celular • Android universal):</label>
               <select id="adm-prov-model" onchange="salvarModeloProvedorInstantaneo()" style="width:100%; margin-top:2px;">
                 <option value="qwen2.5-1.5b-instruct-q4_k_m.gguf" ${(c.llama_local_model === 'qwen2.5-1.5b-instruct-q4_k_m.gguf' || !c.llama_local_model) ? 'selected' : ''}>⭐ Qwen 2.5 1.5B Q4_K_M (~1,0 GB • Melhor PT-BR)</option>
                 <option value="qwen2.5-0.5b-instruct-q4_k_m.gguf" ${c.llama_local_model === 'qwen2.5-0.5b-instruct-q4_k_m.gguf' ? 'selected' : ''}>🚀 Qwen 2.5 0.5B Q4_K_M (~469 MB • Rápido)</option>

@@ -444,7 +444,7 @@ def test_compatibilidade_universal_qualquer_celular():
     from ai_edge_engine import EdgeAIEngine
 
     gradle = _ler("deploy", "android_app", "app", "build.gradle")
-    assert '"arm64-v8a", "armeabi-v7a"' in gradle
+    assert '"arm64-v8a", "x86_64"' in gradle
 
     emb_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "EmbeddedPythonServer.java")
     assert "wakeLock.acquire(45000L)" in emb_java
