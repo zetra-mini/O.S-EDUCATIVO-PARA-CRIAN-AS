@@ -1162,6 +1162,28 @@ class JarvisBrain:
             return self._pick_offline_topic("heroi")
         return f"Que legal o que você falou, {self.name}! Segure o botão para me contar mais ou toque num desenho colorido para brincarmos juntos!"
 
+    def _eh_conversa_instantanea_0ms(self, texto: str) -> bool:
+        """Identifica cumprimentos, família e heróis já respondidos em 0ms sem acordar rádio Wi-Fi."""
+        q = str(texto or "").strip().lower()
+        if not q:
+            return True
+        if re.search(r"\b(oi|ol[áa]|bom dia|boa tarde|boa noite|tudo bem|te amo|obrigad[oa])\b", q) and len(q.split()) <= 5:
+            return True
+        return any(
+            w in q
+            for w in (
+                "aranha", "spider", "peter parker",
+                "homem de ferro", "iron man", "tony stark",
+                "batman", "homem morcego", "bruce wayne",
+                "hulk", "gigante verde", "bruce banner",
+                "capitão américa", "capitao america", "steve rogers",
+                "superman", "super-homem", "super homem", "clark kent",
+                "vingadores", "liga da justiça", "liga da justica",
+                "bravo", "raiva", "triste", "medo", "chorar",
+                "papai", "mamãe", "mamae", "família", "familia",
+            )
+        )
+
     def _try_smart_conversation(self, user_input: str) -> tuple[str, str]:
         prov = self.provider
         safe_raw = self.sanitizar_entrada_prompt(user_input)
@@ -1212,13 +1234,15 @@ class JarvisBrain:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
 
         elif prov == "llama_local":
+            if self._eh_conversa_instantanea_0ms(user_input):
+                return self.sanitizar_resposta_infantil(self._offline_conversational_fallback(user_input)), "edge_instantaneo_0ms"
             edge_engine = self.sync_edge_llama_config()
             ep = str(self.config.get("llama_local_url", "http://127.0.0.1:8081/v1/chat/completions") or "")
             fato_web = {}
             if bool(self.config.get("llama_local_web_rag", True)):
                 try:
                     from busca_conhecimento_seguro import buscar_fato_educativo_seguro
-                    fato_web = buscar_fato_educativo_seguro(user_input, timeout=2.2)
+                    fato_web = buscar_fato_educativo_seguro(user_input, timeout=1.6)
                 except Exception:
                     fato_web = {}
             contexto_rag = fato_web.get("resumo", "") if fato_web.get("ok") else ""

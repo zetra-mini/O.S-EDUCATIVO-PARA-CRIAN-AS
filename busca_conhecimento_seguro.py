@@ -18,9 +18,39 @@ _USER_AGENT = "JarvisKidsOS/6.2 (https://github.com/zetra-mini/O.S-EDUCATIVO-PAR
 _CACHE_TTL_OK_S = 86400.0
 _CACHE_TTL_FALHA_S = 300.0
 _CACHE_MAX_ENTRADAS = 64
+_NET_DOWN_COOLDOWN_S = 60.0
 
 _LOCK = threading.Lock()
 _CACHE: OrderedDict[str, tuple[float, dict]] = OrderedDict()
+_NET_DOWN_UNTIL = 0.0
+
+try:
+    import requests as _requests
+    from requests.adapters import HTTPAdapter as _HTTPAdapter
+except Exception:
+    _requests = None
+    _HTTPAdapter = None
+
+
+def _criar_sessao_http():
+    if _requests is None:
+        return None
+    try:
+        sess = _requests.Session()
+        if _HTTPAdapter is not None:
+            adapter = _HTTPAdapter(pool_connections=2, pool_maxsize=4)
+            sess.mount("https://", adapter)
+        sess.headers.update({
+            "User-Agent": _USER_AGENT,
+            "Accept": "application/json",
+            "Connection": "keep-alive",
+        })
+        return sess
+    except Exception:
+        return None
+
+
+_HTTP_SESSION = _criar_sessao_http()
 
 # Frases introdutórias comuns de crianças ao perguntar por voz
 _PREFIXOS_PERGUNTA = (
@@ -119,12 +149,18 @@ def _limpar_resumo_ptbr(texto: str, max_chars: int = 320) -> str:
     return selecionado
 
 
-def _http_get_json(url: str, timeout: float = 2.2):
+def _http_get_json(url: str, timeout: float = 1.6):
+    if _HTTP_SESSION is not None:
+        resp = _HTTP_SESSION.get(url, timeout=(min(1.0, timeout), timeout))
+        if resp.status_code != 200:
+            raise RuntimeError(f"HTTP {resp.status_code}")
+        return resp.json()
     req = urllib.request.Request(
         url,
         headers={
             "User-Agent": _USER_AGENT,
             "Accept": "application/json",
+            "Connection": "keep-alive",
         },
         method="GET",
     )
@@ -134,17 +170,14 @@ def _http_get_json(url: str, timeout: float = 2.2):
         return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
 
-def _consultar_resumo_wikipedia(titulo: str, timeout: float = 2.2) -> dict | None:
-    slug = urllib.parse.quote(titulo.strip().replace(" ", "_"), safe="")
-    url = f"https://pt.wikipedia.org/api/rest_v1/page/summary/{slug}"
-    dados = _http_get_json(url, timeout=timeout)
-    if not isinstance(dados, dict):
+def _extrair_pagina_valida(page: dict) -> dict | None:
+    if not isinstance(page, dict) or page.get("missing") is not None:
         return None
-    if dados.get("type") == "disambiguation":
+    title_ok = str(page.get("title") or "").strip()
+    extract = str(page.get("extract") or "").strip()
+    if not title_ok or not extract:
         return None
-    title_ok = str(dados.get("title") or titulo).strip()
-    extract = str(dados.get("extract") or "").strip()
-    if not extract:
+    if "desambiguação" in title_ok.lower() or "pode referir-se a:" in extract.lower():
         return None
     if not eh_conteudo_seguro(f"{title_ok} {extract}"):
         return None
@@ -159,11 +192,46 @@ def _consultar_resumo_wikipedia(titulo: str, timeout: float = 2.2) -> dict | Non
     }
 
 
-def buscar_fato_educativo_seguro(pergunta: str, timeout: float = 2.2) -> dict:
+def _consultar_unica_wikipedia(termo: str, timeout: float = 1.6) -> dict:
+    """Faz 1 única requisição HTTP Keep-Alive que resolve busca + resumo (economiza rádio e tempo)."""
+    params = urllib.parse.urlencode({
+        "action": "query",
+        "generator": "prefixsearch",
+        "gpssearch": termo,
+        "gpslimit": "2",
+        "prop": "extracts",
+        "exintro": "1",
+        "explaintext": "1",
+        "exsentences": "2",
+        "redirects": "1",
+        "format": "json",
+    })
+    url = f"https://pt.wikipedia.org/w/api.php?{params}"
+    dados = _http_get_json(url, timeout=timeout)
+    if not isinstance(dados, dict):
+        return {"ok": False, "motivo": "nao_encontrado"}
+    pages = (dados.get("query") or {}).get("pages")
+    if isinstance(pages, dict):
+        ordenadas = sorted(pages.values(), key=lambda p: p.get("index", 99) if isinstance(p, dict) else 99)
+        for page in ordenadas:
+            valido = _extrair_pagina_valida(page)
+            if valido:
+                return valido
+    # Fallback compatível caso algum mock/endpoint retorne formato summary direto
+    if dados.get("type") == "standard" and dados.get("extract"):
+        valido = _extrair_pagina_valida(dados)
+        if valido:
+            return valido
+    return {"ok": False, "motivo": "nao_encontrado"}
+
+
+def buscar_fato_educativo_seguro(pergunta: str, timeout: float = 1.6) -> dict:
     """
     Busca um resumo educativo curto e seguro em Português do Brasil para apoiar o modelo local.
-    Retorna dict com `ok`, `titulo`, `resumo`, `fonte`, `cache_hit` ou `motivo` sem lançar exceções.
+    Otimizado para bateria (1 única chamada HTTP Keep-Alive, cache 24h e cooldown offline 60s).
     """
+    global _NET_DOWN_UNTIL
+
     if not eh_conteudo_seguro(pergunta):
         return {"ok": False, "motivo": "pergunta_bloqueada_seguranca"}
 
@@ -180,43 +248,20 @@ def buscar_fato_educativo_seguro(pergunta: str, timeout: float = 2.2) -> dict:
                 _CACHE.move_to_end(termo)
                 return {**valor, "cache_hit": True}
             _CACHE.pop(termo, None)
+        if agora < _NET_DOWN_UNTIL:
+            return {"ok": False, "motivo": "cooldown_offline_bateria", "cache_hit": False}
 
     resultado = {"ok": False, "motivo": "nao_encontrado"}
     try:
-        candidatos = [termo.capitalize(), termo]
-        for cand in candidatos:
-            try:
-                res_direto = _consultar_resumo_wikipedia(cand, timeout=timeout)
-                if res_direto:
-                    resultado = res_direto
-                    break
-            except Exception:
-                pass
-
-        if not resultado.get("ok"):
-            os_url = (
-                "https://pt.wikipedia.org/w/api.php?action=opensearch"
-                f"&search={urllib.parse.quote(termo)}&limit=3&namespace=0&format=json"
-            )
-            os_dados = _http_get_json(os_url, timeout=timeout)
-            titulos = os_dados[1] if isinstance(os_dados, list) and len(os_dados) > 1 else []
-            for t in titulos:
-                if not isinstance(t, str) or not eh_conteudo_seguro(t):
-                    continue
-                if "desambiguação" in t.lower():
-                    continue
-                try:
-                    res_cand = _consultar_resumo_wikipedia(t, timeout=timeout)
-                    if res_cand:
-                        resultado = res_cand
-                        break
-                except Exception:
-                    continue
+        resultado = _consultar_unica_wikipedia(termo, timeout=timeout)
     except Exception:
-        resultado = {"ok": False, "motivo": "offline_ou_timeout"}
+        with _LOCK:
+            _NET_DOWN_UNTIL = time.monotonic() + _NET_DOWN_COOLDOWN_S
+        return {"ok": False, "motivo": "offline_ou_timeout", "cache_hit": False}
 
     ttl = _CACHE_TTL_OK_S if resultado.get("ok") else _CACHE_TTL_FALHA_S
     with _LOCK:
+        _NET_DOWN_UNTIL = 0.0
         _CACHE[termo] = (agora + ttl, dict(resultado))
         _CACHE.move_to_end(termo)
         while len(_CACHE) > _CACHE_MAX_ENTRADAS:
@@ -234,6 +279,8 @@ def formatar_resposta_infantil_com_fato(fato: dict, nome_crianca: str = "Campeã
 
 
 def limpar_cache_busca_segura() -> None:
-    """Limpa o cache em memória (útil em testes unitários)."""
+    """Limpa o cache e o cooldown offline em memória (útil em testes unitários)."""
+    global _NET_DOWN_UNTIL
     with _LOCK:
         _CACHE.clear()
+        _NET_DOWN_UNTIL = 0.0

@@ -21,9 +21,10 @@ import urllib.request
 
 LLAMA_LOCAL_ENDPOINT = os.environ.get("JARVIS_LLAMA_URL", "http://127.0.0.1:8081/v1/chat/completions")
 LLAMA_LOCAL_MODEL = os.environ.get("JARVIS_LLAMA_MODEL", "qwen2.5-1.5b-instruct-q4_k_m.gguf")
-LLAMA_MAX_TOKENS = 60
+LLAMA_MAX_TOKENS = 52
 LLAMA_TEMPERATURE = 0.45
-LLAMA_TIMEOUT_SEC = 6
+LLAMA_TIMEOUT_SEC = 4
+LLAMA_DOWN_COOLDOWN_SEC = 30.0
 LLAMA_MODELOS_DISPONIVEIS = {
     "qwen2.5-1.5b-instruct-q4_k_m.gguf": {
         "nome": "Qwen 2.5 1.5B Instruct (Q4_K_M)",
@@ -261,7 +262,7 @@ class EdgeAIEngine:
                 "motivo": "llama_pausado_economia_ram",
                 "reply": self._resposta_ludica_deterministica(pergunta, nome_crianca),
             }
-        if not forcar_probe and self._ultimo_down_ts and (time.monotonic() - self._ultimo_down_ts) < 15.0:
+        if not forcar_probe and self._ultimo_down_ts and (time.monotonic() - self._ultimo_down_ts) < LLAMA_DOWN_COOLDOWN_SEC:
             return {
                 "ok": False,
                 "engine": "edge_deterministico",

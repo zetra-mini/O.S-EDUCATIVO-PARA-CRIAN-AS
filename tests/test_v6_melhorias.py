@@ -389,3 +389,24 @@ def test_busca_conhecimento_seguro_rag_e_fallback(monkeypatch, tmp_path):
     resp_off, eng_off = brain._try_smart_conversation("O que é uma girafa?")
     assert eng_off == "edge_local_celular"
     assert "girafa" not in resp_off.lower() or "descoberta legal" not in resp_off.lower()
+
+    # 5. Fast-path 0ms e cooldown offline (economia de bateria)
+    qtd_antes_fp = len(chamadas)
+    resp_fp, eng_fp = brain._try_smart_conversation("Quem é o Homem-Aranha?")
+    assert eng_fp == "edge_instantaneo_0ms"
+    assert "Peter Parker" in resp_fp
+    assert len(chamadas) == qtd_antes_fp
+
+    bcs.limpar_cache_busca_segura()
+    chamadas_falha = []
+
+    def fake_offline(url, timeout=1.6):
+        chamadas_falha.append(url)
+        raise TimeoutError("sem wifi")
+
+    monkeypatch.setattr(bcs, "_http_get_json", fake_offline)
+    r_err1 = bcs.buscar_fato_educativo_seguro("O que é um vulcão?")
+    r_err2 = bcs.buscar_fato_educativo_seguro("O que é um planeta?")
+    assert r_err1["ok"] is False and r_err2["ok"] is False
+    assert r_err2["motivo"] == "cooldown_offline_bateria"
+    assert len(chamadas_falha) == 1
