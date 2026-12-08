@@ -1,0 +1,45 @@
+"""Painel dos Pais organizado: guia de cada tela, ℹ️ em cada cartão e sem botão do robô."""
+import re
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+PAINEL = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+
+
+def test_sem_botao_robo_no_topo():
+    assert "🤖 Robô" not in PAINEL
+    assert 'class="btn-top-hub"' not in PAINEL
+
+
+def test_cada_cartao_marcado_tem_ajuda_e_cada_aba_tem_guia():
+    chaves = set(re.findall(r'data-ajuda="([a-z_]+)"', PAINEL))
+    assert len(chaves) == 33
+    bloco = PAINEL[PAINEL.index("var CARTOES = {"):PAINEL.index("var ORDEM_INICIO")]
+    for k in chaves:
+        assert re.search(r"\b" + k + r": \{ t: '", bloco), k
+    abas = set(re.findall(r'id="pane-([a-z]+)"', PAINEL))
+    guia = PAINEL[PAINEL.index("var ABAS = {"):PAINEL.index("var CARTOES = {")]
+    for a in abas:
+        assert re.search(r"\b" + a + r": \{ ico: '", guia), a
+    assert "usar:" in guia and "funciona:" in guia
+    assert 'id="pp-ajuda"' in PAINEL and "fecharAjudaPais" in PAINEL
+
+
+def test_menu_em_grupos_e_barra_com_mais():
+    assert PAINEL.count('class="drawer-grupo"') == 3
+    assert 'id="mobile-nav-mais"' in PAINEL
+    for aba in ("status", "missoes", "tesouros", "midia", "arte", "livros", "perfil", "ia", "remoto", "hardware", "diag"):
+        assert f'data-tab="{aba}" onclick="selectMobileAdminTab(\'{aba}\')"' in PAINEL
+        assert f"switchAdminTab('{aba}')\">" in PAINEL
+
+
+def test_loja_dos_pais_mais_curta():
+    assert 'id="adm-loja-abrir"' in PAINEL and 'id="adm-loja-editor"' in PAINEL
+    assert "function abrirEditorLoja" in PAINEL
+    assert "pp-entregues" in PAINEL and "Para entregar" in PAINEL
+    assert "Esclarecimento Importante sobre Domínio" not in PAINEL
+
+
+def test_copia_do_apk_identica():
+    apk = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "assets" / "painel_pais.html"
+    assert apk.read_text(encoding="utf-8") == PAINEL

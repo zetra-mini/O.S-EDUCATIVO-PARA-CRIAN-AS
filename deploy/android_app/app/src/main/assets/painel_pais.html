@@ -527,6 +527,43 @@
         min-height: 44px;
       }
     }
+    /* ===== Painel organizado: guia, ajuda e cartões recolhíveis ===== */
+    .drawer-grupo { font-size:0.72rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:#64748b; margin:10px 4px 2px; }
+    .pp-intro { display:flex; align-items:center; gap:12px; background:#0b1a30; border:1.5px solid #1e3a5f; border-radius:16px; padding:12px 14px; }
+    .pp-intro-ico { font-size:1.9rem; line-height:1; flex:0 0 auto; }
+    .pp-intro-txt { flex:1; min-width:0; }
+    .pp-intro-txt b { display:block; color:#fff; font-size:1.05rem; font-weight:900; }
+    .pp-intro-txt span { display:block; color:#94a3b8; font-size:0.84rem; line-height:1.35; margin-top:2px; }
+    .pp-intro .pp-guia { flex:0 0 auto; background:#0369a1; color:#fff; border:none; border-radius:999px; padding:8px 12px; font-weight:800; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
+    .pp-cab { display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; -webkit-user-select:none; min-height:36px; }
+    .pp-cab-tit { flex:1; min-width:0; font-size:1.05rem; font-weight:900; color:var(--cyan, #00f0ff); line-height:1.25; }
+    .pp-info { flex:0 0 auto; width:30px; height:30px; border-radius:50%; border:1.5px solid #38bdf8; background:#0b2540; color:#7dd3fc; font-weight:900; font-size:0.95rem; font-family:Georgia, serif; font-style:italic; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+    .pp-info:active { transform:scale(0.92); }
+    .pp-seta { flex:0 0 auto; color:#64748b; font-size:0.9rem; transition:transform 0.2s; }
+    .card.pp-fechado .pp-seta { transform:rotate(-90deg); }
+    .card.pp-fechado > *:not(.pp-cab) { display:none !important; }
+    .card.pp-fechado { padding-top:12px; padding-bottom:12px; }
+    .card[data-ajuda] .pp-titulo-orig { display:none !important; }
+    .pp-ajuda-fundo { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(2,6,23,0.78); z-index:5000; display:none; align-items:flex-end; justify-content:center; padding:12px; }
+    .pp-ajuda-fundo.ativo { display:flex; }
+    .pp-ajuda-card { background:#0f172a; border:2px solid #38bdf8; border-radius:20px; width:100%; max-width:520px; max-height:85vh; overflow-y:auto; padding:18px; color:#e2e8f0; display:flex; flex-direction:column; gap:12px; }
+    @media (min-width: 700px) { .pp-ajuda-fundo { align-items:center; } }
+    .pp-ajuda-card h3 { margin:0; font-size:1.15rem; color:#fff; }
+    .pp-ajuda-card h4 { margin:0; font-size:0.85rem; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px; }
+    .pp-ajuda-card ol { margin:0; padding-left:22px; line-height:1.5; font-size:0.93rem; }
+    .pp-ajuda-card ol li { margin-bottom:4px; }
+    .pp-ajuda-card p { margin:0; line-height:1.5; font-size:0.93rem; color:#cbd5e1; }
+    .pp-ajuda-card .pp-ok { background:#0284c7; color:#fff; border:none; border-radius:12px; padding:12px; font-weight:900; font-size:1rem; cursor:pointer; }
+    .pp-pedido { background:#0f172a; border:2px solid #10b981; border-radius:12px; padding:12px; display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .pp-pedido.pendente { border-color:var(--gold, #facc15); }
+    .pp-pedido-ico { font-size:2rem; flex:0 0 auto; }
+    .pp-pedido-ico img { width:48px; height:48px; object-fit:cover; border-radius:10px; display:block; }
+    .pp-pedido-txt { flex:1; min-width:150px; }
+    .pp-pedido-txt b { display:block; color:#fff; font-size:1rem; }
+    .pp-pedido-txt span { display:block; color:#94a3b8; font-size:0.8rem; }
+    .pp-entregues { margin-top:6px; }
+    .pp-entregues summary { cursor:pointer; color:#34d399; font-weight:800; padding:8px 2px; }
+    .pp-entregues > div { display:flex; flex-direction:column; gap:8px; }
   </style>
 </head>
 <body>
@@ -565,13 +602,12 @@
     <button type="button" class="btn-hamburger" id="btn-hamburger-menu" onclick="toggleAdminDrawer(true)" aria-label="Abrir menu">☰</button>
     <div class="header-info">
       <h1>⚙️ Painel dos Pais</h1>
-      <div class="sub" id="mobile-active-tab-lbl">📊 Visão Geral & Presença</div>
+      <div class="sub" id="mobile-active-tab-lbl">🏠 Início</div>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
       <button type="button" class="btn-alert-bell" id="btn-central-alertas" onclick="abrirCentralAlertasPais()" title="Alertas em tempo real (iOS / Android / PC)">
         🔔 <span class="alert-badge" id="alert-bell-badge">0</span>
       </button>
-      <button type="button" class="btn-top-hub" onclick="voltarAoJarvis()" style="border:none; cursor:pointer;">🤖 Robô</button>
     </div>
   </header>
 
@@ -641,48 +677,52 @@
         <span style="font-size:1.05rem; font-weight:900; color:#00f0ff;">⚙️ Funções dos Pais</span>
         <button type="button" onclick="toggleAdminDrawer(false)" style="width:40px; height:40px; border-radius:10px; background:#1e293b; border:1px solid #475569; color:#fff; font-size:1.1rem; font-weight:900; cursor:pointer;">✕</button>
       </div>
-      <button type="button" class="drawer-item active" data-tab="status" onclick="selectMobileAdminTab('status')">📊 Visão Geral & Presença</button>
-      <button type="button" class="drawer-item" data-tab="missoes" onclick="selectMobileAdminTab('missoes')">📋 Missões & Rotina</button>
-      <button type="button" class="drawer-item" data-tab="arte" onclick="selectMobileAdminTab('arte')">🎨 Galeria de Arte</button>
-      <button type="button" class="drawer-item" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')">🎁 Tesouros & Recompensas</button>
-      <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')">🤖 Motores de IA & Provedores</button>
-      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')">👦 Filho & Voz Neural</button>
-      <button type="button" class="drawer-item" data-tab="midia" onclick="selectMobileAdminTab('midia')">🎬 Cinema & Apps</button>
-      <button type="button" class="drawer-item" data-tab="livros" onclick="selectMobileAdminTab('livros')">📚 Histórias & Desenvolvimento</button>
-      <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')">🌐 Conexão Remota</button>
-      <button type="button" class="drawer-item" data-tab="hardware" onclick="selectMobileAdminTab('hardware')">💻 Hardware & Energia</button>
-      <button type="button" class="drawer-item" data-tab="diag" onclick="selectMobileAdminTab('diag')">🛠️ Diagnóstico & Logs</button>
+      <div class="drawer-grupo">No dia a dia</div>
+      <button type="button" class="drawer-item active" data-tab="status" onclick="selectMobileAdminTab('status')">🏠 Início</button>
+      <button type="button" class="drawer-item" data-tab="missoes" onclick="selectMobileAdminTab('missoes')">📋 Missões</button>
+      <button type="button" class="drawer-item" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')">🛍️ Loja e moedas</button>
+      <button type="button" class="drawer-item" data-tab="midia" onclick="selectMobileAdminTab('midia')">⏱️ Tempo de tela e apps</button>
+      <button type="button" class="drawer-item" data-tab="arte" onclick="selectMobileAdminTab('arte')">🎨 Galeria</button>
+      <button type="button" class="drawer-item" data-tab="livros" onclick="selectMobileAdminTab('livros')">📚 Histórias</button>
+      <div class="drawer-grupo">Configurar</div>
+      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')">👦 Criança e voz</button>
+      <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')">🧠 Inteligência (IA)</button>
+      <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')">📡 Acesso de outro aparelho</button>
+      <div class="drawer-grupo">Técnico</div>
+      <button type="button" class="drawer-item" data-tab="hardware" onclick="selectMobileAdminTab('hardware')">💻 Aparelho e energia</button>
+      <button type="button" class="drawer-item" data-tab="diag" onclick="selectMobileAdminTab('diag')">🛠️ Problemas e registros</button>
     </aside>
   </div>
 
   <!-- BARRA INFERIOR FIXA MOBILE -->
   <nav class="mobile-bottom-nav" aria-label="Navegação rápida mobile">
-    <button type="button" class="mobile-nav-btn active" data-tab="status" onclick="selectMobileAdminTab('status')"><span style="font-size:1.25rem;">📊</span><span>Início</span></button>
+    <button type="button" class="mobile-nav-btn active" data-tab="status" onclick="selectMobileAdminTab('status')"><span style="font-size:1.25rem;">🏠</span><span>Início</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="missoes" onclick="selectMobileAdminTab('missoes')"><span style="font-size:1.25rem;">📋</span><span>Missões</span></button>
-    <button type="button" class="mobile-nav-btn" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')"><span style="font-size:1.25rem;">🎁</span><span>Tesouros</span></button>
-    <button type="button" class="mobile-nav-btn" data-tab="ia" onclick="selectMobileAdminTab('ia')"><span style="font-size:1.25rem;">🤖</span><span>IA</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="tesouros" onclick="selectMobileAdminTab('tesouros')"><span style="font-size:1.25rem;">🛍️</span><span>Loja</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="midia" onclick="selectMobileAdminTab('midia')"><span style="font-size:1.25rem;">⏱️</span><span>Tempo</span></button>
+    <button type="button" class="mobile-nav-btn" id="mobile-nav-mais" onclick="toggleAdminDrawer(true)"><span style="font-size:1.25rem;">☰</span><span>Mais</span></button>
   </nav>
 
   <!-- ABAS DE NAVEGAÇÃO -->
   <nav class="tabs-bar">
-    <button type="button" class="tab-btn active" onclick="switchAdminTab('status')">📊 Visão Geral & Presença</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('missoes')">📋 Missões & Rotina</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('arte')">🎨 Galeria de Arte</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('tesouros')">🎁 Tesouros & Recompensas</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🤖 Motores de IA & Provedores</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">👦 Filho & Voz Neural</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">🎬 Cinema & Apps</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('livros')">📚 Histórias & Desenvolvimento</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">🌐 Conexão Remota</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('hardware')">💻 Hardware & Energia</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('diag')">🛠️ Diagnóstico & Logs</button>
+    <button type="button" class="tab-btn active" onclick="switchAdminTab('status')">🏠 Início</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('missoes')">📋 Missões</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('tesouros')">🛍️ Loja e moedas</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">⏱️ Tempo de tela e apps</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('arte')">🎨 Galeria</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('livros')">📚 Histórias</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">👦 Criança e voz</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🧠 Inteligência (IA)</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">📡 Acesso de outro aparelho</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('hardware')">💻 Aparelho e energia</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('diag')">🛠️ Problemas e registros</button>
   </nav>
 
   <!-- ========================================================================= -->
   <!-- ABA 1: STATUS DO DIA & PRESENÇA PATERNA -->
   <!-- ========================================================================= -->
   <div class="tab-pane active" id="pane-status">
-    <div class="card">
+    <div data-ajuda="resumo" class="card">
       <div class="card-title">📊 Resumo do Dia em Tempo Real</div>
       <div class="stat-grid">
         <div class="stat-box">
@@ -709,7 +749,7 @@
     </div>
 
     <!-- GRÁFICOS LEVES DE DESEMPENHO (100% CSS PURO, 0% CPU, SEM CHART.JS) -->
-    <div class="card" style="border: 2px solid var(--card-border);">
+    <div data-ajuda="habitos" class="card" style="border: 2px solid var(--card-border);">
       <div class="card-title">📈 Metas Educativas & Hábitos do Campeão (CSS Puro)</div>
       <div style="display:flex; flex-direction:column; gap:12px; margin-top:4px;">
         <div>
@@ -752,7 +792,7 @@
     </div>
 
     <!-- CARD: EVOLUÇÃO FONOAUDIOLÓGICA & DESENVOLVIMENTO DA FALA -->
-    <div class="card" style="border: 2px solid #ec4899; background: linear-gradient(180deg, #180924 0%, #071120 100%);">
+    <div data-ajuda="fala" class="card" style="border: 2px solid #ec4899; background: linear-gradient(180deg, #180924 0%, #071120 100%);">
       <div class="card-title" style="color:#f472b6;">
         🗣️ Academia de Fonoaudiologia & Desenvolvimento da Fala
       </div>
@@ -775,7 +815,7 @@
     </div>
 
     <!-- RECADOS SECRETOS DOS PAIS (PRESENÇA PATERNA: TEXTO, ÁUDIO E VÍDEO) -->
-    <div class="card" style="border: 2px solid #0284c7; background: linear-gradient(180deg, #09192f 0%, #071120 100%);">
+    <div data-ajuda="recados" class="card" style="border: 2px solid #0284c7; background: linear-gradient(180deg, #09192f 0%, #071120 100%);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div class="card-title" style="margin-bottom:0;">💌 Presença Paterna: Recados Secretos</div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -787,9 +827,6 @@
             <option value="Vovô e Vovó">👴👵 Vovô e Vovó</option>
           </select>
         </div>
-      </div>
-      <div style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">
-        Grave ou envie áudio, vídeo ou texto para o netbook do seu filho. Abre como envelope brilhante e o Jarvis anuncia carinhosamente!
       </div>
 
       <!-- SELETOR DE MODALIDADE (TEXTO, ÁUDIO, VÍDEO) -->
@@ -914,30 +951,27 @@
     </div>
 
     <!-- AÇÕES RÁPIDAS & ALARMES DE ROTINA -->
-    <div class="card">
+    <div data-ajuda="acoes" class="card">
       <div class="card-title">⚡ Ações Rápidas Imediatas</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
         <button type="button" class="btn btn-success" onclick="giveBonus(15)">
-          🎁 Liberar +15m Cinema
+          🎁 +15 min de desenho
         </button>
         <button type="button" class="btn" style="background:#dc2626; color:#ffffff; border:1px solid #ef4444;" onclick="zerarTempoCinema()">
-          🚫 Travar / Zerar Cinema
+          🚫 Acabar o desenho de hoje
         </button>
         <button type="button" class="btn btn-warning" id="btn-pause-toggle" onclick="togglePause()">
-          🍽️ Pausar Tela Agora
+          ⏸️ Pausar a tela
         </button>
         <button type="button" class="btn btn-purple" id="btn-night-toggle" onclick="toggleNight()">
-          🌙 Modo Noturno / Sono
+          🌙 Modo sono
         </button>
       </div>
     </div>
 
     <!-- ALARME SONORO E VISUAL DE ROTINA (DISPARO IMEDIATO NA TELA DA CRIANÇA) -->
-    <div class="card">
+    <div data-ajuda="chamar" class="card">
       <div class="card-title">⏰ Central de Alarmes de Rotina Imediatos</div>
-      <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
-        Toque para soar o alarme sonoro e abrir um alerta gigante e amigável no netbook/PC da criança com a voz do Jarvis chamando para a missão:
-      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
         <button type="button" class="btn btn-primary" onclick="dispararAlarmeRotina('dente')">
           🪥 Alarme: Escovar os Dentes!
@@ -961,7 +995,7 @@
     </div>
   
     <!-- LINHA DO TEMPO DIÁRIA DE ATIVIDADES DO CAMPEÃO (PILAR 4) -->
-    <div class="card" style="border: 2px solid var(--card-border); margin-top:14px;">
+    <div data-ajuda="linha" class="card" style="border: 2px solid var(--card-border); margin-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <div class="card-title" style="margin:0;">⏱️ Linha do Tempo de Atividades do Dia (Hoje)</div>
@@ -981,7 +1015,7 @@
   <!-- ABA 2: MOTORES DE INTELIGÊNCIA ARTIFICIAL & CHAVES -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-ia">
-    <div class="card">
+    <div data-ajuda="ia" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <div class="card-title" style="margin:0;">🤖 Motores de Inteligência Artificial</div>
         <div id="admin-active-pill" style="background:#065f46; color:#a7f3d0; padding:6px 14px; border-radius:20px; font-weight:800; font-size:0.88rem; border:1px solid #10b981; display:flex; align-items:center; gap:6px;">
@@ -1011,7 +1045,7 @@
   <!-- ABA 3: PERFIL DO FILHO & VOZ NEURAL PT-BR -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-perfil">
-    <div class="card">
+    <div data-ajuda="perfil" class="card">
       <div class="card-title">👦 Perfil da Criança & Personalização</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
@@ -1083,7 +1117,7 @@
   <!-- ABA 4: CINEMA STARK & CONTROLE DE MÍDIAS -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-midia">
-    <div class="card">
+    <div data-ajuda="desenhos" class="card">
       <div class="card-title">🎬 Cinema Stark: YouTube Kids & Netflix Infantil</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
@@ -1144,7 +1178,7 @@
     </div>
 
     <!-- APPS INSTALADOS NO CELULAR COM TEMPORIZADOR (WHITELIST DOS PAIS) -->
-    <div class="card" id="adm-apps-android-card">
+    <div data-ajuda="apps" class="card" id="adm-apps-android-card">
       <div class="card-title">📱 Apps Instalados no Celular (Jogos & Temporizador)</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
         Escolha quais aplicativos instalados no celular podem aparecer para a criança em <b>Jogos → Brincar → 📱 Meus Apps</b>.
@@ -1244,7 +1278,7 @@
     </div>
 
     <!-- BLOQUEADOR DE ANÚNCIOS & FILTRO FAMÍLIA (WEBVIEW + DNS PRIVADO DO ANDROID) -->
-    <div class="card" id="adm-adblock-card">
+    <div data-ajuda="anuncios" class="card" id="adm-adblock-card">
       <div class="card-title">🛡️ Bloqueador de Anúncios & Filtro Família</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
         Proteção em <b>2 camadas</b> sem root para qualquer celular Android: bloqueia anúncios dentro do WebView do Jarvis
@@ -1282,7 +1316,7 @@
     </div>
 
     <!-- TRAVA COM SENHA (PIN) NAS CONFIGURAÇÕES DO APARELHO, APKPURE E INSTALADOR -->
-    <div class="card" id="adm-trava-config-card" style="border:1.5px solid #f59e0b;">
+    <div data-ajuda="trava" class="card" id="adm-trava-config-card" style="border:1.5px solid #f59e0b;">
       <div class="card-title" style="color:#fbbf24;">🔐 Trava com Senha nas Configurações, APKPure e Instalador</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
         Impede que a criança abra as <b>Configurações do Android</b>, a loja <b>APKPure / Play Store</b> ou o <b>Instalador de pacotes</b> sem digitar o <b>PIN dos Pais</b> — funciona em qualquer celular Android 7–15 sem precisar de root.
@@ -1315,7 +1349,7 @@
   <!-- ABA 5: BIBLIOTECA DINÂMICA DE HISTÓRIAS DE DESENVOLVIMENTO PESSOAL -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-livros">
-    <div class="card">
+    <div data-ajuda="nova_hist" class="card">
       <div class="card-title">✨ Gerar Nova História de Desenvolvimento Pessoal com IA</div>
       <div style="font-size:0.9rem; color:var(--text-muted);">
         O Jarvis cria na hora fábulas ilustradas com virtudes de vida, páginas interativas e palavras-chave fônicas:
@@ -1334,7 +1368,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div data-ajuda="estante" class="card">
       <div class="card-title">📚 Acervo Ativo de Histórias na Estante</div>
       <div id="admin-books-list" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
     </div>
@@ -1344,7 +1378,7 @@
   <!-- ABA 6: DIAGNÓSTICO DO SISTEMA & LOGS -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-diag">
-    <div class="card">
+    <div data-ajuda="saude" class="card">
       <div class="card-title">🛠️ Saúde do Netbook & Integridade</div>
       <div class="stat-grid">
         <div class="stat-box">
@@ -1363,7 +1397,7 @@
     </div>
 
     <!-- DIAGNÓSTICO & DESBLOQUEIO DE MICROFONE -->
-    <div class="card" style="border: 2px solid #38bdf8; background: linear-gradient(180deg, #091a33 0%, #061120 100%);">
+    <div data-ajuda="micro" class="card" style="border: 2px solid #38bdf8; background: linear-gradient(180deg, #091a33 0%, #061120 100%);">
       <div class="card-title">🎙️ Diagnóstico & Desbloqueio do Microfone no Navegador</div>
       <div style="font-size:0.92rem; color:var(--text-muted); margin-bottom:12px;">
         Os navegadores Chromium (Chrome, Edge, Brave) exigem permissão de mídia e bloqueiam o microfone se acessado via IP sem SSL. Teste abaixo para diagnosticar e liberar a fala com o Jarvis:
@@ -1387,7 +1421,7 @@
       </div>
     </div>
 
-    <div class="card" style="border: 2px solid #334155;">
+    <div data-ajuda="logs" class="card" style="border: 2px solid #334155;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div>
           <div class="card-title" style="margin:0;">📋 Registro de Eventos e Auditoria (Logs do Sistema)</div>
@@ -1414,14 +1448,11 @@
   <!-- ABA 7: TESOUROS REAIS EM FAMÍLIA & RECOMPENSAS -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-tesouros">
-    <div class="card">
+    <div data-ajuda="moedas" class="card">
       <div class="card-title">🎁 Pote do Tesouro & Economia de Fichas</div>
-      <div style="font-size:0.95rem; color:var(--text-muted); margin-bottom:14px;">
-        As moedas representam o esforço e as rotinas cumpridas pelo Campeão (leitura, escovação de dentes, arrumação de quarto, mini-games cognitivos). Aqui você acompanha o saldo e os combinados do mundo real!
-      </div>
       <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.8); border:2px solid var(--gold); border-radius:12px; padding:16px; margin-bottom:18px;">
         <div>
-          <div style="font-size:0.9rem; color:#94a3b8; font-weight:700;">SALDO ATUAL DO CAMPEÃO:</div>
+          <div style="font-size:0.9rem; color:#94a3b8; font-weight:700;">SALDO ATUAL:</div>
           <div style="font-size:2.2rem; font-weight:900; color:var(--gold);">🪙 <span id="adm-tesouro-saldo">0</span> Moedas</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1433,12 +1464,11 @@
     </div>
 
     <!-- LOJA DO FILHO: PRODUTOS CADASTRADOS PELOS PAIS -->
-    <div class="card" id="adm-loja-card">
+    <div data-ajuda="produtos" class="card" id="adm-loja-card">
       <div class="card-title">🛍️ Loja do Filho — Produtos para comprar com as moedas</div>
-      <div style="font-size:0.95rem; color:var(--text-muted); margin-bottom:12px;">
-        Cadastre qualquer coisa que o seu filho pode "comprar" com as moedas que ganha no Jarvis: um brinquedo da loja, um passeio, um doce, um adesivo… Ele vê a foto (ou o emoji) e o preço em moedas. Quando ele compra, o pedido aparece logo abaixo, em <strong>Privilégios Resgatados</strong>, para vocês entregarem.
-      </div>
 
+      <button type="button" class="btn btn-primary" id="adm-loja-abrir" style="width:100%; padding:12px; font-size:1rem;" onclick="abrirEditorLoja(true)">➕ Cadastrar produto novo</button>
+      <div id="adm-loja-editor" style="display:none; flex-direction:column; gap:12px;">
       <form id="adm-loja-form" autocomplete="off" style="display:flex; flex-direction:column; gap:12px; background:#071120; border:1.5px solid #334155; border-radius:14px; padding:14px;">
         <input type="hidden" id="adm-loja-id" />
         <div style="font-weight:900; color:#fff;" id="adm-loja-form-titulo">➕ Novo produto</div>
@@ -1489,25 +1519,23 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="submit" class="btn btn-success" id="adm-loja-salvar">💾 Salvar produto</button>
-          <button type="button" class="btn btn-secondary" id="adm-loja-cancelar" style="display:none;" onclick="limparFormLoja()">Cancelar edição</button>
+          <button type="button" class="btn btn-secondary" id="adm-loja-cancelar" onclick="limparFormLoja()">Cancelar</button>
         </div>
       </form>
 
-      <div style="margin-top:14px; font-weight:900; color:#fff;">Ideias rápidas (toque para preencher):</div>
+      <div style="font-weight:900; color:#fff;">💡 Ideias rápidas (toque para preencher):</div>
       <div id="adm-loja-ideias" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+      </div>
 
-      <div style="margin-top:18px; font-weight:900; color:#fff;">Produtos na loja</div>
+      <div style="margin-top:18px; font-weight:900; color:#fff;">🛍️ Produtos à venda</div>
       <div id="adm-loja-lista" style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
         <div style="color:#94a3b8; text-align:center; padding:20px;">Carregando produtos...</div>
       </div>
     </div>
 
     <!-- PRIVILÉGIOS REAIS RESGATADOS -->
-    <div class="card">
+    <div data-ajuda="pedidos" class="card">
       <div class="card-title">🌟 Privilégios do Mundo Real Resgatados pelo Filho</div>
-      <div style="font-size:0.95rem; color:var(--text-muted); margin-bottom:12px;">
-        Quando o Campeão troca suas moedas na Loja pelo <strong>Tesouro Real</strong> (passeio de bicicleta, cinema em família, sobremesa especial), o pedido aparece aqui imediatamente para que o papai ou a mamãe possam cumprir e marcar como entregue:
-      </div>
       <div id="adm-resgates-lista" style="display:flex; flex-direction:column; gap:12px;">
         <div style="color:#94a3b8; text-align:center; padding:20px;">Carregando pedidos de recompensas...</div>
       </div>
@@ -1518,17 +1546,12 @@
   <!-- ABA 8: CONEXÃO REMOTA & REDE LOCAL (CLOUDFLARE TUNNEL & WI-FI) -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-remoto">
-    <!-- AVISO DE ESCLARECIMENTO SOBRE DOMÍNIO -->
-    <div style="background:rgba(2,132,199,0.12); border:1.5px solid var(--cyan); border-radius:14px; padding:14px 18px; font-size:0.92rem; color:#e0f2fe; line-height:1.5;">
-      💡 <strong>Esclarecimento Importante sobre Domínio:</strong><br/>
-      O nome <code>jarvis.novaflix.app.br</code> citado anteriormente foi <strong>apenas um exemplo ilustrativo</strong>! Você <strong>NÃO precisa comprar nenhum domínio</strong> para acessar o Jarvis pelo celular fora de casa. Você pode usar o <strong>Túnel Rápido Gratuito</strong> com 1 clique abaixo ou conectar diretamente pelo Wi-Fi de casa!
-    </div>
 
     <!-- 0. PAREAMENTO UNIVERSAL COM O APP JARVIS PAIS (iOS, ANDROID E PC) -->
-    <div class="card" id="adm-sync-pais-card" style="border:2px solid #8b5cf6; background:linear-gradient(180deg, #161130 0%, #071120 100%);">
+    <div data-ajuda="app_pais" class="card" id="adm-sync-pais-card" style="border:2px solid #8b5cf6; background:linear-gradient(180deg, #161130 0%, #071120 100%);">
       <div class="card-title" style="color:#c4b5fd;">📡 App JARVIS Pais Universal (iPhone/iPad, Android & PC)</div>
       <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">
-        O botão de engrenagem foi removido da tela da criança. Controle este aparelho e receba <b>alertas em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos) em qualquer <b>iPhone, iPad, Android ou PC</b>:
+        Controle este aparelho e receba <b>alertas em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos) em qualquer <b>iPhone, iPad, Android ou PC</b>:
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:4px;">
         <div style="background:#fff; padding:8px; border-radius:12px; width:136px; height:136px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;">
@@ -1555,7 +1578,7 @@
     </div>
 
     <!-- 0B. CRIPTOGRAFIA AES-256-GCM & SENHA DE SINCRONIZAÇÃO PELA REDE -->
-    <div class="card" id="adm-sync-aes-card" style="border:2px solid #10b981; background:linear-gradient(180deg, #062118 0%, #071120 100%);">
+    <div data-ajuda="senha_rede" class="card" id="adm-sync-aes-card" style="border:2px solid #10b981; background:linear-gradient(180deg, #062118 0%, #071120 100%);">
       <div class="card-title" style="color:#34d399;">🔐 Criptografia AES-256-GCM & Senha de Sincronização pela Rede</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.5;">
         Todos os dados de pareamento, login pela rede e alertas em tempo real trafegam cifrados de ponta a ponta com <b>AES-256-GCM + PBKDF2-HMAC-SHA256 (100.000 iterações)</b>. Defina abaixo uma <b>Senha de Rede exclusiva</b> para proteger o acesso pelo Wi-Fi ou 4G:
@@ -1575,7 +1598,7 @@
     </div>
 
     <!-- 1. ACESSO LOCAL DIRETO (WI-FI DE CASA) -->
-    <div class="card" style="border: 2px solid #10b981; background:linear-gradient(180deg, #06231a 0%, #071120 100%);">
+    <div data-ajuda="wifi_casa" class="card" style="border: 2px solid #10b981; background:linear-gradient(180deg, #06231a 0%, #071120 100%);">
       <div class="card-title" style="color:#34d399;">🏠 1. Acesso Direto na Rede Wi-Fi de Casa (0ms / Sem Gastar Internet)</div>
       <div style="font-size:0.92rem; color:var(--text-muted); line-height:1.5;">
         Quando o seu celular ou notebook estiver conectado no <strong>mesmo Wi-Fi do netbook</strong>, acesse diretamente pelo IP local. Não consome internet e responde instantaneamente:
@@ -1597,7 +1620,7 @@
     </div>
 
     <!-- 2. TÚNEL RÁPIDO GRATUITO (SEM DOMÍNIO / 1 CLIQUE) -->
-    <div class="card" style="border: 2px solid var(--cyan); background:linear-gradient(180deg, #091a33 0%, #071120 100%);">
+    <div data-ajuda="tunel" class="card" style="border: 2px solid var(--cyan); background:linear-gradient(180deg, #091a33 0%, #071120 100%);">
       <div class="card-title" style="color:var(--cyan);">⚡ 2. Túnel Rápido Gratuito Cloudflare (100% Grátis / Sem Comprar Domínio)</div>
       <div style="font-size:0.92rem; color:var(--text-muted); line-height:1.5;">
         Cria um endereço público mundial seguro com certificado HTTPS oficial na hora. Ideal para ver as câmeras ou mandar recados quando estiver no trabalho ou na rua:
@@ -1630,7 +1653,7 @@
     </div>
 
     <!-- 3. TÚNEL COM DOMÍNIO PRÓPRIO (REGISTRO.BR / CLOUDFLARE DNS) -->
-    <div class="card" style="border: 2px solid var(--gold);">
+    <div data-ajuda="dominio" class="card" style="border: 2px solid var(--gold);">
       <div class="card-title" style="color:var(--gold);">🌐 3. Túnel com Domínio Próprio (Opcional — Para quem tem domínio no Registro.br)</div>
       <div style="font-size:0.92rem; color:var(--text-muted); line-height:1.5;">
         Se você já comprou um domínio próprio (ex: <code>jarvis.seusite.com.br</code> ou qualquer outro), digite-o abaixo para mapear:
@@ -1673,11 +1696,8 @@
   <!-- ABA 10: MISSÕES DE ROTINA & HÁBITOS (PILAR 1) -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-missoes">
-    <div class="card" style="border: 2px solid #38bdf8;">
+    <div data-ajuda="nova_missao" class="card" style="border: 2px solid #38bdf8;">
       <div class="card-title" style="color:#38bdf8;">➕ Criar Nova Missão de Rotina para o Campeão</div>
-      <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
-        As missões cadastradas aqui aparecem na prancheta de missões do Jarvis. Ao marcar cada missão como cumprida, o Campeão ganha moedas de ouro reais para o cofrinho e comemoração com confetes!
-      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
         <div>
           <label style="display:block; font-size:0.82rem; font-weight:700; color:#94a3b8; margin-bottom:4px;">Título da Missão:</label>
@@ -1715,7 +1735,7 @@
       </button>
     </div>
 
-    <div class="card">
+    <div data-ajuda="missoes_hoje" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
         <div>
           <div class="card-title" style="margin:0;">📋 Missões de Rotina Ativas & Status de Hoje</div>
@@ -1735,7 +1755,7 @@
   <!-- ABA 11: GALERIA DE ARTE DA LOUSA NEON (PILAR 2) -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-arte">
-    <div class="card" style="border: 2px solid #a855f7;">
+    <div data-ajuda="galeria" class="card" style="border: 2px solid #a855f7;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <div class="card-title" style="margin:0; color:#c084fc;">🎨 Galeria de Arte da Lousa Neon do Campeão</div>
@@ -1757,7 +1777,7 @@
   <!-- ABA 9: CONTROLE DE HARDWARE & ENERGIA (antiX Linux) -->
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-hardware">
-    <div class="card">
+    <div data-ajuda="wifi" class="card">
       <div class="card-title">📶 Conexão de Rede & Wi-Fi do Netbook (nmcli / netsh)</div>
       
       <!-- CARD DE CONEXÃO ATIVA EM DESTAQUE -->
@@ -1791,7 +1811,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div data-ajuda="volume" class="card">
       <div class="card-title">🔊 Áudio e Volume ALSA (amixer)</div>
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
         <div style="flex:1; min-width:200px;">
@@ -1805,7 +1825,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div data-ajuda="brilho" class="card">
       <div class="card-title">💡 Brilho da Tela e Filtro Noturno Circadiano</div>
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div>
@@ -1823,7 +1843,7 @@
       </div>
     </div>
 
-    <div class="card" style="border: 2px solid #ef4444;">
+    <div data-ajuda="energia" class="card" style="border: 2px solid #ef4444;">
       <div class="card-title" style="color:#ef4444;">⚙️ Modo Manutenção e Energia do Netbook</div>
       <div style="font-size:0.92rem; color:var(--text-muted); margin-bottom:12px;">
         Libere a área de trabalho do Linux para instalar softwares ou encerre o computador com segurança:
@@ -2186,10 +2206,10 @@
         const btnPause = document.getElementById('btn-pause-toggle');
         if (btnPause) {
           if (data.remote_paused) {
-            btnPause.textContent = '▶️ Retomar Tela do Netbook';
+            btnPause.textContent = '▶️ Voltar a tela';
             btnPause.className = 'btn btn-success';
           } else {
-            btnPause.textContent = '🍽️ Pausar Tela Agora';
+            btnPause.textContent = '⏸️ Pausar a tela';
             btnPause.className = 'btn btn-warning';
           }
         }
@@ -2197,10 +2217,10 @@
         const btnNight = document.getElementById('btn-night-toggle');
         if (btnNight) {
           if (data.night_mode) {
-            btnNight.textContent = '☀️ Desativar Modo Noturno';
+            btnNight.textContent = '☀️ Sair do modo sono';
             btnNight.className = 'btn btn-primary';
           } else {
-            btnNight.textContent = '🌙 Modo Noturno / Sono';
+            btnNight.textContent = '🌙 Modo sono';
             btnNight.className = 'btn btn-purple';
           }
         }
@@ -4357,7 +4377,19 @@
       }
     }
 
-    function limparFormLoja() {
+    function abrirEditorLoja(abrir) {
+      const ed = document.getElementById('adm-loja-editor');
+      const bt = document.getElementById('adm-loja-abrir');
+      if (!ed || !bt) return;
+      ed.style.display = abrir ? 'flex' : 'none';
+      bt.style.display = abrir ? 'none' : '';
+      if (abrir) {
+        const cartao = document.getElementById('adm-loja-card');
+        if (cartao) cartao.classList.remove('pp-fechado');
+        setTimeout(() => ed.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+      }
+    }
+    function limparFormLoja(manterAberto) {
       document.getElementById('adm-loja-id').value = '';
       document.getElementById('adm-loja-titulo').value = '';
       document.getElementById('adm-loja-preco').value = 20;
@@ -4368,7 +4400,7 @@
       document.getElementById('adm-loja-titulo').dataset.auto = '';
       definirTipoLoja('coisa');
       document.getElementById('adm-loja-form-titulo').textContent = '➕ Novo produto';
-      document.getElementById('adm-loja-cancelar').style.display = 'none';
+      if (!manterAberto) abrirEditorLoja(false);
       removerFotoLoja(); atualizarDicaPrecoLoja();
     }
     function editarProdutoLoja(id) {
@@ -4391,7 +4423,7 @@
       } else definirTipoLoja('coisa');
       definirFotoLoja(p.imagem || '');
       document.getElementById('adm-loja-form-titulo').textContent = '✏️ Editando produto';
-      document.getElementById('adm-loja-cancelar').style.display = 'flex';
+      abrirEditorLoja(true);
       atualizarDicaPrecoLoja();
       document.getElementById('adm-loja-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -4445,7 +4477,7 @@
         if (res.status === 401) { box.innerHTML = '<div style="color:#fbbf24; padding:14px;">🔒 Entre no painel com o PIN dos pais para ver os produtos.</div>'; return; }
         const d = await res.json();
         produtosLojaCache = (d && d.produtos) || [];
-        if (!produtosLojaCache.length) { box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:20px;">Nenhum produto ainda. Cadastre o primeiro acima!</div>'; return; }
+        if (!produtosLojaCache.length) { box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:20px;">Nenhum produto ainda. Toque em ➕ Cadastrar produto novo.</div>'; return; }
         const fotoOk = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || ''));
         const linkOk = u => /^https?:\/\//i.test(String(u || ''));
         box.innerHTML = produtosLojaCache.map(p => {
@@ -4495,7 +4527,7 @@
         const b = ev.target.closest('button[data-k]');
         if (!b) return;
         const [e, n, v, tipo] = IDEIAS_LOJA[+b.dataset.k];
-        limparFormLoja();
+        limparFormLoja(true);
         if (tipo === 'tempo') definirTipoLoja('tempo');
         document.getElementById('adm-loja-titulo').value = n;
         document.getElementById('adm-loja-preco').value = v;
@@ -4520,42 +4552,41 @@
           box.innerHTML = `
             <div style="background:#0b1d36; border:2px dashed #334155; border-radius:12px; padding:24px; text-align:center; color:#94a3b8;">
               <div style="font-size:2.5rem; margin-bottom:8px;">🎁</div>
-              <div style="font-size:1.1rem; font-weight:800; color:#fff; margin-bottom:6px;">Nenhum privilégio solicitado no momento</div>
-              <div style="font-size:0.9rem;">Assim que o seu filho resgatar um Tesouro Real com suas moedas no Jarvis, ele aparecerá aqui com destaque!</div>
+              <div style="font-size:1.1rem; font-weight:800; color:#fff; margin-bottom:6px;">Nenhum pedido ainda</div>
+              <div style="font-size:0.9rem;">Quando a criança comprar algo na Loja do app, o pedido aparece aqui.</div>
             </div>
           `;
           return;
         }
 
-        box.innerHTML = lista.map(item => {
+        const linhaPedido = (item) => {
           const isPendente = item.status === 'PENDENTE';
           const itemIdNum = parseInt(item.id, 10) || 0;
+          const foto = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(item.imagem || ''));
           return `
-            <div style="background:#0f172a; border:2px solid ${isPendente ? 'var(--gold)' : '#10b981'}; border-radius:12px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 4px 15px rgba(0,0,0,0.3);">
-              <div style="display:flex; align-items:center; gap:14px;">
-                ${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(item.imagem || '')) ? `<img src="${item.imagem}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:12px;" />` : `<div style="font-size:2.4rem;">${escHtml(item.icone || '🎁')}</div>`}
-                <div>
-                  <div style="font-size:1.1rem; font-weight:900; color:#fff;">${escHtml(item.titulo)}</div>
-                  <div style="font-size:0.85rem; color:#94a3b8;">
-                    Solicitado em: <strong>${escHtml(item.solicitado_em || 'Hoje')}</strong> • Custo: <strong>🪙 ${Number(item.custo_fichas || 0)} moedas</strong>
-                  </div>
-                  ${item.entregue_em ? `<div style="font-size:0.8rem; color:#34d399; margin-top:2px;">✅ Cumprido pelos pais em: ${escHtml(item.entregue_em)}</div>` : ''}
-                </div>
+            <div class="pp-pedido${isPendente ? ' pendente' : ''}">
+              <div class="pp-pedido-ico">${foto ? `<img src="${item.imagem}" alt="" />` : escHtml(item.icone || '🎁')}</div>
+              <div class="pp-pedido-txt">
+                <b>${escHtml(item.titulo)}</b>
+                <span>${Number(item.custo_fichas || 0)} moedas • pedido em ${escHtml(item.solicitado_em || 'hoje')}</span>
+                ${item.entregue_em ? `<span style="color:#34d399;">✅ Entregue em ${escHtml(item.entregue_em)}</span>` : ''}
               </div>
-              <div>
-                ${isPendente ? `
-                  <button type="button" class="btn btn-primary" style="background:#10b981; border-color:#059669; font-size:0.9rem; padding:8px 14px; white-space:nowrap;" onclick="marcarResgateEntregueAdmin(${itemIdNum})">
-                    ✅ Marcar como Entregue
-                  </button>
-                ` : `
-                  <span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid #10b981; border-radius:999px; padding:5px 12px; font-size:0.85rem; font-weight:800; white-space:nowrap;">
-                    ✓ ENTREGUE
-                  </span>
-                `}
-              </div>
+              ${isPendente ? `
+                <button type="button" class="btn btn-primary" style="background:#10b981; border-color:#059669; font-size:0.9rem; padding:8px 14px; white-space:nowrap;" onclick="marcarResgateEntregueAdmin(${itemIdNum})">✅ Entregue</button>
+              ` : ''}
             </div>
           `;
-        }).join('');
+        };
+        const pendentes = lista.filter(i => i.status === 'PENDENTE');
+        const entregues = lista.filter(i => i.status !== 'PENDENTE');
+        const MAX_ENTREGUES = 30;
+        box.innerHTML =
+          (pendentes.length
+            ? `<div style="font-weight:900; color:#facc15;">⏳ Para entregar (${pendentes.length})</div>` + pendentes.map(linhaPedido).join('')
+            : `<div style="background:#0b1d36; border:1.5px dashed #334155; border-radius:12px; padding:14px; text-align:center; color:#94a3b8;">✅ Nenhum pedido esperando entrega.</div>`) +
+          (entregues.length
+            ? `<details class="pp-entregues"><summary>✅ Já entregues (${entregues.length})</summary><div>${entregues.slice(0, MAX_ENTREGUES).map(linhaPedido).join('')}${entregues.length > MAX_ENTREGUES ? `<div style="color:#64748b; font-size:0.8rem; text-align:center;">Mostrando os ${MAX_ENTREGUES} mais recentes.</div>` : ''}</div></details>`
+            : '');
       } catch (e) {
         box.innerHTML = `<div style="color:#ef4444; padding:14px;">Erro ao carregar lista de resgates.</div>`;
       }
@@ -5129,6 +5160,167 @@
     carregarStatusWifiAdmin();
     setInterval(carregarEstadoGeral, 3000);
     setInterval(carregarRecados, 4000);
+  </script>
+  <!-- ===== Painel organizado: guia de cada tela, ℹ️ em cada cartão e cartões recolhíveis ===== -->
+  <div class="pp-ajuda-fundo" id="pp-ajuda" onclick="if(event.target===this) fecharAjudaPais()">
+    <div class="pp-ajuda-card" role="dialog" aria-modal="true" aria-labelledby="pp-ajuda-titulo">
+      <h3 id="pp-ajuda-titulo">Como usar</h3>
+      <h4>👉 Como usar</h4>
+      <ol id="pp-ajuda-usar"></ol>
+      <h4>⚙️ Como funciona</h4>
+      <p id="pp-ajuda-funciona"></p>
+      <button type="button" class="pp-ok" onclick="fecharAjudaPais()">Entendi 👍</button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var ABAS = {
+      status: { ico: '🏠', nome: 'Início', resumo: 'O resumo do dia e os atalhos que vocês mais usam.',
+        usar: ['Veja em "Hoje" quanto a criança leu, assistiu e ganhou.', 'Use as Ações rápidas para dar mais tempo de desenho, travar ou pausar a tela.', 'Mande um recado ou chame a criança para uma rotina (escovar, almoçar, dormir).', 'Toque no título de um cartão para abrir ou fechar.'],
+        funciona: 'Tudo aqui age na hora no aparelho da criança. Os números se atualizam sozinhos enquanto o painel está aberto.' },
+      missoes: { ico: '📋', nome: 'Missões', resumo: 'Tarefas do dia a dia que valem moedas.',
+        usar: ['Escreva a tarefa (ex.: Escovar os dentes).', 'Escolha quantas moedas vale e um ícone.', 'Toque em Adicionar.', 'Veja abaixo quais a criança já fez hoje.'],
+        funciona: 'Assim que você cria, aparece um aviso grande no app da criança e o Jarvis lê a missão em voz alta. Ela faz a tarefa, toca em "✓ Fiz!" e ganha as moedas. As missões ficam pendentes de novo no dia seguinte.' },
+      tesouros: { ico: '🛍️', nome: 'Loja e moedas', resumo: 'O que a criança pode comprar com as moedas que ganha.',
+        usar: ['Em Produtos da loja, toque em ➕ Novo produto.', 'Dê um nome, um preço em moedas e escolha uma figura ou foto.', 'Pode ser uma coisa, um passeio ou tempo de tela.', 'Quando a criança comprar, o pedido aparece em Pedidos: entregue e toque em ✅ Entregue.'],
+        funciona: 'A criança ganha moedas com missões, jogos e leitura. Na Loja do app ela vê os seus produtos e compra sozinha: as moedas saem do saldo dela e você recebe um alerta 🔔. Tempo de tela entra na hora, sem você precisar fazer nada.' },
+      midia: { ico: '⏱️', nome: 'Tempo de tela e apps', resumo: 'Quanto tempo de desenho e quais apps a criança pode usar.',
+        usar: ['Em Desenhos, escolha o horário e os minutos por dia e toque em Salvar.', 'Em Apps do celular, toque em Carregar apps e escolha quais a criança pode abrir e por quantos minutos.', 'Bloquear anúncios e Travar Configurações são opcionais.'],
+        funciona: 'Quando o tempo acaba, o Jarvis avisa em voz alta e volta para a tela da criança. Para dar tempo extra, use as Ações rápidas do Início ou venda tempo na Loja.' },
+      arte: { ico: '🎨', nome: 'Galeria', resumo: 'Os desenhos que a criança fez e mandou para vocês.',
+        usar: ['Abra para ver os desenhos novos.', 'Se o último não aparecer, toque em Atualizar.'],
+        funciona: 'Na lousa do app, quando a criança toca em "📸 Mandar desenho", o desenho é salvo aqui e você recebe um alerta.' },
+      livros: { ico: '📚', nome: 'Histórias', resumo: 'Criar histórias novas e ver a estante da criança.',
+        usar: ['Escolha uma lição (coragem, paciência, gratidão…).', 'Toque em Gerar história.', 'A história nova aparece na estante do app.'],
+        funciona: 'O Jarvis usa a inteligência artificial configurada para escrever uma história curta e ilustrada sobre a lição escolhida.' },
+      perfil: { ico: '👦', nome: 'Criança e voz', resumo: 'O nome da criança e a voz do Jarvis.',
+        usar: ['Escreva o nome do jeito que o Jarvis deve chamar.', 'Escolha uma voz e toque em Salvar.'],
+        funciona: 'O Jarvis usa esse nome nas conversas e nos jogos, e a voz escolhida em tudo o que fala.' },
+      ia: { ico: '🧠', nome: 'Inteligência (IA)', resumo: 'Qual "cérebro" o Jarvis usa para conversar.',
+        usar: ['Toque em um provedor para ativá-lo.', 'Se ele pedir uma chave, cole a chave da sua conta e toque em Testar.', 'Se não souber o que é, deixe como está.'],
+        funciona: 'A IA é usada nas conversas livres com o Jarvis e para criar histórias. Jogos, missões e loja funcionam mesmo sem IA.' },
+      remoto: { ico: '📡', nome: 'Acesso de outro aparelho', resumo: 'Controlar o Jarvis pelo seu celular, em casa ou fora.',
+        usar: ['Em casa: aponte a câmera do seu celular para o QR Code e instale o app dos Pais.', 'Fora de casa: abra "Fora de casa", toque em Iniciar e abra o link no seu celular.', 'Domínio próprio só serve se você já tiver um.'],
+        funciona: 'No mesmo Wi-Fi o acesso é direto e não gasta internet. O link grátis (https) funciona de qualquer lugar enquanto estiver ligado. Você não precisa comprar domínio.' },
+      hardware: { ico: '💻', nome: 'Aparelho e energia', resumo: 'Wi-Fi, volume, brilho e desligar.',
+        usar: ['Ajuste o volume e o brilho com as barras.', 'Ligue a luz noturna à noite para descansar os olhos.', 'Use Manutenção só para reiniciar ou desligar.'],
+        funciona: 'Estes controles valem para o netbook ou PC onde o Jarvis está instalado. No celular Android, use os ajustes do próprio aparelho.' },
+      diag: { ico: '🛠️', nome: 'Problemas e registros', resumo: 'Para quando algo não funcionar.',
+        usar: ['Veja se há erros recentes.', 'Se o Jarvis não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
+        funciona: 'Nada aqui muda o que a criança vê. É só para conferir e consertar.' }
+    };
+    var CARTOES = {
+      resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
+      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min: dá mais tempo de desenho agora.', 'Acabar o desenho: zera os minutos de desenho de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa o Jarvis em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'O recado aparece como um envelope brilhante no app e o Jarvis avisa a criança. Abaixo você vê se ela já abriu.' },
+      chamar: { t: '⏰ Chamar para uma rotina', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, almoço, dormir).', 'Ou escreva um recado e toque em Soar.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e o Jarvis chama em voz alta.' },
+      linha: { t: '🕒 O que a criança fez hoje', recolher: true, usar: ['Toque em Atualizar para ver o mais recente.'], funciona: 'Lista o que aconteceu hoje: missões feitas, compras, livros e desenhos.' },
+      habitos: { t: '📈 Progresso nos hábitos', recolher: true, usar: ['Só olhar.'], funciona: 'Mostra como a criança está em leitura, higiene, fala e alimentação, com base no que ela faz no app.' },
+      fala: { t: '🗣️ Treino de fala', recolher: true, usar: ['Veja quantas palavras a criança treinou.', 'Toque em Atualizar para ver o mais recente.'], funciona: 'Nos jogos de falar, cada palavra dita certo vale moedas. Aqui aparece o progresso.' },
+      nova_missao: { t: '➕ Nova missão', usar: ['Escreva a tarefa e um detalhe curto.', 'Escolha as moedas e o ícone.', 'Toque em Adicionar.'], funciona: 'A missão aparece no app da criança na hora, com um aviso grande e a voz do Jarvis.' },
+      missoes_hoje: { t: '📋 Missões de hoje', usar: ['Veja quais estão ⏳ pendentes e quais ✅ foram feitas.', 'Toque na 🗑️ para apagar uma missão.'], funciona: 'Quando a criança toca em "✓ Fiz!", a missão fica concluída aqui e ela ganha as moedas.' },
+      galeria: { t: '🎨 Desenhos da criança', usar: ['Toque em Atualizar para ver os novos.'], funciona: 'Os desenhos chegam quando a criança toca em "📸 Mandar desenho" na lousa.' },
+      moedas: { t: '🪙 Moedas da criança', usar: ['Veja o saldo.', 'Use os botões +5, +10 e +15 para dar moedas por algo bom que ela fez fora do app.'], funciona: 'As moedas são usadas na Loja do app para comprar o que vocês cadastrarem.' },
+      pedidos: { t: '📦 Pedidos da loja', usar: ['Os pedidos novos ficam no topo, com borda amarela.', 'Entregue para a criança e toque em ✅ Entregue.'], funciona: 'Quando a criança compra uma coisa ou passeio, o pedido aparece aqui. Tempo de tela já entra entregue. Os pedidos antigos ficam guardados em "Já entregues".' },
+      produtos: { t: '🛍️ Produtos da loja', usar: ['Toque em ➕ Novo produto.', 'Escolha: coisa/passeio ou tempo de tela.', 'Dê nome, preço e figura e toque em Salvar.', 'Use ✏️ Editar, Esconder ou 🗑️ na lista.'], funciona: 'A criança vê os produtos com figura e preço na Loja do app. Os produtos escondidos não aparecem para ela.' },
+      desenhos: { t: '🎬 Desenhos (YouTube Kids e Netflix)', usar: ['Escolha o horário de início e fim.', 'Escolha os minutos por dia.', 'Toque em Salvar.'], funciona: 'Fora do horário ou sem minutos, os desenhos ficam trancados. Se "exigir leitura" estiver marcado, a criança precisa ler um livro antes.' },
+      apps: { t: '📱 Apps do celular', usar: ['Toque em 🔄 Carregar apps do celular.', 'Em Todos, libere os apps que a criança pode usar.', 'Em Liberados, escolha os minutos de cada um.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos o Jarvis avisa, e no fim volta para o Jarvis.' },
+      anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['Toque em AdGuard Família (recomendado).', 'Siga o passo a passo que aparece.'], funciona: 'Bloqueia anúncios e sites impróprios no celular todo, inclusive dentro dos jogos, usando o DNS privado do Android.' },
+      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ative a opção e dê as permissões pedidas.'], funciona: 'Ao tentar abrir Configurações, Play Store, APKPure ou o instalador, o celular pede o PIN dos pais.' },
+      nova_hist: { t: '✨ Criar história nova', usar: ['Escolha a lição.', 'Toque em Gerar história e espere alguns segundos.'], funciona: 'A IA escreve a história e ela vai para a estante do app.' },
+      estante: { t: '📚 Estante da criança', usar: ['Veja as histórias disponíveis.', 'Apague as que não quiser mais.'], funciona: 'Estas são as histórias que a criança vê em Ler → Histórias.' },
+      perfil: { t: '👦 Nome e voz', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.'], funciona: 'O Jarvis passa a chamar a criança por esse nome e a falar com essa voz.' },
+      ia: { t: '🧠 Cérebro do Jarvis', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },
+      app_pais: { t: '📲 App dos Pais no seu celular', usar: ['Aponte a câmera do seu celular para o QR Code.', 'Abra o link e instale o app dos Pais.', 'Ative as notificações no sino 🔔.'], funciona: 'Com o app dos Pais você controla tudo e recebe alertas (compras, tempo esgotado, livros lidos) sem pegar o aparelho da criança.' },
+      senha_rede: { t: '🔐 Senha da rede', recolher: true, usar: ['Toque em Gerar senha (ou escreva uma).', 'Salve e use a mesma senha no app dos Pais.'], funciona: 'Protege o acesso feito de outro aparelho. Os dados viajam criptografados.' },
+      wifi_casa: { t: '🏠 Em casa (mesmo Wi-Fi)', recolher: true, usar: ['Conecte seu celular no mesmo Wi-Fi.', 'Toque em Copiar e abra o link no seu celular.'], funciona: 'Acesso direto e rápido, sem gastar internet.' },
+      tunel: { t: '🌍 Fora de casa (link grátis)', recolher: true, usar: ['Toque em Iniciar.', 'Copie o link https e abra no seu celular.', 'Toque em Parar quando não precisar mais.'], funciona: 'Cria um link seguro que funciona de qualquer lugar enquanto estiver ligado. Não precisa comprar domínio.' },
+      dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Escreva o domínio, gere a configuração e copie a entrada CNAME para o seu provedor.'], funciona: 'Deixa um endereço fixo com o seu domínio. Não é obrigatório: o link grátis já funciona.' },
+      wifi: { t: '📶 Wi-Fi', usar: ['Veja a rede conectada.', 'Toque em Escanear para ver outras redes e conectar.'], funciona: 'Vale para o netbook ou PC do Jarvis.' },
+      volume: { t: '🔊 Volume', usar: ['Arraste a barra.', 'Toque em Mudo para silenciar.'], funciona: 'Muda o volume do netbook ou PC do Jarvis.' },
+      brilho: { t: '💡 Brilho e luz noturna', usar: ['Arraste a barra de brilho.', 'À noite, ative a luz noturna.'], funciona: 'A luz noturna deixa a tela mais amarelada e cansa menos os olhos.' },
+      energia: { t: '⚙️ Manutenção e desligar', recolher: true, usar: ['Reiniciar ou Desligar com segurança.', 'Liberar área de trabalho só para manutenção.'], funciona: 'Liberar a área de trabalho tira o modo criança até reiniciar. Use com cuidado.' },
+      saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja bateria, cérebro (IA) e erros recentes.'], funciona: 'Se aparecer erro, veja os Registros logo abaixo.' },
+      micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar microfone.', 'Se estiver bloqueado, siga os passos que aparecem.'], funciona: 'O navegador só libera o microfone com permissão. Este teste mostra se o Jarvis consegue ouvir.' },
+      logs: { t: '📋 Registros', recolher: true, usar: ['Filtre por Erros para achar problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Jarvis. Serve para descobrir o que deu errado.' }
+    };
+    var ORDEM_INICIO = ['resumo', 'acoes', 'recados', 'chamar', 'linha', 'habitos', 'fala'];
+    var ORDEM_LOJA = ['moedas', 'pedidos', 'produtos'];
+    var CHAVE = 'pp_cartoes_abertos';
+
+    function lerEstado() { try { return JSON.parse(localStorage.getItem(CHAVE) || '{}') || {}; } catch (e) { return {}; } }
+    function salvarEstado(est) { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch (e) {} }
+
+    function abrirAjuda(info) {
+      if (!info) return;
+      document.getElementById('pp-ajuda-titulo').textContent = info.titulo;
+      var ol = document.getElementById('pp-ajuda-usar');
+      ol.innerHTML = '';
+      (info.usar || []).forEach(function (passo) { var li = document.createElement('li'); li.textContent = passo; ol.appendChild(li); });
+      document.getElementById('pp-ajuda-funciona').textContent = info.funciona || '';
+      document.getElementById('pp-ajuda').classList.add('ativo');
+    }
+    window.fecharAjudaPais = function () { document.getElementById('pp-ajuda').classList.remove('ativo'); };
+    window.abrirAjudaPais = function (chave) {
+      if (ABAS[chave]) { var a = ABAS[chave]; abrirAjuda({ titulo: a.ico + ' ' + a.nome, usar: a.usar, funciona: a.funciona }); return; }
+      var c = CARTOES[chave]; if (c) abrirAjuda({ titulo: c.t, usar: c.usar, funciona: c.funciona });
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') window.fecharAjudaPais(); });
+
+    function reordenar(paneId, ordem) {
+      var pane = document.getElementById(paneId); if (!pane) return;
+      var cartoes = ordem.map(function (k) { return pane.querySelector('.card[data-ajuda="' + k + '"]'); }).filter(Boolean);
+      if (!cartoes.length) return;
+      var ancora = document.createComment('ordem');
+      pane.insertBefore(ancora, cartoes[0]);
+      cartoes.forEach(function (c) { pane.insertBefore(c, ancora); });
+      pane.removeChild(ancora);
+    }
+
+    function montarCartao(card, estado) {
+      var chave = card.getAttribute('data-ajuda'); var info = CARTOES[chave];
+      if (!info || card.querySelector(':scope > .pp-cab')) return;
+      var orig = card.querySelector('.card-title'); if (orig) orig.classList.add('pp-titulo-orig');
+      var cab = document.createElement('div'); cab.className = 'pp-cab';
+      var tit = document.createElement('div'); tit.className = 'pp-cab-tit'; tit.textContent = info.t;
+      var bi = document.createElement('button'); bi.type = 'button'; bi.className = 'pp-info'; bi.textContent = 'i';
+      bi.setAttribute('aria-label', 'Como usar: ' + info.t); bi.title = 'Como usar e como funciona';
+      bi.addEventListener('click', function (e) { e.stopPropagation(); window.abrirAjudaPais(chave); });
+      var seta = document.createElement('span'); seta.className = 'pp-seta'; seta.textContent = '▼';
+      cab.appendChild(tit); cab.appendChild(bi); cab.appendChild(seta);
+      card.insertBefore(cab, card.firstChild);
+      var aberto = Object.prototype.hasOwnProperty.call(estado, chave) ? estado[chave] : !info.recolher;
+      card.classList.toggle('pp-fechado', !aberto);
+      cab.addEventListener('click', function () {
+        var fechar = !card.classList.contains('pp-fechado');
+        card.classList.toggle('pp-fechado', fechar);
+        var est = lerEstado(); est[chave] = !fechar; salvarEstado(est);
+      });
+    }
+
+    function montarIntro(abaId) {
+      var pane = document.getElementById('pane-' + abaId); var a = ABAS[abaId];
+      if (!pane || !a || pane.querySelector(':scope > .pp-intro')) return;
+      var intro = document.createElement('div'); intro.className = 'pp-intro';
+      intro.innerHTML = '<div class="pp-intro-ico"></div><div class="pp-intro-txt"><b></b><span></span></div>' +
+        '<button type="button" class="pp-guia">ℹ️ Como usar</button>';
+      intro.querySelector('.pp-intro-ico').textContent = a.ico;
+      intro.querySelector('b').textContent = a.nome;
+      intro.querySelector('span').textContent = a.resumo;
+      intro.querySelector('.pp-guia').addEventListener('click', function () { window.abrirAjudaPais(abaId); });
+      pane.insertBefore(intro, pane.firstChild);
+    }
+
+    function iniciar() {
+      reordenar('pane-status', ORDEM_INICIO);
+      reordenar('pane-tesouros', ORDEM_LOJA);
+      var estado = lerEstado();
+      document.querySelectorAll('.card[data-ajuda]').forEach(function (c) { montarCartao(c, estado); });
+      Object.keys(ABAS).forEach(montarIntro);
+    }
+    window.PainelPaisGuia = { ABAS: ABAS, CARTOES: CARTOES, abrir: function (k) { window.abrirAjudaPais(k); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  })();
   </script>
 </body>
 </html>
