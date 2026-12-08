@@ -438,3 +438,21 @@ def test_tts_android_edge_tts_atualizado_e_ponte_pais():
     voz_py = _ler("voz_jarvis.py")
     assert "SSL_CERT_FILE" in voz_py
     assert "ssl.create_default_context" in voz_py
+
+
+def test_compatibilidade_universal_qualquer_celular():
+    from ai_edge_engine import EdgeAIEngine
+
+    gradle = _ler("deploy", "android_app", "app", "build.gradle")
+    assert '"arm64-v8a", "armeabi-v7a"' in gradle
+
+    emb_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "EmbeddedPythonServer.java")
+    assert "wakeLock.acquire(45000L)" in emb_java
+
+    lock_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AppLockMonitorService.java")
+    for pkg in ("com.android.settings", "com.miui.securitycenter", "com.samsung.android.lool", "com.coloros.safecenter", "com.oplus.safecenter", "com.vivo.permissionmanager"):
+        assert pkg in lock_java
+
+    st = EdgeAIEngine().obter_status()
+    assert "Redmi" not in st["otimizado_para"]
+    assert "ram_total_mb" in st and "threads_recomendadas" in st and "modelo_recomendado" in st

@@ -88,13 +88,16 @@ class EdgeAIEngine:
         ]
 
     def obter_pasta_modelos(self) -> str:
-        """Retorna a pasta padrão para arquivos .gguf no celular Android ou PC."""
+        """Retorna a pasta padrão gravável para arquivos .gguf em qualquer celular Android (7-15+) ou PC."""
         candidatos = []
-        if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
-            candidatos.append("/sdcard/Android/data/br.com.jarviskids.os/files/models")
+        ext_dir = os.environ.get("JARVIS_EXTERNAL_MODELS_DIR")
+        if ext_dir:
+            candidatos.append(ext_dir)
         data_dir = os.environ.get("JARVIS_DATA_DIR")
         if data_dir:
             candidatos.append(os.path.join(data_dir, "models"))
+        if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
+            candidatos.append("/sdcard/Android/data/br.com.jarviskids.os/files/models")
         candidatos.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
         for pasta in candidatos:
             try:
@@ -108,8 +111,9 @@ class EdgeAIEngine:
         """Lista os arquivos .gguf já presentes localmente no dispositivo."""
         pastas = []
         for p in (
-            "/sdcard/Android/data/br.com.jarviskids.os/files/models",
+            os.environ.get("JARVIS_EXTERNAL_MODELS_DIR") or "",
             os.path.join(os.environ.get("JARVIS_DATA_DIR") or "", "models"),
+            "/sdcard/Android/data/br.com.jarviskids.os/files/models",
             os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"),
         ):
             if p and p not in pastas and os.path.isdir(p):
@@ -334,9 +338,41 @@ class EdgeAIEngine:
                 "reply": self._resposta_ludica_deterministica(pergunta, nome_crianca),
             }
 
+    def _detectar_perfil_hardware(self) -> dict:
+        """Detecta RAM e CPU do dispositivo atual para adaptar threads e recomendação de modelo."""
+        ram_mb = 0
+        try:
+            if os.path.isfile("/proc/meminfo"):
+                with open("/proc/meminfo", "r", encoding="utf-8", errors="ignore") as f:
+                    for linha in f:
+                        if linha.startswith("MemTotal:"):
+                            kb = int(re.findall(r"\d+", linha)[0])
+                            ram_mb = round(kb / 1024)
+                            break
+        except Exception:
+            ram_mb = 0
+        cpus = os.cpu_count() or 4
+        threads = max(2, min(4, cpus // 2 if cpus >= 4 else cpus))
+        arch = platform.machine() or "arm64"
+        if ram_mb and ram_mb < 3600:
+            rec_model = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+        elif ram_mb and ram_mb < 5200:
+            rec_model = "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        else:
+            rec_model = "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        ram_txt = f"{round(ram_mb / 1024.0, 1)} GB RAM" if ram_mb else "RAM adaptativa"
+        return {
+            "ram_total_mb": ram_mb,
+            "cpus": cpus,
+            "threads_recomendadas": threads,
+            "modelo_recomendado": rec_model,
+            "otimizado_para": f"{arch} ({ram_txt} • -c 512 -t {threads}) / Economia de Bateria",
+        }
+
     def obter_status(self):
         """Retorna informações de diagnóstico sobre o motor de IA de borda e llama.cpp local."""
         modelos = self.detectar_modelos_gguf()
+        hw = self._detectar_perfil_hardware()
         llama_online = False
         try:
             u_base = self.llama_endpoint.split("/v1/")[0].rstrip("/")
@@ -347,7 +383,7 @@ class EdgeAIEngine:
         return {
             "ok": True,
             "tflite_ativo": self.tflite_ativo,
-            "motor": "llama_cpp_arm64_edge" if llama_online else ("edge_economia_ram" if self.llama_pausado else "edge_local_celular"),
+            "motor": "llama_cpp_arm_edge" if llama_online else ("edge_economia_ram" if self.llama_pausado else "edge_local_celular"),
             "llama_online": llama_online,
             "llama_endpoint": self.llama_endpoint,
             "llama_modelo": self.llama_model,
@@ -359,8 +395,11 @@ class EdgeAIEngine:
             "pasta_modelos": self.obter_pasta_modelos(),
             "download_gguf": dict(self._download_estado),
             "arquitetura": platform.machine() or "arm64",
+            "ram_total_mb": hw["ram_total_mb"],
+            "threads_recomendadas": hw["threads_recomendadas"],
+            "modelo_recomendado": hw["modelo_recomendado"],
             "classes_suportadas": len(self.classes_desenho),
-            "otimizado_para": "Redmi Note 8 Pro (Helio G90T ARM64, -c 512 -t 4) / Low-Power Edge",
+            "otimizado_para": hw["otimizado_para"],
         }
 
     def classificar_desenho_base64(self, imagem_base64: str) -> dict:

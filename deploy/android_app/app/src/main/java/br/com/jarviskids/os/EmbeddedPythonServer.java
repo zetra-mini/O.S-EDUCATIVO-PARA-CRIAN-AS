@@ -49,7 +49,7 @@ public final class EmbeddedPythonServer {
                         PowerManager pm = (PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
                         if (pm != null && wakeLock == null) {
                             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "JarvisKidsOS::ServerWakeLock");
-                            wakeLock.acquire();
+                            wakeLock.acquire(45000L);
                         }
                     } catch (Exception ignored) {
                     }

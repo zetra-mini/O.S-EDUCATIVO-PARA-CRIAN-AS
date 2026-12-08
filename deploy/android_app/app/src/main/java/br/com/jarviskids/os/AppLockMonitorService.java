@@ -60,6 +60,9 @@ public class AppLockMonitorService extends Service {
             "com.miui.securitycenter",
             "com.samsung.android.lool",
             "com.coloros.safecenter",
+            "com.oplus.safecenter",
+            "com.oneplus.security",
+            "com.vivo.permissionmanager",
             "com.huawei.systemmanager",
             // Lojas de aplicativos (incluindo APKPure e Play Store)
             "com.apkpure.aegon",
@@ -71,6 +74,7 @@ public class AppLockMonitorService extends Service {
             // Instaladores de pacotes (evita instalar/desinstalar apps sem os pais)
             "com.android.packageinstaller",
             "com.google.android.packageinstaller",
+            "com.miui.packageinstaller",
             "com.miui.global.packageinstaller",
             "com.samsung.android.packageinstaller"
     )));
