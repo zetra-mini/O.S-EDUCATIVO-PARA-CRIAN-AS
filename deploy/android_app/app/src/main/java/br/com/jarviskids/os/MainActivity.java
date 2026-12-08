@@ -193,8 +193,9 @@ public class MainActivity extends Activity {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (isKioskRestritoAtivo() && isTelaLigada()) {
-            // Bloqueia saída pelos botões inferiores (Home / Telas Abertas) sem bloquear a barra superior (Wi-Fi)
-            reafirmarFocoKiosk();
+            // Não puxa cegamente de volta para permitir que Configurações abra o modal de PIN dos pais;
+            // dispara verificação rápida (250ms): Configurações -> pede PIN; qualquer outro app não liberado -> volta ao Lumi!
+            AppLockMonitorService.verificarEmBreve(250L);
         }
     }
 

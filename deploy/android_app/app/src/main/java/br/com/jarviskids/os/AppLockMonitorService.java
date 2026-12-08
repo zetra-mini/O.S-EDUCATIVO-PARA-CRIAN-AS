@@ -93,6 +93,7 @@ public class AppLockMonitorService extends Service {
     )));
 
     private static volatile boolean rodando = false;
+    private static volatile AppLockMonitorService instanciaAtiva = null;
     private static volatile long liberadoAteElapsedMs = 0L;
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
@@ -172,6 +173,14 @@ public class AppLockMonitorService extends Service {
 
     public static boolean isLiberadoTemporariamente() {
         return SystemClock.elapsedRealtime() < liberadoAteElapsedMs;
+    }
+
+    public static void verificarEmBreve(long atrasoMs) {
+        AppLockMonitorService inst = instanciaAtiva;
+        if (inst != null && rodando && inst.telaLigada) {
+            inst.handler.removeCallbacksAndMessages(null);
+            inst.handler.postDelayed(inst::verificarPrimeiroPlano, Math.max(120L, atrasoMs));
+        }
     }
 
     private static boolean isModoKioskAtivo(Context ctx) {
@@ -265,6 +274,7 @@ public class AppLockMonitorService extends Service {
             startForeground(NOTIF_ID, n);
         }
         rodando = true;
+        instanciaAtiva = this;
         handler.removeCallbacksAndMessages(null);
         if (telaLigada) {
             handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS_ATIVO);
