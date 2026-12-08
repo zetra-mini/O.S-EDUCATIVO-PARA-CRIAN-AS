@@ -7,12 +7,14 @@ Utiliza tflite-runtime com aceleração XNNPACK e rotinas inteiras INT8 sem GPU.
 ==============================================================================
 """
 
-import os
-import re
-import math
 import base64
 import io
 import json
+import math
+import os
+import platform
+import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +24,23 @@ LLAMA_LOCAL_MODEL = os.environ.get("JARVIS_LLAMA_MODEL", "qwen2.5-1.5b-instruct-
 LLAMA_MAX_TOKENS = 60
 LLAMA_TEMPERATURE = 0.45
 LLAMA_TIMEOUT_SEC = 6
+LLAMA_MODELOS_DISPONIVEIS = {
+    "qwen2.5-1.5b-instruct-q4_k_m.gguf": {
+        "nome": "Qwen 2.5 1.5B Instruct (Q4_K_M)",
+        "tamanho_mb": 1066,
+        "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    },
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+        "nome": "Qwen 2.5 0.5B Instruct Ultra-Leve (Q4_K_M)",
+        "tamanho_mb": 469,
+        "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    },
+    "Llama-3.2-1B-Instruct-Q4_K_M.gguf": {
+        "nome": "Llama 3.2 1B Instruct (Q4_K_M)",
+        "tamanho_mb": 770,
+        "url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    },
+}
 LLAMA_SYSTEM_PROMPT_4ANOS = (
     "Você é o JARVIS, um robô amigo carinhoso para uma criança de 4 anos. "
     "Responda em português do Brasil com palavras simples, alegres e seguras, em no máximo 2 frases curtas."
@@ -52,10 +71,134 @@ class EdgeAIEngine:
         self.llama_timeout = LLAMA_TIMEOUT_SEC
         self.llama_pausado = False
         self._ultimo_down_ts = 0.0
+        self._download_lock = threading.Lock()
+        self._download_estado = {
+            "em_andamento": False,
+            "modelo": "",
+            "progresso_pct": 0,
+            "baixados_mb": 0.0,
+            "total_mb": 0.0,
+            "erro": "",
+            "concluido": False,
+        }
         self.classes_desenho = [
             "sol", "coracao", "estrela", "casa", "carro",
             "peixe", "flor", "arvore", "dinossauro", "lua", "bola"
         ]
+
+    def obter_pasta_modelos(self) -> str:
+        """Retorna a pasta padrão para arquivos .gguf no celular Android ou PC."""
+        candidatos = []
+        if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
+            candidatos.append("/sdcard/Android/data/br.com.jarviskids.os/files/models")
+        data_dir = os.environ.get("JARVIS_DATA_DIR")
+        if data_dir:
+            candidatos.append(os.path.join(data_dir, "models"))
+        candidatos.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
+        for pasta in candidatos:
+            try:
+                os.makedirs(pasta, exist_ok=True)
+                return pasta
+            except OSError:
+                continue
+        return os.path.dirname(os.path.abspath(__file__))
+
+    def detectar_modelos_gguf(self) -> list:
+        """Lista os arquivos .gguf já presentes localmente no dispositivo."""
+        pastas = []
+        for p in (
+            "/sdcard/Android/data/br.com.jarviskids.os/files/models",
+            os.path.join(os.environ.get("JARVIS_DATA_DIR") or "", "models"),
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"),
+        ):
+            if p and p not in pastas and os.path.isdir(p):
+                pastas.append(p)
+        encontrados = []
+        vistos = set()
+        for pasta in pastas:
+            try:
+                for nome in sorted(os.listdir(pasta)):
+                    if nome.lower().endswith(".gguf") and nome not in vistos:
+                        vistos.add(nome)
+                        arq = os.path.join(pasta, nome)
+                        mb = round(os.path.getsize(arq) / (1024 * 1024), 1)
+                        encontrados.append({"nome": nome, "caminho": arq, "tamanho_mb": mb})
+            except OSError:
+                continue
+        return encontrados
+
+    def iniciar_download_modelo_gguf(self, modelo_nome: str = "") -> dict:
+        """Baixa o arquivo .gguf selecionado em segundo plano diretamente no aparelho da criança."""
+        chave = (modelo_nome or self.llama_model or LLAMA_LOCAL_MODEL).strip()
+        info = LLAMA_MODELOS_DISPONIVEIS.get(chave)
+        if not info:
+            chave = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+            info = LLAMA_MODELOS_DISPONIVEIS[chave]
+
+        with self._download_lock:
+            if self._download_estado["em_andamento"]:
+                return {"ok": True, "ja_em_andamento": True, **self._download_estado}
+            pasta = self.obter_pasta_modelos()
+            destino = os.path.join(pasta, chave)
+            if os.path.isfile(destino) and os.path.getsize(destino) > 50 * 1024 * 1024:
+                return {
+                    "ok": True,
+                    "concluido": True,
+                    "modelo": chave,
+                    "caminho": destino,
+                    "progresso_pct": 100,
+                }
+            self._download_estado = {
+                "em_andamento": True,
+                "modelo": chave,
+                "progresso_pct": 1,
+                "baixados_mb": 0.0,
+                "total_mb": float(info["tamanho_mb"]),
+                "erro": "",
+                "concluido": False,
+                "destino": destino,
+            }
+
+        def _worker():
+            tmp_path = destino + ".part"
+            try:
+                req = urllib.request.Request(info["url"], headers={"User-Agent": "JarvisKidsOS/6.1"})
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    total = int(resp.headers.get("Content-Length") or 0)
+                    baixado = 0
+                    with open(tmp_path, "wb") as f:
+                        while True:
+                            bloco = resp.read(256 * 1024)
+                            if not bloco:
+                                break
+                            f.write(bloco)
+                            baixado += len(bloco)
+                            pct = int((baixado * 100) / total) if total > 0 else 0
+                            with self._download_lock:
+                                self._download_estado["baixados_mb"] = round(baixado / (1024 * 1024), 1)
+                                if total > 0:
+                                    self._download_estado["total_mb"] = round(total / (1024 * 1024), 1)
+                                    self._download_estado["progresso_pct"] = min(99, pct)
+                if os.path.exists(destino):
+                    os.remove(destino)
+                os.replace(tmp_path, destino)
+                with self._download_lock:
+                    self._download_estado["em_andamento"] = False
+                    self._download_estado["progresso_pct"] = 100
+                    self._download_estado["concluido"] = True
+            except Exception as exc:
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except OSError:
+                    pass
+                with self._download_lock:
+                    self._download_estado["em_andamento"] = False
+                    self._download_estado["erro"] = str(exc)[:140]
+
+        t = threading.Thread(target=_worker, daemon=True, name="JarvisGGUFDownload")
+        t.start()
+        return {"ok": True, **self._download_estado}
 
     def pausar_llama_para_app_externo(self) -> dict:
         """Marca o llama-server local como pausado para preservar RAM ao abrir YouTube Kids/Netflix/jogos."""
@@ -141,8 +284,9 @@ class EdgeAIEngine:
             method="POST",
         )
         t0 = time.monotonic()
+        timeout_efetivo = 2 if forcar_probe else self.llama_timeout
         try:
-            with urllib.request.urlopen(req, timeout=self.llama_timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout_efetivo) as resp:
                 if resp.status != 200:
                     raise RuntimeError(f"HTTP {resp.status}")
                 body = json.loads(resp.read().decode("utf-8", errors="ignore"))
@@ -164,27 +308,46 @@ class EdgeAIEngine:
             }
         except Exception as exc:
             self._ultimo_down_ts = time.monotonic()
+            bruto = str(exc)
+            # Evita expor erros crus de socket ([Errno 111] / WinError 10061) no Painel dos Pais
+            if "111" in bruto or "10061" in bruto or "refused" in bruto.lower():
+                motivo_limpo = "llama_server_desligado"
+            else:
+                motivo_limpo = bruto[:120]
             return {
                 "ok": False,
                 "engine": "edge_deterministico",
-                "motivo": str(exc)[:120],
+                "motivo": motivo_limpo,
                 "reply": self._resposta_ludica_deterministica(pergunta, nome_crianca),
             }
 
     def obter_status(self):
         """Retorna informações de diagnóstico sobre o motor de IA de borda e llama.cpp local."""
+        modelos = self.detectar_modelos_gguf()
+        llama_online = False
+        try:
+            u_base = self.llama_endpoint.split("/v1/")[0].rstrip("/")
+            with urllib.request.urlopen(f"{u_base}/health", timeout=0.6) as r:
+                llama_online = (r.status == 200)
+        except Exception:
+            llama_online = False
         return {
             "ok": True,
             "tflite_ativo": self.tflite_ativo,
-            "motor": "llama_cpp_arm64_edge" if not self.llama_pausado else "edge_economia_ram",
+            "motor": "llama_cpp_arm64_edge" if llama_online else ("edge_economia_ram" if self.llama_pausado else "edge_local_celular"),
+            "llama_online": llama_online,
             "llama_endpoint": self.llama_endpoint,
             "llama_modelo": self.llama_model,
             "llama_max_tokens": self.llama_max_tokens,
             "llama_temperature": self.llama_temperature,
             "llama_timeout_s": self.llama_timeout,
             "llama_pausado": self.llama_pausado,
+            "modelos_gguf_instalados": modelos,
+            "pasta_modelos": self.obter_pasta_modelos(),
+            "download_gguf": dict(self._download_estado),
+            "arquitetura": platform.machine() or "arm64",
             "classes_suportadas": len(self.classes_desenho),
-            "otimizado_para": "Redmi Note 8 Pro (Helio G90T ARM64, -c 512 -t 4) / Low-Power Edge"
+            "otimizado_para": "Redmi Note 8 Pro (Helio G90T ARM64, -c 512 -t 4) / Low-Power Edge",
         }
 
     def classificar_desenho_base64(self, imagem_base64: str) -> dict:

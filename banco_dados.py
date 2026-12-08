@@ -474,10 +474,15 @@ class DatabaseManager:
                 horario_inicio TEXT NOT NULL DEFAULT '',
                 horario_fim TEXT NOT NULL DEFAULT '',
                 exigir_livro INTEGER NOT NULL DEFAULT 0,
+                sempre_liberado INTEGER NOT NULL DEFAULT 0,
                 atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
             """
         )
+        try:
+            cursor.execute("ALTER TABLE apps_permitidos ADD COLUMN sempre_liberado INTEGER NOT NULL DEFAULT 0;")
+        except sqlite3.OperationalError:
+            pass
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS uso_apps_diario (

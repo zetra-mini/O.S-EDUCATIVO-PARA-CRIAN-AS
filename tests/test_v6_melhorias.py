@@ -155,6 +155,7 @@ def test_rotas_servidor_v6_integracao(tmp_path):
     from microdot.test_client import TestClient
 
     cliente = TestClient(run_server.app)
+    prov_orig = run_server.brain.config.get("active_provider", "gemini")
 
     async def rodar():
         # 1. Reset trava de configurações
@@ -185,6 +186,56 @@ def test_rotas_servidor_v6_integracao(tmp_path):
         assert r_p.status_code == 200 and r_p.json["llama_pausado"] is True
         r_r = await cliente.post("/api/edge/retomar_llama")
         assert r_r.status_code == 200 and r_r.json["llama_pausado"] is False
+
+        # 5. Modo Voz Instantânea (prefer_neural_voice=False) persiste e volta no /api/state
+        r_cfg = await cliente.post(
+            "/api/config",
+            body=json.dumps({"prefer_neural_voice": False}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_cfg.status_code == 200 and r_cfg.json["config"]["prefer_neural_voice"] is False
+        r_st2 = await cliente.get("/api/state")
+        assert r_st2.status_code == 200 and r_st2.json["config"]["prefer_neural_voice"] is False
+        # Restaura padrão
+        await cliente.post(
+            "/api/config",
+            body=json.dumps({"prefer_neural_voice": True}),
+            headers={"Content-Type": "application/json"},
+        )
+
+        # 6. Testar IA Local llama.cpp sem Errno 111 (processa no dispositivo servidor e responde ao painel)
+        r_llm = await cliente.post(
+            "/api/provider/test",
+            body=json.dumps({"provider": "llama_local", "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf"}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_llm.status_code == 200
+        assert r_llm.json["ok"] is True
+        assert "111" not in r_llm.json["message"]
+        assert "Errno" not in r_llm.json["message"]
+
+        # 7. App Sempre Liberado (sem limite diário/horário/livro)
+        r_sempre = await cliente.post(
+            "/api/admin/apps/sempre_liberado",
+            body=json.dumps({"pacote": "com.exemplo.semprelivre", "nome": "App Sempre", "sempre_liberado": True}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_sempre.status_code == 200 and r_sempre.json["app"]["sempre_liberado"] is True
+        assert r_sempre.json["app"]["allowed"] is True
+        r_tick = await cliente.post(
+            "/api/apps/tick",
+            body=json.dumps({"pacote": "com.exemplo.semprelivre", "seconds": 120}),
+            headers={"Content-Type": "application/json"},
+        )
+        assert r_tick.status_code == 200 and r_tick.json["allowed"] is True and r_tick.json["sempre_liberado"] is True
+        await cliente.post(
+            "/api/admin/apps/remover",
+            body=json.dumps({"pacote": "com.exemplo.semprelivre"}),
+            headers={"Content-Type": "application/json"},
+        )
+        run_server.brain.config["active_provider"] = prov_orig
+        run_server.brain.config["mode"] = prov_orig
+        run_server.brain.save_config()
 
     asyncio.run(rodar())
 

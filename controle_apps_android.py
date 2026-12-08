@@ -67,6 +67,12 @@ class AndroidAppsManager:
         self.brain = brain
         self.media_mgr = media_mgr
         self.db = database
+        try:
+            self.db.executar_escrita(
+                "ALTER TABLE apps_permitidos ADD COLUMN sempre_liberado INTEGER NOT NULL DEFAULT 0;"
+            )
+        except Exception:
+            pass
 
     def _hoje(self) -> str:
         return datetime.date.today().isoformat()
@@ -120,7 +126,8 @@ class AndroidAppsManager:
     def _buscar_app(self, pacote: str) -> Optional[Dict[str, Any]]:
         return self.db.consultar_um(
             """
-            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro
+            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro,
+                   COALESCE(sempre_liberado, 0) AS sempre_liberado
             FROM apps_permitidos
             WHERE pacote = ?;
             """,
@@ -137,6 +144,7 @@ class AndroidAppsManager:
         horario_fim: str = "",
         exigir_livro: bool = False,
         ativo: bool = True,
+        sempre_liberado: Optional[bool] = None,
     ) -> Dict[str, Any]:
         pkg = validar_pacote(pacote)
         titulo = (nome or "").strip()[:60]
@@ -152,12 +160,16 @@ class AndroidAppsManager:
         existente = self._buscar_app(pkg)
         if not ic_limpo and existente:
             ic_limpo = existente.get("icone") or ""
+        if sempre_liberado is None:
+            sempre_val = int(existente.get("sempre_liberado", 0)) if existente else 0
+        else:
+            sempre_val = 1 if sempre_liberado else 0
 
         self.db.executar_escrita(
             """
             INSERT INTO apps_permitidos
-                (pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro, atualizado_em)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                (pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro, sempre_liberado, atualizado_em)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             ON CONFLICT(pacote) DO UPDATE SET
                 nome = excluded.nome,
                 icone = excluded.icone,
@@ -166,10 +178,46 @@ class AndroidAppsManager:
                 horario_inicio = excluded.horario_inicio,
                 horario_fim = excluded.horario_fim,
                 exigir_livro = excluded.exigir_livro,
+                sempre_liberado = excluded.sempre_liberado,
                 atualizado_em = CURRENT_TIMESTAMP;
             """,
-            (pkg, titulo, ic_limpo, 1 if ativo else 0, lim, h_ini, h_fim, 1 if exigir_livro else 0),
+            (pkg, titulo, ic_limpo, 1 if ativo else 0, lim, h_ini, h_fim, 1 if exigir_livro else 0, sempre_val),
         )
+        return self._formatar_item(self._buscar_app(pkg))
+
+    def definir_sempre_liberado(
+        self,
+        pacote: str,
+        sempre_liberado: bool = True,
+        nome: str = "",
+        icone: str = "",
+    ) -> Dict[str, Any]:
+        """Mantém o aplicativo sempre liberado para a criança (ignora limite de tempo, horário e livro)."""
+        pkg = validar_pacote(pacote)
+        existente = self._buscar_app(pkg)
+        if not existente:
+            return self.salvar_app(
+                pacote=pkg,
+                nome=nome,
+                icone=icone,
+                limite_minutos=60,
+                exigir_livro=False,
+                ativo=True,
+                sempre_liberado=bool(sempre_liberado),
+            )
+        self.db.executar_escrita(
+            """
+            UPDATE apps_permitidos
+            SET sempre_liberado = ?, ativo = 1, atualizado_em = CURRENT_TIMESTAMP
+            WHERE pacote = ?;
+            """,
+            (1 if sempre_liberado else 0, pkg),
+        )
+        if sempre_liberado:
+            uso = self._carregar_uso(pkg)
+            if uso.get("bloqueado_hoje"):
+                uso["bloqueado_hoje"] = False
+                self._salvar_uso(uso)
         return self._formatar_item(self._buscar_app(pkg))
 
     def remover_app(self, pacote: str) -> Dict[str, Any]:
@@ -206,11 +254,24 @@ class AndroidAppsManager:
             return {
                 "allowed": False,
                 "reason": "blocked",
+                "sempre_liberado": bool(app.get("sempre_liberado")),
                 "remaining_sec": 0,
                 "total_sec": total_seg,
                 "used_sec": usados_seg,
                 "bonus_min": bonus_min,
                 "schedule": schedule,
+            }
+
+        if int(app.get("sempre_liberado") or 0):
+            return {
+                "allowed": True,
+                "reason": "ok",
+                "sempre_liberado": True,
+                "remaining_sec": 86400,
+                "total_sec": 86400,
+                "used_sec": usados_seg,
+                "bonus_min": bonus_min,
+                "schedule": "",
             }
 
         if int(app.get("exigir_livro") or 0):
@@ -280,6 +341,9 @@ class AndroidAppsManager:
 
     def registrar_uso(self, pacote: str, seconds: Any) -> Dict[str, Any]:
         pkg = validar_pacote(pacote)
+        app = self._buscar_app(pkg)
+        if app and int(app.get("sempre_liberado") or 0):
+            return self.verificar_permissao(pkg)
         try:
             secs = max(0, min(120, int(seconds)))
         except (TypeError, ValueError):
@@ -351,6 +415,7 @@ class AndroidAppsManager:
             "horario_inicio": row.get("horario_inicio") or "",
             "horario_fim": row.get("horario_fim") or "",
             "exigir_livro": bool(row.get("exigir_livro")),
+            "sempre_liberado": bool(row.get("sempre_liberado")),
             "segundos_usados": int(uso.get("segundos_usados", 0)),
             "minutos_bonus": int(uso.get("minutos_bonus", 0)),
             "bloqueado_hoje": bool(uso.get("bloqueado_hoje")),
@@ -364,9 +429,10 @@ class AndroidAppsManager:
     def listar_apps_admin(self, agora: Optional[datetime.time] = None) -> List[Dict[str, Any]]:
         rows = self.db.consultar_todos(
             """
-            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro
+            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro,
+                   COALESCE(sempre_liberado, 0) AS sempre_liberado
             FROM apps_permitidos
-            ORDER BY ativo DESC, LOWER(nome) ASC;
+            ORDER BY ativo DESC, sempre_liberado DESC, LOWER(nome) ASC;
             """
         )
         return [self._formatar_item(r, agora=agora) for r in rows]
@@ -374,10 +440,11 @@ class AndroidAppsManager:
     def listar_apps_crianca(self, agora: Optional[datetime.time] = None) -> List[Dict[str, Any]]:
         rows = self.db.consultar_todos(
             """
-            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro
+            SELECT pacote, nome, icone, ativo, limite_minutos, horario_inicio, horario_fim, exigir_livro,
+                   COALESCE(sempre_liberado, 0) AS sempre_liberado
             FROM apps_permitidos
             WHERE ativo = 1
-            ORDER BY LOWER(nome) ASC;
+            ORDER BY sempre_liberado DESC, LOWER(nome) ASC;
             """
         )
         return [self._formatar_item(r, agora=agora) for r in rows]

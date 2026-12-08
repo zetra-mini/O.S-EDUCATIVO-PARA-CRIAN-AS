@@ -68,6 +68,7 @@
       if (app.reason === 'blocked') return { cls: 'fim', txt: '🔒 Pausado' };
       return { cls: 'fim', txt: '⏰ Acabou' };
     }
+    if (app.sempre_liberado) return { cls: '', txt: '♾️ Sempre livre' };
     const rem = Math.max(0, Number(app.remaining_sec) || 0);
     if (rem <= 180) return { cls: 'fim', txt: `⏰ ${textoMinutos(rem)}` };
     if (rem <= 360) return { cls: 'aviso', txt: `⏰ ${textoMinutos(rem)}` };
@@ -213,6 +214,16 @@
         if (estadoAtual.recarregar) estadoAtual.recarregar({ silencioso: true });
       };
       falar(`No celular Android, o ${app.nome} abre com ${textoMinutosFala(app.remaining_sec)} de uso!`);
+      return;
+    }
+
+    if (app.sempre_liberado && window.AndroidOS && typeof window.AndroidOS.abrirApp === 'function') {
+      falar(`Abrindo ${app.nome}! Este app está sempre liberado pelo papai e pela mamãe!`);
+      let okSempre = false;
+      try { okSempre = !!window.AndroidOS.abrirApp(app.pacote); } catch (e) { okSempre = false; }
+      if (!okSempre) {
+        falar(`Não consegui abrir o ${app.nome}. Peça ajuda para o papai ou a mamãe!`);
+      }
       return;
     }
 

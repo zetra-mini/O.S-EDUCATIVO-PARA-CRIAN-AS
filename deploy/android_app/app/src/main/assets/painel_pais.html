@@ -1268,6 +1268,11 @@
           📚 Exigir 1 historinha lida hoje antes de liberar este app
         </label>
 
+        <label style="color:#38bdf8; font-weight:800; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem; background:rgba(56,189,248,0.12); border:1.5px solid #0284c7; border-radius:10px; padding:10px;">
+          <input type="checkbox" id="adm-app-ed-sempre" style="width:20px; height:20px; flex:0 0 auto;" onchange="alternarCamposSempreLiberadoEditor(this.checked)" />
+          <span>♾️ Sempre liberado para a criança (sem limite de tempo, horário ou livro)</span>
+        </label>
+
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
           <button type="button" class="btn btn-success" style="flex:1; min-width:140px;" onclick="salvarAppAndroidAdmin()">💾 Salvar e Liberar</button>
           <button type="button" class="btn" style="background:#334155; color:#fff;" onclick="fecharEditorAppAndroid()">Cancelar</button>
@@ -2423,7 +2428,10 @@
         box.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div style="font-weight:900; color:#2dd4bf; font-size:1.05rem;">📱 IA Local no Celular (llama.cpp • 100% Offline):</div>
-            <span style="background:#115e59; color:#ccfbf1; padding:2px 8px; border-radius:6px; font-size:0.8rem; font-weight:800;">REDMI NOTE 8 PRO</span>
+            <span style="background:#115e59; color:#ccfbf1; padding:2px 8px; border-radius:6px; font-size:0.8rem; font-weight:800;">PROCESSADO NO CELULAR</span>
+          </div>
+          <div id="adm-llama-live-status" style="background:#0f172a; border:1px solid #1e3a5f; border-radius:10px; padding:10px 12px; font-size:0.83rem; color:#cbd5e1; margin-bottom:10px;">
+            ⏳ Verificando motor local no celular da criança...
           </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:10px;">
             <div>
@@ -2431,19 +2439,22 @@
               <input id="adm-prov-url" value="${escHtml(c.llama_local_url || 'http://127.0.0.1:8081/v1/chat/completions')}" placeholder="http://127.0.0.1:8081/v1/chat/completions" style="width:100%; margin-top:2px;" />
             </div>
             <div>
-              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (4-bit CPU ARM64):</label>
+              <label style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Modelo GGUF (CPU ARM64 do celular):</label>
               <select id="adm-prov-model" style="width:100%; margin-top:2px;">
-                <option value="qwen2.5-1.5b-instruct-q4_k_m.gguf" ${(c.llama_local_model === 'qwen2.5-1.5b-instruct-q4_k_m.gguf' || !c.llama_local_model) ? 'selected' : ''}>⭐ Qwen 2.5 1.5B Q4_K_M (~1 GB • Melhor PT-BR)</option>
-                <option value="Llama-3.2-1B-Instruct-Q4_K_M.gguf" ${c.llama_local_model === 'Llama-3.2-1B-Instruct-Q4_K_M.gguf' ? 'selected' : ''}>⚡ Llama 3.2 1B Q4_K_M (~0,8 GB • Ultra-leve)</option>
+                <option value="qwen2.5-1.5b-instruct-q4_k_m.gguf" ${(c.llama_local_model === 'qwen2.5-1.5b-instruct-q4_k_m.gguf' || !c.llama_local_model) ? 'selected' : ''}>⭐ Qwen 2.5 1.5B Q4_K_M (~1,0 GB • Melhor PT-BR)</option>
+                <option value="qwen2.5-0.5b-instruct-q4_k_m.gguf" ${c.llama_local_model === 'qwen2.5-0.5b-instruct-q4_k_m.gguf' ? 'selected' : ''}>🚀 Qwen 2.5 0.5B Q4_K_M (~469 MB • Rápido)</option>
+                <option value="Llama-3.2-1B-Instruct-Q4_K_M.gguf" ${c.llama_local_model === 'Llama-3.2-1B-Instruct-Q4_K_M.gguf' ? 'selected' : ''}>⚡ Llama 3.2 1B Q4_K_M (~770 MB • Leve)</option>
               </select>
             </div>
           </div>
-          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Roda 100% offline na CPU do celular (<code>-c 512 -t 4 --port 8081</code>), pausa automaticamente ao abrir YouTube Kids/Netflix para economizar RAM e usa fallback lúdico instantâneo se estiver desligado.</div>
+          <div style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">Processa perguntas direto no celular da criança (usando <code>llama-server</code> na porta 8081 quando ativo, ou Motor Edge embutido sem erro de rede) e devolve a resposta aqui no app dos pais.</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">📱 Testar llama.cpp Local</button>
+            <button type="button" class="btn btn-primary" onclick="testarConexaoIa()">📱 Testar IA Local no Celular</button>
             <button type="button" class="btn btn-success" onclick="salvarProvedorAtual()">💾 Salvar IA Local Celular</button>
+            <button type="button" class="btn btn-purple" onclick="baixarModeloLlamaNoCelular()">⬇️ Baixar Modelo .GGUF no Celular</button>
           </div>
         `;
+        atualizarStatusLlamaLocalAdmin();
       } else if (prov === 'opencode') {
         box.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -2563,8 +2574,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ active_provider: prov, mode: prov })
           });
-          const d = await res.json();
-          if (d.ok) {
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d.ok) {
             adminConfig.active_provider = prov;
             adminConfig.mode = prov;
             const sBox = document.getElementById('admin-ai-status');
@@ -2573,10 +2584,66 @@
             sBox.style.color = '#fff';
             sBox.innerHTML = `✅ <strong>MOTOR ATIVADO COM SUCESSO:</strong> O Jarvis agora responderá perguntas usando <strong>${NOMES_PROVEDORES_AI[prov] || prov}</strong>!`;
             showToast(`✅ Motor ${NOMES_PROVEDORES_AI[prov] || prov} ativado e salvo!`);
+          } else {
+            showToast('⚠️ ' + (d.erro || 'Entre com o PIN dos pais para ativar o motor.'));
           }
         } catch (e) {
           showToast('⚠️ Erro ao salvar provedor ativo no servidor.');
         }
+      }
+    }
+
+    async function atualizarStatusLlamaLocalAdmin() {
+      const box = document.getElementById('adm-llama-live-status');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/edge/llama/status', { cache: 'no-store' });
+        if (!res.ok) {
+          box.innerHTML = '🔒 Entre com o PIN dos pais para ver o status do motor local no celular.';
+          return;
+        }
+        const st = await res.json();
+        const modelos = Array.isArray(st.modelos_gguf_instalados) ? st.modelos_gguf_instalados : [];
+        const dl = st.download_gguf || {};
+        const srvTxt = st.llama_online
+          ? '<span style="color:#4ade80; font-weight:900;">🟢 llama-server ATIVO na porta 8081</span>'
+          : '<span style="color:#38bdf8; font-weight:800;">⚡ Motor Edge Embutido ATIVO</span> (llama-server opcional aguardando na porta 8081)';
+        const modTxt = modelos.length
+          ? `<span style="color:#4ade80;">📦 Modelo(s) no celular: ${modelos.map(m => `${escHtml(m.nome)} (${m.tamanho_mb} MB)`).join(', ')}</span>`
+          : '<span style="color:#fbbf24;">📦 Nenhum arquivo .gguf baixado ainda no celular da criança.</span>';
+        let dlTxt = '';
+        if (dl.em_andamento) {
+          dlTxt = `<br><span style="color:#38bdf8; font-weight:800;">⬇️ Baixando ${escHtml(dl.modelo)} no celular: ${dl.progresso_pct || 0}% (${dl.baixados_mb || 0}/${dl.total_mb || 0} MB)</span>`;
+          setTimeout(atualizarStatusLlamaLocalAdmin, 3000);
+        } else if (dl.erro) {
+          dlTxt = `<br><span style="color:#f87171;">⚠️ Falha no download: ${escHtml(dl.erro)}</span>`;
+        }
+        box.innerHTML = `${srvTxt}<br>${modTxt}${dlTxt}`;
+      } catch (e) {
+        box.innerHTML = '📱 Motor Edge local pronto no celular da criança.';
+      }
+    }
+
+    async function baixarModeloLlamaNoCelular() {
+      const modInp = document.getElementById('adm-prov-model');
+      const modelo = (modInp && modInp.value) || 'qwen2.5-0.5b-instruct-q4_k_m.gguf';
+      if (!confirm(`Baixar o arquivo "${modelo}" diretamente na memória do celular da criança via Wi-Fi?`)) return;
+      try {
+        showToast('⬇️ Iniciando download do modelo no celular da criança...');
+        const res = await fetch('/api/edge/llama/baixar_modelo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ modelo })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          showToast('⚠️ ' + (d.erro || 'Não foi possível iniciar o download.'));
+          return;
+        }
+        showToast(d.concluido ? '✅ Modelo já está baixado no celular!' : '⬇️ Download iniciado no celular! Acompanhe o progresso acima.');
+        atualizarStatusLlamaLocalAdmin();
+      } catch (e) {
+        showToast('⚠️ Erro ao solicitar download ao celular.');
       }
     }
 
@@ -2881,19 +2948,22 @@
             : '<div style="width:46px; height:46px; border-radius:12px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">📱</div>';
           const remMin = Math.ceil(Math.max(0, Number(a.remaining_sec) || 0) / 60);
           const totMin = Math.round(Math.max(0, Number(a.total_sec) || 0) / 60);
+          const ehSempre = !!a.sempre_liberado;
           const statusBadge = a.bloqueado_hoje
             ? '<span style="background:#7f1d1d; color:#fecaca; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">🚫 Travado hoje</span>'
-            : (remMin <= 0
-                ? '<span style="background:#991b1b; color:#fecaca; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏰ Tempo esgotado hoje</span>'
-                : `<span style="background:#065f46; color:#bbf7d0; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏱ Restam ${remMin}m de ${totMin}m</span>`);
-          const extras = [
+            : (ehSempre
+                ? '<span style="background:#0369a1; color:#e0f2fe; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">♾️ Sempre liberado (sem limite)</span>'
+                : (remMin <= 0
+                    ? '<span style="background:#991b1b; color:#fecaca; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏰ Tempo esgotado hoje</span>'
+                    : `<span style="background:#065f46; color:#bbf7d0; padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:800;">⏱ Restam ${remMin}m de ${totMin}m</span>`));
+          const extras = ehSempre ? '' : [
             a.minutos_bonus ? `🎁 +${a.minutos_bonus}m bônus` : '',
             a.schedule ? `🕓 ${a.schedule}` : '',
-            a.exigir_livro ? '📚 Exige 1 livro' : ''
+            a.exigir_livro ? '📚 Exige livro' : ''
           ].filter(Boolean).map(t => `<span style="background:#1e293b; color:#cbd5e1; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700;">${escHtml(t)}</span>`).join(' ');
           const pkgEsc = escHtml(a.pacote);
           return `
-            <div style="background:#071120; border:1.5px solid #1e3a5f; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="background:#071120; border:1.5px solid ${ehSempre ? '#38bdf8' : '#1e3a5f'}; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px;">
                 ${fig}
                 <div style="min-width:0; flex:1;">
@@ -2903,7 +2973,8 @@
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <button type="button" class="btn btn-success" style="padding:7px 11px; font-size:0.82rem;" onclick="bonusAppAndroidAdmin('${pkgEsc}', 15)">🎁 +15m</button>
+                <button type="button" class="btn" style="background:${ehSempre ? '#0284c7' : '#0f172a'}; border:1.5px solid #38bdf8; color:#fff; padding:7px 11px; font-size:0.82rem;" onclick="alternarSempreLiberadoAppAdmin('${pkgEsc}', ${!ehSempre})">${ehSempre ? '♾️ Sempre liberado ✔' : '♾️ Manter sempre livre'}</button>
+                ${!ehSempre ? `<button type="button" class="btn btn-success" style="padding:7px 11px; font-size:0.82rem;" onclick="bonusAppAndroidAdmin('${pkgEsc}', 15)">🎁 +15m</button>` : ''}
                 ${a.bloqueado_hoje
                   ? `<button type="button" class="btn btn-primary" style="padding:7px 11px; font-size:0.82rem;" onclick="destravarAppAndroidAdmin('${pkgEsc}', true)">🔓 Destravar</button>`
                   : `<button type="button" class="btn btn-warning" style="padding:7px 11px; font-size:0.82rem;" onclick="travarAppAndroidAdmin('${pkgEsc}')">🚫 Travar hoje</button>`}
@@ -2948,7 +3019,9 @@
         if (a.oculto) {
           acoesHtml = `<button type="button" class="btn btn-primary" style="padding:8px 11px; font-size:0.8rem;" onclick="alternarOcultoAppAndroidAdmin('${pkgEsc}', false)">👁️ Reativar</button>`;
         } else {
-          const btnLib = `<button type="button" class="btn ${ja ? 'btn-primary' : 'btn-success'}" style="padding:8px 11px; font-size:0.8rem;" onclick="abrirEditorAppAndroid('${pkgEsc}')">${ja ? `⚙️ ${ja.limite_minutos}m` : '✅ Liberar'}</button>`;
+          const ehSempre = !!(ja && ja.sempre_liberado);
+          const btnLib = `<button type="button" class="btn ${ja ? 'btn-primary' : 'btn-success'}" style="padding:8px 11px; font-size:0.8rem;" onclick="abrirEditorAppAndroid('${pkgEsc}')">${ja ? (ehSempre ? '♾️ Livre' : `⚙️ ${ja.limite_minutos}m`) : '✅ Liberar'}</button>`;
+          const btnSempre = `<button type="button" class="btn" style="background:${ehSempre ? '#0284c7' : '#0f172a'}; border:1.5px solid #38bdf8; color:#fff; padding:8px 10px; font-size:0.8rem;" onclick="alternarSempreLiberadoAppAdmin('${pkgEsc}', ${!ehSempre})">${ehSempre ? '♾️ Sempre ✔' : '♾️ Sempre livre'}</button>`;
           let btnDes = '';
           if (!a.protegido) {
             if (podeOcultar) {
@@ -2957,7 +3030,7 @@
               btnDes = `<button type="button" class="btn" style="background:#334155; color:#f8fafc; padding:8px 10px; font-size:0.8rem;" onclick="abrirConfigAppAndroidAdmin('${pkgEsc}')" title="Abrir tela do Android para desativar este app">⚙️ Desativar</button>`;
             }
           }
-          acoesHtml = `${btnLib}${btnDes}`;
+          acoesHtml = `${btnLib}${btnSempre}${btnDes}`;
         }
         return `
           <div style="background:#071120; border:1px solid ${ja ? '#10b981' : '#1e293b'}; border-radius:12px; padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
@@ -2993,6 +3066,11 @@
       document.getElementById('adm-app-ed-ini').value = salvo ? (salvo.horario_inicio || '') : '';
       document.getElementById('adm-app-ed-fim').value = salvo ? (salvo.horario_fim || '') : '';
       document.getElementById('adm-app-ed-livro').checked = !!(salvo && salvo.exigir_livro);
+      const chkSempre = document.getElementById('adm-app-ed-sempre');
+      if (chkSempre) {
+        chkSempre.checked = !!(salvo && salvo.sempre_liberado);
+        alternarCamposSempreLiberadoEditor(chkSempre.checked);
+      }
       const boxIco = document.getElementById('adm-app-ed-icone');
       if (boxIco) {
         boxIco.innerHTML = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(ic)
@@ -3001,6 +3079,39 @@
       }
       ed.style.display = 'flex';
       ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function alternarCamposSempreLiberadoEditor(sempre) {
+      ['adm-app-ed-limite', 'adm-app-ed-ini', 'adm-app-ed-fim', 'adm-app-ed-livro'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !!sempre;
+      });
+    }
+
+    async function alternarSempreLiberadoAppAdmin(pacote, sempreLiberado) {
+      const inst = appsAdminInstaladosCache.find(x => x.pacote === pacote);
+      const salvo = appsAdminLiberadosCache.find(x => x.pacote === pacote);
+      const nome = (salvo && salvo.nome) || (inst && inst.nome) || pacote;
+      const icone = (salvo && salvo.icone) || (inst && inst.icone) || '';
+      try {
+        const res = await fetch('/api/admin/apps/sempre_liberado', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pacote, nome, icone, sempre_liberado: !!sempreLiberado })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) {
+          showToast('⚠️ ' + (d.erro || 'Erro ao atualizar app.'));
+          return;
+        }
+        sincronizarPacotesLockTaskPais(d.pacotes_ativos || []);
+        showToast(sempreLiberado
+          ? `♾️ ${nome} marcado como SEMPRE LIBERADO!`
+          : `⏱️ ${nome} voltou para controle por tempo diário.`);
+        await carregarAppsAndroidAdmin(false);
+      } catch (e) {
+        showToast('⚠️ Erro de conexão ao atualizar app.');
+      }
     }
 
     function fecharEditorAppAndroid() {
@@ -3017,6 +3128,7 @@
         horario_inicio: (document.getElementById('adm-app-ed-ini')?.value || '').trim(),
         horario_fim: (document.getElementById('adm-app-ed-fim')?.value || '').trim(),
         exigir_livro: !!document.getElementById('adm-app-ed-livro')?.checked,
+        sempre_liberado: !!document.getElementById('adm-app-ed-sempre')?.checked,
         ativo: true
       };
       try {

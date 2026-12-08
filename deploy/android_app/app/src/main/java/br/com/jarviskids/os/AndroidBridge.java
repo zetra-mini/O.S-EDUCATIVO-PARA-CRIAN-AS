@@ -419,6 +419,9 @@ public class AndroidBridge implements SensorEventListener {
             for (String pkg : candidatos) {
                 Intent launch = pm.getLaunchIntentForPackage(pkg);
                 if (launch != null) {
+                    if (activity instanceof MainActivity && !pkg.equals(activity.getPackageName())) {
+                        ((MainActivity) activity).garantirPacoteNoKiosk(pkg);
+                    }
                     notificarLlamaEdge("http://127.0.0.1:8000", true);
                     ultimoPacoteExterno = pkg;
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

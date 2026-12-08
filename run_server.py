@@ -810,6 +810,7 @@ def api_state(request: Request):
                 "active_provider": brain.provider,
                 "mode": brain.provider,
                 "voice_profile": brain.config.get("voice_profile", "jarvis_antonio"),
+                "prefer_neural_voice": bool(brain.config.get("prefer_neural_voice", True)),
                 "has_custom_pin": tem_pin_exclusivo,
                 "has_sync_password": _tem_senha_rede_exclusiva(),
                 "require_network_password": _exige_senha_rede(),
@@ -1719,6 +1720,13 @@ def api_config(request: Request):
         brain.config.get("geo_pais", "Brasil")
     )
 
+    if "prefer_neural_voice" in brain.config:
+        val_pn = brain.config["prefer_neural_voice"]
+        if isinstance(val_pn, str):
+            brain.config["prefer_neural_voice"] = val_pn.strip().lower() not in ("false", "0", "no", "nao")
+        else:
+            brain.config["prefer_neural_voice"] = bool(val_pn)
+
     if "book_difficulty_step" in brain.config:
         try:
             brain.config["book_difficulty_step"] = max(0, min(3, int(brain.config["book_difficulty_step"])))
@@ -1978,6 +1986,7 @@ def api_admin_apps_salvar(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
+    sempre_arg = bool(data["sempre_liberado"]) if "sempre_liberado" in data else None
     try:
         item = apps_mgr.salvar_app(
             pacote=data.get("pacote", ""),
@@ -1988,6 +1997,25 @@ def api_admin_apps_salvar(request: Request):
             horario_fim=data.get("horario_fim", ""),
             exigir_livro=bool(data.get("exigir_livro", False)),
             ativo=bool(data.get("ativo", True)),
+            sempre_liberado=sempre_arg,
+        )
+    except ValueError as exc:
+        return json_response({"ok": False, "erro": str(exc)}, status_code=400)
+    return json_response({"ok": True, "app": item, "pacotes_ativos": apps_mgr.pacotes_liberados()})
+
+
+@app.route("/api/admin/apps/sempre_liberado", methods=["POST"])
+def api_admin_apps_sempre_liberado(request: Request):
+    """Alterna o modo 'sempre liberado' para um aplicativo da criança (ignora limite diário/horário/livro)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        item = apps_mgr.definir_sempre_liberado(
+            pacote=data.get("pacote", ""),
+            sempre_liberado=bool(data.get("sempre_liberado", True)),
+            nome=data.get("nome", ""),
+            icone=data.get("icone", ""),
         )
     except ValueError as exc:
         return json_response({"ok": False, "erro": str(exc)}, status_code=400)
@@ -2909,6 +2937,33 @@ def api_edge_retomar_llama(request: Request):
         from ai_edge_engine import edge_engine
         res = edge_engine.retomar_llama_sob_demanda()
         return json_response({"ok": True, **res})
+    except Exception as e:
+        return json_response({"ok": False, "erro": str(e)}, status_code=500)
+
+
+@app.route("/api/edge/llama/status", methods=["GET"])
+def api_edge_llama_status(request: Request):
+    """Status ao vivo do llama.cpp / modelos .gguf no aparelho da criança."""
+    if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    try:
+        from ai_edge_engine import edge_engine
+        return json_response(edge_engine.obter_status())
+    except Exception as e:
+        return json_response({"ok": False, "erro": str(e)}, status_code=500)
+
+
+@app.route("/api/edge/llama/baixar_modelo", methods=["POST"])
+def api_edge_llama_baixar_modelo(request: Request):
+    """Inicia download do modelo .gguf diretamente no celular da criança."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    modelo = str(data.get("modelo", "")).strip()
+    try:
+        from ai_edge_engine import edge_engine
+        res = edge_engine.iniciar_download_modelo_gguf(modelo)
+        return json_response(res)
     except Exception as e:
         return json_response({"ok": False, "erro": str(e)}, status_code=500)
 
