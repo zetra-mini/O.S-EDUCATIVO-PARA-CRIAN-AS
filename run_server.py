@@ -123,6 +123,13 @@ def _tempo_tela_pode(alvo: str, minutos: int):
         atual = int(media_mgr._load_usage().get("bonus_minutes", 0) or 0)
         if atual + minutos > 45:
             return False, "Hoje já tem bastante tempo extra de Desenhos. Amanhã tem mais!"
+        # A regra dos pais "ler antes dos Desenhos" continua valendo: se ainda falta ler,
+        # a compra não acontece (e não cobra), senão a criança pagaria por um tempo que não pode usar.
+        perm = media_mgr.check_permission()
+        if perm.get("reason") == "need_book":
+            faltam = max(1, int(perm.get("books_required", 1)) - int(perm.get("books_read", 0)))
+            livros = "um livrinho" if faltam == 1 else f"{faltam} livrinhos"
+            return False, f"Primeiro vamos ler {livros}! Depois você compra o tempo de Desenhos."
         return True, ""
     app_info = apps_mgr._buscar_app(alvo)
     if not app_info or not int(app_info.get("ativo") or 0):
@@ -135,7 +142,8 @@ def _tempo_tela_pode(alvo: str, minutos: int):
 
 def _tempo_tela_aplicar(alvo: str, minutos: int):
     if alvo == "desenhos":
-        media_mgr.grant_bonus_minutes(minutos)
+        # tempo comprado com moedas não aumenta a meta de leitura (só as liberações dos pais aumentam)
+        media_mgr.grant_bonus_minutes(minutos, incrementar_dificuldade=False)
         _disparar_alerta_overlay(
             "🎬 Tempo de Tela Liberado!",
             f"Você ganhou +{minutos} min de desenhos! Aproveite!",
@@ -462,6 +470,38 @@ def _possui_headers_proxy_remoto(request: Request) -> bool:
         request.headers.get("CF-Connecting-IP")
         or request.headers.get("X-Forwarded-For")
         or request.headers.get("Forwarded")
+    )
+
+
+# ------------------------------------------------------------------------------
+# Acesso de fora de casa (túnel/link https): é o caminho do app dos pais.
+# Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho
+# ou a rede de casa (sem cabeçalhos de proxy), e para ela nada muda.
+# ------------------------------------------------------------------------------
+ROTAS_ENTRADA_PAIS = frozenset({
+    "/api/admin/login",
+    "/api/sync/parear",
+    "/api/admin/pin/verificar",
+    "/api/parental/verify-pin",
+    "/api/admin/pin/validar_local",
+})
+
+
+@app.before_request
+def _proteger_acesso_pelo_tunel(request: Request):
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return None
+    caminho = request.path or ""
+    if not (caminho.startswith("/api/") or caminho == "/volume") or caminho in ROTAS_ENTRADA_PAIS:
+        return None
+    if not _possui_headers_proxy_remoto(request):
+        return None
+    if esta_autenticado_admin(request):
+        return None
+    return json_response(
+        {"ok": False, "sucesso": False, "erro": "Pelo link de fora de casa, só o app dos pais (com o PIN) pode fazer isso.",
+         "mensagem": "Pelo link de fora de casa, só o app dos pais (com o PIN) pode fazer isso."},
+        status_code=401,
     )
 
 
@@ -797,6 +837,9 @@ def static_files(request: Request, path: str):
 
 @app.route("/api/state", methods=["GET"])
 def api_state(request: Request):
+    # ?leve=1: a atualização automática (a cada poucos segundos) não precisa da lista de livros,
+    # que é a maior parte da resposta. Economiza bateria e dados no celular.
+    leve = request.args.get("leve") == "1"
     brain.load_config()
     perm = media_mgr.check_permission()
     local_ip = get_local_ip()
@@ -853,7 +896,8 @@ def api_state(request: Request):
             "books_read_today": media_mgr.get_books_read_today(),
             "livros_necessarios": media_mgr.get_required_books_now(),
             "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),
-            "books": library_mgr.obter_todos_os_livros(),
+            "books": [] if leve else library_mgr.obter_todos_os_livros(_colecoes_ocultas()),
+            "books_omitidos": leve,
             "voice_profiles": {k: v["label"] for k, v in VOICE_PROFILES.items()},
             "pet": pet_mgr.obter_status(),
             "pote": token_mgr.obter_status_pote(),
@@ -1049,8 +1093,18 @@ def api_admin_loja_produto_remover(request: Request):
 @app.route("/api/fichas/bonificar", methods=["POST"])
 def api_fichas_bonificar(request: Request):
     data = request.json or {}
-    qtd = int(data.get("quantidade", 1))
-    motivo = str(data.get("motivo", "Incentivo dos Pais")).strip()
+    try:
+        qtd = int(data.get("quantidade", 1))
+    except (TypeError, ValueError):
+        return json_response({"sucesso": False, "mensagem": "Quantidade inválida."}, status_code=400)
+    motivo = str(data.get("motivo", "Incentivo dos Pais")).strip()[:120] or "Incentivo dos Pais"
+    if esta_autenticado_admin(request):
+        qtd = max(-1000, min(1000, qtd))
+    else:
+        # jogos e atividades da criança dão no máximo 10 moedas por vez; tirar moedas é só com os pais
+        if qtd <= 0:
+            return json_response({"sucesso": False, "mensagem": "Só os pais podem tirar moedas."}, status_code=401)
+        qtd = min(10, qtd)
 
     # Rebalanceamento pedagógico: mini-jogos e atividades dão 1 a 2 moedas
     jogos_motivos = ("quiz", "desafio", "paleontologia", "detetive", "caldeirao", "experimento", "xadrez", "formas", "dino", "relogio", "animais", "solar")
@@ -1857,6 +1911,8 @@ def api_livros_gerar(request: Request):
 
 @app.route("/api/livros/criar", methods=["POST"])
 def api_livros_criar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
     data = request.json or {}
     sucesso = library_mgr.salvar_novo_livro(data)
     return json_response({"ok": sucesso})
@@ -1864,6 +1920,8 @@ def api_livros_criar(request: Request):
 
 @app.route("/api/livros/excluir", methods=["POST"])
 def api_livros_excluir(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
     data = request.json or {}
     book_id = data.get("id", "")
     sucesso = library_mgr.excluir_livro_dinamico(book_id)
@@ -2823,6 +2881,9 @@ def api_missoes_limpar(request: Request):
     """Limpa as missões cumpridas de hoje (ou todas) para reiniciar o ciclo do Quartel-General."""
     data = request.json or {}
     modo = data.get("modo", "hoje")
+    # apagar o histórico de todos os dias é só com os pais
+    if modo == "todas" and not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
     qtd = limpar_missoes_cumpridas("todas" if modo == "todas" else None)
     return json_response({
         "ok": True,

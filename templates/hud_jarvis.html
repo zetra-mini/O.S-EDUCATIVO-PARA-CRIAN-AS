@@ -2360,19 +2360,19 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.3.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.3.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.3.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.3.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.3.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.3.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.3.1" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.3.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.3.1" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -4945,6 +4945,11 @@
       estadoBateriaAnterior.porcentagem = bat.porcentagem;
     }
 
+    // Escapa texto vindo do servidor (livros dos pais ou da IA) antes de pôr no HTML
+    function escHud(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     // Mascote e cor escolhidos pelos pais (vale para menino e menina)
     const MASCOTES_LUMI = { robo: '🤖', gato: '🐱', dino: '🦖', unicornio: '🦄' };
     function aplicarAparencia(cfg) {
@@ -7096,7 +7101,7 @@
                 <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">${b.pages.length} págs</span>
               </div>
               <h3 style="font-size:1.02rem; font-weight:900; color:#ffffff; line-height:1.25; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
-                ${b.title}
+                ${escHud(b.title)}
               </h3>
             </div>
           </div>
@@ -7218,7 +7223,7 @@
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <button type="button" class="big-btn" style="background:#334155; padding:8px 16px; font-size:0.95rem;" id="btn-shelf">📚 Outras Histórias</button>
-          <span style="color:#38bdf8; font-weight:900; font-size:1.2rem;">${book.title} — Página ${pageIdx + 1} de ${book.pages.length}</span>
+          <span style="color:#38bdf8; font-weight:900; font-size:1.2rem;">${escHud(book.title)} — Página ${pageIdx + 1} de ${book.pages.length}</span>
         </div>
         <div style="flex:1; background:#0b192c; border:3px solid ${book.theme_color}; border-radius:18px; display:grid; grid-template-columns:340px 1fr; gap:24px; padding:20px; align-items:center;">
           <div style="background:#081221; border-radius:16px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; gap:14px; text-align:center;">
@@ -7226,15 +7231,15 @@
               ${SCENE_ICONS[page.scene] || page.emoji || book.cover_emoji || '🌟'}
             </div>
             <div style="color:#38bdf8; font-weight:800; font-size:0.95rem;">
-              👉 ${page.tap_hint || 'Toque no desenho para fuçar!'}
+              👉 ${escHud(page.tap_hint || 'Toque no desenho para fuçar!')}
             </div>
             <button type="button" class="big-btn" style="background:#facc15; color:#0f172a; font-size:1.6rem; padding:10px 22px;" id="btn-spell">
-              🔤 ${page.word}
+              🔤 ${escHud(page.word)}
             </button>
           </div>
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div id="book-page-text-content" style="font-size:1.85rem; font-weight:800; line-height:1.55; color:#ffffff;">
-              ${page.text}
+              ${escHud(page.text)}
             </div>
             ${page.decision ? `
               <div id="decision-box" style="background:#071120; border:2px dashed #facc15; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px;">
@@ -7333,7 +7338,7 @@
               🎉 PARABÉNS, ${childName.toUpperCase()}!
             </div>
             <div style="font-size:1.25rem; font-weight:800; color:#ffffff; margin-top:4px;">
-              Você leu toda a história de <span style="color:#38bdf8;">${book.title}</span>!
+              Você leu toda a história de <span style="color:#38bdf8;">${escHud(book.title)}</span>!
             </div>
           </div>
 
@@ -7352,7 +7357,7 @@
             <div style="background:#09192f; border:2px solid #38bdf8; border-radius:18px; padding:12px 20px; max-width:640px; box-shadow:0 4px 16px rgba(56,189,248,0.2);">
               <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; letter-spacing:0.5px; margin-bottom:4px;">💡 LIÇÃO DE HOJE DO Lumi:</div>
               <div style="font-size:1.12rem; font-weight:800; color:#ffffff; line-height:1.4;">
-                ${book.moral}
+                ${escHud(book.moral)}
               </div>
             </div>
           ` : ''}
@@ -21024,7 +21029,7 @@
       if (document.hidden) return;
       try {
         verificarMensagensSecretas();
-        const res = await fetch('/api/state');
+        const res = await fetch('/api/state?leve=1');
         const data = await res.json();
 
         // 1. SINCRONIZAÇÃO DE PERFIL DE VOZ E CONFIGURAÇÕES DO PAINEL DOS PAIS
@@ -21867,12 +21872,12 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.3.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.3.0"></script>
+  <script src="/static/mobile/kid_games.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.3.1"></script>
 </body>
 </html>

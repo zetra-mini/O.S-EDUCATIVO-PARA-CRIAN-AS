@@ -11,12 +11,15 @@ Aplica rigorosamente:
 
 import gc
 import json
+import logging
 import os
 import queue
 import sqlite3
 import threading
 import time
 from typing import Any, Callable, Dict, Generator, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
