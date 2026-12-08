@@ -574,58 +574,106 @@
   }
   const emojiEm = (g, e, x, y, tam) => { g.font = `${tam}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, x, y); };
 
-  // 🐍 Cobrinha: anda devagar, atravessa as bordas e nunca perde; coma 5 frutas
+  // 🐍 Cobrinha: controlada TOCANDO no campo (sem setas). Atravessa as bordas e nunca perde.
+  //   1) toque onde quer ir (ex.: na fruta) e ela anda até lá sozinha, 3 frutas
+  //   2) anda sozinha bem devagar e vira para o lado do dedo, 4 frutas · 3) mais rápida, 5 frutas
+  const FASES_COBRA = [
+    { passo: true, cols: 5, lins: 6, meta: 3 },
+    { passo: false, vel: 0.95, cols: 6, lins: 7, meta: 4 },
+    { passo: false, vel: 0.6, cols: 7, lins: 9, meta: 5 }
+  ];
   K.registrar('cobrinha', () => abrirTela('🐍 Cobrinha', (root, ctx) => {
-    const META = 5, COLS = 7, LINS = 9, FRUTAS = ['🍎', '🍓', '🍌', '🍇', '🍉'];
+    const FRUTAS = ['🍎', '🍓', '🍌', '🍇', '🍉'];
     let canvasAtual = null;
     function iniciar() {
       if (canvasAtual) { canvasAtual.parar(); canvasAtual = null; }
-      root.className = 'kg-root kg-arcade kg-arcade4';
+      const faseC = Math.min(FASES_COBRA.length - 1, M.lerFase('Cobrinha'));
+      const CONF = FASES_COBRA[faseC], META = CONF.meta, COLS = CONF.cols, LINS = CONF.lins;
+      root.className = 'kg-root kg-arcade kg-cobra-toque';
       root.innerHTML = `
-        <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🍎</span></div>
-        <div class="kg-arena"><canvas class="kg-game-canvas"></canvas></div>
-        <div class="kg-pad4">
-          <button type="button" class="kg-pad-btn" data-dx="0" data-dy="-1" aria-label="Cima">⬆️</button>
-          <button type="button" class="kg-pad-btn" data-dx="-1" data-dy="0" aria-label="Esquerda">⬅️</button>
-          <button type="button" class="kg-pad-btn" data-dx="1" data-dy="0" aria-label="Direita">➡️</button>
-          <button type="button" class="kg-pad-btn" data-dx="0" data-dy="1" aria-label="Baixo">⬇️</button>
-        </div>`;
-      let W = 1, H = 1, cobra = [{ x: 3, y: 4 }], dir = { x: 1, y: 0 }, prox = dir, fruta = null, comidas = 0, acc = 0, fim = false;
+        <div class="kg-progress"><span class="kg-progress-fill"></span><span class="kg-progress-coin">🏅${faseC + 1} 🍎</span></div>
+        <div class="kg-arena"><canvas class="kg-game-canvas"></canvas></div>`;
+      let destino = null, tempoPasso = 0, geo = { cel: 1, ox: 0, oy: 0 }, dedoNoCampo = false, t = 0;
+      let W = 1, H = 1, cobra = [{ x: Math.floor(COLS / 2), y: Math.floor(LINS / 2) }], dir = { x: 1, y: 0 }, prox = dir, fruta = null, comidas = 0, acc = 0, fim = false;
       const c = montarCanvas(root, ctx, (w, h) => { W = w; H = h; });
       canvasAtual = c;
       const fill = root.querySelector('.kg-progress-fill');
       function novaFruta() {
-        let p; do { p = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * LINS) }; } while (cobra.some(s => s.x === p.x && s.y === p.y));
+        // na fase 1 a fruta aparece pertinho (até 3 passos)
+        let p, tent = 0;
+        do {
+          p = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * LINS) }; tent++;
+        } while ((cobra.some(s => s.x === p.x && s.y === p.y) || (CONF.passo && tent < 60 && Math.abs(p.x - cobra[0].x) + Math.abs(p.y - cobra[0].y) > 3)));
         fruta = Object.assign(p, { e: FRUTAS[comidas % FRUTAS.length] });
       }
+      function andar() {
+        dir = prox;
+        const cab = { x: (cobra[0].x + dir.x + COLS) % COLS, y: (cobra[0].y + dir.y + LINS) % LINS };
+        cobra.unshift(cab);
+        if (cab.x === fruta.x && cab.y === fruta.y) {
+          comidas++; tom(784, 80); ctx.depois(80, () => tom(1047, 120)); fill.style.width = (comidas / META * 100) + '%';
+          falar(escolher(['Nham!', 'Gostoso!', 'Delícia!']));
+          if (comidas >= META) {
+            fim = true; confete();
+            const subiu = faseC < FASES_COBRA.length - 1;
+            if (subiu) M.salvarFase('Cobrinha', faseC + 1);
+            ctx.depois(900, () => { c.parar(); ctx.fim(root, { nomeJogo: 'Cobrinha', fala: subiu ? `A cobrinha comeu todas as frutas! Você passou para a fase ${faseC + 2}!` : 'A cobrinha comeu todas as frutas! Você é campeão da cobrinha!', deNovo: iniciar }); });
+          } else novaFruta();
+        } else cobra.pop();
+      }
       novaFruta();
-      const virar = (dx, dy) => { if (dx === -dir.x && dy === -dir.y && cobra.length > 1) return; prox = { x: dx, y: dy }; tom(620, 40); };
-      root.querySelectorAll('.kg-pad-btn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); virar(+b.dataset.dx, +b.dataset.dy); }));
-      let ini = null;
-      c.cv.addEventListener('pointerdown', e => { ini = { x: e.clientX, y: e.clientY }; });
-      c.cv.addEventListener('pointerup', e => {
-        if (!ini) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y; ini = null;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
-        Math.abs(dx) > Math.abs(dy) ? virar(Math.sign(dx), 0) : virar(0, Math.sign(dy));
+      // Toque → casa do campo
+      function casaDoToque(e) {
+        const r = c.cv.getBoundingClientRect();
+        const px = (e.clientX - r.left) * (c.cv.width / r.width), py = (e.clientY - r.top) * (c.cv.height / r.height);
+        return { x: Math.max(0, Math.min(COLS - 1, Math.floor((px - geo.ox) / geo.cel))), y: Math.max(0, Math.min(LINS - 1, Math.floor((py - geo.oy) / geo.cel))) };
+      }
+      // Fases 2 e 3: vira para o lado do dedo (o lado mais longe da cabeça)
+      function virarPara(casa) {
+        const h = cobra[0], dx = casa.x - h.x, dy = casa.y - h.y;
+        if (!dx && !dy) return;
+        const nd = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+        if (nd.x === -dir.x && nd.y === -dir.y && cobra.length > 1) return; // não dá meia-volta em cima do corpo
+        if (nd.x !== prox.x || nd.y !== prox.y) { prox = nd; tom(620, 40); }
+      }
+      c.cv.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (fim) return;
+        try { c.cv.setPointerCapture(e.pointerId); } catch (er) {}
+        const casa = casaDoToque(e);
+        if (CONF.passo) { destino = casa; tom(660, 50); } // fase 1: ela anda até onde tocou
+        else { dedoNoCampo = true; virarPara(casa); }
       });
-      falar('Leve a cobrinha até a fruta! Use as setas.');
+      c.cv.addEventListener('pointermove', e => { if (dedoNoCampo && !CONF.passo && !fim) virarPara(casaDoToque(e)); });
+      const soltar = () => { dedoNoCampo = false; };
+      c.cv.addEventListener('pointerup', soltar); c.cv.addEventListener('pointercancel', soltar);
+      falar(CONF.passo ? 'Toque na fruta e a cobrinha vai até ela!' : 'Toque no campo para onde a cobrinha deve ir!');
       c.loop(dt => {
-        acc += dt;
-        if (acc >= 0.55 && !fim) {
-          acc = 0; dir = prox;
-          const cab = { x: (cobra[0].x + dir.x + COLS) % COLS, y: (cobra[0].y + dir.y + LINS) % LINS };
-          cobra.unshift(cab);
-          if (cab.x === fruta.x && cab.y === fruta.y) {
-            comidas++; tom(784, 80); ctx.depois(80, () => tom(1047, 120)); fill.style.width = (comidas / META * 100) + '%';
-            falar(escolher(['Nham!', 'Gostoso!', 'Delícia!']));
-            if (comidas >= META) { fim = true; confete(); ctx.depois(900, () => { c.parar(); ctx.fim(root, { nomeJogo: 'Cobrinha', fala: 'A cobrinha comeu todas as frutas! Muito bem!', deNovo: iniciar }); }); }
-            else novaFruta();
-          } else cobra.pop();
+        acc += dt; t += dt;
+        if (!CONF.passo && acc >= CONF.vel && !fim) { acc = 0; andar(); }
+        // fase 1: anda um passinho de cada vez até o lugar tocado
+        if (CONF.passo && destino && !fim) {
+          tempoPasso += dt;
+          if (tempoPasso >= 0.26) {
+            tempoPasso = 0;
+            const h = cobra[0], dx = destino.x - h.x, dy = destino.y - h.y;
+            if (!dx && !dy) destino = null;
+            else { prox = dx ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }; tom(560, 30); andar(); }
+          }
         }
         const g = c.g, cel = Math.min(W / COLS, H / LINS), ox = (W - cel * COLS) / 2, oy = (H - cel * LINS) / 2;
+        geo = { cel, ox, oy };
+        root.dataset.cabeca = cobra[0].x + ',' + cobra[0].y; // para testes automáticos
+        if (fruta) root.dataset.fruta = fruta.x + ',' + fruta.y;
         g.fillStyle = '#14532d'; g.fillRect(0, 0, W, H);
         for (let y = 0; y < LINS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = (x + y) % 2 ? '#166534' : '#15803d'; g.fillRect(ox + x * cel, oy + y * cel, cel, cel); }
-        if (fruta) emojiEm(g, fruta.e, ox + (fruta.x + 0.5) * cel, oy + (fruta.y + 0.5) * cel, cel * 0.78);
+        if (fruta) {
+          // a fruta pulsa para chamar o dedo (na fase 1 com um anel em volta)
+          const pulso = 1 + Math.sin(t * 5) * 0.08;
+          if (CONF.passo) { g.strokeStyle = 'rgba(250, 204, 21, 0.85)'; g.lineWidth = cel * 0.08; g.beginPath(); g.arc(ox + (fruta.x + 0.5) * cel, oy + (fruta.y + 0.5) * cel, cel * 0.48 * pulso, 0, 7); g.stroke(); }
+          emojiEm(g, fruta.e, ox + (fruta.x + 0.5) * cel, oy + (fruta.y + 0.5) * cel, cel * 0.78 * pulso);
+        }
+        if (destino && CONF.passo) { g.fillStyle = 'rgba(255, 255, 255, 0.25)'; g.fillRect(ox + destino.x * cel + 3, oy + destino.y * cel + 3, cel - 6, cel - 6); }
         cobra.forEach((s, i) => {
           g.fillStyle = i === 0 ? '#facc15' : '#a3e635';
           g.beginPath(); g.arc(ox + (s.x + 0.5) * cel, oy + (s.y + 0.5) * cel, cel * (i === 0 ? 0.45 : 0.38), 0, Math.PI * 2); g.fill();
@@ -945,6 +993,7 @@
         aba = b.dataset.aba; pagina = 0; tom(700, 60);
         falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para o Jarvis!');
         lista();
+        carregar().then(() => { if (ctx.vivo()) lista(); }); // dados frescos (roupa vestida, saldo)
       }));
       root.querySelector('.kg-pedidos-btn').addEventListener('click', () => { tom(660, 60); verPedidos(); });
     }
@@ -954,7 +1003,9 @@
       const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
       pagina = Math.max(0, Math.min(total - 1, pagina));
       const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
-      root.innerHTML = topo() + (itens.length ? `
+      const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
+      root.innerHTML = topo() + (vestidos ? `
+        <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} do Jarvis</span></button>` : '') + (itens.length ? `
         <div class="kg-vitrine">
           ${pag.map((it, k) => {
             const pode = saldo >= it.custo_fichas;
@@ -963,6 +1014,7 @@
               ${figura(it, 'kg-produto-fig')}
               <span class="kg-preco">${MOEDA} ${it.custo_fichas}</span>
               ${vestido ? '<span class="kg-selo">✓</span>' : ''}
+              ${it.tempo_minutos ? `<span class="kg-selo-tempo">⏱️ ${it.tempo_minutos}</span>` : ''}
               <span class="kg-barra"><span style="width:${Math.min(100, Math.round(saldo / it.custo_fichas * 100))}%"></span></span>
             </button>`;
           }).join('')}
@@ -977,6 +1029,21 @@
       ligarTopo();
       root.querySelectorAll('.kg-produto').forEach(b => b.addEventListener('click', () => { tom(760, 60); detalhe(pag[+b.dataset.k]); }));
       root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => { tom(600, 60); pagina += +b.dataset.d; lista(); }));
+      const tt = root.querySelector('.kg-tirar-tudo');
+      if (tt) tt.addEventListener('click', () => tirarRoupa(null, tt));
+    }
+
+    // 👕 Tirar a roupa do Jarvis (uma peça ou tudo): volta para o armário, pode vestir de novo depois
+    async function tirarRoupa(it, botao) {
+      if (botao) botao.disabled = true;
+      try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : {}); } catch (e) {}
+      if (!ctx.vivo()) return;
+      await carregar();
+      if (!ctx.vivo()) return;
+      getJson('/api/pet/status').then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
+      tom(660, 80); ctx.depois(90, () => tom(523, 120));
+      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! O Jarvis está sem roupa nenhuma. As roupas ficam guardadas!');
+      lista();
     }
 
     function detalhe(it) {
@@ -994,14 +1061,19 @@
         <div class="kg-detalhe-acoes">
           <button type="button" class="kg-big kg-voltar"><span>⬅️</span><span>Voltar</span></button>
           ${jaTem
-            ? `<button type="button" class="kg-big kg-comprar"><span>${it.equipado ? '✓' : '👕'}</span><span>${it.equipado ? 'Vestido' : 'Vestir'}</span></button>`
+            ? (it.equipado
+              ? `<button type="button" class="kg-big kg-tirar"><span>👋</span><span>Tirar</span></button>`
+              : `<button type="button" class="kg-big kg-comprar"><span>👕</span><span>Vestir</span></button>`)
             : pode
               ? `<button type="button" class="kg-big kg-comprar"><span>${ehComida ? '🍽️' : '🛒'}</span><span>${ehComida ? 'Dar' : 'Comprar'}</span></button>`
               : `<button type="button" class="kg-big kg-ganhar"><span>🎮</span><span>Ganhar</span></button>`}
         </div>`;
       ligarTopo();
       const nome = nomeFalado(it);
-      if (jaTem) falar(it.equipado ? `O Jarvis já está usando ${nome}!` : `Você já tem ${nome}. Quer vestir no Jarvis?`);
+      const tempoTxt = it.tempo_minutos ? `${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}` : '';
+      if (jaTem) falar(it.equipado ? `O Jarvis está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir no Jarvis?`);
+      else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
+      else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
       else if (pode) falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
       else falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
       root.querySelector('.kg-voltar').addEventListener('click', () => { tom(523, 60); lista(); });
@@ -1009,6 +1081,8 @@
       if (g) g.addEventListener('click', () => { tom(700, 60); chamar('voltarTelaModal'); setTimeout(() => window.KidAppShell && window.KidAppShell.abrirJogos(), 350); });
       const c = root.querySelector('.kg-comprar');
       if (c) c.addEventListener('click', () => comprar(it, c));
+      const t = root.querySelector('.kg-tirar');
+      if (t) t.addEventListener('click', () => tirarRoupa(it, t));
     }
 
     async function comprar(it, botao) {
@@ -1023,7 +1097,7 @@
       if (!ctx.vivo()) return;
       if (!r || !r.sucesso) {
         botao.disabled = false; tom(220, 160);
-        falar('Ops! Não deu certo agora. Tente de novo.');
+        falar((r && r.motivo === 'tempo_limite' && r.mensagem) || 'Ops! Não deu certo agora. Tente de novo.');
         return;
       }
       await carregar();
@@ -1039,7 +1113,7 @@
         <div class="kg-comprou">
           <div class="kg-comprou-fig${it.surpresa ? ' abrindo' : ''}">${figura(it.surpresa ? it : revelado, 'kg-detalhe-img')}</div>
           <div class="kg-end-actions">
-            ${ehJarvis ? '' : '<button type="button" class="kg-big kg-ver-pedidos"><span>📦</span><span>Pedidos</span></button>'}
+            ${ehJarvis || it.tempo_minutos ? '' : '<button type="button" class="kg-big kg-ver-pedidos"><span>📦</span><span>Pedidos</span></button>'}
             <button type="button" class="kg-big kg-again"><span>🛍️</span><span>Loja</span></button>
           </div>
         </div>`;
@@ -1053,7 +1127,8 @@
           confete();
           falar(`É ${nomeCurto(it.titulo)}! Peça para o papai ou a mamãe te entregar!`);
         });
-      } else if (ehComida) falar('Nham nham! O Jarvis adorou o lanchinho!');
+      } else if (it.tempo_minutos) falar(`Oba! Você ganhou ${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}! Já está liberado!`);
+      else if (ehComida) falar('Nham nham! O Jarvis adorou o lanchinho!');
       else if (ehJarvis) falar('Que lindo! O Jarvis ficou todo estiloso!');
       else falar(`Você comprou ${nomeCurto(it.titulo)}! Agora peça para o papai ou a mamãe te entregar!`);
       const vp = root.querySelector('.kg-ver-pedidos');
@@ -1081,6 +1156,267 @@
       if (!ctx.vivo()) return;
       lista();
       falar(`Bem-vindo à loja! Você tem ${saldo} moedas. Toque num prêmio!`);
+    });
+  }));
+  // ======================================================================
+  // 🔢 JOGOS DE NÚMEROS COM JEITOS DIFERENTES DE BRINCAR
+  // ======================================================================
+  const POR_EXTENSO = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez',
+    'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
+  const topoFase = (fase, total, feitos) => `
+    <div class="kg-top">
+      <div class="kg-fase" aria-label="Fase ${fase + 1}"><span>🏅</span><b>${fase + 1}</b></div>
+      <div class="kg-stars">${Array.from({ length: total }, (_, k) => `<span class="kg-star${k < feitos ? ' on' : ''}">★</span>`).join('')}</div>
+      <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
+    </div>`;
+  function fimComFase(ctx, root, nomeJogo, fase, totalFases, reiniciar) {
+    const subiu = fase < totalFases - 1;
+    if (subiu) M.salvarFase(nomeJogo, fase + 1);
+    ctx.fim(root, {
+      nomeJogo, estrelas: 5,
+      fala: subiu ? `Muito bem! Você passou para a fase ${fase + 2}! Vai ficar um pouquinho mais difícil!` : 'Você terminou todas as fases! Que campeão dos números!',
+      deNovo: reiniciar
+    });
+  }
+
+  // 🎈 Balões de números: estoure o balão com o número que o Jarvis pedir
+  // Fases: 1–5 · 1–9 · 1–10 (mais rápido) · 10–20
+  const FASES_BALNUM = [[1, 5, 9], [1, 9, 10], [1, 10, 13], [10, 20, 11]];
+  K.registrar('balao_num', () => abrirTela('🎈 Balões de Números', (root, ctx) => {
+    const CORES_B = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#f97316', '#ec4899'];
+    let raf = 0;
+    ctx.aoFechar(() => cancelAnimationFrame(raf));
+    function iniciar() {
+      cancelAnimationFrame(raf);
+      const fase = Math.min(FASES_BALNUM.length - 1, M.lerFase('Balões de Números'));
+      const [de, ate, vel] = FASES_BALNUM[fase];
+      const faixa = Array.from({ length: ate - de + 1 }, (_, k) => de + k);
+      let acertos = 0, alvo = 0, fim = false, gerar = 0, desdeAlvo = 0, t0 = performance.now();
+      const baloes = [];
+      root.className = 'kg-root kg-balnum';
+      root.innerHTML = topoFase(fase, 5, 0) + `
+        <div class="kg-balnum-alvo"><span>Estoure o</span><b class="kg-digit"></b></div>
+        <div class="kg-arena kg-ceu"></div>`;
+      const ceu = root.querySelector('.kg-ceu'), alvoEl = root.querySelector('.kg-balnum-alvo b');
+      const pedir = () => falar(`Estoure o balão ${POR_EXTENSO[alvo]}!`);
+      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); pedir(); });
+      function novoAlvo() { alvo = escolher(faixa.filter(x => x !== alvo)); alvoEl.textContent = alvo; desdeAlvo = 0; pedir(); }
+      function novoBalao() {
+        // o número pedido aparece a cada 2 ou 3 balões, para nunca demorar
+        desdeAlvo++;
+        const n = (desdeAlvo >= 2 && Math.random() < 0.6) || desdeAlvo >= 3 ? alvo : escolher(faixa.filter(x => x !== alvo));
+        if (n === alvo) desdeAlvo = 0;
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'kg-balao kg-balao-num'; b.setAttribute('aria-label', 'Balão ' + n);
+        b.style.setProperty('--c', escolher(CORES_B));
+        b.innerHTML = `<b>${n}</b>`;
+        const o = { el: b, n, x: 6 + Math.random() * 70, y: 105, v: vel + Math.random() * 4 };
+        b.style.left = o.x + '%';
+        b.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (fim || b.classList.contains('pop')) return;
+          if (o.n === alvo) {
+            b.classList.add('pop'); acertos++; tom(900, 60); ctx.depois(70, () => tom(1200, 90));
+            setTimeout(() => b.remove(), 300);
+            root.querySelectorAll('.kg-star').forEach((st, i) => st.classList.toggle('on', i < acertos));
+            if (acertos >= 5) { fim = true; confete(); ctx.depois(900, () => fimComFase(ctx, root, 'Balões de Números', fase, FASES_BALNUM.length, iniciar)); }
+            else { falar(escolher(['Isso!', 'Pou! Acertou!', 'Muito bem!'])); ctx.depois(900, novoAlvo); }
+          } else {
+            tom(220, 120); b.classList.remove('kg-shake'); void b.offsetWidth; b.classList.add('kg-shake');
+            falar(`Esse é o ${POR_EXTENSO[o.n]}. Procure o ${POR_EXTENSO[alvo]}!`);
+          }
+        });
+        ceu.appendChild(b); baloes.push(o);
+      }
+      function passo(t) {
+        if (!ctx.vivo() || fim) return;
+        const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+        gerar -= dt;
+        if (gerar <= 0) { gerar = 1.1 + Math.random() * 0.5; novoBalao(); }
+        for (let k = baloes.length - 1; k >= 0; k--) {
+          const o = baloes[k]; o.y -= o.v * dt; o.el.style.top = o.y + '%';
+          if (o.y < -25 || !o.el.isConnected) { o.el.remove(); baloes.splice(k, 1); }
+        }
+        raf = requestAnimationFrame(passo);
+      }
+      novoAlvo();
+      raf = requestAnimationFrame(passo);
+    }
+    iniciar();
+  }));
+
+  // 🧺 Cesta: coloque a quantidade certa de frutas na cesta e aperte Pronto
+  // Fases: até 3 · até 5 · até 8 · até 10
+  const TETO_CESTA = [3, 5, 8, 10];
+  const FRUTAS_CESTA = [['maçãs', '🍎', 1], ['bananas', '🍌', 1], ['morangos', '🍓', 0], ['laranjas', '🍊', 1], ['uvas', '🍇', 1], ['peras', '🍐', 1]];
+  K.registrar('cesta', () => abrirTela('🧺 Cesta', (root, ctx) => {
+    function iniciar() {
+      const fase = Math.min(TETO_CESTA.length - 1, M.lerFase('Cesta'));
+      let rodada = 0;
+      root.className = 'kg-root kg-cesta-root';
+      function montar() {
+        const [nome, e, fem] = escolher(FRUTAS_CESTA);
+        const alvo = 1 + Math.floor(Math.random() * TETO_CESTA[fase]);
+        const noPe = Math.min(12, Math.max(alvo + 2, TETO_CESTA[fase] + 1));
+        let naCesta = 0, travado = false;
+        const ext = n => (fem && n === 1 ? 'uma' : fem && n === 2 ? 'duas' : POR_EXTENSO[n]);
+        root.innerHTML = topoFase(fase, 5, rodada) + `
+          <div class="kg-cesta-pedido"><span>Coloque</span><b class="kg-digit">${alvo}</b><span class="kg-cesta-fruta">${e}</span></div>
+          <div class="kg-cesta-arvore">${Array.from({ length: noPe }, () => `<button type="button" class="kg-fruta" aria-label="Fruta">${e}</button>`).join('')}</div>
+          <div class="kg-cesta"><div class="kg-cesta-dentro"></div><span class="kg-cesta-n">0</span></div>
+          <button type="button" class="kg-big kg-cesta-pronto"><span>✓</span><span>Pronto</span></button>`;
+        const dentro = root.querySelector('.kg-cesta-dentro'), contador = root.querySelector('.kg-cesta-n');
+        const pedir = () => falar(`Coloque ${ext(alvo)} ${alvo === 1 ? nome.replace(/s$/, '') : nome} na cesta! Toque nas frutas.`);
+        root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); pedir(); });
+        const atualizar = () => { contador.textContent = naCesta; };
+        root.querySelectorAll('.kg-fruta').forEach(f => f.addEventListener('click', () => {
+          if (travado || f.classList.contains('usada')) return;
+          f.classList.add('usada'); naCesta++; atualizar();
+          const na = document.createElement('button'); na.type = 'button'; na.className = 'kg-fruta-cesta'; na.textContent = e; na.setAttribute('aria-label', 'Tirar fruta');
+          na.addEventListener('click', () => { if (travado) return; na.remove(); f.classList.remove('usada'); naCesta--; atualizar(); tom(330, 60); falar(ext(naCesta) || 'zero'); });
+          dentro.appendChild(na);
+          tom(440 + naCesta * 50, 80); falar(ext(naCesta));
+        }));
+        root.querySelector('.kg-cesta-pronto').addEventListener('click', () => {
+          if (travado) return;
+          if (naCesta === alvo) {
+            travado = true; rodada++;
+            root.querySelectorAll('.kg-star').forEach((st, i) => st.classList.toggle('on', i < rodada));
+            root.querySelector('.kg-cesta').classList.add('kg-pop-miss');
+            tom(523, 90); ctx.depois(110, () => tom(784, 110)); ctx.depois(230, () => tom(1047, 160)); confete();
+            falar(`Isso! ${cap(ext(alvo))} ${alvo === 1 ? nome.replace(/s$/, '') : nome}! Muito bem!`);
+            ctx.depois(2300, () => (rodada >= 5 ? fimComFase(ctx, root, 'Cesta', fase, TETO_CESTA.length, iniciar) : montar()));
+          } else {
+            tom(220, 140);
+            const cesta = root.querySelector('.kg-cesta'); cesta.classList.remove('kg-shake'); void cesta.offsetWidth; cesta.classList.add('kg-shake');
+            falar(naCesta > alvo ? `Tem ${ext(naCesta)}. Precisa de ${ext(alvo)}. Tire ${naCesta - alvo === 1 ? 'uma' : ext(naCesta - alvo)} da cesta!`
+              : `Tem ${ext(naCesta) || 'zero'}. Precisa de ${ext(alvo)}. Coloque mais ${alvo - naCesta === 1 ? 'uma' : ext(alvo - naCesta)}!`);
+          }
+        });
+        pedir();
+      }
+      montar();
+    }
+    iniciar();
+  }));
+
+  // 📏 Em ordem: toque do menor para o maior
+  // Fases: 3 tamanhos · 4 tamanhos · números 1–5 · números até 10 (5 cartões)
+  const FIG_ORDEM = ['🐘', '🐻', '🍎', '⭐', '🚗', '🌳', '🐱', '🏠', '🐢'];
+  K.registrar('ordem', () => abrirTela('📏 Em ordem', (root, ctx) => {
+    function iniciar() {
+      const fase = Math.min(3, M.lerFase('Em ordem'));
+      let rodada = 0;
+      root.className = 'kg-root';
+      function montar() {
+        const numeros = fase >= 2;
+        const qtd = [3, 4, 4, 5][fase];
+        let valores;
+        if (numeros) {
+          const teto = fase === 2 ? 5 : 10;
+          valores = sortear(Array.from({ length: teto }, (_, k) => k + 1), qtd).sort((a, b) => a - b);
+        } else valores = [0.4, 0.6, 0.8, 1].slice(4 - qtd);
+        const e = escolher(FIG_ORDEM);
+        const cartas = embaralhar(valores.map((v, ordem) => ({ v, ordem })));
+        let prox = 0, travado = false;
+        root.innerHTML = topoFase(fase, 5, rodada) + `
+          <div class="kg-ordem-fila">${valores.map((_, k) => `<span class="kg-ordem-vaga" data-k="${k}"></span>`).join('')}</div>
+          <div class="kg-ordem" style="--n:${qtd}">${cartas.map((c, k) => `
+            <button type="button" class="kg-ordem-carta" data-o="${c.ordem}" aria-label="Figura">
+              ${numeros ? `<span class="kg-digit">${c.v}</span>` : `<span class="kg-emoji" style="transform:scale(${c.v})">${e}</span>`}
+            </button>`).join('')}</div>`;
+        const pedir = () => falar(numeros ? 'Toque nos números do menor para o maior!' : 'Toque do menor para o maior!');
+        root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); pedir(); });
+        root.querySelectorAll('.kg-ordem-carta').forEach(b => b.addEventListener('click', () => {
+          if (travado || b.classList.contains('feita')) return;
+          if (+b.dataset.o === prox) {
+            b.classList.add('feita');
+            const vaga = root.querySelector(`.kg-ordem-vaga[data-k="${prox}"]`);
+            vaga.innerHTML = b.innerHTML; vaga.classList.add('cheia');
+            tom(440 + prox * 110, 100);
+            if (numeros) falar(POR_EXTENSO[valores[prox]]);
+            prox++;
+            if (prox === qtd) {
+              travado = true; rodada++;
+              root.querySelectorAll('.kg-star').forEach((st, i) => st.classList.toggle('on', i < rodada));
+              confete(); falar(escolher(['Isso! Tudo em ordem!', 'Muito bem! Do menor para o maior!']));
+              ctx.depois(2000, () => (rodada >= 5 ? fimComFase(ctx, root, 'Em ordem', fase, 4, iniciar) : montar()));
+            }
+          } else {
+            tom(220, 120); b.classList.remove('kg-shake'); void b.offsetWidth; b.classList.add('kg-shake');
+            falar(numeros ? 'Ainda não! Procure o menor número.' : 'Ainda não! Procure o menor.');
+          }
+        }));
+        pedir();
+      }
+      montar();
+    }
+    iniciar();
+  }));
+
+  // ======================================================================
+  // 📋 MISSÕES (4 anos): cartões grandes, o Jarvis lê, "✓ Fiz!" ganha moedas
+  // ======================================================================
+  // Missões que têm uma brincadeira ligada (ex.: escovar → jogo do Limpinho)
+  const LIGACOES_MISSAO = [[/dente|escov/i, 'higiene'], [/fruta|salada|comer|prato/i, 'comer_bem'], [/livro|ler\b|leitura/i, 'historias']];
+  K.registrar('missoes', () => abrirTela('📋 Missões', (root, ctx) => {
+    root.classList.add('kg-missoes');
+    let missoes = [];
+    function progresso() {
+      const feitas = missoes.filter(m => m.cumprida).length;
+      return `<div class="kg-miss-prog" aria-label="${feitas} de ${missoes.length} missões">
+        ${missoes.map(m => `<span class="${m.cumprida ? 'on' : ''}">${m.cumprida ? '★' : '☆'}</span>`).join('')}
+      </div>`;
+    }
+    function desenhar() {
+      const todas = missoes.length && missoes.every(m => m.cumprida);
+      root.innerHTML = progresso() + (missoes.length ? `
+        ${todas ? '<div class="kg-miss-todas">🏆 <b>Todas feitas! Você é demais!</b></div>' : ''}
+        <div class="kg-miss-lista">${missoes.map((m, k) => {
+          const jogo = (LIGACOES_MISSAO.find(([re]) => re.test(m.titulo || '')) || [])[1];
+          return `<div class="kg-miss${m.cumprida ? ' feita' : ''}" data-k="${k}">
+            <button type="button" class="kg-miss-info" aria-label="${escHtml(m.titulo)}">
+              <span class="kg-miss-ic">${escHtml(m.icone || '⭐')}</span>
+              <span class="kg-miss-txt"><b>${escHtml(m.titulo)}</b><span class="kg-miss-premio">+${Number(m.recompensa_moedas || 0)} ${MOEDA}</span></span>
+            </button>
+            ${jogo && !m.cumprida && K.existe(jogo) ? `<button type="button" class="kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">▶️</button>` : ''}
+            ${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>'}
+          </div>`;
+        }).join('')}</div>` : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>');
+      root.querySelectorAll('.kg-miss').forEach(card => {
+        const m = missoes[+card.dataset.k];
+        card.querySelector('.kg-miss-info').addEventListener('click', () => {
+          tom(700, 60);
+          falar(m.cumprida ? `${m.titulo}. Essa você já fez! Muito bem!` : `${m.titulo}. ${m.descricao || ''} Quando terminar, toque em Fiz!`);
+        });
+        const j = card.querySelector('.kg-miss-jogo');
+        if (j) j.addEventListener('click', () => { tom(760, 60); K.abrir(j.dataset.jogo); });
+        const f = card.querySelector('.kg-miss-fiz');
+        if (f) f.addEventListener('click', () => cumprir(m, f, card));
+      });
+    }
+    async function cumprir(m, botao, card) {
+      if (botao.disabled) return;
+      botao.disabled = true;
+      let r;
+      try { r = await postJson('/api/missoes/cumprir', { missao_id: m.id }); } catch (e) { r = null; }
+      if (!ctx.vivo()) return;
+      if (!r || !(r.sucesso || r.ja_cumprida)) { botao.disabled = false; tom(220, 140); falar('Ops! Não deu certo agora. Tente de novo.'); return; }
+      m.cumprida = 1;
+      card.classList.add('feita', 'kg-pop-miss');
+      tom(523, 90); ctx.depois(110, () => tom(784, 110)); ctx.depois(230, () => tom(1047, 180));
+      confete();
+      chamar('atualizarPoteVisual');
+      const faltam = missoes.filter(x => !x.cumprida).length;
+      falar(faltam ? `Muito bem! Você ganhou ${m.recompensa_moedas} moedas! Faltam ${faltam}.` : `Uau! Você fez todas as missões de hoje! Você é um campeão!`);
+      ctx.depois(900, () => { desenhar(); if (!faltam) { confete(); ctx.depois(400, confete); } });
+    }
+    root.innerHTML = '<div class="kg-vazio"><span>📋</span></div>';
+    getJson('/api/missoes').then(d => { missoes = (d && d.missoes) || []; }).catch(() => { missoes = []; }).then(() => {
+      if (!ctx.vivo()) return;
+      desenhar();
+      const faltam = missoes.filter(m => !m.cumprida).length;
+      falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já fez todas as missões de hoje!');
     });
   }));
 })();

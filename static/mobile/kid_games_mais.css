@@ -287,3 +287,96 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 
 /* Falar Bem: frases e trava-línguas têm mais pedaços, então ficam um pouco menores */
 .kg-sylls.kg-sylls-frase b { font-size: clamp(1.1rem, 6vmin, 1.9rem); padding: 3px 9px; }
+
+/* Loja: tempo de tela e tirar roupa do Jarvis */
+.kg-selo-tempo { position: absolute; top: 8px; left: 10px; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 900; font-size: clamp(0.85rem, 3.6vmin, 1.1rem); }
+.kg-tirar-tudo {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; font-family: inherit;
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 58px; border-radius: 20px; background: #fef3c7; color: #92400e; box-shadow: 0 5px 0 #d97706;
+  font-size: clamp(1.1rem, 5vmin, 1.5rem); font-weight: 900; margin-bottom: 5px;
+}
+.kg-tirar-tudo span:first-child { font-size: 1.6em; }
+.kg-tirar-tudo:active { transform: translateY(4px); box-shadow: none; }
+.kg-tirar { background: #f97316; box-shadow: 0 6px 0 #c2410c; }
+
+/* ---------- Missões (4 anos) ---------- */
+.kg-miss-prog { flex: 0 0 auto; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: clamp(1.8rem, 8vmin, 2.6rem); line-height: 1; color: rgba(255, 255, 255, 0.3); }
+.kg-miss-prog span.on { color: #facc15; text-shadow: 0 2px 0 #b45309; }
+.kg-miss-todas { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; border-radius: 20px; background: #fef3c7; color: #92400e; font-size: clamp(1.6rem, 7vmin, 2.2rem); }
+.kg-miss-todas b { font-size: clamp(1rem, 4.6vmin, 1.4rem); font-weight: 900; }
+.kg-miss-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 10px; }
+.kg-miss {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 24px;
+  background: #ffffff; box-shadow: 0 5px 0 #cbd5e1; color: #1e293b;
+}
+.kg-miss.feita { background: #dcfce7; box-shadow: 0 5px 0 #86efac; }
+.kg-miss.kg-pop-miss { animation: kgBounce 0.5s ease; }
+.kg-miss-info { -webkit-appearance: none; appearance: none; border: none; background: transparent; cursor: pointer; font-family: inherit; color: inherit;
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 0; }
+.kg-miss-ic { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 18px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+.kg-miss-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kg-miss-txt b { font-size: clamp(1.05rem, 4.6vw, 1.35rem); font-weight: 900; line-height: 1.15; }
+.kg-miss-premio { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 900; font-size: 1rem; }
+.kg-miss-jogo, .kg-miss-fiz {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; font-family: inherit; flex: 0 0 auto;
+  min-width: 64px; height: 64px; border-radius: 20px; font-weight: 900; margin-bottom: 4px;
+}
+.kg-miss-jogo { background: #e0f2fe; box-shadow: 0 4px 0 #7dd3fc; font-size: 1.7rem; }
+.kg-miss-fiz { background: #22c55e; color: #fff; box-shadow: 0 4px 0 #15803d; font-size: 1.6rem; padding: 0 14px; display: flex; align-items: center; gap: 4px; }
+.kg-miss-fiz span { font-size: 1.15rem; }
+.kg-miss-jogo:active, .kg-miss-fiz:active { transform: translateY(4px); box-shadow: none; }
+.kg-miss-ok { flex: 0 0 auto; font-size: 2.4rem; padding: 0 8px; }
+
+/* ---------- Jogos de números com jeitos diferentes ---------- */
+.kg-shake { animation: kgShake 0.42s ease; }
+.kg-pop-miss { animation: kgBounce 0.5s ease; }
+/* Balões de números */
+.kg-balnum-alvo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 900; font-size: clamp(1.2rem, 5.5vw, 1.6rem); }
+.kg-balnum-alvo b { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 64px; padding: 0 10px; border-radius: 20px; background: #ffffff; color: #1d4ed8; font-size: 2.6rem; box-shadow: 0 5px 0 #cbd5e1; }
+.kg-balao-num { display: flex; align-items: center; justify-content: center; }
+.kg-balao-num b { position: relative; z-index: 1; color: #ffffff; font-size: clamp(1.8rem, 9vmin, 2.8rem); font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); pointer-events: none; }
+/* Cesta */
+.kg-cesta-pedido { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; font-weight: 900; font-size: clamp(1.2rem, 5.5vw, 1.6rem); }
+.kg-cesta-pedido b { display: inline-flex; align-items: center; justify-content: center; min-width: 60px; height: 60px; border-radius: 18px; background: #fff; color: #15803d; font-size: 2.4rem; box-shadow: 0 5px 0 #cbd5e1; }
+.kg-cesta-fruta { font-size: 2.6rem; }
+.kg-cesta-arvore {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px;
+  border-radius: 26px; background: radial-gradient(ellipse at 50% 40%, #166534, #14532d); padding: 10px; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.2);
+}
+.kg-fruta, .kg-fruta-cesta {
+  -webkit-appearance: none; appearance: none; border: none; background: transparent; cursor: pointer; padding: 0;
+  width: clamp(68px, 20vw, 96px); height: clamp(68px, 20vw, 96px); font-size: clamp(3rem, 15vw, 4.4rem); line-height: 1; transition: transform 0.2s, opacity 0.2s;
+}
+.kg-fruta.usada { opacity: 0.15; transform: scale(0.6); }
+.kg-cesta {
+  position: relative; flex: 0 0 auto; min-height: clamp(96px, 16vh, 140px); border-radius: 18px 18px 46px 46px;
+  background: repeating-linear-gradient(45deg, #b45309 0 12px, #92400e 12px 24px); border: 5px solid #78350f; box-shadow: 0 6px 0 #451a03;
+  display: flex; align-items: center; padding: 6px 70px 6px 10px;
+}
+.kg-cesta-dentro { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+.kg-fruta-cesta { width: clamp(42px, 11vw, 56px); height: clamp(42px, 11vw, 56px); font-size: clamp(1.9rem, 8.5vw, 2.5rem); }
+.kg-cesta-n {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%); min-width: 52px; height: 52px; border-radius: 50%;
+  background: #fff; color: #92400e; font-size: 1.9rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+}
+.kg-cesta-pronto { flex: 0 0 auto; background: #22c55e; box-shadow: 0 6px 0 #15803d; }
+/* Em ordem */
+.kg-ordem-fila { flex: 0 0 auto; display: flex; justify-content: center; gap: 8px; }
+.kg-ordem-vaga {
+  width: clamp(54px, 16vw, 80px); height: clamp(54px, 16vw, 80px); border-radius: 18px; border: 4px dashed rgba(255, 255, 255, 0.4);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; color: #1e293b;
+}
+.kg-ordem-vaga.cheia { border-style: solid; border-color: #22c55e; background: #ffffff; animation: kgBounce 0.4s ease; }
+.kg-ordem-vaga .kg-emoji { font-size: clamp(2rem, 9vw, 3rem); }
+.kg-ordem-vaga .kg-digit { font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 900; }
+.kg-ordem { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--kg-gap); align-items: center; }
+.kg-ordem-carta {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; container-type: size;
+  height: min(46vh, 300px); border-radius: 22px; background: #ffffff; box-shadow: 0 6px 0 #cbd5e1; color: #1e293b;
+  display: flex; align-items: center; justify-content: center; transition: opacity 0.25s, transform 0.25s;
+}
+.kg-ordem-carta .kg-emoji { font-size: clamp(2.4rem, 13vw, 4.4rem); font-size: min(60cqh, 80cqw); }
+.kg-ordem-carta .kg-digit { font-size: clamp(2.6rem, 13vw, 4.4rem); font-size: min(50cqh, 70cqw); font-weight: 900; }
+.kg-ordem-carta.feita { opacity: 0.15; transform: scale(0.8); }
+@media (orientation: landscape) { .kg-ordem-carta { height: min(56vh, 260px); } }

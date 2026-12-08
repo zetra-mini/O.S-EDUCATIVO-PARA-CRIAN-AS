@@ -47,10 +47,10 @@
       itens: [
         { id: 'xadrez', kid: 'xadrez', nome: 'Xadrez', emoji: '♞' },
         { id: 'kid_contar', kid: 'contar', nome: 'Contar', emoji: '✋' },
-        { id: 'kid_numeros', kid: 'numeros', nome: 'Números', emoji: '🔢' },
+        { id: 'kid_balao_num', kid: 'balao_num', nome: 'Números', emoji: '🎈' },
+        { id: 'kid_cesta', kid: 'cesta', nome: 'Cesta', emoji: '🧺' },
         { id: 'kid_formas', kid: 'formas', nome: 'Formas', emoji: '🔷' },
-        { id: 'kid_mais', kid: 'mais_menos', nome: 'Mais ou Menos', emoji: '⚖️' },
-        { id: 'kid_tamanho', kid: 'tamanhos', nome: 'Grande', emoji: '🐘' },
+        { id: 'kid_ordem', kid: 'ordem', nome: 'Em ordem', emoji: '📏' },
         { id: 'kid_padrao', kid: 'padroes', nome: 'O que vem?', emoji: '🔴' },
         { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true }
       ] },
@@ -283,13 +283,35 @@
         `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${c.emoji}</span></span>
          <span class="kid-care-nome">${c.nome}</span>`));
     });
+    // 👕 Tirar a roupa do Jarvis (só aparece quando ele está usando algum acessório)
+    const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa do Jarvis',
+      onclick: () => {
+        bip(660);
+        fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+          .then(() => fetch('/api/pet/status', { cache: 'no-store' })).then(r => r.json())
+          .then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
+        history.back();
+        setTimeout(() => {
+          chamar('mostrarFalaPou', '👕 Ufa! Fiquei sem roupa! Guardei no armário.');
+          chamar('speak', 'Pronto! Tirei a roupa. Fica guardada no armário!');
+        }, 380);
+      } }, '<span>👕</span><span>Tirar a roupa</span>');
+    pagina.appendChild(tirar);
     pagina.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
     document.body.appendChild(pagina);
+  }
+  function atualizarBotaoRoupa() {
+    const b = document.getElementById('kid-tirar-roupa');
+    if (!b) return;
+    fetch('/api/pet/acessorios', { cache: 'no-store' }).then(r => r.json())
+      .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado); })
+      .catch(() => { b.hidden = true; });
   }
   function abrirCuidar() {
     if (pilha[pilha.length - 1] === 'cuidar') return;
     bip(700);
     carregarCuidados();
+    atualizarBotaoRoupa();
     pilha.push('cuidar');
     mostrarPagina('kid-page-cuidar', true);
     history.pushState({ kidPage: 'cuidar' }, '');
@@ -563,7 +585,8 @@
     openTurboRacingGame: 'corrida',
     openChessAcademyGame: 'xadrez',
     abrirMeusApps: 'meus_apps',
-    abrirLojaTesouro: 'loja'
+    abrirLojaTesouro: 'loja',
+    abrirModalMissoesHeroi: 'missoes'
   };
   function substituirJogosAntigos() {
     if (!window.KidGames) return;
@@ -694,6 +717,60 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  // ======================================================================
+  // 📬 Missão nova: quando os pais criam uma missão, aparece um aviso na tela
+  // ======================================================================
+  const CHAVE_MISSOES = 'jk_missoes_vistas';
+  let filaAvisos = [];
+  function lerVistas() { try { return JSON.parse(localStorage.getItem(CHAVE_MISSOES)); } catch (e) { return null; } }
+  function salvarVistas(ids) { try { localStorage.setItem(CHAVE_MISSOES, JSON.stringify(ids.slice(-200))); } catch (e) {} }
+  function conferirMissoesNovas() {
+    fetch('/api/missoes', { cache: 'no-store' }).then(r => r.json()).then(d => {
+      const lista = ((d && d.missoes) || []).filter(m => m.ativa !== 0);
+      const ids = lista.map(m => m.id);
+      const vistas = lerVistas();
+      if (!vistas) { salvarVistas(ids); return; } // primeira vez: só guarda, sem aviso
+      const novas = lista.filter(m => !vistas.includes(m.id) && !m.cumprida);
+      if (!novas.length) return;
+      salvarVistas(vistas.concat(novas.map(m => m.id)));
+      filaAvisos = filaAvisos.concat(novas);
+      if (!document.getElementById('kid-aviso-missao')) mostrarAvisoMissao();
+    }).catch(() => {});
+  }
+  function mostrarAvisoMissao() {
+    const m = filaAvisos.shift();
+    if (!m) return;
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const aviso = el('div', { id: 'kid-aviso-missao', role: 'dialog', 'aria-label': 'Missão nova' },
+      `<div class="kid-aviso-card">
+         <div class="kid-aviso-topo">📬 Missão nova!</div>
+         <div class="kid-aviso-ic">${esc(m.icone || '⭐')}</div>
+         <div class="kid-aviso-tit">${esc(m.titulo)}</div>
+         <div class="kid-aviso-premio">+${Number(m.recompensa_moedas || 0)} 🪙</div>
+         <div class="kid-aviso-acoes">
+           <button type="button" class="kid-aviso-depois">Depois</button>
+           <button type="button" class="kid-aviso-ver">📋 Ver</button>
+         </div>
+       </div>`);
+    document.body.appendChild(aviso);
+    if (document.documentElement.classList.contains('sem-emoji-moeda')) trocarMoedas(aviso);
+    [523, 659, 784, 1047].forEach((f, i) => tocar(f, 140, i * 150));
+    chamar('speak', `Oba! Chegou uma missão nova: ${m.titulo}! Vale ${m.recompensa_moedas} moedas!`);
+    const fechar = () => { aviso.remove(); if (filaAvisos.length) setTimeout(mostrarAvisoMissao, 400); };
+    aviso.querySelector('.kid-aviso-depois').addEventListener('click', () => { bip(523); fechar(); });
+    aviso.querySelector('.kid-aviso-ver').addEventListener('click', () => {
+      bip(700); filaAvisos = []; aviso.remove();
+      definirCor('#7c3aed'); tituloFixo = '📋 Missões';
+      if (window.KidGames && window.KidGames.existe('missoes')) window.KidGames.abrir('missoes');
+      aplicarTituloFixo();
+    });
+  }
+  function vigiarMissoes() {
+    conferirMissoesNovas();
+    setInterval(() => { if (!document.hidden) conferirMissoesNovas(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirMissoesNovas(); });
+  }
+
   function iniciar() {
     definirCor(COR_PADRAO);
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -710,6 +787,7 @@
     envolverStatusPou();
     envolverFala();
     corrigirMoedaSemEmoji();
+    vigiarMissoes();
     carregarCuidados();
     setInterval(() => { if (!document.hidden) carregarCuidados(); }, 60000);
     history.replaceState({ kidHome: true }, '');

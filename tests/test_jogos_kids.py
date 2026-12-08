@@ -192,3 +192,35 @@ class TestInicioRoboEFases(unittest.TestCase):
         java = ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
         self.assertIn("LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES", java)
         self.assertIn("--kid-safe-t", java)
+
+
+class TestMissoesNumerosLoja(unittest.TestCase):
+    def test_missoes_de_4_anos_e_aviso_de_missao_nova(self):
+        mais = ler("static", "mobile", "kid_games_mais.js")
+        self.assertIn("K.registrar('missoes'", mais)
+        self.assertIn("/api/missoes/cumprir", mais)
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        for t in ("abrirModalMissoesHeroi: 'missoes'", "conferirMissoesNovas", "kid-aviso-missao", "jk_missoes_vistas"):
+            self.assertIn(t, shell)
+
+    def test_jogos_de_numeros_com_jeitos_diferentes(self):
+        mais = ler("static", "mobile", "kid_games_mais.js")
+        for jogo in ("balao_num", "cesta", "ordem"):
+            self.assertIn(f"K.registrar('{jogo}'", mais)
+        shell = ler("static", "mobile", "kid_app_shell.js")
+        bloco = shell[shell.index("id: 'numeros', nome"):shell.index("id: 'descobrir'")]
+        for kid in ("contar", "balao_num", "cesta", "ordem", "xadrez"):
+            self.assertIn(f"kid: '{kid}'", bloco)
+        self.assertNotIn("kid: 'mais_menos'", bloco)
+        self.assertIn("aoMontar", ler("static", "mobile", "kid_games.js"))
+
+    def test_cobrinha_tem_fase_de_um_passo_por_toque(self):
+        mais = ler("static", "mobile", "kid_games_mais.js")
+        self.assertIn("FASES_COBRA", mais)
+        self.assertIn("passo: true", mais)
+
+    def test_tirar_roupa_do_jarvis(self):
+        self.assertIn("kg-tirar-tudo", ler("static", "mobile", "kid_games_mais.js"))
+        self.assertIn("kid-tirar-roupa", ler("static", "mobile", "kid_app_shell.js"))
+        self.assertIn("/api/pet/acessorio/desequipar", ler("static", "mobile", "kid_app_shell.js"))
+

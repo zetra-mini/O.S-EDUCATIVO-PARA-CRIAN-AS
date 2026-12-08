@@ -13,6 +13,8 @@ class TokenEconomyManager:
     """Gerencia a economia de fichas e recompensas do mundo real e virtual."""
 
     def __init__(self, database=db):
+        # Ganchos do tempo de tela (definidos pelo servidor): {'pode': f(alvo, min) -> (bool, msg), 'aplicar': f(alvo, min)}
+        self.tempo_tela = None
         self.db = database
 
     def obter_status_pote(self) -> Dict[str, Any]:
@@ -120,7 +122,7 @@ class TokenEconomyManager:
     def listar_recompensas_loja(self) -> List[Dict[str, Any]]:
         """Retorna todos os itens disponíveis na Loja do Tesouro Real."""
         return self.db.consultar_todos(
-            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, vezes_resgatado, imagem, surpresa, uma_vez "
+            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, vezes_resgatado, imagem, surpresa, uma_vez, tempo_minutos, tempo_alvo "
             "FROM recompensas_loja WHERE disponivel = 1 ORDER BY custo_fichas ASC;"
         )
 
@@ -132,7 +134,7 @@ class TokenEconomyManager:
     def listar_produtos_admin(self) -> List[Dict[str, Any]]:
         """Todos os produtos (inclusive escondidos) para os pais gerenciarem."""
         return self.db.consultar_todos(
-            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, disponivel, vezes_resgatado, imagem, link, surpresa, uma_vez, dos_pais "
+            "SELECT id, titulo, descricao, custo_fichas, tipo, icone, disponivel, vezes_resgatado, imagem, link, surpresa, uma_vez, dos_pais, tempo_minutos, tempo_alvo "
             "FROM recompensas_loja ORDER BY disponivel DESC, custo_fichas ASC;"
         )
 
@@ -155,7 +157,20 @@ class TokenEconomyManager:
         link = str(dados.get("link") or "").strip()[:300]
         if link and not re.match(r"^https?://", link, re.I):
             raise ValueError("O link precisa começar com http:// ou https://")
+        try:
+            tempo_minutos = int(dados.get("tempo_minutos") or 0)
+        except (TypeError, ValueError):
+            raise ValueError("Os minutos de tela precisam ser um número.")
+        tempo_alvo = str(dados.get("tempo_alvo") or "").strip()
+        if tempo_minutos:
+            if not 5 <= tempo_minutos <= 60:
+                raise ValueError("O tempo de tela precisa ficar entre 5 e 60 minutos.")
+            if tempo_alvo != "desenhos" and not re.match(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$", tempo_alvo):
+                raise ValueError("Escolha onde o tempo vale: Desenhos ou um app liberado.")
+        else:
+            tempo_alvo = ""
         return {
+            "tempo_minutos": tempo_minutos, "tempo_alvo": tempo_alvo,
             "titulo": titulo, "custo_fichas": custo, "icone": icone, "descricao": descricao,
             "imagem": imagem, "link": link,
             "surpresa": 1 if dados.get("surpresa") else 0,
@@ -175,17 +190,17 @@ class TokenEconomyManager:
                 return {"sucesso": False, "mensagem": "Produto não encontrado."}
             self.db.executar_escrita(
                 "UPDATE recompensas_loja SET titulo = ?, descricao = ?, custo_fichas = ?, icone = ?, imagem = ?, link = ?, "
-                "surpresa = ?, uma_vez = ?, disponivel = ? WHERE id = ?;",
+                "surpresa = ?, uma_vez = ?, disponivel = ?, tempo_minutos = ?, tempo_alvo = ? WHERE id = ?;",
                 (p["titulo"], p["descricao"], p["custo_fichas"], p["icone"], p["imagem"], p["link"],
-                 p["surpresa"], p["uma_vez"], p["disponivel"], item_id),
+                 p["surpresa"], p["uma_vez"], p["disponivel"], p["tempo_minutos"], p["tempo_alvo"], item_id),
             )
             return {"sucesso": True, "mensagem": f"Produto '{p['titulo']}' atualizado!", "id": item_id}
         item_id = "pais_" + secrets.token_hex(6)
         self.db.executar_escrita(
-            "INSERT INTO recompensas_loja (id, titulo, descricao, custo_fichas, tipo, icone, disponivel, imagem, link, surpresa, uma_vez, dos_pais, criado_em) "
-            "VALUES (?, ?, ?, ?, 'REAL', ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP);",
+            "INSERT INTO recompensas_loja (id, titulo, descricao, custo_fichas, tipo, icone, disponivel, imagem, link, surpresa, uma_vez, dos_pais, criado_em, tempo_minutos, tempo_alvo) "
+            "VALUES (?, ?, ?, ?, 'REAL', ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP, ?, ?);",
             (item_id, p["titulo"], p["descricao"], p["custo_fichas"], p["icone"], p["disponivel"],
-             p["imagem"], p["link"], p["surpresa"], p["uma_vez"]),
+             p["imagem"], p["link"], p["surpresa"], p["uma_vez"], p["tempo_minutos"], p["tempo_alvo"]),
         )
         return {"sucesso": True, "mensagem": f"Produto '{p['titulo']}' cadastrado na loja!", "id": item_id}
 
@@ -206,11 +221,20 @@ class TokenEconomyManager:
     def resgatar_recompensa(self, item_id: str) -> Dict[str, Any]:
         """Resgata uma recompensa real ou virtual gastando fichas do pote."""
         item = self.db.consultar_um(
-            "SELECT id, titulo, custo_fichas, tipo, icone, uma_vez, surpresa, imagem FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
+            "SELECT id, titulo, custo_fichas, tipo, icone, uma_vez, surpresa, imagem, tempo_minutos, tempo_alvo FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
             (item_id,),
         )
         if not item:
             return {"sucesso": False, "mensagem": "Item de recompensa não encontrado."}
+
+        # Tempo de tela: confere ANTES de cobrar se ainda cabe tempo extra hoje
+        tempo_min = int(item.get("tempo_minutos") or 0)
+        if tempo_min:
+            if not self.tempo_tela:
+                return {"sucesso": False, "mensagem": "O tempo de tela não está disponível agora."}
+            pode, motivo = self.tempo_tela["pode"](item["tempo_alvo"], tempo_min)
+            if not pode:
+                return {"sucesso": False, "mensagem": motivo, "motivo": "tempo_limite"}
 
         custo = int(item["custo_fichas"])
         if not self.debitar_fichas(custo, f"Resgate: {item['titulo']}"):
@@ -226,13 +250,16 @@ class TokenEconomyManager:
             (item_id,),
         )
 
+        # Tempo de tela entra na hora (não precisa os pais entregarem)
+        if tempo_min:
+            self.tempo_tela["aplicar"](item["tempo_alvo"], tempo_min)
         # Registra resgate na tabela para acompanhamento dos pais
         self.db.executar_escrita(
             """
-            INSERT INTO resgates_familia (item_id, titulo, icone, custo_fichas, status, solicitado_em)
-            VALUES (?, ?, ?, ?, 'PENDENTE', CURRENT_TIMESTAMP);
+            INSERT INTO resgates_familia (item_id, titulo, icone, custo_fichas, status, solicitado_em, entregue_em)
+            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END);
             """,
-            (item["id"], item["titulo"], item["icone"], custo),
+            (item["id"], item["titulo"], item["icone"], custo, "ENTREGUE" if tempo_min else "PENDENTE", 1 if tempo_min else 0),
         )
 
         novo_status = self.obter_status_pote()

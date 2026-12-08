@@ -248,6 +248,9 @@ class DatabaseManager:
             ("uma_vez", "INTEGER NOT NULL DEFAULT 0"),
             ("dos_pais", "INTEGER NOT NULL DEFAULT 0"),
             ("criado_em", "TEXT NOT NULL DEFAULT ''"),
+            # "Tempo de tela" vendido na loja: minutos extras para os Desenhos ou um app
+            ("tempo_minutos", "INTEGER NOT NULL DEFAULT 0"),
+            ("tempo_alvo", "TEXT NOT NULL DEFAULT ''"),
         ):
             if coluna not in colunas_loja:
                 cursor.execute(f"ALTER TABLE recompensas_loja ADD COLUMN {coluna} {definicao};")
