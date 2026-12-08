@@ -233,7 +233,7 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
 
         hud = ler("templates", "hud_jarvis.html")
         self.assertIn("prefer_neural_voice === false", hud)
-        self.assertIn("const ttsTimeoutMs = options.fast ? 1300 : 1800;", hud)
+        self.assertIn("const ttsTimeoutMs = options.fast ? 5000 : 6500;", hud)
         self.assertIn("fast: true", hud)
 
         painel = ler("templates", "painel_pais.html")

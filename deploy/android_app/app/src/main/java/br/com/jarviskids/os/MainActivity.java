@@ -18,6 +18,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.text.InputType;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -671,10 +672,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean speakNative(String text) {
+            return speakNativeWithProfile(text, "jarvis_antonio");
+        }
+
+        @JavascriptInterface
+        public boolean speakNativeWithProfile(String text, String profile) {
             if (!nativeTtsReady || nativeTts == null || text == null || text.trim().isEmpty()) {
                 return false;
             }
             try {
+                aplicarPerfilVozNativaAndroid(profile);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis_" + System.currentTimeMillis());
                 } else {
@@ -720,6 +727,53 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopNativeSpeechRecognition() {
             runOnUiThread(MainActivity.this::pararEscutaNativaAndroid);
+        }
+    }
+
+    private void aplicarPerfilVozNativaAndroid(String profile) {
+        if (nativeTts == null) return;
+        String p = (profile == null ? "" : profile).toLowerCase(Locale.ROOT);
+        boolean querFeminina = p.contains("thalita") || p.contains("francisca")
+                || p.contains("leticia") || p.contains("sulafat")
+                || p.contains("aoede") || p.contains("kore");
+        boolean encontrouVozCorrespondente = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                java.util.Set<Voice> voices = nativeTts.getVoices();
+                if (voices != null) {
+                    Voice escolhida = null;
+                    for (Voice v : voices) {
+                        if (v == null || v.getLocale() == null) continue;
+                        if (!"pt".equalsIgnoreCase(v.getLocale().getLanguage())) continue;
+                        String nome = (v.getName() == null ? "" : v.getName()).toLowerCase(Locale.ROOT);
+                        boolean vozMasc = nome.contains("pte") || nome.contains("ptd")
+                                || nome.contains("male") || nome.contains("mascul")
+                                || nome.contains("antonio") || nome.contains("felipe")
+                                || nome.contains("daniel") || nome.contains("ricardo");
+                        boolean vozFem = nome.contains("afs") || nome.contains("ptf")
+                                || nome.contains("female") || nome.contains("femin")
+                                || nome.contains("francisca") || nome.contains("thalita")
+                                || nome.contains("leticia") || nome.contains("maria");
+                        if (!querFeminina && vozMasc) {
+                            escolhida = v;
+                            if (!v.isNetworkConnectionRequired()) break;
+                        } else if (querFeminina && vozFem) {
+                            escolhida = v;
+                            if (!v.isNetworkConnectionRequired()) break;
+                        }
+                    }
+                    if (escolhida != null) {
+                        nativeTts.setVoice(escolhida);
+                        encontrouVozCorrespondente = true;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (querFeminina) {
+            nativeTts.setPitch(1.06f);
+        } else {
+            nativeTts.setPitch(encontrouVozCorrespondente ? 1.0f : 0.88f);
         }
     }
 

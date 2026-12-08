@@ -2360,19 +2360,19 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.3.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.3.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.3.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.3.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.3.1" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.3.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.3.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.3.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.3.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.3.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.3.2" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.3.1" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.3.2" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -4653,9 +4653,9 @@
       const ctrl = new AbortController();
       ttsAbortCtrl = ctrl;
 
-      // Corrida inteligente de latência: voz neural HD se vier rápido (<= 1,3s em conversa),
-      // senão entra a voz nativa PT-BR instantânea do Android (0ms) sem deixar a criança esperando!
-      const ttsTimeoutMs = options.fast ? 1300 : 1800;
+      // Aguarda síntese neural HD (edge-tts no celular leva ~2-4s sem cache);
+      // para 0ms imediato, basta ativar "Modo Voz Instantânea" no Painel dos Pais.
+      const ttsTimeoutMs = options.fast ? 5000 : 6500;
       let fallbackTimer = setTimeout(() => {
         if (thisSpeechId === currentSpeechId && ttsAbortCtrl === ctrl) {
           try { ctrl.abort(); } catch (e) {}
@@ -4723,7 +4723,10 @@
           window.__onAndroidTtsDone = () => {
             if (!speechId || speechId === currentSpeechId) finalizar();
           };
-          if (window.JarvisAndroidBridge.speakNative(text)) {
+          const falouNativo = (typeof window.JarvisAndroidBridge.speakNativeWithProfile === 'function')
+            ? window.JarvisAndroidBridge.speakNativeWithProfile(text, chosenProfile)
+            : window.JarvisAndroidBridge.speakNative(text);
+          if (falouNativo) {
             isJarvisSpeaking = true;
             setSpeakingVisual(true);
             const estMs = Math.max(1800, Math.min(14000, text.length * 85));
@@ -4751,7 +4754,7 @@
       utter.rate = 1.0;
       utter.pitch = 1.05;
 
-      const isFemale = /thalita|francisca|sulafat/i.test(chosenProfile);
+      const isFemale = /thalita|francisca|leticia|sulafat|aoede|kore/i.test(chosenProfile);
       const voices = window.speechSynthesis.getVoices() || [];
       const ptVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
 
@@ -21872,12 +21875,12 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.3.1"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.3.1"></script>
+  <script src="/static/mobile/kid_games.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.3.2"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.3.2"></script>
 </body>
 </html>

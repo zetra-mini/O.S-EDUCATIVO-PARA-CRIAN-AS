@@ -456,3 +456,14 @@ def test_compatibilidade_universal_qualquer_celular():
     st = EdgeAIEngine().obter_status()
     assert "Redmi" not in st["otimizado_para"]
     assert "ram_total_mb" in st and "threads_recomendadas" in st and "modelo_recomendado" in st
+
+
+def test_persistencia_voz_neural_e_fallback_genero():
+    hud = _ler("templates", "hud_jarvis.html")
+    assert "const ttsTimeoutMs = options.fast ? 5000 : 6500;" in hud
+    assert "speakNativeWithProfile" in hud
+    assert "leticia|sulafat|aoede|kore" in hud
+
+    main_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
+    assert "speakNativeWithProfile" in main_java
+    assert "aplicarPerfilVozNativaAndroid" in main_java
