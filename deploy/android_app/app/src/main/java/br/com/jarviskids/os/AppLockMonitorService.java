@@ -80,6 +80,7 @@ public class AppLockMonitorService extends Service {
     )));
 
     private static final Set<String> PACOTES_SISTEMA_ESSENCIAIS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            "com.android.systemui",
             "com.android.incallui",
             "com.android.server.telecom",
             "com.android.dialer",

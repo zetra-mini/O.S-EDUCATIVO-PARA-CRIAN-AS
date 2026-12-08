@@ -193,6 +193,7 @@ public class MainActivity extends Activity {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (isKioskRestritoAtivo() && isTelaLigada()) {
+            // Bloqueia saída pelos botões inferiores (Home / Telas Abertas) sem bloquear a barra superior (Wi-Fi)
             reafirmarFocoKiosk();
         }
     }
@@ -203,17 +204,8 @@ public class MainActivity extends Activity {
         if (hasFocus) {
             hideSystemUI();
             enviarMargemSegura();
-        } else if (isKioskRestritoAtivo() && isTelaLigada()) {
-            // Bloqueia botão de Recentes ("telas abertas") e barra de notificações no modo Kiosk
-            reafirmarFocoKiosk();
-            if (webView != null) {
-                webView.postDelayed(() -> {
-                    if (!hasWindowFocus() && isKioskRestritoAtivo() && isTelaLigada()) {
-                        reafirmarFocoKiosk();
-                    }
-                }, 180L);
-            }
         }
+        // Não fechar o painel ao perder foco sozinho para permitir deslizar a barra superior (Wi-Fi/Notificações)
     }
 
     /** Envia para a página a altura do entalhe da câmera (em px CSS) como --kid-safe-t. */
