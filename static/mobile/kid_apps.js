@@ -1,10 +1,10 @@
 /*
- * JARVIS Kids OS — Meus Apps (Apps instalados no celular com temporizador)
+ * Lumi Kids — Meus Apps (Apps instalados no celular com temporizador)
  * ------------------------------------------------------------------------
  * Mostra para a criança de 4 anos apenas os aplicativos liberados pelos pais,
  * com o ícone real do app e quantos minutinhos restam hoje.
  * No Android APK, o tempo é controlado pelo serviço nativo em primeiro plano
- * (CinemaService em modo "app"), que avisa faltando 2 minutos e traz o Jarvis
+ * (CinemaService em modo "app"), que avisa faltando 2 minutos e traz Lumi
  * de volta para a frente quando o tempo termina.
  */
 (function () {
@@ -33,9 +33,9 @@
     try {
       const st = typeof appState !== 'undefined' ? appState : window.appState;
       const n = st && st.config && st.config.child_name;
-      if (n && !/super her|pequeno inventor/i.test(n)) return n;
+      if (n && !/super her|pequeno inventor|^\s*campe[ãa]o\s*$|^\s*superestrela\s*$/i.test(n)) return n;
     } catch (e) {}
-    return 'Campeão';
+    return 'Estrela';
   }
 
   function textoMinutos(seg) {

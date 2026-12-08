@@ -61,11 +61,11 @@ class CompanionRoutinesManager:
         if "dente" in rotina_id.lower() or "banho" in rotina_id.lower():
             pet_mgr.dar_banho()
         elif "almoço" in rotina_id.lower():
-            pet_mgr.alimentar(30, "Almoço do Herói", 0)
+            pet_mgr.alimentar(30, "Almoço Gostoso", 0)
 
         return {
             "sucesso": True,
-            "mensagem": f"🌟 Parabéns, Campeão! Missão '{rotina['titulo']}' cumprida com sucesso! (+{fichas} Moedas no Pote!)",
+            "mensagem": f"🌟 Parabéns, Estrela! Missão '{rotina['titulo']}' cumprida com sucesso! (+{fichas} Moedas no Pote!)",
             "fichas_ganhas": fichas,
             "status_pote": token_mgr.obter_status_pote(),
             "status_pet": pet_mgr.obter_status(),
@@ -80,8 +80,8 @@ class CompanionRoutinesManager:
         """
         if motivo == "guardar_brinquedos":
             return {
-                "titulo": "Operação Quarto Limpo & Resgate de Herói",
-                "validacao_emocional": "Eu sei, Campeão, parar de brincar quando a diversão tá boa é chato mesmo! Mas sabe de uma coisa? Os heróis guardam suas ferramentas para achá-las no próximo treino!",
+                "titulo": "Operação Quarto Limpo & Resgate dos Brinquedos",
+                "validacao_emocional": "Eu sei, Estrela, parar de brincar quando a diversão tá boa é chato mesmo! Mas sabe de uma coisa? Os heróis guardam suas ferramentas para achá-las no próximo treino!",
                 "escolha_dirigida": {
                     "pergunta": "Como vamos começar nossa operação?",
                     "opcoes": [
@@ -94,7 +94,7 @@ class CompanionRoutinesManager:
             }
         elif motivo == "escovar_dentes":
             return {
-                "titulo": "Missão Dente Brilhante Stark",
+                "titulo": "Missão Dente Brilhante",
                 "validacao_emocional": "Seus dentes trabalharam bastante hoje mastigando tantas comidinhas gostosas! Hora de dar um banho de espuma neles!",
                 "escolha_dirigida": {
                     "pergunta": "Por onde a escova supersônica vai começar?",
@@ -109,7 +109,7 @@ class CompanionRoutinesManager:
         else:
             return {
                 "titulo": "Respiração da Florzinha & Reator da Calma",
-                "validacao_emocional": "Todo herói sente o coração acelerar ou fica bravo às vezes. Vamos acalmar o corpo juntos?",
+                "validacao_emocional": "Todo mundo sente o coração acelerar ou fica bravo às vezes. Vamos acalmar o corpo juntos?",
                 "escolha_dirigida": {
                     "pergunta": "O que você quer fazer agora?",
                     "opcoes": [

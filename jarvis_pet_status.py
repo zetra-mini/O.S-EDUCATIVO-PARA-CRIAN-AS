@@ -1,5 +1,5 @@
 """
-Módulo do Mascote Virtual (Pou / B-bot Jarvis) para o Campeão.
+Módulo do Mascote Virtual (Pou / B-bot Lumi) para a criança.
 Porta a lógica matemática de necessidades do repositório POUPY para a API assíncrona Web:
 - 4 Barras de estado (0 a 100%): Higiene, Alimentação, Diversão e Energia.
 - Decaimento suave com o tempo.
@@ -16,7 +16,7 @@ from economia_fichas import token_mgr
 
 
 class JarvisPetManager:
-    """Gerenciador do estado do bichinho virtual do Jarvis."""
+    """Gerenciador do estado do bichinho virtual de Lumi."""
 
     # Taxa de decaimento por minuto para cada necessidade
     DECAY_RATE_PER_MINUTE = 0.45  # ~5 pontos a cada ~11 minutos
@@ -121,10 +121,10 @@ class JarvisPetManager:
             (time.time(),),
         )
         if current.get("higiene", 100.0) < 90.0:
-            token_mgr.creditar_fichas(1, "Banho Limpinho no Jarvis", "ROTINA")
+            token_mgr.creditar_fichas(1, "Banho Limpinho em Lumi", "ROTINA")
         return {
             "sucesso": True,
-            "mensagem": "🧼 Circuito limpo e reluzente! A armadura do Jarvis está brilhando como nova!",
+            "mensagem": "🧼 Circuito limpo e reluzente! A armadura de Lumi está brilhando como nova!",
             "status": self.obter_status(),
         }
 
@@ -160,7 +160,7 @@ class JarvisPetManager:
         )
         # Só credita se o mascote realmente precisava de recarga (educação sobre saciedade)
         if moedas > 0 and current["alimentacao"] < 90.0:
-            token_mgr.creditar_fichas(min(moedas, 2), f"Alimentou o Jarvis com {nome_alimento}", "ALIMENTO")
+            token_mgr.creditar_fichas(min(moedas, 2), f"Alimentou Lumi com {nome_alimento}", "ALIMENTO")
 
         return {
             "sucesso": True,
@@ -185,7 +185,7 @@ class JarvisPetManager:
             token_mgr.creditar_fichas(1, f"Brincou no jogo: {jogo_nome}", "JOGO")
         return {
             "sucesso": True,
-            "mensagem": f"🎮 Bip-bip! Que divertido brincar de {jogo_nome} com você, Campeão!",
+            "mensagem": f"🎮 Bip-bip! Que divertido brincar de {jogo_nome} com você, Estrela!",
             "status": self.obter_status(),
         }
 
@@ -199,7 +199,7 @@ class JarvisPetManager:
         )
         return {
             "sucesso": True,
-            "mensagem": "💙 O Jarvis adora o seu carinho, Campeão! Reator Arc brilhando forte e feliz!",
+            "mensagem": "💙 Lumi adora o seu carinho, Estrela! Reator Arc brilhando forte e feliz!",
             "status": self.obter_status(),
         }
 
@@ -218,9 +218,9 @@ class JarvisPetManager:
         )
 
         msg = (
-            "🌙 *Click!* Luzes apagadas. O Jarvis entrou em modo de recarga e descanso... Bons sonhos, Campeão!"
+            "🌙 *Click!* Luzes apagadas. Lumi entrou em modo de recarga e descanso... Bons sonhos, Estrela!"
             if novo_dormir
-            else "☀️ *Click!* Sistemas online! Bom dia, Campeão! O Jarvis acordou pronto para aprender e brincar!"
+            else "☀️ *Click!* Sistemas online! Bom dia, Estrela! Lumi acordou pronto para aprender e brincar!"
         )
         return {
             "sucesso": True,
@@ -230,7 +230,7 @@ class JarvisPetManager:
         }
 
     # ==========================================================================
-    # GESTÃO DE ACESSÓRIOS VESTÍVEIS (ARMÁRIO DO JARVIS)
+    # GESTÃO DE ACESSÓRIOS VESTÍVEIS (ARMÁRIO DO Lumi)
     # ==========================================================================
 
     def listar_acessorios(self) -> Dict[str, Any]:
@@ -255,10 +255,10 @@ class JarvisPetManager:
 
         cat = item.get("categoria", "acessorio")
 
-        # Se for comidinha mágica consumível (pode comprar várias vezes para alimentar o Jarvis)
+        # Se for comidinha mágica consumível (pode comprar várias vezes para alimentar Lumi)
         if cat == "comida":
             custo = int(item["custo_fichas"])
-            if not token_mgr.debitar_fichas(custo, f"Lanche do Jarvis: {item['nome']}"):
+            if not token_mgr.debitar_fichas(custo, f"Lanche de Lumi: {item['nome']}"):
                 saldo = token_mgr.obter_status_pote()["saldo"]
                 return {
                     "sucesso": False,
@@ -267,7 +267,7 @@ class JarvisPetManager:
             self.alimentar(pontos=35, nome_alimento=item["nome"])
             return {
                 "sucesso": True,
-                "mensagem": f"😋 Humm! O Jarvis adorou comer o '{item['nome']}'! Bateria e energia recarregadas!",
+                "mensagem": f"😋 Humm! Lumi adorou comer o '{item['nome']}'! Bateria e energia recarregadas!",
                 "item_id": item_id,
                 "tipo": "comida",
                 "saldo": token_mgr.obter_status_pote()["saldo"],
@@ -300,7 +300,7 @@ class JarvisPetManager:
 
         return {
             "sucesso": True,
-            "mensagem": f"🎉 Uau, Campeão! Você comprou e ativou o '{item['nome']}' no Jarvis!",
+            "mensagem": f"🎉 Uau, Estrela! Você comprou e ativou o '{item['nome']}' em Lumi!",
             "item_id": item_id,
             "acessorio_atual": item_id,
             "saldo": token_mgr.obter_status_pote()["saldo"],
@@ -330,7 +330,7 @@ class JarvisPetManager:
 
         return {
             "sucesso": True,
-            "mensagem": f"✨ Estilo ativado! O Jarvis agora está usando '{item['nome']}'!",
+            "mensagem": f"✨ Estilo ativado! Lumi agora está usando '{item['nome']}'!",
             "item_id": item_id,
             "acessorio_atual": item_id,
         }
@@ -349,7 +349,7 @@ class JarvisPetManager:
 
         return {
             "sucesso": True,
-            "mensagem": "👕 Acessório guardado no armário! O Jarvis voltou ao traje original!",
+            "mensagem": "👕 Acessório guardado no armário! Lumi voltou ao traje original!",
             "acessorio_atual": None,
         }
 

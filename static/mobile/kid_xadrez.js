@@ -1,8 +1,8 @@
 /*
- * JARVIS Kids OS — Xadrez para 4 anos (celular)
+ * Lumi Kids — Xadrez para 4 anos (celular)
  * ---------------------------------------------
  * Primeiro contato com o xadrez, sem regras difíceis:
- *   👑 Peças      — toca na peça e vê para onde ela anda (o Jarvis explica)
+ *   👑 Peças      — toca na peça e vê para onde ela anda (Lumi explica)
  *   🔍 Qual é?    — "Toque no cavalo!"
  *   ⭐ Andar      — leva a peça até as estrelas (um nível para cada peça)
  *   🍎 Pegar      — pega os peões pretos (captura)
@@ -244,7 +244,7 @@
             travado = true; confete(); nivel++;
             root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < nivel));
             ctx.depois(tipo === 'rainha' && L.peca === 'peao' ? 2600 : 1800, () => (nivel >= niveis.length
-              ? ctx.fim(root, { nomeJogo, estrelas: niveis.length, fala: L.captura ? 'Você pegou todas as peças! Que campeão de xadrez!' : 'Você sabe como as peças andam! Que campeão de xadrez!', deNovo: () => { nivel = 0; root.classList.add('kx-root'); montar(); } })
+              ? ctx.fim(root, { nomeJogo, estrelas: niveis.length, fala: L.captura ? 'Você pegou todas as peças! Que estrela de xadrez!' : 'Você sabe como as peças andam! Que estrela de xadrez!', deNovo: () => { nivel = 0; root.classList.add('kx-root'); montar(); } })
               : montar()));
           }
         });

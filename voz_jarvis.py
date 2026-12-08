@@ -25,10 +25,10 @@ for _p in [TTS_CACHE_DIR, TTS_STATIC_CACHE_DIR]:
     except Exception:
         pass
 
-# Perfis de voz neural disponíveis para o JARVIS Kids OS (Vozes fluidas de última geração)
+# Perfis de voz neural disponíveis para Lumi Kids OS (Vozes fluidas de última geração)
 VOICE_PROFILES = {
     "jarvis_antonio": {
-        "label": "J.A.R.V.I.S. Neural Clássico (Antonio PT-BR — Masculino Inteligente)",
+        "label": "Lumi Neural Clássico (Antonio PT-BR — Masculino Inteligente)",
         "engine": "edge",
         "voice": "pt-BR-AntonioNeural",
         "rate": "+3%",

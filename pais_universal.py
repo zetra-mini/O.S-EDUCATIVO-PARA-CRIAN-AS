@@ -1,7 +1,7 @@
 """
-Suporte Universal iOS + Android para o aplicativo JARVIS Pais.
+Suporte Universal iOS + Android para o aplicativo Lumi Pais.
 
-1. Gera Perfil Apple Web Clip oficial (.mobileconfig) para instalar o JARVIS Pais
+1. Gera Perfil Apple Web Clip oficial (.mobileconfig) para instalar Lumi Pais
    na Tela de Inicio de qualquer iPhone ou iPad (iOS 12 ao iOS 18+) sem App Store,
    com icone proprio, modo tela cheia (FullScreen) e sem expiracao.
 2. Gera QR Code SVG 100% offline (ISO/IEC 18004, Byte Mode, ECC L, Versoes 1 a 6)
@@ -17,17 +17,17 @@ from typing import List, Optional
 # ------------------------------------------------------------------ Apple Web Clip (.mobileconfig)
 def gerar_mobileconfig_ios(
     url_painel: str,
-    nome_crianca: str = "JARVIS Kids",
+    nome_crianca: str = "Lumi Kids",
     icone_png_bytes: Optional[bytes] = None,
 ) -> bytes:
-    """Gera um arquivo XML .mobileconfig oficial da Apple para instalar o JARVIS Pais no iPhone/iPad."""
+    """Gera um arquivo XML .mobileconfig oficial da Apple para instalar Lumi Pais no iPhone/iPad."""
     url_limpa = (url_painel or "").strip()
     if not url_limpa.startswith(("http://", "https://")):
         url_limpa = "http://" + url_limpa
     if not url_limpa.rstrip("/").endswith(("/pais", "/admin")):
         url_limpa = url_limpa.rstrip("/") + "/pais"
 
-    crianca = (nome_crianca or "JARVIS Kids").strip()[:40]
+    crianca = (nome_crianca or "Lumi Kids").strip()[:40]
     ns = uuid.UUID("7f3b9a84-2b49-4f42-b1c2-500000000001")
     root_uuid = str(uuid.uuid5(ns, f"root:{url_limpa}")).upper()
     clip_uuid = str(uuid.uuid5(ns, f"webclip:{url_limpa}")).upper()
@@ -36,9 +36,9 @@ def gerar_mobileconfig_ios(
         "FullScreen": True,
         "IgnoreManifestScope": False,
         "IsRemovable": True,
-        "Label": "JARVIS Pais",
-        "PayloadDescription": f"Atalho em tela cheia para controlar o JARVIS de {crianca}",
-        "PayloadDisplayName": "JARVIS Pais",
+        "Label": "Lumi Pais",
+        "PayloadDescription": f"Atalho em tela cheia para controlar Lumi de {crianca}",
+        "PayloadDisplayName": "Lumi Pais",
         "PayloadIdentifier": f"br.com.jarviskids.pais.webclip.{clip_uuid[:8].lower()}",
         "PayloadType": "com.apple.webClip.managed",
         "PayloadUUID": clip_uuid,
@@ -51,10 +51,10 @@ def gerar_mobileconfig_ios(
 
     profile = {
         "PayloadContent": [webclip_payload],
-        "PayloadDescription": f"Instala o aplicativo JARVIS Pais na Tela de Inicio do iPhone/iPad conectado a {crianca}.",
-        "PayloadDisplayName": f"JARVIS Pais ({crianca})",
+        "PayloadDescription": f"Instala o aplicativo Lumi Pais na Tela de Inicio do iPhone/iPad conectado a {crianca}.",
+        "PayloadDisplayName": f"Lumi Pais ({crianca})",
         "PayloadIdentifier": f"br.com.jarviskids.pais.profile.{root_uuid[:8].lower()}",
-        "PayloadOrganization": "JARVIS Kids OS",
+        "PayloadOrganization": "Lumi Kids",
         "PayloadRemovalDisallowed": False,
         "PayloadType": "Configuration",
         "PayloadUUID": root_uuid,
@@ -291,7 +291,7 @@ def gerar_qr_svg(texto: str, quiet: int = 3) -> str:
     path_d = "".join(rects)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total} {total}" '
-        f'shape-rendering="crispEdges" role="img" aria-label="QR Code JARVIS Pais">'
+        f'shape-rendering="crispEdges" role="img" aria-label="QR Code Lumi Pais">'
         f'<rect width="{total}" height="{total}" fill="#ffffff"/>'
         f'<path d="{path_d}" fill="#030712"/>'
         f"</svg>"

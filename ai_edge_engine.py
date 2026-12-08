@@ -1,6 +1,6 @@
 """
 ==============================================================================
-JARVIS Kids OS — AI Edge Engine (TensorFlow Lite & Micro Heuristics)
+Lumi Kids — AI Edge Engine (TensorFlow Lite & Micro Heuristics)
 Módulo de Inteligência Artificial de Borda (Edge AI) ultraleve
 Otimizado especificamente para CPUs restritas (Intel Atom N450 / 1GB RAM)
 Utiliza tflite-runtime com aceleração XNNPACK e rotinas inteiras INT8 sem GPU.
@@ -43,8 +43,9 @@ LLAMA_MODELOS_DISPONIVEIS = {
     },
 }
 LLAMA_SYSTEM_PROMPT_4ANOS = (
-    "Você é o JARVIS, um robô amigo carinhoso para uma criança de 4 anos. "
-    "Responda em português do Brasil com palavras simples, alegres e seguras, em no máximo 2 frases curtas."
+    "Você é Lumi, uma companhia carinhosa para uma criança de 4 anos (pode ser menino ou menina). "
+    "Responda em português do Brasil com palavras simples, alegres e seguras, em no máximo 2 frases curtas. "
+    "Chame a criança pelo nome e use palavras sem gênero: nunca diga campeão, campeã, garoto, garota, herói ou heroína."
 )
 
 # Tenta carregar o tflite-runtime oficial do Google (apenas 3.8 MB)
@@ -61,7 +62,7 @@ except ImportError:
 
 
 class EdgeAIEngine:
-    """Motor de IA de borda ultraleve para o Jarvis Kids OS."""
+    """Motor de IA de borda ultraleve para Lumi Kids OS."""
 
     def __init__(self):
         self.tflite_ativo = TFLITE_AVAILABLE
@@ -211,12 +212,12 @@ class EdgeAIEngine:
         return {"ok": True, "llama_pausado": True}
 
     def retomar_llama_sob_demanda(self) -> dict:
-        """Reabilita consultas ao llama-server local quando a criança volta ao JARVIS."""
+        """Reabilita consultas ao llama-server local quando a criança volta para Lumi."""
         self.llama_pausado = False
         self._ultimo_down_ts = 0.0
         return {"ok": True, "llama_pausado": False}
 
-    def _resposta_ludica_deterministica(self, pergunta: str, nome_crianca: str = "Campeão") -> str:
+    def _resposta_ludica_deterministica(self, pergunta: str, nome_crianca: str = "Estrela") -> str:
         """Fallback instantâneo sem travar a interface caso o llama-server esteja parado."""
         q = (pergunta or "").lower()
         if any(p in q for p in ("oi", "olá", "ola", "bom dia", "boa tarde", "boa noite")):
@@ -232,10 +233,10 @@ class EdgeAIEngine:
         if any(p in q for p in ("sono", "dormir", "cansado", "noite")):
             return f"Hora de descansar os olhinhos e recarregar a bateria, {nome_crianca}! Bons sonhos de herói!"
         if any(p in q for p in ("obrigado", "obrigada", "valeu", "amo")):
-            return f"De nada, {nome_crianca}! Você é meu melhor amigo de todas as aventuras!"
+            return f"De nada, {nome_crianca}! Você é minha companhia favorita de aventuras!"
         respostas_base = (
             f"Que pergunta genial, {nome_crianca}! Bip bip, vamos descobrir e brincar juntos!",
-            f"Uau, {nome_crianca}, você é muito esperto! Que tal uma aventura bem divertida agora?",
+            f"Uau, {nome_crianca}, que pergunta esperta! Que tal uma aventura bem divertida agora?",
             f"Adorei conversar com você, {nome_crianca}! Meu coração de robô está brilhando de alegria!",
         )
         return respostas_base[sum(ord(c) for c in q) % len(respostas_base)]
@@ -243,7 +244,7 @@ class EdgeAIEngine:
     def consultar_llama_local(
         self,
         pergunta: str,
-        nome_crianca: str = "Campeão",
+        nome_crianca: str = "Estrela",
         endpoint: str = "",
         forcar_probe: bool = False,
         contexto_fato: str = "",
@@ -407,7 +408,7 @@ class EdgeAIEngine:
         Classifica um desenho vindo da Lousa Mágica Neon.
         Recebe a imagem em formato dataURL (base64) e analisa
         a silhueta, densidade, aspecto e características do traço.
-        Retorna nome amigável, emoji, elogio para Campeão e moedas.
+        Retorna nome amigável, emoji, elogio para Estrela e moedas.
         """
         if not imagem_base64:
             return {"ok": False, "erro": "Imagem vazia"}
@@ -446,7 +447,7 @@ class EdgeAIEngine:
                 "classe": "rabisco",
                 "emoji": "✨",
                 "titulo": "Toque Mágico",
-                "elogio": "Você começou a desenhar! Faça mais alguns traços para o Jarvis adivinhar!",
+                "elogio": "Você começou a desenhar! Faça mais alguns traços para Lumi adivinhar!",
                 "moedas": 1
             }
 
@@ -456,7 +457,7 @@ class EdgeAIEngine:
                 "classe": "sol",
                 "emoji": "☀️",
                 "titulo": "Sol Brilhante",
-                "elogio": "Bip bip, super Campeão! O Jarvis viu que você desenhou um lindo Sol radiante e quentinho!",
+                "elogio": "Bip bip, superestrela! Lumi viu que você desenhou um lindo Sol radiante e quentinho!",
                 "moedas": 2
             },
             {
@@ -470,21 +471,21 @@ class EdgeAIEngine:
                 "classe": "coracao",
                 "emoji": "❤️",
                 "titulo": "Coração Cheio de Amor",
-                "elogio": "Que lindo, Campeão! Um coração quentinho cheio de carinho para o papai e a mamãe!",
+                "elogio": "Que lindo, Estrela! Um coração quentinho cheio de carinho para o papai e a mamãe!",
                 "moedas": 2
             },
             {
                 "classe": "foguete",
                 "emoji": "🚀",
                 "titulo": "Foguete Espacial",
-                "elogio": "Preparar para o lançamento! O Jarvis identificou um super foguete supersônico rumo às estrelas!",
+                "elogio": "Preparar para o lançamento! Lumi identificou um super foguete supersônico rumo às estrelas!",
                 "moedas": 2
             },
             {
                 "classe": "dinossauro",
                 "emoji": "🦖",
                 "titulo": "Super Dinossauro",
-                "elogio": "ROAAAR! O Jarvis detectou um Tiranossauro Rex gigante e muito forte do Parque dos Fósseis!",
+                "elogio": "ROAAAR! Lumi detectou um Tiranossauro Rex gigante e muito forte do Parque dos Fósseis!",
                 "moedas": 2
             },
             {
@@ -498,7 +499,7 @@ class EdgeAIEngine:
                 "classe": "carro",
                 "emoji": "🚗",
                 "titulo": "Carro Veloz",
-                "elogio": "Vrum vrum! Um super carro veloz de corrida do laboratório Stark!",
+                "elogio": "Vrum vrum! Um super carro veloz de corrida do laboratório!",
                 "moedas": 2
             },
             {

@@ -1,0 +1,72 @@
+/*
+ * Temas de cor e mascotes (escolhidos pelos pais no painel).
+ * <html data-tema="azul|rosa|roxo|verde" data-mascote="robo|gato|dino|unicornio">
+ * Vale no celular e no netbook. Sem data-* o visual é o azul com o robô de sempre.
+ */
+html {
+  --t-fundo: #0b1324; --t-fundo2: #1e3a6b; --t-fundo3: #0f1f3d; --t-chao1: #2b4a7f; --t-chao2: #172a4d;
+  --t-cor: #0284c7; --t-sombra: #075985; --t-brilho: 56, 189, 248;
+  --m-claro: #e0f2fe; --m-corpo: #7dd3fc; --m-corpo2: #38bdf8; --m-escuro: #0284c7; --m-neon: #00f0ff;
+}
+html[data-tema="rosa"] {
+  --t-fundo: #1f0b1a; --t-fundo2: #6b1e4f; --t-fundo3: #3d0f2e; --t-chao1: #7f2b5f; --t-chao2: #4d1739;
+  --t-cor: #db2777; --t-sombra: #9d174d; --t-brilho: 244, 114, 182;
+  --m-claro: #fce7f3; --m-corpo: #f9a8d4; --m-corpo2: #f472b6; --m-escuro: #db2777; --m-neon: #ff8fd8;
+}
+html[data-tema="roxo"] {
+  --t-fundo: #140b24; --t-fundo2: #43206b; --t-fundo3: #26103d; --t-chao1: #553080; --t-chao2: #2f1a4d;
+  --t-cor: #7c3aed; --t-sombra: #5b21b6; --t-brilho: 167, 139, 250;
+  --m-claro: #ede9fe; --m-corpo: #c4b5fd; --m-corpo2: #a78bfa; --m-escuro: #7c3aed; --m-neon: #c4b5fd;
+}
+html[data-tema="verde"] {
+  --t-fundo: #071a14; --t-fundo2: #1e5b47; --t-fundo3: #0f3328; --t-chao1: #2b6f55; --t-chao2: #173f31;
+  --t-cor: #059669; --t-sombra: #065f46; --t-brilho: 52, 211, 153;
+  --m-claro: #dcfce7; --m-corpo: #86efac; --m-corpo2: #4ade80; --m-escuro: #16a34a; --m-neon: #6ee7b7;
+}
+
+/* ---------- Cores do mascote (todas as formas) ---------- */
+#pou-svg .m-contorno-s { stroke: var(--m-escuro); }
+#pou-svg .m-corpo-s { stroke: var(--m-corpo2); }
+#pou-svg .m-corpo-f { fill: var(--m-corpo); }
+#pou-svg .m-escuro-f { fill: var(--m-escuro); }
+#pou-svg .m-corpo2-f { fill: var(--m-corpo2); }
+#pou-svg .m-neon-f { fill: var(--m-neon); }
+#pou-svg .m-rstop2 { stop-color: var(--m-corpo2); }
+#pou-svg .m-rstop3 { stop-color: var(--m-escuro); }
+#pou-svg .robot-neon-eye, #pou-svg #pou-mouth-open, #pou-svg #robot-antenna-orb { fill: var(--m-neon); }
+#pou-svg #pou-mouth-smile, #pou-svg #robot-eyes-happy path, #pou-svg #robot-speaking-waves line { stroke: var(--m-neon); }
+
+/* ---------- Qual mascote aparece ---------- */
+#pou-svg .m-parte { display: none; }
+html[data-mascote="gato"] #pou-svg .m-gato,
+html[data-mascote="dino"] #pou-svg .m-dino,
+html[data-mascote="unicornio"] #pou-svg .m-unicornio,
+html[data-mascote="gato"] #pou-svg .m-animal,
+html[data-mascote="dino"] #pou-svg .m-animal,
+html[data-mascote="unicornio"] #pou-svg .m-animal { display: inline; }
+html[data-mascote="gato"] #pou-svg .m-so-robo,
+html[data-mascote="dino"] #pou-svg .m-so-robo,
+html[data-mascote="unicornio"] #pou-svg .m-so-robo { display: none; }
+
+/* Bichinhos: corpo na cor do tema, rosto claro e olhos de desenho animado */
+html[data-mascote="gato"] #pou-svg .m-stop1, html[data-mascote="dino"] #pou-svg .m-stop1 { stop-color: var(--m-claro); }
+html[data-mascote="gato"] #pou-svg .m-stop2, html[data-mascote="dino"] #pou-svg .m-stop2 { stop-color: var(--m-corpo); }
+html[data-mascote="gato"] #pou-svg .m-stop3, html[data-mascote="dino"] #pou-svg .m-stop3 { stop-color: var(--m-corpo2); }
+html[data-mascote="unicornio"] #pou-svg .m-stop1 { stop-color: #ffffff; }
+html[data-mascote="unicornio"] #pou-svg .m-stop2 { stop-color: #fdf4ff; }
+html[data-mascote="unicornio"] #pou-svg .m-stop3 { stop-color: var(--m-claro); }
+html[data-mascote="unicornio"] #pou-svg .m-corpo-f { fill: #ffffff; }
+html[data-mascote="gato"] #pou-svg #robot-visor,
+html[data-mascote="dino"] #pou-svg #robot-visor,
+html[data-mascote="unicornio"] #pou-svg #robot-visor { fill: #fffaf0; stroke: none; }
+html[data-mascote="gato"] #pou-svg #robot-belly,
+html[data-mascote="dino"] #pou-svg #robot-belly,
+html[data-mascote="unicornio"] #pou-svg #robot-belly { fill: var(--m-claro); stroke: none; }
+html[data-mascote="gato"] #pou-svg .robot-neon-eye,
+html[data-mascote="dino"] #pou-svg .robot-neon-eye,
+html[data-mascote="unicornio"] #pou-svg .robot-neon-eye { fill: #ffffff; stroke: #334155; stroke-width: 2.5; filter: none; }
+html[data-mascote="gato"] #pou-svg #pou-mouth-smile, html[data-mascote="dino"] #pou-svg #pou-mouth-smile, html[data-mascote="unicornio"] #pou-svg #pou-mouth-smile,
+html[data-mascote="gato"] #pou-svg #robot-eyes-happy path, html[data-mascote="dino"] #pou-svg #robot-eyes-happy path, html[data-mascote="unicornio"] #pou-svg #robot-eyes-happy path,
+html[data-mascote="gato"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="dino"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="unicornio"] #pou-svg #pou-eyes-sleeping line,
+html[data-mascote="gato"] #pou-svg #robot-speaking-waves line, html[data-mascote="dino"] #pou-svg #robot-speaking-waves line, html[data-mascote="unicornio"] #pou-svg #robot-speaking-waves line { stroke: #334155; filter: none; }
+html[data-mascote="gato"] #pou-svg #pou-mouth-open, html[data-mascote="dino"] #pou-svg #pou-mouth-open, html[data-mascote="unicornio"] #pou-svg #pou-mouth-open { fill: #be123c; filter: none; }

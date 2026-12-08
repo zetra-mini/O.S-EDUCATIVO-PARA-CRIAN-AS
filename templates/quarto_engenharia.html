@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>J.A.R.V.I.S. Kids OS — Quarto de Engenharia</title>
+  <title>Lumi Kids — Quarto de Engenharia</title>
   <link rel="stylesheet" href="/static/libs/animate.min.css">
   <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css">
   <style>
@@ -275,7 +275,7 @@
   <header>
     <div class="titulo-box">
       <span style="font-size: 1.4rem;">⚙️</span>
-      <h1>Quarto de Engenharia Stark (Programação em Blocos)</h1>
+      <h1>Quarto de Engenharia (Programação em Blocos)</h1>
     </div>
   </header>
 
@@ -284,7 +284,7 @@
     <div class="panel">
       <div class="panel-title">🧩 Clique para Adicionar Comandos:</div>
       <div class="block-item block-fala" onclick="adicionarBloco('fala', '🗣️ Falar Mensagem')">
-        🗣️ Falar: "Bip Bip, Campeão!"
+        🗣️ Falar: "Bip Bip, Estrela!"
       </div>
       <div class="block-item block-luz" onclick="adicionarBloco('luz', '💡 Ligar Reator Dourado')">
         💡 Mudar Cor do Reator
@@ -361,7 +361,7 @@
     // Programa inicial padrão educativo
     let programa = [
       { tipo: 'luz', label: '💡 Ligar Reator Dourado' },
-      { tipo: 'fala', label: '🗣️ Falar: "Bip Bip, Campeão!"' },
+      { tipo: 'fala', label: '🗣️ Falar: "Bip Bip, Estrela!"' },
       { tipo: 'pulo', label: '🦘 Pulo de Vitória!' },
       { tipo: 'confetti', label: '🎉 Chuva de Confetes!' }
     ];
@@ -373,7 +373,7 @@
       if (!list) return;
       list.innerHTML = '';
       if (programa.length === 0) {
-        list.innerHTML = '<div style="color:#64748b;text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar o Jarvis!</div>';
+        list.innerHTML = '<div style="color:#64748b;text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar Lumi!</div>';
         return;
       }
 
@@ -420,7 +420,7 @@
         }, 500);
       } else if (tipo === 'fala') {
         playTone(523, 100);
-        balao.textContent = '🗣️ Bloco de Voz do Jarvis adicionado!';
+        balao.textContent = '🗣️ Bloco de Voz de Lumi adicionado!';
       } else if (tipo === 'som_dino') {
         playTone(180, 200, 'sawtooth');
         balao.textContent = '🦖 Rugido do T-Rex adicionado à sequência!';
@@ -499,11 +499,11 @@
         } else if (b.tipo === 'fala') {
           playTone(523, 120);
           head.textContent = '🤖';
-          balao.textContent = '🗣️ Passo ' + (i+1) + ': "Bip bip, sou o Jarvis! Muito bem, Campeão!"';
+          balao.textContent = '🗣️ Passo ' + (i+1) + ': "Bip bip, sou Lumi! Muito bem, Estrela!"';
           if ('speechSynthesis' in window) {
             try {
               window.speechSynthesis.cancel();
-              const u = new SpeechSynthesisUtterance('Bip bip, sou o Jarvis! Muito bem, Campeão!');
+              const u = new SpeechSynthesisUtterance('Bip bip, sou Lumi! Muito bem, Estrela!');
               u.lang = 'pt-BR';
               u.rate = 1.0;
               window.speechSynthesis.speak(u);

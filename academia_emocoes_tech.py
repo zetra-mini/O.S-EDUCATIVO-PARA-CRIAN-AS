@@ -67,7 +67,7 @@ FINGER_ASSIGNMENTS = {
 
 
 class EmotionsCenterModal:
-    """Centro Stark de Gestão das Emoções e Reator da Calma (Respiração Guiada)."""
+    """Centro de Gestão das Emoções e Reator da Calma (Respiração Guiada)."""
 
     def __init__(self, os_app):
         self.os_app = os_app
@@ -227,7 +227,7 @@ class EmotionsCenterModal:
             self.os_app.voice.play_tone(587, 120)
             self.os_app.voice.play_tone(880, 180)
             self.quiz_feedback.configure(
-                text=f"⭐ PARABÉNS! {praise} (+1 Estrela Stark!)",
+                text=f"⭐ PARABÉNS! {praise} (+1 Estrela!)",
                 fg="#34d399",
                 highlightbackground="#10b981",
             )
@@ -275,14 +275,14 @@ class EmotionsCenterModal:
                 "😠",
                 "BRAVO",
                 "#dc2626",
-                f"Tudo bem sentir raiva quando algo não sai como queremos, {name}. Todo herói sente isso! Vamos ligar o Reator da Calma para esfriar esse vulcão?",
+                f"Tudo bem sentir raiva quando algo não sai como queremos, {name}. Todo mundo sente isso! Vamos ligar o Reator da Calma para esfriar esse vulcão?",
                 True,
             ),
             (
                 "😢",
                 "TRISTE",
                 "#2563eb",
-                f"Sentir tristeza faz parte da vida, {name}. Você nunca está sozinho: pode pedir um abraço bem apertado para sua família e respirar comigo!",
+                f"Sentir tristeza faz parte da vida, {name}. Sempre tem alguém do seu lado: pode pedir um abraço bem apertado para sua família e respirar comigo!",
                 True,
             ),
             (
@@ -296,7 +296,7 @@ class EmotionsCenterModal:
                 "⚡",
                 "AGITADO",
                 "#d97706",
-                f"Seus propulsores estão a mil por hora, {name}! Vamos pousar a armadura suavemente fazendo a respiração do herói?",
+                f"Seus propulsores estão a mil por hora, {name}! Vamos pousar a armadura suavemente fazendo a respiração mágica?",
                 True,
             ),
         ]
@@ -319,7 +319,7 @@ class EmotionsCenterModal:
 
         self.msg_box = tk.Label(
             self.body,
-            text="Toque em um rostinho colorido acima para contar ao Járvis como você está!",
+            text="Toque em um rostinho colorido acima para contar para Lumi como você está!",
             fg="#e0f2fe",
             bg="#0b192c",
             font=("Arial", 15, "bold"),
@@ -422,7 +422,7 @@ class EmotionsCenterModal:
 
 
 class TechAcademyModal:
-    """Academia Stark de Tecnologia: Domínio do Mouse (Mover, Clicar, Arrastar) e Digitação com as 2 Mãos."""
+    """Academia de Tecnologia: Domínio do Mouse (Mover, Clicar, Arrastar) e Digitação com as 2 Mãos."""
 
     KEYBOARD_ROWS = [
         ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -581,7 +581,7 @@ class TechAcademyModal:
             self.os_app._add_star()
             self.mouse_level = 1
             self.mouse_hits = 0
-            self.m_info.configure(text="🏆 Mestre do Mouse! Você ganhou uma Estrela Stark! Vamos mais uma rodada!", fg="#38bdf8")
+            self.m_info.configure(text="🏆 Fera do Mouse! Você ganhou uma Estrela! Vamos mais uma rodada!", fg="#38bdf8")
             self.os_app.say(f"Parabéns, {self.os_app.brain.name}! Você já sabe mover, clicar e arrastar o mouse!")
 
         self._spawn_mouse_challenge()
@@ -727,7 +727,7 @@ class FingerCountingModal:
     FINGER_DATA = {
         0: ("ZERO", "Mãozinhas fechadas! Zero dedinhos!", "✊ Mãozinhas Fechadas"),
         1: ("UM", "Número 1! Um dedinho apontando pro céu! Mostre o número um com sua mãozinha!", "🚀 1 Foguete voando!"),
-        2: ("DOIS", "Número 2! Dois dedinhos levantados! Sinal da vitória do herói!", "🚀 🚀 2 Foguetes velozes!"),
+        2: ("DOIS", "Número 2! Dois dedinhos levantados! Sinal da vitória!", "🚀 🚀 2 Foguetes velozes!"),
         3: ("TRÊS", "Número 3! Três dedinhos! Um, dois, três porquinhos da história!", "🚀 🚀 🚀 3 Foguetes mágicos!"),
         4: ("QUATRO", "Número 4! Quatro dedinhos levantados! Quatro patinhas de leãozinho!", "🐾 🐾 🐾 🐾 4 Patinhas!"),
         5: ("CINCO", "Número 5! Uma mãozinha inteira aberta, dando tchauzinho com todos os cinco dedos!", "⭐ ⭐ ⭐ ⭐ ⭐ 5 Estrelas!"),
@@ -735,7 +735,7 @@ class FingerCountingModal:
         7: ("SETE", "Número 7! Cinco dedinhos em uma mão e dois na outra! Sete cores do arco-íris!", "🌈 🌈 🌈 🌈 🌈 🌈 🌈 7 Cores!"),
         8: ("OITO", "Número 8! Cinco mais três! Oito patinhas do polvo marinheiro!", "🐙 🐙 🐙 🐙 🐙 🐙 🐙 🐙 8 Patinhas!"),
         9: ("NOVE", "Número 9! Quase duas mãos cheias! Falta só um dedinho para dez!", "🎈 🎈 🎈 🎈 🎈 🎈 🎈 🎈 🎈 9 Balões!"),
-        10: ("DEZ", "DEZ! Duas mãozinhas cheias abertas! Todos os dez dedinhos! Parabéns herói!", "🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 10 Estrelas!"),
+        10: ("DEZ", "DEZ! Duas mãozinhas cheias abertas! Todos os dez dedinhos! Parabéns, estrela!", "🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 🌟 10 Estrelas!"),
     }
 
     TONES = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659]
@@ -766,7 +766,7 @@ class FingerCountingModal:
 
         tk.Button(
             top_frame,
-            text="🔊 Ouvir Járvis",
+            text="🔊 Ouvir Lumi",
             bg="#059669",
             fg="#ffffff",
             font=("Arial", 12, "bold"),
@@ -964,9 +964,9 @@ class FingerCountingModal:
         self.num_lbl.configure(text="?")
         self.title_lbl.configure(text="QUANTOS DEDINHOS?")
         self.items_lbl.configure(text="Conte os dedinhos levantados na tela!")
-        msg = f"Quantos dedinhos o Járvis está levantando, {self.os_app.brain.name}?"
+        msg = f"Quantos dedinhos Lumi está levantando, {self.os_app.brain.name}?"
         self.feedback_lbl.configure(text=msg)
-        self.os_app.say(f"Quantos dedinhos o Járvis está mostrando? Conte com a sua mãozinha e toque no número certo!")
+        self.os_app.say(f"Quantos dedinhos Lumi está mostrando? Conte com a sua mãozinha e toque no número certo!")
         self._draw_hands()
 
         opts = {self.quiz_target}

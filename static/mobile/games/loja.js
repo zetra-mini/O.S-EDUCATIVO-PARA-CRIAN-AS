@@ -1,4 +1,4 @@
-/* TELA 02 — LOJA DO TESOURO & ARMÁRIO DO JARVIS */
+/* TELA 02 — LOJA DO TESOURO & ARMÁRIO DO Lumi */
 (function (global) {
   'use strict';
   const Core = global.JarvisMobileCore;
@@ -19,7 +19,7 @@
             <button type="button" id="jk-tab-real" class="jk-tab-btn">🎁 Tesouro Real</button>
           </div>
           <button type="button" id="jk-btn-unequip" class="jk-btn-3d jk-btn-berry" style="min-height:56px; font-size:1rem;">
-            🚫 Tirar Acessórios do Jarvis
+            🚫 Tirar Acessórios de Lumi
           </button>
           <div id="jk-loja-grid" class="jk-grid-2"></div>
         `,
@@ -106,7 +106,7 @@
           const id = b.dataset.buy;
           if (b.dataset.owned === '1') {
             await Core.apiPost('/api/pet/acessorios/equipar', { id });
-            Core.toast('Equipado no Jarvis!');
+            Core.toast('Equipado em Lumi!');
           } else {
             const r = await Core.apiPost('/api/pet/acessorios/comprar', { id });
             Core.toast(r.mensagem || 'Item comprado!');

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>JARVIS Pais — Controle Parental</title>
+  <title>Lumi Pais — Controle Parental</title>
   <meta name="theme-color" content="#0b1326" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="JARVIS Pais" />
+  <meta name="apple-mobile-web-app-title" content="Lumi Pais" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/pais/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png" />
@@ -525,6 +525,11 @@
       }
     }
     /* ===== Painel organizado: guia, ajuda e cartões recolhíveis ===== */
+    .pp-escolhas { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+    .pp-escolha { background:#071120; border:2px solid #334155; border-radius:14px; padding:10px 4px; color:#e2e8f0; font-weight:800; font-size:0.85rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .pp-escolha span { font-size:1.8rem; line-height:1; }
+    .pp-escolha .pp-cor { width:30px; height:30px; border-radius:50%; display:block; border:3px solid #fff; }
+    .pp-escolha.on { border-color:#38bdf8; background:#0b2540; box-shadow:0 0 0 2px #38bdf8 inset; }
     .drawer-grupo { font-size:0.72rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; color:#64748b; margin:10px 4px 2px; }
     .pp-intro { display:flex; align-items:center; gap:12px; background:#0b1a30; border:1.5px solid #1e3a5f; border-radius:16px; padding:12px 14px; }
     .pp-intro-ico { font-size:1.9rem; line-height:1; flex:0 0 auto; }
@@ -571,7 +576,7 @@
       <div style="font-size:2.8rem; filter:drop-shadow(0 0 10px rgba(0,240,255,0.4));">🛡️</div>
       <h2 style="color:#00f0ff; font-size:1.3rem; font-weight:900;">Acesso Restrito aos Pais</h2>
       <p style="color:#94a3b8; font-size:0.88rem;" id="gate-pergunta-texto">
-        Para proteger as regras do seu filho, confirme que você é um adulto:
+        Para proteger as regras do a criança, confirme que você é um adulto:
       </p>
       
       <div id="gate-aes-badge" style="display:none; background:rgba(16,185,129,0.14); border:1px solid #10b981; border-radius:10px; padding:6px 10px; font-size:0.78rem; color:#6ee7b7; font-weight:800;">
@@ -589,7 +594,7 @@
       </button>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()" style="color:#38bdf8; font-size:0.82rem; text-decoration:none; font-weight:700;">◀ Voltar para o Jarvis</a>
+        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()" style="color:#38bdf8; font-size:0.82rem; text-decoration:none; font-weight:700;">◀ Voltar para Lumi</a>
         <span id="gate-pin-dica" style="color:#64748b; font-size:0.75rem;">PIN padrão: 1234 ou 56</span>
       </div>
     </div>
@@ -612,7 +617,7 @@
   <!-- FAIXA DE INSTALAÇÃO UNIVERSAL (iPhone / iPad / Android / PC) -->
   <div class="pwa-install-banner" id="pwa-install-banner">
     <div style="color:#e0f2fe; line-height:1.4;">
-      <b style="color:#38bdf8;">📲 Instale o app JARVIS Pais neste aparelho</b><br>
+      <b style="color:#38bdf8;">📲 Instale o app Lumi Pais neste aparelho</b><br>
       <span id="pwa-install-desc" style="color:#94a3b8; font-size:0.8rem;">Ícone próprio na Tela de Início + modo tela cheia + alertas em tempo real (iOS e Android).</span>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
@@ -645,7 +650,7 @@
   <div class="alert-modal-backdrop" id="modal-guia-ios" onclick="if(event.target===this) fecharGuiaIosPais()">
     <div class="alert-modal-card" style="border-color:#a855f7;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div style="font-size:1.05rem; font-weight:900; color:#e9d5ff;">🍎 Instalar JARVIS Pais no iPhone / iPad</div>
+        <div style="font-size:1.05rem; font-weight:900; color:#e9d5ff;">🍎 Instalar Lumi Pais no iPhone / iPad</div>
         <button type="button" onclick="fecharGuiaIosPais()" style="background:#1e293b; border:1px solid #475569; color:#fff; border-radius:8px; padding:4px 10px; font-weight:900; cursor:pointer;">✕</button>
       </div>
       <div style="font-size:0.86rem; color:#cbd5e1; line-height:1.55;">
@@ -656,11 +661,11 @@
         1. Abra este painel no <b>Safari</b>.<br>
         2. Toque no ícone <b>Compartilhar ⬆️</b> (na barra inferior).<br>
         3. Toque em <b>"Adicionar à Tela de Início"</b> → <b>Adicionar</b>.<br>
-        4. Abra o ícone <b>JARVIS Pais</b> criado e toque no sino <b>🔔 → Ativar Notificações</b>.
+        4. Abra o ícone <b>Lumi Pais</b> criado e toque no sino <b>🔔 → Ativar Notificações</b>.
       </div>
       <div style="background:#071120; border:1.5px solid #7c3aed; border-radius:12px; padding:12px; font-size:0.84rem; color:#e2e8f0; line-height:1.55;">
         <b style="color:#c4b5fd;">Opção 2 — Perfil Oficial Apple Web Clip (1 toque):</b><br>
-        Baixa o perfil oficial <code>.mobileconfig</code> com ícone do JARVIS Pais em tela cheia (após baixar, vá em <b>Ajustes → Perfil Baixado → Instalar</b>).
+        Baixa o perfil oficial <code>.mobileconfig</code> com ícone de Lumi Pais em tela cheia (após baixar, vá em <b>Ajustes → Perfil Baixado → Instalar</b>).
         <div style="margin-top:10px;">
           <a id="link-ios-profile-modal" href="/api/pais/ios-profile" class="btn btn-purple" style="display:block; text-align:center; text-decoration:none; padding:10px;">🍎 Baixar Perfil iPhone / iPad (.mobileconfig)</a>
         </div>
@@ -683,7 +688,7 @@
       <button type="button" class="drawer-item" data-tab="arte" onclick="selectMobileAdminTab('arte')">🎨 Galeria</button>
       <button type="button" class="drawer-item" data-tab="livros" onclick="selectMobileAdminTab('livros')">📚 Histórias</button>
       <div class="drawer-grupo">Configurar</div>
-      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')">👦 Criança e voz</button>
+      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')">🧒 Criança e Lumi</button>
       <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')">🧠 Inteligência (IA)</button>
       <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')">📡 Acesso de outro aparelho</button>
       <div class="drawer-grupo">Técnico</div>
@@ -709,7 +714,7 @@
     <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">⏱️ Tempo de tela e apps</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('arte')">🎨 Galeria</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('livros')">📚 Histórias</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">👦 Criança e voz</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">🧒 Criança e Lumi</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🧠 Inteligência (IA)</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">📡 Acesso de outro aparelho</button>
     <button type="button" class="tab-btn pp-so-pc" onclick="switchAdminTab('hardware')">💻 Aparelho e energia</button>
@@ -748,7 +753,7 @@
 
     <!-- GRÁFICOS LEVES DE DESEMPENHO (100% CSS PURO, 0% CPU, SEM CHART.JS) -->
     <div data-ajuda="habitos" class="card" style="border: 2px solid var(--card-border);">
-      <div class="card-title">📈 Metas Educativas & Hábitos do Campeão (CSS Puro)</div>
+      <div class="card-title">📈 Metas Educativas & Hábitos da criança (CSS Puro)</div>
       <div style="display:flex; flex-direction:column; gap:12px; margin-top:4px;">
         <div>
           <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:800; margin-bottom:4px;">
@@ -771,7 +776,7 @@
         <div>
           <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:800; margin-bottom:4px;">
             <span style="color:#facc15;">🗣️ Treino de Dicção & Articulação</span>
-            <span style="color:#facc15;" id="bar-lbl-diccao">85% (Super Herói)</span>
+            <span style="color:#facc15;" id="bar-lbl-diccao">85% (Superestrela)</span>
           </div>
           <div style="background:#071120; border-radius:999px; height:12px; overflow:hidden; border:1px solid #1e293b;">
             <div id="bar-val-diccao" style="width: 85%; height:100%; background:linear-gradient(90deg, #d97706, #facc15); border-radius:999px; transition:width 0.5s;"></div>
@@ -836,7 +841,7 @@
 
       <!-- 1. ABA DE TEXTO -->
       <div id="box-recado-texto" style="display:flex; flex-direction:column; gap:8px;">
-        <textarea id="txt-recado" rows="2" placeholder="Ex: Oi, meu campeão! O papai está muito orgulhoso da sua dedicação hoje! Te amo!"></textarea>
+        <textarea id="txt-recado" rows="2" placeholder="Ex: Oi, meu estrela! O papai está muito orgulhoso da sua dedicação hoje! Te amo!"></textarea>
         <button type="button" class="btn btn-primary" onclick="enviarRecadoTexto()">
           🚀 Enviar Recado de Texto para o Netbook
         </button>
@@ -978,7 +983,7 @@
           🧸 Alarme: Guardar Brinquedos!
         </button>
         <button type="button" class="btn btn-warning" onclick="dispararAlarmeRotina('almoco')">
-          🍲 Alarme: Almoço dos Campeões!
+          🍲 Alarme: Almoço das Estrelas!
         </button>
         <button type="button" class="btn btn-purple" onclick="dispararAlarmeRotina('dormir')">
           🌙 Alarme: Hora de Dormir!
@@ -997,7 +1002,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <div class="card-title" style="margin:0;">⏱️ Linha do Tempo de Atividades do Dia (Hoje)</div>
-          <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">Acompanhe o que o Campeão realizou ao longo do dia com o Jarvis.</div>
+          <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">Acompanhe o que a criança realizou ao longo do dia com Lumi.</div>
         </div>
         <button type="button" class="btn btn-secondary" onclick="carregarLinhaTempoAdmin()" style="font-size:0.8rem; padding:6px 12px;">
           🔄 Atualizar Linha do Tempo
@@ -1017,12 +1022,12 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <div class="card-title" style="margin:0;">🤖 Motores de Inteligência Artificial</div>
         <div id="admin-active-pill" style="background:#065f46; color:#a7f3d0; padding:6px 14px; border-radius:20px; font-weight:800; font-size:0.88rem; border:1px solid #10b981; display:flex; align-items:center; gap:6px;">
-          <span>✅ Ativo no Jarvis:</span>
+          <span>✅ Ativo em Lumi:</span>
           <span id="admin-active-pill-name" style="color:#fff; text-decoration:underline;">Carregando...</span>
         </div>
       </div>
       <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
-        Ao clicar em qualquer opção abaixo, o motor é <strong>ativado e salvo instantaneamente</strong> no Jarvis.
+        Ao clicar em qualquer opção abaixo, o motor é <strong>ativado e salvo instantaneamente</strong> em Lumi.
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;" id="ai-tabs-admin">
@@ -1045,18 +1050,18 @@
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-perfil">
     <div data-ajuda="perfil" class="card">
-      <div class="card-title">👦 Perfil da Criança & Personalização</div>
+      <div class="card-title">🧒 Perfil da Criança & Personalização</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
-          <label style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Nome da Criança (chamado pelo Jarvis):</label>
-          <input id="adm-child-name" style="margin-top:4px;" placeholder="Ex: Super Herói" oninput="this.dataset.modificado='true'" />
+          <label style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Nome da Criança (chamado por Lumi):</label>
+          <input id="adm-child-name" style="margin-top:4px;" placeholder="Ex: Superestrela" oninput="this.dataset.modificado='true'" />
         </div>
         <div>
           <label style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Perfil de Voz Neural PT-BR (Ultra Fluida):</label>
           <div style="display:flex; gap:8px; margin-top:4px;">
             <select id="adm-voice-profile" style="flex:1;" onchange="this.dataset.modificado='true'">
               <optgroup label="✨ Vozes Neurais Brasileiras (Offline & Edge-TTS)">
-                <option value="jarvis_antonio">J.A.R.V.I.S. Neural Clássico (Antonio PT-BR — Inteligente & Amigável)</option>
+                <option value="jarvis_antonio">Lumi Neural Clássico (Antonio PT-BR — Inteligente & Amigável)</option>
                 <option value="amiga_thalita">Amiga Neural Multilíngue (Thalita PT-BR — Expressiva & Calorosa)</option>
                 <option value="amiga_francisca">Contadora de Histórias (Francisca PT-BR — Doce, Calma & Fluida)</option>
                 <option value="amigo_fabio">Amigo Fábio Neural (Fabio PT-BR — Jovem, Vibrante & Animado)</option>
@@ -1084,6 +1089,26 @@
         </div>
       </div>
 
+      <!-- MASCOTE E CORES (para menino e menina) -->
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="font-size:0.95rem; font-weight:800; color:var(--cyan); margin-bottom:8px;">🐾 Mascote de Lumi</div>
+        <input type="hidden" id="adm-mascote" value="robo" />
+        <div class="pp-escolhas" id="adm-mascote-opcoes">
+          <button type="button" class="pp-escolha" data-v="robo" onclick="escolherAparencia('mascote','robo')"><span>🤖</span>Robô</button>
+          <button type="button" class="pp-escolha" data-v="gato" onclick="escolherAparencia('mascote','gato')"><span>🐱</span>Gatinho</button>
+          <button type="button" class="pp-escolha" data-v="dino" onclick="escolherAparencia('mascote','dino')"><span>🦖</span>Dinossauro</button>
+          <button type="button" class="pp-escolha" data-v="unicornio" onclick="escolherAparencia('mascote','unicornio')"><span>🦄</span>Unicórnio</button>
+        </div>
+        <div style="font-size:0.95rem; font-weight:800; color:var(--cyan); margin:14px 0 8px;">🎨 Cor das telas da criança</div>
+        <input type="hidden" id="adm-tema" value="azul" />
+        <div class="pp-escolhas" id="adm-tema-opcoes">
+          <button type="button" class="pp-escolha" data-v="azul" onclick="escolherAparencia('tema','azul')"><span class="pp-cor" style="background:#0284c7;"></span>Azul</button>
+          <button type="button" class="pp-escolha" data-v="rosa" onclick="escolherAparencia('tema','rosa')"><span class="pp-cor" style="background:#db2777;"></span>Rosa</button>
+          <button type="button" class="pp-escolha" data-v="roxo" onclick="escolherAparencia('tema','roxo')"><span class="pp-cor" style="background:#7c3aed;"></span>Roxo</button>
+          <button type="button" class="pp-escolha" data-v="verde" onclick="escolherAparencia('tema','verde')"><span class="pp-cor" style="background:#059669;"></span>Verde</button>
+        </div>
+      </div>
+
       <!-- LOCALIZAÇÃO GEOGRÁFICA ENSINÁVEL -->
       <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
         <div style="font-size:0.95rem; font-weight:800; color:var(--cyan); margin-bottom:8px;">
@@ -1104,7 +1129,7 @@
           </div>
         </div>
         <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">
-          💡 O Jarvis utiliza esta cidade e estado para ensinar geografia ("Você está na cidade X, no estado Y, no país Brasil!") e consultar a previsão do tempo exata.
+          💡 Lumi utiliza esta cidade e estado para ensinar geografia ("Você está na cidade X, no estado Y, no país Brasil!") e consultar a previsão do tempo exata.
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="salvarLocalizacaoGeografica()">
           💾 Salvar Localização (Cidade, Estado e País)
@@ -1121,7 +1146,7 @@
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-midia">
     <div data-ajuda="desenhos" class="card">
-      <div class="card-title">🎬 Cinema Stark: YouTube Kids & Netflix Infantil</div>
+      <div class="card-title">🎬 Cinema: YouTube Kids & Netflix Infantil</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
           <label style="font-size:0.88rem; color:var(--text-muted);">Link Direto YouTube Kids:</label>
@@ -1173,12 +1198,12 @@
         <span>🎮 Liberar jogos para crianças maiores no celular (Xadrez, Continhas, Naves, Blocos e Voar). Desligado, a criança pequena não vê esses jogos.</span>
       </label>
 
-      <!-- Só aparece no app Android: o Jarvis precisa de permissão para voltar por cima do vídeo -->
+      <!-- Só aparece no app Android: Lumi precisa de permissão para voltar por cima do vídeo -->
       <div id="adm-cinema-android" style="display:none; margin-top:10px; padding:12px; border-radius:12px; border:1.5px solid #38bdf8; background:rgba(56,189,248,0.08);">
         <div style="font-weight:800; color:#7dd3fc;">📱 Fechar o desenho quando o tempo acabar</div>
         <div style="font-size:0.88rem; color:#cbd5e1; margin:6px 0 8px; line-height:1.4;">
-          No celular/tablet, o YouTube Kids e a Netflix abrem nos apps de verdade e o Jarvis conta o tempo.
-          Para o Jarvis voltar sozinho para a frente quando o tempo acaba, permita
+          No celular/tablet, o YouTube Kids e a Netflix abrem nos apps de verdade e Lumi conta o tempo.
+          Para Lumi voltar sozinho para a frente quando o tempo acaba, permita
           <b>"Sobrepor a outros apps"</b> (ou use o Modo Empresarial). Em alguns aparelhos Android, também é
           preciso liberar <b>janelas pop-up / abrir em segundo plano</b> nas permissões do app. Sem isso, ele
           avisa por voz e notificação.
@@ -1200,7 +1225,7 @@
       <div class="card-title">📱 Apps Instalados no Celular (Jogos & Temporizador)</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
         Escolha quais aplicativos instalados no celular podem aparecer para a criança em <b>Jogos → Brincar → 📱 Meus Apps</b>.
-        Cada app tem seu próprio limite diário de minutos, aviso em voz alta faltando 2 minutos e retorno automático ao Jarvis (também liberado no Modo Empresarial).
+        Cada app tem seu próprio limite diário de minutos, aviso em voz alta faltando 2 minutos e retorno automático para Lumi (também liberado no Modo Empresarial).
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">
@@ -1304,7 +1329,7 @@
     <div data-ajuda="anuncios" class="card" id="adm-adblock-card">
       <div class="card-title">🛡️ Bloqueador de Anúncios & Filtro Família</div>
       <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
-        Proteção em <b>2 camadas</b> sem root para qualquer celular Android: bloqueia anúncios dentro do WebView do Jarvis
+        Proteção em <b>2 camadas</b> sem root para qualquer celular Android: bloqueia anúncios dentro do WebView de Lumi
         e também em <b>todos os jogos e apps instalados</b> (APKPure, jogos grátis, etc.) usando o DNS Privado criptografado do Android.
       </div>
 
@@ -1319,7 +1344,7 @@
 
       <label id="adm-adblock-wv-toggle-wrap" style="display:none; color:#4ade80; font-weight:700; align-items:center; gap:8px; cursor:pointer; font-size:0.88rem;">
         <input type="checkbox" id="adm-adblock-wv-chk" style="width:18px; height:18px; flex:0 0 auto;" checked onchange="alternarBloqueadorWebViewPais(this.checked)" />
-        🛡️ Bloquear anúncios e rastreadores dentro do navegador/WebView do Jarvis
+        🛡️ Bloquear anúncios e rastreadores dentro do navegador/WebView de Lumi
       </label>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1380,7 +1405,7 @@
     <div data-ajuda="nova_hist" class="card">
       <div class="card-title">✨ Gerar Nova História de Desenvolvimento Pessoal com IA</div>
       <div style="font-size:0.9rem; color:var(--text-muted);">
-        O Jarvis cria na hora fábulas ilustradas com virtudes de vida, páginas interativas e palavras-chave fônicas:
+        Lumi cria na hora fábulas ilustradas com virtudes de vida, páginas interativas e palavras-chave fônicas:
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
         <select id="adm-livro-tema" style="flex:2; min-width:200px;">
@@ -1435,7 +1460,7 @@
     <div data-ajuda="micro" class="card" style="border: 2px solid #38bdf8; background: linear-gradient(180deg, #091a33 0%, #061120 100%);">
       <div class="card-title">🎙️ Diagnóstico & Desbloqueio do Microfone no Navegador</div>
       <div style="font-size:0.92rem; color:var(--text-muted); margin-bottom:12px;">
-        Os navegadores Chromium (Chrome, Edge, Brave) exigem permissão de mídia e bloqueiam o microfone se acessado via IP sem SSL. Teste abaixo para diagnosticar e liberar a fala com o Jarvis:
+        Os navegadores Chromium (Chrome, Edge, Brave) exigem permissão de mídia e bloqueiam o microfone se acessado via IP sem SSL. Teste abaixo para diagnosticar e liberar a fala com Lumi:
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div id="mic-diag-status" style="background:#071224; border:1.5px solid #1e3a63; border-radius:10px; padding:12px; font-size:0.92rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -1493,7 +1518,7 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn btn-secondary" style="font-size:0.85rem;" onclick="bonificarMoedasRapido(5, 'Arrumou os brinquedos com capricho!')">+5 Arrumou Quarto</button>
           <button type="button" class="btn btn-secondary" style="font-size:0.85rem;" onclick="bonificarMoedasRapido(10, 'Comeu toda a comidinha saudável!')">+10 Almoço Limpo</button>
-          <button type="button" class="btn btn-secondary" style="font-size:0.85rem;" onclick="bonificarMoedasRapido(15, 'Comportamento exemplar e cooperação!')">+15 Super Campeão</button>
+          <button type="button" class="btn btn-secondary" style="font-size:0.85rem;" onclick="bonificarMoedasRapido(15, 'Comportamento exemplar e cooperação!')">+15 superestrela</button>
         </div>
       </div>
     </div>
@@ -1523,7 +1548,7 @@
           </label>
           <div style="font-size:0.82rem; color:#94a3b8; font-weight:600;">Limite de segurança: até 45 min extras por dia nos Desenhos e 60 min por app. Se passar disso, a compra é recusada e a criança não perde moedas.</div>
         </div>
-        <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Nome (o Jarvis fala para a criança)
+        <label style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Nome (Lumi fala para a criança)
           <input id="adm-loja-titulo" maxlength="60" placeholder="ex.: Carrinho de controle remoto" required />
         </label>
         <div style="display:flex; flex-direction:column; gap:4px; font-weight:800; color:#cbd5e1;">Preço em moedas 🪙
@@ -1582,21 +1607,21 @@
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-remoto">
 
-    <!-- 0. PAREAMENTO UNIVERSAL COM O APP JARVIS PAIS (iOS, ANDROID E PC) -->
+    <!-- 0. PAREAMENTO UNIVERSAL COM O APP Lumi PAIS (iOS, ANDROID E PC) -->
     <div data-ajuda="app_pais" class="card" id="adm-sync-pais-card" style="border:2px solid #8b5cf6; background:linear-gradient(180deg, #161130 0%, #071120 100%);">
-      <div class="card-title" style="color:#c4b5fd;">📡 App JARVIS Pais Universal (iPhone/iPad, Android & PC)</div>
+      <div class="card-title" style="color:#c4b5fd;">📡 App Lumi Pais Universal (iPhone/iPad, Android & PC)</div>
       <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">
         Controle este aparelho e receba <b>alertas em tempo real</b> (compras na loja, tentativas de abrir Configurações, tempo esgotado e livros lidos) em qualquer <b>iPhone, iPad, Android ou PC</b>:
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:4px;">
         <div style="background:#fff; padding:8px; border-radius:12px; width:136px; height:136px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;">
-          <img id="sync-pais-qr-img" src="/api/pais/qrcode.svg" alt="QR Code JARVIS Pais" style="width:120px; height:120px; display:block;" />
+          <img id="sync-pais-qr-img" src="/api/pais/qrcode.svg" alt="QR Code Lumi Pais" style="width:120px; height:120px; display:block;" />
         </div>
         <div id="adm-sync-pais-box" style="flex:1; min-width:220px; background:#050b18; border:1.5px solid #4c1d95; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; font-size:0.86rem;">
           <div><span style="color:#94a3b8;">📱 Aparelho da criança:</span> <b id="sync-pais-nome" style="color:#fff;">Carregando...</b></div>
           <div><span style="color:#94a3b8;">🌐 Endereço Wi-Fi:</span> <code id="sync-pais-url" style="color:#38bdf8; font-weight:800;">http://localhost:8000</code></div>
           <div><span style="color:#94a3b8;">📡 Descoberta automática:</span> <span id="sync-pais-udp" style="color:#4ade80; font-weight:800;">UDP 41234 ativo + QR Code offline</span></div>
-          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">📸 Aponte a câmera do <b>iPhone ou Android</b> para o QR Code ao lado para abrir e instalar o <b>JARVIS Pais</b> na hora.</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">📸 Aponte a câmera do <b>iPhone ou Android</b> para o QR Code ao lado para abrir e instalar o <b>Lumi Pais</b> na hora.</div>
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
@@ -1732,7 +1757,7 @@
   <!-- ========================================================================= -->
   <div class="tab-pane" id="pane-missoes">
     <div data-ajuda="nova_missao" class="card" style="border: 2px solid #38bdf8;">
-      <div class="card-title" style="color:#38bdf8;">➕ Criar Nova Missão de Rotina para o Campeão</div>
+      <div class="card-title" style="color:#38bdf8;">➕ Criar Nova Missão de Rotina para a criança</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
         <div>
           <label style="display:block; font-size:0.82rem; font-weight:700; color:#94a3b8; margin-bottom:4px;">Título da Missão:</label>
@@ -1770,7 +1795,7 @@
         <span>🔒 Travar a tela do aparelho até papai/mamãe aprovar a conclusão desta missão (ideal para tarefas obrigatórias como ler um livro, escovar dentes ou guardar brinquedos).</span>
       </label>
       <button type="button" class="btn btn-primary" onclick="criarNovaMissaoAdmin()" style="font-size:0.95rem; padding:10px 22px;">
-        ➕ Adicionar Missão à Prancheta do Campeão
+        ➕ Adicionar Missão à Prancheta da criança
       </button>
     </div>
 
@@ -1778,7 +1803,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
         <div>
           <div class="card-title" style="margin:0;">📋 Missões de Rotina Ativas & Status de Hoje</div>
-          <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">Veja as missões programadas e quais já foram concluídas pelo Campeão hoje.</div>
+          <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">Veja as missões programadas e quais já foram concluídas pelo Estrela hoje.</div>
         </div>
         <button type="button" class="btn btn-secondary" onclick="carregarMissoesAdmin()" style="font-size:0.85rem; padding:6px 14px;">
           🔄 Atualizar Lista
@@ -1797,9 +1822,9 @@
     <div data-ajuda="galeria" class="card" style="border: 2px solid #a855f7;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
-          <div class="card-title" style="margin:0; color:#c084fc;">🎨 Galeria de Arte da Lousa Neon do Campeão</div>
+          <div class="card-title" style="margin:0; color:#c084fc;">🎨 Galeria de Arte da Lousa Neon da criança</div>
           <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;">
-            Desenhos salvos diretamente pelo Campeão quando ele clica em "📸 Mandar Desenho para o Papai" na lousa mágica.
+            Desenhos que a criança manda da lousa mágica tocando em "📸 Mandar Desenho".
           </div>
         </div>
         <button type="button" class="btn btn-secondary" onclick="carregarArteAdmin()" style="font-size:0.85rem; padding:6px 14px;">
@@ -2321,7 +2346,7 @@
           if (data.ultimo_alarme_concluido && (Date.now() / 1000 - data.ultimo_alarme_concluido.timestamp < 3600)) {
             alarmeCard.style.display = 'block';
             document.getElementById('txt-alarme-horario').textContent = `Às ${data.ultimo_alarme_concluido.horario}`;
-            document.getElementById('txt-alarme-desc').textContent = `Campeão cumpriu a missão "${data.ultimo_alarme_concluido.tipo}" com louvor e ganhou 🪙 ${data.ultimo_alarme_concluido.recompensa || 5} moedas!`;
+            document.getElementById('txt-alarme-desc').textContent = `Estrela cumpriu a missão "${data.ultimo_alarme_concluido.tipo}" com louvor e ganhou 🪙 ${data.ultimo_alarme_concluido.recompensa || 5} moedas!`;
           } else {
             alarmeCard.style.display = 'none';
           }
@@ -2342,7 +2367,10 @@
         const podeAtualizar = (el) => el && document.activeElement !== el && el.dataset.modificado !== 'true';
 
         const inpName = document.getElementById('adm-child-name');
-        if (podeAtualizar(inpName)) inpName.value = adminConfig.child_name || 'Super Herói';
+        if (podeAtualizar(inpName)) inpName.value = adminConfig.child_name || 'Estrela';
+
+        marcarAparencia('mascote', adminConfig.mascote || 'robo');
+        marcarAparencia('tema', adminConfig.tema_cor || 'azul');
 
         const inpVoice = document.getElementById('adm-voice-profile');
         if (podeAtualizar(inpVoice) && adminConfig.voice_profile) inpVoice.value = adminConfig.voice_profile;
@@ -2614,7 +2642,7 @@
             sBox.style.display = 'block';
             sBox.style.background = '#065f46';
             sBox.style.color = '#fff';
-            sBox.innerHTML = `✅ <strong>MOTOR ATIVADO COM SUCESSO:</strong> O Jarvis agora responderá perguntas usando <strong>${escHtml(nomeAtivo)}</strong>!`;
+            sBox.innerHTML = `✅ <strong>MOTOR ATIVADO COM SUCESSO:</strong> Lumi agora responderá perguntas usando <strong>${escHtml(nomeAtivo)}</strong>!`;
             showToast(`✅ Motor ${nomeAtivo} ativado e salvo!`);
           } else {
             showToast('⚠️ ' + (d.erro || 'Entre com o PIN dos pais para ativar o motor.'));
@@ -2875,11 +2903,11 @@
         }
       } catch (err) {
         sBox.style.background = '#7f1d1d';
-        sBox.textContent = 'Falha ao comunicar com o servidor do Jarvis.';
+        sBox.textContent = 'Falha ao comunicar com o servidor de Lumi.';
       }
     }
 
-    // ---- Celular (APK): permissão para o Jarvis voltar por cima do YouTube Kids / Netflix ----
+    // ---- Celular (APK): permissão para Lumi voltar por cima do YouTube Kids / Netflix ----
     function atualizarCardCinemaAndroid() {
       const card = document.getElementById('adm-cinema-android');
       const os = window.AndroidOS;
@@ -2892,7 +2920,7 @@
       const st = document.getElementById('adm-cinema-android-status');
       const faltando = [!apps.youtube_kids ? 'YouTube Kids' : '', !apps.netflix ? 'Netflix' : ''].filter(Boolean);
       if (st) {
-        st.innerHTML = (pode ? '<span style="color:#4ade80;">✔ Permitido: o Jarvis volta quando o tempo acaba.</span>'
+        st.innerHTML = (pode ? '<span style="color:#4ade80;">✔ Permitido: Lumi volta quando o tempo acaba.</span>'
                              : '<span style="color:#fbbf24;">⚠ Ainda não permitido.</span>')
           + (faltando.length ? `<br><span style="color:#cbd5e1; font-weight:600;">Apps não instalados: ${faltando.join(' e ')}.</span>` : '');
       }
@@ -2973,7 +3001,7 @@
         if (!ok) {
           showToast('🛡️ Este app é essencial para o sistema e não pode ser desativado.');
         } else {
-          showToast('⚙️ Toque em "Desativar" na tela do Android e depois volte para o Jarvis.');
+          showToast('⚙️ Toque em "Desativar" na tela do Android e depois volte para Lumi.');
         }
       } catch (e) {
         showToast('Não foi possível abrir as configurações deste app.');
@@ -3457,7 +3485,7 @@
         } else if (permUso) {
           statusEl.innerHTML = `<span style="color:#4ade80; font-weight:800;">🛡️ PROTEÇÃO ATIVA!</span> Configurações do Android, APKPure, Play Store e Instalador exigem o PIN dos Pais.${permOv ? '' : '<br><span style="color:#fbbf24;">💡 Dica: ative também "Sobrepor Apps" para o bloqueio abrir instantaneamente em Android 10+.</span>'}`;
         } else {
-          statusEl.innerHTML = '<span style="color:#fbbf24; font-weight:800;">⚠️ Falta 1 permissão obrigatória:</span> toque em <b>"1️⃣ Permitir Acesso de Uso"</b> abaixo e habilite o <b>JARVIS Kids OS</b>.';
+          statusEl.innerHTML = '<span style="color:#fbbf24; font-weight:800;">⚠️ Falta 1 permissão obrigatória:</span> toque em <b>"1️⃣ Permitir Acesso de Uso"</b> abaixo e habilite o <b>Lumi Kids</b>.';
         }
       }
     }
@@ -3475,7 +3503,7 @@
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessoUso !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoAcessoUso();
-        showToast('Selecione "JARVIS Kids OS" na lista e ative "Permitir acesso de uso".');
+        showToast('Selecione "Lumi Kids" na lista e ative "Permitir acesso de uso".');
       } catch (e) {}
     }
 
@@ -3483,7 +3511,7 @@
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoSobrepor !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoSobrepor();
-        showToast('Ative "Permitir sobreposição a outros apps" para o JARVIS Kids OS.');
+        showToast('Ative "Permitir sobreposição a outros apps" para Lumi Kids OS.');
       } catch (e) {}
     }
 
@@ -3542,7 +3570,7 @@
 
     function notificarAppNativoLoginPais(pin) {
       if (!pin) return;
-      // Android app separado JARVIS Pais
+      // Android app separado Lumi Pais
       try {
         if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
           window.JarvisPaisBridge.onLoginSucesso(pin);
@@ -3716,7 +3744,7 @@
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       // Evita duplicar se ja estiver rodando dentro do app nativo Android/iOS com servico proprio
       if (window.JarvisPaisBridge || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais)) return;
-      const titulo = ev.titulo || 'Alerta JARVIS Kids';
+      const titulo = ev.titulo || 'Alerta Lumi Kids';
       const opts = {
         body: ev.mensagem || '',
         icon: '/static/icons/pais-icon-192.png',
@@ -3856,7 +3884,7 @@
         const nomeEl = document.getElementById('sync-pais-nome');
         const urlEl = document.getElementById('sync-pais-url');
         const udpEl = document.getElementById('sync-pais-udp');
-        if (nomeEl) nomeEl.textContent = `${info.nome_crianca || 'JARVIS Kids'} (${info.dispositivo || 'dispositivo'} • v${info.versao || ''})`;
+        if (nomeEl) nomeEl.textContent = `${info.nome_crianca || 'Lumi Kids'} (${info.dispositivo || 'dispositivo'} • v${info.versao || ''})`;
         if (urlEl) urlEl.textContent = info.url_lan || location.origin;
         if (udpEl) {
           udpEl.textContent = info.url_remota
@@ -3967,10 +3995,23 @@
       try { if (window.AndroidOS && window.AndroidOS.pedirPermissaoNotificacoes) window.AndroidOS.pedirPermissaoNotificacoes(); } catch (e) {}
     });
 
+    // Mascote e cor da tela da criança: marcam a escolha e salvam na hora
+    function marcarAparencia(tipo, valor) {
+      const inp = document.getElementById(tipo === 'mascote' ? 'adm-mascote' : 'adm-tema');
+      const box = document.getElementById(tipo === 'mascote' ? 'adm-mascote-opcoes' : 'adm-tema-opcoes');
+      if (!inp || !box) return;
+      inp.value = valor;
+      box.querySelectorAll('.pp-escolha').forEach(b => b.classList.toggle('on', b.dataset.v === valor));
+    }
+    function escolherAparencia(tipo, valor) {
+      marcarAparencia(tipo, valor);
+      salvarConfiguracoesAdmin();
+    }
+
     async function salvarConfiguracoesAdmin() {
       const stepEl = document.getElementById('adm-book-step');
       const payload = {
-        child_name: (document.getElementById('adm-child-name')?.value || '').trim() || 'Super Herói',
+        child_name: (document.getElementById('adm-child-name')?.value || '').trim() || 'Estrela',
         voice_profile: document.getElementById('adm-voice-profile')?.value || 'jarvis_antonio',
         prefer_neural_voice: !document.getElementById('adm-voz-instantanea')?.checked,
         geo_cidade: (document.getElementById('adm-geo-cidade')?.value || '').trim() || 'São Paulo',
@@ -3983,7 +4024,9 @@
         media_daily_minutes: parseInt(document.getElementById('adm-daily-mins')?.value, 10) || 25,
         require_book_before_media: !!document.getElementById('adm-req-book')?.checked,
         book_difficulty_step: stepEl ? parseInt(stepEl.value, 10) : 1,
-        jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked
+        jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked,
+        mascote: document.getElementById('adm-mascote')?.value || 'robo',
+        tema_cor: document.getElementById('adm-tema')?.value || 'azul'
       };
 
       // Preserva o provedor ativo previamente configurado sem sobrescrever
@@ -4065,7 +4108,7 @@
           })
         });
         await fetch('/api/clima/atual?forcar=1').catch(() => null);
-        showToast(`📍 Localização da Família salva: ${cidade}, ${estado} - ${pais}! O Jarvis e o Clima em tempo real foram sincronizados!`);
+        showToast(`📍 Localização da Família salva: ${cidade}, ${estado} - ${pais}! Lumi e o Clima em tempo real foram sincronizados!`);
         const cEl = document.getElementById('adm-geo-cidade');
         const eEl = document.getElementById('adm-geo-estado');
         const pEl = document.getElementById('adm-geo-pais');
@@ -4096,7 +4139,7 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showToast(`⏰ Alarme de rotina "${tipo}" disparado no netbook do Campeão com sucesso!`);
+          showToast(`⏰ Alarme de rotina "${tipo}" disparado no netbook da criança com sucesso!`);
           if (tipo === 'personalizado') {
             document.getElementById('txt-alarme-custom').value = '';
           }
@@ -4138,8 +4181,8 @@
       const profEl = document.getElementById('adm-voice-profile');
       const nameEl = document.getElementById('adm-child-name');
       const prof = (profEl && profEl.value) || 'jarvis_antonio';
-      const n = (nameEl && nameEl.value.trim()) || 'Campeão';
-      const frase = `Olá, família! Esta é a voz do Jarvis falando com o herói ${n}!`;
+      const n = (nameEl && nameEl.value.trim()) || 'Estrela';
+      const frase = `Olá, família! Esta é a voz de Lumi falando com o ${n}!`;
       const prevBox = document.getElementById('adm-tts-preview-box');
       const prevMsg = document.getElementById('adm-tts-preview-msg');
       const player = document.getElementById('adm-tts-player');
@@ -4220,7 +4263,7 @@
     }
 
     async function zerarTempoCinema() {
-      if (!confirm('Deseja realmente bloquear o Cinema Stark e zerar todo o tempo restante agora?')) return;
+      if (!confirm('Deseja realmente bloquear o Cinema e zerar todo o tempo restante agora?')) return;
       try {
         const res = await fetch('/api/admin/media/zerar', { method: 'POST' });
         const d = await res.json();
@@ -4561,7 +4604,7 @@
         btnEnviar.disabled = true;
         btnEnviar.textContent = '⏳ Enviando Vídeo para o Netbook...';
       }
-      showToast('⏳ Enviando vídeo para o netbook do Campeão...');
+      showToast('⏳ Enviando vídeo para o netbook da criança...');
 
       try {
         const res = await fetch('/api/mensagens/enviar', {
@@ -4582,7 +4625,7 @@
           data = { sucesso: false, erro: 'Resposta inesperada do servidor (HTTP ' + res.status + ')' };
         }
         if (res.ok && data.sucesso) {
-          showToast('🎥 Mensagem de vídeo enviada com sucesso para o Campeão!');
+          showToast('🎥 Mensagem de vídeo enviada com sucesso para a criança!');
           videoBase64Gravado = null;
           document.getElementById('wrap-video-preview').style.display = 'none';
           document.getElementById('txt-legenda-video').value = '';
@@ -4706,7 +4749,7 @@
 
     async function gerarLivroIaAdmin() {
       const tema = document.getElementById('adm-livro-tema').value;
-      const child = document.getElementById('adm-child-name').value.trim() || 'Campeão';
+      const child = document.getElementById('adm-child-name').value.trim() || 'Estrela';
       showToast('⏳ Criando fábula de desenvolvimento pessoal com IA...');
       try {
         const res = await fetch('/api/livros/gerar', {
@@ -5534,7 +5577,7 @@
         const data = await res.json();
         const galeria = data.galeria || [];
         if (galeria.length === 0) {
-          container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:24px; grid-column:1/-1;">Nenhum desenho na galeria ainda. Quando o Campeão desenhar na Lousa Neon e apertar "📸 Mandar Desenho para o Papai", ele aparecerá aqui com muito carinho!</div>';
+          container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:24px; grid-column:1/-1;">Nenhum desenho na galeria ainda. Quando a criança desenhar na Lousa Neon e apertar "📸 Mandar Desenho para o Papai", ele aparecerá aqui com muito carinho!</div>';
           return;
         }
         container.innerHTML = '';
@@ -5588,7 +5631,7 @@
         const data = await res.json();
         const eventos = data.eventos || [];
         if (eventos.length === 0) {
-          container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:16px;">Nenhuma atividade registrada hoje ainda. Conforme o Campeão realiza missões e usa o Jarvis, as conquistas surgirão aqui!</div>';
+          container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:16px;">Nenhuma atividade registrada hoje ainda. Conforme a criança realiza missões e usa Lumi, as conquistas surgirão aqui!</div>';
           return;
         }
         container.innerHTML = '';
@@ -5823,70 +5866,70 @@
         funciona: 'Tudo aqui age na hora no aparelho da criança. Os números se atualizam sozinhos enquanto o painel está aberto.' },
       missoes: { ico: '📋', nome: 'Missões', resumo: 'Tarefas do dia a dia que valem moedas.',
         usar: ['Escreva a tarefa (ex.: Escovar os dentes).', 'Escolha quantas moedas vale e um ícone.', 'Toque em Adicionar.', 'Veja abaixo quais a criança já fez hoje.'],
-        funciona: 'Assim que você cria, aparece um aviso grande no app da criança e o Jarvis lê a missão em voz alta. Ela faz a tarefa, toca em "✓ Fiz!" e ganha as moedas. As missões ficam pendentes de novo no dia seguinte.' },
+        funciona: 'Assim que você cria, aparece um aviso grande no app da criança e Lumi lê a missão em voz alta. Ela faz a tarefa, toca em "✓ Fiz!" e ganha as moedas. As missões ficam pendentes de novo no dia seguinte.' },
       tesouros: { ico: '🛍️', nome: 'Loja e moedas', resumo: 'O que a criança pode comprar com as moedas que ganha.',
         usar: ['Em Produtos da loja, toque em ➕ Novo produto.', 'Dê um nome, um preço em moedas e escolha uma figura ou foto.', 'Pode ser uma coisa, um passeio ou tempo de tela.', 'Quando a criança comprar, o pedido aparece em Pedidos: entregue e toque em ✅ Entregue.'],
         funciona: 'A criança ganha moedas com missões, jogos e leitura. Na Loja do app ela vê os seus produtos e compra sozinha: as moedas saem do saldo dela e você recebe um alerta 🔔. Tempo de tela entra na hora, sem você precisar fazer nada.' },
       midia: { ico: '⏱️', nome: 'Tempo de tela e apps', resumo: 'Quanto tempo de desenho e quais apps a criança pode usar.',
         usar: ['Em Desenhos, escolha o horário e os minutos por dia e toque em Salvar.', 'Em Apps do celular, toque em Carregar apps e escolha quais a criança pode abrir e por quantos minutos.', 'Bloquear anúncios e Travar Configurações são opcionais.'],
-        funciona: 'Quando o tempo acaba, o Jarvis avisa em voz alta e volta para a tela da criança. Para dar tempo extra, use as Ações rápidas do Início ou venda tempo na Loja.' },
+        funciona: 'Quando o tempo acaba, Lumi avisa em voz alta e volta para a tela da criança. Para dar tempo extra, use as Ações rápidas do Início ou venda tempo na Loja.' },
       arte: { ico: '🎨', nome: 'Galeria', resumo: 'Os desenhos que a criança fez e mandou para vocês.',
         usar: ['Abra para ver os desenhos novos.', 'Se o último não aparecer, toque em Atualizar.'],
         funciona: 'Na lousa do app, quando a criança toca em "📸 Mandar desenho", o desenho é salvo aqui e você recebe um alerta.' },
       livros: { ico: '📚', nome: 'Histórias', resumo: 'Coleções de livros, histórias novas e a estante da criança.',
         usar: ['Em Coleções, escolha o que a criança vê: Lições, Contos, Escola e Bíblia.', 'Para criar uma história nova, escolha uma lição e toque em Gerar história.', 'A história nova aparece na estante do app.'],
-        funciona: 'O Jarvis usa a inteligência artificial configurada para escrever uma história curta e ilustrada sobre a lição escolhida.' },
-      perfil: { ico: '👦', nome: 'Criança e voz', resumo: 'O nome da criança e a voz do Jarvis.',
-        usar: ['Escreva o nome do jeito que o Jarvis deve chamar.', 'Escolha uma voz e toque em Salvar.'],
-        funciona: 'O Jarvis usa esse nome nas conversas e nos jogos, e a voz escolhida em tudo o que fala.' },
-      ia: { ico: '🧠', nome: 'Inteligência (IA)', resumo: 'Qual "cérebro" o Jarvis usa para conversar.',
+        funciona: 'Lumi usa a inteligência artificial configurada para escrever uma história curta e ilustrada sobre a lição escolhida.' },
+      perfil: { ico: '🧒', nome: 'Criança e Lumi', resumo: 'Nome da criança, voz, mascote e cores de Lumi.',
+        usar: ['Escreva o nome do jeito que Lumi deve chamar.', 'Escolha uma voz e toque em Salvar.', 'Toque no mascote (robô, gatinho, dinossauro ou unicórnio) e na cor das telas: muda na hora.'],
+        funciona: 'Lumi chama a criança pelo nome, sem palavras de menino ou de menina. O mascote e a cor aparecem no aparelho da criança em poucos segundos.' },
+      ia: { ico: '🧠', nome: 'Inteligência (IA)', resumo: 'Qual "cérebro" Lumi usa para conversar.',
         usar: ['Toque em um provedor para ativá-lo.', 'Se ele pedir uma chave, cole a chave da sua conta e toque em Testar.', 'Se não souber o que é, deixe como está.'],
-        funciona: 'A IA é usada nas conversas livres com o Jarvis e para criar histórias. Jogos, missões e loja funcionam mesmo sem IA.' },
-      remoto: { ico: '📡', nome: 'Acesso de outro aparelho', resumo: 'Controlar o Jarvis pelo seu celular, em casa ou fora.',
+        funciona: 'A IA é usada nas conversas livres com Lumi e para criar histórias. Jogos, missões e loja funcionam mesmo sem IA.' },
+      remoto: { ico: '📡', nome: 'Acesso de outro aparelho', resumo: 'Controlar Lumi pelo seu celular, em casa ou fora.',
         usar: ['Em casa: aponte a câmera do seu celular para o QR Code e instale o app dos Pais.', 'Fora de casa: abra "Fora de casa", toque em Iniciar e abra o link no seu celular.', 'Domínio próprio só serve se você já tiver um.'],
         funciona: 'No mesmo Wi-Fi o acesso é direto e não gasta internet. O link grátis (https) funciona de qualquer lugar enquanto estiver ligado. Você não precisa comprar domínio.' },
       hardware: { ico: '💻', nome: 'Aparelho e energia', resumo: 'Wi-Fi, volume, brilho e desligar.',
         usar: ['Ajuste o volume e o brilho com as barras.', 'Ligue a luz noturna à noite para descansar os olhos.', 'Use Manutenção só para reiniciar ou desligar.'],
-        funciona: 'Estes controles valem para o netbook ou PC onde o Jarvis está instalado. No celular Android, use os ajustes do próprio aparelho.' },
+        funciona: 'Estes controles valem para o netbook ou PC onde Lumi roda. No celular Android, use os ajustes do próprio aparelho.' },
       diag: { ico: '🛠️', nome: 'Problemas e registros', resumo: 'Para quando algo não funcionar.',
-        usar: ['Veja se há erros recentes.', 'Se o Jarvis não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
+        usar: ['Veja se há erros recentes.', 'Se Lumi não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
         funciona: 'Nada aqui muda o que a criança vê. É só para conferir e consertar.' }
     };
     var CARTOES = {
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
-      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min: dá mais tempo de desenho agora.', 'Acabar o desenho: zera os minutos de desenho de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa o Jarvis em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
-      recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'O recado aparece como um envelope brilhante no app e o Jarvis avisa a criança. Abaixo você vê se ela já abriu.' },
-      chamar: { t: '⏰ Chamar para uma rotina', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, almoço, dormir).', 'Ou escreva um recado e toque em Soar.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e o Jarvis chama em voz alta.' },
+      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min: dá mais tempo de desenho agora.', 'Acabar o desenho: zera os minutos de desenho de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'O recado aparece como um envelope brilhante no app e Lumi avisa a criança. Abaixo você vê se ela já abriu.' },
+      chamar: { t: '⏰ Chamar para uma rotina', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, almoço, dormir).', 'Ou escreva um recado e toque em Soar.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Lumi chama em voz alta.' },
       linha: { t: '🕒 O que a criança fez hoje', recolher: true, usar: ['Toque em Atualizar para ver o mais recente.'], funciona: 'Lista o que aconteceu hoje: missões feitas, compras, livros e desenhos.' },
       habitos: { t: '📈 Progresso nos hábitos', recolher: true, usar: ['Só olhar.'], funciona: 'Mostra como a criança está em leitura, higiene, fala e alimentação, com base no que ela faz no app.' },
       fala: { t: '🗣️ Treino de fala', recolher: true, usar: ['Veja quantas palavras a criança treinou.', 'Toque em Atualizar para ver o mais recente.'], funciona: 'Nos jogos de falar, cada palavra dita certo vale moedas. Aqui aparece o progresso.' },
-      nova_missao: { t: '➕ Nova missão', usar: ['Escreva a tarefa e um detalhe curto.', 'Escolha as moedas e o ícone.', 'Toque em Adicionar.'], funciona: 'A missão aparece no app da criança na hora, com um aviso grande e a voz do Jarvis.' },
+      nova_missao: { t: '➕ Nova missão', usar: ['Escreva a tarefa e um detalhe curto.', 'Escolha as moedas e o ícone.', 'Toque em Adicionar.'], funciona: 'A missão aparece no app da criança na hora, com um aviso grande e a voz de Lumi.' },
       missoes_hoje: { t: '📋 Missões de hoje', usar: ['Veja quais estão ⏳ pendentes e quais ✅ foram feitas.', 'Toque na 🗑️ para apagar uma missão.'], funciona: 'Quando a criança toca em "✓ Fiz!", a missão fica concluída aqui e ela ganha as moedas.' },
       galeria: { t: '🎨 Desenhos da criança', usar: ['Toque em Atualizar para ver os novos.'], funciona: 'Os desenhos chegam quando a criança toca em "📸 Mandar desenho" na lousa.' },
       moedas: { t: '🪙 Moedas da criança', usar: ['Veja o saldo.', 'Use os botões +5, +10 e +15 para dar moedas por algo bom que ela fez fora do app.'], funciona: 'As moedas são usadas na Loja do app para comprar o que vocês cadastrarem.' },
       pedidos: { t: '📦 Pedidos da loja', usar: ['Os pedidos novos ficam no topo, com borda amarela.', 'Entregue para a criança e toque em ✅ Entregue.'], funciona: 'Quando a criança compra uma coisa ou passeio, o pedido aparece aqui. Tempo de tela já entra entregue. Os pedidos antigos ficam guardados em "Já entregues".' },
       produtos: { t: '🛍️ Produtos da loja', usar: ['Toque em ➕ Novo produto.', 'Escolha: coisa/passeio ou tempo de tela.', 'Dê nome, preço e figura e toque em Salvar.', 'Use ✏️ Editar, Esconder ou 🗑️ na lista.'], funciona: 'A criança vê os produtos com figura e preço na Loja do app. Os produtos escondidos não aparecem para ela.' },
       desenhos: { t: '🎬 Desenhos (YouTube Kids e Netflix)', usar: ['Escolha o horário de início e fim.', 'Escolha os minutos por dia.', 'Toque em Salvar.'], funciona: 'Fora do horário ou sem minutos, os desenhos ficam trancados. Se "exigir leitura" estiver marcado, a criança precisa ler um livro antes.' },
-      apps: { t: '📱 Apps do celular', usar: ['Toque em 🔄 Carregar apps do celular.', 'Em Todos, libere os apps que a criança pode usar.', 'Em Liberados, escolha os minutos de cada um.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos o Jarvis avisa, e no fim volta para o Jarvis.' },
+      apps: { t: '📱 Apps do celular', usar: ['Toque em 🔄 Carregar apps do celular.', 'Em Todos, libere os apps que a criança pode usar.', 'Em Liberados, escolha os minutos de cada um.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Lumi avisa, e no fim volta para Lumi.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['Toque em AdGuard Família (recomendado).', 'Siga o passo a passo que aparece.'], funciona: 'Bloqueia anúncios e sites impróprios no celular todo, inclusive dentro dos jogos, usando o DNS privado do Android.' },
       trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ative a opção e dê as permissões pedidas.'], funciona: 'Ao tentar abrir Configurações, Play Store, APKPure ou o instalador, o celular pede o PIN dos pais.' },
       nova_hist: { t: '✨ Criar história nova', usar: ['Escolha a lição.', 'Toque em Gerar história e espere alguns segundos.'], funciona: 'A IA escreve a história e ela vai para a estante do app.' },
       colecoes: { t: '📚 Coleções de livros', usar: ['Marque as coleções que a criança pode ver.', 'Desmarque para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma coleção fica sempre na estante.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📚 Estante da criança', usar: ['Veja as histórias disponíveis.', 'Apague as que não quiser mais.'], funciona: 'Estas são as histórias que a criança vê em Ler → Histórias.' },
-      perfil: { t: '👦 Nome e voz', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.'], funciona: 'O Jarvis passa a chamar a criança por esse nome e a falar com essa voz.' },
-      ia: { t: '🧠 Cérebro do Jarvis', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },
+      perfil: { t: '🧒 Nome, voz, mascote e cores', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.', 'Toque no mascote e na cor preferida: salva sozinho.'], funciona: 'Lumi passa a chamar a criança por esse nome e a falar com essa voz. O mascote e a cor mudam no aparelho da criança em poucos segundos.' },
+      ia: { t: '🧠 Cérebro de Lumi', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },
       app_pais: { t: '📲 App dos Pais no seu celular', usar: ['Aponte a câmera do seu celular para o QR Code.', 'Abra o link e instale o app dos Pais.', 'Ative as notificações no sino 🔔.'], funciona: 'Com o app dos Pais você controla tudo e recebe alertas (compras, tempo esgotado, livros lidos) sem pegar o aparelho da criança.' },
       senha_rede: { t: '🔐 Senha da rede', recolher: true, usar: ['Toque em Gerar senha (ou escreva uma).', 'Salve e use a mesma senha no app dos Pais.'], funciona: 'Protege o acesso feito de outro aparelho. Os dados viajam criptografados.' },
       wifi_casa: { t: '🏠 Em casa (mesmo Wi-Fi)', recolher: true, usar: ['Conecte seu celular no mesmo Wi-Fi.', 'Toque em Copiar e abra o link no seu celular.'], funciona: 'Acesso direto e rápido, sem gastar internet.' },
       tunel: { t: '🌍 Fora de casa (link grátis)', recolher: true, usar: ['Toque em Iniciar.', 'Copie o link https e abra no seu celular.', 'Toque em Parar quando não precisar mais.'], funciona: 'Cria um link seguro que funciona de qualquer lugar enquanto estiver ligado. Não precisa comprar domínio.' },
       dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Escreva o domínio, gere a configuração e copie a entrada CNAME para o seu provedor.'], funciona: 'Deixa um endereço fixo com o seu domínio. Não é obrigatório: o link grátis já funciona.' },
-      wifi: { t: '📶 Wi-Fi', usar: ['Veja a rede conectada.', 'Toque em Escanear para ver outras redes e conectar.'], funciona: 'Vale para o netbook ou PC do Jarvis.' },
-      volume: { t: '🔊 Volume', usar: ['Arraste a barra.', 'Toque em Mudo para silenciar.'], funciona: 'Muda o volume do netbook ou PC do Jarvis.' },
+      wifi: { t: '📶 Wi-Fi', usar: ['Veja a rede conectada.', 'Toque em Escanear para ver outras redes e conectar.'], funciona: 'Vale para o netbook ou PC de Lumi.' },
+      volume: { t: '🔊 Volume', usar: ['Arraste a barra.', 'Toque em Mudo para silenciar.'], funciona: 'Muda o volume do netbook ou PC de Lumi.' },
       brilho: { t: '💡 Brilho e luz noturna', usar: ['Arraste a barra de brilho.', 'À noite, ative a luz noturna.'], funciona: 'A luz noturna deixa a tela mais amarelada e cansa menos os olhos.' },
       energia: { t: '⚙️ Manutenção e desligar', recolher: true, usar: ['Reiniciar ou Desligar com segurança.', 'Liberar área de trabalho só para manutenção.'], funciona: 'Liberar a área de trabalho tira o modo criança até reiniciar. Use com cuidado.' },
       saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja bateria, cérebro (IA) e erros recentes.'], funciona: 'Se aparecer erro, veja os Registros logo abaixo.' },
-      micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar microfone.', 'Se estiver bloqueado, siga os passos que aparecem.'], funciona: 'O navegador só libera o microfone com permissão. Este teste mostra se o Jarvis consegue ouvir.' },
-      logs: { t: '📋 Registros', recolher: true, usar: ['Filtre por Erros para achar problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Jarvis. Serve para descobrir o que deu errado.' }
+      micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar microfone.', 'Se estiver bloqueado, siga os passos que aparecem.'], funciona: 'O navegador só libera o microfone com permissão. Este teste mostra se Lumi consegue ouvir.' },
+      logs: { t: '📋 Registros', recolher: true, usar: ['Filtre por Erros para achar problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico de Lumi. Serve para descobrir o que deu errado.' }
     };
     var ORDEM_INICIO = ['resumo', 'acoes', 'recados', 'chamar', 'linha', 'habitos', 'fala'];
     var ORDEM_LOJA = ['moedas', 'pedidos', 'produtos'];

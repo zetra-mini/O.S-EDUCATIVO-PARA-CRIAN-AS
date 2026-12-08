@@ -1,6 +1,6 @@
 """
 Módulo de Gestão Automatizada de Domínio e Cloudflare Tunnel (config_nuvem.py).
-Permite aos pais acessarem o JARVIS Kids OS remotamente através de túnel seguro,
+Permite aos pais acessarem Lumi Kids OS remotamente através de túnel seguro,
 sem necessidade de abrir portas no roteador residencial (NAT traversal) nem IP fixo.
 
 Dois Modos de Acesso Remoto:

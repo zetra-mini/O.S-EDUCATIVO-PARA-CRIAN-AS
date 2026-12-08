@@ -1,6 +1,6 @@
 """
-Módulo de Estudo Lúdico de Idiomas (Inglês e Espanhol) — Jarvis Kids OS
-Projetado especialmente para Super Herói (~4 anos).
+Módulo de Estudo Lúdico de Idiomas (Inglês e Espanhol) — Lumi Kids
+Projetado especialmente para Superestrela (~4 anos).
 Foco pedagógico:
 1. Imersão visual e sonora com cards táteis e grandes.
 2. Vocabulário essencial do cotidiano infantil: Animais, Cores, Mãozinhas & Números, Comidas, Saudações, Família.
@@ -355,7 +355,7 @@ VOCABULARIO = [
         "es_som": "Gris",
         "icone": "🩶",
         "cor_hex": "#64748b",
-        "gesto": "Cor da armadura de ferro do Stark!",
+        "gesto": "Cor da armadura de ferro do!",
     },
     {
         "id": "rainbow",
@@ -625,7 +625,7 @@ VOCABULARIO = [
         "es": "Zanahoria",
         "es_som": "Sa-na-ó-ri-a",
         "icone": "🥕",
-        "gesto": "Dá visão de super-herói!",
+        "gesto": "Dá visão de superestrela!",
     },
     {
         "id": "cheese",
@@ -647,7 +647,7 @@ VOCABULARIO = [
         "es": "Huevo",
         "es_som": "Ué-vo",
         "icone": "🥚",
-        "gesto": "Proteína forte dos campeões!",
+        "gesto": "Proteína forte dos estrelas!",
     },
     # --- SAUDAÇÕES E CARINHO ---
     {
@@ -881,7 +881,7 @@ VOCABULARIO = [
         "es": "Hijo",
         "es_som": "Í-rro",
         "icone": "👦",
-        "gesto": "O filhinho campeão, orgulho do papai e da mamãe!",
+        "gesto": "O filhinho estrela, orgulho do papai e da mamãe!",
     },
     {
         "id": "family",
@@ -960,7 +960,7 @@ def listar_palavras(idioma: str = "en", categoria: Optional[str] = None) -> List
 
 def gerar_quiz(idioma: str = "en", categoria: Optional[str] = None) -> Dict:
     """
-    Sorteia uma pergunta interativa do Jarvis no idioma especificado.
+    Sorteia uma pergunta interativa de Lumi no idioma especificado.
     Retorna a palavra correta e 2 distratores para a criança escolher.
     """
     idioma = "es" if idioma.lower() == "es" else "en"
@@ -1025,9 +1025,9 @@ def validar_resposta(palavra_id: str, opcao_escolhida: str, idioma: str = "en") 
             categoria="IDIOMAS",
         )
         if idioma == "en":
-            elogio = f"Great job, Campeão! You found the {palavra_alvo_texto}! Ganhou +5 fichas para o seu Pote do Tesouro!"
+            elogio = f"Great job, Estrela! You found the {palavra_alvo_texto}! Ganhou +5 fichas para o seu Pote do Tesouro!"
         else:
-            elogio = f"¡Muy bien, Campeão! ¡Encontraste el {palavra_alvo_texto}! Ganhou +5 fichas para o seu Pote do Tesouro!"
+            elogio = f"¡Muy bien, Estrela! ¡Encontraste el {palavra_alvo_texto}! Ganhou +5 fichas para o seu Pote do Tesouro!"
 
         return {
             "acertou": True,

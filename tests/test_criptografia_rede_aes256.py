@@ -135,7 +135,7 @@ def test_rotas_rede_exigem_senha_e_trafegam_aes256_gcm():
         assert d_info["criptografia"] == "AES-256-GCM"
         assert d_info["acesso_via_rede"] is True
         assert d_info["autenticado"] is False
-        assert d_info["nome_crianca"] == "JARVIS Kids (Protegido)"
+        assert d_info["nome_crianca"] == "Lumi Kids (Protegido)"
         assert d_info["url_remota"] == ""
 
         # 5. Login pela rede com PIN padrao 1234 ou resposta 56 deve FALHAR quando ha senha exclusiva
