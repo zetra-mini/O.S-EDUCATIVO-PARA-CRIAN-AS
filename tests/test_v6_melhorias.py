@@ -397,6 +397,12 @@ def test_busca_conhecimento_seguro_rag_e_fallback(monkeypatch, tmp_path):
     assert "Peter Parker" in resp_fp
     assert len(chamadas) == qtd_antes_fp
 
+    # Garante que palavras como "ruminantes" e "banana" não ativam falso positivo de NaN
+    limpa_girafa = brain.sanitizar_resposta_infantil(
+        "Olha que descoberta legal, Campeão! A girafa é um mamífero ruminante que adora comer folhas e banana!"
+    )
+    assert "ruminante" in limpa_girafa and "banana" in limpa_girafa
+
     bcs.limpar_cache_busca_segura()
     chamadas_falha = []
 

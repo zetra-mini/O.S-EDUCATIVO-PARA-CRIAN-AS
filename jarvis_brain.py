@@ -278,8 +278,8 @@ class JarvisBrain:
 
         # Detecta alucinações de programação ou erros de sistema
         padroes_tecnicos = [
-            r'def\s+\w+\(', r'function\s*\(', r'import\s+\w+', r'undefined', r'null', r'NaN',
-            r'traceback', r'exception', r'http[s]?://', r'\{[\s\S]*?\}', r'\[[\s\S]*?\]'
+            r'def\s+\w+\(', r'function\s*\(', r'import\s+\w+', r'\bundefined\b', r'\bnull\b', r'(?-i:\bNaN\b)',
+            r'\btraceback\b', r'\bexception\b', r'http[s]?://', r'\{[\s\S]*?\}', r'\[[\s\S]*?\]'
         ]
         for p in padroes_tecnicos:
             if re.search(p, text, re.IGNORECASE):
