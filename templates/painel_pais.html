@@ -1386,6 +1386,9 @@
         <button type="button" id="btn-trava-perm-overlay" class="btn btn-primary" style="flex:1; min-width:170px;" onclick="pedirPermissaoSobreporTravaConfig()">
           2️⃣ Permitir Sobrepor Apps
         </button>
+        <button type="button" id="btn-trava-recentes" class="btn btn-primary" style="flex:1; min-width:170px;" onclick="pedirTravaRecentesAndroid()">
+          3️⃣ Travar Telas Abertas
+        </button>
         <button type="button" id="btn-trava-manutencao" class="btn btn-secondary" style="flex:1; min-width:180px;" onclick="liberarManutencaoTravaConfig()">
           🔓 Liberar 5 min (Manutenção)
         </button>
@@ -3474,6 +3477,13 @@
         btnOv.textContent = permOv ? '✔ Sobrepor Apps OK' : '2️⃣ Permitir Sobrepor Apps';
         btnOv.className = permOv ? 'btn btn-success' : 'btn btn-primary';
       }
+      const btnRec = document.getElementById('btn-trava-recentes');
+      const travaRec = !!st.trava_recentes;
+      if (btnRec) {
+        btnRec.style.display = ('trava_recentes' in st) ? '' : 'none';
+        btnRec.textContent = travaRec ? '✔ Telas Abertas travadas' : '3️⃣ Travar Telas Abertas';
+        btnRec.className = travaRec ? 'btn btn-success' : 'btn btn-primary';
+      }
       if (btnMan) {
         btnMan.textContent = manutSeg > 0 ? `🔒 Travar agora (livre ${manutSeg}s)` : '🔓 Liberar 5 min (Manutenção)';
       }
@@ -3483,7 +3493,7 @@
         } else if (manutSeg > 0) {
           statusEl.innerHTML = `<span style="color:#38bdf8; font-weight:800;">🔓 Modo Manutenção ativo (${manutSeg}s restantes)</span> — Configurações e APKPure liberados temporariamente.`;
         } else if (permUso) {
-          statusEl.innerHTML = `<span style="color:#4ade80; font-weight:800;">🛡️ PROTEÇÃO ATIVA!</span> Configurações do Android, APKPure, Play Store e Instalador exigem o PIN dos Pais.${permOv ? '' : '<br><span style="color:#fbbf24;">💡 Dica: ative também "Sobrepor Apps" para o bloqueio abrir instantaneamente em Android 10+.</span>'}`;
+          statusEl.innerHTML = `<span style="color:#4ade80; font-weight:800;">🛡️ PROTEÇÃO ATIVA!</span> Configurações do Android, APKPure, Play Store e Instalador exigem o PIN dos Pais.${permOv ? '' : '<br><span style="color:#fbbf24;">💡 Dica: ative também "Sobrepor Apps" para o bloqueio abrir instantaneamente em Android 10+.</span>'}${('trava_recentes' in st) ? (travaRec ? '<br><span style="color:#4ade80;">📵 Botão de telas abertas travado: a criança só troca de app pelo Lumi.</span>' : '<br><span style="color:#fbbf24;">📵 Falta travar o botão de telas abertas: toque em <b>"3️⃣ Travar Telas Abertas"</b> e ligue <b>Lumi Kids - Trava das telas abertas</b>.</span>') : ''}`;
         } else {
           statusEl.innerHTML = '<span style="color:#fbbf24; font-weight:800;">⚠️ Falta 1 permissão obrigatória:</span> toque em <b>"1️⃣ Permitir Acesso de Uso"</b> abaixo e habilite o <b>Lumi Kids</b>.';
         }
@@ -3504,6 +3514,14 @@
       try {
         window.AndroidOS.pedirPermissaoAcessoUso();
         showToast('Selecione "Lumi Kids" na lista e ative "Permitir acesso de uso".');
+      } catch (e) {}
+    }
+
+    function pedirTravaRecentesAndroid() {
+      if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessibilidade !== 'function') return;
+      try {
+        window.AndroidOS.pedirPermissaoAcessibilidade();
+        showToast('Em Acessibilidade, toque em "Lumi Kids - Trava das telas abertas" e ative.');
       } catch (e) {}
     }
 

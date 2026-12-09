@@ -81,6 +81,19 @@
         </receiver>
 
         <service
+            android:name="br.com.jarviskids.os.LumiKioskAccessibilityService"
+            android:exported="true"
+            android:label="@string/acessibilidade_kiosk_nome"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lumi_kiosk_accessibility" />
+        </service>
+
+        <service
             android:name="br.com.jarviskids.os.CinemaService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
