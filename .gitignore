@@ -38,3 +38,9 @@ _backup_mobile_master/
 
 # Android: caminho do SDK de cada computador e saída do construir.py
 deploy/android_app/local.properties
+
+# cópias de segurança feitas antes de importar um backup
+backups/
+
+# gerado no build a partir de templates/painel_pais.html (uma cópia só no repositório)
+deploy/android_app/app/src/main/assets/painel_pais.html

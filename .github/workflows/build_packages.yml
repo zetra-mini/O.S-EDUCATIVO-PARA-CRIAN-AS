@@ -48,6 +48,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Rodar os testes antes de compilar (falhou = nada é publicado)
+        run: |
+          python -m pip install --quiet "microdot>=2.0.0" requests pytest
+          python construir.py
+
       - name: Configurar Java 17 (Para Android SDK)
         uses: actions/setup-java@v4
         with:

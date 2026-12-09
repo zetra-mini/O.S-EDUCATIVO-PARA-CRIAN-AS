@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: backup na nuvem e cópia para um celular novo, só com os dados da criança -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="jarvis_data/" />
+        <include domain="sharedpref" path="." />
+        <exclude domain="file" path="jarvis_data/cache/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="jarvis_data/" />
+        <include domain="sharedpref" path="." />
+        <exclude domain="file" path="jarvis_data/cache/" />
+    </device-transfer>
+</data-extraction-rules>

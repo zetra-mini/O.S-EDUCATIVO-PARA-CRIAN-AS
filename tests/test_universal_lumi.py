@@ -1,9 +1,11 @@
 """Lumi para menino e menina: mascote e cor escolhidos pelos pais, nome neutro e tratamento sem gênero."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-HUD = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
+HUD = texto_hud()
 PAINEL = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
 TEMAS = (RAIZ / "static" / "mobile" / "kid_temas.css").read_text(encoding="utf-8")
 SHELL = (RAIZ / "static" / "mobile" / "kid_app_shell.js").read_text(encoding="utf-8")

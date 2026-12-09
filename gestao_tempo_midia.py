@@ -1,3 +1,4 @@
+from registro_falhas import falha_ignorada  # noqa: E402
 import datetime
 import json
 import os
@@ -45,7 +46,7 @@ class MediaTimeManager:
                 "ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;"
             )
         except Exception:
-            pass
+            falha_ignorada()
 
     def _today_key(self) -> str:
         return datetime.date.today().isoformat()
@@ -121,7 +122,7 @@ class MediaTimeManager:
             )
             return
         except Exception:
-            pass
+            falha_ignorada()
         try:
             # banco sem a coluna nova: grava o resto do jeito antigo (não perde o uso do dia)
             self.db.executar_escrita(
@@ -139,7 +140,7 @@ class MediaTimeManager:
                 base,
             )
         except Exception:
-            pass
+            falha_ignorada()
 
     def record_book_read(self, book_id: str) -> int:
         data = self._load_usage()
@@ -216,7 +217,7 @@ class MediaTimeManager:
             try:
                 self.browser_proc.terminate()
             except Exception:
-                pass
+                falha_ignorada()
             self.browser_proc = None
         self.session_active = False
 
@@ -361,7 +362,7 @@ class MediaTimeManager:
                 try:
                     self.browser_proc.kill()
                 except Exception:
-                    pass
+                    falha_ignorada()
         self.browser_proc = None
         if platform.system().lower() == "linux" and shutil.which("pkill"):
             # Fecha só os processos do navegador do vídeo (perfil próprio).
@@ -375,7 +376,7 @@ class MediaTimeManager:
                     timeout=3,
                 )
             except Exception:
-                pass
+                falha_ignorada()
 
 
 class CinemaStarkModal:

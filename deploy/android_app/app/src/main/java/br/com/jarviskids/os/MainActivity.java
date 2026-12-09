@@ -12,6 +12,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.BatteryManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -31,6 +32,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -60,6 +62,9 @@ public class MainActivity extends Activity {
     private static final int PERMISSION_REQUEST_CODE = 1001;
     private static final int PERMISSION_SPEECH_CODE = 1002;
     private static final int REQUEST_SPEECH_ACTIVITY = 1003;
+    private static final int REQUEST_ESCOLHER_ARQUIVO = 1004;
+    /** Escolha de arquivo do Painel dos Pais (foto de prêmio, importar backup). */
+    private ValueCallback<Uri[]> callbackArquivo = null;
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String KEY_APP_MODE = "app_mode";
@@ -593,6 +598,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             cookieManager.setAcceptThirdPartyCookies(webView, true);
         }
+        LumiSegredoLocal.instalarCookie(this);
 
         androidBridge = new AndroidBridge(this, webView);
         webView.addJavascriptInterface(androidBridge, "AndroidOS");
@@ -660,6 +666,27 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            /** Só o Painel dos Pais (protegido por PIN) escolhe arquivos; as telas da criança não têm esse campo. */
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams params) {
+                String url = view != null ? view.getUrl() : null;
+                if (url == null || !url.contains("/pais")) {
+                    return false;
+                }
+                if (callbackArquivo != null) callbackArquivo.onReceiveValue(null);
+                callbackArquivo = filePathCallback;
+                try {
+                    // o seletor de arquivos do Android é outro app: libera o kiosk só enquanto ele está aberto
+                    AppLockMonitorService.liberarTemporariamente(3L * 60L * 1000L);
+                    startActivityForResult(params.createIntent(), REQUEST_ESCOLHER_ARQUIVO);
+                    return true;
+                } catch (Exception e) {
+                    callbackArquivo = null;
+                    AppLockMonitorService.travarAgora();
+                    return false;
+                }
+            }
+
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -1120,6 +1147,7 @@ public class MainActivity extends Activity {
             try {
                 URL endpoint = new URL(baseUrl + "/api/admin/pin/verificar");
                 HttpURLConnection conn = (HttpURLConnection) endpoint.openConnection();
+                LumiSegredoLocal.aplicar(conn, getApplicationContext());
                 conn.setRequestMethod("POST");
                 conn.setConnectTimeout(4000);
                 conn.setReadTimeout(4000);
@@ -1326,6 +1354,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_ESCOLHER_ARQUIVO) {
+            AppLockMonitorService.travarAgora();
+            if (callbackArquivo != null) {
+                callbackArquivo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                callbackArquivo = null;
+            }
+            return;
+        }
         if (requestCode == REQUEST_SPEECH_ACTIVITY) {
             if (resultCode == RESULT_OK && data != null) {
                 ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);

@@ -8,6 +8,7 @@ Aplica rigorosamente:
 5. Padrão Single-Writer (Fila de gravação sequencial com Worker dedicado) e Multi-Reader simultâneo.
 6. Consultas paginadas com geradores (yield) para gestão estrita de RAM.
 """
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import gc
 import json
@@ -114,12 +115,12 @@ class DatabaseManager:
             except queue.Empty:
                 continue
             except Exception:
-                pass
+                falha_ignorada()
 
         try:
             conn.close()
         except Exception:
-            pass
+            falha_ignorada()
 
     def executar_escrita(self, sql: str, params: tuple = (), timeout: float = 15.0) -> Any:
         """Enfileira uma instrução de escrita no Worker e aguarda o término de forma segura."""
@@ -793,7 +794,7 @@ class DatabaseManager:
         try:
             conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
         except Exception:
-            pass
+            falha_ignorada()
         conn.close()
 
     # Alias de compatibilidade legado para consultas SQL
@@ -809,6 +810,9 @@ db = DatabaseManager()
 # ==============================================================================
 
 
+_ULTIMO_LOG_IGUAL: Dict[tuple, float] = {}
+
+
 def registrar_log(nivel: str, modulo: str, mensagem: str, detalhes: str = "") -> None:
     """
     Grava um evento, alerta ou erro do sistema no SQLite via fila Single-Writer.
@@ -819,6 +823,14 @@ def registrar_log(nivel: str, modulo: str, mensagem: str, detalhes: str = "") ->
         modulo_fmt = (modulo or "sistema").lower().strip()
         msg_fmt = str(mensagem or "").strip()
         det_fmt = str(detalhes or "").strip()
+        # o mesmo aviso repetido em menos de 60 s não vira várias linhas no histórico
+        chave = (nivel_fmt, modulo_fmt, msg_fmt)
+        agora = time.monotonic()
+        if agora - _ULTIMO_LOG_IGUAL.get(chave, -1e12) < 60.0:
+            return
+        _ULTIMO_LOG_IGUAL[chave] = agora
+        if len(_ULTIMO_LOG_IGUAL) > 300:
+            _ULTIMO_LOG_IGUAL.clear()
 
         db.executar_escrita(
             """
@@ -888,7 +900,7 @@ def limpar_mensagens_familia() -> bool:
                         if os.path.isfile(fp):
                             os.remove(fp)
                     except Exception:
-                        pass
+                        falha_ignorada()
         registrar_log("INFO", "recados", "Histórico de recados da família limpo pelo administrador.")
         return True
     except Exception as e:
@@ -1238,7 +1250,7 @@ def registrar_atividade_linha_tempo(tipo: str, titulo: str, descricao: str = "",
             timeout=2.0
         )
     except Exception:
-        pass
+        falha_ignorada()
 
 
 def listar_linha_tempo(data_dia: Optional[str] = None, limite: int = 50) -> List[Dict[str, Any]]:

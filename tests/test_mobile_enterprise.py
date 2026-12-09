@@ -1,3 +1,5 @@
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import asyncio
 import json
 import os
@@ -76,7 +78,7 @@ class TestMobileEnterprise(unittest.TestCase):
         self.assertTrue(os.path.isfile(embedded_java))
 
     def test_hud_mobile_responsiveness_and_front_camera(self):
-        hud = open(os.path.join(ROOT_DIR, "templates", "hud_jarvis.html"), "r", encoding="utf-8").read()
+        hud = texto_hud()
         self.assertIn("viewport-fit=cover", hud)
         self.assertIn("safe-area-inset", hud)
         self.assertIn("facingMode: 'user'", hud)
@@ -142,5 +144,5 @@ class TestMobileEnterprise(unittest.TestCase):
         self.assertIn("startNativeSpeechRecognition", main_src)
         self.assertIn("voltarTelaModal", main_src)
 
-        hud_src = open(os.path.join(ROOT_DIR, "templates", "hud_jarvis.html"), "r", encoding="utf-8").read()
+        hud_src = texto_hud()
         self.assertIn("__onAndroidSpeechResult", hud_src)

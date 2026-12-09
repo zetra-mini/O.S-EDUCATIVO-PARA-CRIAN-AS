@@ -10,6 +10,7 @@ Regras principais:
 """
 
 from __future__ import annotations
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import datetime
 import re
@@ -73,7 +74,7 @@ class AndroidAppsManager:
                 "ALTER TABLE apps_permitidos ADD COLUMN sempre_liberado INTEGER NOT NULL DEFAULT 0;"
             )
         except Exception:
-            pass
+            falha_ignorada()
 
     def _hoje(self) -> str:
         return datetime.date.today().isoformat()

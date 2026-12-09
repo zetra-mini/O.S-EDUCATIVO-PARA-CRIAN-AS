@@ -1,6 +1,8 @@
 """Testes do ecossistema v5.0.0: 2 Apps (JARVIS Kids + JARVIS Pais), LAN Sync, Eventos Push e Trava de Configuracoes."""
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 
 import importlib.util
 import socket
@@ -102,7 +104,7 @@ def test_descoberta_lan_udp_loopback_e_pc_client():
 
 
 def test_hud_sem_engrenagem_e_rotas_seguras_run_server():
-    hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
+    hud = texto_hud()
     assert 'onclick="openParentsGate()"' not in hud
     assert "⚙️" not in hud.split("</header>")[0] if "</header>" in hud else True
 

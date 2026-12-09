@@ -1,4 +1,6 @@
 """Os jogos refeitos para 4 anos (kid_jogos_classicos.js) usam arquivos e rotas que existem."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import os
 import re
 import sys
@@ -39,7 +41,7 @@ class TestJogosClassicosKids(unittest.TestCase):
             self.assertIn(f'"{rota}"', servidor, rota)
 
     def test_ordem_dos_scripts_no_hud(self):
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         posicoes = [hud.index(f"/static/mobile/{nome}.js") for nome in ("kid_games", "kid_jogos_classicos", "kid_app_shell")]
         self.assertEqual(posicoes, sorted(posicoes))
 
@@ -81,6 +83,7 @@ class TestJogosClassicosKids(unittest.TestCase):
         # usar sempre top/right/bottom/left explicitos (exceto em @supports).
         for partes in (
             ("templates", "hud_jarvis.html"),
+            ("static", "mobile", "hud_principal.js"),
             ("static", "css", "mobile_kids_4anos.css"),
             ("static", "mobile", "kid_app_shell.css"),
             ("static", "mobile", "kid_games.css"),
@@ -97,7 +100,7 @@ class TestJogosClassicosKids(unittest.TestCase):
                 )
 
     def test_hud_ativa_classe_kid_app_no_head_sem_fouc(self):
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         head = hud[:hud.index("</head>")]
         self.assertIn("classList.add('kid-app')", head)
 
@@ -111,7 +114,7 @@ class TestXadrezKids(unittest.TestCase):
         js = ler("static", "mobile", "kid_xadrez.js")
         for jogo in ("xadrez", "xadrez_pecas", "xadrez_quiz", "xadrez_andar", "xadrez_pegar"):
             self.assertIn(f"K.registrar('{jogo}'", js)
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         ordem = [hud.index(f"/static/mobile/{n}.js") for n in ("kid_games", "kid_games_mais", "kid_xadrez", "kid_app_shell")]
         self.assertEqual(ordem, sorted(ordem))
         self.assertIn("/static/mobile/kid_xadrez.js", ler("static", "sw.js"))
@@ -146,7 +149,7 @@ class TestVozAndroidUniversal(unittest.TestCase):
         self.assertLess(idx_perm, idx_start)
 
     def test_hud_prioriza_speech_nativo_android_e_evita_conflito_getusermedia(self):
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         self.assertIn("let startedNativeSpeech = false;", hud)
         self.assertIn("if (!startedNativeSpeech) {", hud)
         idx_native = hud.index("window.JarvisAndroidBridge.startNativeSpeechRecognition()")

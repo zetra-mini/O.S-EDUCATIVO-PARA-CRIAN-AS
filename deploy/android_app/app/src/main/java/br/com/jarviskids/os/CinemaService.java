@@ -280,6 +280,7 @@ public class CinemaService extends Service {
             HttpURLConnection con = null;
             try {
                 con = (HttpURLConnection) new URL(servidor + "/api/eventos/registrar_local").openConnection();
+                LumiSegredoLocal.aplicar(con, getApplicationContext());
                 con.setRequestMethod("POST");
                 con.setConnectTimeout(2500);
                 con.setReadTimeout(2500);
@@ -320,6 +321,7 @@ public class CinemaService extends Service {
             final boolean isApp = MODO_APP.equals(modo) && pacote != null && !pacote.isEmpty();
             final String endpoint = isApp ? "/api/apps/tick" : "/api/media/tick";
             con = (HttpURLConnection) new URL(servidor + endpoint).openConnection();
+            LumiSegredoLocal.aplicar(con, getApplicationContext());
             con.setRequestMethod("POST");
             con.setConnectTimeout(4000);
             con.setReadTimeout(4000);

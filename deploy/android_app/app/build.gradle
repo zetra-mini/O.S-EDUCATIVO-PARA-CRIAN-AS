@@ -15,7 +15,7 @@ android {
         applicationId "br.com.lumikids.kids"
         minSdk 24
         targetSdk 36
-        versionCode 60404
+        versionCode 60500
         versionName resolvedVersionName
 
         ndk {
@@ -65,3 +65,12 @@ chaquopy {
         }
     }
 }
+
+// O Painel dos Pais tem uma cópia só, em templates/. O APK leva a sua cópia gerada aqui, a cada build
+// (inclusive pelo Android Studio), para abrir mesmo antes do servidor local subir.
+def painelOrigem = file("../../../templates/painel_pais.html")
+tasks.register("copiarPainelDosPais", Copy) {
+    from painelOrigem
+    into file("src/main/assets")
+}
+preBuild.dependsOn("copiarPainelDosPais")

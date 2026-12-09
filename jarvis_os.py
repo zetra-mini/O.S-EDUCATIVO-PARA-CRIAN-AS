@@ -1,3 +1,4 @@
+from registro_falhas import falha_ignorada  # noqa: E402
 #!/usr/bin/env python3
 import platform
 import random
@@ -469,7 +470,7 @@ class JarvisKidsOS:
                     subprocess.Popen(cmd_list)
                     return True
                 except Exception:
-                    pass
+                    falha_ignorada()
         return False
 
     def _launch_gcompris_or_shapes(self):
@@ -764,7 +765,7 @@ class JarvisKidsOS:
                         self.root.after(0, lambda: ans_box.configure(text="🧠 Processando sua fala..."))
                         text = r.recognize_google(audio, language="pt-BR")
                 except Exception:
-                    pass
+                    falha_ignorada()
                 def _done():
                     if text:
                         q_entry.delete(0, "end")

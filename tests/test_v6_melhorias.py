@@ -1,4 +1,6 @@
 """Testes abrangentes das entregas da versão 6.0.0 do JARVIS Kids OS."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import json
 import os
 from pathlib import Path
@@ -459,7 +461,7 @@ def test_compatibilidade_universal_qualquer_celular():
 
 
 def test_persistencia_voz_neural_e_fallback_genero():
-    hud = _ler("templates", "hud_jarvis.html")
+    hud = texto_hud()
     assert "const ttsTimeoutMs = options.fast ? 5000 : 6500;" in hud
     assert "speakNativeWithProfile" in hud
     assert "leticia|sulafat|aoede|kore" in hud

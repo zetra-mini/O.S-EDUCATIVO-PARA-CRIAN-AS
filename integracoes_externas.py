@@ -4,6 +4,7 @@ Lumi Kids — Módulo de Integrações Externas & APIs Públicas
 Projetado com arquitetura Offline-First & Resiliência Extrema para Netbooks (Intel Atom / 1GB RAM)
 Garante 0% de travamento na interface: timeouts de 1.5s, cache local em memória/disco e fallbacks matemáticos/autônomos.
 """
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import time
 import math
@@ -62,7 +63,7 @@ def obter_posicao_iss():
             _set_cache('iss_position', resultado)
             return resultado
     except Exception:
-        pass
+        falha_ignorada()
 
     # FALLBACK MATEMÁTICO OFFLINE:
     # A ISS orbita a Terra a cada ~92.68 minutos com inclinação de ~51.64 graus.
@@ -171,7 +172,7 @@ def obter_fato_numero(numero: int):
             _set_cache(cache_key, res)
             return res
     except Exception:
-        pass
+        falha_ignorada()
 
     # Fallback genérico educativo
     fato_generico = f"O número {num} é um número incrível! É formado por {len(str(num))} algarismos e {'é par' if num % 2 == 0 else 'é ímpar'}!"
@@ -237,7 +238,7 @@ def consultar_dicionario(termo: str):
                         _set_cache(cache_key, res)
                         return res
     except Exception:
-        pass
+        falha_ignorada()
 
     return {
         "palavra": termo.capitalize(),
