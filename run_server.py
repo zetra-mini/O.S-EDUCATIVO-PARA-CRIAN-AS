@@ -81,6 +81,7 @@ from banco_dados import (
 )
 from biblioteca_livros import BOOKS, library_mgr
 from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
+import pedidos_desenho
 
 MASCOTES = ("robo", "gato", "dino", "unicornio")
 TEMAS_COR = ("azul", "rosa", "roxo", "verde")
@@ -1572,6 +1573,52 @@ def api_wake_trigger(request: Request):
     return json_response({"ok": True, "event": evt})
 
 
+_ULTIMO_AVISO_PEDIDO_DESENHO = {"ts": 0.0}
+
+
+def _responder_pedido_desenho(texto: str) -> Dict[str, Any]:
+    """Libera e abre o desenho, ou explica o que fazer (e avisa os pais, no máximo a cada 10 min)."""
+    perm = media_mgr.check_permission()
+    produto = None
+    missao = ""
+    pais_avisados = False
+    if not perm.get("allowed"):
+        try:
+            tempos = [p for p in token_mgr.listar_recompensas_loja()
+                      if int(p.get("tempo_minutos") or 0) > 0 and p.get("tempo_alvo") == "desenhos"]
+            produto = min(tempos, key=lambda p: int(p.get("custo_fichas") or 0)) if tempos else None
+        except Exception:
+            produto = None
+        try:
+            pendentes = [m for m in listar_missoes_rotina() if m.get("status_aprovacao") == "PENDENTE"]
+            missao = str(pendentes[0].get("titulo", "")) if pendentes else ""
+        except Exception:
+            missao = ""
+        agora = time.time()
+        if agora - _ULTIMO_AVISO_PEDIDO_DESENHO["ts"] > 600:
+            servico = pedidos_desenho.detectar_servico(texto)
+            onde = {"netflix": " na Netflix", "youtube": " no YouTube Kids"}.get(servico, "")
+            try:
+                eventos_mgr.registrar(
+                    tipo="PEDIDO_DESENHO",
+                    titulo="📺 Pedido para assistir",
+                    mensagem=f"{brain.name} pediu para assistir desenho{onde}. Para liberar agora, toque em +15 min de desenho nas Ações rápidas.",
+                    aba_destino="status",
+                    dados={"servico": servico, "motivo": perm.get("reason", "")},
+                )
+                _ULTIMO_AVISO_PEDIDO_DESENHO["ts"] = agora
+                pais_avisados = True
+            except Exception:
+                pais_avisados = False
+    return pedidos_desenho.montar_resposta(
+        brain.name, texto, perm,
+        moedas=token_mgr.obter_saldo(),
+        produto_tempo=produto,
+        missao_pendente=missao,
+        pais_avisados=pais_avisados,
+    )
+
+
 @app.route("/api/comando/interpretar", methods=["POST"])
 def api_comando_interpretar(request: Request):
     try:
@@ -1593,6 +1640,13 @@ def api_comando_interpretar(request: Request):
             "acao_frontend": "nenhuma",
             "dados": {},
         })
+
+    # "Lumi, quero assistir / abre a Netflix / quero ver no YouTube"
+    if pedidos_desenho.eh_pedido_desenho(texto):
+        try:
+            return json_response(_responder_pedido_desenho(texto))
+        except Exception as exc:
+            registrar_log("ERRO", "pedido_desenho", f"Erro ao responder pedido de desenho: {exc}", f"Texto: {texto[:100]}")
 
     try:
         res = brain.interpret_command(texto)
@@ -1957,11 +2011,15 @@ def api_media_bonus(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
-    mins = int(data.get("minutes", 15))
-    novo_bonus = media_mgr.grant_bonus_minutes(mins)
+    try:
+        mins = max(1, min(120, int(data.get("minutes", 15))))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "erro": "Minutos inválidos."}, status_code=400)
+    # Os pais liberaram: vale na hora, mesmo sem livro lido e fora do horário (até 3 h de extra no dia)
+    novo_bonus = media_mgr.grant_bonus_minutes(mins, liberar_agora=True, teto=180)
     _disparar_alerta_overlay(
         "🎬 Tempo de Tela Liberado!",
-        f"Papai/Mamãe liberou +{mins} minutos de desenhos! Divirta-se!",
+        f"Papai/Mamãe liberou +{mins} minutos de desenhos! Toque em Assistir para abrir o YouTube Kids ou a Netflix.",
         cor="#00e5ff",
         tipo="tempo_liberado",
     )

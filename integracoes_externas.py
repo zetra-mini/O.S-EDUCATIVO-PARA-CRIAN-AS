@@ -137,7 +137,7 @@ FATOS_NUMEROS_OFFLINE = {
     30: "A maioria dos meses do ano tem entre 30 e 31 dias no nosso calendário!",
     50: "50 representa metade exata de uma centena inteira (100)!",
     60: "Um minuto tem 60 segundos e uma hora tem 60 minutos!",
-    100: "Cem é uma centena inteira, uma pontuação máxima digna de um superestrela!"
+    100: "Cem é uma centena inteira, uma pontuação máxima digna de uma superestrela!"
 }
 
 def obter_fato_numero(numero: int):

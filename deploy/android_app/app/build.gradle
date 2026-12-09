@@ -14,7 +14,7 @@ android {
         applicationId "br.com.jarviskids.os"
         minSdk 24
         targetSdk 34
-        versionCode 60305
+        versionCode 60400
         versionName resolvedVersionName
 
         ndk {

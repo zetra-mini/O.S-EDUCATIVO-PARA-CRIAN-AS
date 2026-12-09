@@ -265,12 +265,17 @@
     }
   }));
 
-  // ♻️ Reciclar: em qual lixeira colorida vai cada coisa
+  // ♻️ Reciclar: primeiro Lumi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
   const LIXEIRAS = {
-    papel: { nome: 'Azul', cor: '#2563eb', o: 'papel' }, plastico: { nome: 'Vermelha', cor: '#dc2626', o: 'plástico' },
-    metal: { nome: 'Amarela', cor: '#eab308', o: 'metal' }, vidro: { nome: 'Verde', cor: '#16a34a', o: 'vidro' },
-    organico: { nome: 'Marrom', cor: '#92400e', o: 'resto de comida' }
+    papel: { nome: 'Azul', cor: '#2563eb', o: 'papel', t: 'Papel', ic: '📰', ex: 'jornal, caderno velho e caixa de papelão', exc: 'jornal, caixa' },
+    plastico: { nome: 'Vermelha', cor: '#dc2626', o: 'plástico', t: 'Plástico', ic: '🧴', ex: 'garrafinha, copinho e potinho de plástico', exc: 'garrafinha, copo' },
+    metal: { nome: 'Amarela', cor: '#eab308', o: 'metal', t: 'Metal', ic: '🥫', ex: 'latinha de suco e lata de comida', exc: 'latinha' },
+    vidro: { nome: 'Verde', cor: '#16a34a', o: 'vidro', t: 'Vidro', ic: '🍾', ex: 'garrafa e pote de vidro', exc: 'garrafa, pote' },
+    organico: { nome: 'Marrom', cor: '#92400e', o: 'orgânico', t: 'Orgânico', ic: '🍌', ex: 'casca de fruta e resto de comida, que viram adubo para as plantas', exc: 'casca, comida' }
   };
+  const ORDEM_LIXEIRAS = ['papel', 'plastico', 'metal', 'vidro', 'organico'];
+  const falaLixeira = k => { const l = LIXEIRAS[k]; return `A lixeira ${l.nome.toLowerCase()} é do ${l.o}: ${l.ex}.`; };
+  const binHtml = (k, grande) => `<span class="kg-bin${grande ? ' kg-bin-g' : ''}" style="--c:${LIXEIRAS[k].cor}">🗑️<i>${LIXEIRAS[k].ic}</i></span><span class="kg-label">${LIXEIRAS[k].t}</span>`;
   const LIXOS = [
     { e: '📰', n: 'o jornal', l: 'papel' }, { e: '📦', n: 'a caixa de papelão', l: 'papel' },
     { e: '🧴', n: 'a garrafa de plástico', l: 'plastico' }, { e: '🥤', n: 'o copo de plástico', l: 'plastico' },
@@ -278,19 +283,46 @@
     { e: '🥛', n: 'o copo de vidro', l: 'vidro' }, { e: '🍌', n: 'a casca de banana', l: 'organico' },
     { e: '🍎', n: 'o resto da maçã', l: 'organico' }
   ];
-  K.registrar('reciclar', () => quizBanco({
-    titulo: '♻️ Reciclar', nomeJogo: 'Reciclar', banco: LIXOS,
-    montar: (x) => {
-      const outras = sortear(Object.keys(LIXEIRAS).filter(k => k !== x.l), 2);
-      const lx = LIXEIRAS[x.l];
-      return {
-        fala: `Em qual lixeira vai ${x.n}?`,
-        elogio: `Isso! ${cap(lx.o)} vai na lixeira ${lx.nome.toLowerCase()}! O planeta agradece!`,
-        prompt: `<div class="kg-big-emoji">${x.e}</div>`,
-        certa: x.l, cols: 3,
-        opcoes: embaralhar([x.l, ...outras]).map(k => ({ id: k, nome: 'Lixeira ' + LIXEIRAS[k].nome, html: `<span class="kg-bin" style="--c:${LIXEIRAS[k].cor}">🗑️</span><span class="kg-label">${LIXEIRAS[k].nome}</span>` }))
-      };
-    }
+  function jogarReciclar() {
+    quizBanco({
+      titulo: '♻️ Reciclar', nomeJogo: 'Reciclar', banco: LIXOS,
+      montar: (x) => {
+        const outras = sortear(Object.keys(LIXEIRAS).filter(k => k !== x.l), 2);
+        const lx = LIXEIRAS[x.l];
+        return {
+          fala: `Em qual lixeira vai ${x.n}?`,
+          elogio: `Isso! ${cap(x.n.replace(/^(o|a) /, ''))} é ${lx.o}, vai na lixeira ${lx.nome.toLowerCase()}! O planeta agradece!`,
+          dicaErro: id => {
+            const l = LIXEIRAS[id];
+            return l ? `Essa é a lixeira ${l.nome.toLowerCase()}, do ${l.o}. ${cap(x.n)} é ${lx.o}! Procure a lixeira do ${lx.o}.` : '';
+          },
+          prompt: `<div class="kg-big-emoji">${x.e}</div>`,
+          certa: x.l, cols: 3,
+          opcoes: embaralhar([x.l, ...outras]).map(k => ({ id: k, nome: `Lixeira ${LIXEIRAS[k].nome} de ${LIXEIRAS[k].o}`, html: binHtml(k) }))
+        };
+      }
+    });
+  }
+  K.registrar('reciclar', () => abrirTela('♻️ Reciclar', (root, ctx) => {
+    root.classList.add('kg-lixeiras-intro');
+    root.innerHTML = `
+      <div class="kg-lix-grade">${ORDEM_LIXEIRAS.map(k => `<button type="button" class="kg-lix" data-k="${k}" aria-label="Lixeira ${LIXEIRAS[k].nome} de ${LIXEIRAS[k].o}">${binHtml(k, true)}<span class="kg-lix-ex">${LIXEIRAS[k].exc}</span></button>`).join('')}</div>
+      <button type="button" class="kg-big kg-again kg-lix-jogar"><span>▶️</span><span>Jogar</span></button>`;
+    const botoes = Array.from(root.querySelectorAll('.kg-lix'));
+    const acender = k => {
+      botoes.forEach(b => b.classList.toggle('kg-lix-on', b.dataset.k === k));
+    };
+    // Lumi apresenta cada lixeira, uma de cada vez
+    let atrasado = 1400;
+    falar('Vamos conhecer as lixeiras! Cada cor guarda um tipo de lixo.');
+    ORDEM_LIXEIRAS.forEach(k => {
+      const ms = atrasado;
+      ctx.depois(ms, () => { acender(k); falar(falaLixeira(k)); tom(523, 60); });
+      atrasado += 4300;
+    });
+    ctx.depois(atrasado, () => { acender(''); falar('Toque numa lixeira para ouvir de novo, ou em Jogar!'); });
+    botoes.forEach(b => b.addEventListener('click', () => { acender(b.dataset.k); tom(660, 70); falar(falaLixeira(b.dataset.k)); }));
+    root.querySelector('.kg-lix-jogar').addEventListener('click', () => { tom(784, 90); jogarReciclar(); });
   }));
 
   // 🎉 Festas: o que tem em cada festa
@@ -1432,7 +1464,7 @@
       chamar('atualizarPoteVisual');
       atualizarSeloTopo();
       const faltam = missoes.filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
-      falar(faltam ? `Muito bem! Você ganhou ${m.recompensa_moedas} moedas! Faltam ${faltam}.` : `Uau! Você fez todas as missões de hoje! Você é um estrela!`);
+      falar(faltam ? `Muito bem! Você ganhou ${m.recompensa_moedas} moedas! Faltam ${faltam}.` : `Uau! Você fez todas as missões de hoje! Você é uma estrela!`);
       ctx.depois(900, () => { desenhar(); if (!faltam) { confete(); ctx.depois(400, confete); } });
     }
     root.innerHTML = '<div class="kg-vazio"><span>📋</span></div>';

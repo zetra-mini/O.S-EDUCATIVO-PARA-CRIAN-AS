@@ -395,6 +395,22 @@ public class AndroidBridge implements SensorEventListener {
         return true;
     }
 
+    /**
+     * Abre um app que os pais marcaram como "sempre liberado" (sem cronômetro).
+     * No modo quiosque ele fica permitido até a criança voltar para Lumi;
+     * sem isso o bloqueio de apps fechava o app logo depois de abrir.
+     */
+    @JavascriptInterface
+    public boolean abrirAppSempreLiberado(final String pacote) {
+        if (pacote == null || pacote.trim().isEmpty()) return false;
+        final String pkg = pacote.trim();
+        if (pkg.equals(activity.getPackageName())) return false;
+        AppLockMonitorService.liberarSessaoApp(pkg);
+        boolean ok = abrirApp(pkg);
+        if (!ok) AppLockMonitorService.liberarSessaoApp("");
+        return ok;
+    }
+
     @JavascriptInterface
     public boolean abrirApp(final String appOuPacote) {
         if (appOuPacote == null || appOuPacote.trim().isEmpty()) {

@@ -98,6 +98,10 @@ public class AppLockMonitorService extends Service {
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
     private static volatile long ultimoAlertaRedeElapsedMs = 0L;
+    // App "sempre liberado" pelos pais: fica permitido (sem cronômetro) até a criança voltar para Lumi.
+    private static volatile String pacoteSessaoLivre = "";
+    private static volatile long sessaoLivreDesdeMs = 0L;
+    private static final long SESSAO_LIVRE_CARENCIA_MS = 6000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
@@ -169,6 +173,16 @@ public class AppLockMonitorService extends Service {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** Libera um app que os pais marcaram como "sempre liberado" até a criança voltar para Lumi. */
+    public static void liberarSessaoApp(String pacote) {
+        pacoteSessaoLivre = pacote == null ? "" : pacote.trim();
+        sessaoLivreDesdeMs = SystemClock.elapsedRealtime();
+    }
+
+    public static boolean temSessaoLivreAtiva() {
+        return !pacoteSessaoLivre.isEmpty();
     }
 
     public static boolean isLiberadoTemporariamente() {
@@ -298,6 +312,11 @@ public class AppLockMonitorService extends Service {
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
             if (noJarvis) {
                 proximoIntervalo = POLL_MS_JARVIS;
+                // Voltou para Lumi depois de usar o app sempre liberado: a sessão acaba
+                // (a carência evita encerrar enquanto o app ainda está abrindo)
+                if (!pacoteSessaoLivre.isEmpty() && (agora - sessaoLivreDesdeMs) > SESSAO_LIVRE_CARENCIA_MS) {
+                    pacoteSessaoLivre = "";
+                }
             }
 
             if (agora < liberadoAteElapsedMs) {
@@ -332,7 +351,10 @@ public class AppLockMonitorService extends Service {
                 boolean ehAppLiberado = CinemaService.isContando()
                         && !pkgLiberado.isEmpty()
                         && pkgLiberado.equals(ultimoPacoteDetectado);
-                if (!ehAppLiberado && !ehCinemaLiberado && (agora - ultimoBloqueioElapsedMs) > 650L) {
+                boolean ehSempreLiberado = !pacoteSessaoLivre.isEmpty()
+                        && pacoteSessaoLivre.equals(ultimoPacoteDetectado);
+                if (!ehAppLiberado && !ehCinemaLiberado && !ehSempreLiberado
+                        && (agora - ultimoBloqueioElapsedMs) > 650L) {
                     ultimoBloqueioElapsedMs = agora;
                     trazerLumiParaFrente(ultimoPacoteDetectado);
                 }

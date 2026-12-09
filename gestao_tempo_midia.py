@@ -52,10 +52,19 @@ class MediaTimeManager:
 
     def _load_usage(self) -> dict:
         today = self._today_key()
-        row = self.db.consultar_um(
-            "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados FROM uso_tempo_midia WHERE data_iso = ?;",
-            (today,),
-        )
+        try:
+            row = self.db.consultar_um(
+                "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados, "
+                "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg FROM uso_tempo_midia WHERE data_iso = ?;",
+                (today,),
+            )
+        except Exception:
+            # banco sem a coluna nova (migração ainda não rodou): lê do jeito antigo
+            row = self.db.consultar_um(
+                "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados "
+                "FROM uso_tempo_midia WHERE data_iso = ?;",
+                (today,),
+            )
         if row:
             try:
                 b_ids = json.loads(row["livros_ids_json"])
@@ -68,6 +77,7 @@ class MediaTimeManager:
                 "book_ids": b_ids,
                 "bonus_minutes": int(row["minutos_bonus"]),
                 "cycles_unlocked": int(row.get("ciclos_liberados", 0) or 0),
+                "pais_liberado_ate_seg": int((row.get("pais_liberado_ate_seg") if hasattr(row, "get") else 0) or 0),
             }
 
         # Inicializa o dia no SQLite
@@ -78,12 +88,42 @@ class MediaTimeManager:
             """,
             (today,),
         )
-        return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0}
+        return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0,
+                "pais_liberado_ate_seg": 0}
 
     def _save_usage(self, data: dict):
         today = self._today_key()
+        b_json = json.dumps(data.get("book_ids", []), ensure_ascii=False)
+        base = (
+            today,
+            int(data.get("seconds_watched", 0)),
+            int(data.get("books_read", 0)),
+            b_json,
+            int(data.get("bonus_minutes", 0)),
+            max(0, int(data.get("cycles_unlocked", 0))),
+        )
         try:
-            b_json = json.dumps(data.get("book_ids", []), ensure_ascii=False)
+            self.db.executar_escrita(
+                """
+                INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados,
+                                             pais_liberado_ate_seg, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(data_iso) DO UPDATE SET
+                    segundos_assistidos = excluded.segundos_assistidos,
+                    livros_lidos = excluded.livros_lidos,
+                    livros_ids_json = excluded.livros_ids_json,
+                    minutos_bonus = excluded.minutos_bonus,
+                    ciclos_liberados = excluded.ciclos_liberados,
+                    pais_liberado_ate_seg = excluded.pais_liberado_ate_seg,
+                    atualizado_em = CURRENT_TIMESTAMP;
+                """,
+                base + (max(0, int(data.get("pais_liberado_ate_seg", 0))),),
+            )
+            return
+        except Exception:
+            pass
+        try:
+            # banco sem a coluna nova: grava o resto do jeito antigo (não perde o uso do dia)
             self.db.executar_escrita(
                 """
                 INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados, atualizado_em)
@@ -96,14 +136,7 @@ class MediaTimeManager:
                     ciclos_liberados = excluded.ciclos_liberados,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
-                (
-                    today,
-                    int(data.get("seconds_watched", 0)),
-                    int(data.get("books_read", 0)),
-                    b_json,
-                    int(data.get("bonus_minutes", 0)),
-                    max(0, int(data.get("cycles_unlocked", 0))),
-                ),
+                base,
             )
         except Exception:
             pass
@@ -140,20 +173,28 @@ class MediaTimeManager:
         self._save_usage(data)
         return {"ok": True, "cycles_unlocked": 0, "books_required": self.get_required_books_now()}
 
-    def grant_bonus_minutes(self, minutes: int = 15, incrementar_dificuldade: bool = True):
+    def grant_bonus_minutes(self, minutes: int = 15, incrementar_dificuldade: bool = True,
+                            liberar_agora: bool = False, teto: int = 45):
         """
         Libera tempo extra temporário com teto seguro e aplica dificuldade progressiva:
         - Se já houve sessão/liberação anterior hoje, aumenta a meta de livros (+1 por ciclo)
           para que cada nova liberação de tempo de tela exija mais leitura cumprida.
+        - liberar_agora (botão "+15 min" dos pais): esses minutos valem na hora, sem pedir livro.
+          Quando a criança usa esses minutos, a meta de leitura volta a valer para o resto do dia.
         """
         data = self._load_usage()
-        atual = int(data.get("bonus_minutes", 0))
+        atual = max(0, int(data.get("bonus_minutes", 0)))
         assistido = int(data.get("seconds_watched", 0))
         ja_teve_liberacao = (atual > 0) or (assistido > 0)
-        novo_bonus = min(45, max(atual, 0) + minutes)
+        novo_bonus = min(max(teto, atual), atual + max(0, int(minutes)))
+        ganho = novo_bonus - atual
         data["bonus_minutes"] = novo_bonus
         if incrementar_dificuldade and ja_teve_liberacao:
             data["cycles_unlocked"] = max(0, int(data.get("cycles_unlocked", 0))) + 1
+        if liberar_agora and ganho > 0:
+            # marca até quantos segundos assistidos o tempo dos pais vale sem exigir livro
+            inicio = max(int(data.get("pais_liberado_ate_seg", 0)), assistido)
+            data["pais_liberado_ate_seg"] = inicio + ganho * 60
         self._save_usage(data)
         return novo_bonus
 
@@ -199,9 +240,14 @@ class MediaTimeManager:
         books_read = int(usage.get("books_read", 0))
         watched_sec = int(usage.get("seconds_watched", 0))
 
+        # Tempo dado agora pelos pais ("+15 min"): vale na hora, mesmo sem ler o livro
+        pais_ate = int(usage.get("pais_liberado_ate_seg", 0))
+        liberado_pelos_pais = watched_sec < pais_ate
+
         # 1. Regra de Hábito de Leitura Principal (Dificuldade progressiva a cada liberação)
         meta_livros = self.get_required_books_now() if require_book else 0
-        if require_book and books_read < meta_livros:
+        falta_ler = require_book and books_read < meta_livros
+        if falta_ler and not liberado_pelos_pais:
             faltam = max(1, meta_livros - books_read)
             suf = "livrinho" if faltam == 1 else "livrinhos"
             return {
@@ -253,11 +299,16 @@ class MediaTimeManager:
                 ),
             }
 
+        if falta_ler and liberado_pelos_pais:
+            # sem o livro lido, só vale o tempo que os pais acabaram de dar
+            remaining_sec = min(remaining_sec, pais_ate - watched_sec)
+
         return {
             "allowed": True,
             "remaining_sec": remaining_sec,
             "total_sec": total_allowed_sec,
             "schedule": f"{start_str} às {end_str}",
+            "liberado_pelos_pais": liberado_pelos_pais,
         }
 
     def add_watched_seconds(self, seconds: int) -> int:
