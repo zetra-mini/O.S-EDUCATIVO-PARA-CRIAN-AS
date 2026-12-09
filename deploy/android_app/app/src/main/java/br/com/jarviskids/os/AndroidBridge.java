@@ -182,6 +182,12 @@ public class AndroidBridge implements SensorEventListener {
         OverlayAlertaHelper.mostrar(activity, titulo, mensagem, corHex);
     }
 
+    /** Fecha o aviso por cima dos apps e o aviso da barra de notificações (a criança tocou em OK/Assistir). */
+    @JavascriptInterface
+    public void fecharAlertaGlobal() {
+        OverlayAlertaHelper.fecharAtual();
+    }
+
     public void onPause() {
         try {
             if (sensorManager != null) {

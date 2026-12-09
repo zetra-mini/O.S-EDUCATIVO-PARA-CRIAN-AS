@@ -2360,19 +2360,19 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.4.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.4.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.4.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.4.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.4.2" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.4.2" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.4.3" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.4.3" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.4.3" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.4.3" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.4.3" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.4.3" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.4.2" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.4.3" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -21037,7 +21037,14 @@
         btn.type = 'button';
         btn.className = 'jat-ok';
         btn.textContent = 'OK!';
-        btn.onclick = () => box.remove();
+        // Fechar aqui também fecha o aviso do Android (por cima dos apps ou na barra de notificações)
+        const fecharTudo = () => {
+          if (box.parentNode) box.remove();
+          try {
+            if (window.AndroidOS && typeof window.AndroidOS.fecharAlertaGlobal === 'function') window.AndroidOS.fecharAlertaGlobal();
+          } catch (e) {}
+        };
+        btn.onclick = fecharTudo;
         box.appendChild(txt);
         // Pais liberaram tempo de desenho: um toque abre a tela de Desenhos (YouTube Kids / Netflix)
         if (alerta.tipo === 'tempo_liberado') {
@@ -21046,14 +21053,14 @@
           assistir.className = 'jat-ok jat-assistir';
           assistir.textContent = '📺 Assistir';
           assistir.onclick = () => {
-            box.remove();
+            fecharTudo();
             try { acionarJogoMenu('cinema'); } catch (e) {}
           };
           box.appendChild(assistir);
         }
         box.appendChild(btn);
         document.body.appendChild(box);
-        setTimeout(() => { if (box.parentNode) box.remove(); }, alerta.tipo === 'tempo_liberado' ? 20000 : 8000);
+        setTimeout(() => { if (box.parentNode) fecharTudo(); }, alerta.tipo === 'tempo_liberado' ? 20000 : 8000);
       } catch (e) {}
       try {
         playTone(659, 110);
@@ -21110,9 +21117,14 @@
         }
 
         // 1.2 POP-UP PRIORITÁRIO GLOBAL (TEMPO LIBERADO / MISSÃO APROVADA)
+        if (window._ultimoAlertaOverlayId === undefined) {
+          // lembra o último aviso já mostrado mesmo se a tela recarregar (ex.: voltando do YouTube)
+          try { window._ultimoAlertaOverlayId = Number(localStorage.getItem('lumi_ultimo_alerta_overlay')) || 0; } catch (e) { window._ultimoAlertaOverlayId = 0; }
+        }
         if (data.alerta_overlay && data.alerta_overlay.id && data.alerta_overlay.id !== window._ultimoAlertaOverlayId) {
           const idadeSeg = (Date.now() / 1000) - Number(data.alerta_overlay.ts || 0);
           window._ultimoAlertaOverlayId = data.alerta_overlay.id;
+          try { localStorage.setItem('lumi_ultimo_alerta_overlay', String(data.alerta_overlay.id)); } catch (e) {}
           if (idadeSeg < 90) {
             mostrarPopUpSobrepostoJarvis(data.alerta_overlay);
           }
@@ -21912,13 +21924,13 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_brincar.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.4.2"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.4.2"></script>
+  <script src="/static/mobile/kid_games.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_brincar.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.4.3"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.4.3"></script>
 </body>
 </html>

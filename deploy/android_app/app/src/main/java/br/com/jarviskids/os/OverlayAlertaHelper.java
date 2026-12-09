@@ -3,6 +3,8 @@ package br.com.jarviskids.os;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -29,6 +31,10 @@ public final class OverlayAlertaHelper {
 
     private static final String CANAL_OVERLAY = "jarvis_alertas_prioritarios";
     private static final int NOTIF_OVERLAY_ID = 4401;
+    /** O aviso some sozinho junto com o pop-up do Lumi (antes ficava na barra de notificações para sempre). */
+    private static final long DURACAO_AVISO_MS = 20000L;
+    private static Context ctxNotificacao = null;
+    private static final Runnable CANCELAR_NOTIFICACAO = OverlayAlertaHelper::cancelarNotificacao;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static View viewAtiva = null;
@@ -173,6 +179,19 @@ public final class OverlayAlertaHelper {
             viewAtiva = null;
             wmAtivo = null;
         });
+        cancelarNotificacao();
+    }
+
+    /** Tira da barra de notificações o aviso de reserva (usado quando o Lumi não pode aparecer por cima). */
+    public static void cancelarNotificacao() {
+        MAIN.removeCallbacks(CANCELAR_NOTIFICACAO);
+        Context c = ctxNotificacao;
+        if (c == null) return;
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(NOTIF_OVERLAY_ID);
+        } catch (Exception ignored) {
+        }
     }
 
     private static boolean podeDesenharOverlay(Context ctx) {
@@ -208,12 +227,25 @@ public final class OverlayAlertaHelper {
             Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     ? new Notification.Builder(ctx, CANAL_OVERLAY)
                     : new Notification.Builder(ctx);
+            // Tocar abre o Lumi (e o aviso some); sem toque, some sozinho junto com o pop-up do app
+            Intent abrir = new Intent(ctx, MainActivity.class);
+            abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            int flagsPi = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flagsPi |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_OVERLAY_ID, abrir, flagsPi);
             b.setSmallIcon(android.R.drawable.ic_dialog_info)
                     .setContentTitle(titulo)
                     .setContentText(msg)
+                    .setContentIntent(pi)
                     .setPriority(Notification.PRIORITY_HIGH)
                     .setAutoCancel(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                b.setTimeoutAfter(DURACAO_AVISO_MS);
+            }
+            ctxNotificacao = ctx.getApplicationContext();
             nm.notify(NOTIF_OVERLAY_ID, b.build());
+            MAIN.removeCallbacks(CANCELAR_NOTIFICACAO);
+            MAIN.postDelayed(CANCELAR_NOTIFICACAO, DURACAO_AVISO_MS);
         } catch (Exception ignored) {
         }
     }

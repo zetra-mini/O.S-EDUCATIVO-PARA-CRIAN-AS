@@ -1,5 +1,5 @@
 /* Service Worker dedicado do PWA Universal JARVIS Pais (iOS 16.4+ Safari, Android Chrome e Desktop) */
-const PAIS_CACHE = 'jarvis-pais-pwa-v6.4.2';
+const PAIS_CACHE = 'jarvis-pais-pwa-v6.4.3';
 const PAIS_ASSETS = [
   '/pais/manifest.json',
   '/static/js/jarvis_aes256_gcm.js',
