@@ -38,4 +38,4 @@ Para apagar o endereço do aparelho e as preferências guardadas no seu celular,
 
 ## Contato
 
-Em caso de dúvidas sobre esta política, use o e-mail de contato do desenvolvedor informado na página do Lumi Pais na Google Play.
+Dúvidas sobre esta política: **giulersoncaldeiragomes@gmail.com**
