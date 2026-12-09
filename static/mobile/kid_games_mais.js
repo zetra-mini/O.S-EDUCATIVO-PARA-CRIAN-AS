@@ -1422,8 +1422,7 @@
               <span class="kg-miss-ic">${escHtml(m.icone || '⭐')}</span>
               <span class="kg-miss-txt"><b>${escHtml(m.titulo)}${travaTag}</b><span class="kg-miss-premio">${esperando ? '⏳ Esperando papai/mamãe' : `+${Number(m.recompensa_moedas || 0)} ${MOEDA}`}</span></span>
             </button>
-            ${jogo && !m.cumprida && K.existe(jogo) ? `<button type="button" class="kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">▶️</button>` : ''}
-            ${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}
+            <span class="kg-miss-acoes">${jogo && !m.cumprida && K.existe(jogo) ? `<button type="button" class="kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">▶️</button>` : ''}${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}</span>
           </div>`;
         }).join('')}</div>` : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>');
       root.querySelectorAll('.kg-miss').forEach(card => {

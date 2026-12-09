@@ -171,11 +171,21 @@ jobs:
           echo "Pacote .apk da criança gerado:"
           ls -la *.apk || true
 
-      - name: 4b. Compilar Aplicativo Android dos Pais (JARVIS Pais .apk)
+      - name: 4b. Compilar Aplicativo Android dos Pais (Lumi Pais .apk + .aab da Google Play)
+        env:
+          LUMI_PAIS_KEYSTORE_B64: ${{ secrets.LUMI_PAIS_KEYSTORE_B64 }}
+          LUMI_PAIS_KEYSTORE_PASSWORD: ${{ secrets.LUMI_PAIS_KEYSTORE_PASSWORD }}
+          LUMI_PAIS_KEY_ALIAS: ${{ secrets.LUMI_PAIS_KEY_ALIAS }}
+          LUMI_PAIS_KEY_PASSWORD: ${{ secrets.LUMI_PAIS_KEY_PASSWORD }}
         run: |
           VERSION="${VERSION:-5.0.0}"
-          echo "Compilando aplicativo separado JARVIS Pais .apk..."
+          if [ -n "$LUMI_PAIS_KEYSTORE_B64" ]; then
+            export LUMI_PAIS_KEYSTORE="$RUNNER_TEMP/lumi-pais-upload.jks"
+            echo "$LUMI_PAIS_KEYSTORE_B64" | base64 -d > "$LUMI_PAIS_KEYSTORE"
+          fi
+          echo "Compilando aplicativo separado Lumi Pais..."
           bash deploy/android_pais_app/build_pais_apk.sh
+          rm -f "$RUNNER_TEMP/lumi-pais-upload.jks"
           echo "Pacotes .apk gerados:"
           ls -la *.apk || true
 
@@ -218,7 +228,7 @@ jobs:
           mkdir -p "${APP_DIR}/Contents/Resources/app"
           cp -r ./* "${APP_DIR}/Contents/Resources/app/" 2>/dev/null || true
           rm -rf "${APP_DIR}/Contents/Resources/app/${APP_DIR}"
-          rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.app.zip
+          rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.aab "${APP_DIR}/Contents/Resources/app"/*.app.zip
           
           # Compacta o .app em .zip para distribuição no GitHub Releases
           zip -r "jarvis-kids-os-${VERSION}-macos.app.zip" "${APP_DIR}"
@@ -239,6 +249,7 @@ jobs:
             *.tar.gz
             *.zip
             *.apk
+            *.aab
             *.app.zip
             pkg
             pkg.sh
@@ -256,6 +267,7 @@ jobs:
             *.tar.gz
             *.zip
             *.apk
+            *.aab
             *.app.zip
             pkg
             pkg.sh

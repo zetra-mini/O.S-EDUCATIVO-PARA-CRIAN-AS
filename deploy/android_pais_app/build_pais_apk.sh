@@ -27,7 +27,20 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
     BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
     if [ -f "$BUILT_APK" ]; then
         cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
-        echo "✅ APK JARVIS Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        echo "✅ APK Lumi Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        # Google Play: .aab assinado com a chave de envio (só quando os segredos existem)
+        if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
+            gradle --no-daemon bundleRelease
+            BUILT_AAB="$DIR/app/build/outputs/bundle/release/app-release.aab"
+            if [ ! -f "$BUILT_AAB" ]; then
+                echo "❌ .aab da Google Play nao foi gerado."
+                exit 1
+            fi
+            cp "$BUILT_AAB" "$ROOT_DIR/lumi-pais-${VERSION}-play.aab"
+            echo "✅ AAB da Google Play gerado: $ROOT_DIR/lumi-pais-${VERSION}-play.aab"
+        else
+            echo "ℹ️  Sem chave de envio (segredos LUMI_PAIS_*): .aab da Play nao foi gerado."
+        fi
         exit 0
     fi
 fi

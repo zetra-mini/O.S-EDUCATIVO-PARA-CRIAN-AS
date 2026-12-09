@@ -1,7 +1,7 @@
 {
   "id": "/pais",
-  "name": "JARVIS Pais — Controle Parental",
-  "short_name": "JARVIS Pais",
+  "name": "Lumi Pais — Controle Parental",
+  "short_name": "Lumi Pais",
   "description": "Painel universal dos pais para Android, iOS (iPhone/iPad) e PC com alertas em tempo real.",
   "start_url": "/pais",
   "scope": "/",

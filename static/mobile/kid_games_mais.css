@@ -307,15 +307,19 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-miss-todas b { font-size: clamp(1rem, 4.6vmin, 1.4rem); font-weight: 900; }
 .kg-miss-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 10px; }
 .kg-miss {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 24px;
+  flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border-radius: 24px;
   background: #ffffff; box-shadow: 0 5px 0 #cbd5e1; color: #1e293b;
 }
 .kg-miss.feita { background: #dcfce7; box-shadow: 0 5px 0 #86efac; }
 .kg-miss.kg-pop-miss { animation: kgBounce 0.5s ease; }
 .kg-miss-info { -webkit-appearance: none; appearance: none; border: none; background: transparent; cursor: pointer; font-family: inherit; color: inherit;
-  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 0; }
+  flex: 1 1 14em; min-width: auto; max-width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 0; }
+/* Fonte grande do celular / nome comprido: os botões descem para uma 2ª linha, à direita, sem cobrir o nome */
+.kg-miss-acoes { flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.kg-miss-txt { flex: 1 1 auto; }
+.kg-miss-txt b { overflow-wrap: break-word; word-break: normal; }
 .kg-miss-ic { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 18px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
-.kg-miss-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kg-miss-txt { min-width: auto; display: flex; flex-direction: column; gap: 4px; }
 .kg-miss-txt b { font-size: clamp(1.05rem, 4.6vw, 1.35rem); font-weight: 900; line-height: 1.15; }
 .kg-miss-premio { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 900; font-size: 1rem; }
 .kg-miss-jogo, .kg-miss-fiz {

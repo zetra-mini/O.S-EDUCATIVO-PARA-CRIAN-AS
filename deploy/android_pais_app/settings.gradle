@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "JarvisPais"
+rootProject.name = "LumiPais"
 include ":app"

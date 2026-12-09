@@ -18,7 +18,9 @@ import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
@@ -62,13 +64,29 @@ public class MainActivity extends Activity {
     private String pendingTtsText = null;
     private float pendingTtsPitch = 1.0f;
 
+    /**
+     * Android 15+ (targetSdk 35+) desenha o app por baixo da barra de status e da barra de navegação.
+     * Aplica essas margens (e a do teclado) no layout para nada ficar escondido.
+     */
+    private void aplicarMargensDoSistema(final View root) {
+        if (Build.VERSION.SDK_INT < 35) return;
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets b = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout()
+                    | WindowInsets.Type.ime());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        root.requestApplyInsets();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#060d1f"));
+        root.setBackgroundColor(Color.parseColor("#0b1326"));
         root.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -87,7 +105,7 @@ public class MainActivity extends Activity {
         titleWrap.setLayoutParams(twLp);
 
         TextView lblTitulo = new TextView(this);
-        lblTitulo.setText("JARVIS Pais");
+        lblTitulo.setText("Lumi Pais");
         lblTitulo.setTextColor(Color.parseColor("#38bdf8"));
         lblTitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         lblTitulo.setTypeface(Typeface.DEFAULT_BOLD);
@@ -126,6 +144,8 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        aplicarMargensDoSistema(root);
+        registrarVoltarAndroidNovo();
 
         ParentMonitorService.iniciarSeConfigurado(this);
 
@@ -216,7 +236,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("JARVIS Pais")
+                        .setTitle("Lumi Pais")
                         .setMessage(message)
                         .setPositiveButton("OK", (d, w) -> result.confirm())
                         .setOnCancelListener(d -> result.cancel())
@@ -242,7 +262,7 @@ public class MainActivity extends Activity {
                 input.setInputType(InputType.TYPE_CLASS_TEXT);
                 if (defaultValue != null) input.setText(defaultValue);
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("JARVIS Pais")
+                        .setTitle("Lumi Pais")
                         .setMessage(message)
                         .setView(input)
                         .setPositiveButton("Salvar", (d, w) -> result.confirm(input.getText().toString()))
@@ -335,7 +355,7 @@ public class MainActivity extends Activity {
             JSONArray nova = new JSONArray();
             JSONObject novo = new JSONObject();
             novo.put("url", url);
-            novo.put("nome", nome != null && !nome.isEmpty() ? nome : "JARVIS Kids");
+            novo.put("nome", nome != null && !nome.isEmpty() ? nome : "Lumi Kids");
             novo.put("url_remota", urlRemota != null ? urlRemota : "");
             nova.put(novo);
             for (int i = 0; i < atuais.length(); i++) {
@@ -358,15 +378,31 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (tratarVoltar()) return;
+        super.onBackPressed();
+    }
+
+    /** Volta uma página do painel; depois volta para a lista de aparelhos. Retorna false quando deve sair. */
+    private boolean tratarVoltar() {
         if (!mostrandoSeletor && webView != null && webView.canGoBack()) {
             webView.goBack();
-            return;
+            return true;
         }
         if (!mostrandoSeletor) {
             abrirTelaSeletor();
-            return;
+            return true;
         }
-        super.onBackPressed();
+        return false;
+    }
+
+    /** Android 13+ (obrigatório no Android 16 com targetSdk 36): o botão voltar chega por este callback. */
+    private void registrarVoltarAndroidNovo() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                () -> {
+                    if (!tratarVoltar()) finish();
+                });
     }
 
     @Override
@@ -470,7 +506,7 @@ public class MainActivity extends Activity {
                 ed.putInt(ParentMonitorService.KEY_LAST_EVENT_ID, 0);
             }
             ed.apply();
-            salvarDispositivoNaLista(prefs, norm, nome != null && !nome.isEmpty() ? nome : prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "JARVIS Kids"), normRem);
+            salvarDispositivoNaLista(prefs, norm, nome != null && !nome.isEmpty() ? nome : prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "Lumi Kids"), normRem);
             mainHandler.post(() -> abrirPainelUrl(norm, null));
         }
 
@@ -583,12 +619,12 @@ public class MainActivity extends Activity {
                 + "  var box=document.getElementById('lan-list');"
                 + "  window.__lanDevs=Array.isArray(lista)?lista:[];"
                 + "  if(!window.__lanDevs.length){"
-                + "    document.getElementById('lan-status').textContent='Nenhum aparelho encontrado neste Wi-Fi. Confira se o JARVIS Kids esta aberto na crianca ou use a conexao manual abaixo.';"
+                + "    document.getElementById('lan-status').textContent='Nenhum aparelho encontrado neste Wi-Fi. Confira se o Lumi Kids esta aberto na crianca ou use a conexao manual abaixo.';"
                 + "    box.innerHTML='';return;"
                 + "  }"
                 + "  document.getElementById('lan-status').textContent='Encontrado(s) '+window.__lanDevs.length+' aparelho(s)! Toque para conectar:';"
                 + "  box.innerHTML=window.__lanDevs.map(function(d,i){"
-                + "    var nm=d.nome_crianca||'JARVIS Kids';"
+                + "    var nm=d.nome_crianca||'Lumi Kids';"
                 + "    var sub=(d.dispositivo||'aparelho')+' • v'+(d.versao||'')+' • '+d.url_lan;"
                 + "    return '<div class=\"dev\"><div><div class=\"dev-name\">📱 '+esc(nm)+'</div><div class=\"dev-sub\">'+esc(sub)+'</div></div>'"
                 + "      +'<button class=\"btn btn-pri\" style=\"width:auto;padding:10px 14px;font-size:13px;\" onclick=\"conectarLan('+i+')\">Abrir</button></div>';"
@@ -618,7 +654,7 @@ public class MainActivity extends Activity {
                 + "    if(window.__savedDevs.length){"
                 + "      document.getElementById('card-salvos').style.display='block';"
                 + "      document.getElementById('salvos-list').innerHTML=window.__savedDevs.map(function(d,i){"
-                + "        return '<div class=\"dev\"><div><div class=\"dev-name\">'+esc(d.nome||'JARVIS Kids')+'</div><div class=\"dev-sub\">'+esc(d.url)+'</div></div>'"
+                + "        return '<div class=\"dev\"><div><div class=\"dev-name\">'+esc(d.nome||'Lumi Kids')+'</div><div class=\"dev-sub\">'+esc(d.url)+'</div></div>'"
                 + "          +'<div style=\"display:flex;gap:6px;\"><button class=\"btn btn-pri\" style=\"width:auto;padding:8px 12px;font-size:12px;\" onclick=\"conectarSalvo('+i+')\">Abrir</button>'"
                 + "          +'<button class=\"btn btn-red\" onclick=\"removerSalvo('+i+')\">X</button></div></div>';"
                 + "      }).join('');"
