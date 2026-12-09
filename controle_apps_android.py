@@ -20,7 +20,8 @@ from banco_dados import db
 _PACOTE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
 _HORA_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _ICONE_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
-_PACOTE_PROPRIO = "br.com.jarviskids.os"
+# O próprio Lumi (id antigo do GitHub e id da Google Play) nunca entra na lista de apps
+_PACOTES_PROPRIOS = {"br.com.jarviskids.os", "br.com.lumikids.kids"}
 _MAX_ICONE_CHARS = 140_000
 _MAX_BONUS_DIA = 60
 
@@ -29,7 +30,7 @@ def validar_pacote(pacote: str) -> str:
     p = (pacote or "").strip()
     if not p or len(p) > 160 or not _PACOTE_RE.match(p):
         raise ValueError("Nome de pacote Android inválido.")
-    if p == _PACOTE_PROPRIO:
+    if p in _PACOTES_PROPRIOS:
         raise ValueError("O próprio Lumi Kids não precisa ser adicionado na lista.")
     return p
 

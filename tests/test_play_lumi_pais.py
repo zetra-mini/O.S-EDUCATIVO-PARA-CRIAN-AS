@@ -33,3 +33,27 @@ def test_android_15_e_16_tela_e_voltar():
     assert "aplicarMargensDoSistema(root)" in m and "WindowInsets.Type.systemBars()" in m
     assert "registerOnBackInvokedCallback" in m and "tratarVoltar()" in m
     assert 'enableOnBackInvokedCallback="true"' in _ler(PAIS / "app" / "src" / "main" / "AndroidManifest.xml")
+
+
+KIDS = RAIZ / "deploy" / "android_app"
+
+
+def test_lumi_kids_pronto_para_a_play():
+    g = _ler(KIDS / "app" / "build.gradle")
+    assert 'applicationId "br.com.lumikids.kids"' in g
+    assert int(re.search(r"targetSdk (\d+)", g).group(1)) >= 36
+    assert "signingConfig signingConfigs.play" in g
+    m = _ler(KIDS / "app" / "src" / "main" / "AndroidManifest.xml")
+    assert "USE_FULL_SCREEN_INTENT" not in m  # Play só aceita para chamadas e alarmes
+    assert 'enableOnBackInvokedCallback="true"' in m
+    act = _ler(KIDS / "app" / "src" / "main" / "java" / "br" / "com" / "jarviskids" / "os" / "MainActivity.java")
+    assert "registerOnBackInvokedCallback" in act
+    assert "bundleRelease" in _ler(KIDS / "build_apk.sh")
+
+
+def test_aviso_em_destaque_antes_da_acessibilidade():
+    painel = _ler(RAIZ / "templates" / "painel_pais.html")
+    i = painel.index("function pedirTravaRecentesAndroid()")
+    trecho = painel[i:i + 4000]
+    assert "pp-aviso-acess" in trecho and "Concordo e continuar" in trecho
+    assert trecho.index("Concordo e continuar") < trecho.index("pedirPermissaoAcessibilidade();")
