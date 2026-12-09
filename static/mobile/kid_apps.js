@@ -217,10 +217,17 @@
       return;
     }
 
-    if (app.sempre_liberado && window.AndroidOS && typeof window.AndroidOS.abrirApp === 'function') {
+    if (app.sempre_liberado && window.AndroidOS
+        && (typeof window.AndroidOS.abrirAppSempreLiberado === 'function' || typeof window.AndroidOS.abrirApp === 'function')) {
       falar(`Abrindo ${app.nome}! Este app está sempre liberado pelo papai e pela mamãe!`);
       let okSempre = false;
-      try { okSempre = !!window.AndroidOS.abrirApp(app.pacote); } catch (e) { okSempre = false; }
+      try {
+        // abrirAppSempreLiberado avisa o bloqueio do quiosque para não fechar o app (APK novo);
+        // em APKs antigos cai no abrirApp de antes
+        okSempre = typeof window.AndroidOS.abrirAppSempreLiberado === 'function'
+          ? !!window.AndroidOS.abrirAppSempreLiberado(app.pacote)
+          : !!window.AndroidOS.abrirApp(app.pacote);
+      } catch (e) { okSempre = false; }
       if (!okSempre) {
         falar(`Não consegui abrir o ${app.nome}. Peça ajuda para o papai ou a mamãe!`);
       }

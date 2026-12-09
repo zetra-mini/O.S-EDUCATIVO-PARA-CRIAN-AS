@@ -2360,19 +2360,19 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.3.5" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.3.5" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.3.5" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.3.5" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.3.5" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.3.5" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.4.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.4.0" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.3.5" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.4.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -4827,7 +4827,7 @@
       setTimeout(() => playTone(659, 140), 140);
       setTimeout(() => playTone(784, 180), 280);
       setTimeout(() => playTone(1046, 400), 460);
-      speak(`Parabéns, ${appState.config.child_name || 'Estrela'}! Você conquistou a Armadura Mágica Completa! Você é um verdadeiro superestrela!`);
+      speak(`Parabéns, ${appState.config.child_name || 'Estrela'}! Você conquistou a Armadura Mágica Completa! Você é uma verdadeira superestrela!`);
     }
 
     function checkNightMode(serverNightMode) {
@@ -5516,7 +5516,14 @@
                              /^(escovar\s+dentes?|lavar\s+as\s+maos|arrumar\s+quarto|guardar\s+brinquedos|sortear\s+palavra|palavra\s+nova)\b/i.test(cleanSpoken) ||
                              /^(boa\s+noite|bom\s+dia)\b/i.test(cleanSpoken);
 
-      if (!isPerguntaIa && (temPrefixoJogo || isComandoUtilidade)) {
+      // "quero assistir", "abrir a Netflix", "ver no YouTube": quem responde é o servidor,
+      // que confere o tempo de tela e explica o que fazer quando ainda não pode
+      const ehPedidoDesenho = !/desenhar|pintar|colorir|lousa/.test(cleanSpoken)
+        && (/net ?flix|you ?tube|iutub/.test(cleanSpoken)
+          || (/\b(assistir|desenho|desenhos|desenhinho|filme|filminho|cinema|video|tv)\b/.test(cleanSpoken)
+            && /\b(quero|queria|posso|pode|deixa|vamos|abre|abrir|coloca|colocar|liga|ver|assistir)\b/.test(cleanSpoken)));
+
+      if (!isPerguntaIa && !ehPedidoDesenho && (temPrefixoJogo || isComandoUtilidade)) {
         // 1. JOGO DE XADREZ STARK
         if (/xadrez|cavalo em l|xeque|peca de xadrez|peao|torre stark/i.test(cleanSpoken)) {
         matchedLocal = true;
@@ -5715,7 +5722,7 @@
       else if (/(^|\s)(jogos|jogo|jogar|brincar|brincadeira|brincadeiras|atividades)($|\s)/i.test(cleanSpoken) || 
                /todos os jogos|menu de jogos|lista de jogos|ver jogos|abrir jogos/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = 'Abrindo a lista com todos os jogos educativos do superestrela!';
+        replyLocal = 'Abrindo a lista com todos os jogos educativos da superestrela!';
         acaoLocal = () => { closeModal(false); openGamesMenuModal(1); };
       }
       } // Fim de if (!isPerguntaIa || isComandoUtilidade)
@@ -5749,7 +5756,7 @@
 
         // EXECUÇÃO ULTRA-RÁPIDA DA AÇÃO DETECTADA PELO BACKEND (0ms)!
         if (data.acao_frontend) {
-          executarAcaoFrontendImediata(data.acao_frontend);
+          executarAcaoFrontendImediata(data.acao_frontend, data.dados || {});
         }
 
         const replyText = data.resposta_voz || data.reply || "Sim, Estrela!";
@@ -5766,6 +5773,7 @@
           onEnd: () => {
             if (speakWaves) speakWaves.style.display = 'none';
             resetVoiceToIdle();
+            abrirServicoPedidoPorVoz();
           }
         });
       } catch (err) {
@@ -5774,7 +5782,20 @@
       }
     }
 
-    function executarAcaoFrontendImediata(acao) {
+    // A criança pediu "abre a Netflix" e o desenho está liberado: depois que Lumi termina de falar,
+    // abre direto o serviço pedido
+    let servicoPedidoPorVoz = null;
+    function abrirServicoPedidoPorVoz() {
+      const servico = servicoPedidoPorVoz;
+      servicoPedidoPorVoz = null;
+      if (!servico || !cinemaRoot()) return;
+      const perm = appState.media_permission || {};
+      if (!perm.allowed) return;
+      const rem = Math.max(0, perm.remaining_sec || 0);
+      if (rem > 0) assistirCinema(servico, rem, Math.max(rem, perm.total_sec || 0, 1));
+    }
+
+    function executarAcaoFrontendImediata(acao, dados = {}) {
       if (!acao || acao === 'nenhuma') return;
       try {
         closeModal(false);
@@ -5791,7 +5812,11 @@
         else if (acao === 'abrir_datas') openDatasComemorativasModal();
         else if (acao === 'abrir_comida') openHealthyFoodGame();
         else if (acao === 'abrir_higiene') openPersonalHygieneGame();
-        else if (acao === 'abrir_cinema' || acao === 'cinema_bloqueado') openCinemaStark();
+        else if (acao === 'abrir_cinema' || acao === 'cinema_bloqueado') {
+          // Lumi já explicou por voz: a tela abre em silêncio (com os botões Historinha / Pintar quando bloqueado)
+          servicoPedidoPorVoz = (acao === 'abrir_cinema' && dados && dados.servico) ? dados.servico : null;
+          openCinemaStark({ silencioso: true });
+        }
         else if (acao === 'abrir_meus_apps') { if (typeof abrirMeusApps === 'function') abrirMeusApps(); }
         else if (acao === 'abrir_dedinhos') openFingerCounting();
         else if (acao === 'abrir_letras') openLiteracyAcademy();
@@ -7447,7 +7472,7 @@
     const FINGER_COUNT_DATA = {
       0: { word: 'ZERO', emoji: '✊', items: 'Mãozinhas fechadas! Nenhum dedinho levantado.', hint: 'Zero dedinhos levantados! Mãozinhas fechadas como duas rochinhas de energia!', fingers: [] },
       1: { word: 'UM', emoji: '☝️', items: '🚀 (1 Foguete voando pro espaço!)', hint: 'Número 1! Um dedinho levantado! Mostre o número um com sua mãozinha!', fingers: [2] },
-      2: { word: 'DOIS', emoji: '✌️', items: '🚀 🚀 (2 Foguetes velozes!)', hint: 'Número 2! Dois dedinhos levantados! O sinal da vitória do superestrela!', fingers: [2, 3] },
+      2: { word: 'DOIS', emoji: '✌️', items: '🚀 🚀 (2 Foguetes velozes!)', hint: 'Número 2! Dois dedinhos levantados! O sinal da vitória da superestrela!', fingers: [2, 3] },
       3: { word: 'TRÊS', emoji: '🤟', items: '🚀 🚀 🚀 (3 Foguetes mágicos!)', hint: 'Número 3! Três dedinhos! Um, dois, três porquinhos!', fingers: [1, 2, 3] },
       4: { word: 'QUATRO', emoji: '🖖', items: '🐾 🐾 🐾 🐾 (4 Patinhas de leãozinho!)', hint: 'Número 4! Quatro dedinhos levantados! Quatro patinhas de leãozinho!', fingers: [2, 3, 4, 5] },
       5: { word: 'CINCO', emoji: '🖐️', items: '⭐ ⭐ ⭐ ⭐ ⭐ (5 Estrelas brilhantes!)', hint: 'Número 5! Uma mãozinha inteira aberta, dando tchauzinho com todos os cinco dedos!', fingers: [1, 2, 3, 4, 5] },
@@ -10675,7 +10700,7 @@
       if (typeof acionarJogoMenu === 'function') acionarJogoMenu('pintura');
     }
 
-    async function openCinemaStark() {
+    async function openCinemaStark(opcoes = {}) {
       encerrarSessaoCinema(false);
       const body = openModal('📺 Hora do Desenho');
       body.innerHTML = '<div class="kg-root cine-root" id="cinema-kid"><div class="cine-carregando">📺</div></div>';
@@ -10692,7 +10717,7 @@
           renderCinemaKid();
         };
       }
-      await renderCinemaKid({ boasVindas: true });
+      await renderCinemaKid(opcoes.silencioso ? { silencioso: true } : { boasVindas: true });
     }
 
     function cinemaRoot() {
@@ -11494,7 +11519,7 @@
               <div style="font-size:5rem;">💇‍♂️</div>
               <div style="display:flex; gap:14px;">
                 <button type="button" class="big-btn" id="btn-unha-1" style="background:#0284c7; padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-1', 'Unhas Limpinhas', 'Unhas curtinhas não guardam sujeira!')">✂️ Cortar & Limpar Unhas</button>
-                <button type="button" class="big-btn" id="btn-unha-2" style="background:#0284c7; padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-2', 'Penteado Caprichado', 'Cabelo penteado de verdadeiro estrela!')">🪮 Pentear o Cabelo</button>
+                <button type="button" class="big-btn" id="btn-unha-2" style="background:#0284c7; padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-2', 'Penteado Caprichado', 'Cabelo penteado de verdadeira estrela!')">🪮 Pentear o Cabelo</button>
               </div>
             </div>
 
@@ -12549,7 +12574,7 @@
           silabas: ['ES', 'PE', 'TA', 'CU', 'LAR'],
           destaque: '5 Sílabas Brilhantes',
           dica: 'Fale com energia e entusiasmo: ES - PE - TA - CU - LAR!',
-          fala_lenta: 'ES... PE... TA... CU... LAR... Você é um estrela!',
+          fala_lenta: 'ES... PE... TA... CU... LAR... Você é uma estrela!',
           fala_silabas: 'ES... [pausa]... PE... [pausa]... TA... [pausa]... CU... [pausa]... LAR!',
           icone: '✨',
           cor: '#fbbf24'
@@ -21014,9 +21039,21 @@
         btn.textContent = 'OK!';
         btn.onclick = () => box.remove();
         box.appendChild(txt);
+        // Pais liberaram tempo de desenho: um toque abre a tela de Desenhos (YouTube Kids / Netflix)
+        if (alerta.tipo === 'tempo_liberado') {
+          const assistir = document.createElement('button');
+          assistir.type = 'button';
+          assistir.className = 'jat-ok jat-assistir';
+          assistir.textContent = '📺 Assistir';
+          assistir.onclick = () => {
+            box.remove();
+            try { acionarJogoMenu('cinema'); } catch (e) {}
+          };
+          box.appendChild(assistir);
+        }
         box.appendChild(btn);
         document.body.appendChild(box);
-        setTimeout(() => { if (box.parentNode) box.remove(); }, 8000);
+        setTimeout(() => { if (box.parentNode) box.remove(); }, alerta.tipo === 'tempo_liberado' ? 20000 : 8000);
       } catch (e) {}
       try {
         playTone(659, 110);
@@ -21875,12 +21912,13 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.3.5"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.3.5"></script>
+  <script src="/static/mobile/kid_games.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_brincar.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.4.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.4.0"></script>
 </body>
 </html>

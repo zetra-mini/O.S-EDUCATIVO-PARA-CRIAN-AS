@@ -827,7 +827,7 @@ class JarvisBrain:
 
         # 16. Guardar brinquedos / Quarto limpo
         if any(w in clean_text for w in ["quarto", "brinquedo", "brinquedos", "guardar", "bagunça", "arrumar"]):
-            reply = "Operação Quarto Limpo ativada! Vamos guardar todos os brinquedos no baú antes do tempo acabar! Você é um superestrela veloz!"
+            reply = "Operação Quarto Limpo ativada! Vamos guardar todos os brinquedos no baú antes do tempo acabar! Você é uma superestrela veloz!"
             return {
                 "ok": True,
                 "intencao": "quarto",

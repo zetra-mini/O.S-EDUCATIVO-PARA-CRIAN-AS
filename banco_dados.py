@@ -450,6 +450,11 @@ class DatabaseManager:
             cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;")
         except sqlite3.OperationalError:
             pass
+        # até quantos segundos assistidos vale o tempo dado agora pelos pais ("+15 min"), sem exigir livro
+        try:
+            cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN pais_liberado_ate_seg INTEGER NOT NULL DEFAULT 0;")
+        except sqlite3.OperationalError:
+            pass
 
         # 11.0B CATÁLOGO SINCRONIZADO DOS APPS INSTALADOS NO CELULAR DA CRIANÇA (VISÍVEL NO APP DOS PAIS)
         cursor.execute(

@@ -235,7 +235,9 @@
           tom(220, 160);
           botao.classList.add('kg-no');
           setTimeout(() => { botao.classList.remove('kg-no'); botao.classList.add('kg-dim'); }, 450);
-          falar(escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
+          // o jogo pode explicar o erro (ex.: "Essa é a lixeira do vidro...")
+          const dica = typeof atual.dicaErro === 'function' ? atual.dicaErro(botao.dataset.id) : '';
+          falar(dica || escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
           if (erros >= 2) {
             const certo = root.querySelector(`.kg-opt[data-id="${atual.certa}"]`);
             if (certo) certo.classList.add('kg-hint');
@@ -257,7 +259,7 @@
           trofeu: subiu ? '🏅' : '🏆',
           titulo: subiu ? `Fase ${feita} completa!` : `Todas as fases, ${nome}!`,
           fala: subiu ? `Parabéns, ${nome}! Você passou para a fase ${numPorExtenso(nivel + 1) || nivel + 1}! Vai ficar um pouquinho mais difícil. Vamos?`
-                      : `Uau, ${nome}! Você terminou todas as fases! Você é um estrela!`,
+                      : `Uau, ${nome}! Você terminou todas as fases! Você é uma estrela!`,
           iconeRepetir: subiu ? '🚀' : '🔁',
           textoRepetir: subiu ? `Fase ${nivel + 1}` : 'De novo',
           aoRepetir: () => { rodada = 0; montarRodada(); }

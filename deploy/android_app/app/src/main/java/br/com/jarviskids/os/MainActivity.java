@@ -161,6 +161,7 @@ public class MainActivity extends Activity {
                 && !kioskPausado
                 && !CinemaService.isContando()
                 && !AppLockMonitorService.isLiberadoTemporariamente()
+                && !AppLockMonitorService.temSessaoLivreAtiva()
                 && !PinLockActivity.isVisivel();
     }
 
