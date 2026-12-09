@@ -182,7 +182,13 @@ jobs:
           if [ -n "$LUMI_PAIS_KEYSTORE_B64" ]; then
             export LUMI_PAIS_KEYSTORE="$RUNNER_TEMP/lumi-pais-upload.jks"
             # tolera quebras de linha e espaços colados junto com o segredo
-            printf '%s' "$LUMI_PAIS_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$LUMI_PAIS_KEYSTORE"
+            B64_LIMPO="$(printf '%s' "$LUMI_PAIS_KEYSTORE_B64" | tr -d '[:space:]')"
+            INVALIDOS="$(printf '%s' "$B64_LIMPO" | tr -d 'A-Za-z0-9+/=' | wc -c)"
+            echo "Segredo LUMI_PAIS_KEYSTORE_B64: ${#B64_LIMPO} caracteres (esperado 5840), ${INVALIDOS} fora do padrao base64"
+            if ! printf '%s' "$B64_LIMPO" | base64 -d > "$LUMI_PAIS_KEYSTORE" 2>/dev/null; then
+              echo "::error::LUMI_PAIS_KEYSTORE_B64 nao e o conteudo do arquivo LUMI_PAIS_KEYSTORE_B64.txt"
+              exit 1
+            fi
             if ! keytool -list -keystore "$LUMI_PAIS_KEYSTORE" -storepass "$LUMI_PAIS_KEYSTORE_PASSWORD" -alias "$LUMI_PAIS_KEY_ALIAS" >/dev/null 2>&1; then
               echo "::error::Chave de envio invalida: confira os segredos LUMI_PAIS_KEYSTORE_B64, LUMI_PAIS_KEYSTORE_PASSWORD e LUMI_PAIS_KEY_ALIAS"
               exit 1
