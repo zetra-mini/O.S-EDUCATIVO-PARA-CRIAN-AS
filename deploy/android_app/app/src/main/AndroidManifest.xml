@@ -44,6 +44,8 @@
 
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/lumi_backup_regras"
+        android:dataExtractionRules="@xml/lumi_extracao_dados"
         android:icon="@drawable/ic_launcher_lumi"
         android:label="@string/app_name"
         android:supportsRtl="true"

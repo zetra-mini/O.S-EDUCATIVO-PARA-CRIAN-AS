@@ -1,3 +1,4 @@
+from registro_falhas import falha_ignorada  # noqa: E402
 import asyncio
 import base64
 from collections import OrderedDict
@@ -23,7 +24,7 @@ for _p in [TTS_CACHE_DIR, TTS_STATIC_CACHE_DIR]:
     try:
         os.makedirs(_p, exist_ok=True)
     except Exception:
-        pass
+        falha_ignorada()
 
 # Perfis de voz neural disponíveis para Lumi Kids OS (Vozes fluidas de última geração)
 VOICE_PROFILES = {
@@ -166,7 +167,7 @@ class NeuralTTSService:
                         self._cache[cache_id] = (cached_bytes, "audio/mpeg")
                     return cached_bytes, "audio/mpeg"
             except Exception:
-                pass
+                falha_ignorada()
         elif os.path.exists(disk_path_wav):
             try:
                 with open(disk_path_wav, "rb") as f:
@@ -176,7 +177,7 @@ class NeuralTTSService:
                         self._cache[cache_id] = (cached_bytes, "audio/wav")
                     return cached_bytes, "audio/wav"
             except Exception:
-                pass
+                falha_ignorada()
 
         audio_bytes = b""
         mime_type = ""
@@ -211,7 +212,7 @@ class NeuralTTSService:
                     with open(p, "wb") as f:
                         f.write(audio_bytes)
             except Exception:
-                pass
+                falha_ignorada()
 
         return audio_bytes, mime_type
 
@@ -248,7 +249,7 @@ class NeuralTTSService:
                 raw_wav = base64.b64decode(interaction.output_audio.data)
                 return raw_wav, "audio/wav"
         except Exception:
-            pass
+            falha_ignorada()
         return b"", ""
 
     def _synthesize_edge_tts(
@@ -298,7 +299,7 @@ class NeuralTTSService:
                         try:
                             await connector.close()
                         except Exception:
-                            pass
+                            falha_ignorada()
 
             # Usar loop isolado para segurança em threads de servidores web
             loop = asyncio.new_event_loop()
@@ -347,7 +348,7 @@ class JarvisVoice:
                 try:
                     self._current_proc.terminate()
                 except Exception:
-                    pass
+                    falha_ignorada()
             self._current_proc = None
 
     def speak(self, text: str):
@@ -366,7 +367,7 @@ class JarvisVoice:
             try:
                 self.on_speaking_change(speaking)
             except Exception:
-                pass
+                falha_ignorada()
 
     def _try_play_neural_desktop(self, text: str) -> bool:
         cfg = self.config_getter() if callable(self.config_getter) else {}
@@ -420,7 +421,7 @@ class JarvisVoice:
                 try:
                     os.remove(tmp_path)
                 except Exception:
-                    pass
+                    falha_ignorada()
 
     def _speak_worker(self, text: str):
         self.stop()
@@ -460,7 +461,7 @@ class JarvisVoice:
                     )
                 self._current_proc.wait()
         except Exception:
-            pass
+            falha_ignorada()
         finally:
             self._notify(False)
 
@@ -511,4 +512,4 @@ class JarvisVoice:
                     if os.path.exists(tmp_path):
                         os.remove(tmp_path)
         except Exception:
-            pass
+            falha_ignorada()

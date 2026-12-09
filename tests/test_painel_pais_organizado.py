@@ -13,7 +13,7 @@ def test_sem_botao_robo_no_topo():
 
 def test_cada_cartao_marcado_tem_ajuda_e_cada_aba_tem_guia():
     chaves = set(re.findall(r'data-ajuda="([a-z_]+)"', PAINEL))
-    assert len(chaves) == 35  # + denúncia de respostas da IA (Google Play)
+    assert len(chaves) == 36  # + denúncia da IA (Google Play) + backup
     bloco = PAINEL[PAINEL.index("var CARTOES = {"):PAINEL.index("var ORDEM_INICIO")]
     for k in chaves:
         assert re.search(r"\b" + k + r": \{ t: '", bloco), k
@@ -40,6 +40,10 @@ def test_loja_dos_pais_mais_curta():
     assert "Esclarecimento Importante sobre Domínio" not in PAINEL
 
 
-def test_copia_do_apk_identica():
+def test_painel_tem_uma_copia_so_e_o_apk_gera_a_dele():
+    gradle = (RAIZ / "deploy" / "android_app" / "app" / "build.gradle").read_text(encoding="utf-8")
+    assert 'file("../../../templates/painel_pais.html")' in gradle and 'preBuild.dependsOn("copiarPainelDosPais")' in gradle
+    assert "deploy/android_app/app/src/main/assets/painel_pais.html" in (RAIZ / ".gitignore").read_text(encoding="utf-8")
     apk = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "assets" / "painel_pais.html"
-    assert apk.read_text(encoding="utf-8") == PAINEL
+    if apk.exists():  # cópia local gerada pelo construir.py / Gradle
+        assert apk.read_text(encoding="utf-8") == PAINEL

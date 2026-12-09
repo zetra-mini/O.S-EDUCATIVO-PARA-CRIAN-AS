@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6 a 11: backup automático só dos dados da criança (o Python embutido passa dos 25 MB do limite) -->
+<full-backup-content>
+    <include domain="file" path="jarvis_data/" />
+    <include domain="sharedpref" path="." />
+    <exclude domain="file" path="jarvis_data/cache/" />
+</full-backup-content>

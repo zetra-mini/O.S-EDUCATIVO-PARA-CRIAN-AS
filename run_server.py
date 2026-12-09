@@ -7,9 +7,12 @@ Projetado especificamente para rodar com menos de 30 MB de RAM no Intel Atom N45
 4. Coleta ativa de lixo (gc.collect()) em rotas de transição para gestão defensiva de memória.
 5. Porta padrão: 8000 (com fallback e suporte a 5090).
 """
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import gc
 import hashlib
+import collections
+import gzip
 import hmac
 import json
 import os
@@ -20,6 +23,7 @@ import sys
 import time
 import urllib.parse
 from datetime import datetime
+import logging
 from typing import Any, Dict
 
 from seguranca_aes import (
@@ -39,7 +43,7 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
-        pass
+        falha_ignorada()
 
 # Ajuste defensivo de Garbage Collector para hardware com 1 GB RAM (Intel Atom N450)
 gc.set_threshold(500, 10, 10)
@@ -83,6 +87,12 @@ from biblioteca_livros import BOOKS, library_mgr
 from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 import pedidos_desenho
 import denuncias_ia
+import backup_dados
+
+logger = logging.getLogger("lumi.servidor")
+import registro_falhas  # noqa: E402
+
+registro_falhas.instalar_no_logging()
 
 MASCOTES = ("robo", "gato", "dino", "unicornio")
 TEMAS_COR = ("azul", "rosa", "roxo", "verde")
@@ -175,7 +185,7 @@ def _obter_sync_salt() -> str:
         try:
             brain.save_config()
         except Exception:
-            pass
+            falha_ignorada()
     return salt
 
 
@@ -347,7 +357,7 @@ def obter_nivel_bateria() -> Dict[str, Any]:
                 carregando = st.lower() in ("charging", "full")
                 return {"presente": True, "porcentagem": cap, "carregando": carregando, "status": st}
         except Exception:
-            pass
+            falha_ignorada()
     elif sys_name == "windows":
         try:
             import ctypes
@@ -368,7 +378,7 @@ def obter_nivel_bateria() -> Dict[str, Any]:
                     st = "Carregando" if carregando else "Na Bateria"
                     return {"presente": True, "porcentagem": percent, "carregando": carregando, "status": st}
         except Exception:
-            pass
+            falha_ignorada()
 
     # Fallback seguro para desktop sem bateria
     return {"presente": False, "porcentagem": 100, "carregando": True, "status": "Plugged"}
@@ -520,6 +530,46 @@ def _registrar_falha_admin(request: Request) -> None:
     _ADMIN_AUTH_ATTEMPTS.setdefault(ip, []).append(time.time())
 
 
+def _segredo_local_configurado() -> str:
+    """Segredo por instalação que o app Android passa ao servidor (LumiSegredoLocal.java)."""
+    return (os.environ.get("LUMI_LOCAL_SECRET") or "").strip()
+
+
+def _segredo_local_da_requisicao(request: Request) -> str:
+    valor = (request.headers.get("X-Lumi-Local") or "").strip()
+    if valor:
+        return valor
+    for parte in (request.headers.get("Cookie") or "").split(";"):
+        chave, _, val = parte.strip().partition("=")
+        if chave == "lumi_local":
+            return val.strip()
+    return ""
+
+
+def _requisicao_local_confiavel(request: Request) -> bool:
+    """
+    Requisição do próprio aparelho que pode agir como os pais.
+
+    No Android, qualquer app instalado alcança 127.0.0.1:8000; então, quando o app definiu o segredo
+    local, só a tela do Lumi (cookie) e as partes nativas do Lumi (cabeçalho) passam. No netbook/PC,
+    onde não há segredo, o acesso físico no próprio aparelho continua liberado como antes.
+    """
+    try:
+        if _possui_headers_proxy_remoto(request):
+            return False
+        ip = request.client_addr
+        if isinstance(ip, (list, tuple)):
+            ip = ip[0] if ip else ""
+        if str(ip or "") not in ("127.0.0.1", "::1", "localhost", "testclient"):
+            return False
+        segredo = _segredo_local_configurado()
+        if not segredo:
+            return True
+        return hmac.compare_digest(_segredo_local_da_requisicao(request), segredo)
+    except Exception:
+        return False
+
+
 def esta_autenticado_admin(request: Request) -> bool:
     """
     Verifica se a requisição tem permissão administrativa:
@@ -533,14 +583,13 @@ def esta_autenticado_admin(request: Request) -> bool:
     elif client_ip:
         client_ip = str(client_ip)
 
-    if not _possui_headers_proxy_remoto(request) and client_ip in ("127.0.0.1", "::1", "localhost", "testclient"):
+    if _requisicao_local_confiavel(request):
         sincronizar_quota_epoca("local_loopback_session", 1)
         return True
 
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
     senha_sync = _obter_senha_sync_efetiva()
     salt_sync = _obter_sync_salt()
-    token_esperado = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-cookie-v3")
     pin_digest = derivar_compromisso_credencial(f"{pin_salvo or '1234'}:{senha_sync}:{salt_sync}", "jarvis-pin-bind")[:16]
     pin_digest_legado = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-pin-bind")[:16]
 
@@ -554,11 +603,8 @@ def esta_autenticado_admin(request: Request) -> bool:
                 sp = str(sess.get("p", ""))
                 if hmac.compare_digest(sp, pin_digest) or (not _tem_senha_rede_exclusiva() and hmac.compare_digest(sp, pin_digest_legado)):
                     return True
-            if not _tem_senha_rede_exclusiva() and (
-                hmac.compare_digest(valor_cookie, token_esperado)
-                or validar_credencial_parental_segura(valor_cookie, pin_salvo)["ok"]
-            ):
-                return True
+            # Formato antigo (hash fixo do PIN, ou o próprio PIN no cookie) não é mais aceito: dava para
+            # testar os 10 mil PINs pelo cookie sem passar pelo limite de tentativas. Só sessões AES valem.
 
     if not _verificar_rate_limit_admin(request):
         return False
@@ -631,6 +677,50 @@ def painel_admin(request: Request):
         "Expires": "0",
     }
     return Response(body=conteudo, status_code=200, headers=headers)
+
+
+# ---- Compressão gzip para quem acessa de outro aparelho (painel dos pais pelo Wi-Fi ou pelo túnel) ----
+_GZIP_TIPOS = ("text/html", "application/json", "text/css", "javascript")
+_GZIP_CACHE: "collections.OrderedDict[str, bytes]" = collections.OrderedDict()
+
+
+def _comprimir_gzip(corpo: bytes) -> bytes:
+    chave = hashlib.sha1(corpo).hexdigest()
+    pronto = _GZIP_CACHE.get(chave)
+    if pronto is None:
+        pronto = gzip.compress(corpo, compresslevel=6)
+        _GZIP_CACHE[chave] = pronto
+        while len(_GZIP_CACHE) > 12:
+            _GZIP_CACHE.popitem(last=False)
+    else:
+        _GZIP_CACHE.move_to_end(chave)
+    return pronto
+
+
+@app.after_request
+def _gzip_para_outros_aparelhos(request: Request, response: Response):
+    """No próprio aparelho não compensa gastar CPU; de outro aparelho, 1 MB vira ~200 KB."""
+    try:
+        if "gzip" not in (request.headers.get("Accept-Encoding") or ""):
+            return response
+        ip = request.client_addr[0] if isinstance(request.client_addr, (list, tuple)) and request.client_addr else request.client_addr
+        if str(ip or "") in ("127.0.0.1", "::1", "localhost", "testclient") and not _possui_headers_proxy_remoto(request):
+            return response
+        corpo = response.body
+        if isinstance(corpo, str):
+            corpo = corpo.encode("utf-8")
+        if not isinstance(corpo, (bytes, bytearray)) or len(corpo) < 8192:
+            return response
+        tipo = str(response.headers.get("Content-Type", ""))
+        if not any(t in tipo for t in _GZIP_TIPOS) or response.headers.get("Content-Encoding"):
+            return response
+        response.body = _comprimir_gzip(bytes(corpo))
+        response.headers["Content-Encoding"] = "gzip"
+        response.headers["Vary"] = "Accept-Encoding"
+        response.headers.pop("Content-Length", None)
+    except Exception as e:
+        logger.debug("gzip ignorado: %s", e)
+    return response
 
 
 @app.route("/pais")
@@ -1030,7 +1120,7 @@ def api_fichas_resgatar(request: Request):
                 dados={"item_id": item_id, "titulo": titulo_item, "custo": custo},
             )
         except Exception:
-            pass
+            falha_ignorada()
     return json_response(res)
 
 
@@ -1316,7 +1406,7 @@ def api_mensagens_marcar_aberta(request: Request):
         from jarvis_pet_status import pet_mgr
         pet_mgr.ganhar_moedas(1, "Recado de amor da família assistido")
     except Exception:
-        pass
+        falha_ignorada()
     import time
     REMOTE_STATE["ultimo_recado_visto"] = {
         "msg_id": msg_id,
@@ -1389,7 +1479,7 @@ def api_admin_sistema_atualizar(request: Request):
         try:
             subprocess.Popen(["bash", script_sh], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception:
-            pass
+            falha_ignorada()
     return json_response(
         {
             "status": "sucesso",
@@ -1559,7 +1649,7 @@ def api_wake_check(request: Request):
     try:
         since = float(request.args.get("since", 0.0))
     except Exception:
-        pass
+        falha_ignorada()
     return json_response(escuta_jarvis.obter_ultimo_wake(since))
 
 
@@ -1630,7 +1720,7 @@ def api_comando_interpretar(request: Request):
         try:
             data = json.loads(request.body.decode("utf-8"))
         except Exception:
-            pass
+            falha_ignorada()
 
     texto = (data.get("texto") or data.get("command") or data.get("question") or data.get("message") or "").strip()
     if not texto:
@@ -1673,7 +1763,7 @@ def api_ask(request: Request):
         try:
             data = json.loads(request.body.decode("utf-8"))
         except Exception:
-            pass
+            falha_ignorada()
     topic = (data.get("topic") or "").strip()
     question = (data.get("question") or data.get("message") or "").strip()
     if topic and not question:
@@ -1875,7 +1965,7 @@ def api_config(request: Request):
     try:
         brain.sync_edge_llama_config()
     except Exception:
-        pass
+        falha_ignorada()
     if brain.provider == "gemini" and brain.get_effective_gemini_key():
         brain.preaquecer_conexao_gemini()
     gc.collect()
@@ -1916,7 +2006,7 @@ def api_book_finished(request: Request):
             dados={"book_id": b_id, "books_read_today": count},
         )
     except Exception:
-        pass
+        falha_ignorada()
     return json_response({"ok": True, "books_read_today": count})
 
 
@@ -1952,6 +2042,56 @@ def api_admin_livros_colecoes(request: Request):
     brain.config["colecoes_livros_ocultas"] = ocultas
     brain.save_config()
     return json_response({"ok": True, "ocultas": ocultas, "mensagem": "Estante atualizada."})
+
+
+# ---- Backup: exportar / importar os dados da criança (Painel dos Pais) ----
+def _versao_app() -> str:
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION"), encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return ""
+
+
+@app.route("/api/admin/backup/exportar", methods=["GET"])
+def api_admin_backup_exportar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
+    dados = backup_dados.exportar(db.db_path, dict(brain.config), _versao_app())
+    nome = f"lumi-backup-{datetime.now().strftime('%Y-%m-%d-%H%M')}.json"
+    return json_response({"ok": True, "nome_arquivo": nome, "resumo": backup_dados.resumo(dados), "backup": dados})
+
+
+@app.route("/api/admin/backup/importar", methods=["POST"])
+def api_admin_backup_importar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    backup = data.get("backup")
+    erro = backup_dados.validar(backup)
+    if erro:
+        return json_response({"ok": False, "erro": erro}, status_code=400)
+    if not data.get("confirmar"):
+        # 1º passo: mostra aos pais o que tem no arquivo antes de trocar os dados
+        return json_response({"ok": True, "precisa_confirmar": True, "resumo": backup_dados.resumo(backup)})
+    atual = backup_dados.exportar(db.db_path, dict(brain.config), _versao_app())
+    copia = backup_dados.salvar_copia_de_seguranca(os.path.dirname(db.db_path), atual)
+    res = backup_dados.importar(db.db_path, backup)
+    if not res.get("ok"):
+        return json_response(res, status_code=400)
+    try:
+        for chave, valor in (backup.get("config") or {}).items():
+            if chave not in backup_dados.CONFIG_FORA:
+                brain.config[chave] = valor
+        brain.save_config()
+    except Exception as e:
+        logger.warning("Backup importado, mas a configuração não foi aplicada: %s", e)
+    return json_response({
+        "ok": True,
+        "mensagem": "Dados importados! O Lumi vai recarregar.",
+        "copia_anterior": os.path.basename(copia),
+        "tabelas": len(res.get("tabelas") or []),
+    })
 
 
 # ---- Denúncia de conteúdo da IA (política de IA generativa da Google Play) ----
@@ -2253,13 +2393,7 @@ def api_admin_apps_destravar(request: Request):
 
 
 def _is_loopback_request(request: Request) -> bool:
-    try:
-        if _possui_headers_proxy_remoto(request):
-            return False
-        ip = str(request.client_addr[0]) if request.client_addr else ""
-        return ip in ("127.0.0.1", "::1", "localhost", "testclient")
-    except Exception:
-        return False
+    return _requisicao_local_confiavel(request)
 
 
 @app.route("/api/sync/info", methods=["GET"])
@@ -2896,7 +3030,7 @@ def api_missoes_cumprir(request: Request):
                 dados={"missao_id": int(missao_id), "trava_tela": bool(resultado.get("trava_tela"))},
             )
         except Exception:
-            pass
+            falha_ignorada()
     return json_response(resultado)
 
 
@@ -3058,7 +3192,7 @@ def api_arte_salvar(request: Request):
                 dados={"titulo": titulo},
             )
         except Exception:
-            pass
+            falha_ignorada()
     return json_response(resultado)
 
 

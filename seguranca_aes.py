@@ -12,6 +12,7 @@ Arquitetura Zero-Failure para Acer Aspire One 532 (1 GB RAM / antiX Linux / Wind
 3. Chave mestra de 256 bits por instalação armazenada em `JARVIS_AES_KEY` ou em
    `.jarvis_master.key` (permissão `0600` em sistemas POSIX, ignorado no Git e no `.deb`).
 """
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import base64
 import hashlib
@@ -209,7 +210,7 @@ def _parse_key_material(raw: str) -> Optional[bytes]:
         if len(b) == 32:
             return b
     except Exception:
-        pass
+        falha_ignorada()
     return hashlib.pbkdf2_hmac("sha256", txt.encode("utf-8"), b"jarvis-kids-aes256-v1", 100_000, dklen=32)
 
 
@@ -230,7 +231,7 @@ def obter_chave_mestra_aes256() -> bytes:
                     if parsed and len(parsed) == 32:
                         return parsed
             except Exception:
-                pass
+                falha_ignorada()
 
         nova_chave = secrets.token_bytes(32)
         b64_chave = base64.urlsafe_b64encode(nova_chave).decode("ascii")
@@ -247,7 +248,7 @@ def obter_chave_mestra_aes256() -> bytes:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
             except Exception:
-                pass
+                falha_ignorada()
             if _EPHEMERAL_FALLBACK_KEY is None:
                 _EPHEMERAL_FALLBACK_KEY = secrets.token_bytes(32)
             return _EPHEMERAL_FALLBACK_KEY

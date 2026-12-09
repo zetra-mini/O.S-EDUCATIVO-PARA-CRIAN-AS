@@ -226,6 +226,7 @@ public class PinLockActivity extends Activity {
         HttpURLConnection con = null;
         try {
             con = (HttpURLConnection) new URL("http://127.0.0.1:8000/api/admin/pin/validar_local").openConnection();
+            LumiSegredoLocal.aplicar(con, getApplicationContext());
             con.setRequestMethod("POST");
             con.setConnectTimeout(2500);
             con.setReadTimeout(2500);

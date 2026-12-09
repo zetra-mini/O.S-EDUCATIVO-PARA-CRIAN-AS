@@ -127,6 +127,7 @@ public class AndroidBridge implements SensorEventListener {
                         : "http://127.0.0.1:8000";
                 String ep = pausar ? "/api/edge/pausar_llama" : "/api/edge/retomar_llama";
                 con = (HttpURLConnection) new URL(base + ep).openConnection();
+                LumiSegredoLocal.aplicar(con, activity);
                 con.setRequestMethod("POST");
                 con.setConnectTimeout(1500);
                 con.setReadTimeout(1500);
@@ -156,6 +157,7 @@ public class AndroidBridge implements SensorEventListener {
                 JSONObject payload = new JSONObject();
                 payload.put("apps", new JSONArray(appsJson));
                 con = (HttpURLConnection) new URL("http://127.0.0.1:8000/api/admin/apps/catalogo_local").openConnection();
+                LumiSegredoLocal.aplicar(con, activity);
                 con.setRequestMethod("POST");
                 con.setConnectTimeout(4000);
                 con.setReadTimeout(6000);
@@ -175,6 +177,41 @@ public class AndroidBridge implements SensorEventListener {
     @JavascriptInterface
     public void sincronizarCatalogoAppsAgora() {
         sincronizarCatalogoAppsComServidor(true);
+    }
+
+    /**
+     * Salva um arquivo do Painel dos Pais (ex.: backup) na pasta Downloads do celular.
+     * Retorna onde ficou, ou começa com "erro:".
+     */
+    @JavascriptInterface
+    public String salvarArquivoDownloads(String nome, String conteudo) {
+        String seguro = (nome == null ? "lumi-backup.json" : nome).replaceAll("[^A-Za-z0-9._-]", "_");
+        byte[] bytes = (conteudo == null ? "" : conteudo).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, seguro);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                android.net.Uri uri = activity.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return "erro: não foi possível criar o arquivo";
+                try (java.io.OutputStream os = activity.getContentResolver().openOutputStream(uri)) {
+                    if (os == null) return "erro: não foi possível gravar";
+                    os.write(bytes);
+                }
+                return "Downloads/" + seguro;
+            }
+            java.io.File dir = activity.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) return "erro: armazenamento indisponível";
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File f = new java.io.File(dir, seguro);
+            try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) {
+                os.write(bytes);
+            }
+            return f.getAbsolutePath();
+        } catch (Exception e) {
+            return "erro: " + e.getMessage();
+        }
     }
 
     @JavascriptInterface

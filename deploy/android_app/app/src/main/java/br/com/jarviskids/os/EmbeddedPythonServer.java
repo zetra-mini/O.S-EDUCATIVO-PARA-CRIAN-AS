@@ -59,6 +59,8 @@ public final class EmbeddedPythonServer {
                     }
                     String dataDir = obterDiretorioDados(appCtx).getAbsolutePath();
                     Python py = Python.getInstance();
+                    // Segredo local: o servidor só aceita como "pais" quem traz este valor (veja LumiSegredoLocal)
+                    py.getModule("os").get("environ").callAttr("__setitem__", "LUMI_LOCAL_SECRET", LumiSegredoLocal.obter(appCtx));
                     PyObject bootstrap = py.getModule("android_bootstrap");
                     PyObject result = bootstrap.callAttr("iniciar_servidor_embutido", dataDir, 8000);
                     if (result != null) {

@@ -1,4 +1,6 @@
 """Testes do controle parental de apps instalados no Android com temporizador por app."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 
 import datetime
 import os
@@ -231,7 +233,7 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         self.assertIn("__onAndroidTtsDone", main_act)
         self.assertIn("1300L", main_act)
 
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         self.assertIn("prefer_neural_voice === false", hud)
         self.assertIn("const ttsTimeoutMs = options.fast ? 5000 : 6500;", hud)
         self.assertIn("fast: true", hud)
@@ -242,7 +244,7 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         self.assertIn("payload.gemini_model", painel)
 
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         ordem = [hud.index(f"/static/mobile/{n}.js") for n in ("kid_games", "kid_xadrez", "kid_apps", "kid_app_shell")]
         self.assertEqual(ordem, sorted(ordem))
         self.assertIn("/static/mobile/kid_apps.css", hud)

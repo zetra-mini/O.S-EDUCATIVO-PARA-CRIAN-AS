@@ -1936,6 +1936,19 @@
         </button>
       </div>
     </div>
+    <div data-ajuda="backup" class="card" id="adm-backup-card">
+      <div class="card-title">💾 Backup dos dados</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        Guarde moedas, missões, loja, histórias, progresso, configurações e o PIN num arquivo. Use para trocar de celular ou reinstalar o Lumi sem perder nada. As chaves de IA não vão no arquivo.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:150px;" onclick="exportarBackupLumi()">⬇️ Exportar dados</button>
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:150px;" onclick="document.getElementById('adm-backup-arquivo').click()">⬆️ Importar dados</button>
+      </div>
+      <input type="file" id="adm-backup-arquivo" accept="application/json,.json" style="display:none;" onchange="importarBackupLumi(this)" />
+      <div id="adm-backup-status" style="font-size:0.85rem; margin-top:6px;"></div>
+    </div>
+
   </div>
 
   <div class="toast" id="toast-msg"></div>
@@ -3527,6 +3540,65 @@
       } catch (e) {}
     }
 
+
+
+    // ---- Backup: exportar / importar os dados da criança ----
+    function _statusBackup(txt, cor) {
+      const el = document.getElementById('adm-backup-status');
+      if (el) { el.textContent = txt; el.style.color = cor || 'var(--text-muted)'; }
+    }
+
+    async function exportarBackupLumi() {
+      _statusBackup('Preparando o arquivo…');
+      try {
+        const r = await fetch('/api/admin/backup/exportar');
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
+        const texto = JSON.stringify(d.backup);
+        if (window.AndroidOS && typeof window.AndroidOS.salvarArquivoDownloads === 'function') {
+          const onde = window.AndroidOS.salvarArquivoDownloads(d.nome_arquivo, texto);
+          if (String(onde).startsWith('erro')) throw new Error(onde);
+          _statusBackup('✅ Backup salvo em ' + onde, '#4ade80');
+        } else {
+          const blob = new Blob([texto], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = d.nome_arquivo;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          _statusBackup('✅ Backup baixado: ' + d.nome_arquivo, '#4ade80');
+        }
+      } catch (e) {
+        _statusBackup('Não foi possível exportar. ' + (e.message || ''), '#fca5a5');
+      }
+    }
+
+    async function importarBackupLumi(input) {
+      const arquivo = input && input.files && input.files[0];
+      if (!arquivo) return;
+      input.value = '';
+      let backup;
+      try { backup = JSON.parse(await arquivo.text()); }
+      catch (e) { _statusBackup('Esse arquivo não é um backup do Lumi.', '#fca5a5'); return; }
+      try {
+        const r1 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup }) });
+        const d1 = await r1.json();
+        if (!r1.ok || !d1.ok) throw new Error(d1.erro || 'erro');
+        const rs = d1.resumo || {};
+        const quando = rs.criado_em ? new Date(rs.criado_em).toLocaleString('pt-BR') : 'data desconhecida';
+        const ok = window.confirm(`Importar o backup de ${quando}${rs.nome_crianca ? ' (' + rs.nome_crianca + ')' : ''}?\n\n` +
+          `${rs.missoes || 0} missões · ${rs.premios_loja || 0} prêmios na loja · ${rs.livros_criados || 0} histórias criadas.\n\n` +
+          'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).');
+        if (!ok) { _statusBackup('Importação cancelada.'); return; }
+        const r2 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup, confirmar: true }) });
+        const d2 = await r2.json();
+        if (!r2.ok || !d2.ok) throw new Error(d2.erro || 'erro');
+        _statusBackup('✅ ' + d2.mensagem, '#4ade80');
+        setTimeout(() => location.reload(), 1800);
+      } catch (e) {
+        _statusBackup('Não foi possível importar. ' + (e.message || ''), '#fca5a5');
+      }
+    }
 
     // ---- Denúncia de respostas da IA (política de IA generativa da Google Play) ----
     let _iaMotivos = {};
@@ -6037,6 +6109,7 @@
       colecoes: { t: '📚 Coleções de livros', usar: ['Marque as coleções que a criança pode ver.', 'Desmarque para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma coleção fica sempre na estante.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📚 Estante da criança', usar: ['Veja as histórias disponíveis.', 'Apague as que não quiser mais.'], funciona: 'Estas são as histórias que a criança vê em Ler → Histórias.' },
       perfil: { t: '🧒 Nome, voz, mascote e cores', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.', 'Toque no mascote e na cor preferida: salva sozinho.'], funciona: 'Lumi passa a chamar a criança por esse nome e a falar com essa voz. O mascote e a cor mudam no aparelho da criança em poucos segundos.' },
+      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança e o PIN. Antes de importar, o Lumi guarda uma cópia do que estava no aparelho.' },
       ia_denuncia: { t: '🚩 Denunciar resposta da IA', recolher: true, usar: ['Toque em Ver respostas recentes.', 'Na resposta com problema, toque em Denunciar e escolha o motivo.'], funciona: 'Mostra as últimas respostas que a IA deu para a criança. A denúncia é enviada ao desenvolvedor para melhorar os filtros do Lumi.' },
       ia: { t: '🧠 Cérebro de Lumi', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },
       app_pais: { t: '📲 App dos Pais no seu celular', usar: ['Aponte a câmera do seu celular para o QR Code.', 'Abra o link e instale o app dos Pais.', 'Ative as notificações no sino 🔔.'], funciona: 'Com o app dos Pais você controla tudo e recebe alertas (compras, tempo esgotado, livros lidos) sem pegar o aparelho da criança.' },

@@ -1,4 +1,6 @@
 """Livros ilustrados: coleções (lições, contos, escola, Bíblia) e uma cena desenhada em cada página."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import json
 import os
 import sys
@@ -64,7 +66,7 @@ def test_esconder_colecao_tira_da_crianca():
 
 def test_livros_sao_json_e_o_celular_carrega_o_desenhista():
     json.dumps(_todos(), ensure_ascii=False)
-    hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
+    hud = texto_hud()
     assert hud.index("/static/mobile/kid_ilustracoes.js") < hud.index("/static/mobile/kid_jogos_classicos.js")
     assert "/static/mobile/kid_ilustracoes.js" in (RAIZ / "static" / "sw.js").read_text(encoding="utf-8")
     js = (RAIZ / "static" / "mobile" / "kid_jogos_classicos.js").read_text(encoding="utf-8")

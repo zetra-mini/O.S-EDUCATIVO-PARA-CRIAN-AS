@@ -1,4 +1,6 @@
 """Brincar e Números com duas páginas cheias (6 + 6) e as lixeiras explicando quem é quem."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import os
 import re
 import unittest
@@ -37,7 +39,7 @@ class TestPaginasCheias(unittest.TestCase):
         for j in novos:
             self.assertIn(f"K.registrar('{j}'", NOVOS, j)
             self.assertIn(f"kid: '{j}'", SHELL, j)
-        hud = ler("templates", "hud_jarvis.html")
+        hud = texto_hud()
         self.assertLess(hud.index("/static/mobile/kid_games_mais.js"), hud.index("/static/mobile/kid_brincar.js"))
         self.assertIn("/static/mobile/kid_brincar.js", ler("static", "sw.js"))
 

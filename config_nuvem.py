@@ -14,6 +14,7 @@ Dois Modos de Acesso Remoto:
    - O domínio 'jarvis.novaflix.app.br' é meramente ilustrativo.
    - Cria o túnel, extrai o UUID e gera o apontamento CNAME exato.
 """
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import json
 import os
@@ -76,7 +77,7 @@ class CloudflareTunnelManager:
                     dados = json.load(f)
                     padrao.update(dados)
             except Exception:
-                pass
+                falha_ignorada()
         return padrao
 
     def _salvar_config(self):
@@ -84,7 +85,7 @@ class CloudflareTunnelManager:
             with open(self.config_file, "w", encoding="utf-8") as f:
                 json.dump(self.state, f, indent=2, ensure_ascii=False)
         except Exception:
-            pass
+            falha_ignorada()
 
     def verificar_cloudflared_instalado(self) -> Dict[str, Any]:
         """Verifica se o binário cloudflared está acessível no sistema."""
@@ -238,9 +239,9 @@ class CloudflareTunnelManager:
                             uuid_encontrado = t.get("id")
                             break
                 except Exception:
-                    pass
+                    falha_ignorada()
         except Exception:
-            pass
+            falha_ignorada()
 
         if not uuid_encontrado:
             try:
@@ -281,7 +282,7 @@ ingress:
             with open(config_yml_path, "w", encoding="utf-8") as f:
                 f.write(config_conteudo)
         except Exception:
-            pass
+            falha_ignorada()
 
         destino_cname = f"{uuid_encontrado}.cfargotunnel.com"
         self.state.update({
@@ -350,7 +351,7 @@ ingress:
                     try:
                         _tunnel_process.kill()
                     except Exception:
-                        pass
+                        falha_ignorada()
                 _tunnel_process = None
 
             self.state["ativo"] = False

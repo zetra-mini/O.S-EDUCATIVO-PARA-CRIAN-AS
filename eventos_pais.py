@@ -6,6 +6,7 @@ para o ecossistema de 2 apps:
 """
 
 from __future__ import annotations
+from registro_falhas import falha_ignorada  # noqa: E402
 
 import json
 import os
@@ -34,13 +35,13 @@ def obter_ip_local_lan() -> str:
         finally:
             s.close()
     except Exception:
-        pass
+        falha_ignorada()
     try:
         host_ip = socket.gethostbyname(socket.gethostname())
         if host_ip and not host_ip.startswith("127."):
             return host_ip
     except Exception:
-        pass
+        falha_ignorada()
     return "127.0.0.1"
 
 
@@ -86,7 +87,7 @@ class EventosPaisManager:
                 "DELETE FROM eventos_pais WHERE id NOT IN (SELECT id FROM eventos_pais ORDER BY id DESC LIMIT 200);"
             )
         except Exception:
-            pass
+            falha_ignorada()
         return int(row_id or 0)
 
     def listar_desde(self, desde_id: int = 0, limite: int = 30) -> List[Dict[str, Any]]:
@@ -185,7 +186,7 @@ class LanDiscoveryResponder:
             try:
                 self._sock.close()
             except Exception:
-                pass
+                falha_ignorada()
             self._sock = None
 
     def _loop(self) -> None:
@@ -253,7 +254,7 @@ def descobrir_dispositivos_lan(timeout: float = 2.0, porta: int = UDP_DISCOVERY_
                 try:
                     sock.sendto(UDP_DISCOVERY_MAGIC, (destino, int(porta)))
                 except Exception:
-                    pass
+                    falha_ignorada()
             fim = time.monotonic() + max(0.25, float(espera))
             while time.monotonic() < fim:
                 try:

@@ -57,3 +57,8 @@ def test_aviso_em_destaque_antes_da_acessibilidade():
     trecho = painel[i:i + 4000]
     assert "pp-aviso-acess" in trecho and "Concordo e continuar" in trecho
     assert trecho.index("Concordo e continuar") < trecho.index("pedirPermissaoAcessibilidade();")
+
+
+def test_build_roda_os_testes_antes_de_publicar():
+    wf = _ler(RAIZ / ".github" / "workflows" / "build_packages.yml")
+    assert wf.index("python construir.py") < wf.index("4. Compilar Aplicativo Android")

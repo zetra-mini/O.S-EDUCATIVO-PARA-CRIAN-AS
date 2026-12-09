@@ -1,3 +1,4 @@
+from registro_falhas import falha_ignorada  # noqa: E402
 import gc
 import json
 import os
@@ -133,12 +134,12 @@ class JarvisBrain:
                     timeout=(2.0, 2.0),
                 )
             except Exception:
-                pass
+                falha_ignorada()
 
         try:
             threading.Thread(target=_warm, daemon=True, name="GeminiTlsWarmup").start()
         except Exception:
-            pass
+            falha_ignorada()
 
     def load_config(self):
         if os.path.exists(CONFIG_PATH):
@@ -152,7 +153,7 @@ class JarvisBrain:
                                 saved[campo] = dec
                         self.config.update(saved)
             except Exception:
-                pass
+                falha_ignorada()
         else:
             if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
                 self.config["active_provider"] = "offline"
@@ -161,7 +162,7 @@ class JarvisBrain:
         try:
             self.sync_edge_llama_config()
         except Exception:
-            pass
+            falha_ignorada()
 
     def sync_edge_llama_config(self):
         """Sincroniza endpoint e modelo GGUF escolhidos pelos pais com o EdgeAIEngine."""
@@ -188,13 +189,13 @@ class JarvisBrain:
                 if sys.platform != "win32":
                     os.chmod(CONFIG_PATH, 0o600)
             except Exception:
-                pass
+                falha_ignorada()
         except Exception:
             try:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
             except Exception:
-                pass
+                falha_ignorada()
 
     def reset_conversation(self):
         self.last_gemini_interaction_id = None
@@ -343,7 +344,7 @@ class JarvisBrain:
                 if r.status == 200:
                     return True
         except Exception:
-            pass
+            falha_ignorada()
 
         # Se o Ollama estiver configurado em outro dispositivo da rede (ex.: PC via Wi-Fi no celular),
         # não faz sentido tentar subir 'ollama serve' localmente.
@@ -371,7 +372,7 @@ class JarvisBrain:
                                         if r2.status == 200:
                                             return True
                                 except Exception:
-                                    pass
+                                    falha_ignorada()
                             break
                         except Exception:
                             continue
@@ -383,7 +384,7 @@ class JarvisBrain:
                     if r2.status == 200:
                         return True
         except Exception:
-            pass
+            falha_ignorada()
         return False
 
     def is_cognitive_question(self, text: str) -> bool:
@@ -469,7 +470,7 @@ class JarvisBrain:
                     "dados": status,
                 }
             except Exception:
-                pass
+                falha_ignorada()
 
         if any(w in clean_text for w in ["previsão do tempo", "previsao do tempo", "temperatura hoje", "vai chover hoje", "clima hoje"]):
             try:
@@ -491,7 +492,7 @@ class JarvisBrain:
                     "dados": clima,
                 }
             except Exception:
-                pass
+                falha_ignorada()
 
         # 1. SE FOR UMA PERGUNTA COGNITIVA (DÚVIDA, CURIOSIDADE, CIÊNCIA, AMIZADE):
         # NUNCA abre jogos nem rotinas! Vai DIRETO para o cérebro da IA (Llama local / Provedor ativo)!
@@ -598,7 +599,7 @@ class JarvisBrain:
                         "dados": perm,
                     }
             except Exception:
-                pass
+                falha_ignorada()
 
         # 1. Histórias Mágicas / Livros de Virtudes
         if any(w in clean_text for w in ["história", "historia", "histórias", "historias", "historinha", "livro", "livros", "ler", "leitura", "biblioteca"]):
@@ -795,7 +796,7 @@ class JarvisBrain:
                     "dados": clima,
                 }
             except Exception:
-                pass
+                falha_ignorada()
 
         # 14. Moedas / Tesouro Real
         if any(w in clean_text for w in ["moeda", "moedas", "tesouro", "saldo", "pote", "fichas", "dinheiro"]):
@@ -812,7 +813,7 @@ class JarvisBrain:
                     "dados": status,
                 }
             except Exception:
-                pass
+                falha_ignorada()
 
         # 15. Escovar os dentes
         if any(w in clean_text for w in ["dente", "dentes", "escova", "escovar"]):
@@ -1211,7 +1212,7 @@ class JarvisBrain:
 
                 denuncias_ia.registrar_resposta("conversa", ans, engine)
             except Exception:
-                pass
+                falha_ignorada()
         return ans, engine
 
     def _try_smart_conversation_ia(self, user_input: str) -> tuple[str, str]:
@@ -1345,7 +1346,7 @@ class JarvisBrain:
                     self.local_history.append({"role": "assistant", "content": ans})
                     return ans
         except Exception:
-            pass
+            falha_ignorada()
         return ""
 
     def _montar_payload_gemini(
@@ -1558,7 +1559,7 @@ class JarvisBrain:
                     tags = json.loads(r.read().decode("utf-8"))
                     available = [item.get("name") for item in tags.get("models", [])]
             except Exception:
-                pass
+                falha_ignorada()
 
             models_to_try = []
             if preferred_model in available:
@@ -1591,7 +1592,7 @@ class JarvisBrain:
                 except Exception:
                     continue
         except Exception:
-            pass
+            falha_ignorada()
         return ""
 
     def test_provider(self, provider: str, candidate_key: str = "", model: str = "", ollama_url: str = "") -> tuple[bool, str]:

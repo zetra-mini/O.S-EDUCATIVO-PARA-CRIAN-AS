@@ -1,4 +1,6 @@
 """Regras da Hora do Desenho (YouTube Kids / Netflix) com um banco em memória."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_hud  # noqa: E402
 import datetime
 import os
 import sqlite3
@@ -146,7 +148,7 @@ class TestCinemaUniversalMobile(unittest.TestCase):
 
     def test_aviso_diario_cinema_usa_data_local_nao_utc(self):
         raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        hud = open(os.path.join(raiz, "templates", "hud_jarvis.html"), encoding="utf-8").read()
+        hud = texto_hud()
         idx = hud.index("jarvis_aviso_desenho")
         trecho = hud[max(0, idx - 400):idx + 100]
         self.assertNotIn("toISOString()", trecho)
