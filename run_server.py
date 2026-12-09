@@ -82,6 +82,7 @@ from banco_dados import (
 from biblioteca_livros import BOOKS, library_mgr
 from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 import pedidos_desenho
+import denuncias_ia
 
 MASCOTES = ("robo", "gato", "dino", "unicornio")
 TEMAS_COR = ("azul", "rosa", "roxo", "verde")
@@ -1951,6 +1952,32 @@ def api_admin_livros_colecoes(request: Request):
     brain.config["colecoes_livros_ocultas"] = ocultas
     brain.save_config()
     return json_response({"ok": True, "ocultas": ocultas, "mensagem": "Estante atualizada."})
+
+
+# ---- Denúncia de conteúdo da IA (política de IA generativa da Google Play) ----
+@app.route("/api/admin/ia/recentes", methods=["GET"])
+def api_admin_ia_recentes(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
+    return json_response({
+        "ok": True,
+        "itens": denuncias_ia.listar_recentes(),
+        "motivos": denuncias_ia.MOTIVOS,
+        "resumo": denuncias_ia.resumo(),
+    })
+
+
+@app.route("/api/admin/ia/denunciar", methods=["POST"])
+def api_admin_ia_denunciar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    try:
+        rid = int(data.get("id"))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "erro": "Conteúdo inválido."}, status_code=400)
+    res = denuncias_ia.denunciar(rid, str(data.get("motivo") or ""), str(data.get("detalhe") or ""))
+    return json_response(res, status_code=200 if res.get("ok") else 400)
 
 
 @app.route("/api/livros/gerar", methods=["POST"])

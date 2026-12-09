@@ -13,7 +13,7 @@ def test_sem_botao_robo_no_topo():
 
 def test_cada_cartao_marcado_tem_ajuda_e_cada_aba_tem_guia():
     chaves = set(re.findall(r'data-ajuda="([a-z_]+)"', PAINEL))
-    assert len(chaves) == 34
+    assert len(chaves) == 35  # + denúncia de respostas da IA (Google Play)
     bloco = PAINEL[PAINEL.index("var CARTOES = {"):PAINEL.index("var ORDEM_INICIO")]
     for k in chaves:
         assert re.search(r"\b" + k + r": \{ t: '", bloco), k
