@@ -163,7 +163,37 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: 4. Compilar Aplicativo Android da Criança (.apk)
+      - name: Preparar chave de envio da Google Play (Lumi Kids e Lumi Pais)
+        env:
+          LUMI_PAIS_KEYSTORE_B64: ${{ secrets.LUMI_PAIS_KEYSTORE_B64 }}
+          LUMI_PAIS_KEYSTORE_PASSWORD: ${{ secrets.LUMI_PAIS_KEYSTORE_PASSWORD }}
+          LUMI_PAIS_KEY_ALIAS: ${{ secrets.LUMI_PAIS_KEY_ALIAS }}
+        run: |
+          if [ -z "$LUMI_PAIS_KEYSTORE_B64" ]; then
+            echo "Sem segredos LUMI_PAIS_*: os .aab serao compilados, mas nao publicados."
+            exit 0
+          fi
+          CHAVE="$RUNNER_TEMP/lumi-upload.jks"
+          # tolera quebras de linha e espaços colados junto com o segredo
+          B64_LIMPO="$(printf '%s' "$LUMI_PAIS_KEYSTORE_B64" | tr -d '[:space:]')"
+          INVALIDOS="$(printf '%s' "$B64_LIMPO" | tr -d 'A-Za-z0-9+/=' | wc -c)"
+          echo "Segredo LUMI_PAIS_KEYSTORE_B64: ${#B64_LIMPO} caracteres (esperado 5840), ${INVALIDOS} fora do padrao base64"
+          if ! printf '%s' "$B64_LIMPO" | base64 -d > "$CHAVE" 2>/dev/null; then
+            echo "::warning::LUMI_PAIS_KEYSTORE_B64 nao e o conteudo do arquivo LUMI_PAIS_KEYSTORE_B64.txt: os .aab nao serao publicados"
+            rm -f "$CHAVE"; exit 0
+          fi
+          if ! keytool -list -keystore "$CHAVE" -storepass "$LUMI_PAIS_KEYSTORE_PASSWORD" -alias "$LUMI_PAIS_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::warning::Chave de envio invalida (confira LUMI_PAIS_KEYSTORE_PASSWORD e LUMI_PAIS_KEY_ALIAS): os .aab nao serao publicados"
+            rm -f "$CHAVE"; exit 0
+          fi
+          echo "LUMI_PAIS_KEYSTORE=$CHAVE" >> "$GITHUB_ENV"
+          echo "Chave de envio conferida (alias $LUMI_PAIS_KEY_ALIAS)."
+
+      - name: 4. Compilar Aplicativo Android da Criança (Lumi Kids .apk + .aab da Google Play)
+        env:
+          LUMI_PAIS_KEYSTORE_PASSWORD: ${{ secrets.LUMI_PAIS_KEYSTORE_PASSWORD }}
+          LUMI_PAIS_KEY_ALIAS: ${{ secrets.LUMI_PAIS_KEY_ALIAS }}
+          LUMI_PAIS_KEY_PASSWORD: ${{ secrets.LUMI_PAIS_KEY_PASSWORD }}
         run: |
           VERSION="${VERSION:-3.9.6}"
           echo "Compilando pacote Android da criança .apk..."
@@ -171,13 +201,17 @@ jobs:
           echo "Pacote .apk da criança gerado:"
           ls -la *.apk || true
 
-      - name: 4b. Compilar Aplicativo Android dos Pais (JARVIS Pais .apk)
+      - name: 4b. Compilar Aplicativo Android dos Pais (Lumi Pais .apk + .aab da Google Play)
+        env:
+          LUMI_PAIS_KEYSTORE_PASSWORD: ${{ secrets.LUMI_PAIS_KEYSTORE_PASSWORD }}
+          LUMI_PAIS_KEY_ALIAS: ${{ secrets.LUMI_PAIS_KEY_ALIAS }}
+          LUMI_PAIS_KEY_PASSWORD: ${{ secrets.LUMI_PAIS_KEY_PASSWORD }}
         run: |
           VERSION="${VERSION:-5.0.0}"
-          echo "Compilando aplicativo separado JARVIS Pais .apk..."
+          echo "Compilando aplicativo separado Lumi Pais..."
           bash deploy/android_pais_app/build_pais_apk.sh
-          echo "Pacotes .apk gerados:"
-          ls -la *.apk || true
+          echo "Pacotes gerados:"
+          ls -la *.apk *.aab 2>/dev/null || true
 
       - name: 4c. Empacotar Controlador PC dos Pais (JARVIS Pais PC .zip)
         run: |
@@ -218,7 +252,7 @@ jobs:
           mkdir -p "${APP_DIR}/Contents/Resources/app"
           cp -r ./* "${APP_DIR}/Contents/Resources/app/" 2>/dev/null || true
           rm -rf "${APP_DIR}/Contents/Resources/app/${APP_DIR}"
-          rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.app.zip
+          rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.aab "${APP_DIR}/Contents/Resources/app"/*.app.zip
           
           # Compacta o .app em .zip para distribuição no GitHub Releases
           zip -r "jarvis-kids-os-${VERSION}-macos.app.zip" "${APP_DIR}"
@@ -230,6 +264,10 @@ jobs:
           tar -czf "jarvis-kids-pkg-installer-${VERSION}.tar.gz" pkg pkg.sh
           echo "Instalador universal PKG gerado com sucesso!"
 
+      - name: Apagar a chave de envio do runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/lumi-upload.jks"
+
       - name: Salvar Artefatos de Compilação
         uses: actions/upload-artifact@v4
         with:
@@ -239,6 +277,7 @@ jobs:
             *.tar.gz
             *.zip
             *.apk
+            *.aab
             *.app.zip
             pkg
             pkg.sh
@@ -256,6 +295,7 @@ jobs:
             *.tar.gz
             *.zip
             *.apk
+            *.aab
             *.app.zip
             pkg
             pkg.sh

@@ -1203,6 +1203,18 @@ class JarvisBrain:
         )
 
     def _try_smart_conversation(self, user_input: str) -> tuple[str, str]:
+        """Conversa com a IA e guarda a resposta para os pais poderem denunciar (política de IA da Google Play)."""
+        ans, engine = self._try_smart_conversation_ia(user_input)
+        if ans and engine and engine != "offline":
+            try:
+                import denuncias_ia
+
+                denuncias_ia.registrar_resposta("conversa", ans, engine)
+            except Exception:
+                pass
+        return ans, engine
+
+    def _try_smart_conversation_ia(self, user_input: str) -> tuple[str, str]:
         prov = self.provider
         safe_raw = self.sanitizar_entrada_prompt(user_input)
         framed_input = (

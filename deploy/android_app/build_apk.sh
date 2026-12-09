@@ -53,6 +53,19 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
     if [ -f "$BUILT_APK" ]; then
         cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
         echo "✅ APK Android Chaquopy gerado e assinado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        # Google Play: o build de release roda sempre (valida o .aab); só é publicado quando assinado
+        gradle --no-daemon bundleRelease
+        BUILT_AAB="$DIR/app/build/outputs/bundle/release/app-release.aab"
+        if [ ! -f "$BUILT_AAB" ]; then
+            echo "❌ .aab da Google Play do Lumi Kids nao foi gerado."
+            exit 1
+        fi
+        if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
+            cp "$BUILT_AAB" "$ROOT_DIR/lumi-kids-${VERSION}-play.aab"
+            echo "✅ AAB da Google Play do Lumi Kids gerado e assinado: $ROOT_DIR/lumi-kids-${VERSION}-play.aab"
+        else
+            echo "ℹ️  .aab do Lumi Kids compilado, mas sem chave de envio: nao sera publicado."
+        fi
         exit 0
     fi
 fi

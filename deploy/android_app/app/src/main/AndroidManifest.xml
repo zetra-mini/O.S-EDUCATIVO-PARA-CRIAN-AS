@@ -16,7 +16,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Permite (se os pais autorizarem) trazer o Jarvis de volta quando o tempo do desenho acaba -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Proteção com senha (PIN) das Configurações do Android, APKPure e Instalador de Pacotes -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Fecha apps externos liberados ao sair ou acabar o tempo para preservar RAM e bateria -->
@@ -45,11 +44,12 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@android:drawable/sym_def_app_icon"
-        android:label="JARVIS Kids OS"
+        android:icon="@drawable/ic_launcher_lumi"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
         android:usesCleartextTraffic="true"
+        android:enableOnBackInvokedCallback="true"
         android:hardwareAccelerated="true">
         
         <activity

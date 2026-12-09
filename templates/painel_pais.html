@@ -1043,6 +1043,15 @@
 
       <div id="admin-ai-status" style="display:none; padding:12px; border-radius:10px; font-weight:800; font-size:0.95rem; margin-top:12px;"></div>
     </div>
+
+    <div data-ajuda="ia_denuncia" class="card" id="adm-ia-denuncia-card" style="border:1.5px solid #f87171;">
+      <div class="card-title" style="color:#fca5a5;">🚩 Denunciar resposta da IA</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        Se Lumi disser algo ofensivo, assustador ou inadequado, denuncie aqui. A denúncia vai para o desenvolvedor sem sair do app — só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.
+      </div>
+      <button type="button" class="btn btn-secondary" style="margin-top:4px;" onclick="carregarRespostasIaAdmin()">🔄 Ver respostas recentes</button>
+      <div id="adm-ia-recentes" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+    </div>
   </div>
 
   <!-- ========================================================================= -->
@@ -2232,6 +2241,7 @@
       const targetPane = document.getElementById(`pane-${tabId}`);
       if (targetPane) targetPane.classList.add('active');
       if (tabId === 'ia') {
+        carregarRespostasIaAdmin();
         const savedProv = adminConfig.active_provider || adminConfig.mode || currentAdminProvider || 'ollama';
         selecionarProvedorAdmin(savedProv, false);
       }
@@ -3517,12 +3527,104 @@
       } catch (e) {}
     }
 
+
+    // ---- Denúncia de respostas da IA (política de IA generativa da Google Play) ----
+    let _iaMotivos = {};
+    async function carregarRespostasIaAdmin() {
+      const box = document.getElementById('adm-ia-recentes');
+      if (!box) return;
+      box.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Carregando…</div>';
+      try {
+        const r = await fetch('/api/admin/ia/recentes');
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
+        _iaMotivos = d.motivos || {};
+        const itens = d.itens || [];
+        if (!itens.length) {
+          box.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Nenhuma resposta da IA desde que o Lumi foi aberto.</div>';
+          return;
+        }
+        box.innerHTML = itens.map(it => `
+          <div style="background:#071120; border:1.5px solid #1e3a5f; border-radius:12px; padding:10px;">
+            <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:4px;">${escHtml(it.origem_nome)} · ${escHtml(it.quando)}</div>
+            <div style="font-size:0.88rem; color:#e2e8f0; white-space:pre-wrap; max-height:7.5em; overflow:auto;">${escHtml(it.texto)}</div>
+            <button type="button" class="btn btn-danger" style="margin-top:8px; padding:6px 12px; font-size:0.82rem;" onclick="abrirDenunciaIa(${Number(it.id)})">🚩 Denunciar</button>
+          </div>`).join('');
+      } catch (e) {
+        box.innerHTML = '<div style="color:#fca5a5; font-size:0.85rem;">Não foi possível carregar as respostas.</div>';
+      }
+    }
+
+    function abrirDenunciaIa(id) {
+      const antigo = document.getElementById('pp-denuncia-ia');
+      if (antigo) antigo.remove();
+      const fundo = document.createElement('div');
+      fundo.id = 'pp-denuncia-ia';
+      fundo.setAttribute('role', 'dialog');
+      fundo.setAttribute('aria-modal', 'true');
+      fundo.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;background:rgba(2,6,23,0.86);display:flex;align-items:center;justify-content:center;padding:16px;';
+      const opcoes = Object.entries(_iaMotivos).map(([k, v], i) =>
+        `<label style="display:flex;gap:8px;align-items:center;padding:6px 0;"><input type="radio" name="pp-motivo-ia" value="${escHtml(k)}" ${i === 0 ? 'checked' : ''} style="width:18px;height:18px;"> ${escHtml(v)}</label>`).join('');
+      fundo.innerHTML = `
+        <div style="max-width:420px;width:100%;background:#0b1326;border:2px solid #f87171;border-radius:18px;padding:18px;color:#e2e8f0;">
+          <h2 style="margin:0 0 10px;font-size:1.1rem;color:#fca5a5;">🚩 Por que denunciar?</h2>
+          ${opcoes}
+          <textarea id="pp-detalhe-ia" maxlength="500" placeholder="Detalhe (opcional)" style="width:100%;box-sizing:border-box;margin-top:8px;min-height:70px;background:#071120;color:#e2e8f0;border:1.5px solid #1e3a5f;border-radius:10px;padding:8px;font-family:inherit;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" style="flex:1;min-width:120px;" data-acao="nao">Cancelar</button>
+            <button type="button" class="btn btn-danger" style="flex:1;min-width:120px;" data-acao="sim">Enviar denúncia</button>
+          </div>
+        </div>`;
+      document.body.appendChild(fundo);
+      fundo.querySelector('[data-acao="nao"]').addEventListener('click', () => fundo.remove());
+      fundo.querySelector('[data-acao="sim"]').addEventListener('click', async () => {
+        const sel = fundo.querySelector('input[name="pp-motivo-ia"]:checked');
+        const detalhe = (document.getElementById('pp-detalhe-ia') || {}).value || '';
+        try {
+          const r = await fetch('/api/admin/ia/denunciar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, motivo: sel ? sel.value : '', detalhe }) });
+          const d = await r.json().catch(() => ({}));
+          showToast(d.mensagem || d.erro || (r.ok ? 'Denúncia enviada.' : 'Não foi possível enviar.'));
+          if (r.ok) fundo.remove();
+        } catch (e) { showToast('Sem conexão com o aparelho da criança.'); }
+      });
+    }
+
+    // Aviso em destaque exigido pela Google Play antes de pedir o serviço de Acessibilidade
     function pedirTravaRecentesAndroid() {
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessibilidade !== 'function') return;
-      try {
-        window.AndroidOS.pedirPermissaoAcessibilidade();
-        showToast('Em Acessibilidade, toque em "Lumi Kids - Trava das telas abertas" e ative.');
-      } catch (e) {}
+      const antigo = document.getElementById('pp-aviso-acess');
+      if (antigo) antigo.remove();
+      const fundo = document.createElement('div');
+      fundo.id = 'pp-aviso-acess';
+      fundo.setAttribute('role', 'dialog');
+      fundo.setAttribute('aria-modal', 'true');
+      fundo.setAttribute('aria-labelledby', 'pp-aviso-acess-tit');
+      fundo.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;background:rgba(2,6,23,0.86);display:flex;align-items:center;justify-content:center;padding:16px;';
+      fundo.innerHTML = `
+        <div style="max-width:440px;width:100%;max-height:100%;overflow:auto;background:#0b1326;border:2px solid #38bdf8;border-radius:18px;padding:18px;color:#e2e8f0;font-size:0.95rem;line-height:1.5;">
+          <h2 id="pp-aviso-acess-tit" style="margin:0 0 10px;font-size:1.15rem;color:#38bdf8;">📵 Lumi Kids usa o serviço de Acessibilidade</h2>
+          <p style="margin:0 0 8px;">O Lumi Kids usa a API de Acessibilidade do Android como <b>controle dos pais</b>, para travar o botão de telas abertas (Recentes) e a tela inicial do celular da criança.</p>
+          <p style="margin:0 0 6px;"><b>O que o Lumi lê:</b> apenas qual app ou tela abriu (o nome do app), no momento em que ele abre.</p>
+          <p style="margin:0 0 6px;"><b>O que o Lumi faz com isso:</b> fecha a tela de Recentes, volta para o Lumi quando a criança abre a tela inicial ou um app que os pais não liberaram, e deixa abertos os apps e desenhos liberados.</p>
+          <p style="margin:0 0 12px;"><b>O que o Lumi não faz:</b> não lê textos, mensagens nem senhas da tela, não guarda o que foi aberto e não envia nada para fora do aparelho.</p>
+          <p style="margin:0 0 14px;color:#94a3b8;">Ao continuar, abriremos a tela de Acessibilidade do Android. Lá, toque em <b>Lumi Kids - Trava das telas abertas</b> e ative. Você pode desligar quando quiser.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" style="flex:1;min-width:130px;" data-acao="nao">Agora não</button>
+            <button type="button" class="btn btn-primary" style="flex:1;min-width:130px;" data-acao="sim">Concordo e continuar</button>
+          </div>
+        </div>`;
+      document.body.appendChild(fundo);
+      fundo.querySelector('[data-acao="nao"]').addEventListener('click', () => fundo.remove());
+      fundo.querySelector('[data-acao="sim"]').addEventListener('click', () => {
+        fundo.remove();
+        try {
+          window.AndroidOS.pedirPermissaoAcessibilidade();
+          showToast('Em Acessibilidade, toque em "Lumi Kids - Trava das telas abertas" e ative.');
+        } catch (e) {}
+      });
+      const sim = fundo.querySelector('[data-acao="sim"]');
+      if (sim) sim.focus();
     }
 
     function pedirPermissaoSobreporTravaConfig() {
@@ -5935,6 +6037,7 @@
       colecoes: { t: '📚 Coleções de livros', usar: ['Marque as coleções que a criança pode ver.', 'Desmarque para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma coleção fica sempre na estante.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📚 Estante da criança', usar: ['Veja as histórias disponíveis.', 'Apague as que não quiser mais.'], funciona: 'Estas são as histórias que a criança vê em Ler → Histórias.' },
       perfil: { t: '🧒 Nome, voz, mascote e cores', usar: ['Escreva o nome da criança.', 'Escolha a voz e toque em Salvar.', 'Toque no mascote e na cor preferida: salva sozinho.'], funciona: 'Lumi passa a chamar a criança por esse nome e a falar com essa voz. O mascote e a cor mudam no aparelho da criança em poucos segundos.' },
+      ia_denuncia: { t: '🚩 Denunciar resposta da IA', recolher: true, usar: ['Toque em Ver respostas recentes.', 'Na resposta com problema, toque em Denunciar e escolha o motivo.'], funciona: 'Mostra as últimas respostas que a IA deu para a criança. A denúncia é enviada ao desenvolvedor para melhorar os filtros do Lumi.' },
       ia: { t: '🧠 Cérebro de Lumi', usar: ['Toque no provedor que quer usar.', 'Cole a chave, se for pedida, e toque em Testar.'], funciona: 'O provedor marcado em "Ativo" é o que responde às conversas livres.' },
       app_pais: { t: '📲 App dos Pais no seu celular', usar: ['Aponte a câmera do seu celular para o QR Code.', 'Abra o link e instale o app dos Pais.', 'Ative as notificações no sino 🔔.'], funciona: 'Com o app dos Pais você controla tudo e recebe alertas (compras, tempo esgotado, livros lidos) sem pegar o aparelho da criança.' },
       senha_rede: { t: '🔐 Senha da rede', recolher: true, usar: ['Toque em Gerar senha (ou escreva uma).', 'Salve e use a mesma senha no app dos Pais.'], funciona: 'Protege o acesso feito de outro aparelho. Os dados viajam criptografados.' },

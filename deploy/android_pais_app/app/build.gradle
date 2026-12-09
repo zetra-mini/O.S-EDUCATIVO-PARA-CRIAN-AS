@@ -7,19 +7,36 @@ def resolvedVersionName = versionFile.exists() ? versionFile.text.trim() : "5.0.
 
 android {
     namespace 'br.com.jarviskids.pais'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
-        applicationId "br.com.jarviskids.pais"
+        // Nome definitivo na Google Play (não muda depois de publicado)
+        applicationId "br.com.lumikids.pais"
         minSdk 24
-        targetSdk 34
-        versionCode 60401
+        targetSdk 36
+        versionCode 60402
         versionName resolvedVersionName
+    }
+
+    // Chave de envio da Google Play: vem dos segredos do GitHub (nunca fica no repositório)
+    def chave = System.getenv("LUMI_PAIS_KEYSTORE")
+    signingConfigs {
+        if (chave && file(chave).exists()) {
+            play {
+                storeFile file(chave)
+                storePassword System.getenv("LUMI_PAIS_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("LUMI_PAIS_KEY_ALIAS")
+                keyPassword System.getenv("LUMI_PAIS_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (chave && file(chave).exists()) {
+                signingConfig signingConfigs.play
+            }
         }
     }
 

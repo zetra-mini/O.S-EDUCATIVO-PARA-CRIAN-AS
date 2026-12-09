@@ -115,6 +115,7 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF050C1A);
         setContentView(webView);
+        registrarVoltarAndroidNovo();
 
         configurarWebView();
         inicializarVozNativaAndroid();
@@ -1414,6 +1415,17 @@ public class MainActivity extends Activity {
             limparHistoricoAoCarregar = true;
             webView.loadUrl(urlPrincipalAtual());
         }
+    }
+
+    /**
+     * Android 13+ (obrigatório no Android 16 com targetSdk 36): o botão voltar chega por este callback.
+     * Sem ele, no Android 16 o voltar fecharia o Lumi em vez de voltar uma tela.
+     */
+    private void registrarVoltarAndroidNovo() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                this::onBackPressed);
     }
 
     @Override

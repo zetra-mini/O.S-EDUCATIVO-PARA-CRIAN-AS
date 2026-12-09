@@ -144,7 +144,7 @@ def test_estrutura_app_crianca_trava_e_app_pais_separado():
     # App separado dos pais (JARVIS Pais)
     pais_dir = RAIZ / "deploy" / "android_pais_app"
     pais_gradle = (pais_dir / "app" / "build.gradle").read_text(encoding="utf-8")
-    assert 'applicationId "br.com.jarviskids.pais"' in pais_gradle
+    assert 'applicationId "br.com.lumikids.pais"' in pais_gradle
     assert "chaquo" not in pais_gradle.lower()
 
     pais_manifest = (pais_dir / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")

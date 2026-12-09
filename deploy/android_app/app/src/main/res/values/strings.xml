@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">JARVIS Kids OS</string>
+    <string name="app_name">Lumi Kids</string>
     <string name="acessibilidade_kiosk_nome">Lumi Kids - Trava das telas abertas</string>
     <string name="acessibilidade_kiosk_descricao">Controle dos pais: impede que a criança use o botão de telas abertas (Recentes) e a tela inicial do celular para sair do Lumi ou trocar de app. Os apps e desenhos liberados pelos pais continuam funcionando. O Lumi não lê nem guarda o conteúdo da tela.</string>
 </resources>
