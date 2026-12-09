@@ -181,7 +181,13 @@ jobs:
           VERSION="${VERSION:-5.0.0}"
           if [ -n "$LUMI_PAIS_KEYSTORE_B64" ]; then
             export LUMI_PAIS_KEYSTORE="$RUNNER_TEMP/lumi-pais-upload.jks"
-            echo "$LUMI_PAIS_KEYSTORE_B64" | base64 -d > "$LUMI_PAIS_KEYSTORE"
+            # tolera quebras de linha e espaços colados junto com o segredo
+            printf '%s' "$LUMI_PAIS_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$LUMI_PAIS_KEYSTORE"
+            if ! keytool -list -keystore "$LUMI_PAIS_KEYSTORE" -storepass "$LUMI_PAIS_KEYSTORE_PASSWORD" -alias "$LUMI_PAIS_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Chave de envio invalida: confira os segredos LUMI_PAIS_KEYSTORE_B64, LUMI_PAIS_KEYSTORE_PASSWORD e LUMI_PAIS_KEY_ALIAS"
+              exit 1
+            fi
+            echo "Chave de envio conferida (alias $LUMI_PAIS_KEY_ALIAS)."
           fi
           echo "Compilando aplicativo separado Lumi Pais..."
           bash deploy/android_pais_app/build_pais_apk.sh
