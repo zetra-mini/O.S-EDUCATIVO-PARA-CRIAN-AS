@@ -476,3 +476,7 @@ def test_persistencia_voz_neural_e_fallback_genero():
 
     manifest = _ler("deploy", "android_app", "app", "src", "main", "AndroidManifest.xml")
     assert "REORDER_TASKS" in manifest
+
+    overlay_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "OverlayAlertaHelper.java")
+    assert "fecharAtualSincrono()" in overlay_java
+    assert "fecharEste.run()" in overlay_java

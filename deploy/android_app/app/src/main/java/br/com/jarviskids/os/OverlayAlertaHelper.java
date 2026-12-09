@@ -57,7 +57,7 @@ public final class OverlayAlertaHelper {
                 return;
             }
             try {
-                fecharAtual();
+                fecharAtualSincrono();
                 WindowManager wm = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
                 if (wm == null) {
                     mostrarFallbackNotificacao(appCtx, tit, msg);
@@ -122,7 +122,6 @@ public final class OverlayAlertaHelper {
                 btnOk.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
                 btnOk.setMinWidth(0);
                 btnOk.setMinHeight(0);
-                btnOk.setOnClickListener(v -> fecharAtual());
 
                 card.addView(col);
                 card.addView(btnOk);
@@ -153,33 +152,65 @@ public final class OverlayAlertaHelper {
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT));
 
+                final Runnable fecharEste = () -> {
+                    if (removerAgendado != null) {
+                        MAIN.removeCallbacks(removerAgendado);
+                        removerAgendado = null;
+                    }
+                    try {
+                        wm.removeViewImmediate(wrapper);
+                    } catch (Exception e1) {
+                        try {
+                            wm.removeView(wrapper);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (viewAtiva == wrapper) {
+                        viewAtiva = null;
+                        wmAtivo = null;
+                    }
+                    cancelarNotificacao();
+                };
+                btnOk.setOnClickListener(v -> fecharEste.run());
+                card.setOnClickListener(v -> fecharEste.run());
+
                 wm.addView(wrapper, lp);
                 wmAtivo = wm;
                 viewAtiva = wrapper;
-                removerAgendado = OverlayAlertaHelper::fecharAtual;
-                MAIN.postDelayed(removerAgendado, 7500L);
+                removerAgendado = fecharEste;
+                MAIN.postDelayed(fecharEste, 7500L);
             } catch (Exception e) {
                 mostrarFallbackNotificacao(appCtx, tit, msg);
             }
         });
     }
 
-    public static void fecharAtual() {
-        MAIN.post(() -> {
-            if (removerAgendado != null) {
-                MAIN.removeCallbacks(removerAgendado);
-                removerAgendado = null;
-            }
-            if (wmAtivo != null && viewAtiva != null) {
+    private static void fecharAtualSincrono() {
+        if (removerAgendado != null) {
+            MAIN.removeCallbacks(removerAgendado);
+            removerAgendado = null;
+        }
+        if (wmAtivo != null && viewAtiva != null) {
+            try {
+                wmAtivo.removeViewImmediate(viewAtiva);
+            } catch (Exception e1) {
                 try {
-                    wmAtivo.removeViewImmediate(viewAtiva);
+                    wmAtivo.removeView(viewAtiva);
                 } catch (Exception ignored) {
                 }
             }
-            viewAtiva = null;
-            wmAtivo = null;
-        });
+        }
+        viewAtiva = null;
+        wmAtivo = null;
         cancelarNotificacao();
+    }
+
+    public static void fecharAtual() {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            fecharAtualSincrono();
+        } else {
+            MAIN.post(OverlayAlertaHelper::fecharAtualSincrono);
+        }
     }
 
     /** Tira da barra de notificações o aviso de reserva (usado quando o Lumi não pode aparecer por cima). */
