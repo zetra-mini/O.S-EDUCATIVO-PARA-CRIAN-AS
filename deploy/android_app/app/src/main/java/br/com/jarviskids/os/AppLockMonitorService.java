@@ -181,6 +181,34 @@ public class AppLockMonitorService extends Service {
         sessaoLivreDesdeMs = SystemClock.elapsedRealtime();
     }
 
+    /**
+     * App que a criança pode usar neste momento no modo Kiosk: o desenho/app com cronômetro
+     * do CinemaService ou o app "sempre liberado" aberto pelo Lumi.
+     */
+    public static boolean pacotePermitidoAgora(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        if (CinemaService.isContando()) {
+            String pkgLiberado = CinemaService.getPacoteAtual();
+            if (pkgLiberado != null && pkgLiberado.equals(pkg)) return true;
+            if (CinemaService.MODO_CINEMA.equals(CinemaService.getModoAtual())
+                    && ("com.google.android.apps.youtube.kids".equals(pkg)
+                    || "com.netflix.mediaclient".equals(pkg))) return true;
+        }
+        return !pacoteSessaoLivre.isEmpty() && pacoteSessaoLivre.equals(pkg);
+    }
+
+    /** A criança voltou para o Lumi: a sessão do app sempre liberado termina (depois da carência de abertura). */
+    public static void voltouAoLumi() {
+        if (!pacoteSessaoLivre.isEmpty()
+                && (SystemClock.elapsedRealtime() - sessaoLivreDesdeMs) > SESSAO_LIVRE_CARENCIA_MS) {
+            pacoteSessaoLivre = "";
+        }
+    }
+
+    public static boolean ehPacoteSistemaEssencial(String pkg) {
+        return pkg != null && PACOTES_SISTEMA_ESSENCIAIS.contains(pkg);
+    }
+
     public static boolean temSessaoLivreAtiva() {
         return !pacoteSessaoLivre.isEmpty();
     }
@@ -314,9 +342,7 @@ public class AppLockMonitorService extends Service {
                 proximoIntervalo = POLL_MS_JARVIS;
                 // Voltou para Lumi depois de usar o app sempre liberado: a sessão acaba
                 // (a carência evita encerrar enquanto o app ainda está abrindo)
-                if (!pacoteSessaoLivre.isEmpty() && (agora - sessaoLivreDesdeMs) > SESSAO_LIVRE_CARENCIA_MS) {
-                    pacoteSessaoLivre = "";
-                }
+                voltouAoLumi();
             }
 
             if (agora < liberadoAteElapsedMs) {
@@ -337,23 +363,14 @@ public class AppLockMonitorService extends Service {
                 abrirTelaPin(ultimoPacoteDetectado);
                 notificarTentativaAosPais(ultimoPacoteDetectado);
             } else if (!noJarvis
+                    && !LumiKioskAccessibilityService.isConectado()
                     && !ultimoPacoteDetectado.isEmpty()
                     && !PinLockActivity.isVisivel()
                     && !MainActivity.isKioskPausado()
                     && isModoKioskAtivo(this)
                     && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)) {
-                // No modo Kiosk, só permite sair se for o app/desenho liberado pelo CinemaService
-                String pkgLiberado = CinemaService.isContando() ? CinemaService.getPacoteAtual() : "";
-                boolean ehCinemaLiberado = CinemaService.isContando()
-                        && CinemaService.MODO_CINEMA.equals(CinemaService.getModoAtual())
-                        && ("com.google.android.apps.youtube.kids".equals(ultimoPacoteDetectado)
-                        || "com.netflix.mediaclient".equals(ultimoPacoteDetectado));
-                boolean ehAppLiberado = CinemaService.isContando()
-                        && !pkgLiberado.isEmpty()
-                        && pkgLiberado.equals(ultimoPacoteDetectado);
-                boolean ehSempreLiberado = !pacoteSessaoLivre.isEmpty()
-                        && pacoteSessaoLivre.equals(ultimoPacoteDetectado);
-                if (!ehAppLiberado && !ehCinemaLiberado && !ehSempreLiberado
+                // No modo Kiosk, só permite sair se for o app/desenho liberado agora (cronômetro ou sempre liberado)
+                if (!pacotePermitidoAgora(ultimoPacoteDetectado)
                         && (agora - ultimoBloqueioElapsedMs) > 650L) {
                     ultimoBloqueioElapsedMs = agora;
                     trazerLumiParaFrente(ultimoPacoteDetectado);

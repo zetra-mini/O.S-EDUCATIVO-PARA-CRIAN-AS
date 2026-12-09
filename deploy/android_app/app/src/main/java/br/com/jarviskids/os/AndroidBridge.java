@@ -892,6 +892,8 @@ public class AndroidBridge implements SensorEventListener {
             obj.put("rodando", AppLockMonitorService.isRodando());
             obj.put("permissao_uso", AppLockMonitorService.temPermissaoUso(activity));
             obj.put("permissao_sobrepor", AppLockMonitorService.temPermissaoSobrepor(activity));
+            obj.put("trava_recentes", LumiKioskAccessibilityService.isHabilitado(activity));
+            obj.put("trava_recentes_conectada", LumiKioskAccessibilityService.isConectado());
             obj.put("manutencao_seg", manutSeg);
             obj.put("manutencao_restante_seg", manutSeg);
         } catch (Exception ignored) {
@@ -903,6 +905,42 @@ public class AndroidBridge implements SensorEventListener {
     public boolean definirTravaConfig(boolean ativo) {
         AppLockMonitorService.setAtivo(activity, ativo);
         return AppLockMonitorService.isAtivo(activity);
+    }
+
+    /** Abre a tela do Android para permitir que o Lumi apareça por cima de outros apps. */
+    @JavascriptInterface
+    public void pedirPermissaoSobrepor() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:" + activity.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception e) {
+                abrirTelaConfig(Settings.ACTION_SETTINGS);
+            }
+        });
+    }
+
+    /** Abre Acessibilidade para ligar a trava das telas abertas (Recentes) e da tela inicial. */
+    @JavascriptInterface
+    public void pedirPermissaoAcessibilidade() {
+        activity.runOnUiThread(() -> abrirTelaConfig(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+    }
+
+    private void abrirTelaConfig(String acao) {
+        try {
+            Intent i = new Intent(acao);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+        } catch (Exception e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(fallback);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @JavascriptInterface
