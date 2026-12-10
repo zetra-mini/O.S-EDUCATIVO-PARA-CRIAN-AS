@@ -1,0 +1,81 @@
+/* CONTINHAS (continhas.js) — em pé: tudo em coluna; deitado: conta à esquerda, câmera e respostas à direita */
+.ct { display: flex; flex-direction: column; height: 100%; min-height: 0; color: #fff; box-sizing: border-box; padding: 2px; }
+.ct-topo { display: flex; align-items: center; margin-bottom: 8px; }
+.ct-ops { flex: 1 1 auto; display: flex; }
+.ct-opbtn {
+  -webkit-appearance: none; appearance: none; flex: 1 1 0; margin: 0 3px; border: 3px solid transparent; border-radius: 16px;
+  background: rgba(30, 41, 59, 0.9); color: #fff; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+}
+.ct-opbtn span { font-size: 1.5rem; line-height: 1.1; }
+.ct-opbtn small { font-size: 0.78rem; font-weight: 900; }
+.ct-opbtn.on { background: var(--c); border-color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.ct-placar { flex: 0 0 auto; margin-left: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(250, 204, 21, 0.18); border: 2px solid #facc15; font-weight: 900; font-size: 1.1rem; white-space: nowrap; }
+
+.ct-meio { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.ct-palco {
+  position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.16), rgba(2, 6, 23, 0.6)); border: 3px solid rgba(56, 189, 248, 0.55);
+  border-radius: 22px; padding: 10px 8px 8px; margin-bottom: 8px; overflow: hidden;
+}
+.ct-conta { font-size: clamp(2.4rem, 11vmin, 4rem); font-weight: 900; color: #fde047; letter-spacing: 2px; line-height: 1.1; text-shadow: 0 3px 0 rgba(0,0,0,0.35); margin-bottom: 6px; }
+.ct-q { display: inline-block; min-width: 1.2em; padding: 0 8px; border-radius: 14px; border: 3px dashed #fde047; text-align: center; }
+.ct-q.certo { border-style: solid; background: #16a34a; color: #fff; border-color: #bbf7d0; animation: ctPulo 0.5s ease; }
+.ct-visual { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.ct-linha { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin: 2px 0; }
+.ct-op { font-size: clamp(1.8rem, 8vmin, 2.6rem); color: #38bdf8; margin: 0 4px; }
+.ct-mao { width: clamp(70px, 28vmin, 150px); height: auto; margin: 0 2px; }
+.ct-grupo { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 42vw; padding: 4px 6px; border-radius: 14px; background: rgba(255,255,255,0.08); }
+.ct-fruta { font-size: clamp(1.6rem, 7.5vmin, 2.4rem); margin: 1px; }
+.ct-riscado { opacity: 0.35; filter: grayscale(1); position: relative; }
+.ct-amigos { font-size: clamp(1.4rem, 6vmin, 2rem); font-weight: 900; }
+.ct-modo { position: absolute; top: 6px; right: 6px; display: flex; }
+.ct-modobtn { -webkit-appearance: none; appearance: none; width: 42px; height: 42px; margin-left: 4px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: rgba(15,23,42,0.8); font-size: 1.3rem; cursor: pointer; }
+.ct-modobtn.on { border-color: #facc15; background: rgba(250, 204, 21, 0.25); }
+
+.ct-lado { flex: 0 0 auto; display: flex; flex-direction: column; }
+.ct-cam { display: flex; align-items: stretch; margin-bottom: 8px; background: #020617; border: 3px solid #38bdf8; border-radius: 18px; padding: 6px; }
+.ct-cam[hidden] { display: none; }
+.ct-video { position: relative; flex: 0 0 54%; height: 0; padding-top: 40.5%; /* 4:3 sem aspect-ratio (Android antigo) */ border-radius: 12px; overflow: hidden; background: #0f172a; }
+.ct-video video, .ct-video canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.ct-cam-info { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; text-align: center; }
+.ct-cam-titulo { font-weight: 900; color: #7dd3fc; font-size: 0.95rem; }
+.ct-cam-num { font-size: clamp(2.6rem, 14vmin, 4.2rem); font-weight: 900; color: #fde047; line-height: 1; }
+.ct-cam-status { font-size: 0.82rem; font-weight: 800; color: #cbd5e1; margin-top: 4px; }
+.ct-cam-status.pronto { color: #86efac; }
+.ct-cam-status.erro { color: #fca5a5; }
+
+.ct-respostas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.ct-resp {
+  -webkit-appearance: none; appearance: none; border: 3px solid #38bdf8; border-radius: 18px; background: #0b213f; color: #fff;
+  font-size: clamp(2rem, 9vmin, 2.8rem); font-weight: 900; padding: 10px 0; box-shadow: 0 6px 0 rgba(0,0,0,0.45); cursor: pointer; margin: 0 0 4px;
+}
+.ct-resp.certo { background: #16a34a; border-color: #bbf7d0; animation: ctPulo 0.5s ease; }
+.ct-resp.errado { animation: ctTreme 0.4s ease; background: #7f1d1d; border-color: #ef4444; }
+.ct-acoes { display: flex; }
+.ct-acao {
+  -webkit-appearance: none; appearance: none; flex: 1 1 auto; margin: 0 3px; border: none; border-radius: 999px; padding: 11px 6px;
+  background: #1e293b; color: #fff; font-weight: 900; font-size: 0.95rem; cursor: pointer; white-space: nowrap;
+}
+.ct-acao-cam { flex: 2 1 auto; background: linear-gradient(135deg, #0284c7, #06b6d4); }
+.ct-acao-cam.on { background: #dc2626; }
+
+@keyframes ctPulo { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes ctTreme { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Deitado (tablet/celular na horizontal): conta à esquerda, câmera e respostas à direita */
+@media (orientation: landscape) and (min-width: 640px) {
+  .ct-meio { flex-direction: row; overflow: hidden; }
+  .ct-palco { margin-bottom: 0; margin-right: 8px; flex: 1 1 56%; }
+  .ct-lado { flex: 1 1 44%; min-width: 0; min-height: 0; justify-content: center; overflow: hidden; }
+  .ct-respostas { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  .ct-resp { padding: 6px 0; font-size: clamp(1.6rem, 8vmin, 2.4rem); }
+  .ct-cam { padding: 4px; margin-bottom: 6px; }
+  .ct-video { flex-basis: 46%; padding-top: 34.5%; }
+  .ct-cam-num { font-size: clamp(2rem, 11vmin, 3.4rem); }
+  .ct-mao { width: clamp(64px, 24vmin, 130px); }
+  .ct-opbtn { flex-direction: row; justify-content: center; padding: 4px 2px; }
+  .ct-opbtn small { margin-left: 4px; }
+  .ct-acao { padding: 8px 4px; font-size: 0.85rem; }
+}
+/* Telas bem baixinhas: esconde o nome das operações */
+@media (max-height: 460px) and (orientation: portrait) { .ct-opbtn small { display: none; } }

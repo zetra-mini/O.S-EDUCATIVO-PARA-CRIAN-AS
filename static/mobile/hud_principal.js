@@ -1556,6 +1556,11 @@
     async function speak(text, options = {}) {
       pararTodosAudiosESpeech();
       const thisSpeechId = ++currentSpeechId;
+      // "…, estrela!" escrito em falas antigas vira o nome da criança (fonte única: nomeDaCrianca)
+      if (text) {
+        const nomeC = nomeDaCrianca();
+        if (nomeC && nomeC !== 'Estrela') text = String(text).replace(/(^|[,!] |Atenção,? |Oi,? )estrela(?=[!.,?])/gi, (m, antes) => antes + nomeC);
+      }
       // IDIOMA: fala no idioma escolhido (dicionário / memória / IA com memória). Em português não faz nada.
       if (text && window.LumiIdioma && LumiIdioma.atual() !== 'pt' && !options.jaTraduzido) {
         try { text = await LumiIdioma.traduzirTexto(String(text)); } catch (e) {}
@@ -5622,9 +5627,9 @@
       if (agora - fcUltimoTimestampGestoAfetivo < 12000) return; // Debounce de 12 segundos
       fcUltimoTimestampGestoAfetivo = agora;
       if (tipo === 'coracao') {
-        speak('Que coraçãozinho lindo! Lumi tem muito carinho por você, estrela!');
+        speak(`Que coraçãozinho lindo! Lumi tem muito carinho por você, ${nomeDaCrianca()}!`);
       } else if (tipo === 'joinha') {
-        speak('Joinha, estrela! Tudo nota dez!');
+        speak(`Joinha, ${nomeDaCrianca()}! Tudo nota dez!`);
       } else if (tipo === 'paz') {
         speak('Paz e amor! Viva a alegria e a amizade!');
       }
@@ -13245,497 +13250,7 @@
     }
 
 
-    // =========================================================================
-    // NOVO JOGO 1: MATEMÁTICA DIVERTIDA STARK (+, -, ×, ÷)
-    // =========================================================================
-    let mathOpAtual = 'soma';
-    let mathContaAtual = null;
-    let mathAcertosContador = 0;
-    let mathVisualMode = 'dedinhos'; // 'dedinhos' ou 'frutas'
-    let mathCameraStream = null;
-    let mathCameraAtiva = false;
-    let mathCamInterval = null;
-
-    function openMathMasterGame() {
-      pushModalScreen('🧮 MATEMÁTICA DIVERTIDA COM DEDINHOS (+, -, ×, ÷)', (body) => {
-        playTone(523, 100);
-        speak(`Boas-vindas ao Laboratório de Matemática, ${nomeDaCrianca()}! Vamos aprender a somar, diminuir e contar nos dedinhos das mãos!`);
-        mathOpAtual = 'soma';
-        mathAcertosContador = 0;
-        mathVisualMode = 'dedinhos';
-        mathCameraAtiva = false;
-        gerarNovaContaMatematica('soma');
-        renderMathMasterBody(body);
-      }, true, () => {
-        encerrarCameraMatematica();
-      });
-    }
-
-    function alternarVisualMatematica(modo) {
-      mathVisualMode = modo;
-      playTone(587, 80);
-      const b = document.getElementById('modal-body');
-      if (b) renderMathMasterBody(b);
-    }
-
-    function selecionarOperacaoMatematica(op) {
-      mathOpAtual = op;
-      playTone(600, 80);
-      gerarNovaContaMatematica(op);
-      const b = document.getElementById('modal-body');
-      if (b) renderMathMasterBody(b);
-      const nomes = { soma: 'adição e juntar', subtracao: 'diminuir e tirar', multiplicacao: 'grupos e multiplicação', divisao: 'repartir e divisão' };
-      speak(`Modo ${nomes[op]} ativado! Conte nos dedinhos!`);
-    }
-
-    function tocarContagemDedoMatematica(num, el) {
-      destravarAudioNavegador();
-      playTone(280 + num * 55, 110, 'triangle');
-      if (el) {
-        el.style.transform = 'scale(1.15)';
-        el.style.filter = 'drop-shadow(0 0 10px #fde047)';
-        setTimeout(() => {
-          el.style.transform = '';
-          el.style.filter = '';
-        }, 300);
-      }
-      speak(String(num));
-    }
-
-    function renderDedinhosMaozinhaHtml(totalDedos, dedosLevantados, cor = '#38bdf8', inicioContagem = 1, rotulo = 'Mão') {
-      const alturas = [44, 62, 72, 60, 42]; // Polegar, Indicador, Médio, Anelar, Mínimo
-      const nomesDedos = ['Polegar', 'Indicador', 'Médio', 'Anelar', 'Mínimo'];
-      
-      let dedosHtml = '';
-      for (let i = 0; i < totalDedos; i++) {
-        const isUp = i < dedosLevantados;
-        const numContagem = inicioContagem + i;
-        const h = isUp ? alturas[i % 5] : 20;
-        const bg = isUp ? `linear-gradient(180deg, ${cor} 0%, #0369a1 100%)` : '#1e293b';
-        const borda = isUp ? '#fde047' : '#334155';
-        const opacity = isUp ? '1' : '0.35';
-
-        dedosHtml += `
-          <div onclick="tocarContagemDedoMatematica(${numContagem}, this)" title="${nomesDedos[i % 5]} ${isUp ? '(' + numContagem + ')' : '(Abaixado)'}" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer; position:relative; width:16px; height:80px; transition:all 0.2s;">
-            ${isUp ? `
-              <span style="position:absolute; top:calc(80px - ${h}px - 14px); font-size:0.68rem; font-weight:900; background:#fde047; color:#0f172a; border-radius:999px; width:15px; height:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 6px rgba(253,224,71,0.8); z-index:2;">
-                ${numContagem}
-              </span>
-            ` : ''}
-            <div style="width:14px; height:${h}px; background:${bg}; border:1.5px solid ${borda}; border-radius:7px 7px 4px 4px; opacity:${opacity};"></div>
-          </div>
-        `;
-      }
-
-      return `
-        <div style="display:flex; flex-direction:column; align-items:center; background:#07162b; border:1.5px solid ${cor}; border-radius:12px; padding:4px 8px; box-shadow:0 0 14px ${cor}22;">
-          <div style="font-size:0.75rem; font-weight:900; color:${cor}; margin-bottom:2px;">
-            ✋ ${rotulo}: ${dedosLevantados} dedo${dedosLevantados > 1 ? 's' : ''}
-          </div>
-          <div style="display:flex; align-items:flex-end; justify-content:center; gap:5px; height:82px; padding:2px 6px; background:#020914; border-radius:8px; border:1px solid #1e3a63;">
-            ${dedosHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    function gerarNovaContaMatematica(op) {
-      let a = 1, b = 1, ans = 2, simbolo = '+', icone = '🍎', nome = 'maçãs', narrativa = '', visualHtml = '', dedinhosHtml = '';
-
-      if (op === 'soma') {
-        a = Math.floor(Math.random() * 5) + 1;
-        b = Math.floor(Math.random() * 4) + 1;
-        ans = a + b;
-        simbolo = '+';
-        icone = '🍎';
-        nome = 'maçãs';
-        narrativa = `Levante ${a} dedinho${a > 1 ? 's' : ''} em uma mão e mais ${b} dedinho${b > 1 ? 's' : ''} na outra mão! Juntando todos os dedinhos, quantos você tem?`;
-        
-        visualHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; font-size:1.8rem;">
-            <div style="background:#031326; border:2px solid #38bdf8; border-radius:12px; padding:4px 10px; display:flex; gap:3px;">
-              ${'🍎'.repeat(a)} <span style="font-size:0.95rem; color:#fde047; font-weight:900; align-self:center; margin-left:4px;">(${a})</span>
-            </div>
-            <span style="font-size:2rem; font-weight:900; color:#38bdf8;">+</span>
-            <div style="background:#031326; border:2px solid #38bdf8; border-radius:12px; padding:4px 10px; display:flex; gap:3px;">
-              ${'🍎'.repeat(b)} <span style="font-size:0.95rem; color:#fde047; font-weight:900; align-self:center; margin-left:4px;">(${b})</span>
-            </div>
-            <span style="font-size:2rem; font-weight:900; color:#fde047;">=</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:4px 14px; font-weight:900; color:#fde047;">❓</div>
-          </div>
-        `;
-
-        dedinhosHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
-            ${renderDedinhosMaozinhaHtml(5, a, '#38bdf8', 1, 'Mão 1')}
-            <span style="font-size:2.2rem; font-weight:900; color:#38bdf8; line-height:1;">+</span>
-            ${renderDedinhosMaozinhaHtml(5, b, '#f97316', a + 1, 'Mão 2')}
-            <span style="font-size:2.2rem; font-weight:900; color:#fde047; line-height:1;">=</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:10px 18px; font-size:2rem; font-weight:900; color:#fde047; display:flex; align-items:center; justify-content:center;">❓</div>
-          </div>
-        `;
-
-      } else if (op === 'subtracao') {
-        a = Math.floor(Math.random() * 4) + 4; // 4 a 7
-        b = Math.floor(Math.random() * (a - 1)) + 1;
-        ans = a - b;
-        simbolo = '−';
-        icone = '⭐';
-        nome = 'estrelas';
-        narrativa = `Você levantou ${a} dedinhos no total e abaixou ${b} dedinho${b > 1 ? 's' : ''}! Quantos dedinhos continuam levantados?`;
-
-        visualHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; font-size:1.8rem;">
-            <div style="background:#031326; border:2px solid #f97316; border-radius:12px; padding:4px 10px; display:flex; gap:3px;">
-              ${'⭐'.repeat(ans)}${'<span style="opacity:0.25; filter:grayscale(1);">⭐</span>'.repeat(b)}
-              <span style="font-size:0.95rem; color:#fde047; font-weight:900; align-self:center; margin-left:4px;">(${a} total)</span>
-            </div>
-            <span style="font-size:2rem; font-weight:900; color:#ef4444;">−</span>
-            <div style="background:#031326; border:2px solid #ef4444; border-radius:12px; padding:4px 10px; display:flex; gap:3px;">
-              ${'⭐'.repeat(b)} <span style="font-size:0.95rem; color:#ef4444; font-weight:900; align-self:center; margin-left:4px;">(tirou ${b})</span>
-            </div>
-            <span style="font-size:2rem; font-weight:900; color:#fde047;">=</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:4px 14px; font-weight:900; color:#fde047;">❓</div>
-          </div>
-        `;
-
-        dedinhosHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
-            ${renderDedinhosMaozinhaHtml(5, Math.min(5, a), '#38bdf8', 1, 'Dedos Totais')}
-            <span style="font-size:2.2rem; font-weight:900; color:#ef4444; line-height:1;">−</span>
-            <div style="background:#260606; border:1.5px solid #ef4444; border-radius:12px; padding:6px 12px; text-align:center;">
-              <span style="font-size:0.75rem; color:#fca5a5; font-weight:900;">Abaixar:</span>
-              <div style="font-size:1.3rem; font-weight:900; color:#f87171;">${b} dedinho${b > 1 ? 's' : ''}</div>
-            </div>
-            <span style="font-size:2.2rem; font-weight:900; color:#fde047; line-height:1;">=</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:10px 18px; font-size:2rem; font-weight:900; color:#fde047;">❓</div>
-          </div>
-        `;
-
-      } else if (op === 'multiplicacao') {
-        const grupos = Math.floor(Math.random() * 2) + 2; // 2 ou 3
-        const porG = Math.floor(Math.random() * 2) + 2;   // 2 ou 3
-        a = grupos;
-        b = porG;
-        ans = a * b;
-        simbolo = '×';
-        icone = '🤖';
-        nome = 'robôs';
-        narrativa = `Temos ${a} mãozinhas mágicas, e cada mãozinha está levantando ${b} dedinhos! Quantos dedinhos no total?`;
-        
-        const caixasArr = [];
-        for (let k = 0; k < a; k++) {
-          caixasArr.push(`
-            <div style="background:#02152b; border:2px solid #8b5cf6; border-radius:10px; padding:4px 8px; display:flex; align-items:center; gap:3px;">
-              📦 ${'🤖'.repeat(b)}
-            </div>
-          `);
-        }
-        visualHtml = `
-          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size:1.4rem;">
-              ${caixasArr.join('')}
-              <span style="font-size:1.8rem; font-weight:900; color:#fde047;">=</span>
-              <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:4px 12px; font-weight:900; color:#fde047;">❓</div>
-            </div>
-            <div style="font-size:0.8rem; color:#a78bfa; font-weight:800;">
-              💡 Dica: ${Array(a).fill(b).join(' + ')} = ?
-            </div>
-          </div>
-        `;
-
-        const maozinhasArr = [];
-        for (let k = 0; k < a; k++) {
-          maozinhasArr.push(renderDedinhosMaozinhaHtml(5, b, '#8b5cf6', k * b + 1, `Mão ${k+1}`));
-        }
-        dedinhosHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
-            ${maozinhasArr.join('<span style="font-size:1.5rem; font-weight:900; color:#a78bfa;">+</span>')}
-            <span style="font-size:1.8rem; font-weight:900; color:#fde047;">=</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:6px 14px; font-size:1.8rem; font-weight:900; color:#fde047;">❓</div>
-          </div>
-        `;
-
-      } else { // divisao
-        const amigos = 2;
-        const porA = Math.floor(Math.random() * 3) + 2; // 2 a 4
-        const total = amigos * porA;
-        a = total;
-        b = amigos;
-        ans = porA;
-        simbolo = '÷';
-        icone = '🧁';
-        nome = 'docinhos';
-        narrativa = `Temos ${a} dedinhos para repartir igualmente em ${b} mãozinhas amigas! Quantos dedinhos cada mãozinha ganha?`;
-
-        visualHtml = `
-          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <div style="background:#02152b; border:2px solid #eab308; border-radius:12px; padding:4px 12px; font-size:1.4rem; display:flex; gap:4px; align-items:center;">
-              🧁 Total: ${'🧁'.repeat(a)} <span style="font-size:0.9rem; color:#fde047; font-weight:900; margin-left:6px;">(${a})</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px; font-size:1.1rem;">
-              <div style="background:#0f2744; border:1.5px solid #38bdf8; border-radius:10px; padding:3px 8px;">🧒 Amiguinho 1: ❓</div>
-              <span style="color:#fde047; font-weight:900;">e</span>
-              <div style="background:#0f2744; border:1.5px solid #ec4899; border-radius:10px; padding:3px 8px;">👧 Amiguinha 2: ❓</div>
-            </div>
-          </div>
-        `;
-
-        dedinhosHtml = `
-          <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
-            <div style="background:#1e1b4b; border:2px solid #eab308; border-radius:12px; padding:4px 12px; text-align:center;">
-              <span style="font-size:0.75rem; color:#fef08a; font-weight:900;">Total de Dedos:</span>
-              <div style="font-size:1.4rem; font-weight:900; color:#facc15;">${a} dedinhos</div>
-            </div>
-            <span style="font-size:1.8rem; font-weight:900; color:#fbbf24;">÷ 2 =</span>
-            <div style="background:#0f2744; border:2px dashed #fde047; border-radius:12px; padding:6px 14px; font-size:1.8rem; font-weight:900; color:#fde047;">❓ cada</div>
-          </div>
-        `;
-      }
-
-      // 4 opções de resposta únicas
-      const opts = new Set([ans]);
-      while (opts.size < 4) {
-        const offset = Math.floor(Math.random() * 5) - 2;
-        const val = ans + offset;
-        if (val >= 1 && val !== ans) opts.add(val);
-        else opts.add(ans + opts.size);
-      }
-      const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
-
-      mathContaAtual = {
-        a, b, ans, simbolo, icone, nome, narrativa, visualHtml, dedinhosHtml, options: shuffled
-      };
-    }
-
-    function renderMathMasterBody(body) {
-      if (!mathContaAtual) gerarNovaContaMatematica(mathOpAtual);
-      const c = mathContaAtual;
-
-      body.innerHTML = `
-        <div style="display:grid; grid-template-columns: 210px 1fr; height:100%; max-height:calc(100vh - 72px); gap:10px; box-sizing:border-box; overflow:hidden;">
-          
-          <!-- BARRA LATERAL ESQUERDA: AS 4 OPERAÇÕES, DEDINHOS E PLACAR -->
-          <div style="display:flex; flex-direction:column; gap:6px; background:#071324; border:1.5px solid #1e3a63; border-radius:14px; padding:8px; justify-content:space-between;">
-            <div>
-              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; text-transform:uppercase; margin-bottom:5px; text-align:center;">
-                🧮 Operações
-              </div>
-              <div style="display:flex; flex-direction:column; gap:4px;">
-                <button type="button" class="big-btn" style="padding:6px; font-size:0.8rem; font-weight:900; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${mathOpAtual === 'soma' ? 'background:#059669; border:2px solid #34d399;' : 'background:#1e293b; opacity:0.85;'}" onclick="selecionarOperacaoMatematica('soma')">
-                  <span>➕</span> <span>Somar (Juntar)</span>
-                </button>
-                <button type="button" class="big-btn" style="padding:6px; font-size:0.8rem; font-weight:900; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${mathOpAtual === 'subtracao' ? 'background:#dc2626; border:2px solid #f87171;' : 'background:#1e293b; opacity:0.85;'}" onclick="selecionarOperacaoMatematica('subtracao')">
-                  <span>➖</span> <span>Diminuir (Tirar)</span>
-                </button>
-                <button type="button" class="big-btn" style="padding:6px; font-size:0.8rem; font-weight:900; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${mathOpAtual === 'multiplicacao' ? 'background:#7c3aed; border:2px solid #a78bfa;' : 'background:#1e293b; opacity:0.85;'}" onclick="selecionarOperacaoMatematica('multiplicacao')">
-                  <span>✖️</span> <span>Multiplicar</span>
-                </button>
-                <button type="button" class="big-btn" style="padding:6px; font-size:0.8rem; font-weight:900; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${mathOpAtual === 'divisao' ? 'background:#d97706; border:2px solid #fbbf24;' : 'background:#1e293b; opacity:0.85;'}" onclick="selecionarOperacaoMatematica('divisao')">
-                  <span>➗</span> <span>Dividir</span>
-                </button>
-              </div>
-
-              <!-- SELETOR DE MODO VISUAL (DEDINHOS / OBJETOS) -->
-              <div style="margin-top:6px; background:#040d1a; border:1px solid #1e3a63; border-radius:8px; padding:4px;">
-                <div style="font-size:0.7rem; color:#94a3b8; font-weight:bold; margin-bottom:3px; text-align:center;">MODO VISUAL:</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px;">
-                  <button type="button" class="big-btn" style="padding:4px 2px; font-size:0.72rem; font-weight:800; border-radius:6px; ${mathVisualMode === 'dedinhos' ? 'background:#0284c7; border:1.5px solid #38bdf8;' : 'background:#1e293b;'}" onclick="alternarVisualMatematica('dedinhos')">
-                    🖐️ Dedos
-                  </button>
-                  <button type="button" class="big-btn" style="padding:4px 2px; font-size:0.72rem; font-weight:800; border-radius:6px; ${mathVisualMode === 'frutas' ? 'background:#0284c7; border:1.5px solid #38bdf8;' : 'background:#1e293b;'}" onclick="alternarVisualMatematica('frutas')">
-                    🍎 Frutas
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- BOTÃO DA CÂMERA (RESPONDER COM OS DEDINHOS) -->
-            <button type="button" class="big-btn" style="background:${mathCameraAtiva ? '#dc2626' : 'linear-gradient(135deg, #0284c7, #06b6d4)'}; border:1.5px solid ${mathCameraAtiva ? '#f87171' : '#38bdf8'}; color:#fff; padding:6px; border-radius:8px; font-size:0.78rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="toggleCameraDedinhosMatematica()">
-              <span>📸</span> <span>${mathCameraAtiva ? '✕ Fechar Câmera' : 'Responder com a Mão'}</span>
-            </button>
-
-            <!-- PLACAR DE ACERTOS -->
-            <div style="background:#020914; border:1px solid #1e3a63; border-radius:10px; padding:6px; text-align:center;">
-              <div style="font-size:0.7rem; color:#94a3b8; font-weight:bold;">MESTRE MATEMÁTICO</div>
-              <div style="font-size:1.15rem; font-weight:900; color:#fde047; margin:2px 0;">⭐ ${mathAcertosContador} Acertos</div>
-              <div style="font-size:0.68rem; color:#86efac; font-weight:800;">+2 Moedas cada!</div>
-            </div>
-
-            <!-- BOTÃO NOVA CONTA -->
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #475569; color:#cbd5e1; padding:5px; border-radius:8px; font-size:0.75rem; font-weight:800;" onclick="gerarNovaContaMatematica(mathOpAtual); const b = document.getElementById('modal-body'); if (b) renderMathMasterBody(b);">
-              🔄 Nova Conta
-            </button>
-          </div>
-
-          <!-- PALCO PRINCIPAL DIREITO: EQUAÇÃO, VISUAL E BOTÕES DE RESPOSTA -->
-          <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px;">
-            
-            <!-- QUADRO CENTRAL DA CONTA -->
-            <div style="background:#030c1a; border:2.5px solid #38bdf8; border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; flex:1; box-shadow:0 0 20px rgba(56,189,248,0.2);">
-              
-              <!-- EXPRESSÃO MATEMÁTICA EM DESTAQUE -->
-              <div style="font-size:2.2rem; font-weight:900; color:#fde047; text-shadow:0 0 15px rgba(253,224,71,0.5); letter-spacing:2px; line-height:1.1;">
-                ${c.a} ${c.simbolo} ${c.b} = ❓
-              </div>
-
-              <!-- ÁREA VISUAL CONCRETA (DEDINHOS OU FRUTAS) -->
-              <div style="width:100%; display:flex; justify-content:center; align-items:center; min-height:95px;">
-                ${mathVisualMode === 'dedinhos' ? c.dedinhosHtml : c.visualHtml}
-              </div>
-
-              <!-- MINI PREVIEW DA CÂMERA (SE ATIVA) -->
-              <div id="math-cam-box" style="display:${mathCameraAtiva ? 'flex' : 'none'}; align-items:center; justify-content:center; gap:10px; background:#020617; border:2px solid #38bdf8; border-radius:10px; padding:4px 10px; width:100%; max-width:480px;">
-                <video id="math-cam-video" autoplay playsinline muted style="width:80px; height:60px; border-radius:6px; object-fit:cover; border:1px solid #38bdf8; transform:scaleX(-1);"></video>
-                <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
-                  <span style="font-size:0.75rem; color:#38bdf8; font-weight:800;">📸 Levante os dedinhos na câmera!</span>
-                  <div style="font-size:0.85rem; font-weight:900; color:#fde047;" id="math-cam-status">Lumi olhando seus dedinhos...</div>
-                </div>
-              </div>
-
-              <!-- NARRATIVA E BOTÃO DE OUVIR -->
-              <div style="display:flex; flex-direction:column; width:100%; gap:4px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; width:100%; background:#08182e; border:1px solid #1e3a63; border-radius:8px; padding:4px 10px; gap:8px;">
-                  <span id="math-narrativa-txt" style="font-size:0.8rem; font-weight:700; color:#e2e8f0; flex:1;">
-                    ${c.narrativa}
-                  </span>
-                  <button type="button" class="big-btn" style="background:#0284c7; font-size:0.72rem; padding:3px 8px; border-radius:6px; white-space:nowrap;" onclick="speak('${escapeJs(c.narrativa)}')">
-                    🔊 Ouvir
-                  </button>
-                </div>
-                <div id="math-curiosity-badge" style="display:none; background:#0f2744; border:1.5px solid #facc15; border-radius:8px; padding:4px 10px; font-size:0.8rem; font-weight:800; color:#fef08a; text-align:center;"></div>
-              </div>
-            </div>
-
-            <!-- BOTÕES DE RESPOSTA GIGANTES TÁTEIS (GRID 4 ITENS) -->
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
-              ${c.options.map(opt => `
-                <button type="button" class="big-btn" id="btn-math-opt-${opt}" style="background:#0b213f; border:2.5px solid #38bdf8; color:#ffffff; font-size:1.8rem; font-weight:900; padding:8px 4px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.5);" onclick="responderContaMatematica(${opt}, this)">
-                  ${opt}
-                </button>
-              `).join('')}
-            </div>
-
-          </div>
-
-        </div>
-      `;
-
-      if (mathCameraAtiva) {
-        iniciarStreamCameraMatematica();
-      }
-    }
-
-    async function toggleCameraDedinhosMatematica() {
-      mathCameraAtiva = !mathCameraAtiva;
-      playTone(523, 80);
-      const b = document.getElementById('modal-body');
-      if (b) renderMathMasterBody(b);
-      if (mathCameraAtiva) {
-        speak('Mostre os dedinhos da resposta para a câmera de Lumi!');
-        showToast('📸 Câmera de Dedinhos Ativada!');
-      } else {
-        encerrarCameraMatematica();
-      }
-    }
-
-    async function iniciarStreamCameraMatematica() {
-      try {
-        if (!mathCameraStream) {
-          mathCameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
-            audio: false
-          });
-        }
-        const video = document.getElementById('math-cam-video');
-        if (video) video.srcObject = mathCameraStream;
-
-        // Loop leve de verificação de dedos
-        if (mathCamInterval) clearInterval(mathCamInterval);
-        let dedosDetectadosUltimos = -1;
-        let contagemConfirmadaMs = 0;
-
-        mathCamInterval = setInterval(() => {
-          if (!mathCameraAtiva || !mathContaAtual) return;
-          // Se a visão global tiver detectado dedos recentemente
-          const dedos = (typeof fcUltimoConfirmado === 'number' && fcUltimoConfirmado >= 0) ? fcUltimoConfirmado : -1;
-          const statusEl = document.getElementById('math-cam-status');
-          if (dedos >= 0) {
-            if (statusEl) statusEl.textContent = `Detectado: ${dedos} dedinho${dedos > 1 ? 's' : ''}!`;
-            if (dedos === mathContaAtual.ans) {
-              const btn = document.getElementById(`btn-math-opt-${dedos}`);
-              if (btn) responderContaMatematica(dedos, btn);
-            }
-          }
-        }, 600);
-      } catch(e) {
-        showToast('Câmera indisponível no momento. Use os botões na tela!');
-        mathCameraAtiva = false;
-        const b = document.getElementById('modal-body');
-        if (b) renderMathMasterBody(b);
-      }
-    }
-
-    function encerrarCameraMatematica() {
-      if (mathCamInterval) { clearInterval(mathCamInterval); mathCamInterval = null; }
-      if (mathCameraStream) {
-        try {
-          mathCameraStream.getTracks().forEach(t => t.stop());
-        } catch(e) {}
-        mathCameraStream = null;
-      }
-      mathCameraAtiva = false;
-    }
-
-    async function responderContaMatematica(escolha, btnEl) {
-      if (!mathContaAtual) return;
-      if (escolha === mathContaAtual.ans) {
-        playCelebrationFanfare();
-        if (btnEl) {
-          btnEl.style.background = '#059669';
-          btnEl.style.borderColor = '#34d399';
-        }
-        mathAcertosContador++;
-        
-        speak(`Sensacional, superestrela! ${escolha} é a resposta certa! Você contou direitinho nos dedinhos!`);
-        showToast('⭐ Resposta Certa! +2 Moedas de Ouro!');
-        
-        // Curiosidade do número via API Pública (Offline-first)
-        fetch(`/api/public/numero/${escolha}`)
-          .then(r => r.json())
-          .then(data => {
-            const b = document.getElementById('math-curiosity-badge');
-            if (b && data.fato) {
-              b.style.display = 'block';
-              b.innerHTML = `💡 Segredo do Número ${escolha}: ${data.fato}`;
-            }
-          }).catch(() => null);
-
-        await fetch('/api/fichas/bonificar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ quantidade: 2, motivo: 'matematica_stark' })
-        }).catch(() => null);
-
-        setTimeout(() => {
-          gerarNovaContaMatematica(mathOpAtual);
-          const b = document.getElementById('modal-body');
-          if (b) renderMathMasterBody(b);
-        }, 1800);
-      } else {
-        playTone(320, 150);
-        if (btnEl) {
-          btnEl.style.background = '#7f1d1d';
-          btnEl.style.borderColor = '#ef4444';
-          setTimeout(() => {
-            btnEl.style.background = '#0b213f';
-            btnEl.style.borderColor = '#38bdf8';
-          }, 600);
-        }
-        speak(`Quase lá! Vamos contar os dedinhos na tela juntos! Tente de novo!`);
-      }
-    }
-
+    // NOVO JOGO 1 (Continhas +, -, ×, ÷): agora em static/mobile/continhas.js (leitor de dedos: leitor_dedos.js)
 
     // =========================================================================
     // NOVO JOGO 2: GUARDIÕES DA TERRA & RECICLAGEM MÁGICA
@@ -18069,6 +17584,10 @@
     // =========================================================================
     function mostrarPopUpSobrepostoJarvis(alerta) {
       if (!alerta || !alerta.id) return;
+      if (alerta.tipo === 'tempo_liberado') window._ultimoTempoLiberadoMs = Date.now();
+      // o mesmo aviso não aparece duas vezes (ex.: chegou de novo na sincronização seguinte)
+      if (window._ultimoPopUpId === alerta.id) return;
+      window._ultimoPopUpId = alerta.id;
       const titulo = String(alerta.titulo || 'Aviso de Lumi');
       const mensagem = String(alerta.mensagem || '');
       const cor = String(alerta.cor || '#00e5ff');
@@ -18155,22 +17674,24 @@
 
         // 1. SINCRONIZAÇÃO DE PERFIL DE VOZ E CONFIGURAÇÕES DO PAINEL DOS PAIS
         if (data.config) {
-          if (data.config.voice_profile && data.config.voice_profile !== appState.config.voice_profile) {
-            appState.config.voice_profile = data.config.voice_profile;
+          // TODAS as configurações dos pais chegam aqui (antes era campo por campo e as novas eram esquecidas:
+          // ex.: "jogos para crianças maiores" só mudava ao reabrir o app)
+          const antes = appState.config || {};
+          const mudou = k => JSON.stringify(antes[k]) !== JSON.stringify(data.config[k]);
+          const mudouAvancados = mudou('jogos_avancados');
+          const mudouIdioma = mudou('idioma');
+          const mudouNome = mudou('child_name');
+          appState.config = Object.assign({}, antes, data.config);
+          if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
+          if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
+          if (mudouAvancados && window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
+            window.KidAppShell.atualizarMenus();
+          }
+          if (data.config.voice_profile && data.config.voice_profile !== antes.voice_profile) {
             try { localStorage.setItem('jarvis_voice_profile', data.config.voice_profile); } catch (e) {}
           }
-          if (typeof data.config.prefer_neural_voice === 'boolean') {
-            appState.config.prefer_neural_voice = data.config.prefer_neural_voice;
-          }
-          if (data.config.child_name) {
-            appState.config.child_name = data.config.child_name;
-          }
           // Mascote e cor mudados no painel aparecem em poucos segundos
-          if (data.config.mascote !== appState.config.mascote || data.config.tema_cor !== appState.config.tema_cor) {
-            appState.config.mascote = data.config.mascote;
-            appState.config.tema_cor = data.config.tema_cor;
-            aplicarAparencia(data.config);
-          }
+          if (mudou('mascote') || mudou('tema_cor')) aplicarAparencia(data.config);
         }
 
         // 1.1 SINCRONIZAÇÃO DE MISSÕES, SELO DE NOTIFICAÇÃO E TRAVA DE TELA OBRIGATÓRIA
@@ -18263,15 +17784,15 @@
             const janelaKey = `${hoje}_${data.config ? data.config.media_start_time : ''}_${data.config ? data.config.media_end_time : ''}`;
             let jaAvisou = window._cinemaNotificadoKey === janelaKey;
             try { jaAvisou = jaAvisou || localStorage.getItem('jarvis_aviso_desenho') === janelaKey; } catch (e) {}
-            if (!jaAvisou && !cinemaAssistindo()) {
+            // Os pais acabaram de dar tempo: o aviso deles (com o botão Assistir) já apareceu. Não repete.
+            const avisoDosPaisAgora = Date.now() - (window._ultimoTempoLiberadoMs || 0) < 60000;
+            if (!jaAvisou && avisoDosPaisAgora) {
               window._cinemaNotificadoKey = janelaKey;
               try { localStorage.setItem('jarvis_aviso_desenho', janelaKey); } catch (e) {}
-              mostrarPopUpSobrepostoJarvis({
-                id: Date.now(),
-                titulo: '🎬 Hora do Desenho Liberada!',
-                mensagem: `${cinemaNomeCrianca()}, chegou a hora do desenho! Toque em Desenhos para assistir!`,
-                cor: '#00e5ff'
-              });
+            } else if (!jaAvisou && !cinemaAssistindo()) {
+              window._cinemaNotificadoKey = janelaKey;
+              try { localStorage.setItem('jarvis_aviso_desenho', janelaKey); } catch (e) {}
+              // UM aviso só: a tela "Hora do desenho" (antes abria também um pop-up igual por cima)
               const relModal = document.getElementById('media-time-release-modal');
               if (relModal && relModal.style.display !== 'flex') {
                 relModal.style.display = 'flex'; // camada definida em camadas.css

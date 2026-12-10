@@ -18,14 +18,14 @@ PADRAO = "Estrela"
 
 # "…, Estrela!"  "Atenção Estrela!"  "Bip bip! Estrela, …"  "Oi Estrela."
 _VOCATIVO = re.compile(
-    r"(?:(?<=, )|(?<=Atenção )|(?<=Oi )|(?<=Olá )|(?<=! )|(?<=^)|(?<=\"))Estrela(?=[!.,?])"
+    r"(?:(?<=, )|(?<=Atenção )|(?<=Oi )|(?<=Olá )|(?<=! )|(?<=^)|(?<=\"))[Ee]strela(?=[!.,?])"
 )
 
 
 def personalizar_texto(texto: str, nome: str) -> str:
     """Troca o vocativo "Estrela" pelo nome da criança (se houver um nome diferente)."""
     nome = (nome or "").strip()
-    if not texto or not nome or nome == PADRAO or PADRAO not in texto:
+    if not texto or not nome or nome == PADRAO or PADRAO.lower() not in texto.lower():
         return texto
     return _VOCATIVO.sub(nome, texto)
 
@@ -33,6 +33,6 @@ def personalizar_texto(texto: str, nome: str) -> str:
 def personalizar_json(corpo_json: str, nome: str) -> str:
     """Igual a personalizar_texto, para o corpo JSON de uma resposta (o nome é escapado para JSON)."""
     nome = (nome or "").strip()
-    if not corpo_json or not nome or nome == PADRAO or PADRAO not in corpo_json:
+    if not corpo_json or not nome or nome == PADRAO or PADRAO.lower() not in corpo_json.lower():
         return corpo_json
     return _VOCATIVO.sub(json.dumps(nome, ensure_ascii=False)[1:-1].replace("\\", "\\\\"), corpo_json)

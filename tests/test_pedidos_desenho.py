@@ -95,21 +95,22 @@ class TestMaisQuinzeDosPais(unittest.TestCase):
 
     def _uso(self, **campos):
         uso = dict(self.antes)
-        uso.update({"bonus_minutes": 0, "cycles_unlocked": 0, "books_read": 0, "seconds_watched": 0, "pais_liberado_ate_seg": 0})
+        uso.update({"bonus_minutes": 0, "cycles_unlocked": 0, "books_read": 0, "seconds_watched": 0, "pais_liberado_ate_seg": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0, "sessoes_leitura": 0})
         uso.update(campos)
         self.rs.media_mgr._save_usage(uso)
 
     def test_mais_15_libera_na_hora_mesmo_sem_livro(self):
         mm = self.rs.media_mgr
         self._uso(seconds_watched=600, books_read=0)
-        self.assertEqual(mm.check_permission()["reason"], "need_book")
+        # dentro do horário pede o livro; fora, espera o horário (a leitura está desligada neste teste)
+        self.assertIn(mm.check_permission()["reason"], ("need_book", "outside_schedule"))
         mm.grant_bonus_minutes(15, liberar_agora=True, teto=180)
         p = mm.check_permission()
         self.assertTrue(p["allowed"], p)
         self.assertTrue(p["liberado_pelos_pais"])
         self.assertEqual(p["remaining_sec"], 15 * 60)  # sem livro, vale só o tempo dos pais
         mm.add_watched_seconds(15 * 60)
-        self.assertEqual(mm.check_permission()["reason"], "need_book")  # usou: a meta de leitura volta
+        self.assertFalse(mm.check_permission()["allowed"])  # usou: sem livro, não ganha o resto do dia
 
     def test_mais_15_funciona_mesmo_com_bonus_alto(self):
         mm = self.rs.media_mgr

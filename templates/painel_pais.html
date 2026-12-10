@@ -1219,24 +1219,45 @@
           </select>
           <button type="button" class="btn btn-secondary" style="padding:8px 12px; font-size:0.82rem;" onclick="resetarDificuldadeLivrosAdmin()">🔄 Resetar meta hoje</button>
         </div>
+        <div style="border-top:1px dashed #1e3a5f; padding-top:8px; font-size:0.9rem; color:#fde047; font-weight:800;">📚➡️📺 Livro lido libera desenho</div>
         <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
           <input type="checkbox" id="adm-leitura-libera" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
-          📚➡️📺 Quando o tempo acabar, ler mais livro(s) libera uma nova sessão de desenho (dentro do horário)
+          Quando a criança quiser assistir e o tempo acabou, ler livro(s) libera um pouquinho de desenho
+        </label>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
+          <input type="checkbox" id="adm-leitura-fora" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
+          Vale também fora do horário do desenho
         </label>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <select id="adm-leitura-minutos" style="flex:1; min-width:140px;" onchange="this.dataset.modificado='true'">
-            <option value="10">10 min por sessão</option>
-            <option value="15" selected>15 min por sessão</option>
-            <option value="20">20 min por sessão</option>
-            <option value="30">30 min por sessão</option>
-          </select>
-          <select id="adm-leitura-max" style="flex:1; min-width:140px;" onchange="this.dataset.modificado='true'">
-            <option value="1">até 1 sessão por dia</option>
-            <option value="2">até 2 sessões por dia</option>
-            <option value="3" selected>até 3 sessões por dia</option>
-            <option value="5">até 5 sessões por dia</option>
-          </select>
+          <label style="flex:1; min-width:150px; font-size:0.78rem; color:#94a3b8;">Minutos que cada vez libera
+            <select id="adm-leitura-minutos" style="width:100%;" onchange="this.dataset.modificado='true'">
+              <option value="5">5 min</option>
+              <option value="10" selected>10 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+            </select>
+          </label>
+          <label style="flex:1; min-width:150px; font-size:0.78rem; color:#94a3b8;">Máximo de livros pedidos por vez
+            <select id="adm-leitura-livros-max" style="width:100%;" onchange="this.dataset.modificado='true'">
+              <option value="1">1 livro</option>
+              <option value="2">2 livros</option>
+              <option value="3" selected>3 livros</option>
+              <option value="4">4 livros</option>
+              <option value="5">5 livros</option>
+            </select>
+          </label>
+          <label style="flex:1; min-width:150px; font-size:0.78rem; color:#94a3b8;">Quantas vezes por dia
+            <select id="adm-leitura-max" style="width:100%;" onchange="this.dataset.modificado='true'">
+              <option value="1">1 vez</option>
+              <option value="2">2 vezes</option>
+              <option value="3" selected>3 vezes</option>
+              <option value="4">4 vezes</option>
+              <option value="5">5 vezes</option>
+            </select>
+          </label>
         </div>
+        <div id="adm-leitura-resumo" style="font-size:0.8rem; color:#94a3b8;">A cada vez pede mais livros (veja "Dificuldade" acima): 1 → 2 → 3 livros, até o máximo.</div>
       </div>
 
       <label style="color:#fbbf24; font-weight:700; display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-top:8px;">
@@ -2482,6 +2503,16 @@
         }
         const chkLeit = document.getElementById('adm-leitura-libera');
         if (podeAtualizar(chkLeit)) chkLeit.checked = adminConfig.leitura_libera_sessao !== false;
+        const chkFora = document.getElementById('adm-leitura-fora');
+        if (podeAtualizar(chkFora)) chkFora.checked = adminConfig.leitura_fora_do_horario !== false;
+        const selLivMax = document.getElementById('adm-leitura-livros-max');
+        if (podeAtualizar(selLivMax) && adminConfig.leitura_livros_max) selLivMax.value = String(adminConfig.leitura_livros_max);
+        const resumoL = document.getElementById('adm-leitura-resumo');
+        if (resumoL && adminConfig.leitura_hoje) {
+          const r = adminConfig.leitura_hoje;
+          resumoL.textContent = `Hoje: ${r.vezes_hoje} de ${r.max_vezes} vez(es) usadas • próxima pede ${r.livros_proxima} livro(s) (já leu ${r.livros_desde_liberacao})` +
+            (r.restante_seg > 0 ? ` • ${Math.ceil(r.restante_seg / 60)} min de leitura sobrando` : '');
+        }
         const selLeitMin = document.getElementById('adm-leitura-minutos');
         if (podeAtualizar(selLeitMin) && adminConfig.leitura_sessao_minutos) selLeitMin.value = String(adminConfig.leitura_sessao_minutos);
         const selLeitMax = document.getElementById('adm-leitura-max');
@@ -4266,7 +4297,9 @@
         require_book_before_media: !!document.getElementById('adm-req-book')?.checked,
         book_difficulty_step: stepEl ? parseInt(stepEl.value, 10) : 1,
         leitura_libera_sessao: document.getElementById('adm-leitura-libera') ? !!document.getElementById('adm-leitura-libera').checked : true,
-        leitura_sessao_minutos: parseInt(document.getElementById('adm-leitura-minutos')?.value, 10) || 15,
+        leitura_sessao_minutos: parseInt(document.getElementById('adm-leitura-minutos')?.value, 10) || 10,
+        leitura_fora_do_horario: document.getElementById('adm-leitura-fora') ? !!document.getElementById('adm-leitura-fora').checked : true,
+        leitura_livros_max: parseInt(document.getElementById('adm-leitura-livros-max')?.value, 10) || 3,
         leitura_sessoes_max_dia: parseInt(document.getElementById('adm-leitura-max')?.value, 10) || 3,
         jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked,
         mascote: document.getElementById('adm-mascote')?.value || 'robo',
@@ -4333,7 +4366,7 @@
         adminConfig = Object.assign({}, adminConfig, data.config || payload);
         atualizarPillMotorAtivo(adminConfig.active_provider || adminConfig.mode, adminConfig);
         [
-          'adm-child-name', 'adm-idioma', 'adm-child-age', 'adm-voice-profile', 'adm-voz-instantanea',
+          'adm-child-name', 'adm-idioma', 'adm-child-age', 'adm-leitura-fora', 'adm-leitura-livros-max', 'adm-voice-profile', 'adm-voz-instantanea',
           'adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais',
           'adm-yt-url', 'adm-nf-url', 'adm-start-time', 'adm-end-time',
           'adm-daily-mins', 'adm-req-book', 'adm-book-step', 'adm-jogos-avancados'

@@ -68,11 +68,18 @@ class TestHoraDoDesenho(unittest.TestCase):
         self.assertEqual(perm["remaining_sec"], 35 * 60 - 90)
 
     def test_tempo_do_dia_acabou(self):
-        mgr = self.novo()
+        # sem a leitura liberando mais: acabou de vez
+        mgr = self.novo(leitura_libera_sessao=False)
         mgr.add_watched_seconds(25 * 60)
         perm = mgr.check_permission()
         self.assertFalse(perm["allowed"])
         self.assertEqual(perm["reason"], "time_up")
+
+    def test_tempo_do_dia_acabou_ler_libera_mais(self):
+        mgr = self.novo()
+        mgr.add_watched_seconds(25 * 60)
+        perm = mgr.check_permission()
+        self.assertEqual((perm["allowed"], perm["reason"], perm.get("via_leitura")), (False, "need_book", True))
 
     def test_precisa_de_livro_antes(self):
         mgr = self.novo(require_book_before_media=True)
@@ -84,9 +91,13 @@ class TestHoraDoDesenho(unittest.TestCase):
         agora = datetime.datetime.now()
         inicio = (agora + datetime.timedelta(hours=2)).strftime("%H:%M")
         fim = (agora + datetime.timedelta(hours=3)).strftime("%H:%M")
-        perm = self.novo(media_start_time=inicio, media_end_time=fim).check_permission()
+        # os pais desligaram "vale fora do horário": espera o horário
+        perm = self.novo(media_start_time=inicio, media_end_time=fim, leitura_fora_do_horario=False).check_permission()
         self.assertFalse(perm["allowed"])
         self.assertEqual(perm["reason"], "outside_schedule")
+        # padrão: fora do horário, ler libera um pouquinho
+        perm = self.novo(media_start_time=inicio, media_end_time=fim).check_permission()
+        self.assertEqual((perm["reason"], perm.get("via_leitura")), ("need_book", True))
 
     def test_pais_travam_na_hora(self):
         mgr = self.novo()

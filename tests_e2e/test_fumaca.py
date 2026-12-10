@@ -70,20 +70,22 @@ def servidor():
 def navegador():
     with playwright.sync_playwright() as p:
         try:
-            b = p.chromium.launch()
+            b = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         except Exception as e:  # navegador não instalado nesta máquina
             pytest.skip(f"chromium indisponível: {e}")
         yield b
         b.close()
 
 
-def _pagina(navegador, url, largura=412, altura=860):
+def _pagina(navegador, url, largura=412, altura=860, boas_vindas=False):
     pg = navegador.new_page(viewport={"width": largura, "height": altura})
     pg.erros = []
     pg.on("pageerror", lambda e: pg.erros.append(str(e)))
     pg.goto(url)
     pg.wait_for_timeout(2500)
     pg.add_style_tag(content=ESCONDER)
+    if not boas_vindas:
+        pg.evaluate("window.LumiBoasVindas && LumiBoasVindas.fechar()")
     return pg
 
 
@@ -103,7 +105,7 @@ def _entrar_painel(pg):
 
 # 1º: precisa rodar primeiro (dados novos = primeiro uso)
 def test_01_primeiro_uso_boas_vindas(servidor, navegador):
-    pg = _pagina(navegador, servidor + "/")
+    pg = _pagina(navegador, servidor + "/", boas_vindas=True)
     assert pg.is_visible("#lumi-boas-vindas"), "tela de boas-vindas não abriu no primeiro uso"
     pg.click('.bv-op[data-v="pt"]')
     pg.wait_for_timeout(500)
@@ -176,16 +178,15 @@ def test_05_painel_todas_as_abas_e_idioma(servidor, navegador):
         pg.evaluate(f"document.querySelectorAll('.tab-btn')[{i}].click()")
         pg.wait_for_timeout(500)
     assert pg.erros == [], pg.erros[:5]
+    pg.evaluate("document.querySelectorAll('.tab-btn')[0].click()")
     # idioma: inglês troca as abas; volta para português
     pg.evaluate("document.getElementById('adm-idioma').value='en'")
     pg.evaluate("salvarConfiguracoesAdmin()")
-    pg.wait_for_timeout(2000)
-    abas = pg.evaluate("[...document.querySelectorAll('.tab-btn')].map(b => b.textContent.trim())")
-    assert "🏠 Home" in abas, abas
+    # espera a tradução (não um tempo fixo: o servidor pode estar ocupado no CI)
+    pg.wait_for_function("[...document.querySelectorAll('.tab-btn')].some(b => b.textContent.trim() === '🏠 Home')", timeout=10000)
     pg.evaluate("document.getElementById('adm-idioma').value='pt'")
     pg.evaluate("salvarConfiguracoesAdmin()")
-    pg.wait_for_timeout(2000)
-    assert pg.evaluate("LumiIdioma.atual()") == "pt"
+    pg.wait_for_function("LumiIdioma.atual() === 'pt'", timeout=10000)
     pg.close()
 
 
@@ -212,4 +213,64 @@ def test_07_desenho_acabou_tem_seta_de_voltar(servidor, navegador):
     assert pg.is_visible("#cinema-shield-voltar")
     pg.click("#cinema-shield-voltar")
     assert pg.evaluate("shieldCinemaAberto()") is False
+    pg.close()
+
+
+def test_08_cada_aviso_aparece_uma_vez_so(servidor, navegador):
+    """Notificação duplicada (ex.: 'Missão Confirmada' duas vezes) não pode voltar."""
+    visiveis = """(() => { const ids = ['jarvis-alerta-topo', 'media-time-release-modal', 'routine-alarm-modal'];
+        return ids.filter(i => { const e = document.getElementById(i); return e && getComputedStyle(e).display !== 'none' && e.offsetHeight > 0; }); })()"""
+    ctx = navegador.new_context(viewport={"width": 412, "height": 860})
+
+    def evento(acao):
+        pg = ctx.new_page()
+        pg.goto(servidor + "/")
+        pg.wait_for_timeout(2500)
+        pg.evaluate("document.querySelectorAll('#jarvis-alerta-topo').forEach(e => e.remove());"
+                    "try { document.getElementById('media-time-release-modal').style.display = 'none' } catch (e) {}")
+        acao()
+        for _ in range(2):
+            pg.evaluate("sincronizarEstadoTempoRealHud()")
+            pg.wait_for_timeout(1200)
+        v = pg.evaluate(visiveis)
+        pg.close()
+        return v
+
+    assert len(evento(lambda: _api(servidor, "/api/media/bonus", {"minutes": 15}))) == 1
+    mid = _api(servidor, "/api/admin/missoes", {"titulo": "Teste", "descricao": "x", "recompensa": 1, "icone": "⭐"}).get("id")
+    assert len(evento(lambda: _api(servidor, "/api/admin/missoes/aprovar", {"missao_id": mid}))) == 1
+    assert len(evento(lambda: _api(servidor, "/api/remote/alarme", {"tipo": "dente"}))) == 1
+    ctx.close()
+
+
+MAO_FALSA = """(levantados) => { const lm = []; const P = (x, y) => lm.push({x, y, z: 0}); P(0.5, 0.9);
+  if (levantados.includes(0)) { P(0.40,0.84); P(0.32,0.78); P(0.25,0.72); P(0.18,0.66); } else { P(0.43,0.84); P(0.40,0.77); P(0.44,0.72); P(0.49,0.71); }
+  [0.42, 0.50, 0.58, 0.65].forEach((x, d) => { P(x, 0.62); if (levantados.includes(d + 1)) { P(x,0.50); P(x,0.42); P(x,0.34); } else { P(x,0.55); P(x+0.01,0.60); P(x+0.01,0.64); } });
+  return { multiHandLandmarks: [lm] }; }"""
+
+
+def test_09_continhas_toque_e_dedos_na_camera(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    pg.evaluate("openMathMasterGame()")
+    pg.wait_for_timeout(600)
+    # tudo cabe na tela do celular (antes as respostas ficavam lá embaixo)
+    assert pg.evaluate("document.querySelector('.ct-resp').getBoundingClientRect().bottom <= innerHeight")
+    certa = pg.evaluate("LumiContinhas._estado.conta.ans")
+    pg.click(f'.ct-resp[data-v="{certa}"]')
+    pg.wait_for_timeout(200)
+    assert pg.inner_text("#ct-acertos") == "1"
+    # câmera: mão falsa com 3 dedos responde "3"
+    pg.wait_for_timeout(2600)
+    pg.click("#ct-btn-cam")
+    pg.wait_for_timeout(2500)
+    pg.evaluate("Object.assign(LumiContinhas._estado.conta, {a: 1, b: 2, ans: 3, simb: '+'}); LumiContinhas._estado.travado = false")
+    for _ in range(10):
+        pg.evaluate(f"LumiLeitorDedos._simular(({MAO_FALSA})([1, 2, 3]))")
+        pg.wait_for_timeout(100)
+    assert pg.inner_text("#ct-cam-num") == "3"
+    assert pg.inner_text("#ct-acertos") == "2"
+    pg.evaluate("closeModal(false)")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("!LumiLeitorDedos.ativo()"), "a câmera tem que desligar ao sair"
+    assert pg.erros == []
     pg.close()
