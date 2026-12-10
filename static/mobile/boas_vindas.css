@@ -1,0 +1,43 @@
+/* Tela de boas-vindas (boas_vindas.js). Camada definida em camadas.css. */
+#lumi-boas-vindas {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 30%, var(--t-fundo2, #1e3a6b) 0%, var(--t-fundo, #0b1324) 75%);
+  display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+  color: #fff; font-family: inherit;
+}
+#lumi-boas-vindas .bv-caixa { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+#lumi-boas-vindas .bv-topo { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+#lumi-boas-vindas .bv-voltar {
+  width: 56px; height: 56px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.85);
+  background: rgba(15,23,42,0.6); color: #fff; font-size: 1.7rem; font-weight: 900; cursor: pointer;
+}
+#lumi-boas-vindas .bv-pontos i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 4px; background: rgba(255,255,255,0.25); }
+#lumi-boas-vindas .bv-pontos i.on { background: var(--t-cor, #0284c7); box-shadow: 0 0 8px rgba(var(--t-brilho, 56,189,248), 0.9); }
+#lumi-boas-vindas .bv-mascote { font-size: clamp(4.5rem, 22vmin, 8rem); line-height: 1.1; margin: 4px 0; }
+#lumi-boas-vindas .bv-titulo { font-size: clamp(1.5rem, 6.5vmin, 2.3rem); font-weight: 900; margin: 4px 0 14px; }
+#lumi-boas-vindas .bv-sub { font-size: 2.2rem; margin-bottom: 8px; }
+#lumi-boas-vindas .bv-corpo { width: 100%; display: flex; flex-direction: column; align-items: center; }
+#lumi-boas-vindas .bv-grade { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
+#lumi-boas-vindas .bv-op {
+  flex: 0 0 auto; width: 46%; max-width: 200px; margin: 6px; padding: 14px 8px;
+  border-radius: 22px; border: 3px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.55);
+  color: #fff; font-size: 1.15rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+}
+#lumi-boas-vindas .bv-3 .bv-op { width: 30%; }
+#lumi-boas-vindas .bv-op.sel { border-color: #facc15; background: rgba(var(--t-brilho, 56,189,248), 0.25); transform: scale(1.04); }
+#lumi-boas-vindas .bv-emoji { font-size: 3rem; line-height: 1.2; }
+#lumi-boas-vindas .bv-bolinha { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; margin-bottom: 6px; }
+#lumi-boas-vindas .bv-idade { width: 28%; max-width: 110px; }
+#lumi-boas-vindas .bv-num { font-size: 2.4rem; font-weight: 900; }
+#lumi-boas-vindas .bv-nome {
+  width: 92%; max-width: 420px; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 14px;
+  border-radius: 18px; border: 3px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.95); color: #0f172a;
+}
+#lumi-boas-vindas .bv-nome.bv-erro { border-color: #ef4444; }
+#lumi-boas-vindas .bv-dica { margin-top: 8px; color: #cbd5e1; font-weight: 700; }
+#lumi-boas-vindas .bv-seguir {
+  margin-top: 16px; padding: 14px 34px; border: none; border-radius: 999px; font-size: 1.35rem; font-weight: 900;
+  color: #fff; background: var(--t-cor, #0284c7); box-shadow: 0 6px 0 var(--t-sombra, #075985); cursor: pointer;
+}
+#lumi-boas-vindas .bv-seguir:disabled { opacity: 0.6; }
+#lumi-boas-vindas .bv-fim { background: #16a34a; box-shadow: 0 6px 0 #166534; }

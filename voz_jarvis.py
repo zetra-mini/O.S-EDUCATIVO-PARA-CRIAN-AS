@@ -1,4 +1,5 @@
-from registro_falhas import falha_ignorada  # noqa: E402
+from registro_falhas import falha_ignorada
+from idiomas import voz_edge_para  # noqa: E402
 import asyncio
 import base64
 from collections import OrderedDict
@@ -132,7 +133,7 @@ class NeuralTTSService:
         self._lock = threading.Lock()
 
     def synthesize(
-        self, text: str, profile_key: str = "jarvis_antonio", gemini_api_key: str = ""
+        self, text: str, profile_key: str = "jarvis_antonio", gemini_api_key: str = "", idioma: str = "pt"
     ) -> tuple[bytes, str]:
         """Retorna (audio_bytes, mime_type) ou (b'', '') se sem internet."""
         clean = clean_text_for_speech(text)
@@ -147,7 +148,8 @@ class NeuralTTSService:
             or os.environ.get("GOOGLE_API_KEY", "").strip()
         )
 
-        cache_id = f"{profile_key}:{bool(effective_key)}:{clean}"
+        voz_idioma = voz_edge_para(idioma, profile_key)  # None = português (voz do perfil)
+        cache_id = f"{profile_key}:{bool(effective_key)}:{clean}" + (f":{voz_idioma}" if voz_idioma else "")
         cache_hash = hashlib.md5(cache_id.encode("utf-8")).hexdigest()
         disk_path_mp3 = os.path.join(TTS_CACHE_DIR, f"{cache_hash}.mp3")
         disk_path_wav = os.path.join(TTS_CACHE_DIR, f"{cache_hash}.wav")
@@ -190,7 +192,7 @@ class NeuralTTSService:
 
         # Camada 2: Voz Neural PT-BR gratuita (edge-tts) — funciona sem chave de API!
         if not audio_bytes:
-            edge_voice = profile.get("fallback_edge") or profile.get(
+            edge_voice = voz_idioma or profile.get("fallback_edge") or profile.get(
                 "voice", "pt-BR-AntonioNeural"
             )
             rate = profile.get("rate", "+2%")

@@ -1,4 +1,5 @@
-from registro_falhas import falha_ignorada  # noqa: E402
+from registro_falhas import falha_ignorada
+from idiomas import instrucao_idioma_ia  # noqa: E402
 import gc
 import json
 import os
@@ -43,6 +44,8 @@ CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 
 DEFAULT_CONFIG = {
     "child_name": "Estrela",
+    "child_age": 0,  # 0 = não informada (tela de boas-vindas pergunta)
+    "idioma": "pt",  # 'pt', 'en', 'es' (idiomas.py) — vale para os dois apps, a voz e a IA
     "active_provider": "ollama",  # 'ollama', 'opencode', 'gemini', 'openai', 'groq', 'offline'
     "mode": "ollama",  # Mantido para retrocompatibilidade
     "opencode_model": "google/gemini-2.0-flash",
@@ -158,7 +161,12 @@ class JarvisBrain:
             if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
                 self.config["active_provider"] = "offline"
                 self.config["mode"] = "offline"
+            self.config["boas_vindas_ok"] = False
             self.save_config()
+        # Instalações antigas que já têm nome da criança não veem a tela de boas-vindas de novo
+        if "boas_vindas_ok" not in self.config:
+            nome = str(self.config.get("child_name") or "").strip()
+            self.config["boas_vindas_ok"] = bool(nome and nome != "Estrela")
         try:
             self.sync_edge_llama_config()
         except Exception:
@@ -251,7 +259,7 @@ class JarvisBrain:
             f"REGRAS OBRIGATÓRIAS:\n"
             f"0. A criança pode ser menino ou menina: fale com ela pelo nome e use palavras sem gênero (ex.: 'você é demais', 'que ideia incrível', 'estrela'). "
             f"Nunca chame de campeão, campeã, garoto, garota, herói ou heroína.\n"
-            f"1. Responda sempre em Português do Brasil com ternura, entusiasmo infantil e vocabulário simples (pode usar 'Bip bip!').\n"
+            f"1. {instrucao_idioma_ia(self.config.get('idioma', 'pt'))} com ternura, entusiasmo infantil e vocabulário simples (pode usar 'Bip bip!').\n"
             f"2. Seja direto e encantador: no máximo 2 frases curtas, fáceis de entender e gostosas de ouvir em voz alta.\n"
             f"3. NUNCA use markdown, asteriscos, listas, links, emojis excessivos ou código.\n"
             f"4. BLOQUEIO INFANTIL: NUNCA mencione violência, armas, sangue, morte, terror ou temas adultos.\n"

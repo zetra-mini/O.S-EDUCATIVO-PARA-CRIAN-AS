@@ -857,8 +857,16 @@
     { id: 'spinosaurus', nome: 'Espinossauro', fala: 'Ele adorava nadar e pescar peixes no rio!', som: 'rugido' },
     { id: 'carnotaurus', nome: 'Carnotauro', fala: 'Ele tinha dois chifrinhos e corria muito rápido!', som: 'rugido' }
   ];
+  // Lista única com todos os dinossauros (dinos_dados.js); a lista acima fica de reserva
+  if (window.LumiDinos && LumiDinos.lista.length) {
+    DINOS.length = 0;
+    LumiDinos.lista.forEach(d => DINOS.push({ id: d.id, nome: d.nome, fala: d.fala, som: d.som }));
+  }
   const RODADAS_DINO = 4;
-  const imgDino = id => `/static/images/dinossauros/recorte/${id}.webp`;
+  const imgDino = id => {
+    const d = window.LumiDinos && LumiDinos.porId(id);
+    return d ? LumiDinos.imagem(d, true) : `/static/images/dinossauros/recorte/${id}.webp`;
+  };
 
   let audioDino = null;
   function somDino(tipo) {

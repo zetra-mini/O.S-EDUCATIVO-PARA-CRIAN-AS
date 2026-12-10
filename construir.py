@@ -154,7 +154,7 @@ def verificar_versoes() -> bool:
     if pais_sw_arq.exists() and f"jarvis-pais-pwa-v{versao}'" not in pais_sw_arq.read_text(encoding="utf-8"):
         problemas.append("static/pais-sw.js (PAIS_CACHE)")
     hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
-    velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
+    velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
     if velhos:
         problemas.append(f"templates/hud_jarvis.html (?v={', '.join(velhos)})")
     gradle = (ANDROID / "app" / "build.gradle").read_text(encoding="utf-8")
@@ -226,7 +226,7 @@ def cmd_versao(args: list[str]) -> int:
         ok("static/pais-sw.js (PWA universal dos pais)")
 
     hud_arq = RAIZ / "templates" / "hud_jarvis.html"
-    hud, n = re.subn(r'(/static/(?:mobile|css)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
+    hud, n = re.subn(r'(/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
     hud_arq.write_text(hud, encoding="utf-8")
     ok(f"templates/hud_jarvis.html ({n} links)")
 

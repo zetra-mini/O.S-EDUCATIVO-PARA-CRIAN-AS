@@ -53,6 +53,12 @@ jobs:
           python -m pip install --quiet "microdot>=2.0.0" requests pytest
           python construir.py
 
+      - name: "Testes de tela no navegador (fumaça: jogos, avisos dos pais, painel, idiomas)"
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+          python -m pytest -q tests_e2e
+
       - name: Configurar Java 17 (Para Android SDK)
         uses: actions/setup-java@v4
         with:

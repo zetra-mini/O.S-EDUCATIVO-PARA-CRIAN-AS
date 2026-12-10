@@ -62,6 +62,7 @@
     } catch (e) {}
     falar(palavra);
   }
+  K.falarIngles = falarIngles; // usado também por kid_jogos_logica.js (Palavras em Inglês)
   // Fases do inglês: bichos → comidas → cores → números → tudo (4 opções)
   const INGLES_FASES = [
     INGLES.filter(w => ['Dog', 'Cat', 'Cow', 'Duck', 'Fish', 'Bird'].includes(w.en)),
@@ -70,7 +71,14 @@
     [{ en: 'Red', pt: 'vermelho', cor: '#ef4444' }, { en: 'Blue', pt: 'azul', cor: '#2563eb' }, { en: 'Green', pt: 'verde', cor: '#22c55e' },
      { en: 'Yellow', pt: 'amarelo', cor: '#facc15' }, { en: 'Pink', pt: 'rosa', cor: '#f472b6' }, { en: 'Black', pt: 'preto', cor: '#111827' }],
     [{ en: 'One', pt: 'um', n: 1 }, { en: 'Two', pt: 'dois', n: 2 }, { en: 'Three', pt: 'três', n: 3 }, { en: 'Four', pt: 'quatro', n: 4 }, { en: 'Five', pt: 'cinco', n: 5 }],
-    INGLES.concat([{ en: 'Milk', pt: 'leite', e: '🥛' }, { en: 'Bread', pt: 'pão', e: '🍞' }, { en: 'Egg', pt: 'ovo', e: '🥚' }])
+    INGLES.concat([{ en: 'Milk', pt: 'leite', e: '🥛' }, { en: 'Bread', pt: 'pão', e: '🍞' }, { en: 'Egg', pt: 'ovo', e: '🥚' }]),
+    // fases novas: o corpo, as roupas, os brinquedos, a família, as ações e a natureza
+    [{ en: 'Head', pt: 'cabeça', e: '🙆' }, { en: 'Hand', pt: 'mão', e: '✋' }, { en: 'Foot', pt: 'pé', e: '🦶' }, { en: 'Eye', pt: 'olho', e: '👁️' }, { en: 'Nose', pt: 'nariz', e: '👃' }, { en: 'Mouth', pt: 'boca', e: '👄' }, { en: 'Ear', pt: 'orelha', e: '👂' }],
+    [{ en: 'Shirt', pt: 'camiseta', e: '👕' }, { en: 'Shoes', pt: 'sapatos', e: '👟' }, { en: 'Hat', pt: 'chapéu', e: '🎩' }, { en: 'Socks', pt: 'meias', e: '🧦' }, { en: 'Dress', pt: 'vestido', e: '👗' }, { en: 'Pants', pt: 'calça', e: '👖' }],
+    [{ en: 'Ball', pt: 'bola', e: '⚽' }, { en: 'Teddy bear', pt: 'ursinho', e: '🧸' }, { en: 'Robot', pt: 'robô', e: '🤖' }, { en: 'Blocks', pt: 'blocos', e: '🧱' }, { en: 'Car', pt: 'carrinho', e: '🚗' }, { en: 'Train', pt: 'trem', e: '🚂' }],
+    [{ en: 'Mom', pt: 'mamãe', e: '👩' }, { en: 'Dad', pt: 'papai', e: '👨' }, { en: 'Baby', pt: 'bebê', e: '👶' }, { en: 'Grandma', pt: 'vovó', e: '👵' }, { en: 'Grandpa', pt: 'vovô', e: '👴' }],
+    [{ en: 'Run', pt: 'correr', e: '🏃' }, { en: 'Sleep', pt: 'dormir', e: '😴' }, { en: 'Eat', pt: 'comer', e: '🍽️' }, { en: 'Swim', pt: 'nadar', e: '🏊' }, { en: 'Dance', pt: 'dançar', e: '💃' }, { en: 'Read', pt: 'ler', e: '📖' }],
+    [{ en: 'Tree', pt: 'árvore', e: '🌳' }, { en: 'Flower', pt: 'flor', e: '🌸' }, { en: 'Rain', pt: 'chuva', e: '🌧️' }, { en: 'Star', pt: 'estrela', e: '⭐' }, { en: 'Snow', pt: 'neve', e: '❄️' }, { en: 'Sea', pt: 'mar', e: '🌊' }]
   ];
   const figuraIngles = w => w.cor ? `<span class="kg-color" style="--c:${w.cor}"></span>`
     : w.n ? `<span class="kg-digit">${w.n}</span>` : `<span class="kg-emoji">${w.e}</span>`;
@@ -85,8 +93,9 @@
         const banco = INGLES_FASES[nivel] || INGLES;
         const certa = sortear(banco, 1, usadas)[0] || escolher(banco);
         usadas.push(certa);
-        const ops = embaralhar([certa, ...sortear(banco, nivel >= 4 ? 3 : 2, [certa])]);
-        const intro = i === 0 ? ['Bichos em inglês!', 'Comidas em inglês!', 'Cores em inglês!', 'Números em inglês!', 'Tudo em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
+        const ops = embaralhar([certa, ...sortear(banco, nivel === 4 ? 3 : 2, [certa])]);
+        const intro = i === 0 ? ['Bichos em inglês!', 'Comidas em inglês!', 'Cores em inglês!', 'Números em inglês!', 'Tudo em inglês!',
+          'O corpo em inglês!', 'As roupas em inglês!', 'Os brinquedos em inglês!', 'A família em inglês!', 'As ações em inglês!', 'A natureza em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
         return {
           perguntar: () => chamar('speak', intro, { onEnd: () => falarIngles(certa.en) }),
           elogio: `Isso! ${certa.en} é ${certa.pt}!`,
@@ -483,28 +492,129 @@
     { n: 'Dó', f: 523, c: '#ef4444' }, { n: 'Ré', f: 587, c: '#f97316' }, { n: 'Mi', f: 659, c: '#facc15' }, { n: 'Fá', f: 698, c: '#22c55e' },
     { n: 'Sol', f: 784, c: '#06b6d4' }, { n: 'Lá', f: 880, c: '#3b82f6' }, { n: 'Si', f: 988, c: '#8b5cf6' }, { n: 'Dó', f: 1047, c: '#ec4899' }
   ];
-  // Brilha, brilha, estrelinha (índices das teclas)
-  const ESTRELINHA = [0, 0, 4, 4, 5, 5, 4, -1, 3, 3, 2, 2, 1, 1, 0];
+  // Músicas (melodias tradicionais de domínio público), nas 8 teclas: 0=Dó 1=Ré 2=Mi 3=Fá 4=Sol 5=Lá 6=Si 7=Dó agudo.
+  // Cada "-" no fim da nota dura um tempo a mais.
+  const MUSICAS = [
+    { id: 'escadinha', e: '🎼', n: 'Escadinha', m: '0 1 2 3 4 5 6 7- 7 6 5 4 3 2 1 0-' },
+    { id: 'paozinho', e: '🥖', n: 'Pãozinho Quente', m: '2 1 0- 2 1 0- 0 0 0 0 1 1 1 1 2 1 0-' },
+    { id: 'estrelinha', e: '⭐', n: 'Brilha Brilha Estrelinha', m: '0 0 4 4 5 5 4- 3 3 2 2 1 1 0- 4 4 3 3 2 2 1- 4 4 3 3 2 2 1- 0 0 4 4 5 5 4- 3 3 2 2 1 1 0-' },
+    { id: 'carneirinho', e: '🐑', n: 'O Carneirinho', m: '2 1 0 1 2 2 2- 1 1 1- 2 4 4- 2 1 0 1 2 2 2 2 1 1 2 1 0--' },
+    { id: 'barquinho', e: '⛵', n: 'Barquinho', m: '4 2 2- 3 1 1- 0 1 2 3 4 4 4- 4 2 2 2 3 1 1 1 0 2 4 4 0--' },
+    { id: 'luar', e: '🌙', n: 'Ao Luar', m: '0 0 0 1 2- 1- 0 2 1 1 0-- 0 0 0 1 2- 1- 0 2 1 1 0--' },
+    { id: 'rema', e: '🚣', n: 'Rema Rema', m: '0- 0- 0 1 2- 2 1 2 3 4-- 7 7 7 4 4 4 2 2 2 0 0 0 4 3 2 1 0--' },
+    { id: 'frei', e: '🔔', n: 'Frei Martinho', m: '0 1 2 0 0 1 2 0 2 3 4- 2 3 4- 4 5 4 3 2 0 4 5 4 3 2 0' },
+    { id: 'ponte', e: '🌉', n: 'Ponte de Londres', m: '4 5 4 3 2 3 4- 1 2 3- 2 3 4- 4 5 4 3 2 3 4- 1- 4- 2 0-' },
+    { id: 'fazendeiro', e: '🐮', n: 'O Fazendeiro', m: '3 3 3 0 1 1 0- 5 5 4 4 3-- 0 3 3 3 0 1 1 0- 5 5 4 4 3--' },
+    { id: 'alegria', e: '😊', n: 'Ode à Alegria', m: '2 2 3 4 4 3 2 1 0 0 1 2 2- 1 1- 2 2 3 4 4 3 2 1 0 0 1 2 1- 0 0-' },
+    { id: 'sino', e: '🎄', n: 'Bate o Sino', m: '2 2 2- 2 2 2- 2 4 0 1 2--- 3 3 3 3 3 2 2 2 2 1 1 2 1- 4-' },
+    { id: 'ninar', e: '😴', n: 'Canção de Ninar', m: '2 2 4- 2 2 4- 2 4 7 6- 5 5 4- 1 2 3 1 1 2 3- 1 3 6 5 4 6 7--' },
+    { id: 'velhinho', e: '👴', n: 'Esse Velhinho', m: '4 2 4- 4 2 4- 5 4 3 2 1 2 3- 2 3 4 0 0 0 0 0 1 2 3 4- 4 1 1 3 2 1 0--' }
+  ];
+  const lerMelodia = txt => txt.trim().split(/\s+/).map(t => ({ k: parseInt(t, 10), tempos: 1 + (t.match(/-/g) || []).length }));
+  const TEMPO_MS = 380;
+
   K.registrar('musica', () => abrirTela('🎹 Música', (root, ctx) => {
-    root.innerHTML = `
-      <div class="kg-piano">${NOTAS.map((x, k) => `<button type="button" class="kg-key" data-k="${k}" style="--c:${x.c}" aria-label="${x.n}"><span>${x.n}</span></button>`).join('')}</div>
-      <div class="kg-end-actions"><button type="button" class="kg-big kg-song"><span>⭐</span><span>Estrelinha</span></button></div>`;
-    const teclas = root.querySelectorAll('.kg-key');
-    let tocando = false;
-    function tocarTecla(k, ms) {
-      const b = teclas[k]; if (!b) return;
-      tom(NOTAS[k].f, ms || 260);
-      b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-      ctx.depois(ms || 260, () => b.classList.remove('on'));
+    root.classList.add('kg-musica');
+    let musica = null, notas = [], passo = 0, modo = 'livre', sessao = 0;
+
+    function telaLista() {
+      sessao++; modo = 'livre'; musica = null;
+      root.innerHTML = `
+        <div class="kg-mus-lista">${MUSICAS.map(m => `
+          <button type="button" class="kg-mus-card" data-id="${m.id}"><span class="kg-emoji">${m.e}</span><span class="kg-label">${m.n}</span></button>`).join('')}
+          <button type="button" class="kg-mus-card kg-mus-livre" data-id="livre"><span class="kg-emoji">🎹</span><span class="kg-label">Tocar livre</span></button>
+        </div>`;
+      root.querySelectorAll('.kg-mus-card').forEach(b => b.addEventListener('click', () => {
+        tom(784, 60);
+        if (b.dataset.id === 'livre') { telaPiano(null); return; }
+        telaPiano(MUSICAS.find(m => m.id === b.dataset.id));
+      }));
+      falar('Escolha uma música para aprender a tocar!');
     }
-    teclas.forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); tocarTecla(+b.dataset.k); }));
-    root.querySelector('.kg-song').addEventListener('click', () => {
-      if (tocando) return; tocando = true;
-      chamar('pararTodosAudiosESpeech');
-      ESTRELINHA.forEach((k, i) => ctx.depois(i * 420, () => { if (k >= 0) tocarTecla(k, 360); }));
-      ctx.depois(ESTRELINHA.length * 420 + 300, () => { tocando = false; falar('Agora toque você! Siga as cores!'); });
-    });
-    falar('Toque nas teclas coloridas para fazer música!');
+
+    function telaPiano(m) {
+      sessao++;
+      musica = m; notas = m ? lerMelodia(m.m) : []; passo = 0; modo = m ? 'aprender' : 'livre';
+      root.innerHTML = `
+        <div class="kg-mus-topo">
+          <button type="button" class="kg-mus-btn kg-mus-voltar" aria-label="Músicas">⬅ 🎵</button>
+          ${m ? `<div class="kg-mus-nome"><span>${m.e}</span> ${m.n}</div>
+          <button type="button" class="kg-mus-btn kg-mus-ouvir">👂 Ouvir</button>
+          <button type="button" class="kg-mus-btn kg-mus-aprender">🎯 Aprender</button>` : '<div class="kg-mus-nome">🎹 Tocar livre</div>'}
+        </div>
+        ${m ? '<div class="kg-mus-barra"><i></i></div>' : ''}
+        <div class="kg-piano">${NOTAS.map((x, k) => `<button type="button" class="kg-key" data-k="${k}" style="--c:${x.c}" aria-label="${x.n}"><b class="kg-dedo">👆</b><span>${x.n}</span></button>`).join('')}</div>`;
+      const teclas = root.querySelectorAll('.kg-key');
+      const barra = root.querySelector('.kg-mus-barra i');
+
+      function acender(k, ms) {
+        const b = teclas[k]; if (!b) return;
+        b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+        ctx.depois(ms || 260, () => b.classList.remove('on'));
+      }
+      function tocarTecla(k, ms) { tom(NOTAS[k].f, ms || 260); acender(k, ms); }
+      function guia() {
+        teclas.forEach(t => t.classList.remove('guia', 'erro'));
+        if (modo !== 'aprender' || !notas.length) return;
+        if (barra) barra.style.width = Math.round((passo / notas.length) * 100) + '%';
+        if (passo >= notas.length) return;
+        teclas[notas[passo].k].classList.add('guia');
+      }
+      function terminou() {
+        modo = 'fim';
+        teclas.forEach(t => t.classList.remove('guia'));
+        if (barra) barra.style.width = '100%';
+        confete();
+        try { M.recompensar && M.recompensar('musica_' + musica.id); } catch (e) {}
+        falar(escolher(['Uau! Você tocou a música todinha!', 'Parabéns! Você é um músico!', 'Que lindo! Você aprendeu a música!']));
+        const s = sessao;
+        ctx.depois(3200, () => { if (s === sessao) { passo = 0; modo = 'aprender'; guia(); } });
+      }
+      function ouvir(depois) {
+        const s = ++sessao;
+        modo = 'ouvindo'; guia();
+        let t = 0;
+        notas.forEach(nt => {
+          const ini = t;
+          ctx.depois(ini, () => { if (s === sessao) tocarTecla(nt.k, nt.tempos * TEMPO_MS - 60); });
+          t += nt.tempos * TEMPO_MS;
+        });
+        ctx.depois(t + 250, () => { if (s === sessao && depois) depois(); });
+      }
+      function aprender() {
+        sessao++; passo = 0; modo = 'aprender'; guia();
+        falar('Toque na tecla que está brilhando!');
+      }
+
+      teclas.forEach(b => b.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const k = +b.dataset.k;
+        if (modo === 'ouvindo') return;
+        if (modo !== 'aprender') { tocarTecla(k); return; }
+        const certa = notas[passo].k;
+        if (k === certa) {
+          tocarTecla(k, Math.min(600, notas[passo].tempos * TEMPO_MS));
+          passo++;
+          if (passo >= notas.length) terminou(); else guia();
+        } else {
+          tom(NOTAS[k].f, 120);
+          teclas[certa].classList.remove('erro'); void teclas[certa].offsetWidth; teclas[certa].classList.add('erro');
+        }
+      }));
+      root.querySelector('.kg-mus-voltar').addEventListener('click', () => { tom(523, 60); telaLista(); });
+      if (m) {
+        root.querySelector('.kg-mus-ouvir').addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ouvir(aprender); });
+        root.querySelector('.kg-mus-aprender').addEventListener('click', aprender);
+        // Primeiro Lumi toca a música inteira (as teclas acendem), depois a criança toca seguindo o brilho
+        falar(`${m.n}! Escute primeiro.`);
+        const s0 = sessao; // se a criança já tocou em Aprender/Ouvir, não começa de novo
+        ctx.depois(1800, () => { if (s0 === sessao) ouvir(aprender); });
+      } else {
+        falar('Toque nas teclas coloridas para fazer música!');
+      }
+    }
+
+    telaLista();
   }));
 
   // 🤖 Robô: escolha 3 comandos e aperte o play para o robô fazer

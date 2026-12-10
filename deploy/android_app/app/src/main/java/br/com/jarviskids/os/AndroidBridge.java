@@ -80,7 +80,7 @@ public class AndroidBridge implements SensorEventListener {
         try {
             tts = new TextToSpeech(activity.getApplicationContext(), status -> {
                 if (status == TextToSpeech.SUCCESS && tts != null) {
-                    int res = tts.setLanguage(new Locale("pt", "BR"));
+                    int res = tts.setLanguage(Idioma.locale(activity));
                     if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
                         tts.setSpeechRate(0.92f);
                         tts.setPitch(1.06f);
@@ -330,7 +330,7 @@ public class AndroidBridge implements SensorEventListener {
                 });
                 Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Idioma.tag(activity));
                 speechRecognizer.startListening(intent);
             } catch (Exception e) {
                 dispatchJs("if(window.onAndroidVoiceResult)window.onAndroidVoiceResult('');");
@@ -401,6 +401,20 @@ public class AndroidBridge implements SensorEventListener {
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, safeLimit, 0);
                 }
             }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Idioma escolhido no Painel / boas-vindas: voz e textos nativos passam a usar este idioma. */
+    @JavascriptInterface
+    public void definirIdioma(final String idioma) {
+        Idioma.definir(activity, idioma);
+        try {
+            if (tts != null) tts.setLanguage(Idioma.locale(activity));
+        } catch (Exception ignored) {
+        }
+        try {
+            if (activity instanceof MainActivity) ((MainActivity) activity).aplicarIdiomaVozNativa();
         } catch (Exception ignored) {
         }
     }

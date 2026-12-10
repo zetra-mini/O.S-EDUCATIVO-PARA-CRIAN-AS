@@ -1,0 +1,215 @@
+"""
+TESTES DE TELA (fumaça) — rodam no CI a cada mudança, num navegador de verdade (Playwright).
+
+Objetivo: pegar o "arrumei aqui e quebrou ali". Cada teste abre o sistema como a criança
+ou os pais usam e confere que nada quebrou:
+  - primeiro uso: tela de boas-vindas completa (idioma, personagem, cor, nome, idade)
+  - TODOS os jogos do menu abrem sem erro de JavaScript
+  - aviso dos pais aparece POR CIMA de qualquer módulo aberto (camadas.css)
+  - Painel dos Pais: todas as abas abrem sem erro; idioma troca as abas
+  - Música: modo Aprender acende a tecla certa
+  - em português nenhuma tradução é pedida (custo zero)
+
+Rodar local:  pip install playwright && python -m playwright install chromium
+              python -m pytest -q tests_e2e
+"""
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+playwright = pytest.importorskip("playwright.sync_api")
+
+RAIZ = Path(__file__).resolve().parent.parent
+ESCONDER = "#media-time-release-modal,#jarvis-alerta-topo{display:none!important}"
+
+
+def _porta_livre():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+@pytest.fixture(scope="module")
+def servidor():
+    dados = tempfile.mkdtemp(prefix="lumi_e2e_")
+    porta = _porta_livre()
+    env = dict(os.environ, JARVIS_DATA_DIR=dados, PYTHONUNBUFFERED="1")
+    proc = subprocess.Popen([sys.executable, "run_server.py", str(porta)], cwd=str(RAIZ), env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{porta}"
+    for _ in range(80):
+        try:
+            urllib.request.urlopen(base + "/api/state", timeout=1)
+            break
+        except Exception:
+            time.sleep(0.25)
+    else:
+        proc.kill()
+        pytest.fail("servidor não subiu")
+    yield base
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
+    shutil.rmtree(dados, ignore_errors=True)
+
+
+@pytest.fixture(scope="module")
+def navegador():
+    with playwright.sync_playwright() as p:
+        try:
+            b = p.chromium.launch()
+        except Exception as e:  # navegador não instalado nesta máquina
+            pytest.skip(f"chromium indisponível: {e}")
+        yield b
+        b.close()
+
+
+def _pagina(navegador, url, largura=412, altura=860):
+    pg = navegador.new_page(viewport={"width": largura, "height": altura})
+    pg.erros = []
+    pg.on("pageerror", lambda e: pg.erros.append(str(e)))
+    pg.goto(url)
+    pg.wait_for_timeout(2500)
+    pg.add_style_tag(content=ESCONDER)
+    return pg
+
+
+def _api(base, caminho, corpo):
+    req = urllib.request.Request(base + caminho, data=json.dumps(corpo).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode("utf-8") or "{}")
+
+
+def _entrar_painel(pg):
+    if pg.locator("#gate-pin-input").is_visible():
+        pg.fill("#gate-pin-input", "1234")
+        pg.click("#btn-gate-entrar")
+        pg.wait_for_timeout(1800)
+
+
+# 1º: precisa rodar primeiro (dados novos = primeiro uso)
+def test_01_primeiro_uso_boas_vindas(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    assert pg.is_visible("#lumi-boas-vindas"), "tela de boas-vindas não abriu no primeiro uso"
+    pg.click('.bv-op[data-v="pt"]')
+    pg.wait_for_timeout(500)
+    pg.click('.bv-op[data-v="gato"]')
+    pg.click(".bv-seguir")
+    pg.click('.bv-op[data-v="rosa"]')
+    pg.click(".bv-seguir")
+    pg.fill(".bv-nome", "Teste")
+    pg.click(".bv-seguir")
+    pg.click('.bv-op[data-v="5"]')
+    pg.click(".bv-seguir")
+    pg.wait_for_timeout(1500)
+    assert not pg.is_visible("#lumi-boas-vindas")
+    cfg = json.loads(urllib.request.urlopen(servidor + "/api/state").read())["config"]
+    assert (cfg["child_name"], cfg["child_age"], cfg["mascote"], cfg["tema_cor"], cfg["boas_vindas_ok"]) == ("Teste", 5, "gato", "rosa", True)
+    assert pg.erros == []
+    pg.close()
+
+
+def test_02_todos_os_jogos_abrem_sem_erro(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    jogos = pg.evaluate("KidGames.lista()")
+    assert len(jogos) >= 60
+    for j in jogos:
+        pg.evaluate(f"KidGames.abrir('{j}')")
+        pg.wait_for_timeout(350)
+        pg.evaluate("try{closeModal(false)}catch(e){}")
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()
+
+
+def test_03_aviso_dos_pais_por_cima_de_qualquer_modulo(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    for abrir in ["KidGames.abrir('musica')", "KidGames.abrir('dinos')", "openBooksLibrary()", "KidAppShell.abrirJogos()"]:
+        pg.evaluate(abrir)
+        pg.wait_for_timeout(500)
+        _api(servidor, "/api/remote/alarme", {"tipo": "dente"})
+        pg.evaluate("sincronizarEstadoTempoRealHud()")
+        pg.wait_for_timeout(800)
+        visivel = pg.evaluate("""(() => { const m = document.getElementById('routine-alarm-modal');
+            if (!m || getComputedStyle(m).display === 'none') return false;
+            const r = m.getBoundingClientRect(); const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return m.contains(topo); })()""")
+        assert visivel, f"aviso dos pais escondido com {abrir}"
+        pg.evaluate("dispensarAlarmeHeroico(); try{closeModal(false)}catch(e){}; try{KidAppShell.voltarAoInicio()}catch(e){}")
+        pg.wait_for_timeout(400)
+    assert pg.erros == []
+    pg.close()
+
+
+def test_04_portugues_nao_pede_traducao(servidor, navegador):
+    pg = navegador.new_page(viewport={"width": 412, "height": 860})
+    pedidos = []
+    pg.on("request", lambda r: pedidos.append(r.url) if "/api/traduzir" in r.url else None)
+    pg.goto(servidor + "/")
+    pg.wait_for_timeout(3000)
+    pg.evaluate("KidAppShell.abrirJogos()")
+    pg.wait_for_timeout(800)
+    assert pg.evaluate("LumiIdioma.atual()") == "pt"
+    assert pedidos == []
+    pg.close()
+
+
+def test_05_painel_todas_as_abas_e_idioma(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/pais", largura=1280, altura=900)
+    _entrar_painel(pg)
+    n = pg.evaluate("document.querySelectorAll('.tab-btn').length")
+    assert n >= 8
+    for i in range(n):
+        pg.evaluate(f"document.querySelectorAll('.tab-btn')[{i}].click()")
+        pg.wait_for_timeout(500)
+    assert pg.erros == [], pg.erros[:5]
+    # idioma: inglês troca as abas; volta para português
+    pg.evaluate("document.getElementById('adm-idioma').value='en'")
+    pg.evaluate("salvarConfiguracoesAdmin()")
+    pg.wait_for_timeout(2000)
+    abas = pg.evaluate("[...document.querySelectorAll('.tab-btn')].map(b => b.textContent.trim())")
+    assert "🏠 Home" in abas, abas
+    pg.evaluate("document.getElementById('adm-idioma').value='pt'")
+    pg.evaluate("salvarConfiguracoesAdmin()")
+    pg.wait_for_timeout(2000)
+    assert pg.evaluate("LumiIdioma.atual()") == "pt"
+    pg.close()
+
+
+def test_06_musica_ensina_com_a_tecla_brilhando(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    pg.evaluate("KidGames.abrir('musica')")
+    pg.wait_for_timeout(500)
+    pg.click('.kg-mus-card[data-id="escadinha"]')
+    pg.click(".kg-mus-aprender")
+    pg.wait_for_timeout(200)
+    guia = "[...document.querySelectorAll('.kg-key')].findIndex(k => k.classList.contains('guia'))"
+    assert pg.evaluate(guia) == 0
+    pg.dispatch_event('.kg-key[data-k="0"]', "pointerdown")
+    pg.wait_for_timeout(100)
+    assert pg.evaluate(guia) == 1
+    assert pg.erros == []
+    pg.close()
+
+
+def test_07_desenho_acabou_tem_seta_de_voltar(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/")
+    pg.evaluate("triggerCinemaLockdown()")
+    pg.wait_for_timeout(400)
+    assert pg.is_visible("#cinema-shield-voltar")
+    pg.click("#cinema-shield-voltar")
+    assert pg.evaluate("shieldCinemaAberto()") is False
+    pg.close()

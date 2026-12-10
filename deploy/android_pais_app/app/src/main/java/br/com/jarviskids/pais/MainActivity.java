@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
         titleWrap.addView(lblTitulo);
 
         lblSubtitulo = new TextView(this);
-        lblSubtitulo.setText("Selecione o aparelho da crianca");
+        lblSubtitulo.setText(Idioma.t(this, "Selecione o aparelho da crianca", "Choose your child's device", "Elige el dispositivo del niño"));
         lblSubtitulo.setTextColor(Color.parseColor("#94a3b8"));
         lblSubtitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         titleWrap.addView(lblSubtitulo);
@@ -247,10 +247,10 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Confirmar")
+                        .setTitle(Idioma.t(MainActivity.this, "Confirmar", "Confirm", "Confirmar"))
                         .setMessage(message)
-                        .setPositiveButton("Sim", (d, w) -> result.confirm())
-                        .setNegativeButton("Nao", (d, w) -> result.cancel())
+                        .setPositiveButton(Idioma.t(MainActivity.this, "Sim", "Yes", "Sí"), (d, w) -> result.confirm())
+                        .setNegativeButton(Idioma.t(MainActivity.this, "Não", "No", "No"), (d, w) -> result.cancel())
                         .setOnCancelListener(d -> result.cancel())
                         .show();
                 return true;
@@ -265,8 +265,8 @@ public class MainActivity extends Activity {
                         .setTitle("Lumi Pais")
                         .setMessage(message)
                         .setView(input)
-                        .setPositiveButton("Salvar", (d, w) -> result.confirm(input.getText().toString()))
-                        .setNegativeButton("Cancelar", (d, w) -> result.cancel())
+                        .setPositiveButton(Idioma.t(MainActivity.this, "Salvar", "Save", "Guardar"), (d, w) -> result.confirm(input.getText().toString()))
+                        .setNegativeButton(Idioma.t(MainActivity.this, "Cancelar", "Cancel", "Cancelar"), (d, w) -> result.cancel())
                         .setOnCancelListener(d -> result.cancel())
                         .show();
                 return true;
@@ -323,7 +323,7 @@ public class MainActivity extends Activity {
 
     private void abrirTelaSeletor() {
         mostrandoSeletor = true;
-        lblSubtitulo.setText("Descobrir ou escolher aparelho da crianca");
+        lblSubtitulo.setText(Idioma.t(this, "Descobrir ou escolher aparelho da crianca", "Find or choose your child's device", "Buscar o elegir el dispositivo del niño"));
         webView.loadDataWithBaseURL("https://jarvispais.local/", construirHtmlSeletor(), "text/html", "UTF-8", null);
     }
 
@@ -345,7 +345,10 @@ public class MainActivity extends Activity {
                 + "<p>Endereco tentado: <code>" + safeUrl + "</code></p>"
                 + "<p>Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.</p>"
                 + "<button class='btn btn-pri' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>🔍 Buscar Aparelhos no Wi-Fi</button>"
-                + btnRemoto + "</div></body></html>";
+                + btnRemoto + "</div>"
+                + "<script>var L=" + mapaTraducaoSeletor().toString() + ";var w=document.createTreeWalker(document.body,4,null,false),n;"
+                + "while((n=w.nextNode())){var t=n.nodeValue;Object.keys(L).forEach(function(k){if(t.indexOf(k)>=0)t=t.split(k).join(L[k]);});n.nodeValue=t;}</script>"
+                + "</body></html>";
         webView.loadDataWithBaseURL("https://jarvispais.local/", html, "text/html", "UTF-8", null);
     }
 
@@ -433,7 +436,7 @@ public class MainActivity extends Activity {
                     if (status == TextToSpeech.SUCCESS && nativeTts != null) {
                         nativeTtsReady = true;
                         try {
-                            nativeTts.setLanguage(new Locale("pt", "BR"));
+                            nativeTts.setLanguage(Idioma.locale(MainActivity.this));
                         } catch (Exception ignored) {}
                         if (pendingTtsText != null) {
                             String tx = pendingTtsText;
@@ -457,6 +460,16 @@ public class MainActivity extends Activity {
     }
 
     private class PaisJsBridge {
+        /** Idioma escolhido no Painel dos Pais (mesmo do Lumi Kids) ou nas bandeiras da tela inicial. */
+        @JavascriptInterface
+        public void definirIdioma(String idioma) {
+            Idioma.definir(MainActivity.this, idioma);
+            try {
+                if (nativeTts != null) nativeTts.setLanguage(Idioma.locale(MainActivity.this));
+            } catch (Exception ignored) {
+            }
+        }
+
         @JavascriptInterface
         public String obterEstadoInicial() {
             JSONObject obj = new JSONObject();
@@ -489,7 +502,7 @@ public class MainActivity extends Activity {
             String norm = LanDiscoveryClient.normalizarBaseUrl(url);
             String normRem = LanDiscoveryClient.normalizarBaseUrl(urlRemota);
             if (norm.isEmpty()) {
-                mainHandler.post(() -> Toast.makeText(MainActivity.this, "Informe um IP ou URL valido.", Toast.LENGTH_SHORT).show());
+                mainHandler.post(() -> Toast.makeText(MainActivity.this, Idioma.t(MainActivity.this, "Informe um IP ou URL válido.", "Enter a valid IP or URL.", "Escribe una IP o URL válida."), Toast.LENGTH_SHORT).show());
                 return;
             }
             SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
@@ -543,7 +556,7 @@ public class MainActivity extends Activity {
             mainHandler.post(() -> {
                 pedirPermissaoNotificacaoSeNecessario();
                 ParentMonitorService.iniciarSeConfigurado(MainActivity.this);
-                Toast.makeText(MainActivity.this, "Notificacoes em tempo real ativadas!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, Idioma.t(MainActivity.this, "Notificações em tempo real ativadas!", "Live notifications on!", "¡Notificaciones en tiempo real activadas!"), Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -553,7 +566,7 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean(ParentMonitorService.KEY_MONITOR_ENABLED, false).apply();
             ParentMonitorService.parar(MainActivity.this);
             mainHandler.post(() -> {
-                Toast.makeText(MainActivity.this, "Notificacoes pausadas.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, Idioma.t(MainActivity.this, "Notificações pausadas.", "Notifications paused.", "Notificaciones pausadas."), Toast.LENGTH_SHORT).show();
                 abrirTelaSeletor();
             });
         }
@@ -564,8 +577,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Textos da tela de escolher o aparelho (pt -> idioma escolhido). Em português: vazio. */
+    private JSONObject mapaTraducaoSeletor() {
+        JSONObject m = new JSONObject();
+        String i = Idioma.atual(this);
+        if ("pt".equals(i)) return m;
+        boolean en = "en".equals(i);
+        String[][] linhas = {
+                {"📡 Descoberta Automatica no Wi-Fi", "📡 Find on Wi-Fi", "📡 Buscar en el Wi-Fi"},
+                {"Toque abaixo com o aparelho da crianca no mesmo Wi-Fi. O app encontra o IP automaticamente!",
+                        "Tap below with the child's device on the same Wi-Fi. The app finds it automatically!",
+                        "Toca abajo con el dispositivo del niño en el mismo Wi-Fi. ¡La app lo encuentra sola!"},
+                {"🔍 Buscar Aparelhos no Wi-Fi", "🔍 Search Devices on Wi-Fi", "🔍 Buscar Dispositivos en el Wi-Fi"},
+                {"⭐ Aparelhos Salvos", "⭐ Saved Devices", "⭐ Dispositivos Guardados"},
+                {"🌐 Conexao Manual (Wi-Fi ou 4G Cloudflare)", "🌐 Manual Connection (Wi-Fi or 4G Cloudflare)", "🌐 Conexión Manual (Wi-Fi o 4G Cloudflare)"},
+                {"Digite o IP do aparelho da crianca (ex.: 192.168.1.45:8000) ou cole o link HTTPS do Tunel Cloudflare para controlar pelo 4G.",
+                        "Type the child's device IP (e.g. 192.168.1.45:8000) or paste the Cloudflare Tunnel HTTPS link to control over 4G.",
+                        "Escribe la IP del dispositivo del niño (ej.: 192.168.1.45:8000) o pega el enlace HTTPS del Túnel Cloudflare para controlar por 4G."},
+                {"IP no Wi-Fi ou link https://...trycloudflare.com", "Wi-Fi IP or https://...trycloudflare.com link", "IP en el Wi-Fi o enlace https://...trycloudflare.com"},
+                {"(Opcional) Link Cloudflare 4G de backup", "(Optional) Backup Cloudflare 4G link", "(Opcional) Enlace Cloudflare 4G de respaldo"},
+                {"🚀 Conectar ao Painel dos Pais", "🚀 Connect to Parents' Panel", "🚀 Conectar al Panel de Padres"},
+                {"🔔 Notificacoes em Tempo Real", "🔔 Live Notifications", "🔔 Notificaciones en Tiempo Real"},
+                {"⏳ Procurando no Wi-Fi...", "⏳ Searching Wi-Fi...", "⏳ Buscando en el Wi-Fi..."},
+                {"Enviando sinal de descoberta na porta UDP 41234...", "Sending discovery signal on UDP port 41234...", "Enviando señal de búsqueda en el puerto UDP 41234..."},
+                {"Nenhum aparelho encontrado neste Wi-Fi. Confira se o Lumi Kids esta aberto na crianca ou use a conexao manual abaixo.",
+                        "No device found on this Wi-Fi. Check that Lumi Kids is open on the child's device or use the manual connection below.",
+                        "No se encontró ningún dispositivo en este Wi-Fi. Revisa que Lumi Kids esté abierto o usa la conexión manual abajo."},
+                {"Encontrado(s) ", "Found ", "Encontrado(s) "},
+                {" aparelho(s)! Toque para conectar:", " device(s)! Tap to connect:", " dispositivo(s)! Toca para conectar:"},
+                {"Abrir", "Open", "Abrir"},
+                {"Digite o IP ou URL do aparelho da crianca.", "Type the IP or URL of the child's device.", "Escribe la IP o URL del dispositivo del niño."},
+                {"⚪ Aguardando login com PIN", "⚪ Waiting for PIN login", "⚪ Esperando inicio con PIN"},
+                {"Conecte-se ao aparelho e digite o PIN dos pais uma vez para ativar as notificacoes automaticas.",
+                        "Connect to the device and enter the parents' PIN once to turn on automatic notifications.",
+                        "Conéctate al dispositivo y escribe el PIN de los padres una vez para activar las notificaciones."},
+                {"🟢 Alertas ativos em segundo plano", "🟢 Alerts active in the background", "🟢 Alertas activas en segundo plano"},
+                {"Voce sera notificado quando a crianca comprar na loja, tentar abrir Configuracoes ou terminar o tempo de app.",
+                        "You'll be notified when your child buys in the shop, tries to open Settings or runs out of app time.",
+                        "Recibirás un aviso cuando el niño compre en la tienda, intente abrir Ajustes o se acabe el tiempo de app."},
+                {"Pausar alertas", "Pause alerts", "Pausar alertas"},
+                {"📡 Nao foi possivel conectar", "📡 Could not connect", "📡 No se pudo conectar"},
+                {"Endereco tentado:", "Address tried:", "Dirección intentada:"},
+                {"Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.",
+                        "Check that the child's device is on the same Wi-Fi (or if its IP changed) and tap below to search again.",
+                        "Revisa que el dispositivo del niño esté en el mismo Wi-Fi (o si cambió de IP) y toca abajo para buscar de nuevo."},
+                {"🌐 Tentar Link Remoto (4G)", "🌐 Try Remote Link (4G)", "🌐 Probar Enlace Remoto (4G)"},
+        };
+        for (String[] l : linhas) {
+            try {
+                m.put(l[0], en ? l[1] : l[2]);
+            } catch (Exception ignored) {
+            }
+        }
+        return m;
+    }
+
     private String construirHtmlSeletor() {
-        return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>"
+        return "<!DOCTYPE html><html lang='" + Idioma.tag(this) + "'><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<style>"
                 + "*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
@@ -584,6 +652,11 @@ public class MainActivity extends Activity {
                 + ".pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;}"
                 + ".pill-on{background:#14532d;color:#86efac;}.pill-off{background:#1e293b;color:#cbd5e1;}"
                 + "</style></head><body>"
+                + "<div style='text-align:center;margin-bottom:12px;font-size:28px;'>"
+                + "<a onclick=\"JarvisPaisBridge.definirIdioma('pt');JarvisPaisBridge.abrirSeletorDispositivos()\" style='margin:0 10px'>🇧🇷</a>"
+                + "<a onclick=\"JarvisPaisBridge.definirIdioma('en');JarvisPaisBridge.abrirSeletorDispositivos()\" style='margin:0 10px'>🇺🇸</a>"
+                + "<a onclick=\"JarvisPaisBridge.definirIdioma('es');JarvisPaisBridge.abrirSeletorDispositivos()\" style='margin:0 10px'>🇪🇸</a>"
+                + "</div>"
                 + "<div class='card'>"
                 + "  <div class='title'>📡 Descoberta Automatica no Wi-Fi</div>"
                 + "  <p class='muted'>Toque abaixo com o aparelho da crianca no mesmo Wi-Fi. O app encontra o IP automaticamente!</p>"
@@ -607,6 +680,12 @@ public class MainActivity extends Activity {
                 + "  <div id='notif-status'></div>"
                 + "</div>"
                 + "<script>"
+                + "var L=" + mapaTraducaoSeletor().toString() + ";"
+                + "var LK=Object.keys(L).sort(function(a,b){return b.length-a.length;});"
+                + "function trTudo(){if(!LK.length)return;var w=document.createTreeWalker(document.body,4,null,false),n;"
+                + "while((n=w.nextNode())){var t=n.nodeValue;for(var i=0;i<LK.length;i++){if(t.indexOf(LK[i])>=0)t=t.split(LK[i]).join(L[LK[i]]);}if(t!==n.nodeValue)n.nodeValue=t;}"
+                + "document.querySelectorAll('input[placeholder]').forEach(function(e){var p=e.getAttribute('placeholder');if(L[p])e.setAttribute('placeholder',L[p]);});}"
+                + "setInterval(trTudo,400);"
                 + "window.__lanDevs=[];window.__savedDevs=[];"
                 + "function esc(s){return String(s||'').replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];});}"
                 + "function buscarLan(){"

@@ -1,0 +1,390 @@
+# Textos fixos extras (pt|en|es). Uma linha por texto. Números = {n0}, {n1}...  Nome da criança = {nome}.
+# Gerado a partir da tela real (textos que não estavam no dicionário). Rode: python3 scripts/gerar_dicionarios_i18n.py
+# ---------------- Tela da criança ----------------
+Loja do Tesouro & Armário|Treasure Shop & Closet|Tienda del Tesoro y Armario
+Clima & Temperatura em Tempo Real|Live Weather & Temperature|Clima y Temperatura en Tiempo Real
+Nível de Bateria do Netbook|Battery Level|Nivel de Batería
+{n0} de {n1} missões pendentes hoje (+Moedas)|{n0} of {n1} missions left today (+Coins)|{n0} de {n1} misiones pendientes hoy (+Monedas)
+Missões ({n0})|Missions ({n0})|Misiones ({n0})
+Cuidar de Lumi|Take care of Lumi|Cuidar a Lumi
+Bateria Fraca! Chame o papai ou a mamãe para colocar o carregador na tomada!|Low battery! Ask mom or dad to plug in the charger!|¡Batería baja! ¡Llama a papá o a mamá para poner el cargador!
+Toque em Lumi para dar carinho!|Tap Lumi to give a cuddle!|¡Toca a Lumi para darle cariño!
+Recado Secreto da Família!|Secret Family Message!|¡Mensaje Secreto de la Familia!
+💌 RECADO DO PAPAI!|💌 MESSAGE FROM DAD!|💌 ¡MENSAJE DE PAPÁ!
+Abrir Jogos & Atividades Educativas|Open Games & Learning Activities|Abrir Juegos y Actividades Educativas
+Abrir Armário de Acessórios & Loja do Tesouro|Open Closet & Treasure Shop|Abrir Armario y Tienda del Tesoro
+Loja / Armário|Shop / Closet|Tienda / Armario
+🎮 JOGOS & ESTUDOS EDUCATIVOS|🎮 GAMES & LEARNING|🎮 JUEGOS Y APRENDIZAJE
+Quartel-General de Missões|Mission Headquarters|Cuartel General de Misiones
+Rotina diária, hábitos e recompensas em ouro|Daily routine, habits and gold rewards|Rutina diaria, hábitos y premios de oro
+Histórias Mágicas|Magic Stories|Cuentos Mágicos
+Livros ilustrados e decisões divertidas|Picture books and fun choices|Libros ilustrados y decisiones divertidas
+Fonoaudiologia & Dicção|Speech Practice|Práctica del Habla
+Treino de pronúncia, sílabas e trava-línguas|Pronunciation, syllables and tongue twisters|Pronunciación, sílabas y trabalenguas
+Ler & Escrever (Método Fônico)|Read & Write (Phonics)|Leer y Escribir (Método Fónico)
+Sons das letrinhas e lousa neon|Letter sounds and neon board|Sonidos de las letras y pizarra neón
+Mãos & Contar de {n0} a {n1}|Hands & Count from {n0} to {n1}|Manos y Contar del {n0} al {n1}
+Aprenda a contar com os dedinhos|Learn to count on your fingers|Aprende a contar con los deditos
+Idiomas Mágicos (English & Español)|Magic Languages (English & Español)|Idiomas Mágicos (English y Español)
+Cards falantes e mini-quiz com moedas|Talking cards and mini-quiz with coins|Tarjetas parlantes y mini-quiz con monedas
+Prato das Superestrelas (Alimentação)|Superstar Plate (Healthy Eating)|Plato de las Superestrellas (Alimentación)
+Monte pratos coloridos e ganhe superpoderes|Build colorful plates and get superpowers|Arma platos coloridos y gana superpoderes
+Superestrela Limpinho (Higiene)|Squeaky Clean Superstar (Hygiene)|Superestrella Limpiecita (Higiene)
+Mãos, dentes, banho e hábitos fortes|Hands, teeth, bath and strong habits|Manos, dientes, baño y hábitos fuertes
+Pintura & Lousa Mágica|Painting & Magic Board|Pintura y Pizarra Mágica
+Desenhe e pinte com cores vibrantes|Draw and paint with bright colors|Dibuja y pinta con colores vivos
+Música & Teclado|Music & Keyboard|Música y Teclado
+Notas coloridas e canções infantis|Colorful notes and kids' songs|Notas de colores y canciones infantiles
+Cinema & Desenhos|Movies & Cartoons|Cine y Dibujos
+Tempo educativo e canais aprovados|Learning time and approved channels|Tiempo educativo y canales aprobados
+Jogo das Emoções & Flor da Calma|Feelings Game & Calm Flower|Juego de las Emociones y Flor de la Calma
+Respiração guiada e inteligência emocional|Guided breathing and emotional skills|Respiración guiada e inteligencia emocional
+Desafio do Semáforo & Treino Mental|Traffic Light Challenge & Brain Training|Desafío del Semáforo y Entrenamiento Mental
+Treino de atenção e controle inibitório|Attention and self-control training|Entrenamiento de atención y autocontrol
+Clima, Geografia & Meu Lugar no Mundo|Weather, Geography & My Place in the World|Clima, Geografía y Mi Lugar en el Mundo
+Sua cidade, estado, Brasil e as {n0} estações|Your city, state, country and the {n0} seasons|Tu ciudad, estado, país y las {n0} estaciones
+Página Anterior|Previous Page|Página Anterior
+◀ ANTERIOR|◀ BACK|◀ ANTERIOR
+Página {n0}|Page {n0}|Página {n0}
+{n0} de {n1}|{n0} of {n1}|{n0} de {n1}
+Próxima Página|Next Page|Página Siguiente
+PRÓXIMO ▶|NEXT ▶|SIGUIENTE ▶
+⬅ VOLTAR|⬅ BACK|⬅ VOLVER
+ATIVIDADE|ACTIVITY|ACTIVIDAD
+Alarme de Rotina da criança!|Routine Alarm!|¡Alarma de Rutina!
+Hora de escovar os dentinhos!|Time to brush your teeth!|¡Hora de cepillarse los dientes!
+🌟 CUMPRI A MISSÃO! (+{n0} Moedas)|🌟 MISSION DONE! (+{n0} Coins)|🌟 ¡MISIÓN CUMPLIDA! (+{n0} Monedas)
+Área dos Pais|Parents' Area|Área de los Padres
+Quanto é {n0} + {n1}?|What is {n0} + {n1}?|¿Cuánto es {n0} + {n1}?
+Resposta|Answer|Respuesta
+HORA DO LANCHE & REFEIÇÃO!|SNACK & MEAL TIME!|¡HORA DE LA MERIENDA Y LA COMIDA!
+Hora de recarregar os propulsores com uma comidinha saudável! Lumi volta a funcionar assim que o prato estiver limpo!|Time to recharge with some healthy food! Lumi comes back as soon as the plate is clean!|¡Hora de recargar energía con comida sana! ¡Lumi vuelve en cuanto el plato esté limpio!
+Acordar|Wake up|Despertar
+Tirar a roupa de Lumi|Take off Lumi's clothes|Quitar la ropa de Lumi
+Tirar a roupa|Take off clothes|Quitar la ropa
+Menu principal|Main menu|Menú principal
+Toque para conversar com Lumi|Tap to talk with Lumi|Toca para hablar con Lumi
+Do que vamos brincar?|What shall we play?|¿A qué jugamos?
+{n0} livro(s)|{n0} book(s)|{n0} libro(s)
+Estou cheio de energia! Vamos brincar?|I'm full of energy! Let's play?|¡Estoy lleno de energía! ¿Jugamos?
+🔋 Estou cheio de energia! Vamos brincar?|🔋 I'm full of energy! Let's play?|🔋 ¡Estoy lleno de energía! ¿Jugamos?
+Outro ovo! Toque para chocar!|Another egg! Tap to hatch it!|¡Otro huevo! ¡Toca para que nazca!
+Coisas para Lumi!|Things for Lumi!|¡Cosas para Lumi!
+# ---------------- Painel dos Pais ----------------
+Acesso Restrito aos Pais|Parents Only|Acceso Solo para Padres
+Quanto é {n0} × {n1} ?|What is {n0} × {n1} ?|¿Cuánto es {n0} × {n1} ?
+Resposta ou PIN|Answer or PIN|Respuesta o PIN
+🔓 Entrar no Painel dos Pais|🔓 Enter Parents' Panel|🔓 Entrar al Panel de Padres
+◀ Voltar para Lumi|◀ Back to Lumi|◀ Volver a Lumi
+PIN padrão: {n0} ou {n1}|Default PIN: {n0} or {n1}|PIN predeterminado: {n0} o {n1}
+Abrir menu|Open menu|Abrir menú
+⚙️ Painel dos Pais|⚙️ Parents' Panel|⚙️ Panel de Padres
+Painel dos Pais|Parents' Panel|Panel de Padres
+Alertas em tempo real (iOS / Android / PC)|Live alerts (iOS / Android / PC)|Alertas en tiempo real (iOS / Android / PC)
+📲 Instale o app Lumi Pais neste aparelho|📲 Install the Lumi Pais app on this device|📲 Instala la app Lumi Pais en este dispositivo
+📲 Instalar App|📲 Install App|📲 Instalar App
+🔔 Alertas em Tempo Real|🔔 Live Alerts|🔔 Alertas en Tiempo Real
+🔔 Ativar Notificações no Celular|🔔 Turn on Phone Notifications|🔔 Activar Notificaciones en el Celular
+✔ Marcar lidos|✔ Mark as read|✔ Marcar como leídos
+📖 Historinha concluída!|📖 Story finished!|📖 ¡Cuento terminado!
+📺 Pedido para assistir|📺 Asked to watch|📺 Pidió ver dibujos
+Menu de funções dos pais|Parents' menu|Menú de los padres
+⚙️ Funções dos Pais|⚙️ Parents' Tools|⚙️ Funciones de los Padres
+No dia a dia|Everyday|Día a día
+Configurar|Settings|Configurar
+Técnico|Technical|Técnico
+Tempo|Time|Tiempo
+Mais|More|Más
+ℹ️ Como usar|ℹ️ How to use|ℹ️ Cómo usar
+Como usar|How to use|Cómo usar
+👉 Como usar|👉 How to use|👉 Cómo usar
+⚙️ Como funciona|⚙️ How it works|⚙️ Cómo funciona
+Como usar e como funciona|How to use and how it works|Cómo usar y cómo funciona
+Entendi 👍|Got it 👍|Entendido 👍
+📊 Hoje|📊 Today|📊 Hoy
+Hoje|Today|Hoy
+📖 Livros Lidos Hoje|📖 Books Read Today|📖 Libros Leídos Hoy
+⏱ Vídeos Restantes|⏱ Video Time Left|⏱ Videos Restantes
+🪙 Moedas no Pote|🪙 Coins in the Jar|🪙 Monedas en el Tarro
+🔋 Bateria do Aparelho|🔋 Device Battery|🔋 Batería del Dispositivo
+🗣️ Palavras Faladas|🗣️ Words Spoken|🗣️ Palabras Dichas
+⚡ Ações rápidas|⚡ Quick actions|⚡ Acciones rápidas
+🎁 +{n0} min de desenho|🎁 +{n0} min of cartoons|🎁 +{n0} min de dibujos
+🚫 Acabar o desenho de hoje|🚫 End today's cartoons|🚫 Terminar los dibujos de hoy
+⏸️ Pausar a tela|⏸️ Pause the screen|⏸️ Pausar la pantalla
+🌙 Modo sono|🌙 Sleep mode|🌙 Modo sueño
+💌 Mandar recado|💌 Send a message|💌 Enviar mensaje
+Remetente:|From:|Remitente:
+👨‍💼 Papai|👨‍💼 Dad|👨‍💼 Papá
+👩‍💼 Mamãe|👩‍💼 Mom|👩‍💼 Mamá
+🏡 Família|🏡 Family|🏡 Familia
+👴👵 Vovô e Vovó|👴👵 Grandpa and Grandma|👴👵 Abuelo y Abuela
+✍️ Mensagem de Texto|✍️ Text Message|✍️ Mensaje de Texto
+🎤 Mensagem de Áudio|🎤 Voice Message|🎤 Mensaje de Audio
+🎥 Mensagem de Vídeo|🎥 Video Message|🎥 Mensaje de Video
+🚀 Enviar Recado de Texto para o Netbook|🚀 Send Text Message|🚀 Enviar Mensaje de Texto
+🎙️ Gravar Voz pelo Microfone|🎙️ Record Voice|🎙️ Grabar Voz
+🔴 Gravando:|🔴 Recording:|🔴 Grabando:
+▶ Ouvir gravação antes de enviar:|▶ Listen before sending:|▶ Escuchar antes de enviar:
+🚀 Enviar Mensagem de Áudio para o Netbook|🚀 Send Voice Message|🚀 Enviar Mensaje de Audio
+📹 Ligar Câmera e Gravar Vídeo|📹 Turn on Camera and Record|📹 Encender Cámara y Grabar
+🔴 Gravando Vídeo:|🔴 Recording Video:|🔴 Grabando Video:
+Ou anexe um vídeo do smartphone / computador:|Or attach a video from your phone / computer:|O adjunta un video del celular / computadora:
+🚀 Enviar Mensagem de Vídeo para o Netbook|🚀 Send Video Message|🚀 Enviar Mensaje de Video
+🔄 Atualizar|🔄 Refresh|🔄 Actualizar
+🗑️ Limpar Recados|🗑️ Clear Messages|🗑️ Borrar Mensajes
+⏰ Chamar para uma rotina|⏰ Call for a routine|⏰ Llamar para una rutina
+🪥 Alarme: Escovar os Dentes!|🪥 Alarm: Brush Teeth!|🪥 Alarma: ¡Cepillarse los Dientes!
+🧸 Alarme: Guardar Brinquedos!|🧸 Alarm: Tidy Up Toys!|🧸 Alarma: ¡Guardar Juguetes!
+🍲 Alarme: Almoço das Estrelas!|🍲 Alarm: Lunch Time!|🍲 Alarma: ¡Hora del Almuerzo!
+🌙 Alarme: Hora de Dormir!|🌙 Alarm: Bedtime!|🌙 Alarma: ¡Hora de Dormir!
+📢 Soar Alarme Personalizado|📢 Sound Custom Alarm|📢 Sonar Alarma Personalizada
+🕒 O que a criança fez hoje|🕒 What your child did today|🕒 Lo que hizo hoy
+🔄 Atualizar Linha do Tempo|🔄 Refresh Timeline|🔄 Actualizar Actividades
+📈 Progresso nos hábitos|📈 Habit progress|📈 Progreso en los hábitos
+🗣️ Treino de fala|🗣️ Speech practice|🗣️ Práctica del habla
+🔒 Configurar PIN dos Pais|🔒 Set Parents' PIN|🔒 Configurar PIN de los Padres
+Inteligência (IA)|Intelligence (AI)|Inteligencia (IA)
+Qual "cérebro" Lumi usa para conversar.|Which "brain" Lumi uses to talk.|Qué "cerebro" usa Lumi para conversar.
+🧠 Cérebro de Lumi|🧠 Lumi's Brain|🧠 Cerebro de Lumi
+✅ Ativo em Lumi:|✅ Active in Lumi:|✅ Activo en Lumi:
+📱 IA Local Celular|📱 On-device AI|📱 IA Local en el Celular
+🏠 IA Local (Ollama)|🏠 Local AI (Ollama)|🏠 IA Local (Ollama)
+💾 Salvar Modelo Local|💾 Save Local Model|💾 Guardar Modelo Local
+🔄 Ver respostas recentes|🔄 See recent answers|🔄 Ver respuestas recientes
+Criança e Lumi|Child and Lumi|Niño y Lumi
+🧒 Nome, voz, mascote e cores|🧒 Name, voice, mascot and colors|🧒 Nombre, voz, mascota y colores
+Nome da Criança (chamado por Lumi):|Child's Name (what Lumi calls them):|Nombre del Niño (como lo llama Lumi):
+🌐 Idioma do sistema (Lumi Kids e Lumi Pais):|🌐 System language (Lumi Kids and Lumi Pais):|🌐 Idioma del sistema (Lumi Kids y Lumi Pais):
+🎂 Idade da criança:|🎂 Child's age:|🎂 Edad del niño:
+Perfil de Voz Neural PT-BR (Ultra Fluida):|Voice profile:|Perfil de voz:
+🔊 Testar|🔊 Test|🔊 Probar
+🐾 Mascote de Lumi|🐾 Lumi's Mascot|🐾 Mascota de Lumi
+Gatinho|Kitty|Gatito
+Dinossauro|Dinosaur|Dinosaurio
+🎨 Cor das telas da criança|🎨 Child's screen color|🎨 Color de las pantallas
+Cidade da Criança:|City:|Ciudad:
+Estado:|State:|Estado:
+País:|Country:|País:
+💾 Salvar Localização (Cidade, Estado e País)|💾 Save Location (City, State and Country)|💾 Guardar Ubicación (Ciudad, Estado y País)
+💾 Salvar Perfil & Voz|💾 Save Profile & Voice|💾 Guardar Perfil y Voz
+Tempo de tela e apps|Screen time and apps|Tiempo de pantalla y apps
+🎬 Desenhos (YouTube Kids e Netflix)|🎬 Cartoons (YouTube Kids and Netflix)|🎬 Dibujos (YouTube Kids y Netflix)
+Início Cinema (HH:MM):|Cartoons start (HH:MM):|Inicio de dibujos (HH:MM):
+Fim Cinema (HH:MM):|Cartoons end (HH:MM):|Fin de dibujos (HH:MM):
+Limite Diário (minutos):|Daily Limit (minutes):|Límite Diario (minutos):
+Dificuldade Progressiva Hoje:|Progressive Difficulty Today:|Dificultad Progresiva Hoy:
+🔄 Resetar meta hoje|🔄 Reset today's goal|🔄 Reiniciar meta de hoy
+{n0} min por sessão|{n0} min per session|{n0} min por sesión
+até {n0} sessão por dia|up to {n0} session per day|hasta {n0} sesión por día
+até {n0} sessões por dia|up to {n0} sessions per day|hasta {n0} sesiones por día
+💾 Salvar Regras de Cinema|💾 Save Cartoon Rules|💾 Guardar Reglas de Dibujos
+📱 Apps do celular|📱 Phone apps|📱 Apps del celular
+🔄 Carregar Apps do Celular|🔄 Load Phone Apps|🔄 Cargar Apps del Celular
+Configurar App|App Settings|Configurar App
+Nome mostrado para a criança:|Name shown to the child:|Nombre que ve el niño:
+Limite diário (minutos):|Daily limit (minutes):|Límite diario (minutos):
+💾 Salvar e Liberar|💾 Save and Allow|💾 Guardar y Permitir
+Minutos|Minutes|Minutos
+➕ Adicionar App|➕ Add App|➕ Agregar App
+🛡️ Bloquear anúncios|🛡️ Block ads|🛡️ Bloquear anuncios
+🔐 Travar Configurações e lojas|🔐 Lock Settings and stores|🔐 Bloquear Ajustes y tiendas
+🔒 Resetar Trava Agora (Exigir PIN Novamente)|🔒 Lock Again Now (Ask for PIN)|🔒 Bloquear Ahora (Pedir PIN de Nuevo)
+✨ Criar história nova|✨ Create a new story|✨ Crear cuento nuevo
+✨ Gerar História Agora|✨ Create Story Now|✨ Crear Cuento Ahora
+Carregando coleções...|Loading collections...|Cargando colecciones...
+📚 Estante da criança|📚 Child's bookshelf|📚 Estante del niño
+Problemas e registros|Problems and logs|Problemas y registros
+Para quando algo não funcionar.|For when something doesn't work.|Para cuando algo no funcione.
+🛠️ Saúde do aparelho|🛠️ Device health|🛠️ Salud del dispositivo
+🔋 Nível de Bateria|🔋 Battery Level|🔋 Nivel de Batería
+Ativo|Active|Activo
+🤖 Status do Cérebro|🤖 Brain Status|🤖 Estado del Cerebro
+⚠️ Erros Recentes|⚠️ Recent Errors|⚠️ Errores Recientes
+🎙️ Microfone|🎙️ Microphone|🎙️ Micrófono
+Status do Microfone:|Microphone Status:|Estado del Micrófono:
+Não verificado ainda|Not checked yet|Aún no verificado
+🎙️ Testar e Destravar Microfone Agora|🎙️ Test and Unlock Microphone|🎙️ Probar y Desbloquear Micrófono
+📋 Registros|📋 Logs|📋 Registros
+🧹 Limpar Logs|🧹 Clear Logs|🧹 Borrar Registros
+🗑️ Limpar Histórico de Tudo|🗑️ Clear All History|🗑️ Borrar Todo el Historial
+Loja e moedas|Shop and coins|Tienda y monedas
+🪙 Moedas da criança|🪙 Child's coins|🪙 Monedas del niño
+SALDO ATUAL:|CURRENT BALANCE:|SALDO ACTUAL:
+📦 Pedidos da loja|📦 Shop orders|📦 Pedidos de la tienda
+Carregando pedidos de recompensas...|Loading reward orders...|Cargando pedidos de premios...
+🛍️ Produtos da loja|🛍️ Shop products|🛍️ Productos de la tienda
+➕ Cadastrar produto novo|➕ Add new product|➕ Agregar producto nuevo
+➕ Novo produto|➕ New product|➕ Producto nuevo
+O que é?|What is it?|¿Qué es?
+🎁 Coisa / passeio|🎁 Item / outing|🎁 Cosa / paseo
+⏱️ Tempo de tela|⏱️ Screen time|⏱️ Tiempo de pantalla
+Quantos minutos|How many minutes|Cuántos minutos
+{n0} minutos|{n0} minutes|{n0} minutos
+Vale para|Valid for|Vale para
+📺 Desenhos (Hora do Desenho)|📺 Cartoons (Cartoon Time)|📺 Dibujos (Hora de los Dibujos)
+Nome (Lumi fala para a criança)|Name (Lumi says it to the child)|Nombre (Lumi se lo dice al niño)
+Preço em moedas 🪙|Price in coins 🪙|Precio en monedas 🪙
+Figura|Picture|Figura
+Emoji do produto|Product emoji|Emoji del producto
+📷 Usar foto|📷 Use photo|📷 Usar foto
+🗑️ Tirar foto|🗑️ Remove photo|🗑️ Quitar foto
+Link de loja (opcional, só vocês veem)|Store link (optional, only you see it)|Enlace de la tienda (opcional, solo ustedes lo ven)
+💾 Salvar produto|💾 Save product|💾 Guardar producto
+💡 Ideias rápidas (toque para preencher):|💡 Quick ideas (tap to fill in):|💡 Ideas rápidas (toca para completar):
+🛍️ Produtos à venda|🛍️ Products for sale|🛍️ Productos a la venta
+Carregando produtos...|Loading products...|Cargando productos...
+Acesso de outro aparelho|Access from another device|Acceso desde otro dispositivo
+📲 App dos Pais no seu celular|📲 Parents' App on your phone|📲 App de los Padres en tu celular
+📱 Aparelho da criança:|📱 Child's device:|📱 Dispositivo del niño:
+🌐 Endereço Wi-Fi:|🌐 Wi-Fi address:|🌐 Dirección Wi-Fi:
+🔐 Senha da rede|🔐 Network password|🔐 Contraseña de red
+🎲 Gerar Forte|🎲 Generate Strong|🎲 Generar Segura
+💾 Salvar & Rotacionar Chave|💾 Save & Rotate Key|💾 Guardar y Rotar Clave
+🏠 Em casa (mesmo Wi-Fi)|🏠 At home (same Wi-Fi)|🏠 En casa (mismo Wi-Fi)
+📋 Copiar Link Local|📋 Copy Local Link|📋 Copiar Enlace Local
+🔗 Abrir|🔗 Open|🔗 Abrir
+🌍 Fora de casa (link grátis)|🌍 Away from home (free link)|🌍 Fuera de casa (enlace gratis)
+⚡ Iniciar Túnel Rápido Gratuito|⚡ Start Free Quick Tunnel|⚡ Iniciar Túnel Rápido Gratis
+⏹️ Parar Túnel|⏹️ Stop Tunnel|⏹️ Detener Túnel
+Aguardando início|Waiting to start|Esperando inicio
+📋 Copiar Link de Acesso|📋 Copy Access Link|📋 Copiar Enlace de Acceso
+🚀 Abrir Painel Remoto|🚀 Open Remote Panel|🚀 Abrir Panel Remoto
+🌐 Domínio próprio (avançado)|🌐 Own domain (advanced)|🌐 Dominio propio (avanzado)
+Tarefas do dia a dia que valem moedas.|Everyday tasks that earn coins.|Tareas del día a día que dan monedas.
+➕ Nova missão|➕ New mission|➕ Nueva misión
+Título da Missão:|Mission Title:|Título de la Misión:
+Instrução / Detalhes:|Instructions / Details:|Instrucciones / Detalles:
+Recompensa em Moedas:|Reward in Coins:|Recompensa en Monedas:
++{n0} Moedas de Ouro|+{n0} Gold Coins|+{n0} Monedas de Oro
+Ícone Emoji:|Emoji Icon:|Ícono Emoji:
+🪥 Higiene / Dentes|🪥 Hygiene / Teeth|🪥 Higiene / Dientes
+🧸 Brinquedos / Organização|🧸 Toys / Tidying|🧸 Juguetes / Orden
+💧 Água / Hidratação|💧 Water / Hydration|💧 Agua / Hidratación
+🍎 Alimentação Saudável|🍎 Healthy Eating|🍎 Alimentación Sana
+📚 Leitura / Livro|📚 Reading / Book|📚 Lectura / Libro
+🏃 Exercício / Brincadeira|🏃 Exercise / Play|🏃 Ejercicio / Juego
+🌙 Hora do Pijama / Sono|🌙 Pajamas / Sleep|🌙 Pijama / Sueño
+⭐ Missão Especial|⭐ Special Mission|⭐ Misión Especial
+➕ Adicionar Missão à Prancheta da criança|➕ Add Mission|➕ Agregar Misión
+📋 Missões de hoje|📋 Today's missions|📋 Misiones de hoy
+🔄 Atualizar Lista|🔄 Refresh List|🔄 Actualizar Lista
+Carregando missões de rotina...|Loading routine missions...|Cargando misiones de rutina...
+Galeria|Gallery|Galería
+🎨 Desenhos da criança|🎨 Child's drawings|🎨 Dibujos del niño
+🔄 Atualizar Galeria|🔄 Refresh Gallery|🔄 Actualizar Galería
+Carregando desenhos...|Loading drawings...|Cargando dibujos...
+Aparelho e energia|Device and power|Dispositivo y energía
+Wi-Fi, volume, brilho e desligar.|Wi-Fi, volume, brightness and power off.|Wi-Fi, volumen, brillo y apagar.
+🔊 Volume|🔊 Volume|🔊 Volumen
+Volume Mestre:|Master Volume:|Volumen General:
+🔊 Mudo / Ativar|🔊 Mute / Unmute|🔊 Silenciar / Activar
+💡 Brilho e luz noturna|💡 Brightness and night light|💡 Brillo y luz nocturna
+⚙️ Manutenção e desligar|⚙️ Maintenance and power off|⚙️ Mantenimiento y apagar
+⬇️ Exportar dados|⬇️ Export data|⬇️ Exportar datos
+⬆️ Importar dados|⬆️ Import data|⬆️ Importar datos
+🔓 Acesso liberado ao Painel dos Pais!|🔓 Parents' Panel unlocked!|🔓 ¡Panel de Padres desbloqueado!
+Escovar os Dentes|Brush Teeth|Cepillarse los Dientes
+⏳ Pendente|⏳ Pending|⏳ Pendiente
+✅ Aprovar|✅ Approve|✅ Aprobar
+🔓 Travar tela|🔓 Lock screen|🔓 Bloquear pantalla
+Guardar os Brinquedos|Tidy Up the Toys|Guardar los Juguetes
+Beber Água Fresquinha|Drink Fresh Water|Tomar Agua Fresquita
+Comer Frutas ou Salada|Eat Fruit or Salad|Comer Frutas o Ensalada
+Ler {n0} Livro na Biblioteca|Read {n0} Book in the Library|Leer {n0} Libro en la Biblioteca
+🪙 {n0} moedas|🪙 {n0} coins|🪙 {n0} monedas
+✏️ Editar|✏️ Edit|✏️ Editar
+🙈 Esconder|🙈 Hide|🙈 Ocultar
+⏳ Para entregar ({n0})|⏳ To deliver ({n0})|⏳ Por entregar ({n0})
+✅ Entregue|✅ Delivered|✅ Entregado
+✅ Já entregues ({n0})|✅ Already delivered ({n0})|✅ Ya entregados ({n0})
++{n0} min de Desenhos|+{n0} min of Cartoons|+{n0} min de Dibujos
+Lições|Lessons|Lecciones
+{n0} livros • na estante|{n0} books • on the shelf|{n0} libros • en el estante
+Contos|Tales|Cuentos clásicos
+Escola|School|Escuela
+Bíblia|Bible|Biblia
+⚪ Inativo|⚪ Inactive|⚪ Inactivo
+Nenhuma rede sem fio encontrada.|No wireless networks found.|No se encontraron redes inalámbricas.
+# ---------------- Títulos dos livros ----------------
+A Estrelinha que Nunca Desistia|The Little Star Who Never Gave Up|La Estrellita que Nunca se Rendía
+O Leãozinho Leo e a Coragem no Coração|Leo the Little Lion and the Brave Heart|El Leoncito Leo y el Valor en el Corazón
+A Tartaruga Sábia e o Segredo da Calma|The Wise Turtle and the Secret of Calm|La Tortuga Sabia y el Secreto de la Calma
+O Baú Mágico da Gratidão|The Magic Chest of Gratitude|El Baúl Mágico de la Gratitud
+A Ponte dos Bichinhos Construtores|The Bridge of the Builder Animals|El Puente de los Animalitos Constructores
+O Pequeno Samurai dos Hábitos Fortes|The Little Samurai of Strong Habits|El Pequeño Samurái de los Hábitos Fuertes
+O Pequeno Cientista e a Lâmpada das Ideias|The Little Scientist and the Idea Lamp|El Pequeño Científico y la Lámpara de las Ideas
+O Escudo Mágico das Palavras Gentis|The Magic Shield of Kind Words|El Escudo Mágico de las Palabras Amables
+O Dentinho que Queria Brilhar|The Little Tooth That Wanted to Shine|El Dientecito que Quería Brillar
+O Ursinho e a Hora de Dormir|The Little Bear and Bedtime|El Osito y la Hora de Dormir
+A Bola de Todos|Everyone's Ball|La Pelota de Todos
+O Pequeno Ajudante|The Little Helper|El Pequeño Ayudante
+O Patinho e a Chuva|The Duckling and the Rain|El Patito y la Lluvia
+O Robô que Queria um Amigo|The Robot Who Wanted a Friend|El Robot que Quería un Amigo
+Contando com a Joaninha|Counting with the Ladybug|Contando con la Mariquita
+O Pintor das Cores|The Painter of Colors|El Pintor de los Colores
+Os Três Porquinhos|The Three Little Pigs|Los Tres Cerditos
+Chapeuzinho Vermelho|Little Red Riding Hood|Caperucita Roja
+Cachinhos Dourados e os Três Ursos|Goldilocks and the Three Bears|Ricitos de Oro y los Tres Osos
+A Lebre e a Tartaruga|The Tortoise and the Hare|La Liebre y la Tortuga
+O Leão e o Ratinho|The Lion and the Mouse|El León y el Ratón
+A Cigarra e a Formiga|The Ant and the Grasshopper|La Cigarra y la Hormiga
+O Patinho Feio|The Ugly Duckling|El Patito Feo
+A Galinha Ruiva|The Little Red Hen|La Gallinita Roja
+Meu Primeiro Dia na Escola|My First Day at School|Mi Primer Día de Escuela
+Levantar a Mão para Falar|Raise Your Hand to Speak|Levantar la Mano para Hablar
+O Lanche da Mochila|The Lunchbox Snack|La Merienda de la Mochila
+A Música de Guardar|The Tidy-Up Song|La Canción de Guardar
+Deus Criou o Mundo|God Created the World|Dios Creó el Mundo
+A Arca de Noé|Noah's Ark|El Arca de Noé
+Davi e o Gigante|David and the Giant|David y el Gigante
+Jonas e o Grande Peixe|Jonah and the Big Fish|Jonás y el Gran Pez
+Daniel e os Leões|Daniel and the Lions|Daniel y los Leones
+O Nascimento de Jesus|The Birth of Jesus|El Nacimiento de Jesús
+Jesus Acalma a Tempestade|Jesus Calms the Storm|Jesús Calma la Tormenta
+A Ovelhinha Perdida|The Lost Little Sheep|La Ovejita Perdida
+# ---------------- Música ----------------
+Escolha uma música para aprender a tocar!|Choose a song to learn to play!|¡Elige una canción para aprender a tocar!
+Tocar livre|Free play|Tocar libre
+🎹 Tocar livre|🎹 Free play|🎹 Tocar libre
+👂 Ouvir|👂 Listen|👂 Escuchar
+🎯 Aprender|🎯 Learn|🎯 Aprender
+Toque na tecla que está brilhando!|Tap the key that's shining!|¡Toca la tecla que brilla!
+Escadinha|Little Stairs|Escalerita
+Pãozinho Quente|Hot Cross Buns|Panecillos Calientes
+Brilha Brilha Estrelinha|Twinkle Twinkle Little Star|Estrellita, ¿Dónde Estás?
+O Carneirinho|Mary Had a Little Lamb|María Tenía un Corderito
+Barquinho|Lightly Row|Barquito
+Ao Luar|Au Clair de la Lune|Al Claro de Luna
+Rema Rema|Row, Row, Row Your Boat|Rema, Rema
+Frei Martinho|Frère Jacques|Martinillo
+Ponte de Londres|London Bridge|El Puente de Londres
+O Fazendeiro|Old MacDonald|El Granjero
+Ode à Alegria|Ode to Joy|Himno de la Alegría
+Bate o Sino|Jingle Bells|Cascabel
+Canção de Ninar|Lullaby|Canción de Cuna
+Esse Velhinho|This Old Man|Este Viejito
+Uau! Você tocou a música todinha!|Wow! You played the whole song!|¡Guau! ¡Tocaste toda la canción!
+Parabéns! Você é um músico!|Well done! You're a musician!|¡Felicidades! ¡Eres un músico!
+Que lindo! Você aprendeu a música!|How lovely! You learned the song!|¡Qué lindo! ¡Aprendiste la canción!
+# ---------------- Jogos de lógica e linguagem ----------------
+Quadrado Mágico|Magic Square|Cuadrado Mágico
+Balança|Scale|Balanza
+Setas|Arrows|Flechas
+Da Turma|Odd One Out|¿Cuál no va?
+Detetive|Detective|Detective
+Palavras|Words|Palabras
+🔳 Quadrado Mágico|🔳 Magic Square|🔳 Cuadrado Mágico
+⚖️ Balança|⚖️ Scale|⚖️ Balanza
+🧭 Siga as Setas|🧭 Follow the Arrows|🧭 Sigue las Flechas
+🗂️ Qual Não É da Turma?|🗂️ Which One Doesn't Belong?|🗂️ ¿Cuál No Pertenece?
+🕵️ Detetive|🕵️ Detective|🕵️ Detective
+🗣️ Palavras em Inglês|🗣️ English Words|🗣️ Palabras en Inglés
+Olhe as linhas! Qual figura falta no cantinho?|Look at the rows! Which picture is missing in the corner?|¡Mira las filas! ¿Qué figura falta en la esquina?
+Qual figura falta?|Which picture is missing?|¿Qué figura falta?
+O robô anda seguindo as setas. Onde ele vai chegar?|The robot follows the arrows. Where will it end up?|El robot sigue las flechas. ¿Adónde va a llegar?
+Siga as setas! Onde o robô chega?|Follow the arrows! Where does the robot end up?|¡Sigue las flechas! ¿Adónde llega el robot?
+Três são da mesma turma. Qual não é da turma?|Three belong together. Which one doesn't belong?|Tres son del mismo grupo. ¿Cuál no pertenece?
+Qual não é da turma?|Which one doesn't belong?|¿Cuál no pertenece?
+Todas as maçãs pesam igual. Para que lado a balança vai descer?|All apples weigh the same. Which side will go down?|Todas las manzanas pesan igual. ¿Hacia qué lado bajará la balanza?
+Quantas maçãs eu coloco do outro lado para a balança ficar retinha?|How many apples do I put on the other side to balance the scale?|¿Cuántas manzanas pongo del otro lado para que la balanza quede derecha?

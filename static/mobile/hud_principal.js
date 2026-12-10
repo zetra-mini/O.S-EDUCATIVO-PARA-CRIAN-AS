@@ -1556,6 +1556,11 @@
     async function speak(text, options = {}) {
       pararTodosAudiosESpeech();
       const thisSpeechId = ++currentSpeechId;
+      // IDIOMA: fala no idioma escolhido (dicionário / memória / IA com memória). Em português não faz nada.
+      if (text && window.LumiIdioma && LumiIdioma.atual() !== 'pt' && !options.jaTraduzido) {
+        try { text = await LumiIdioma.traduzirTexto(String(text)); } catch (e) {}
+        if (thisSpeechId !== currentSpeechId) return; // outra fala começou enquanto traduzia
+      }
       isJarvisSpeaking = true;
 
       if (document.getElementById('subtitle-bar')) {
@@ -1694,14 +1699,15 @@
 
       const utter = new SpeechSynthesisUtterance(text);
       window._activeUtterance = utter; // Previne GC prematuro no Chromium
-      utter.lang = 'pt-BR';
+      const langFala = (window.LumiIdioma && LumiIdioma.fala()) || 'pt-BR';
+      utter.lang = langFala;
       utter.volume = 1.0;
       utter.rate = 1.0;
       utter.pitch = 1.05;
 
       const isFemale = /thalita|francisca|leticia|sulafat|aoede|kore/i.test(chosenProfile);
       const voices = window.speechSynthesis.getVoices() || [];
-      const ptVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      const ptVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langFala.slice(0, 2).toLowerCase()));
 
       let best = null;
       if (isFemale) {
@@ -1942,6 +1948,12 @@
       // Guarda o nome para a próxima abertura (antes do servidor responder Lumi já chama pelo nome certo)
       try { if (data.config && data.config.child_name) localStorage.setItem('child_name', String(data.config.child_name)); } catch (e) {}
       aplicarAparencia(data.config);
+      // Idioma escolhido pelos pais / na tela de boas-vindas (vale para tela, voz e IA)
+      if (window.LumiIdioma && data.config) {
+        LumiIdioma.definirNome(data.config.child_name || '');
+        if (data.config.idioma && data.config.idioma !== LumiIdioma.atual()) LumiIdioma.definir(data.config.idioma);
+      }
+      if (data.config && data.config.boas_vindas_ok === false && window.LumiBoasVindas) LumiBoasVindas.abrir();
       appState.voice_profiles = data.voice_profiles || {};
       if (data.config && data.config.voice_profile) {
         localStorage.setItem('jarvis_voice_profile', data.config.voice_profile);
@@ -2296,7 +2308,7 @@
       if (SpeechRec) {
         try {
           const rec = new SpeechRec();
-          rec.lang = 'pt-BR';
+          rec.lang = (window.LumiIdioma && LumiIdioma.fala()) || 'pt-BR';
           rec.interimResults = true;
           rec.continuous = false; // Fecha assim que o usuário para de falar!
           recognitionObj = rec;
@@ -2737,6 +2749,8 @@
 
         speak(replyText, {
           fast: true,
+          // o servidor já mandou no idioma certo (não traduz de novo)
+          jaTraduzido: !!(window.LumiIdioma && data.idioma_resposta === LumiIdioma.atual()),
           onEnd: () => {
             if (speakWaves) speakWaves.style.display = 'none';
             resetVoiceToIdle();
@@ -12741,7 +12755,25 @@
     let modoDinoAtivo = 'escavacao'; // 'escavacao' ou 'museu'
     let ferramentaDinoAtiva = 'martelo'; // 'martelo', 'pincel', 'lupa'
 
+    // Mais dinossauros (lista única em dinos_dados.js): os sem foto usam desenho original
+    (function () {
+      if (!window.LumiDinos) return;
+      const ICONES = { teropode: '🦖', raptor: '🦖', sauropode: '🦕', ceratopsio: '🦏', estegossauro: '🦕', anquilossauro: '🛡️',
+        hadrossauro: '🦆', pterossauro: '🦅', marinho: '🌊', paquicefalossauro: '⛑️' };
+      const DIETA = { 'Carnívoro': 'Carnívoro', 'Herbívoro': 'Herbívoro', 'Peixes': 'Pescador', 'Onívoro': 'Come de tudo', 'Insetos': 'Come insetos' };
+      const ja = new Set(BANCO_DINOSSAUROS.map(d => d.id));
+      LumiDinos.lista.forEach(d => {
+        if (ja.has(d.id)) return;
+        BANCO_DINOSSAUROS.push({
+          id: d.id, nome: d.nome, rotulo: d.nome, icon: ICONES[d.tipo] || '🦖', img: LumiDinos.imagem(d),
+          periodo: `${d.periodo} (${d.milhoes} mi anos)`, dieta: DIETA[d.dieta] || d.dieta, tamanho: d.tamanho,
+          curiosidade: d.curiosidade
+        });
+      });
+    })();
+
     function getDinoImgSrc(filename) {
+      if (String(filename || '').indexOf('data:') === 0) return filename; // desenho original (SVG)
       return (window.location.protocol === 'file:')
         ? `images/dinossauros/${filename}`
         : `/static/images/dinossauros/${filename}`;
@@ -12807,7 +12839,7 @@
               </div>
             ` : ''}
 
-            <!-- LISTA DOS 8 DINOSSAUROS EM CARDS VERTICAIS -->
+            <!-- LISTA DE TODOS OS DINOSSAUROS EM CARDS VERTICAIS -->
             <div style="display:flex; flex-direction:column; gap:4px; overflow-y:auto; flex:1; padding-right:2px; scrollbar-width:thin;">
               ${BANCO_DINOSSAUROS.map((item, idx) => {
                 const isSel = idx === dinoIdx;

@@ -17,6 +17,7 @@
  *   5. pausa dos pais (almoço / jantar)                    9500
  *   6. aviso de bateria                                    9600
  *   7. trava de missão obrigatória                         99990
+ *   7b. tela de boas-vindas (primeiro uso)                 99995
  *   8. ALARME / AVISO DOS PAIS (sempre visível)            2147483600
  *   9. pop-up do topo (tempo liberado, missão aprovada)    2147483647
  */
@@ -28,6 +29,7 @@ html.kid-app #kid-aviso-missao { z-index: 9000 !important; }
 #remote-pause-screen { z-index: 9500 !important; }
 #battery-alert-banner { z-index: 9600 !important; }
 html.kid-app #kid-missao-trava { z-index: 99990 !important; }
+#lumi-boas-vindas { z-index: 99995 !important; }
 #routine-alarm-modal { z-index: 2147483600 !important; }
 #jarvis-alerta-topo { z-index: 2147483647 !important; }
 

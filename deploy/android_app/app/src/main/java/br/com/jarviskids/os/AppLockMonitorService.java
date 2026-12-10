@@ -535,8 +535,9 @@ public class AppLockMonitorService extends Service {
                 ? new Notification.Builder(this, CANAL)
                 : new Notification.Builder(this);
         return b.setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle("🛡️ Proteção JARVIS ativa")
-                .setContentText("Configurações e lojas protegidas com PIN dos pais")
+                .setContentTitle(Idioma.t(this, "🛡️ Proteção Lumi ativa", "🛡️ Lumi protection on", "🛡️ Protección Lumi activa"))
+                .setContentText(Idioma.t(this, "Configurações e lojas protegidas com PIN dos pais",
+                        "Settings and stores protected with the parents' PIN", "Ajustes y tiendas protegidos con el PIN de los padres"))
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();

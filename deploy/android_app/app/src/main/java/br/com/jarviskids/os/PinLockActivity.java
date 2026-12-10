@@ -75,7 +75,8 @@ public class PinLockActivity extends Activity {
         root.addView(titulo);
 
         TextView sub = new TextView(this);
-        sub.setText(nomeApp + "\nDigite o PIN dos pais para liberar por 5 minutos");
+        sub.setText(nomeApp + "\n" + Idioma.t(this, "Digite o PIN dos pais para liberar por 5 minutos",
+                "Enter the parents' PIN to unlock for 5 minutes", "Escribe el PIN de los padres para desbloquear por 5 minutos"));
         sub.setTextColor(Color.parseColor("#94A3B8"));
         sub.setTextSize(14);
         sub.setGravity(Gravity.CENTER);
@@ -137,7 +138,7 @@ public class PinLockActivity extends Activity {
         root.addView(grid);
 
         Button btnVoltar = new Button(this);
-        btnVoltar.setText("⬅ Voltar para o JARVIS");
+        btnVoltar.setText(Idioma.t(this, "⬅ Voltar para o Lumi", "⬅ Back to Lumi", "⬅ Volver a Lumi"));
         btnVoltar.setTextColor(Color.WHITE);
         btnVoltar.setTextSize(15);
         btnVoltar.setTypeface(null, Typeface.BOLD);
@@ -209,7 +210,8 @@ public class PinLockActivity extends Activity {
                 if (ok) {
                     AppLockMonitorService.liberarTemporariamente(5 * 60 * 1000L);
                     AppLockMonitorService.marcarUsoEmManutencao();
-                    Toast.makeText(PinLockActivity.this, "🔓 Liberado para os pais (trava volta automaticamente ao sair).", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(PinLockActivity.this, Idioma.t(PinLockActivity.this, "🔓 Liberado para os pais (trava volta automaticamente ao sair).",
+                            "🔓 Unlocked for parents (locks again when you leave).", "🔓 Desbloqueado para los padres (se bloquea al salir)."), Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
                     vibrarErro();

@@ -155,8 +155,9 @@ public class ParentMonitorService extends Service {
                 ? new Notification.Builder(this, CHANNEL_MONITOR)
                 : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_launcher_pais)
-                .setContentTitle("Lumi Pais ativo")
-                .setContentText("Monitorando " + (nome != null && !nome.isEmpty() ? nome : "aparelho da crianca"))
+                .setContentTitle(Idioma.t(this, "Lumi Pais ativo", "Lumi Pais on", "Lumi Pais activo"))
+                .setContentText(Idioma.t(this, "Monitorando ", "Watching ", "Monitoreando ")
+                        + (nome != null && !nome.isEmpty() ? nome : Idioma.t(this, "aparelho da criança", "child's device", "dispositivo del niño")))
                 .setOngoing(true)
                 .setContentIntent(pi);
         return b.build();

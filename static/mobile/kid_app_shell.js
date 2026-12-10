@@ -57,6 +57,13 @@
         { id: 'kid_trenzinho', kid: 'trenzinho', nome: 'Trenzinho', emoji: '🚂' },
         { id: 'kid_liga_pontos', kid: 'liga_pontos', nome: 'Liga-Pontos', emoji: '⭐' },
         { id: 'kid_memoria_num', kid: 'memoria_numeros', nome: 'Pares', emoji: '🃏' },
+        // 3ª página: jogos de lógica (kid_jogos_logica.js)
+        { id: 'kid_matriz', kid: 'matriz', nome: 'Quadrado Mágico', emoji: '🔳' },
+        { id: 'kid_balanca', kid: 'balanca', nome: 'Balança', emoji: '⚖️' },
+        { id: 'kid_setas', kid: 'setas', nome: 'Setas', emoji: '🧭' },
+        { id: 'kid_turma', kid: 'turma', nome: 'Da Turma', emoji: '🗂️' },
+        { id: 'kid_detetive', kid: 'detetive', nome: 'Detetive', emoji: '🕵️' },
+        { id: 'kid_onde_mora', kid: 'onde_mora', nome: 'Onde Mora?', emoji: '🏡' },
         { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true }
       ] },
     { id: 'descobrir', nome: 'Descobrir', emoji: '🌍', cor: '#16a34a', escura: '#15803d', fala: 'Vamos descobrir o mundo!',

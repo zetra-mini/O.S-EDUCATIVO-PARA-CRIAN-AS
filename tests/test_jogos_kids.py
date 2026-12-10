@@ -66,15 +66,17 @@ class TestJogosClassicosKids(unittest.TestCase):
         reg4 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_xadrez.js")))
         reg5 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_apps.js")))
         reg6 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_brincar.js")))
+        reg7 = set(re.findall(r"K\.registrar\('([a-z0-9_]+)'", ler("static", "mobile", "kid_jogos_logica.js")))
         self.assertEqual(
             (reg1 & reg2) | (reg1 & reg3) | (reg2 & reg3)
             | (reg4 & (reg1 | reg2 | reg3))
             | (reg5 & (reg1 | reg2 | reg3 | reg4))
-            | (reg6 & (reg1 | reg2 | reg3 | reg4 | reg5)),
+            | (reg6 & (reg1 | reg2 | reg3 | reg4 | reg5))
+            | (reg7 & (reg1 | reg2 | reg3 | reg4 | reg5 | reg6)),
             set(),
         )
         usados = set(re.findall(r"kid:\s*'([a-z0-9_]+)'", shell))
-        self.assertEqual(usados - (reg1 | reg2 | reg3 | reg4 | reg5 | reg6), set())
+        self.assertEqual(usados - (reg1 | reg2 | reg3 | reg4 | reg5 | reg6 | reg7), set())
         # deNovo nao deve fechar e reabrir o modal no mesmo tick
         self.assertNotIn("chamar('voltarTelaModal'); K.abrir(", g3)
 

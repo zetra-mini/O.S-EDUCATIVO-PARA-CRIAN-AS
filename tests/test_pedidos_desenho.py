@@ -83,9 +83,11 @@ class TestMaisQuinzeDosPais(unittest.TestCase):
         import run_server as rs
         self.rs = rs
         self.antes = dict(rs.media_mgr._load_usage())
-        self.cfg = {k: rs.brain.config.get(k) for k in ("require_book_before_media", "media_daily_minutes")}
+        self.cfg = {k: rs.brain.config.get(k) for k in ("require_book_before_media", "media_daily_minutes", "leitura_libera_sessao")}
         rs.brain.config["require_book_before_media"] = True
         rs.brain.config["media_daily_minutes"] = 25
+        # estes testes são do "+15" dos pais: sem a sessão por leitura (que depende da hora do dia)
+        rs.brain.config["leitura_libera_sessao"] = False
 
     def tearDown(self):
         self.rs.media_mgr._save_usage(self.antes)
