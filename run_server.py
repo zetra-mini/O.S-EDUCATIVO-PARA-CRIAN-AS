@@ -125,6 +125,7 @@ from escuta_jarvis import obter_audio_tts_em_cache
 
 app = Microdot()
 brain = JarvisBrain()
+from nome_crianca import personalizar_json  # noqa: E402
 media_mgr = MediaTimeManager(brain, database=db)
 apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
 
@@ -323,8 +324,14 @@ def get_local_ip() -> str:
 
 def json_response(data: Any, status_code: int = 200) -> Response:
     """Helper ultraleve para respostas JSON com serialização compacta e permissões de mídia seguras."""
+    corpo = json.dumps(data, ensure_ascii=False)
+    # Lumi chama a criança pelo nome do Painel, nunca pelo padrão "Estrela" (ver nome_crianca.py)
+    try:
+        corpo = personalizar_json(corpo, brain.name)
+    except Exception:
+        falha_ignorada()
     return Response(
-        body=json.dumps(data, ensure_ascii=False),
+        body=corpo,
         status_code=status_code,
         headers={
             "Content-Type": "application/json; charset=utf-8",
@@ -966,7 +973,10 @@ def api_state(request: Request):
                 "media_end_time": brain.config.get("media_end_time", "17:00"),
                 "media_daily_minutes": brain.config.get("media_daily_minutes", 25),
                 "require_book_before_media": brain.config.get("require_book_before_media", True),
-                "book_difficulty_step": int(brain.config.get("book_difficulty_step", 1) or 1),
+                "book_difficulty_step": int(brain.config.get("book_difficulty_step", 1) if brain.config.get("book_difficulty_step") is not None else 1),
+                "leitura_libera_sessao": bool(brain.config.get("leitura_libera_sessao", True)),
+                "leitura_sessao_minutos": int(brain.config.get("leitura_sessao_minutos", 15) or 15),
+                "leitura_sessoes_max_dia": int(brain.config.get("leitura_sessoes_max_dia", 3) if brain.config.get("leitura_sessoes_max_dia") is not None else 3),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
                 "mascote": brain.config.get("mascote", "robo") if brain.config.get("mascote") in MASCOTES else "robo",
                 "tema_cor": brain.config.get("tema_cor", "azul") if brain.config.get("tema_cor") in TEMAS_COR else "azul",
@@ -1412,7 +1422,7 @@ def api_mensagens_marcar_aberta(request: Request):
         "msg_id": msg_id,
         "horario": datetime.now().strftime("%H:%M:%S"),
         "timestamp": time.time(),
-        "status": "Assistido pelo Estrela",
+        "status": f"Assistido por {brain.name}",
         "recompensa": 1
     }
     return json_response(res)
@@ -1727,7 +1737,7 @@ def api_comando_interpretar(request: Request):
         return json_response({
             "ok": True,
             "intencao": "conversa",
-            "resposta_voz": "Sim, Estrela! Estou aqui pronto para te ouvir! O que você quer fazer agora?",
+            "resposta_voz": f"Sim, {brain.name}! Estou aqui pronto para te ouvir! O que você quer fazer agora?",
             "acao_frontend": "nenhuma",
             "dados": {},
         })
@@ -1898,6 +1908,9 @@ def api_config(request: Request):
         "media_daily_minutes",
         "require_book_before_media",
         "book_difficulty_step",
+        "leitura_libera_sessao",
+        "leitura_sessao_minutos",
+        "leitura_sessoes_max_dia",
         "jogos_avancados",
         "mascote",
         "tema_cor",
@@ -1953,6 +1966,16 @@ def api_config(request: Request):
             brain.config["book_difficulty_step"] = max(0, min(3, int(brain.config["book_difficulty_step"])))
         except (TypeError, ValueError):
             brain.config["book_difficulty_step"] = 1
+    # livro lido libera nova sessão: minutos (5–60) e máximo por dia (0–10)
+    if "leitura_libera_sessao" in brain.config:
+        v = brain.config["leitura_libera_sessao"]
+        brain.config["leitura_libera_sessao"] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)
+    for chave, padrao, minimo, maximo in (("leitura_sessao_minutos", 15, 5, 60), ("leitura_sessoes_max_dia", 3, 0, 10)):
+        if chave in brain.config:
+            try:
+                brain.config[chave] = max(minimo, min(maximo, int(brain.config[chave])))
+            except (TypeError, ValueError):
+                brain.config[chave] = padrao
 
     if "gemini_api_key" in data and str(data["gemini_api_key"]).strip():
         brain.config["gemini_api_key"] = str(data["gemini_api_key"]).strip()
@@ -1981,7 +2004,10 @@ def api_config(request: Request):
     cfg_resp["has_gemini_key"] = bool(brain.get_effective_gemini_key())
     cfg_resp["has_openai_key"] = bool(brain.get_effective_openai_key())
     cfg_resp["has_groq_key"] = bool(brain.get_effective_groq_key())
-    return json_response({"ok": True, "config": cfg_resp})
+    return json_response({"ok": True, "config": cfg_resp, "geo": {
+        "cidade": weather_mgr.cidade, "estado": weather_mgr.estado, "pais": weather_mgr.pais,
+        "encontrada": bool(getattr(weather_mgr, "geo_encontrada", True)),
+    }})
 
 
 # ==============================================================================
@@ -2007,7 +2033,27 @@ def api_book_finished(request: Request):
         )
     except Exception:
         falha_ignorada()
-    return json_response({"ok": True, "books_read_today": count})
+    ganhos = int(getattr(media_mgr, "ultima_sessao_ganha_lendo", 0) or 0)
+    media_mgr.ultima_sessao_ganha_lendo = 0
+    if ganhos > 0:
+        # o livro lido liberou a próxima sessão de desenho
+        _disparar_alerta_overlay(
+            "📚 Você ganhou mais desenho!",
+            f"Parabéns, {brain.name}! Você leu e ganhou {ganhos} minutos de desenho. Toque em Assistir!",
+            cor="#22c55e",
+            tipo="tempo_liberado",
+        )
+        try:
+            eventos_mgr.registrar(
+                "SESSAO_POR_LEITURA",
+                "📚 Desenho liberado pela leitura",
+                f"{brain.name} leu a meta de livros e ganhou {ganhos} minutos de desenho.",
+                aba_destino="status",
+                dados={"minutos": ganhos, "books_read_today": count},
+            )
+        except Exception:
+            falha_ignorada()
+    return json_response({"ok": True, "books_read_today": count, "sessao_ganha_minutos": ganhos})
 
 
 def _colecoes_ocultas() -> list:
@@ -2644,11 +2690,11 @@ def api_remote_alarme(request: Request):
     msg = data.get("mensagem", "")
 
     mensagens_padrao = {
-        "dente": "Hora de escovar os dentinhos, Estrela! Deixe o sorriso de superestrela bem brilhante!",
+        "dente": f"Hora de escovar os dentinhos, {brain.name}! Deixe o sorriso de superestrela bem brilhante!",
         "brinquedos": "Operação Quarto Limpo! Hora de guardar todos os brinquedos no baú!",
         "almoco": "Hora do Almoço das Estrelas! Vamos comer comidinha gostosa e saudável para carregar a bateria!",
-        "dormir": "Hora de dormir, Estrela! Vamos descansar os olhinhos e sonhar com grandes aventuras!",
-        "personalizado": msg or "Atenção Estrela! O papai e a mamãe têm um recado especial de rotina para você!"
+        "dormir": f"Hora de dormir, {brain.name}! Vamos descansar os olhinhos e sonhar com grandes aventuras!",
+        "personalizado": msg or f"Atenção, {brain.name}! O papai e a mamãe têm um recado especial de rotina para você!"
     }
     texto_final = msg if (tipo == "personalizado" and msg) else mensagens_padrao.get(tipo, mensagens_padrao["dente"])
 

@@ -427,6 +427,42 @@ class JarvisBrain:
 
         return False
 
+    _NUMEROS_BRILHO = {
+        "dez": 10, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "cinqüenta": 50,
+        "metade": 50, "sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100,
+    }
+
+    def _comando_brilho(self, texto: str):
+        """Reconhece pedidos de brilho da tela. Devolve a resposta com acao_frontend 'ajustar_brilho' (nivel 10–100)."""
+        t = (texto or "").lower()
+        if not re.search(r"\b(brilho|luminosidade|claridade|luz da tela|tela mais escura|tela mais clara)\b", t):
+            return None
+        nivel = None
+        m = re.search(r"(\d{1,3})\s*(?:%|por\s*cento|porcento)?", t)
+        if m:
+            nivel = int(m.group(1))
+        else:
+            for palavra, valor in self._NUMEROS_BRILHO.items():
+                if re.search(r"\b" + palavra + r"\b", t):
+                    nivel = valor
+                    break
+        if nivel is None:
+            if re.search(r"\b(aument|clare|sobe|subir|suba|mais clar|m[aá]xim)", t):
+                nivel = 100
+            elif re.search(r"\b(baix|diminu|abaix|escure|menos|mais escur|m[ií]nim)", t):
+                nivel = 30
+            else:
+                return None
+        nivel = max(10, min(100, int(round(nivel / 10.0) * 10)))
+        reply = f"Pronto, {self.name}! Deixei o brilho da tela em {nivel} por cento."
+        return {
+            "ok": True,
+            "intencao": "ajustar_brilho",
+            "resposta_voz": reply,
+            "acao_frontend": "ajustar_brilho",
+            "dados": {"nivel": nivel},
+        }
+
     def interpret_command(self, user_text: str) -> dict:
         """
         Interpreta a intenção do comando de voz da criança:
@@ -442,6 +478,11 @@ class JarvisBrain:
         ).strip()
         if not clean_text:
             clean_text = text_lower
+
+        # 0a. Brilho da tela por voz ("Lumi, brilho 30 por cento", "baixa a luminosidade")
+        comando_brilho = self._comando_brilho(clean_text)
+        if comando_brilho:
+            return comando_brilho
 
         # 0. COMANDOS DE UTILIDADE IMEDIATA DO SISTEMA (Relógio, Clima Exato, Moedas)
         if any(w in clean_text for w in ["que horas", "que horas sao", "horas agora", "horario agora"]):
@@ -804,7 +845,7 @@ class JarvisBrain:
                 from economia_fichas import token_mgr
                 status = token_mgr.obter_status_pote()
                 saldo = status.get("saldo", 0)
-                reply = f"Bip bip! Estrela, você tem {saldo} moedas brilhantes guardadas no seu Pote do Tesouro! Vamos ver as recompensas na loja?"
+                reply = f"Bip bip! {self.name}, você tem {saldo} moedas brilhantes guardadas no seu Pote do Tesouro! Vamos ver as recompensas na loja?"
                 return {
                     "ok": True,
                     "intencao": "tesouro",
@@ -817,7 +858,7 @@ class JarvisBrain:
 
         # 15. Escovar os dentes
         if any(w in clean_text for w in ["dente", "dentes", "escova", "escovar"]):
-            reply = "Missão Dente Brilhante ativada, Estrela! Pegue a sua escovinha que o cronômetro de 2 minutos vai começar agora! Vamos deixar o sorriso brilhando!"
+            reply = f"Missão Dente Brilhante ativada, {self.name}! Pegue a sua escovinha que o cronômetro de 2 minutos vai começar agora! Vamos deixar o sorriso brilhando!"
             return {
                 "ok": True,
                 "intencao": "dente",
@@ -991,7 +1032,7 @@ class JarvisBrain:
         # 18. Jogar / Brincar geral (Apenas se nenhum jogo específico acima foi detectado)
         termos_gerais = ["jogar", "jogo", "brincar", "brincadeira", "jogos", "todos os jogos", "menu de jogos", "lista de jogos"]
         if any(w in clean_text for w in termos_gerais):
-            reply = "Eba! Adoro brincar com você, Estrela! Abrindo a lista de todos os jogos incríveis!"
+            reply = f"Eba! Adoro brincar com você, {self.name}! Abrindo a lista de todos os jogos incríveis!"
             return {
                 "ok": True,
                 "intencao": "jogos",

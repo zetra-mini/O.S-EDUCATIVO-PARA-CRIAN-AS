@@ -100,9 +100,19 @@
     setInterval(aplicarFiltroCircadianoNoturno, 60000);
     window.addEventListener('DOMContentLoaded', aplicarFiltroCircadianoNoturno);
 
+    // NOME DA CRIANÇA: use SEMPRE nomeDaCrianca() (nunca escreva "Estrela" direto na fala)
+    function nomeDaCrianca() {
+      let n = '';
+      try { n = (appState && appState.config && appState.config.child_name) || ''; } catch (e) {}
+      if (!n) { try { n = localStorage.getItem('child_name') || ''; } catch (e) {} }
+      n = String(n || '').trim();
+      return n && !/super her|pequeno inventor|^\s*campe[ãa]o\s*$|^\s*superestrela\s*$/i.test(n) ? n : 'Estrela';
+    }
+    window.nomeDaCrianca = nomeDaCrianca;
+
     let appState = {
       config: {
-        child_name: 'Estrela',
+        child_name: (function () { try { return localStorage.getItem('child_name') || ''; } catch (e) { return ''; } })(),
         active_provider: 'gemini',
         voice_profile: 'jarvis_antonio',
         voice_enabled: true,
@@ -315,7 +325,7 @@
         if (eyesHappy) eyesHappy.style.display = 'none';
       }, 1400);
 
-      speak(`Nhac! Adoro ${nome}! Bateria recarregada, ${appState.config.child_name || 'Estrela'}!`);
+      speak(`Nhac! Adoro ${nome}! Bateria recarregada, ${nomeDaCrianca()}!`);
     }
 
     // ALIMENTAÇÃO RÁPIDA (BOTÃO DO CENTRO NA COZINHA)
@@ -362,7 +372,7 @@
         if (eyesSleep) eyesSleep.style.display = 'block';
         if (eyeL) eyeL.style.display = 'none';
         if (eyeR) eyeR.style.display = 'none';
-        mostrarFalaPou('🌙 Zzz... Modo de recarga ativo. Bons sonhos, Estrela!');
+        mostrarFalaPou('🌙 Zzz... Modo de recarga ativo. Bons sonhos, ' + nomeDaCrianca() + '!');
         tocarSomClick();
       } else {
         if (stage) stage.style.filter = 'none';
@@ -370,7 +380,7 @@
         if (eyesSleep) eyesSleep.style.display = 'none';
         if (eyeL) eyeL.style.display = 'block';
         if (eyeR) eyeR.style.display = 'block';
-        mostrarFalaPou('☀️ Sistemas online! Bom dia, Estrela! Pronto para aprender!');
+        mostrarFalaPou('☀️ Sistemas online! Bom dia, ' + nomeDaCrianca() + '! Pronto para aprender!');
         tocarSomClick();
       }
 
@@ -440,8 +450,8 @@
       }, 1400);
 
       soltarCoracoes();
-      mostrarFalaPou('⚽ Bip bip! Que jogada incrível, Estrela!');
-      speak('Bip bip! Boa cabeceada de bola, Estrela! Você é um craque!');
+      mostrarFalaPou('⚽ Bip bip! Que jogada incrível, ' + nomeDaCrianca() + '!');
+      speak('Bip bip! Boa cabeceada de bola, ' + nomeDaCrianca() + '! Você é um craque!');
 
       fetch('/api/pet/brincar', {
         method: 'POST',
@@ -1762,7 +1772,7 @@
       setTimeout(() => playTone(659, 140), 140);
       setTimeout(() => playTone(784, 180), 280);
       setTimeout(() => playTone(1046, 400), 460);
-      speak(`Parabéns, ${appState.config.child_name || 'Estrela'}! Você conquistou a Armadura Mágica Completa! Você é uma verdadeira superestrela!`);
+      speak(`Parabéns, ${nomeDaCrianca()}! Você conquistou a Armadura Mágica Completa! Você é uma verdadeira superestrela!`);
     }
 
     function checkNightMode(serverNightMode) {
@@ -1791,6 +1801,32 @@
     // MONITOR INTELIGENTE DE BATERIA DO NETBOOK / NOTEBOOK COM ALERTAS DE VOZ
     // =========================================================================
     let estadoBateriaAnterior = { carregando: true, porcentagem: 100, avisou20: false, avisou10: false };
+
+    // Aviso de bateria: aparece, fala e some sozinho (toque também fecha). Não fica preso na tela.
+    let bateriaBannerTimer = null;
+    function mostrarAvisoBateria(texto, tipo, ms) {
+      const banner = document.getElementById('battery-alert-banner');
+      const txt = document.getElementById('battery-alert-text');
+      if (!banner || !txt) return;
+      txt.textContent = texto;
+      const verde = tipo === 'carregando';
+      banner.style.background = verde ? 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)' : 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+      banner.style.borderColor = verde ? '#bbf7d0' : '#fecaca';
+      banner.style.boxShadow = verde ? '0 0 18px rgba(34,197,94,0.6)' : '0 0 25px rgba(239,68,68,0.7)';
+      const ic = banner.firstElementChild;
+      if (ic) ic.textContent = verde ? '🔌⚡' : '⚠️⚡';
+      banner.style.display = 'flex';
+      banner.style.cursor = 'pointer';
+      banner.onclick = esconderAvisoBateria;
+      clearTimeout(bateriaBannerTimer);
+      bateriaBannerTimer = setTimeout(esconderAvisoBateria, ms || 10000);
+    }
+    function esconderAvisoBateria() {
+      clearTimeout(bateriaBannerTimer);
+      const banner = document.getElementById('battery-alert-banner');
+      if (banner) banner.style.display = 'none';
+    }
+    window.mostrarAvisoBateria = mostrarAvisoBateria;
 
     function atualizarMonitorBateria(bat) {
       if (window.AndroidOS && typeof window.AndroidOS.getNivelBateria === 'function') {
@@ -1827,7 +1863,7 @@
       const val = document.getElementById('top-battery-val');
       const banner = document.getElementById('battery-alert-banner');
       const bannerText = document.getElementById('battery-alert-text');
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       if (!bat.presente) {
         if (badge) badge.style.display = 'none';
@@ -1849,7 +1885,7 @@
       if (!estadoBateriaAnterior.carregando && bat.carregando) {
         estadoBateriaAnterior.avisou20 = false;
         estadoBateriaAnterior.avisou10 = false;
-        if (banner) banner.style.display = 'none';
+        mostrarAvisoBateria(`Carregando! Bateria em ${bat.porcentagem}%`, 'carregando', 4000);
         playTone(880, 200);
         mostrarFalaPou('⚡ Carregador conectado! Propulsores recarregando com sucesso!');
         speak(`Muito bem, ${childName}! O carregador foi conectado na tomada! Minha energia está sendo restaurada!`);
@@ -1860,19 +1896,13 @@
         if (bat.porcentagem <= 10 && !estadoBateriaAnterior.avisou10) {
           estadoBateriaAnterior.avisou10 = true;
           estadoBateriaAnterior.avisou20 = true;
-          if (banner && bannerText) {
-            bannerText.textContent = `Atenção urgente! Bateria em ${bat.porcentagem}%! Coloque o carregador na tomada agora!`;
-            banner.style.display = 'flex';
-          }
+          mostrarAvisoBateria(`Atenção urgente! Bateria em ${bat.porcentagem}%! Coloque o carregador na tomada agora!`, 'critica', 12000);
           playTone(330, 350);
           mostrarFalaPou(`⚠️ Bateria crítica (${bat.porcentagem}%)! Chame o papai para ligar na tomada!`);
           speak(`Atenção urgente, ${childName}! Meus propulsores estão quase sem energia, com apenas ${bat.porcentagem}% de bateria! Por favor, chame o papai ou a mamãe agora para colocar o meu carregador na tomada antes que eu desligue!`);
         } else if (bat.porcentagem <= 20 && !estadoBateriaAnterior.avisou20) {
           estadoBateriaAnterior.avisou20 = true;
-          if (banner && bannerText) {
-            bannerText.textContent = `Atenção! Bateria em ${bat.porcentagem}%! Chame o papai ou a mamãe para colocar o carregador!`;
-            banner.style.display = 'flex';
-          }
+          mostrarAvisoBateria(`Atenção! Bateria em ${bat.porcentagem}%! Chame o papai ou a mamãe para colocar o carregador!`, 'fraca', 10000);
           playTone(440, 250);
           mostrarFalaPou(`🔋 Bateria fraca (${bat.porcentagem}%)! Chame o papai para ligar o carregador!`);
           speak(`Atenção, ${childName}! Meus propulsores estão com pouca energia, restam apenas ${bat.porcentagem}% de bateria! Chame o papai ou a mamãe para colocar o meu carregador na tomada, por favor!`);
@@ -1909,6 +1939,8 @@
       const res = await fetch('/api/state');
       const data = await res.json();
       appState.config = data.config;
+      // Guarda o nome para a próxima abertura (antes do servidor responder Lumi já chama pelo nome certo)
+      try { if (data.config && data.config.child_name) localStorage.setItem('child_name', String(data.config.child_name)); } catch (e) {}
       aplicarAparencia(data.config);
       appState.voice_profiles = data.voice_profiles || {};
       if (data.config && data.config.voice_profile) {
@@ -2648,10 +2680,10 @@
       // 24. CORTESIA
       else if (/boa noite/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = `Boa noite, super ${appState.config.child_name || 'Estrela'}! Durma bem e tenha lindos sonhos!`;
+        replyLocal = `Boa noite, super ${nomeDaCrianca()}! Durma bem e tenha lindos sonhos!`;
       } else if (/bom dia/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = `Bom dia, ${appState.config.child_name || 'Estrela'}! Hoje será um dia incrível e cheio de aventuras!`;
+        replyLocal = `Bom dia, ${nomeDaCrianca()}! Hoje será um dia incrível e cheio de aventuras!`;
       }
       // 25. APENAS SE NENHUM JOGO ESPECÍFICO ACIMA FOI MENCIONADO: Menu Geral de Jogos
       else if (/(^|\s)(jogos|jogo|jogar|brincar|brincadeira|brincadeiras|atividades)($|\s)/i.test(cleanSpoken) || 
@@ -2694,7 +2726,7 @@
           executarAcaoFrontendImediata(data.acao_frontend, data.dados || {});
         }
 
-        const replyText = data.resposta_voz || data.reply || "Sim, Estrela!";
+        const replyText = data.resposta_voz || data.reply || "Sim, " + nomeDaCrianca() + "!";
 
         // ESTADO: FALANDO!
         setVoiceVisualState('speaking');
@@ -2734,6 +2766,7 @@
       if (!acao || acao === 'nenhuma') return;
       try {
         closeModal(false);
+        if (acao === 'ajustar_brilho') { aplicarBrilhoTela(dados && dados.nivel); return; }
         if (acao === 'abrir_clima') openWeatherSeasonsModal();
         else if (acao === 'abrir_loja') abrirLojaTesouro();
         else if (acao === 'missao_dente') iniciarMissaoDente();
@@ -2782,6 +2815,37 @@
         console.warn('Erro ao executar acao frontend:', err);
       }
     }
+
+    // Brilho da tela (comando de voz): no celular usa o brilho da janela; no PC, um véu escuro por cima
+    function aplicarBrilhoTela(nivel, salvar = true) {
+      const n = Math.max(10, Math.min(100, Number(nivel) || 100));
+      let nativo = false;
+      try {
+        if (window.AndroidOS && !window.AndroidOS.ehNavegadorPc && typeof window.AndroidOS.ajustarBrilho === 'function') {
+          window.AndroidOS.ajustarBrilho(n / 100);
+          nativo = true;
+        }
+      } catch (e) {}
+      let veu = document.getElementById('lumi-veu-brilho');
+      if (!nativo && n < 100) {
+        if (!veu) {
+          veu = document.createElement('div');
+          veu.id = 'lumi-veu-brilho';
+          veu.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000;pointer-events:none;z-index:2147483000;';
+          document.body.appendChild(veu);
+        }
+        veu.style.opacity = String(Math.min(0.85, (100 - n) / 100));
+      } else if (veu) {
+        veu.remove();
+      }
+      if (salvar) { try { localStorage.setItem('lumi_brilho_tela', String(n)); } catch (e) {} }
+    }
+    window.aplicarBrilhoTela = aplicarBrilhoTela;
+    // Ao abrir o app, volta o brilho que a criança/pais pediram por último
+    try {
+      const salvo = parseInt(localStorage.getItem('lumi_brilho_tela') || '', 10);
+      if (salvo >= 10 && salvo < 100) setTimeout(() => aplicarBrilhoTela(salvo, false), 600);
+    } catch (e) {}
 
     async function askQuickPrompt(questionText) {
       if (voiceState === 'speaking' || voiceState === 'processing') return;
@@ -3012,7 +3076,7 @@
     function dispararCelebracaoEmocaoAcerto(manual = false) {
       playCelebrationFanfare();
       dispararChuvaCoracoes(50);
-      const crianca = appState.config.child_name || 'Estrela';
+      const crianca = nomeDaCrianca();
       speak(`Sensacional, super ${crianca}! Você fez a carinha perfeita de ${emoDesafioAtual.nome}! Ganhou 2 moedas de ouro!`);
       showToast('🌟 Desafio Concluído! +2 Moedas de Ouro!');
 
@@ -3391,7 +3455,7 @@
             if (guide) guide.style.display = 'none';
             playSfxSuccess();
             addStar(1);
-            speak(`Sensacional, ${appState.config.child_name || 'Estrela'}! Você traçou a letrinha ${currentTraceChar} perfeitamente!`);
+            speak(`Sensacional, ${nomeDaCrianca()}! Você traçou a letrinha ${currentTraceChar} perfeitamente!`);
             const title = document.getElementById('trace-title-msg');
             if (title) title.innerHTML = `🌟 PARABÉNS! Letrinha <span style="color:#22c55e;">${currentTraceChar}</span> traçada com sucesso! Ganhou +1 Estrela!`;
           }
@@ -3910,7 +3974,7 @@
       const agora = Date.now();
       if (agora - ultimoMomentoVozBiblioteca > 90000) {
         ultimoMomentoVozBiblioteca = agora;
-        speak(`Biblioteca de Virtudes do ${appState.config.child_name || 'Estrela'}!`);
+        speak(`Biblioteca de Virtudes do ${nomeDaCrianca()}!`);
       }
       pushModalScreen('📚 BIBLIOTECA MÁGICA — DESENVOLVIMENTO PESSOAL & VIRTUDES', async (body) => {
         paginaLivrosAtual = 1;
@@ -4083,7 +4147,7 @@
     function abrirGeradorHistoriaModal() {
       pushModalScreen('✨ GERADOR DE HISTÓRIAS COM Lumi', (body) => {
         playTone(587, 100);
-        const childName = appState.config.child_name || 'Estrela';
+        const childName = nomeDaCrianca();
 
         const virtudes = [
           { id: 'resiliencia', nome: '🌟 Resiliência & Persistência', desc: 'Aprender que errar nos faz crescer e tentar de novo com amor!' },
@@ -4127,7 +4191,7 @@
 
     async function executarGeracaoHistoria(temaId) {
       const body = document.getElementById('modal-body');
-      const childName = appState.config.child_name || 'Estrela';
+      const childName = nomeDaCrianca();
 
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px; gap:18px; text-align:center;">
@@ -4269,7 +4333,7 @@
     // TELA DE VITÓRIA & CELEBRAÇÃO DA HISTÓRIA (100% PENSADA PARA CRIANÇAS DE 4 ANOS)
     function concluirLivroComCelebracao(body, bookIdx) {
       const book = appState.books[bookIdx];
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       // 1. Resposta imediata em 0ms: efeitos sonoros, confetes e estrelas
       playCelebrationFanfare();
@@ -4801,7 +4865,7 @@
 
     function openFingerCounting() {
       const body = openModal('🖐️ CONTAR DE 1 A 10 COM AS MÃOZINHAS');
-      speak(`Vamos aprender a contar com os dedinhos das mãos, ${appState.config.child_name || 'Estrela'}! Toque nos dedinhos ou em um número!`);
+      speak(`Vamos aprender a contar com os dedinhos das mãos, ${nomeDaCrianca()}! Toque nos dedinhos ou em um número!`);
 
       body.innerHTML = `
         <!-- ESTRUTURA LATERAL OTIMIZADA PARA TELAS 1024x600 NETBOOK ACER ONE -->
@@ -5630,7 +5694,7 @@
           ctx.font = 'bold 20px sans-serif';
           ctx.fillStyle = '#22c55e';
           ctx.textAlign = 'center';
-          ctx.fillText('👍 Legal, Estrela!', overlay.width / 2, 32);
+          ctx.fillText('👍 Legal, ' + nomeDaCrianca() + '!', overlay.width / 2, 32);
           dispararGestoAfetivo('joinha');
         } else if (ultimoGestoDetectado === 'paz') {
           ctx.font = 'bold 20px sans-serif';
@@ -5960,7 +6024,7 @@
       if (step > 10) {
         stopCountingSong();
         playCelebrationFanfare();
-        speak(`Sensacional, super ${appState.config.child_name || 'Estrela'}! Você contou de um até dez com todos os dedinhos levantados! Ganhou uma estrela!`);
+        speak(`Sensacional, super ${nomeDaCrianca()}! Você contou de um até dez com todos os dedinhos levantados! Ganhou uma estrela!`);
         addStarReward(1);
         return;
       }
@@ -5997,7 +6061,7 @@
 
     function openLanguagesAcademy() {
       const body = openModal('🌍 IDIOMAS MÁGICOS — ENGLISH & ESPAÑOL');
-      speak(`Welcome, ${appState.config.child_name || 'Estrela'}! Vamos aprender palavras mágicas em Inglês e Espanhol!`);
+      speak(`Welcome, ${nomeDaCrianca()}! Vamos aprender palavras mágicas em Inglês e Espanhol!`);
 
       body.innerHTML = `
         <!-- BARRA SUPERIOR UNIFICADA DE IDIOMAS (DESIGN LIMPO STARK) -->
@@ -6443,7 +6507,7 @@
           if (idx >= word.length) {
             addStar(1);
             document.getElementById('typing-word').innerHTML = `🌟 ${word} 🌟`;
-            speak(`Parabéns, ${appState.config.child_name || 'Estrela'}! Você digitou ${word} certinho!`);
+            speak(`Parabéns, ${nomeDaCrianca()}! Você digitou ${word} certinho!`);
             setTimeout(() => {
               word = TECH_WORDS_POOL[Math.floor(Math.random() * TECH_WORDS_POOL.length)];
               idx = 0;
@@ -6603,7 +6667,7 @@
               playTone(523, 100);
               setTimeout(() => playTone(659, 100), 100);
               setTimeout(() => playTone(784, 180), 200);
-              speak(`Nham nham nham! Que delícia! Obrigado, ${appState.config.child_name || 'Estrela'}!`);
+              speak(`Nham nham nham! Que delícia! Obrigado, ${nomeDaCrianca()}!`);
               advance();
             } else {
               // Retorna suavemente
@@ -6634,7 +6698,7 @@
           addStar(1);
           phase = 1; hits = 0;
           if (inst) inst.innerHTML = '🏆 Fera do Mouse! Você ganhou +1 Estrela!';
-          speak(`Parabéns, ${appState.config.child_name || 'Estrela'}! Você dominou o mouse e o touchpad perfeitamente!`);
+          speak(`Parabéns, ${nomeDaCrianca()}! Você dominou o mouse e o touchpad perfeitamente!`);
         }
         spawn();
       }
@@ -6729,7 +6793,7 @@
             setTimeout(() => playTone(659, 100), 100);
             setTimeout(() => playTone(784, 180), 200);
             addStar(1);
-            speak(`Uau, ${appState.config.child_name || 'Estrela'}! O foguete subiu até a estrela! Agora Fase 2: gire a rodinha para BAIXO!`);
+            speak(`Uau, ${nomeDaCrianca()}! O foguete subiu até a estrela! Agora Fase 2: gire a rodinha para BAIXO!`);
             
             setTimeout(() => {
               wheelPhase = 2;
@@ -6773,7 +6837,7 @@
             inst.innerHTML = '🏆 FERA DA RODINHA DO MOUSE! Parabéns!';
             inst.style.color = '#4ade80';
             vehicle.textContent = '💎';
-            speak(`Sensacional, ${appState.config.child_name || 'Estrela'}! Você dominou o scroll para cima e para baixo!`);
+            speak(`Sensacional, ${nomeDaCrianca()}! Você dominou o scroll para cima e para baixo!`);
           }
         }
       }
@@ -7307,7 +7371,7 @@
             if (melodyIdx >= activeMelody.notes.length) {
               addStar(1);
               updateSkyPrompt(`🏆 Parabéns! Você tocou "${activeMelody.title}" todinha!`, '#34d399');
-              speak(`Muito bem, ${appState.config.child_name || 'Estrela'}! Você tocou a música todinha como um verdadeiro maestro!`);
+              speak(`Muito bem, ${nomeDaCrianca()}! Você tocou a música todinha como um verdadeiro maestro!`);
               activeMelody = null;
               highlightKey(null);
             } else {
@@ -7516,7 +7580,7 @@
 
         setTimeout(() => {
           addStar(1);
-          speak(`Que melodia incrível você inventou, ${appState.config.child_name || 'Estrela'}! Ganhou +1 Estrela!`);
+          speak(`Que melodia incrível você inventou, ${nomeDaCrianca()}! Ganhou +1 Estrela!`);
         }, recordedNotes.length * 380 + 400);
       };
 
@@ -7560,10 +7624,7 @@
     function cinemaNativoDisponivel() {
       return !!(window.AndroidOS && typeof window.AndroidOS.iniciarCinema === 'function');
     }
-    function cinemaNomeCrianca() {
-      const n = appState.config && appState.config.child_name;
-      return n && !/super her|pequeno inventor|^\s*campe[ãa]o\s*$|^\s*superestrela\s*$/i.test(n) ? n : 'Estrela';
-    }
+    function cinemaNomeCrianca() { return nomeDaCrianca(); }
     function cinemaMinutos(seg) {
       const m = Math.ceil(Math.max(0, seg) / 60);
       return m <= 1 ? '1 minutinho' : `${m} minutinhos`;
@@ -7609,6 +7670,21 @@
       const jaAberto = shield && shield.classList.contains('open');
       if (shield) shield.classList.add('open');
       if (jaAberto) return;
+      // Entrada no histórico: o voltar do Android fecha esta tela em vez de sair do app
+      try { history.pushState({ kidPage: 'shield' }, ''); } catch (e) {}
+      // Se ler livrinho ainda pode ganhar mais desenho hoje, a tela diz isso (e não "amanhã tem mais")
+      try {
+        const subEl = document.getElementById('cinema-shield-sub');
+        const perm = (appState && appState.media_permission) || {};
+        if (subEl) subEl.textContent = (perm.reason === 'need_book' && perm.proxima_sessao_minutos)
+          ? `Leia uma historinha para ganhar mais ${perm.proxima_sessao_minutos} minutos de desenho!`
+          : 'Você cumpriu o combinado. Amanhã tem mais!';
+        loadState(false).then(() => {
+          const p2 = (appState && appState.media_permission) || {};
+          if (subEl && p2.reason === 'need_book' && p2.proxima_sessao_minutos)
+            subEl.textContent = `Leia uma historinha para ganhar mais ${p2.proxima_sessao_minutos} minutos de desenho!`;
+        }).catch(() => {});
+      } catch (e) {}
       playTone(330, 250);
       setTimeout(() => playTone(220, 350), 280);
       const fala = `O desenho acabou, ${cinemaNomeCrianca()}! Parabéns por cumprir o combinado. Vamos brincar de outra coisa?`;
@@ -7616,6 +7692,22 @@
       if (opts.falarDepoisMs) setTimeout(() => speak(fala), opts.falarDepoisMs);
       else speak(fala);
     }
+
+    // Seta de voltar (e o voltar do Android) na tela "o desenho acabou": volta para a sala da Lumi
+    function fecharShieldCinema() {
+      const shield = document.getElementById('cinema-shield');
+      if (shield) shield.classList.remove('open');
+      playTone(523, 80);
+    }
+    window.fecharShieldCinema = fecharShieldCinema;
+    function shieldCinemaAberto() {
+      const shield = document.getElementById('cinema-shield');
+      return !!(shield && shield.classList.contains('open'));
+    }
+    window.shieldCinemaAberto = shieldCinemaAberto;
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'Escape' || e.key === 'Backspace') && shieldCinemaAberto()) { e.preventDefault(); fecharShieldCinema(); }
+    });
 
     function closeShieldAndGoBooks() {
       const shield = document.getElementById('cinema-shield');
@@ -7924,7 +8016,7 @@
       playTone(523, 100);
       pratoItensSelecionados = [];
       abaAlimentoAtiva = 'proteina';
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       speak(`Boas-vindas ao Prato das Superestrelas, ${childName}! Escolha os alimentos ao lado para colocar no seu prato e ganhar moedas de ouro!`);
 
@@ -7934,7 +8026,7 @@
     }
 
     function renderizarTelaPrato(body) {
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       // Agrupa alimentos no prato
       const gruposNoPrato = {
@@ -8093,7 +8185,7 @@
     }
 
     async function avaliarPratoFinal() {
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
       if (!pratoItensSelecionados.length) {
         speak(`Coloque alguns alimentos gostosos no prato primeiro, ${childName}!`);
         return;
@@ -8121,7 +8213,7 @@
           falaBox.innerHTML = `🏆 <span style="color:#fde047; font-weight:900;">PRATO DE SUPER CAMPEÃO!</span> +3 Moedas 🪙 e +2 Estrelas ⭐!`;
         }
         speak(msg);
-        mostrarFalaPou(`🌈 Uau, Estrela! Prato perfeito com todos os grupos nutritivos! (+3 Moedas!)`);
+        mostrarFalaPou(`🌈 Uau, ${nomeDaCrianca()}! Prato perfeito com todos os grupos nutritivos! (+3 Moedas!)`);
       } else if (grupos.size >= 3) {
         playTone(659, 150);
         addStarReward(1);
@@ -8145,7 +8237,7 @@
 
     function openPersonalHygieneGame() {
       playTone(587, 100);
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       speak(`Boas-vindas à Academia de Higiene Pessoal, ${childName}! Cuidar do corpo, lavar as mãos, escovar os dentes e tomar banho são os superpoderes dos verdadeiros estrelas! Escolha uma missão para começar!`);
 
@@ -8155,7 +8247,7 @@
     }
 
     function renderizarMenuHigiene(body) {
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:16px; max-width:960px; margin:0 auto; padding-bottom:14px;">
@@ -8224,7 +8316,7 @@
     function iniciarMissaoLavarMaos() {
       pushModalScreen('🧼 MISSÃO: LAVAR AS MÃOS', (body) => {
         playTone(523, 100);
-        const childName = (appState.config && appState.config.child_name) || 'Estrela';
+        const childName = nomeDaCrianca();
 
         speak(`Missão: Lavar as Mãos! Toque no sabão e depois nos monstrinhos de germes para mandar todos embora com água e espuma!`);
 
@@ -8299,7 +8391,7 @@
     function iniciarMissaoEscovarDentes() {
       pushModalScreen('🪥 MISSÃO: ESCOVAR OS DENTES', (body) => {
         playTone(587, 100);
-        const childName = (appState.config && appState.config.child_name) || 'Estrela';
+        const childName = nomeDaCrianca();
 
         speak(`Missão: Escovação Mágica dos Dentinhos! Toque nas partes dos dentes para fazer o movimento de trenzinho e vassourinha!`);
 
@@ -8367,7 +8459,7 @@
     function iniciarMissaoSuperBanho() {
       pushModalScreen('🚿 MISSÃO: BANHO DAS ESTRELAS', (body) => {
         playTone(523, 100);
-        const childName = (appState.config && appState.config.child_name) || 'Estrela';
+        const childName = nomeDaCrianca();
 
         speak(`Missão: Super Banho das Estrelas! Toque nas etapas para ligar a água morna, passar sabonete, lavar o cabelo e secar os pezinhos!`);
 
@@ -8436,7 +8528,7 @@
     function iniciarMissaoUnhasCabelo() {
       pushModalScreen('✂️ MISSÃO: UNHAS & CABELO', (body) => {
         playTone(523, 100);
-        const childName = (appState.config && appState.config.child_name) || 'Estrela';
+        const childName = nomeDaCrianca();
 
         speak(`Missão: Unhas Limpinhas e Penteado Caprichado! Cuidar das unhas e do cabelo deixa você estiloso e saudável!`);
 
@@ -8997,7 +9089,7 @@
 
     function openTalkModal() {
       const body = openModal('🐶 CONVERSAR COM O LUCKY (Lumi)');
-      speak(`Au au! Olá, ${appState.config.child_name || 'Estrela'}! Eu sou o Lucky, seu cachorrinho robô! Toque no microfone para falar comigo ou escolha uma brincadeira!`);
+      speak(`Au au! Olá, ${nomeDaCrianca()}! Eu sou o Lucky, seu cachorrinho robô! Toque no microfone para falar comigo ou escolha uma brincadeira!`);
 
       body.innerHTML = `
         <div style="background:#0a192f; border:3px solid #38bdf8; border-radius:18px; padding:12px 18px; font-size:clamp(0.98rem, 1.8vw, 1.25rem); font-weight:800; text-align:center; margin-bottom:12px; min-height:48px; max-height:105px; overflow-y:auto; word-break:break-word; line-height:1.35; display:flex; align-items:center; justify-content:center; scrollbar-width:thin;" id="jarvis-talk-reply">
@@ -9883,7 +9975,7 @@
       palavraSurpresaAtiva = false;
       pushModalScreen('🗣️ FONOAUDIOLOGIA & DICÇÃO', (body) => {
         playTone(523, 90);
-        speak(`Boas-vindas à Academia de Fala e Dicção, ${appState.config.child_name || 'Estrela'}! Vamos treinar a boquinha e falar palavras incríveis! Clique no botão roxo se quiser que Lumi escolha uma palavra nova para você!`);
+        speak(`Boas-vindas à Academia de Fala e Dicção, ${nomeDaCrianca()}! Vamos treinar a boquinha e falar palavras incríveis! Clique no botão roxo se quiser que Lumi escolha uma palavra nova para você!`);
         renderSpeechTrainingBody(body);
       }, true);
     }
@@ -10051,7 +10143,7 @@
       palavraSurpresaAtiva = true;
 
       const item = lista[indiceDiccaoAtual];
-      const nomeCriança = appState.config.child_name || 'Estrela';
+      const nomeCriança = nomeDaCrianca();
       const palavraNatural = (item.silabas && abaDiccaoAtiva !== 'travalinguas')
         ? item.silabas.join('')
         : item.palavra.replace(/\s*-\s*/g, '');
@@ -10094,7 +10186,7 @@
       if (eyesHappy) eyesHappy.style.display = 'block';
 
       showToast(`🌟 Sensacional! Pronúncia de "${palavraAlvo}" Nota 10! +5 Moedas!`);
-      speak(`Sensacional, ${appState.config.child_name || 'Estrela'}! Sua pronúncia e dicção ficaram perfeitas! Você ganhou duas moedas de herói!`);
+      speak(`Sensacional, ${nomeDaCrianca()}! Sua pronúncia e dicção ficaram perfeitas! Você ganhou duas moedas de herói!`);
 
       try {
         await fetch('/api/fichas/bonificar', {
@@ -10135,7 +10227,7 @@
     async function openWeatherSeasonsModal() {
       playTone(587, 100);
       pushModalScreen('🌤️ CLIMA, GEOGRAFIA & AS 4 ESTAÇÕES', async (body) => {
-        const childName = appState.config.child_name || 'Estrela';
+        const childName = nomeDaCrianca();
 
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:16px;">
@@ -10451,7 +10543,7 @@
     }
 
     function falarGeografiaNovamente() {
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
       const c = window._lastClimaGeo || {};
       const cid = c.cidade || (appState.config && appState.config.geo_cidade) || 'São Paulo';
       const est = c.estado || (appState.config && appState.config.geo_estado) || 'São Paulo';
@@ -10461,7 +10553,7 @@
     }
 
     function tocarEstacaoAno(nomeEstacao) {
-      const childName = appState.config.child_name || 'Estrela';
+      const childName = nomeDaCrianca();
       const box = document.getElementById('estacao-explicacao-box');
 
       const explicacoes = {
@@ -10674,7 +10766,7 @@
       playTone(587, 120);
       setTimeout(() => playTone(880, 160), 120);
       resetInactivityTimer();
-      speak(`Olá, ${appState.config.child_name || 'Estrela'}! O que vamos explorar hoje?`);
+      speak(`Olá, ${nomeDaCrianca()}! O que vamos explorar hoje?`);
     }
 
     function voltarAoMascoteCentral() {
@@ -10708,7 +10800,7 @@
     function openSolarSystemGame() {
       pushModalScreen('🪐 SISTEMA SOLAR & PLANETAS DO UNIVERSO', (body) => {
         playTone(587, 100);
-        speak(`Aperte os cintos, astronauta ${appState.config.child_name || 'Estrela'}! Lumi está no comando da nossa nave espacial! Vamos explorar os planetas do Sistema Solar!`);
+        speak(`Aperte os cintos, astronauta ${nomeDaCrianca()}! Lumi está no comando da nossa nave espacial! Vamos explorar os planetas do Sistema Solar!`);
         renderSolarSystemBody(body);
       }, true);
     }
@@ -10981,7 +11073,7 @@
     function ouvirCuriosidadeSolar() {
       const p = BANCO_SISTEMA_SOLAR[corpoSolarIdx];
       playTone(659, 100);
-      speak(`Atenção, ${appState.config.child_name || 'Estrela'}! Pousamos em ${p.nome}! ${p.desc}`);
+      speak(`Atenção, ${nomeDaCrianca()}! Pousamos em ${p.nome}! ${p.desc}`);
     }
 
     function iniciarQuizSolar() {
@@ -11018,7 +11110,7 @@
       if (escolha === correta) {
         playCelebrationFanfare();
         dispararChuvaCoracoes(50);
-        speak(`Excelente resposta, astronauta ${appState.config.child_name || 'Estrela'}! Você acertou na mosca! É ${correta}! Ganhou 5 moedas espaciais!`);
+        speak(`Excelente resposta, astronauta ${nomeDaCrianca()}! Você acertou na mosca! É ${correta}! Ganhou 5 moedas espaciais!`);
         showToast('🌟 Resposta Correta! +5 Moedas do Tesouro!');
         
         const pEl = document.getElementById('pote-fichas-val');
@@ -11076,7 +11168,7 @@
     function openAnimalSoundsGame() {
       pushModalScreen('🦁 REINO ANIMAL & SONS DA NATUREZA', (body) => {
         playTone(523, 100);
-        speak(`Boas-vindas à Expedição dos Bichos, biólogo ${appState.config.child_name || 'Estrela'}! Escolha um animal para ouvir o som e aprender sobre a natureza!`);
+        speak(`Boas-vindas à Expedição dos Bichos, biólogo ${nomeDaCrianca()}! Escolha um animal para ouvir o som e aprender sobre a natureza!`);
         renderAnimalSoundsBody(body);
       }, true);
     }
@@ -11389,7 +11481,7 @@
     function openMagicClockGame() {
       pushModalScreen('⏰ O RELÓGIO MÁGICO DO TEMPO & HORAS', (body) => {
         playTone(587, 100);
-        speak(`Boas-vindas ao Relógio Mágico, ${appState.config.child_name || 'Estrela'}! Clique nos números do relógio para mudar a hora e ver o dia virar noite!`);
+        speak(`Boas-vindas ao Relógio Mágico, ${nomeDaCrianca()}! Clique nos números do relógio para mudar a hora e ver o dia virar noite!`);
         renderMagicClockBody(body);
       }, true);
     }
@@ -11603,7 +11695,7 @@
       const bgAudio = document.getElementById('audio-timer-young-love');
       if (bgAudio) { bgAudio.currentTime = 0; bgAudio.play().catch(() => {}); }
 
-      speak(`Desafio dos 30 segundos ativado, ${appState.config.child_name || 'Estrela'}! Missão: guarde 3 brinquedos ou dê 5 pulos bem altos antes do tempo acabar! Valendo!`);
+      speak(`Desafio dos 30 segundos ativado, ${nomeDaCrianca()}! Missão: guarde 3 brinquedos ou dê 5 pulos bem altos antes do tempo acabar! Valendo!`);
 
       box.innerHTML = `
         <div style="font-size:1.15rem; font-weight:900; color:#fdba74;">⚡ DESAFIO DOS 30 SEGUNDOS DO HERÓI!</div>
@@ -11698,7 +11790,7 @@
       errosDetetiveEncontrados = [];
       pushModalScreen('🕵️ DETETIVE STARK: JOGO DOS 7 ERROS', (body) => {
         playTone(523, 100);
-        speak(`Atenção, super detetive ${appState.config.child_name || 'Estrela'}! Abra bem os olhinhos de águia! Encontre os 7 detalhes diferentes na cena da direita!`);
+        speak(`Atenção, super detetive ${nomeDaCrianca()}! Abra bem os olhinhos de águia! Encontre os 7 detalhes diferentes na cena da direita!`);
         renderDetectiveErrorsBody(body);
       }, true);
     }
@@ -11793,7 +11885,7 @@
       if (errosDetetiveEncontrados.length >= 7) {
         playCelebrationFanfare();
         dispararChuvaCoracoes(70);
-        speak(`Incrível, super detetive ${appState.config.child_name || 'Estrela'}! Você usou seus olhos de águia e encontrou todos os 7 erros! Ganhou 2 moedas de ouro!`);
+        speak(`Incrível, super detetive ${nomeDaCrianca()}! Você usou seus olhos de águia e encontrou todos os 7 erros! Ganhou 2 moedas de ouro!`);
         showToast('🏆 Missão Cumprida! +10 Moedas de Ouro!');
         
         // Bonificação imediata no pote visual (0ms)
@@ -11843,7 +11935,7 @@
     function openScienceLabGame() {
       pushModalScreen('🔬 LABORATÓRIO DE MISTURAS & CIÊNCIAS', (body) => {
         playTone(659, 100);
-        speak(`Boas-vindas ao Laboratório Científico, cientista ${appState.config.child_name || 'Estrela'}! Vamos misturar poções mágicas, criar a erupção do vulcão e brincar com ímãs!`);
+        speak(`Boas-vindas ao Laboratório Científico, cientista ${nomeDaCrianca()}! Vamos misturar poções mágicas, criar a erupção do vulcão e brincar com ímãs!`);
         renderScienceLabBody(body);
       }, true);
     }
@@ -12170,7 +12262,7 @@
       if (desafioCaldeiraoAtual && receita.nome.includes(desafioCaldeiraoAtual.toUpperCase())) {
         setTimeout(() => {
           playCelebrationFanfare();
-          speak(`Sensacional, super cientista ${appState.config.child_name || 'Estrela'}! Você completou o Desafio do Mago e criou a cor ${receita.nome}! Ganhou moedas bônus!`);
+          speak(`Sensacional, super cientista ${nomeDaCrianca()}! Você completou o Desafio do Mago e criou a cor ${receita.nome}! Ganhou moedas bônus!`);
           showToast('🌟 Desafio do Mago Cumprido! +10 Moedas!');
         }, 1200);
         desafioCaldeiraoAtual = null;
@@ -12255,7 +12347,7 @@
         banner.style.color = '#fde047';
         banner.textContent = txt;
       }
-      speak(`Atenção, Mago ${appState.config.child_name || 'Estrela'}! O seu desafio é misturar duas poções para criar a cor ${desafioCaldeiraoAtual}! Quais cores você vai misturar?`);
+      speak(`Atenção, Mago ${nomeDaCrianca()}! O seu desafio é misturar duas poções para criar a cor ${desafioCaldeiraoAtual}! Quais cores você vai misturar?`);
     }
 
     function renderExperimentoVulcao() {
@@ -12465,7 +12557,7 @@
       posPecaXadrez = { r: 2, c: 2 };
       pushModalScreen('♟️ ACADEMIA DE XADREZ', (body) => {
         playTone(523, 100);
-        speak(`Boas-vindas ao Reino do Xadrez, ${appState.config.child_name || 'Estrela'}! Clique nas estrelinhas verdes para ver a peça se mover pelo tabuleiro!`);
+        speak(`Boas-vindas ao Reino do Xadrez, ${nomeDaCrianca()}! Clique nas estrelinhas verdes para ver a peça se mover pelo tabuleiro!`);
         renderChessAcademyBody(body);
       }, true);
     }
@@ -12609,7 +12701,7 @@
     function concluirDesafioXadrez() {
       playCelebrationFanfare();
       dispararChuvaCoracoes(50);
-      speak(`Xeque-mate no tédio, mestre do xadrez ${appState.config.child_name || 'Estrela'}! Você aprendeu as jogadas certas e ganhou 5 moedas reais!`);
+      speak(`Xeque-mate no tédio, mestre do xadrez ${nomeDaCrianca()}! Você aprendeu as jogadas certas e ganhou 5 moedas reais!`);
       showToast('♟️ Mestre do Xadrez! +2 Moedas!');
       const pEl = document.getElementById('pote-fichas-val');
       if (pEl) pEl.textContent = parseInt(pEl.textContent || '0') + 2;
@@ -12661,7 +12753,7 @@
       ferramentaDinoAtiva = 'martelo';
       pushModalScreen('🦖 PARQUE DOS DINOSSAUROS & MUSEU STARK', (body) => {
         playTone(440, 100);
-        speak(`Atenção, paleontólogo ${appState.config.child_name || 'Estrela'}! Escolha sua ferramenta de escavação e desenterre os ossos para reconstruir o dinossauro no museu!`);
+        speak(`Atenção, paleontólogo ${nomeDaCrianca()}! Escolha sua ferramenta de escavação e desenterre os ossos para reconstruir o dinossauro no museu!`);
         renderDinosaurFossilsBody(body);
       }, true);
     }
@@ -12899,7 +12991,7 @@
         playCelebrationFanfare();
         dispararChuvaCoracoes(60);
         const d = BANCO_DINOSSAUROS[dinoIdx];
-        speak(`Incrível, super paleontólogo ${appState.config.child_name || 'Estrela'}! Você restaurou o esqueleto fóssil do ${d.nome}! Ele agora está vivo na galeria do museu! Ganhou 2 moedas de ouro!`);
+        speak(`Incrível, super paleontólogo ${nomeDaCrianca()}! Você restaurou o esqueleto fóssil do ${d.nome}! Ele agora está vivo na galeria do museu! Ganhou 2 moedas de ouro!`);
         showToast('🦖 Fóssil 100% Restaurado! +10 Moedas!');
 
         // Bonificação imediata no pote (0ms)
@@ -13135,7 +13227,7 @@
     function openMathMasterGame() {
       pushModalScreen('🧮 MATEMÁTICA DIVERTIDA COM DEDINHOS (+, -, ×, ÷)', (body) => {
         playTone(523, 100);
-        speak(`Boas-vindas ao Laboratório de Matemática, ${appState.config.child_name || 'Estrela'}! Vamos aprender a somar, diminuir e contar nos dedinhos das mãos!`);
+        speak(`Boas-vindas ao Laboratório de Matemática, ${nomeDaCrianca()}! Vamos aprender a somar, diminuir e contar nos dedinhos das mãos!`);
         mathOpAtual = 'soma';
         mathAcertosContador = 0;
         mathVisualMode = 'dedinhos';
@@ -13762,7 +13854,7 @@
         playTone(523, 100);
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(784, 150), 200);
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Motores roncando, ${crianca}! Use as setas ou toque na pista para desviar dos cones, pegar moedas e acelerar com o Nitro Turbo!`);
         renderTurboRacingBody(body);
       }, true, () => encerrarCorridaTurbo());
@@ -14278,7 +14370,7 @@
       playCelebrationFanfare();
       dispararChuvaCoracoes(60);
 
-      const crianca = appState.config.child_name || 'Estrela';
+      const crianca = nomeDaCrianca();
       speak(`Sensacional, super ${crianca}! Você cruzou a linha de chegada em primeiro lugar e conquistou o Grande Troféu! Ganhou 3 moedas de ouro!`);
       showToast('🏆 GRANDE PRÊMIO CONQUISTADO! +3 MOEDAS!');
 
@@ -14337,7 +14429,7 @@
         playTone(523, 100);
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(784, 150), 200);
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Sistemas de tiro armados, ${crianca}! Mova a nave com as setas ou deslize na tela, destrua os drones alienígenas e dispare o Turbo Laser!`);
         renderGalacticDefenderBody(body);
       }, true, () => encerrarDefensorGalactico());
@@ -14867,7 +14959,7 @@
         playTone(523, 100);
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(784, 150), 200);
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Reator quântico energizado, ${crianca}! Rebata a esfera na base magnética, destrua os blocos de vibranium e colete power-ups turbo!`);
         renderArkanoidBody(body);
       }, true, () => encerrarReatorArkanoid());
@@ -15410,7 +15502,7 @@
         playTone(523, 100);
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(784, 150), 200);
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Propulsores ativados, ${crianca}! Toque na tela para voar contra a gravidade, passe pelos portais e pegue os anéis turbo!`);
         renderJetpackBody(body);
       }, true, () => encerrarJetpackStark());
@@ -15882,7 +15974,7 @@
         playTone(523, 100);
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(784, 150), 200);
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Circuito quântico conectado, ${crianca}! Use as setas para guiar a corrente de luz, absorva os núcleos e ative o Turbo Sprint!`);
         renderNeonSnakeBody(body);
       }, true, () => encerrarCircuitoNeon());
@@ -16503,7 +16595,7 @@
       const opcoes = embaralhadas.slice(0, 4);
       formasAlvoAtual = opcoes[Math.floor(Math.random() * opcoes.length)];
 
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
       const promptFala = `Toque no ${formasAlvoAtual.forma} ${formasAlvoAtual.cor}!`;
 
       stage.innerHTML = `
@@ -16925,7 +17017,7 @@
           body: JSON.stringify({ quantidade: 10, motivo: 'tangram_concluido' })
         }).catch(() => null);
 
-        const crianca = appState.config.child_name || 'Estrela';
+        const crianca = nomeDaCrianca();
         speak(`Sensacional, super ${crianca}! Você encaixou todas as 7 peças do Tangram! Ganhou 10 moedas de ouro!`);
       }
     }
@@ -17543,7 +17635,7 @@
         });
         atualizarAcessorioVisual(null);
         showToast('Robô Lumi agora está sem nenhum acessório!');
-        speak(`Prontinho, ${appState.config.child_name || 'Estrela'}! Tirei todos os acessórios de Lumi!`);
+        speak(`Prontinho, ${nomeDaCrianca()}! Tirei todos os acessórios de Lumi!`);
         carregarConteudoAbaLoja();
       } catch (e) {}
     }
@@ -17638,7 +17730,7 @@
           const tEl = document.getElementById('jarvis-eat-title');
           if (tEl) tEl.textContent = '🔋 100% CARREGADO & PRONTO!';
 
-          speak(`Huuuum! Bateria recarregada a 100%! Que super energia gostosa, ${appState.config.child_name || 'Estrela'}! Meus circuitos estão no máximo!`);
+          speak(`Huuuum! Bateria recarregada a 100%! Que super energia gostosa, ${nomeDaCrianca()}! Meus circuitos estão no máximo!`);
         }, 1100);
 
         // 3. Finaliza animação e remove overlay
@@ -17681,7 +17773,7 @@
           if (d.comida || d.tipo === 'comida') {
             await animarJarvisComendoConsumivel(itemId, nome, icone);
           } else {
-            speak(`Uau, ${appState.config.child_name || 'Estrela'}! Eu adorei o ${nome}! Ficou incrível em mim!`);
+            speak(`Uau, ${nomeDaCrianca()}! Eu adorei o ${nome}! Ficou incrível em mim!`);
           }
           await carregarConteudoAbaLoja();
         } else {
@@ -17703,7 +17795,7 @@
           playTone(784, 160);
           showToast(d.mensagem);
           atualizarAcessorioVisual(d.acessorio_atual);
-          speak(`Prontinho, Estrela! Já vesti o ${nome}! O que achou?`);
+          speak(`Prontinho, ${nomeDaCrianca()}! Já vesti o ${nome}! O que achou?`);
           await carregarConteudoAbaLoja();
         }
       } catch (e) {}
@@ -17721,7 +17813,7 @@
           playTone(523, 140);
           showToast(d.mensagem);
           atualizarAcessorioVisual(null);
-          speak(`Tirei o ${nome} e guardei no meu armário, Estrela!`);
+          speak(`Tirei o ${nome} e guardei no meu armário, ${nomeDaCrianca()}!`);
           await carregarConteudoAbaLoja();
         }
       } catch (e) {}
@@ -17779,13 +17871,16 @@
             ultimaMsgNotificadaId = msg.id;
             playTone(659, 150);
             const quem = msg.remetente || 'papai';
-            if (tipo === 'video') {
-              speak(`Estrela! O ${quem} enviou um vídeo com muito carinho para você assistir!`);
-            } else if (tipo === 'audio') {
-              speak(`Estrela! O ${quem} gravou uma mensagem de voz para você ouvir!`);
-            } else {
-              speak(`Estrela! Tem uma cartinha especial do ${quem} esperando por você!`);
-            }
+            const nomeC = nomeDaCrianca();
+            const fala = tipo === 'video' ? `${nomeC}! O ${quem} enviou um vídeo com muito carinho para você assistir!`
+              : tipo === 'audio' ? `${nomeC}! O ${quem} gravou uma mensagem de voz para você ouvir!`
+              : `${nomeC}! Tem uma cartinha especial do ${quem} esperando por você!`;
+            // Aparece por cima de qualquer jogo/tela (o botão do recado fica escondido atrás dos jogos)
+            mostrarPopUpSobrepostoJarvis({
+              id: Date.now(), tipo: 'recado', cor: '#f472b6',
+              titulo: tipo === 'video' ? `🎥 Vídeo do ${quem}!` : tipo === 'audio' ? `🎤 Áudio do ${quem}!` : `💌 Recado do ${quem}!`,
+              mensagem: fala
+            });
           }
         } else {
           btn.style.display = 'none';
@@ -17982,6 +18077,18 @@
         btn.onclick = fecharTudo;
         box.appendChild(txt);
         // Pais liberaram tempo de desenho: um toque abre a tela de Desenhos (YouTube Kids / Netflix)
+        // Recado dos pais: um toque abre o recado (de qualquer tela)
+        if (alerta.tipo === 'recado') {
+          const ver = document.createElement('button');
+          ver.type = 'button';
+          ver.className = 'jat-ok jat-assistir';
+          ver.textContent = '💌 Ver';
+          ver.onclick = () => {
+            fecharTudo();
+            try { abrirMensagemPais(); } catch (e) {}
+          };
+          box.appendChild(ver);
+        }
         if (alerta.tipo === 'tempo_liberado') {
           const assistir = document.createElement('button');
           assistir.type = 'button';
@@ -17995,7 +18102,7 @@
         }
         box.appendChild(btn);
         document.body.appendChild(box);
-        setTimeout(() => { if (box.parentNode) fecharTudo(); }, alerta.tipo === 'tempo_liberado' ? 20000 : 8000);
+        setTimeout(() => { if (box.parentNode) fecharTudo(); }, (alerta.tipo === 'tempo_liberado' || alerta.tipo === 'recado') ? 20000 : 8000);
       } catch (e) {}
       try {
         playTone(659, 110);
@@ -18135,8 +18242,7 @@
               });
               const relModal = document.getElementById('media-time-release-modal');
               if (relModal && relModal.style.display !== 'flex') {
-                relModal.style.display = 'flex';
-                relModal.style.zIndex = '2147483640';
+                relModal.style.display = 'flex'; // camada definida em camadas.css
               }
             }
           } else {
@@ -18166,7 +18272,23 @@
       } catch (e) {}
     }
     verificarMensagensSecretas();
-    setInterval(sincronizarEstadoTempoRealHud, 6000);
+    // ECONOMIA DE BATERIA: sem toque por 90s, pausa as animações de enfeite e sincroniza a cada 12s (em vez de 6s).
+    // Qualquer toque volta ao normal na hora. Avisos dos pais continuam chegando.
+    let ultimoToqueMs = Date.now();
+    let ciclosSync = 0;
+    function marcarAtividade() {
+      ultimoToqueMs = Date.now();
+      if (document.documentElement.classList.contains('lumi-economia')) document.documentElement.classList.remove('lumi-economia');
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, marcarAtividade, { passive: true, capture: true }));
+    setInterval(() => {
+      if (Date.now() - ultimoToqueMs > 90000) document.documentElement.classList.add('lumi-economia');
+    }, 15000);
+    setInterval(() => {
+      ciclosSync++;
+      if (document.documentElement.classList.contains('lumi-economia') && ciclosSync % 2) return;
+      sincronizarEstadoTempoRealHud();
+    }, 6000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) sincronizarEstadoTempoRealHud();
     });
@@ -18219,7 +18341,13 @@
         bipStep++;
       }, 700);
 
-      speak(`Atenção, ${appState.config.child_name || 'Estrela'}! Alarme de rotina ativado! ${alarme.mensagem}`);
+      // No celular, o aviso aparece também por cima de YouTube / Netflix / outros apps
+      try {
+        if (window.AndroidOS && !window.AndroidOS.ehNavegadorPc && typeof window.AndroidOS.mostrarAlertaGlobal === 'function') {
+          window.AndroidOS.mostrarAlertaGlobal((titles[alarme.tipo] || 'ALARME DE ROTINA!'), alarme.mensagem || '', '#facc15');
+        }
+      } catch (e) {}
+      speak(`Atenção, ${nomeDaCrianca()}! Alarme de rotina ativado! ${alarme.mensagem}`);
     }
 
     async function dispensarAlarmeHeroico() {
@@ -18242,7 +18370,7 @@
         setTimeout(() => playTone(659, 100), 100);
         setTimeout(() => playTone(880, 240), 200);
         showToast('🌟 Missão de rotina concluída com louvor! +5 Moedas!');
-        speak(`Muito bem, ${appState.config.child_name || 'Estrela'}! Missão cumprida! Você ganhou duas moedas de herói!`);
+        speak(`Muito bem, ${nomeDaCrianca()}! Missão cumprida! Você ganhou duas moedas de herói!`);
         atualizarPoteVisual();
       } catch (e) {}
     }
@@ -18254,7 +18382,7 @@
           <div style="text-align:center; padding:16px;">
             <div style="font-size:4rem;">🏎️🧱</div>
             <div style="font-size:1.3rem; font-weight:900; color:#fff; margin-bottom:12px;">
-              Atenção, Estrela! Missão Guardar Brinquedos Ativada pelo Papai!
+              Atenção, ${nomeDaCrianca()}! Missão Guardar Brinquedos Ativada pelo Papai!
             </div>
             <div style="font-size:1.1rem; color:#facc15; margin-bottom:18px;">
               Como você quer guardar primeiro: os carrinhos ou os blocos de montar?
@@ -18264,7 +18392,7 @@
             </button>
           </div>
         `;
-        speak('Atenção, Estrela! O papai chamou para a Operação Quarto Limpo! Vamos guardar os brinquedos juntos?');
+        speak('Atenção, ' + nomeDaCrianca() + '! O papai chamou para a Operação Quarto Limpo! Vamos guardar os brinquedos juntos?');
       } else if (acao === 'calma') {
         openEmotionsCenter();
       }
@@ -18427,7 +18555,7 @@
       const pendentes = total - cumpridas;
       const pct = total > 0 ? Math.round((cumpridas / total) * 100) : 0;
       const moedasGanhasHoje = missoes.filter(m => Boolean(m.cumprida)).reduce((acc, m) => acc + (m.recompensa_moedas || 0), 0);
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
 
       // Atualiza badge de missões no topo do HUD
       if (typeof atualizarBadgeMissoesTop === 'function') {
@@ -18610,7 +18738,7 @@
       const m = (missoesHeroiCache || []).find(x => x.id === id);
       if (!m || m.cumprida || m.aguardando_aprovacao) return;
 
-      const childName = (appState.config && appState.config.child_name) || 'Estrela';
+      const childName = nomeDaCrianca();
       const moedas = m.recompensa_moedas || 5;
 
       playTone(587, 100);
@@ -18676,7 +18804,7 @@
       const minutos = agora.getMinutes();
       if ((horas > 20 || (horas === 20 && minutos >= 30)) && !avisouModoDormirHoje) {
         avisouModoDormirHoje = true;
-        const childName = (appState.config && appState.config.child_name) || 'Estrela';
+        const childName = nomeDaCrianca();
         speak(`Atenção ${childName}! O relógio dos heróis bateu 20h30! É hora de colocar o pijaminha quentinho, escovar os dentes e se preparar para descansar! Lumi vai descansar os propulsores com você!`);
         try {
           fetch('/api/admin/hardware/filtro_luz', {
@@ -18752,8 +18880,8 @@
           body: JSON.stringify({ rotina_id: 'dente_manha' })
         });
         const d = await res.json();
-        showToast('✨ Parabéns, Estrela! Dentinhos brilhando como diamantes!');
-        speak('Parabéns, Estrela! Seus dentes ficaram limpinhos e você ganhou 10 moedas de herói!');
+        showToast('✨ Parabéns, ' + nomeDaCrianca() + '! Dentinhos brilhando como diamantes!');
+        speak('Parabéns, ' + nomeDaCrianca() + '! Seus dentes ficaram limpinhos e você ganhou 10 moedas de herói!');
         atualizarPoteVisual();
       } catch (e) {}
     }

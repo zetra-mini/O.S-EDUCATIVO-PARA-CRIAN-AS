@@ -133,6 +133,8 @@
   const falar = t => chamar('speak', t);
   const bip = f => chamar('playTone', f || 660, 70);
   function nomeCrianca() {
+    // fonte única: nomeDaCrianca() do HUD
+    if (typeof window.nomeDaCrianca === 'function') return window.nomeDaCrianca();
     try {
       const st = estadoHud();
       const n = (st && st.config && st.config.child_name) || localStorage.getItem('child_name');
@@ -555,6 +557,11 @@
     if (ignorarProximoPop) {
       ignorarProximoPop = false;
       if (empilharModalDepois) { empilharModalDepois = false; if (modalAberto()) empilharModal(); }
+      return;
+    }
+    // Tela "o desenho acabou" aberta: o voltar do Android fecha ela
+    if (typeof window.shieldCinemaAberto === 'function' && window.shieldCinemaAberto()) {
+      window.fecharShieldCinema();
       return;
     }
     // Com um jogo aberto, o voltar fecha o jogo (ou volta uma tela dentro dele)

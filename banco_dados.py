@@ -456,6 +456,11 @@ class DatabaseManager:
             cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN pais_liberado_ate_seg INTEGER NOT NULL DEFAULT 0;")
         except sqlite3.OperationalError:
             pass
+        # sessões de desenho ganhas lendo livros hoje (o livro lido libera a próxima sessão)
+        try:
+            cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN sessoes_leitura INTEGER NOT NULL DEFAULT 0;")
+        except sqlite3.OperationalError:
+            pass
 
         # 11.0B CATÁLOGO SINCRONIZADO DOS APPS INSTALADOS NO CELULAR DA CRIANÇA (VISÍVEL NO APP DOS PAIS)
         cursor.execute(
