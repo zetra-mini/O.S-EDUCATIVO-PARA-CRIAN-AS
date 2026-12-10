@@ -846,6 +846,15 @@
       padding: 24px;
     }
     .lockdown-shield.open { display: flex; }
+    .shield-voltar {
+      position: absolute; top: 14px; left: 14px;
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.85); background: rgba(15,23,42,0.75);
+      color: #fff; font-size: 2rem; font-weight: 900; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45); z-index: 2;
+    }
+    .shield-voltar:active { transform: scale(0.92); }
 
     /* OTIMIZAÇÃO DE HARDWARE — ACER ASPIRE ONE 532 (1024x600 & GPU GMA 3150) */
     .toy-card, .btn-hold-mic, .quick-pill, .gate-card, .modal-card {
@@ -2360,21 +2369,23 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.5.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.5.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.6.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.6.0" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.5.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.6.0" />
   <!-- WebView antigo do Android: aplica o `gap` do flexbox como margens (só onde o navegador não aplica) -->
-  <script src="/static/mobile/flex_gap_polyfill.js?v=6.5.0"></script>
+  <script src="/static/mobile/flex_gap_polyfill.js?v=6.6.0"></script>
+  <!-- Mapa único de camadas: o aviso dos pais fica sempre por cima (sempre o ÚLTIMO css) -->
+  <link rel="stylesheet" href="/static/mobile/camadas.css?v=6.6.0" />
 </head>
 <body>
   <div id="pou-app-container">
@@ -3008,10 +3019,11 @@
 
   <!-- ESCUDO DE BLOQUEIO DE CINEMA (QUANDO O TEMPO ACABA) -->
   <div class="lockdown-shield" id="cinema-shield">
+    <button type="button" class="shield-voltar" id="cinema-shield-voltar" onclick="fecharShieldCinema()" aria-label="Voltar">⬅</button>
     <div class="cine-aviso">
       <div class="cine-aviso-emoji">⏰</div>
       <div class="cine-aviso-titulo">O desenho acabou!</div>
-      <div class="cine-aviso-sub">Você cumpriu o combinado. Amanhã tem mais!</div>
+      <div class="cine-aviso-sub" id="cinema-shield-sub">Você cumpriu o combinado. Amanhã tem mais!</div>
       <div class="kg-end-actions">
         <button type="button" class="kg-big kg-again" onclick="closeShieldAndGoBooks()"><span>📖</span><span>Historinha</span></button>
         <button type="button" class="kg-big kg-exit" onclick="closeShieldAndGoPaint()"><span>🎨</span><span>Pintar</span></button>
@@ -3069,7 +3081,7 @@
   </script>
   <!-- MÚSICA BOXCAT GAMES - YOUNG LOVE EM LOOP DURANTE TAREFAS COM TIMER -->
   <audio id="audio-timer-young-love" src="/static/assets_poupy/musica/BoxCat Games - Young Love.mp3" loop preload="none"></audio>
-  <script src="/static/mobile/hud_principal.js?v=6.5.0"></script>
+  <script src="/static/mobile/hud_principal.js?v=6.6.0"></script>
   <!-- OVERLAY DE LIBERAÇÃO DE HORÁRIO DE CINEMA COM PERGUNTA AO USUÁRIO -->
   <div id="media-time-release-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
     <div class="cine-aviso">
@@ -3092,13 +3104,13 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_brincar.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.5.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.5.0"></script>
+  <script src="/static/mobile/kid_games.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_brincar.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.6.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.6.0"></script>
 </body>
 </html>

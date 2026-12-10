@@ -25,6 +25,8 @@
   }
 
   global.AndroidOS = {
+    // Marca: este é o substituto do PC (sem brilho de tela nativo)
+    ehNavegadorPc: true,
     falar: function (texto) {
       if (!texto || !('speechSynthesis' in global)) return false;
       try {

@@ -31,6 +31,8 @@
   const escolher = lista => lista[Math.floor(Math.random() * lista.length)];
 
   function nomeCrianca() {
+    // fonte única: nomeDaCrianca() do HUD
+    if (typeof window.nomeDaCrianca === 'function') return window.nomeDaCrianca();
     try {
       // appState é um "let" global do HUD: visível pelo nome, mas não em window
       const st = typeof appState !== 'undefined' ? appState : window.appState;

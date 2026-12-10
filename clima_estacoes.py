@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict
 from banco_dados import db
+from registro_falhas import falha_ignorada
 
 
 # Coordenadas conhecidas das principais capitais e cidades brasileiras (fallback ultra-rápido offline)
@@ -54,6 +55,14 @@ CIDADES_BRASIL = {
     "vitoria": (-20.3155, -40.3128, "Vitória", "ES"),
 }
 
+def _normalizar_cidade(nome: str) -> str:
+    """'São José-dos Pinhais  ' -> 'sao jose dos pinhais' (sem acento, minúsculo, espaços simples)."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(nome or "")).encode("ascii", "ignore").decode("ascii")
+    t = t.lower().replace("-", " ").replace(",", " ")
+    return " ".join(t.split())
+
+
 DEFAULT_LAT = -25.4595  # São Paulo / Curitiba (PR) como padrão local da família
 DEFAULT_LON = -49.5301
 
@@ -80,7 +89,9 @@ class WeatherSeasonManager:
         self.lat = lat
         self.lon = lon
         self.cidade = "São Paulo"
-        self.estado = "Paraná"
+        self.estado = "São Paulo"
+        self.geo_pendente = False
+        self.geo_encontrada = True
         self.pais = "Brasil"
         self.continente = "América do Sul"
         self.planeta = "Planeta Terra"
@@ -99,13 +110,13 @@ class WeatherSeasonManager:
             self.pais = pais.strip()
 
         # 1. Busca em tabela estática de alta velocidade
-        cid_norm = self.cidade.lower().replace("ã", "a").replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("-", " ")
+        cid_norm = _normalizar_cidade(self.cidade)
         encontrado = False
-        for k, v in CIDADES_BRASIL.items():
-            if k == cid_norm or k in cid_norm or cid_norm in k:
-                self.lat, self.lon, self.cidade, self.estado = v[0], v[1], v[2], v[3]
-                encontrado = True
-                break
+        # Só aceita o nome exato (sem acentos). Antes "São" casava com "São Paulo" e a cidade voltava para o padrão.
+        v = CIDADES_BRASIL.get(cid_norm)
+        if v:
+            self.lat, self.lon, self.cidade, self.estado = v[0], v[1], v[2], v[3]
+            encontrado = True
 
         # 2. Geocoding dinâmico via Open-Meteo se a cidade não estiver na lista estática
         if not encontrado and self.cidade:
@@ -127,7 +138,11 @@ class WeatherSeasonManager:
                             self.pais = item["country"]
                         encontrado = True
             except Exception:
-                pass
+                falha_ignorada()
+
+        # Sem internet agora: guarda o nome digitado e tenta achar as coordenadas de novo na próxima consulta do clima
+        self.geo_pendente = not encontrado
+        self.geo_encontrada = encontrado
 
         # 3. Se a localização mudou, invalida o cache para atualizar o clima imediatamente
         if antiga_cid != self.cidade or antiga_lat != self.lat or antiga_lon != self.lon:
@@ -157,6 +172,10 @@ class WeatherSeasonManager:
 
     def obter_clima_atual(self, forcar: bool = False) -> Dict[str, Any]:
         """Retorna clima atual com geografia, usando cache de 15 minutos ou Open-Meteo em tempo real."""
+        # A cidade foi salva sem internet: tenta achar as coordenadas dela agora
+        if getattr(self, "geo_pendente", False) and time.time() - getattr(self, "_geo_tentativa_ts", 0) > 600:
+            self._geo_tentativa_ts = time.time()
+            self.definir_localizacao(self.cidade, self.estado, self.pais)
         cached = self.db.consultar_um(
             "SELECT temperatura, codigo_tempo, descricao, icone, estacao_ano, conselho_infantil, acessorio_mascote, atualizado_em FROM cache_clima WHERE id = 1;"
         )

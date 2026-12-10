@@ -115,6 +115,9 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         // Só a tela principal do Lumi conta (avisos flutuantes do Lumi aparecem por cima do app liberado)
         if (pkg.equals(getPackageName()) && cls.endsWith(".MainActivity")) AppLockMonitorService.voltouAoLumi();
 
+        // Configurações / lojas: o monitor confere na hora (mesmo fora do modo kiosk), sem esperar a próxima rodada
+        if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) AppLockMonitorService.verificarEmBreve(120L);
+
         if (!kioskAtivo()) return;
         avaliar(pkg, cls, false);
     }

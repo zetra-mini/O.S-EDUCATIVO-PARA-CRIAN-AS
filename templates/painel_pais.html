@@ -1126,7 +1126,7 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
           <div>
             <label style="font-size:0.85rem; color:var(--text-muted);">Cidade da Criança:</label>
-            <input id="adm-geo-cidade" style="margin-top:4px;" placeholder="Ex: São Paulo" value="São Paulo" oninput="this.dataset.modificado='true'" />
+            <input id="adm-geo-cidade" style="margin-top:4px;" placeholder="Ex: São Paulo" value="" oninput="this.dataset.modificado='true'" />
           </div>
           <div>
             <label style="font-size:0.85rem; color:var(--text-muted);">Estado:</label>
@@ -1199,6 +1199,24 @@
             <option value="0">📘 Fixo (sempre 1 livro por dia)</option>
           </select>
           <button type="button" class="btn btn-secondary" style="padding:8px 12px; font-size:0.82rem;" onclick="resetarDificuldadeLivrosAdmin()">🔄 Resetar meta hoje</button>
+        </div>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
+          <input type="checkbox" id="adm-leitura-libera" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
+          📚➡️📺 Quando o tempo acabar, ler mais livro(s) libera uma nova sessão de desenho (dentro do horário)
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="adm-leitura-minutos" style="flex:1; min-width:140px;" onchange="this.dataset.modificado='true'">
+            <option value="10">10 min por sessão</option>
+            <option value="15" selected>15 min por sessão</option>
+            <option value="20">20 min por sessão</option>
+            <option value="30">30 min por sessão</option>
+          </select>
+          <select id="adm-leitura-max" style="flex:1; min-width:140px;" onchange="this.dataset.modificado='true'">
+            <option value="1">até 1 sessão por dia</option>
+            <option value="2">até 2 sessões por dia</option>
+            <option value="3" selected>até 3 sessões por dia</option>
+            <option value="5">até 5 sessões por dia</option>
+          </select>
         </div>
       </div>
 
@@ -2434,6 +2452,12 @@
         if (podeAtualizar(selStep) && adminConfig.book_difficulty_step !== undefined) {
           selStep.value = String(adminConfig.book_difficulty_step);
         }
+        const chkLeit = document.getElementById('adm-leitura-libera');
+        if (podeAtualizar(chkLeit)) chkLeit.checked = adminConfig.leitura_libera_sessao !== false;
+        const selLeitMin = document.getElementById('adm-leitura-minutos');
+        if (podeAtualizar(selLeitMin) && adminConfig.leitura_sessao_minutos) selLeitMin.value = String(adminConfig.leitura_sessao_minutos);
+        const selLeitMax = document.getElementById('adm-leitura-max');
+        if (podeAtualizar(selLeitMax) && adminConfig.leitura_sessoes_max_dia !== undefined) selLeitMax.value = String(adminConfig.leitura_sessoes_max_dia);
 
         const chkAvancados = document.getElementById('adm-jogos-avancados');
         if (podeAtualizar(chkAvancados)) chkAvancados.checked = !!adminConfig.jogos_avancados;
@@ -4203,12 +4227,8 @@
     async function salvarConfiguracoesAdmin() {
       const stepEl = document.getElementById('adm-book-step');
       const payload = {
-        child_name: (document.getElementById('adm-child-name')?.value || '').trim() || 'Estrela',
         voice_profile: document.getElementById('adm-voice-profile')?.value || 'jarvis_antonio',
         prefer_neural_voice: !document.getElementById('adm-voz-instantanea')?.checked,
-        geo_cidade: (document.getElementById('adm-geo-cidade')?.value || '').trim() || 'São Paulo',
-        geo_estado: (document.getElementById('adm-geo-estado')?.value || '').trim() || 'Paraná',
-        geo_pais: (document.getElementById('adm-geo-pais')?.value || '').trim() || 'Brasil',
         youtube_url: (document.getElementById('adm-yt-url')?.value || '').trim() || 'https://www.youtubekids.com',
         netflix_url: (document.getElementById('adm-nf-url')?.value || '').trim() || 'https://www.netflix.com/Kids',
         media_start_time: (document.getElementById('adm-start-time')?.value || '').trim() || '16:00',
@@ -4216,6 +4236,9 @@
         media_daily_minutes: parseInt(document.getElementById('adm-daily-mins')?.value, 10) || 25,
         require_book_before_media: !!document.getElementById('adm-req-book')?.checked,
         book_difficulty_step: stepEl ? parseInt(stepEl.value, 10) : 1,
+        leitura_libera_sessao: document.getElementById('adm-leitura-libera') ? !!document.getElementById('adm-leitura-libera').checked : true,
+        leitura_sessao_minutos: parseInt(document.getElementById('adm-leitura-minutos')?.value, 10) || 15,
+        leitura_sessoes_max_dia: parseInt(document.getElementById('adm-leitura-max')?.value, 10) || 3,
         jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked,
         mascote: document.getElementById('adm-mascote')?.value || 'robo',
         tema_cor: document.getElementById('adm-tema')?.value || 'azul'
@@ -4244,6 +4267,14 @@
         else if (currentAdminProvider === 'ollama') payload.ollama_model = modInp.value.trim();
         else if (currentAdminProvider === 'gemini') payload.gemini_model = modInp.value.trim();
       }
+
+      // Nome e cidade só vão se estiverem preenchidos: campo vazio nunca volta para o padrão ("Estrela" / "São Paulo")
+      const nomeCampo = (document.getElementById('adm-child-name')?.value || '').trim();
+      if (nomeCampo) payload.child_name = nomeCampo;
+      [['adm-geo-cidade', 'geo_cidade'], ['adm-geo-estado', 'geo_estado'], ['adm-geo-pais', 'geo_pais']].forEach(([id, chave]) => {
+        const v = (document.getElementById(id)?.value || '').trim();
+        if (v) payload[chave] = v;
+      });
 
       const urlInp = document.getElementById('adm-prov-url');
       if (urlInp && urlInp.value.trim()) {
@@ -4285,12 +4316,13 @@
     }
 
         async function salvarLocalizacaoGeografica() {
-      const cidade = (document.getElementById('adm-geo-cidade')?.value || '').trim() || 'São Paulo';
-      const estado = (document.getElementById('adm-geo-estado')?.value || '').trim() || 'Paraná';
+      const cidade = (document.getElementById('adm-geo-cidade')?.value || '').trim();
+      const estado = (document.getElementById('adm-geo-estado')?.value || '').trim();
       const pais = (document.getElementById('adm-geo-pais')?.value || '').trim() || 'Brasil';
+      if (!cidade) { showToast('Digite o nome da cidade.'); return; }
 
       try {
-        await fetch('/api/config', {
+        const res = await fetch('/api/config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -4299,8 +4331,21 @@
             geo_pais: pais
           })
         });
+        const data = await res.json().catch(() => ({}));
+        // Antes mostrava "salva" mesmo quando o celular da criança recusava (PIN expirado / sem conexão)
+        if (!res.ok || !data.ok) {
+          showToast(res.status === 401
+            ? '🔒 Não salvou: entre de novo com o PIN dos pais e salve outra vez.'
+            : '⚠️ Não salvou a cidade: ' + (data.erro || `o celular da criança não respondeu (HTTP ${res.status}).`));
+          return;
+        }
         await fetch('/api/clima/atual?forcar=1').catch(() => null);
-        showToast(`📍 Localização da Família salva: ${cidade}, ${estado} - ${pais}! Lumi e o Clima em tempo real foram sincronizados!`);
+        const geo = data.geo || {};
+        if (geo.encontrada === false) {
+          showToast(`📍 Cidade salva: ${cidade}. Sem internet agora para achar o clima dela; Lumi tenta de novo sozinha.`);
+        } else {
+          showToast(`📍 Localização salva: ${geo.cidade || cidade}, ${geo.estado || estado} - ${geo.pais || pais}! O clima já é desta cidade.`);
+        }
         const cEl = document.getElementById('adm-geo-cidade');
         const eEl = document.getElementById('adm-geo-estado');
         const pEl = document.getElementById('adm-geo-pais');
@@ -4309,7 +4354,7 @@
         if (pEl) pEl.dataset.modificado = 'false';
         await carregarEstadoGeral();
       } catch (e) {
-        showToast('Erro ao salvar localização.');
+        showToast('⚠️ Não salvou: sem conexão com o celular da criança. Confira o Wi-Fi ou o túnel.');
       }
     }
 

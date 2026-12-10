@@ -53,6 +53,10 @@ public class AppLockMonitorService extends Service {
     private static final int NOTIF_ID = 4301;
     private static final long POLL_MS_ATIVO = 900L;
     private static final long POLL_MS_JARVIS = 2200L;
+    // Com o serviço de Acessibilidade ligado, ele avisa NA HORA quando outro app abre (verificarEmBreve).
+    // Então a conferência periódica vira só uma rede de segurança: muito menos bateria.
+    private static final long POLL_MS_ATIVO_ACESSIBILIDADE = 4000L;
+    private static final long POLL_MS_JARVIS_ACESSIBILIDADE = 8000L;
 
     public static final Set<String> PACOTES_BLOQUEADOS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
             // Configurações do Android e gerenciadores de sistema OEM
@@ -90,6 +94,35 @@ public class AppLockMonitorService extends Service {
             "com.lbe.security.miui",
             "com.android.inputmethod.latin",
             "com.google.android.inputmethod.latin"
+    )));
+
+    /**
+     * Telas de "ajuda" que aparecem POR CIMA de um app liberado enquanto a criança usa (ex.: Logic Like).
+     * Antes só o pacote do app passava; qualquer uma destas tirava a criança do app e voltava para o Lumi.
+     * Só valem enquanto há um app/desenho liberado agora (sessão ativa).
+     */
+    static final Set<String> PACOTES_AUXILIARES_DE_APPS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            // pedidos de permissão (microfone, câmera) e telas do Google dentro do app (conta, compras, jogos)
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.google.android.gms",
+            "com.google.android.gsf",
+            "com.google.android.play.games",
+            // motor de páginas e de voz usados por dentro dos apps
+            "com.google.android.webview",
+            "com.android.webview",
+            "com.google.android.tts",
+            "com.samsung.SMT",
+            // painéis de jogos que o celular abre sozinho por cima de apps de jogos/raciocínio
+            "com.samsung.android.game.gametools",
+            "com.samsung.android.game.gos",
+            "com.samsung.android.game.gamehome",
+            "com.xiaomi.joyose",
+            "com.miui.gamebooster",
+            "com.coloros.gamespaceui",
+            "com.oplus.games",
+            "com.huawei.gameassistant",
+            "com.motorola.gamemode"
     )));
 
     private static volatile boolean rodando = false;
@@ -194,7 +227,9 @@ public class AppLockMonitorService extends Service {
                     && ("com.google.android.apps.youtube.kids".equals(pkg)
                     || "com.netflix.mediaclient".equals(pkg))) return true;
         }
-        return !pacoteSessaoLivre.isEmpty() && pacoteSessaoLivre.equals(pkg);
+        if (!pacoteSessaoLivre.isEmpty() && pacoteSessaoLivre.equals(pkg)) return true;
+        // Durante um app/desenho liberado, as telas auxiliares (permissão, painel de jogos, voz) não tiram a criança do app
+        return (CinemaService.isContando() || !pacoteSessaoLivre.isEmpty()) && PACOTES_AUXILIARES_DE_APPS.contains(pkg);
     }
 
     /** A criança voltou para o Lumi: a sessão do app sempre liberado termina (depois da carência de abertura). */
@@ -338,8 +373,10 @@ public class AppLockMonitorService extends Service {
                 ultimoPacoteDetectado = pkgAtual;
             }
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
+            boolean acess = LumiKioskAccessibilityService.isConectado();
+            if (acess) proximoIntervalo = POLL_MS_ATIVO_ACESSIBILIDADE;
             if (noJarvis) {
-                proximoIntervalo = POLL_MS_JARVIS;
+                proximoIntervalo = acess ? POLL_MS_JARVIS_ACESSIBILIDADE : POLL_MS_JARVIS;
                 // Voltou para Lumi depois de usar o app sempre liberado: a sessão acaba
                 // (a carência evita encerrar enquanto o app ainda está abrindo)
                 voltouAoLumi();
