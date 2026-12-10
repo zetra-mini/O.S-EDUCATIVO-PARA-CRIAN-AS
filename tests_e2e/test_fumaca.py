@@ -251,6 +251,8 @@ MAO_FALSA = """(levantados) => { const lm = []; const P = (x, y) => lm.push({x, 
 
 def test_09_continhas_toque_e_dedos_na_camera(servidor, navegador):
     pg = _pagina(navegador, servidor + "/")
+    # o alarme do teste 08 ainda pode estar valendo no servidor: aqui só interessa a Continhas
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
     pg.evaluate("openMathMasterGame()")
     pg.wait_for_timeout(600)
     # tudo cabe na tela do celular (antes as respostas ficavam lá embaixo)
