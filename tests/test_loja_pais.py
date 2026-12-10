@@ -106,7 +106,7 @@ class TestLojaDosPais(unittest.TestCase):
         """Guarda o uso de Desenhos de hoje e deixa só os campos pedidos (o teste restaura depois)."""
         import run_server as srv
         antes = dict(srv.media_mgr._load_usage())
-        uso = dict(antes); uso.update({"bonus_minutes": 0, "cycles_unlocked": 0, "books_read": 1, "seconds_watched": 0, "pais_liberado_ate_seg": 0})
+        uso = dict(antes); uso.update({"bonus_minutes": 0, "cycles_unlocked": 0, "books_read": 1, "seconds_watched": 0, "pais_liberado_ate_seg": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0, "sessoes_leitura": 0})
         uso.update(campos)
         srv.media_mgr._save_usage(uso)
         self.addCleanup(srv.media_mgr._save_usage, antes)

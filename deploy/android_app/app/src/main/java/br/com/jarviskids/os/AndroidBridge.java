@@ -216,6 +216,9 @@ public class AndroidBridge implements SensorEventListener {
 
     @JavascriptInterface
     public void mostrarAlertaGlobal(String titulo, String mensagem, String corHex) {
+        // Lumi aberto na tela: o aviso de dentro do app já aparece. Mostrar o nativo também
+        // deixava o aviso DUPLICADO (ex.: "Missão Confirmada" duas vezes).
+        if (MainActivity.isEmPrimeiroPlano()) return;
         OverlayAlertaHelper.mostrar(activity, titulo, mensagem, corHex);
     }
 

@@ -478,6 +478,23 @@
     falar('Do que vamos brincar?');
   }
 
+  // Itens que a criança pode ver nesta categoria (jogos "para maiores" só se os pais liberaram)
+  function itensDaCategoria(cat) {
+    const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
+    const liberados = avancadosLiberados();
+    return cat.itens
+      .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
+      .filter(it => !it.avancado || liberados);
+  }
+
+  // Os pais mudaram uma configuração (ex.: jogos para crianças maiores): redesenha a categoria aberta
+  function atualizarMenus() {
+    const topo = pilha[pilha.length - 1] || '';
+    if (topo.indexOf('cat:') !== 0) return;
+    const cat = CATEGORIAS.find(c => c.id === topo.slice(4));
+    if (cat) mostrarPaginaCategoria(cat, itensDaCategoria(cat), 0);
+  }
+
   function abrirCategoria(catId) {
     const cat = CATEGORIAS.find(c => c.id === catId);
     if (!cat) return;
@@ -488,12 +505,7 @@
     document.getElementById('kid-cat-title-emoji').textContent = cat.emoji;
     document.getElementById('kid-cat-title-text').textContent = cat.nome;
 
-    const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
-    const liberados = avancadosLiberados();
-    const itens = cat.itens
-      .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
-      .filter(it => !it.avancado || liberados);
-    mostrarPaginaCategoria(cat, itens, 0);
+    mostrarPaginaCategoria(cat, itensDaCategoria(cat), 0);
 
     pilha.push('cat:' + cat.id);
     definirCor(cat.cor);
@@ -920,5 +932,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, CATEGORIAS };
 })();

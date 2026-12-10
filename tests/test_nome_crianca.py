@@ -12,6 +12,8 @@ def test_troca_so_o_vocativo():
     assert personalizar_texto("Parabéns, Estrela! Você ganhou +1 Estrela!", "Miguel") == "Parabéns, Miguel! Você ganhou +1 Estrela!"
     assert personalizar_texto("Bip bip! Estrela, você tem 5 moedas", "Ana") == "Bip bip! Ana, você tem 5 moedas"
     assert personalizar_texto("Atenção Estrela! Hora do banho", "Ana") == "Atenção Ana! Hora do banho"
+    assert personalizar_texto("Que sorriso lindo, estrela!", "Ana") == "Que sorriso lindo, Ana!"
+    assert personalizar_texto("Você é uma superestrela!", "Ana") == "Você é uma superestrela!"
     # palavra, plural e personagem do livro ficam iguais
     for frase in ("E de Estrela!", "Noite das Estrelas", "Estrela encontrou um baú mágico", "a Estrela Azul"):
         assert personalizar_texto(frase, "Ana") == frase

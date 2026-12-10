@@ -246,9 +246,22 @@ public class MainActivity extends Activity {
         }, 250);
     }
 
+    // Lumi está na tela agora? (avisos: com o Lumi aberto, só o aviso de dentro do app; sem ele, o aviso nativo)
+    private static volatile boolean emPrimeiroPlano = false;
+
+    public static boolean isEmPrimeiroPlano() {
+        return emPrimeiroPlano;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        emPrimeiroPlano = true;
+        // voltou para o Lumi: o aviso nativo (mostrado por cima de outro app) sai; o de dentro do app assume
+        try {
+            OverlayAlertaHelper.fecharAtual();
+        } catch (Exception ignored) {
+        }
         hideSystemUI();
         if (webView != null) {
             try {
@@ -339,6 +352,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        emPrimeiroPlano = false;
         if (androidBridge != null) {
             androidBridge.onPause();
         }

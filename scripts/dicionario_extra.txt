@@ -388,3 +388,32 @@ Três são da mesma turma. Qual não é da turma?|Three belong together. Which o
 Qual não é da turma?|Which one doesn't belong?|¿Cuál no pertenece?
 Todas as maçãs pesam igual. Para que lado a balança vai descer?|All apples weigh the same. Which side will go down?|Todas las manzanas pesan igual. ¿Hacia qué lado bajará la balanza?
 Quantas maçãs eu coloco do outro lado para a balança ficar retinha?|How many apples do I put on the other side to balance the scale?|¿Cuántas manzanas pongo del otro lado para que la balanza quede derecha?
+# ---------------- Continhas e leitura que libera desenho ----------------
+🧮 Continhas|🧮 Little Sums|🧮 Cuentitas
+Somar|Add|Sumar
+Tirar|Take away|Quitar
+Vezes|Times|Veces
+Repartir|Share|Repartir
+Lumi vê|Lumi sees|Lumi ve
+Responder com a mão|Answer with your hand|Responder con la mano
+Fechar câmera|Close camera|Cerrar cámara
+Outra|Another|Otra
+Ouvir|Listen|Escuchar
+Ligando a câmera...|Turning on the camera...|Encendiendo la cámara...
+Preparando os olhos do Lumi...|Getting Lumi's eyes ready...|Preparando los ojos de Lumi...
+Mostre a mãozinha para a câmera|Show your hand to the camera|Muestra tu manita a la cámara
+Lumi está vendo sua mão!|Lumi can see your hand!|¡Lumi está viendo tu mano!
+Mostre a resposta com os dedinhos para a câmera!|Show the answer with your fingers to the camera!|¡Muestra la respuesta con los deditos a la cámara!
+Quase! Conte de novo nos dedinhos da tela!|Almost! Count again on the fingers on the screen!|¡Casi! ¡Cuenta otra vez con los deditos de la pantalla!
+Você mostrou {n0}. Conte de novo!|You showed {n0}. Count again!|Mostraste {n0}. ¡Cuenta otra vez!
+📚➡️📺 Livro lido libera desenho|📚➡️📺 Reading unlocks cartoons|📚➡️📺 Leer libera dibujos
+Quando a criança quiser assistir e o tempo acabou, ler livro(s) libera um pouquinho de desenho|When the child wants to watch and time is up, reading book(s) unlocks a little cartoon time|Cuando el niño quiera ver y se acabó el tiempo, leer libro(s) libera un poquito de dibujos
+Vale também fora do horário do desenho|Also works outside cartoon hours|También vale fuera del horario de dibujos
+Minutos que cada vez libera|Minutes unlocked each time|Minutos que libera cada vez
+Máximo de livros pedidos por vez|Maximum books asked each time|Máximo de libros pedidos por vez
+Quantas vezes por dia|How many times per day|Cuántas veces por día
+{n0} livro|{n0} book|{n0} libro
+{n0} livros|{n0} books|{n0} libros
+{n0} vez|{n0} time|{n0} vez
+{n0} vezes|{n0} times|{n0} veces
+{n0} min|{n0} min|{n0} min

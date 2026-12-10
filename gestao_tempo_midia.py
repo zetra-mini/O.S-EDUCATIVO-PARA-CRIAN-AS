@@ -49,7 +49,7 @@ class MediaTimeManager:
             )
         except Exception:
             falha_ignorada()
-        for coluna in ("pais_liberado_ate_seg", "sessoes_leitura"):
+        for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao"):
             try:
                 self.db.executar_escrita(f"ALTER TABLE uso_tempo_midia ADD COLUMN {coluna} INTEGER NOT NULL DEFAULT 0;")
             except Exception:
@@ -63,7 +63,8 @@ class MediaTimeManager:
         try:
             row = self.db.consultar_um(
                 "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados, "
-                "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg, COALESCE(sessoes_leitura, 0) AS sessoes_leitura "
+                "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg, COALESCE(sessoes_leitura, 0) AS sessoes_leitura, "
+                "COALESCE(leitura_ate_seg, 0) AS leitura_ate_seg, COALESCE(livros_desde_liberacao, 0) AS livros_desde_liberacao "
                 "FROM uso_tempo_midia WHERE data_iso = ?;",
                 (today,),
             )
@@ -88,6 +89,8 @@ class MediaTimeManager:
                 "cycles_unlocked": int(row.get("ciclos_liberados", 0) or 0),
                 "pais_liberado_ate_seg": int((row.get("pais_liberado_ate_seg") if hasattr(row, "get") else 0) or 0),
                 "sessoes_leitura": int((row.get("sessoes_leitura") if hasattr(row, "get") else 0) or 0),
+                "leitura_ate_seg": int((row.get("leitura_ate_seg") if hasattr(row, "get") else 0) or 0),
+                "livros_desde_liberacao": int((row.get("livros_desde_liberacao") if hasattr(row, "get") else 0) or 0),
             }
 
         # Inicializa o dia no SQLite
@@ -99,7 +102,7 @@ class MediaTimeManager:
             (today,),
         )
         return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0,
-                "pais_liberado_ate_seg": 0, "sessoes_leitura": 0}
+                "pais_liberado_ate_seg": 0, "sessoes_leitura": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0}
 
     def _save_usage(self, data: dict):
         today = self._today_key()
@@ -116,8 +119,8 @@ class MediaTimeManager:
             self.db.executar_escrita(
                 """
                 INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados,
-                                             pais_liberado_ate_seg, sessoes_leitura, atualizado_em)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                                             pais_liberado_ate_seg, sessoes_leitura, leitura_ate_seg, livros_desde_liberacao, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(data_iso) DO UPDATE SET
                     segundos_assistidos = excluded.segundos_assistidos,
                     livros_lidos = excluded.livros_lidos,
@@ -126,9 +129,12 @@ class MediaTimeManager:
                     ciclos_liberados = excluded.ciclos_liberados,
                     pais_liberado_ate_seg = excluded.pais_liberado_ate_seg,
                     sessoes_leitura = excluded.sessoes_leitura,
+                    leitura_ate_seg = excluded.leitura_ate_seg,
+                    livros_desde_liberacao = excluded.livros_desde_liberacao,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
-                base + (max(0, int(data.get("pais_liberado_ate_seg", 0))), max(0, int(data.get("sessoes_leitura", 0)))),
+                base + (max(0, int(data.get("pais_liberado_ate_seg", 0))), max(0, int(data.get("sessoes_leitura", 0))),
+                        max(0, int(data.get("leitura_ate_seg", 0))), max(0, int(data.get("livros_desde_liberacao", 0)))),
             )
             return
         except Exception:
@@ -153,21 +159,40 @@ class MediaTimeManager:
             falha_ignorada()
 
     def record_book_read(self, book_id: str) -> int:
+        # Este livro é o que libera a sessão normal do dia (dentro do horário)? Então ele "gasta" aqui.
+        antes = self.check_permission()
         data = self._load_usage()
         data["books_read"] = int(data.get("books_read", 0)) + 1
         if book_id not in data.get("book_ids", []):
             data.setdefault("book_ids", []).append(book_id)
+        abriu_sessao_normal = antes.get("reason") == "need_book" and not antes.get("via_leitura")
+        if not abriu_sessao_normal:
+            data["livros_desde_liberacao"] = int(data.get("livros_desde_liberacao", 0)) + 1
         self._save_usage(data)
-        self.ultima_sessao_ganha_lendo = self._liberar_sessao_por_leitura()
+        self.ultima_sessao_ganha_lendo = 0 if abriu_sessao_normal else self._liberar_sessao_por_leitura()
         return data["books_read"]
 
-    # ---- Livro lido libera a próxima sessão de desenho ----
-    def _config_leitura(self):
+    # ---- LIVRO LIDO LIBERA DESENHO (em qualquer horário, se os pais deixarem) ----
+    # 1ª vez: 1 livro → poucos minutos. Acabou e quer mais: 1 + passo livros → mais minutos. E assim por diante,
+    # até o limite de livros por vez e o máximo de vezes por dia (tudo no Painel dos Pais > Tempo).
+    def _config_leitura(self) -> dict:
         cfg = self.brain.config
-        ligado = bool(cfg.get("leitura_libera_sessao", True)) and bool(cfg.get("require_book_before_media", True))
-        minutos = max(5, min(60, int(cfg.get("leitura_sessao_minutos", 15) or 15)))
-        maximo = max(0, min(10, int(cfg.get("leitura_sessoes_max_dia", 3) if cfg.get("leitura_sessoes_max_dia") is not None else 3)))
-        return ligado, minutos, maximo
+
+        def num(chave, padrao, minimo, maximo):
+            v = cfg.get(chave)
+            try:
+                return max(minimo, min(maximo, int(padrao if v is None else v)))
+            except (TypeError, ValueError):
+                return padrao
+
+        return {
+            "ligado": bool(cfg.get("leitura_libera_sessao", True)),
+            "fora_do_horario": bool(cfg.get("leitura_fora_do_horario", True)),
+            "minutos": num("leitura_sessao_minutos", 10, 5, 60),
+            "max_vezes": num("leitura_sessoes_max_dia", 3, 0, 10),
+            "passo": num("book_difficulty_step", 1, 0, 5),
+            "max_livros": num("leitura_livros_max", 3, 1, 10),
+        }
 
     def _dentro_do_horario(self) -> bool:
         cfg = self.brain.config
@@ -183,34 +208,45 @@ class MediaTimeManager:
         except Exception:
             return True
 
-    def _meta_proxima_sessao(self, usage: dict) -> int:
-        # para ganhar uma sessão nova lendo, é sempre pelo menos 1 livro a mais (mesmo no modo "fixo")
-        passo = max(1, min(5, int(self.brain.config.get("book_difficulty_step", 1) or 1)))
-        ciclos = max(0, int(usage.get("cycles_unlocked", 0)))
-        return 1 + (ciclos + 1) * passo
+    def _livros_para_proxima(self, usage: dict) -> int:
+        """Quantos livros a próxima liberação por leitura pede (1, depois 1+passo, ... até o limite)."""
+        c = self._config_leitura()
+        vezes = max(0, int(usage.get("sessoes_leitura", 0)))
+        return max(1, min(c["max_livros"], 1 + vezes * c["passo"]))
 
-    def _pode_ganhar_por_leitura(self, usage: dict) -> bool:
-        ligado, _, maximo = self._config_leitura()
-        return ligado and int(usage.get("sessoes_leitura", 0)) < maximo and self._dentro_do_horario()
+    def _pode_ganhar_por_leitura(self, usage: dict, dentro: bool) -> bool:
+        c = self._config_leitura()
+        if not c["ligado"] or int(usage.get("sessoes_leitura", 0)) >= c["max_vezes"]:
+            return False
+        return dentro or c["fora_do_horario"]
+
+    def _leitura_restante_seg(self, usage: dict) -> int:
+        return max(0, int(usage.get("leitura_ate_seg", 0)) - int(usage.get("seconds_watched", 0)))
+
+    def _conceder_leitura(self, usage: dict) -> int:
+        c = self._config_leitura()
+        assistido = int(usage.get("seconds_watched", 0))
+        usage["leitura_ate_seg"] = max(assistido, int(usage.get("leitura_ate_seg", 0))) + c["minutos"] * 60
+        usage["sessoes_leitura"] = int(usage.get("sessoes_leitura", 0)) + 1
+        usage["livros_desde_liberacao"] = 0
+        self._save_usage(usage)
+        return c["minutos"]
 
     def _liberar_sessao_por_leitura(self) -> int:
-        """Se o tempo do dia acabou e a criança já leu a meta da próxima sessão, libera mais minutos."""
+        """Depois de um livro: se isso liberou tempo de leitura, devolve os minutos (0 = nada)."""
+        antes = int(self._load_usage().get("sessoes_leitura", 0))
+        self.check_permission()  # libera sozinho quando já leu o que precisava e está sem tempo
+        depois = self._load_usage()
+        return self._config_leitura()["minutos"] if int(depois.get("sessoes_leitura", 0)) > antes else 0
+
+    def resumo_leitura(self) -> dict:
+        """Para o Painel: como está a leitura que libera desenho hoje."""
         usage = self._load_usage()
-        cfg = self.brain.config
-        total = (int(cfg.get("media_daily_minutes", 25)) + int(usage.get("bonus_minutes", 0))) * 60
-        if int(usage.get("seconds_watched", 0)) < total:
-            return 0  # ainda tem tempo: o livro conta para a meta normal
-        if not self._pode_ganhar_por_leitura(usage):
-            return 0
-        if int(usage.get("books_read", 0)) < self._meta_proxima_sessao(usage):
-            return 0
-        _, minutos, maximo = self._config_leitura()
-        atual = max(0, int(usage.get("bonus_minutes", 0)))
-        usage["bonus_minutes"] = atual + minutos
-        usage["cycles_unlocked"] = max(0, int(usage.get("cycles_unlocked", 0))) + 1
-        usage["sessoes_leitura"] = int(usage.get("sessoes_leitura", 0)) + 1
-        self._save_usage(usage)
-        return minutos
+        c = self._config_leitura()
+        return dict(c, vezes_hoje=int(usage.get("sessoes_leitura", 0)),
+                    livros_desde_liberacao=int(usage.get("livros_desde_liberacao", 0)),
+                    livros_proxima=self._livros_para_proxima(usage),
+                    restante_seg=self._leitura_restante_seg(usage))
 
     def get_books_read_today(self) -> int:
         return int(self._load_usage().get("books_read", 0))
@@ -309,9 +345,10 @@ class MediaTimeManager:
         liberado_pelos_pais = watched_sec < pais_ate
 
         # 1. Regra de Hábito de Leitura Principal (Dificuldade progressiva a cada liberação)
+        #    Vale para a sessão normal do dia, dentro do horário. Fora dele quem decide é a leitura (passo 2).
         meta_livros = self.get_required_books_now() if require_book else 0
         falta_ler = require_book and books_read < meta_livros
-        if falta_ler and not liberado_pelos_pais:
+        if falta_ler and not liberado_pelos_pais and (self._dentro_do_horario() or bonus_min > 0) and self._leitura_restante_seg(usage) <= 0:
             faltam = max(1, meta_livros - books_read)
             suf = "livrinho" if faltam == 1 else "livrinhos"
             return {
@@ -327,29 +364,45 @@ class MediaTimeManager:
                 ),
             }
 
-        # 2. Verificar saldo de minutos do dia
+        # 2. Saldo do dia (dentro do horário) e tempo ganho lendo (em qualquer horário)
+        in_window = self._dentro_do_horario()
         total_allowed_sec = (daily_limit_min + bonus_min) * 60
         remaining_sec = total_allowed_sec - watched_sec
-        if remaining_sec <= 0:
-            # O tempo acabou, mas ler mais um livro pode ganhar a próxima sessão (dentro do horário)
-            if self._pode_ganhar_por_leitura(usage):
-                # já leu além da meta (leu enquanto ainda tinha tempo): falta só o próximo livro
-                meta_prox = max(self._meta_proxima_sessao(usage), books_read + 1)
-                faltam = max(1, meta_prox - books_read)
-                suf = "livrinho" if faltam == 1 else "livrinhos"
-                minutos = self._config_leitura()[1]
-                return {
-                    "allowed": False,
-                    "reason": "need_book",
-                    "books_read": books_read,
-                    "books_required": meta_prox,
-                    "cycles_unlocked": int(usage.get("cycles_unlocked", 0)),
-                    "proxima_sessao_minutos": minutos,
-                    "message": (
-                        f"{self.brain.name}, o tempo do desenho acabou! "
-                        f"Leia mais {faltam} {suf} para ganhar mais {minutos} minutos de desenho."
-                    ),
-                }
+        leitura_seg = self._leitura_restante_seg(usage)
+
+        if leitura_seg > 0 and (in_window or self._config_leitura()["fora_do_horario"]):
+            # tempo ganho lendo: vale agora (fora do horário só ele; dentro soma ao que restar do dia)
+            total = max(remaining_sec, 0) + leitura_seg if in_window else leitura_seg
+            return {"allowed": True, "remaining_sec": total, "total_sec": total,
+                    "schedule": f"{start_str} às {end_str}", "liberado_pelos_pais": liberado_pelos_pais,
+                    "via_leitura": True}
+
+        sem_tempo_hoje = remaining_sec <= 0
+        fora = not in_window and bonus_min == 0 and not liberado_pelos_pais
+        if (sem_tempo_hoje or fora) and self._pode_ganhar_por_leitura(usage, in_window):
+            pedidos = self._livros_para_proxima(usage)
+            ja = int(usage.get("livros_desde_liberacao", 0))
+            if ja >= pedidos:
+                # já leu o que precisava (ex.: leu enquanto ainda tinha tempo): libera agora
+                self._conceder_leitura(usage)
+                return self.check_permission()
+            faltam = max(1, pedidos - ja)
+            suf = "livrinho" if faltam == 1 else "livrinhos"
+            minutos = self._config_leitura()["minutos"]
+            inicio = (f"{self.brain.name}, o tempo do desenho acabou!" if sem_tempo_hoje and in_window
+                      else f"{self.brain.name}, agora não é o horário do desenho, mas a leitura libera um pouquinho!")
+            return {
+                "allowed": False,
+                "reason": "need_book",
+                "via_leitura": True,
+                "books_read": books_read,
+                "books_required": books_read + faltam,
+                "cycles_unlocked": int(usage.get("cycles_unlocked", 0)),
+                "proxima_sessao_minutos": minutos,
+                "message": f"{inicio} Leia {faltam} {suf} para ganhar {minutos} minutos de desenho.",
+            }
+
+        if sem_tempo_hoje and not liberado_pelos_pais and not fora:
             return {
                 "allowed": False,
                 "reason": "time_up",
@@ -359,10 +412,8 @@ class MediaTimeManager:
                 ),
             }
 
-        # 3. Verificar janela de relógio (a menos que os pais tenham liberado bônus imediato)
-        in_window = self._dentro_do_horario()
-
-        if not in_window and bonus_min == 0:
+        # 3. Fora da janela de relógio (sem bônus dos pais e sem leitura): espera o horário
+        if fora:
             return {
                 "allowed": False,
                 "reason": "outside_schedule",
@@ -374,6 +425,8 @@ class MediaTimeManager:
                 ),
             }
 
+        if liberado_pelos_pais and remaining_sec <= 0:
+            remaining_sec = pais_ate - watched_sec
         if falta_ler and liberado_pelos_pais:
             # sem o livro lido, só vale o tempo que os pais acabaram de dar
             remaining_sec = min(remaining_sec, pais_ate - watched_sec)

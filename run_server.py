@@ -141,9 +141,11 @@ def _tempo_tela_pode(alvo: str, minutos: int):
             return False, "Hoje já tem bastante tempo extra de Desenhos. Amanhã tem mais!"
         # A regra dos pais "ler antes dos Desenhos" continua valendo: se ainda falta ler,
         # a compra não acontece (e não cobra), senão a criança pagaria por um tempo que não pode usar.
-        perm = media_mgr.check_permission()
-        if perm.get("reason") == "need_book":
-            faltam = max(1, int(perm.get("books_required", 1)) - int(perm.get("books_read", 0)))
+        # Só trava se o tempo comprado não daria para usar: falta o livro da sessão do dia
+        uso = media_mgr._load_usage()
+        meta = media_mgr.get_required_books_now()
+        if bool(brain.config.get("require_book_before_media", True)) and int(uso.get("books_read", 0)) < meta:
+            faltam = max(1, meta - int(uso.get("books_read", 0)))
             livros = "um livrinho" if faltam == 1 else f"{faltam} livrinhos"
             return False, f"Primeiro vamos ler {livros}! Depois você compra o tempo de Desenhos."
         return True, ""
@@ -978,7 +980,10 @@ def api_state(request: Request):
                 "require_book_before_media": brain.config.get("require_book_before_media", True),
                 "book_difficulty_step": int(brain.config.get("book_difficulty_step", 1) if brain.config.get("book_difficulty_step") is not None else 1),
                 "leitura_libera_sessao": bool(brain.config.get("leitura_libera_sessao", True)),
-                "leitura_sessao_minutos": int(brain.config.get("leitura_sessao_minutos", 15) or 15),
+                "leitura_sessao_minutos": int(brain.config.get("leitura_sessao_minutos", 10) or 10),
+                "leitura_fora_do_horario": bool(brain.config.get("leitura_fora_do_horario", True)),
+                "leitura_livros_max": int(brain.config.get("leitura_livros_max", 3) or 3),
+                "leitura_hoje": media_mgr.resumo_leitura(),
                 "leitura_sessoes_max_dia": int(brain.config.get("leitura_sessoes_max_dia", 3) if brain.config.get("leitura_sessoes_max_dia") is not None else 3),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
                 "mascote": brain.config.get("mascote", "robo") if brain.config.get("mascote") in MASCOTES else "robo",
@@ -2003,6 +2008,8 @@ def api_config(request: Request):
         "require_book_before_media",
         "book_difficulty_step",
         "leitura_libera_sessao",
+        "leitura_fora_do_horario",
+        "leitura_livros_max",
         "idioma",
         "child_age",
         "leitura_sessao_minutos",
@@ -2071,10 +2078,12 @@ def api_config(request: Request):
         except (TypeError, ValueError):
             brain.config["child_age"] = 0
     # livro lido libera nova sessão: minutos (5–60) e máximo por dia (0–10)
-    if "leitura_libera_sessao" in brain.config:
-        v = brain.config["leitura_libera_sessao"]
-        brain.config["leitura_libera_sessao"] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)
-    for chave, padrao, minimo, maximo in (("leitura_sessao_minutos", 15, 5, 60), ("leitura_sessoes_max_dia", 3, 0, 10)):
+    for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario"):
+        if chave_bool in brain.config:
+            v = brain.config[chave_bool]
+            brain.config[chave_bool] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)
+    for chave, padrao, minimo, maximo in (("leitura_sessao_minutos", 10, 5, 60), ("leitura_sessoes_max_dia", 3, 0, 10),
+                                          ("leitura_livros_max", 3, 1, 10)):
         if chave in brain.config:
             try:
                 brain.config[chave] = max(minimo, min(maximo, int(brain.config[chave])))
