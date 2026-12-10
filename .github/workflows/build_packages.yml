@@ -274,9 +274,12 @@ jobs:
         run: rm -f "$RUNNER_TEMP/lumi-upload.jks"
 
       - name: Salvar Artefatos de Compilação
+        # Cópia temporária: os arquivos de verdade ficam na Release. Cota cheia não pode travar a publicação.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: jarvis-kids-os-packages
+          retention-days: 3
           path: |
             *.deb
             *.tar.gz
