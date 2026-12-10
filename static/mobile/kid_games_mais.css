@@ -91,6 +91,35 @@
 .kg-key span { font-size: clamp(1.2rem, 5vmin, 1.8rem); font-size: min(22cqh, 34cqw); font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
 .kg-key.on { transform: translateY(8px); box-shadow: 0 0 0 rgba(0, 0, 0, 0.35), 0 0 30px var(--c); filter: brightness(1.25); }
 .kg-song { background: #facc15; color: #78350f; box-shadow: 0 6px 0 #ca8a04; }
+/* Músicas: lista, barra de progresso e a tecla que brilha para ensinar */
+.kg-musica { display: flex; flex-direction: column; }
+.kg-mus-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--kg-gap); align-content: start; padding-bottom: 6px; }
+.kg-mus-card {
+  -webkit-appearance: none; appearance: none; border: 3px solid rgba(255,255,255,0.18); border-radius: 20px; cursor: pointer;
+  background: rgba(15, 23, 42, 0.55); color: #fff; padding: 12px 6px; display: flex; flex-direction: column; align-items: center;
+  margin: 0 0 6px; min-height: 96px;
+}
+.kg-mus-card .kg-emoji { font-size: 2.4rem; line-height: 1.15; }
+.kg-mus-card .kg-label { font-weight: 900; font-size: 1rem; text-align: center; }
+.kg-mus-livre { border-color: #facc15; }
+.kg-mus-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.kg-mus-nome { flex: 1 1 140px; font-weight: 900; font-size: 1.15rem; color: #fff; text-align: center; }
+.kg-mus-btn {
+  -webkit-appearance: none; appearance: none; border: none; border-radius: 999px; padding: 10px 14px; margin: 2px;
+  font-weight: 900; font-size: 1rem; color: #fff; background: var(--t-cor, #0284c7); box-shadow: 0 4px 0 var(--t-sombra, #075985); cursor: pointer;
+}
+.kg-mus-voltar { background: #475569; box-shadow: 0 4px 0 #1e293b; }
+.kg-mus-barra { height: 12px; border-radius: 999px; background: rgba(255,255,255,0.15); overflow: hidden; margin-bottom: 8px; }
+.kg-mus-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #facc15); transition: width .25s; }
+.kg-key { position: relative; }
+.kg-dedo { position: absolute; top: 6%; left: 50%; transform: translateX(-50%); font-size: min(30cqh, 48cqw); font-size: clamp(1.6rem, 7vmin, 2.6rem); opacity: 0; pointer-events: none; }
+.kg-key.guia { filter: brightness(1.3); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), 0 0 0 5px #fff, 0 0 34px 10px var(--c); animation: kgGuia 0.9s ease-in-out infinite; z-index: 1; }
+.kg-key.guia .kg-dedo { opacity: 1; animation: kgDedo 0.9s ease-in-out infinite; }
+.kg-key.erro { animation: kgErro 0.45s ease-in-out 2; }
+.kg-key:not(.guia) { opacity: .92; }
+@keyframes kgGuia { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.05); } }
+@keyframes kgDedo { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 10px); } }
+@keyframes kgErro { 0%, 100% { box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 0 5px #fff, 0 0 30px 10px var(--c); } 50% { box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 0 9px #facc15, 0 0 50px 22px var(--c); } }
 
 /* ---------- Robô ---------- */
 .kg-robot-stage { flex: 1 1 auto; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
@@ -526,3 +555,19 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-miss-txt > * + * { margin-top: 4px; }
 .kg-miss-acoes > * + * { margin-left: 10px; }
 .kg-miss > .kg-miss-acoes { margin-left: auto; }
+
+/* ---------- Jogos de lógica e linguagem (kid_jogos_logica.js) ---------- */
+.kl-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(70vmin, 260px); margin: 0 auto; }
+.kl-grade-p { width: min(60vmin, 220px); }
+.kl-cel { aspect-ratio: 1 / 1; border-radius: 14px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 9vmin, 2.6rem); }
+.kl-falta { background: rgba(250, 204, 21, 0.25); border: 3px dashed #facc15; animation: kgGuia 1.2s ease-in-out infinite; }
+.kl-robo { background: rgba(56, 189, 248, 0.35); border: 3px solid #38bdf8; }
+.kl-setas { text-align: center; font-size: clamp(1.6rem, 8vmin, 2.4rem); letter-spacing: 6px; margin-bottom: 8px; }
+.kl-balanca { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 4px auto 8px; }
+.kl-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.kl-prato { min-width: 36%; min-height: 90px; padding: 8px; border-radius: 0 0 40px 40px; border-bottom: 5px solid #facc15; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; transition: transform .4s; }
+.kl-prato .kg-emoji { font-size: clamp(2.2rem, 12vmin, 3.6rem) !important; letter-spacing: 2px; line-height: 1.1; text-align: center; word-break: break-all; }
+.kl-base { font-size: clamp(2.6rem, 13vmin, 4rem); }
+.kl-desce-esq .kl-prato:first-child, .kl-desce-dir .kl-prato:last-child { transform: translateY(14px); }
+.kl-pistas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 2rem; margin-bottom: 6px; }
+.kl-pistas span { font-size: 1.05rem; font-weight: 900; color: #0f172a; background: #fde68a; border-radius: 999px; padding: 6px 12px; margin: 2px; }

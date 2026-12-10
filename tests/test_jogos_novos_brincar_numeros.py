@@ -30,8 +30,9 @@ class TestPaginasCheias(unittest.TestCase):
         self.assertIn("cinema", itens[:6])
         self.assertIn("meus_apps", itens[:6])
 
-    def test_numeros_com_duas_paginas_cheias(self):
-        self.assertEqual(len(itens_da_secao("numeros")), 12)
+    def test_numeros_com_paginas_cheias(self):
+        # 12 de números + 6 de lógica (kid_jogos_logica.js) = 3 páginas cheias
+        self.assertEqual(len(itens_da_secao("numeros")), 18)
 
     def test_os_10_jogos_novos_registrados_e_no_menu(self):
         novos = ["toupeira", "pescaria", "ovo_surpresa", "lava_jato", "orquestra",

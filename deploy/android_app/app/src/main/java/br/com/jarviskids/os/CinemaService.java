@@ -236,10 +236,12 @@ public class CinemaService extends Service {
         if (!avisouDoisMinutos && restante <= 120) {
             avisouDoisMinutos = true;
             String avisoTxt = MODO_APP.equals(modo)
-                    ? ("Faltam dois minutinhos para acabar o tempo no " + nome + "!")
-                    : "Faltam dois minutinhos para acabar o desenho!";
+                    ? Idioma.t(this, "Faltam dois minutinhos para acabar o tempo no " + nome + "!",
+                            "Two more minutes of " + nome + "!", "¡Quedan dos minutitos de " + nome + "!")
+                    : Idioma.t(this, "Faltam dois minutinhos para acabar o desenho!",
+                            "Two more minutes of cartoons!", "¡Quedan dos minutitos de dibujos!");
             falar(avisoTxt);
-            OverlayAlertaHelper.mostrar(this, "⏰ Faltam 2 minutos!", avisoTxt, "#F59E0B");
+            OverlayAlertaHelper.mostrar(this, Idioma.t(this, "⏰ Faltam 2 minutos!", "⏰ 2 minutes left!", "⏰ ¡Quedan 2 minutos!"), avisoTxt, "#F59E0B");
         }
         atualizarNotificacao();
         handler.postDelayed(this::passo, Math.min(INTERVALO_MS, restante * 1000L + 300L));
@@ -251,15 +253,19 @@ public class CinemaService extends Service {
         final String evFim = MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim";
         eventoPendente = evFim;
         if (MODO_APP.equals(modo)) {
-            falar("O tempo no " + nome + " acabou! Vamos voltar para o Jarvis.");
+            falar(Idioma.t(this, "O tempo no " + nome + " acabou! Vamos voltar para o Lumi.",
+                    "Time's up on " + nome + "! Let's go back to Lumi.", "¡Se acabó el tiempo en " + nome + "! Volvamos a Lumi."));
         } else {
-            falar("O desenho acabou! Vamos voltar para o Jarvis.");
+            falar(Idioma.t(this, "O desenho acabou! Vamos voltar para o Lumi.",
+                    "Cartoon time is over! Let's go back to Lumi.", "¡Se acabaron los dibujos! Volvamos a Lumi."));
         }
-        final String tituloFim = MODO_APP.equals(modo) ? ("⏰ Tempo acabou: " + nome) : "⏰ O desenho acabou!";
-        OverlayAlertaHelper.mostrar(this, tituloFim, "Voltando para o JARVIS para economizar energia!", "#EF4444");
+        final String tituloFim = MODO_APP.equals(modo)
+                ? Idioma.t(this, "⏰ Tempo acabou: " + nome, "⏰ Time's up: " + nome, "⏰ Se acabó el tiempo: " + nome)
+                : Idioma.t(this, "⏰ O desenho acabou!", "⏰ Cartoon time is over!", "⏰ ¡Se acabaron los dibujos!");
+        OverlayAlertaHelper.mostrar(this, tituloFim, Idioma.t(this, "Voltando para o Lumi!", "Going back to Lumi!", "¡Volviendo a Lumi!"), "#EF4444");
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, "Toque para voltar para o Jarvis.", false, evFim));
+            nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, Idioma.t(this, "Toque para voltar para o Lumi.", "Tap to go back to Lumi.", "Toca para volver a Lumi."), false, evFim));
         }
         trazerJarvisParaFrente(evFim);
         final String pkgParaFechar = pacote;
@@ -353,7 +359,7 @@ public class CinemaService extends Service {
     private String textoRestante() {
         int min = (restante + 59) / 60;
         if (min <= 1) return "Falta 1 minutinho";
-        return "Faltam " + min + " minutos";
+        return Idioma.t(this, "Faltam " + min + " minutos", min + " minutes left", "Quedan " + min + " minutos");
     }
 
     private void atualizarNotificacao() {
@@ -428,7 +434,7 @@ public class CinemaService extends Service {
         try {
             tts = new TextToSpeech(getApplicationContext(), status -> {
                 if (status == TextToSpeech.SUCCESS && tts != null) {
-                    tts.setLanguage(new Locale("pt", "BR"));
+                    tts.setLanguage(Idioma.locale(this));
                     tts.setSpeechRate(0.95f);
                     ttsPronto = true;
                     if (falaPendente != null) {

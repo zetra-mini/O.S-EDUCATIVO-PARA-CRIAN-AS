@@ -17,6 +17,7 @@ import hmac
 import json
 import os
 import platform
+import re
 import socket
 import subprocess
 import sys
@@ -126,6 +127,8 @@ from escuta_jarvis import obter_audio_tts_em_cache
 app = Microdot()
 brain = JarvisBrain()
 from nome_crianca import personalizar_json  # noqa: E402
+from idiomas import IDIOMAS, Tradutor, comando_em_portugues, normalizar_idioma  # noqa: E402
+tradutor = Tradutor(db, brain)
 media_mgr = MediaTimeManager(brain, database=db)
 apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
 
@@ -986,6 +989,9 @@ def api_state(request: Request):
                 "geo_cidade": brain.config.get("geo_cidade", "São Paulo"),
                 "geo_estado": brain.config.get("geo_estado", "São Paulo"),
                 "geo_pais": brain.config.get("geo_pais", "Brasil"),
+                "idioma": normalizar_idioma(brain.config.get("idioma", "pt")),
+                "child_age": int(brain.config.get("child_age") or 0),
+                "boas_vindas_ok": bool(brain.config.get("boas_vindas_ok", True)),
             },
             "greeting": f"Olá, {brain.name}! Eu sou Lumi! Seu companheiro de aventuras está pronto para brincar!",
             "local_ip": local_ip,
@@ -1750,8 +1756,8 @@ def api_comando_interpretar(request: Request):
             registrar_log("ERRO", "pedido_desenho", f"Erro ao responder pedido de desenho: {exc}", f"Texto: {texto[:100]}")
 
     try:
-        res = brain.interpret_command(texto)
-        return json_response(res)
+        res = brain.interpret_command(comando_em_portugues(texto, brain.config.get("idioma", "pt")))
+        return json_response(_resposta_no_idioma(res))
     except Exception as exc:
         registrar_log("ERRO", "comando_interpretar", f"Erro ao interpretar comando: {exc}", f"Texto: {texto[:100]}")
         return json_response({
@@ -1761,6 +1767,25 @@ def api_comando_interpretar(request: Request):
             "acao_frontend": "nenhuma",
             "dados": {},
         })
+
+
+def _resposta_no_idioma(res: dict) -> dict:
+    """Respostas fixas do Lumi (escritas em português) saem no idioma escolhido. A IA já responde no idioma."""
+    idioma = normalizar_idioma(brain.config.get("idioma", "pt"))
+    if not isinstance(res, dict):
+        return res
+    res["idioma_resposta"] = idioma
+    if idioma == "pt" or not res.get("resposta_voz"):
+        return res
+    engine = str((res.get("dados") or {}).get("engine") or "") if isinstance(res.get("dados"), dict) else ""
+    if res.get("intencao") == "conversa_ia" and engine and engine != "offline":
+        return res
+    try:
+        res["resposta_voz"] = personalizar_json(tradutor.traduzir_um(str(res["resposta_voz"]), idioma), brain.name)
+    except Exception:
+        falha_ignorada()
+        res["idioma_resposta"] = "pt"
+    return res
 
 
 @app.route("/api/ask", methods=["POST"])
@@ -1799,11 +1824,12 @@ def api_tts(request: Request):
         key = data.get("gemini_api_key") or brain.get_effective_gemini_key()
 
         # 1. Verifica cache local persistente em 0ms (sounds/cache_tts) antes de qualquer chamada
-        cached = obter_audio_tts_em_cache(text, profile)
+        cached = obter_audio_tts_em_cache(text, profile) if normalizar_idioma(brain.config.get("idioma")) == "pt" else None
         if cached:
             audio_bytes, mime = cached
         else:
-            audio_bytes, mime = neural_tts.synthesize(text, profile_key=profile, gemini_api_key=key)
+            audio_bytes, mime = neural_tts.synthesize(text, profile_key=profile, gemini_api_key=key,
+                                                      idioma=brain.config.get("idioma", "pt"))
         if not audio_bytes:
             registrar_log("ALERTA", "voz_tts", f"Síntese TTS retornou vazia para o perfil '{profile}'", f"Texto: {text[:80]}")
             return Response(status_code=204)
@@ -1818,6 +1844,74 @@ def api_tts(request: Request):
     except Exception as e:
         registrar_log("ERRO", "voz_tts", f"Exceção na síntese TTS: {e}", str(e))
         return Response(status_code=500)
+
+
+# ============================================================================
+# IDIOMAS (idiomas.py): tradução com memória e tela de boas-vindas
+# ============================================================================
+_TRADUCAO_IA_JANELA = {"inicio": 0.0, "pedidos": 0}
+
+
+@app.route("/api/idiomas", methods=["GET"])
+def api_idiomas(request: Request):
+    return json_response({"ok": True, "atual": normalizar_idioma(brain.config.get("idioma", "pt")),
+                          "idiomas": [{"codigo": c, **i} for c, i in IDIOMAS.items()]})
+
+
+@app.route("/api/traduzir", methods=["POST"])
+def api_traduzir(request: Request):
+    """Traduz textos (português -> idioma do sistema). Usa a memória; a IA só para o que nunca foi traduzido."""
+    try:
+        data = request.json or {}
+    except Exception:
+        data = {}
+    textos = data.get("textos") if isinstance(data, dict) else None
+    if not isinstance(textos, list):
+        return json_response({"ok": False, "erro": "Envie 'textos' como lista."}, status_code=400)
+    idioma = normalizar_idioma(data.get("idioma") or brain.config.get("idioma", "pt"))
+    # Limite de chamadas à IA (protege a cota/custo da chave dos pais): 30 pedidos por minuto
+    agora = time.time()
+    if agora - _TRADUCAO_IA_JANELA["inicio"] > 60:
+        _TRADUCAO_IA_JANELA["inicio"], _TRADUCAO_IA_JANELA["pedidos"] = agora, 0
+    _TRADUCAO_IA_JANELA["pedidos"] += 1
+    usar_ia = _TRADUCAO_IA_JANELA["pedidos"] <= 30
+    trad = tradutor.traduzir([str(t) for t in textos], idioma, usar_ia=usar_ia)
+    # Não passa pelo filtro de nome (a tradução devolve exatamente o que foi pedido)
+    return Response(body=json.dumps({"ok": True, "idioma": idioma, "traducoes": trad}, ensure_ascii=False),
+                    headers={"Content-Type": "application/json; charset=utf-8"})
+
+
+@app.route("/api/boas-vindas", methods=["POST"])
+def api_boas_vindas(request: Request):
+    """Primeiro uso: nome, idade e idioma da criança. Depois disso, só os pais (Painel) mudam."""
+    if brain.config.get("boas_vindas_ok", True) and not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Já configurado. Mude pelo Painel dos Pais."}, status_code=403)
+    try:
+        data = request.json or {}
+    except Exception:
+        data = {}
+    nome = re.sub(r"[<>{}\[\]\\\"`]", "", str(data.get("nome") or "")).strip()[:30]
+    if not nome:
+        return json_response({"ok": False, "erro": "Digite o nome da criança."}, status_code=400)
+    try:
+        idade = max(0, min(12, int(data.get("idade") or 0)))
+    except (TypeError, ValueError):
+        idade = 0
+    brain.config["child_name"] = nome
+    brain.config["child_age"] = idade
+    brain.config["idioma"] = normalizar_idioma(data.get("idioma"))
+    if data.get("mascote") in MASCOTES:
+        brain.config["mascote"] = data.get("mascote")
+    if data.get("tema_cor") in TEMAS_COR:
+        brain.config["tema_cor"] = data.get("tema_cor")
+    brain.config["boas_vindas_ok"] = True
+    brain.save_config()
+    try:
+        eventos_mgr.registrar("BOAS_VINDAS", f"Perfil criado: {nome}, {idade} anos, idioma {brain.config['idioma']}")
+    except Exception:
+        falha_ignorada()
+    return json_response({"ok": True, "child_name": nome, "child_age": idade, "idioma": brain.config["idioma"],
+                          "mascote": brain.config.get("mascote", "robo"), "tema_cor": brain.config.get("tema_cor", "azul")})
 
 
 @app.route("/api/provider/test", methods=["POST"])
@@ -1909,6 +2003,8 @@ def api_config(request: Request):
         "require_book_before_media",
         "book_difficulty_step",
         "leitura_libera_sessao",
+        "idioma",
+        "child_age",
         "leitura_sessao_minutos",
         "leitura_sessoes_max_dia",
         "jogos_avancados",
@@ -1966,6 +2062,14 @@ def api_config(request: Request):
             brain.config["book_difficulty_step"] = max(0, min(3, int(brain.config["book_difficulty_step"])))
         except (TypeError, ValueError):
             brain.config["book_difficulty_step"] = 1
+    # idioma dos dois apps e idade da criança
+    if "idioma" in brain.config:
+        brain.config["idioma"] = normalizar_idioma(brain.config["idioma"])
+    if "child_age" in brain.config:
+        try:
+            brain.config["child_age"] = max(0, min(12, int(brain.config["child_age"] or 0)))
+        except (TypeError, ValueError):
+            brain.config["child_age"] = 0
     # livro lido libera nova sessão: minutos (5–60) e máximo por dia (0–10)
     if "leitura_libera_sessao" in brain.config:
         v = brain.config["leitura_libera_sessao"]

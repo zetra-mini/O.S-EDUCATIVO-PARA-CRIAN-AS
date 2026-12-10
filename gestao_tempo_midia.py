@@ -333,7 +333,8 @@ class MediaTimeManager:
         if remaining_sec <= 0:
             # O tempo acabou, mas ler mais um livro pode ganhar a próxima sessão (dentro do horário)
             if self._pode_ganhar_por_leitura(usage):
-                meta_prox = self._meta_proxima_sessao(usage)
+                # já leu além da meta (leu enquanto ainda tinha tempo): falta só o próximo livro
+                meta_prox = max(self._meta_proxima_sessao(usage), books_read + 1)
                 faltam = max(1, meta_prox - books_read)
                 suf = "livrinho" if faltam == 1 else "livrinhos"
                 minutos = self._config_leitura()[1]

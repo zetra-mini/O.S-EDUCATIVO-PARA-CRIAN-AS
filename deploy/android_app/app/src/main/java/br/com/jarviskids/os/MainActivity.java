@@ -83,6 +83,14 @@ public class MainActivity extends Activity {
     private volatile String cinemaEventoPendente = null;
     private static volatile boolean kioskPausado = false;
 
+    /** Troca o idioma da voz nativa (chamado pela ponte quando os pais mudam o idioma). */
+    public void aplicarIdiomaVozNativa() {
+        try {
+            if (nativeTts != null) nativeTts.setLanguage(Idioma.locale(this));
+        } catch (Exception ignored) {
+        }
+    }
+
     public static boolean isKioskPausado() {
         return kioskPausado;
     }
@@ -872,7 +880,7 @@ public class MainActivity extends Activity {
         try {
             nativeTts = new TextToSpeech(getApplicationContext(), status -> {
                 if (status == TextToSpeech.SUCCESS && nativeTts != null) {
-                    int langRes = nativeTts.setLanguage(new Locale("pt", "BR"));
+                    int langRes = nativeTts.setLanguage(Idioma.locale(MainActivity.this));
                     if (langRes != TextToSpeech.LANG_MISSING_DATA && langRes != TextToSpeech.LANG_NOT_SUPPORTED) {
                         nativeTts.setSpeechRate(1.0f);
                         nativeTts.setPitch(1.05f);
@@ -920,8 +928,8 @@ public class MainActivity extends Activity {
     private Intent criarIntentReconhecimentoVoz() {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "pt-BR");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Idioma.tag(this));
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, Idioma.tag(this));
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);

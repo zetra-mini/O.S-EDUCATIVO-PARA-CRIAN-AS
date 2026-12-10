@@ -142,23 +142,24 @@ class CloudflareTunnelManager:
 
             verif = self.verificar_cloudflared_instalado()
             if not verif.get("instalado"):
-                # Simulação para ambiente de testes caso não haja cloudflared instalado
-                fake_url = f"https://jarvis-kids-{get_local_ip().replace('.', '-')}.trycloudflare.com"
-                self.state.update({
-                    "ativo": True,
-                    "modo": "quick",
-                    "quick_url": fake_url,
-                    "porta_local": porta_local,
-                    "ultima_msg": f"[Simulação] Túnel ativo em {fake_url}",
-                })
+                # Antes: inventava um link "simulado" e dizia que estava ativo (o link não existia).
+                # Agora: diz a verdade e explica o caminho que funciona.
+                no_celular = os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1"
+                self.state.update({"ativo": False, "modo": "", "quick_url": "",
+                                   "ultima_msg": "Túnel indisponível: cloudflared não está instalado."})
                 self._salvar_config()
                 return {
-                    "sucesso": True,
-                    "ativo": True,
-                    "modo": "quick",
-                    "url": fake_url,
-                    "url_admin": f"{fake_url}/admin",
-                    "mensagem": "Túnel rápido simulado iniciado (instale o cloudflared para link real).",
+                    "sucesso": False,
+                    "ativo": False,
+                    "indisponivel": True,
+                    "no_celular": no_celular,
+                    "erro": (
+                        "No celular da criança o link de fora de casa ainda não funciona. "
+                        "Use o app Lumi Pais no mesmo Wi-Fi da casa (Painel > Acesso de outro aparelho > Em casa)."
+                        if no_celular else
+                        "Para o link de fora de casa, instale o cloudflared neste computador: "
+                        + verif.get("comando_instalacao", "")
+                    ),
                 }
 
             bin_cf = verif.get("caminho") or "cloudflared"
@@ -372,7 +373,8 @@ ingress:
         ip_local = get_local_ip()
         porta = self.state.get("porta_local", 8000)
 
-        quick_url = self.state.get("quick_url", "")
+        # Link rápido só vale com o túnel rodando de verdade (limpa links antigos/simulados)
+        quick_url = self.state.get("quick_url", "") if esta_rodando else ""
         url_publica = quick_url if self.state.get("modo") == "quick" else (
             f"https://{self.state['dominio']}" if self.state.get("dominio") else ""
         )
@@ -382,6 +384,8 @@ ingress:
             "status": self.state,
             "esta_rodando": esta_rodando,
             "modo": self.state.get("modo", "quick"),
+            "disponivel": bool(verif.get("instalado")),
+            "no_celular": os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1",
             "url_publica": url_publica,
             "url_admin_publica": f"{url_publica}/admin" if url_publica else "",
             "rede_local": {
