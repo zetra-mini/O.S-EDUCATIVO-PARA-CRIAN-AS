@@ -276,3 +276,39 @@ def test_09_continhas_toque_e_dedos_na_camera(servidor, navegador):
     assert pg.evaluate("!LumiLeitorDedos.ativo()"), "a câmera tem que desligar ao sair"
     assert pg.erros == []
     pg.close()
+
+
+def test_10_pais_escolhem_youtube_ou_netflix(servidor, navegador):
+    """Painel dos Pais decide se a hora do desenho tem YouTube Kids, Netflix ou os dois."""
+    _api(servidor, "/api/media/bonus", {"minutes": 15})
+    # painel: desmarca a Netflix e salva
+    pp = _pagina(navegador, servidor + "/pais", largura=1280, altura=900)
+    _entrar_painel(pp)
+    assert pp.evaluate("document.getElementById('adm-cine-yt').checked && document.getElementById('adm-cine-nf').checked")
+    pp.evaluate("document.getElementById('adm-cine-nf').checked = false; salvarConfiguracoesAdmin()")
+    pp.wait_for_timeout(1500)
+    estado = json.loads(urllib.request.urlopen(servidor + "/api/state", timeout=5).read().decode("utf-8"))
+    assert estado["config"]["cinema_netflix"] is False and estado["config"]["cinema_youtube"] is True
+
+    def botoes():
+        pg = _pagina(navegador, servidor + "/")
+        pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+        pg.evaluate("openCinemaStark()")
+        pg.wait_for_function("document.querySelector('#cinema-kid .cine-btn, #cine-nenhum-servico')", timeout=10000)
+        r = pg.evaluate("[...document.querySelectorAll('#cinema-kid .cine-btn')].map(b => b.dataset.servico)")
+        nenhum = pg.is_visible("#cine-nenhum-servico")
+        assert pg.erros == [], pg.erros[:5]
+        pg.close()
+        return r, nenhum
+
+    assert botoes() == (["youtube"], False)
+    # os dois desligados: a criança vê o aviso, não um botão
+    pp.evaluate("document.getElementById('adm-cine-yt').checked = false; avisoCinemaServicos(); salvarConfiguracoesAdmin()")
+    pp.wait_for_timeout(1500)
+    assert pp.evaluate("document.getElementById('adm-cine-aviso').style.display") == "block"
+    assert botoes() == ([], True)
+    # volta ao padrão
+    pp.evaluate("document.getElementById('adm-cine-yt').checked = true; document.getElementById('adm-cine-nf').checked = true; salvarConfiguracoesAdmin()")
+    pp.wait_for_timeout(1500)
+    assert botoes() == (["youtube", "netflix"], False)
+    pp.close()

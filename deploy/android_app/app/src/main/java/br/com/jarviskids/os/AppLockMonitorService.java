@@ -212,6 +212,26 @@ public class AppLockMonitorService extends Service {
     public static void liberarSessaoApp(String pacote) {
         pacoteSessaoLivre = pacote == null ? "" : pacote.trim();
         sessaoLivreDesdeMs = SystemClock.elapsedRealtime();
+        if (!pacoteSessaoLivre.isEmpty()) GuardaMiniPlayer.liberar(null); // app liberado pode tocar som
+    }
+
+    public static boolean temSessaoLivre() {
+        return !pacoteSessaoLivre.isEmpty();
+    }
+
+    // Quais apps de desenho os pais deixaram (Painel > Desenhos). Padrão: os dois.
+    private static volatile boolean youtubeLiberado = true;
+    private static volatile boolean netflixLiberado = true;
+
+    public static void definirServicosCinema(boolean youtube, boolean netflix) {
+        youtubeLiberado = youtube;
+        netflixLiberado = netflix;
+    }
+
+    public static boolean servicoCinemaLiberado(String pacote) {
+        if ("com.netflix.mediaclient".equals(pacote)) return netflixLiberado;
+        if ("com.google.android.apps.youtube.kids".equals(pacote)) return youtubeLiberado;
+        return true;
     }
 
     /**
@@ -223,9 +243,10 @@ public class AppLockMonitorService extends Service {
         if (CinemaService.isContando()) {
             String pkgLiberado = CinemaService.getPacoteAtual();
             if (pkgLiberado != null && pkgLiberado.equals(pkg)) return true;
+            // Na hora do desenho a criança pode trocar entre YouTube Kids e Netflix, mas só os que os pais deixaram
             if (CinemaService.MODO_CINEMA.equals(CinemaService.getModoAtual())
                     && ("com.google.android.apps.youtube.kids".equals(pkg)
-                    || "com.netflix.mediaclient".equals(pkg))) return true;
+                    || "com.netflix.mediaclient".equals(pkg))) return servicoCinemaLiberado(pkg);
         }
         if (!pacoteSessaoLivre.isEmpty() && pacoteSessaoLivre.equals(pkg)) return true;
         // Durante um app/desenho liberado, as telas auxiliares (permissão, painel de jogos, voz) não tiram a criança do app

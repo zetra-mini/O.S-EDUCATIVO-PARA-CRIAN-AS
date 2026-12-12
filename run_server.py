@@ -990,6 +990,8 @@ def api_state(request: Request):
                 "tema_cor": brain.config.get("tema_cor", "azul") if brain.config.get("tema_cor") in TEMAS_COR else "azul",
                 "voice_enabled": brain.config.get("voice_enabled", True),
                 "youtube_url": brain.config.get("youtube_url", "https://www.youtubekids.com"),
+                "cinema_youtube": bool(brain.config.get("cinema_youtube", True)),
+                "cinema_netflix": bool(brain.config.get("cinema_netflix", True)),
                 "netflix_url": brain.config.get("netflix_url", "https://www.netflix.com/Kids"),
                 "geo_cidade": brain.config.get("geo_cidade", "São Paulo"),
                 "geo_estado": brain.config.get("geo_estado", "São Paulo"),
@@ -2019,6 +2021,8 @@ def api_config(request: Request):
         "tema_cor",
         "netflix_url",
         "youtube_url",
+        "cinema_youtube",
+        "cinema_netflix",
         "picovoice_access_key",
         "geo_cidade",
         "geo_estado",
@@ -2078,7 +2082,7 @@ def api_config(request: Request):
         except (TypeError, ValueError):
             brain.config["child_age"] = 0
     # livro lido libera nova sessão: minutos (5–60) e máximo por dia (0–10)
-    for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario"):
+    for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario", "cinema_youtube", "cinema_netflix"):
         if chave_bool in brain.config:
             v = brain.config[chave_bool]
             brain.config[chave_bool] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)

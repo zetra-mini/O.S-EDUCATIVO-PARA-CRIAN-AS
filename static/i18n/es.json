@@ -567,6 +567,15 @@
   "{n0} livros": "{n0} libros",
   "{n0} vez": "{n0} vez",
   "{n0} vezes": "{n0} veces",
-  "{n0} min": "{n0} min"
+  "{n0} min": "{n0} min",
+  "Na hora de assistir, a criança pode usar:": "A la hora de ver, el niño puede usar:",
+  "⚠️ Com os dois desmarcados, a criança não consegue assistir desenho.": "⚠️ Con los dos desmarcados, el niño no puede ver dibujos.",
+  "📱 Mini reprodutor da Netflix:": "📱 Mini reproductor de Netflix:",
+  "Desligar a janelinha da Netflix": "Apagar la ventanita de Netflix",
+  "Os desenhos estão desligados": "Los dibujos están apagados",
+  "Peça para o papai ou a mamãe escolher um app de desenho no painel.": "Pide a papá o mamá que elijan una app de dibujos en el panel.",
+  "{nome}, os desenhos estão desligados agora. Peça para o papai ou a mamãe.": "{nome}, los dibujos están apagados ahora. Pide a papá o mamá.",
+  "O papai e a mamãe não liberaram a Netflix.": "Papá y mamá no permitieron Netflix.",
+  "O papai e a mamãe não liberaram o YouTube.": "Papá y mamá no permitieron YouTube."
  }
 }

@@ -7788,13 +7788,28 @@
       if (cinemaNativoDisponivel() && typeof window.AndroidOS.appsDeVideo === 'function') {
         try { apps = JSON.parse(window.AndroidOS.appsDeVideo()); } catch (e) {}
       }
-      const mostrarNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
+      // Os pais escolhem no painel quais apps valem na hora do desenho
+      const lib = cinemaServicosLiberados();
+      if (!lib.youtube && !lib.netflix) {
+        root.innerHTML = `
+          <div class="cine-bloqueio" id="cine-nenhum-servico">
+            <div class="cine-bloqueio-emoji">🙈</div>
+            <div class="cine-bloqueio-titulo">Os desenhos estão desligados</div>
+            <div class="cine-bloqueio-texto">Peça para o papai ou a mamãe escolher um app de desenho no painel.</div>
+          </div>`;
+        speak(`${nome}, os desenhos estão desligados agora. Peça para o papai ou a mamãe.`);
+        return;
+      }
+      const temNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
+      const mostrarYoutube = lib.youtube;
+      const mostrarNetflix = lib.netflix && (temNetflix || !mostrarYoutube);
+      const umSo = !(mostrarYoutube && mostrarNetflix);
       root.innerHTML = `
         ${cinemaBarraHtml(rem, total)}
-        <div class="cine-opcoes${mostrarNetflix ? '' : ' cine-um'}">
-          <button type="button" class="cine-btn cine-yt" data-servico="youtube">
+        <div class="cine-opcoes${umSo ? ' cine-um' : ''}">
+          ${mostrarYoutube ? `<button type="button" class="cine-btn cine-yt" data-servico="youtube">
             <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>
-          </button>
+          </button>` : ''}
           ${mostrarNetflix ? `<button type="button" class="cine-btn cine-nf" data-servico="netflix">
             <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>
           </button>` : ''}
@@ -7853,10 +7868,33 @@
       if (!opts.silencioso) speak(tela.fala);
     }
 
+    // Quais apps de desenho os pais liberaram (padrão: os dois). Avisa o app nativo também.
+    function cinemaServicosLiberados() {
+      const cfg = appState.config || {};
+      const lib = { youtube: cfg.cinema_youtube !== false, netflix: cfg.cinema_netflix !== false };
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.definirServicosCinema === 'function') {
+          window.AndroidOS.definirServicosCinema(lib.youtube, lib.netflix);
+        }
+      } catch (e) {}
+      return lib;
+    }
+
     function assistirCinema(servico, rem, total) {
-      const s = CINEMA_SERVICOS[servico] || CINEMA_SERVICOS.youtube;
       const root = cinemaRoot();
       if (!root || rem <= 0) return;
+      const lib = cinemaServicosLiberados();
+      if (servico === 'netflix' ? !lib.netflix : !lib.youtube) {
+        const outro = servico === 'netflix' ? (lib.youtube ? 'youtube' : null) : (lib.netflix ? 'netflix' : null);
+        const nomePedido = servico === 'netflix' ? 'a Netflix' : 'o YouTube';
+        if (outro) {
+          servico = outro; // abre o que está liberado (a fala "Abrindo ..." diz qual)
+        } else {
+          speak(`O papai e a mamãe não liberaram ${nomePedido}.`);
+          return;
+        }
+      }
+      const s = CINEMA_SERVICOS[servico] || CINEMA_SERVICOS.youtube;
       playTone(660, 90);
 
       if (cinemaNativoDisponivel()) {
@@ -17682,6 +17720,8 @@
           const mudouIdioma = mudou('idioma');
           const mudouNome = mudou('child_name');
           appState.config = Object.assign({}, antes, data.config);
+          // repassa sempre ao app nativo (ele esquece quando o Android reinicia o processo)
+          try { cinemaServicosLiberados(); } catch (e) {}
           if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
           if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
           if (mudouAvancados && window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
