@@ -103,6 +103,7 @@ public class CinemaService extends Service {
     }
 
     public static void iniciar(Context ctx, String pacote, String nome, int segundos, String servidor) {
+        GuardaMiniPlayer.liberar(ctx); // nova sessão: o vídeo pode tocar
         Intent i = new Intent(ctx, CinemaService.class);
         i.putExtra(EXTRA_MODO, MODO_CINEMA);
         i.putExtra(EXTRA_PACOTE, pacote != null ? pacote.trim() : "");
@@ -132,6 +133,7 @@ public class CinemaService extends Service {
     }
 
     public static void iniciarApp(Context ctx, String pacote, String nome, int segundos, String servidor) {
+        GuardaMiniPlayer.liberar(ctx);
         Intent i = new Intent(ctx, CinemaService.class);
         i.putExtra(EXTRA_MODO, MODO_APP);
         i.putExtra(EXTRA_PACOTE, pacote != null ? pacote.trim() : "");
@@ -250,6 +252,8 @@ public class CinemaService extends Service {
     private void terminar() {
         contando = false;
         acabou = true;
+        // Para o vídeo na hora, inclusive o mini reprodutor da Netflix (que o Android não deixa fechar)
+        GuardaMiniPlayer.pausarAgora(this);
         final String evFim = MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim";
         eventoPendente = evFim;
         if (MODO_APP.equals(modo)) {

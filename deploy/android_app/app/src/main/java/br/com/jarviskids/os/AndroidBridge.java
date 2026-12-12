@@ -547,6 +547,7 @@ public class AndroidBridge implements SensorEventListener {
         if (segundos <= 0) return false;
         final boolean netflix = servico != null && servico.toLowerCase(Locale.ROOT).contains("netflix");
         final String pacote = netflix ? PKG_NETFLIX : PKG_YOUTUBE_KIDS;
+        if (!AppLockMonitorService.servicoCinemaLiberado(pacote)) return false; // os pais não liberaram este
         final String nome = netflix ? "Netflix" : "YouTube Kids";
         Intent abrir = null;
         try {
@@ -584,6 +585,35 @@ public class AndroidBridge implements SensorEventListener {
             }, 4000L);
         });
         return true;
+    }
+
+    /** Painel dos Pais > Desenhos: quais apps de vídeo a criança pode usar na hora do desenho. */
+    @JavascriptInterface
+    public void definirServicosCinema(boolean youtube, boolean netflix) {
+        AppLockMonitorService.definirServicosCinema(youtube, netflix);
+    }
+
+    /**
+     * Abre a configuração da Netflix no Android, onde os pais desligam o "Picture-in-picture"
+     * (o mini reprodutor que continua tocando por cima de tudo).
+     */
+    @JavascriptInterface
+    public boolean abrirConfigMiniPlayerNetflix() {
+        final String[] acoes = {"android.settings.PICTURE_IN_PICTURE_SETTINGS", Settings.ACTION_APPLICATION_DETAILS_SETTINGS};
+        for (String acao : acoes) {
+            try {
+                Intent i = new Intent(acao);
+                if (Settings.ACTION_APPLICATION_DETAILS_SETTINGS.equals(acao)) {
+                    i.setData(Uri.parse("package:" + PKG_NETFLIX));
+                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (i.resolveActivity(activity.getPackageManager()) == null) continue;
+                activity.startActivity(i);
+                return true;
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
     }
 
     @JavascriptInterface

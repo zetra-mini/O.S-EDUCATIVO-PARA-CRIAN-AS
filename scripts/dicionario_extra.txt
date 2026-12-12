@@ -417,3 +417,13 @@ Quantas vezes por dia|How many times per day|Cuántas veces por día
 {n0} vez|{n0} time|{n0} vez
 {n0} vezes|{n0} times|{n0} veces
 {n0} min|{n0} min|{n0} min
+# ---------------- Cinema: apps liberados e mini reprodutor ----------------
+Na hora de assistir, a criança pode usar:|At watch time, the child can use:|A la hora de ver, el niño puede usar:
+⚠️ Com os dois desmarcados, a criança não consegue assistir desenho.|⚠️ With both unchecked, the child can't watch cartoons.|⚠️ Con los dos desmarcados, el niño no puede ver dibujos.
+📱 Mini reprodutor da Netflix:|📱 Netflix mini player:|📱 Mini reproductor de Netflix:
+Desligar a janelinha da Netflix|Turn off the Netflix mini window|Apagar la ventanita de Netflix
+Os desenhos estão desligados|Cartoons are turned off|Los dibujos están apagados
+Peça para o papai ou a mamãe escolher um app de desenho no painel.|Ask mom or dad to pick a cartoon app in the panel.|Pide a papá o mamá que elijan una app de dibujos en el panel.
+{nome}, os desenhos estão desligados agora. Peça para o papai ou a mamãe.|{nome}, cartoons are turned off right now. Ask mom or dad.|{nome}, los dibujos están apagados ahora. Pide a papá o mamá.
+O papai e a mamãe não liberaram a Netflix.|Mom and dad haven't allowed Netflix.|Papá y mamá no permitieron Netflix.
+O papai e a mamãe não liberaram o YouTube.|Mom and dad haven't allowed YouTube.|Papá y mamá no permitieron YouTube.

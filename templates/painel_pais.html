@@ -1175,6 +1175,20 @@
   <div class="tab-pane" id="pane-midia">
     <div data-ajuda="desenhos" class="card">
       <div class="card-title">🎬 Cinema: YouTube Kids & Netflix Infantil</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;">Na hora de assistir, a criança pode usar:</div>
+      <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="adm-cine-yt" checked style="width:20px; height:20px;" onchange="this.dataset.modificado='true'; avisoCinemaServicos()" /> YouTube Kids
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="adm-cine-nf" checked style="width:20px; height:20px;" onchange="this.dataset.modificado='true'; avisoCinemaServicos()" /> Netflix
+        </label>
+      </div>
+      <div id="adm-cine-aviso" style="display:none; color:#f59e0b; font-size:0.86rem; margin-bottom:10px;">⚠️ Com os dois desmarcados, a criança não consegue assistir desenho.</div>
+      <div style="background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem; line-height:1.45;">
+        <b>📱 Mini reprodutor da Netflix:</b> quando o tempo acaba, o Lumi pausa o vídeo (inclusive a janelinha que fica por cima). Para a janelinha nem aparecer, desligue o "Picture-in-picture" da Netflix no celular da criança.
+        <div style="margin-top:8px;"><button type="button" class="btn-secondary" id="adm-cine-pip" onclick="abrirConfigMiniPlayerNetflix()">Desligar a janelinha da Netflix</button></div>
+      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
         <div>
           <label style="font-size:0.88rem; color:var(--text-muted);">Link Direto YouTube Kids:</label>
@@ -2484,6 +2498,12 @@
 
         const inpNf = document.getElementById('adm-nf-url');
         if (podeAtualizar(inpNf)) inpNf.value = adminConfig.netflix_url || 'https://www.netflix.com/Kids';
+
+        const chkCineYt = document.getElementById('adm-cine-yt');
+        if (podeAtualizar(chkCineYt)) chkCineYt.checked = adminConfig.cinema_youtube !== false;
+        const chkCineNf = document.getElementById('adm-cine-nf');
+        if (podeAtualizar(chkCineNf)) chkCineNf.checked = adminConfig.cinema_netflix !== false;
+        avisoCinemaServicos();
 
         const inpStart = document.getElementById('adm-start-time');
         if (podeAtualizar(inpStart)) inpStart.value = adminConfig.media_start_time || '16:00';
@@ -4284,6 +4304,26 @@
       salvarConfiguracoesAdmin();
     }
 
+    function avisoCinemaServicos() {
+      const yt = document.getElementById('adm-cine-yt');
+      const nf = document.getElementById('adm-cine-nf');
+      const aviso = document.getElementById('adm-cine-aviso');
+      if (aviso && yt && nf) aviso.style.display = (!yt.checked && !nf.checked) ? 'block' : 'none';
+    }
+
+    // Abre no celular a configuração onde os pais desligam o "Picture-in-picture" da Netflix
+    function abrirConfigMiniPlayerNetflix() {
+      let ok = false;
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.abrirConfigMiniPlayerNetflix === 'function') {
+          ok = window.AndroidOS.abrirConfigMiniPlayerNetflix();
+        }
+      } catch (e) { ok = false; }
+      if (!ok) {
+        alert('No celular da criança: Configurações > Apps > Netflix > Picture-in-picture (ou "Imagem em imagem") > desligar.');
+      }
+    }
+
     async function salvarConfiguracoesAdmin() {
       const stepEl = document.getElementById('adm-book-step');
       const payload = {
@@ -4291,6 +4331,8 @@
         prefer_neural_voice: !document.getElementById('adm-voz-instantanea')?.checked,
         youtube_url: (document.getElementById('adm-yt-url')?.value || '').trim() || 'https://www.youtubekids.com',
         netflix_url: (document.getElementById('adm-nf-url')?.value || '').trim() || 'https://www.netflix.com/Kids',
+        cinema_youtube: document.getElementById('adm-cine-yt') ? !!document.getElementById('adm-cine-yt').checked : true,
+        cinema_netflix: document.getElementById('adm-cine-nf') ? !!document.getElementById('adm-cine-nf').checked : true,
         media_start_time: (document.getElementById('adm-start-time')?.value || '').trim() || '16:00',
         media_end_time: (document.getElementById('adm-end-time')?.value || '').trim() || '17:00',
         media_daily_minutes: parseInt(document.getElementById('adm-daily-mins')?.value, 10) || 25,
@@ -4368,7 +4410,7 @@
         [
           'adm-child-name', 'adm-idioma', 'adm-child-age', 'adm-leitura-fora', 'adm-leitura-livros-max', 'adm-voice-profile', 'adm-voz-instantanea',
           'adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais',
-          'adm-yt-url', 'adm-nf-url', 'adm-start-time', 'adm-end-time',
+          'adm-yt-url', 'adm-nf-url', 'adm-cine-yt', 'adm-cine-nf', 'adm-start-time', 'adm-end-time',
           'adm-daily-mins', 'adm-req-book', 'adm-book-step', 'adm-jogos-avancados'
         ].forEach(id => {
           const el = document.getElementById(id);
