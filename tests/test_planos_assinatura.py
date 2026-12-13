@@ -2,15 +2,21 @@
 import asyncio
 import datetime
 from pathlib import Path
-from cryptography.hazmat.primitives.asymmetric import rsa
 import planos_assinatura as pa
 
-
-def _gerar_par_rsa_teste():
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    priv = key.private_numbers()
-    pub = key.public_key().public_numbers()
-    return pub.n, priv.d
+# Par RSA-2048 descartável exclusivamente para testes unitários (não é a chave de produção)
+_TEST_N1 = int(
+    "0x9dcadd0f0a4d64272b153574f550e430a1fb4c2d5b039935ff9c6d19a906d7439ededc166fc6fb8a59b5775610814399944d18b726fac2c4e6674bcf69d43d2d6cf2c6f7065ea89045889675551b63cd2d2101611d4bc1e8e3e08cfbcf81043b73cbad0e15e7edf0ba4614d7b0b5e4dacecd24be2535aad7c800d448cb21963de6fcf327c1784ccb05f58798748ab313edbaf563ec8a713150b1a21d98ca60042194d90a73545ae34cd0523f848f2547530adb30015f304e472dd112f524f3598e3969af3d3788214dd4ea7a61bd86f3a0d99e36494f7adc07aae4951c064a40c54741645a6cc88312b130133c10d2d06408ae6c9904fed045f710b776473b3d",
+    16,
+)
+_TEST_D1 = int(
+    "0x17a0d2bcb77de29b1c3ac9cd76154ddb9bcb3b45fe14aa32f425780f83f30ff5ad403bfebec5877c83cb1ba5449ac6afa463186a0753e77f2a97ef39e38eb23684d3a49d9afe3e5ee98ff6cfcd15be8fc6768f1ea6ba1068650486b807ae39c9aea0f78cb36a63d94cb0c530388d9449264c8123040411a2cc429631ec51098e8676dca7fd57649b935752a7f4819cdb30eff28bb0a7969e47ac38f45e81816a1ed6b5fcaab61fa2c2572160329ecab841f120044d8b5009b1b07e386f6f24a33db76393e53eecb811fa6f7ed87722e7b6cb181778a7bca1e2cefb8402b5637b4019ba4e2569652aa254ebf89f89808c92909ed25b9485c69af67122fcd0e7d5",
+    16,
+)
+_TEST_N2 = int(
+    "0xad95ffa0b1fae2020d24fdcddf8d01c1ad2c8c84a42ace4b86fe0353a9b5b98e422552eea4ac21fc1400543437a5faec9cc7ff62d0dd8cf760f33a940952c0bb7ef02ab0b904b0342e84066699c98e2e1f2a41644603a2d73ba76003695399c9015d77a14356e2c3daea1f3d4006f73eb33e3769787f955c4c51529b70557ee980374156410271848d0eca0036cba285c3bda4b0959c3200cb8bea19d694d907f8adb4b8d53944cbf21145426b85e36513b17ab7c5c16331cb506d9bf6c53aef925ef6c889bcbe32780c7785f5f9d92ec89b407cd8b8296180b321e141decb4018170851e06f42c4f941e40833dbfb45f6b29ce61319bb6a42608431b7ac473b",
+    16,
+)
 
 
 def test_novo_usuario_comeca_em_trial_7_dias():
@@ -67,7 +73,7 @@ def test_anti_tamper_editar_config_json_sem_token_rsa_nao_libera_pro():
 
 
 def test_licenca_rsa2048_valida_vitalicia_adulterada_e_expirada():
-    n, d = _gerar_par_rsa_teste()
+    n, d = _TEST_N1, _TEST_D1
 
     # Licença mensal válida
     codigo = pa.assinar_codigo_licenca_rsa("pai@exemplo.com", n, d, plano="pro", dias_validade=30)
@@ -94,8 +100,7 @@ def test_licenca_rsa2048_valida_vitalicia_adulterada_e_expirada():
     assert ok_bad is False
 
     # Tentativa com outra chave pública (simula keygen com chave falsa)
-    n_falso, _ = _gerar_par_rsa_teste()
-    ok_fake, _ = pa.validar_codigo_licenca(codigo, public_n=n_falso)
+    ok_fake, _ = pa.validar_codigo_licenca(codigo, public_n=_TEST_N2)
     assert ok_fake is False
 
     # Expirada no futuro
