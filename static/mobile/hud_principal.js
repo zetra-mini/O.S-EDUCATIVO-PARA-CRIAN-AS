@@ -284,8 +284,8 @@
 
     const clicarNoLucky = clicarNoJarvis;
     const darCarinhoPou = clicarNoJarvis;
-    const ativarEscutaJarvisDireta = toggleConversaComJarvis;
-    const iniciarConversaDiretaLucky = toggleConversaComJarvis;
+    function ativarEscutaJarvisDireta() { return toggleConversaComJarvis.apply(this, arguments); }
+    function iniciarConversaDiretaLucky() { return toggleConversaComJarvis.apply(this, arguments); }
 
     // ALIMENTAÇÃO COM ITEM ESPECÍFICO DA BANDEJA (COZINHA)
     async function alimentarComItem(emoji, nome, pontos, moedas) {
