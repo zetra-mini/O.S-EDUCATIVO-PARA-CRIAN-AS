@@ -261,6 +261,35 @@ class Tradutor:
                 return str(d["choices"][0]["message"]["content"])
             except Exception:
                 falha_ignorada()
+        # Fallback opcional 100% offline: usa llama-server local (8081) se ativo no aparelho
+        try:
+            ep = str(b.config.get("llama_local_url") or "http://127.0.0.1:8081/v1/chat/completions").strip()
+            if ep:
+                if not ep.endswith("/chat/completions"):
+                    ep = ep.rstrip("/") + "/v1/chat/completions"
+                modelo = str(b.config.get("llama_local_model") or "Llama-3.2-1B-Instruct-Q4_K_M.gguf")
+                corpo = {
+                    "model": modelo,
+                    "temperature": 0.2,
+                    "max_tokens": 512,
+                    "stream": False,
+                    "messages": [{"role": "user", "content": prompt}],
+                }
+                req = urllib.request.Request(
+                    ep,
+                    data=json.dumps(corpo, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "Accept": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=4.0) as r:
+                    d = json.loads(r.read().decode("utf-8", errors="ignore"))
+                choices = d.get("choices") or []
+                if choices and isinstance(choices[0], dict):
+                    msg = (choices[0].get("message") or {}).get("content") or ""
+                    if msg.strip():
+                        return str(msg)
+        except Exception:
+            falha_ignorada()
         return ""
 
     @staticmethod

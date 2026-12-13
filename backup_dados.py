@@ -19,8 +19,31 @@ VERSAO_FORMATO = 1
 
 # Caches, registros técnicos e dados que dependem do aparelho ficam de fora
 TABELAS_FORA = {"cache_clima", "sistema_logs", "catalogo_apps_android", "sqlite_sequence"}
-# Segredos que não vão para o arquivo
-CONFIG_FORA = {"gemini_api_key", "openai_api_key", "groq_api_key", "picovoice_access_key", "sync_password"}
+# Segredos e caminhos locais sensíveis que não vão para o arquivo de backup
+CONFIG_FORA = {
+    "gemini_api_key",
+    "openai_api_key",
+    "groq_api_key",
+    "picovoice_access_key",
+    "sync_password",
+    "sync_salt",
+    "parental_pin",
+    "opencode_cli_path",
+}
+
+
+def filtrar_config_segura(cfg: Any, chaves_permitidas: Optional[set] = None) -> Dict[str, Any]:
+    """Retorna apenas chaves de configuração seguras e conhecidas (sem segredos nem injeção)."""
+    if not isinstance(cfg, dict):
+        return {}
+    saida: Dict[str, Any] = {}
+    for k, v in cfg.items():
+        if k in CONFIG_FORA:
+            continue
+        if chaves_permitidas is not None and k not in chaves_permitidas:
+            continue
+        saida[k] = v
+    return saida
 
 
 def _tabelas(conn: sqlite3.Connection) -> List[str]:

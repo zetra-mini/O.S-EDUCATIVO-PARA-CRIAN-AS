@@ -119,19 +119,28 @@
   function laço() {
     var e = estado;
     if (!e) return;
+    if (document.hidden) {
+      parar();
+      return;
+    }
     var v = e.video;
     var agora = performance.now();
-    if (!e.simulando && !e.ocupado && v && v.readyState >= 2 && agora - e.ultimoEnvio >= 110 && !document.hidden) {
+    if (!e.simulando && !e.ocupado && v && v.readyState >= 2 && agora - e.ultimoEnvio >= 110) {
       e.ocupado = true;
       e.ultimoEnvio = agora;
       hands.send({ image: v }).catch(function () {}).then(function () { if (estado === e) e.ocupado = false; });
     }
     // Carregou mas nunca respondeu: avisa (aparelho fraco / modelo não baixou)
-    if (!e.avisouLento && e.ultimoResultado === 0 && Date.now() - e.inicio > 15000) {
+    var limiteMs = (navigator.onLine === false) ? 6000 : 15000;
+    if (!e.avisouLento && e.ultimoResultado === 0 && Date.now() - e.inicio > limiteMs) {
       e.avisouLento = true;
       if (e.aoStatus) e.aoStatus('Não consegui ler os dedinhos neste aparelho. Toque nos números!', 'erro');
     }
-    e.raf = requestAnimationFrame(laço);
+    e.timer = setTimeout(laço, 110);
+  }
+
+  function aoMudarVisibilidade() {
+    if (document.hidden && estado) parar();
   }
 
   function iniciar(op) {
@@ -139,8 +148,9 @@
     var e = estado = {
       video: op.video, canvas: op.canvas, aoLer: op.aoLer, aoConfirmar: op.aoConfirmar, aoStatus: op.aoStatus,
       candidato: -1, confirmado: -1, desde: 0, ocupado: false, ultimoEnvio: 0, ultimoResultado: 0,
-      inicio: Date.now(), raf: 0, stream: null, avisouLento: false, ultimoTipo: ''
+      inicio: Date.now(), timer: 0, stream: null, avisouLento: false, ultimoTipo: ''
     };
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
     var st = e.aoStatus;
     e.aoStatus = function (t, tipo) { e.ultimoTipo = tipo; if (st) st(t, tipo); };
     e.aoStatus('Ligando a câmera...', 'carregando');
@@ -158,7 +168,7 @@
         return obterHands().then(function () {
           if (estado !== e) return false;
           e.inicio = Date.now();
-          e.raf = requestAnimationFrame(laço);
+          e.timer = setTimeout(laço, 110);
           e.aoStatus('Mostre a mãozinha para a câmera', 'sem_mao');
           return true;
         });
@@ -175,8 +185,9 @@
   function parar() {
     var e = estado;
     estado = null;
+    document.removeEventListener('visibilitychange', aoMudarVisibilidade);
     if (!e) return;
-    if (e.raf) cancelAnimationFrame(e.raf);
+    if (e.timer) clearTimeout(e.timer);
     if (e.stream) { try { e.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} }
     try { if (e.video) e.video.srcObject = null; } catch (x) {}
     if (e.canvas) { try { e.canvas.getContext('2d').clearRect(0, 0, e.canvas.width, e.canvas.height); } catch (x) {} }

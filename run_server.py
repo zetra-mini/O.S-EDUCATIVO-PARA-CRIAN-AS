@@ -2243,9 +2243,10 @@ def api_admin_backup_importar(request: Request):
     if not res.get("ok"):
         return json_response(res, status_code=400)
     try:
-        for chave, valor in (backup.get("config") or {}).items():
-            if chave not in backup_dados.CONFIG_FORA:
-                brain.config[chave] = valor
+        from jarvis_brain import DEFAULT_CONFIG as _DEF_CFG
+        chaves_ok = set(_DEF_CFG.keys()) | set(brain.config.keys())
+        for chave, valor in backup_dados.filtrar_config_segura(backup.get("config"), chaves_ok).items():
+            brain.config[chave] = valor
         brain.save_config()
     except Exception as e:
         logger.warning("Backup importado, mas a configuração não foi aplicada: %s", e)

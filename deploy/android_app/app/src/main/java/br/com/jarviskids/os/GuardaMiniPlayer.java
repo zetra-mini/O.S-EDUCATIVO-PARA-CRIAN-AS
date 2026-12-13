@@ -36,11 +36,14 @@ final class GuardaMiniPlayer {
     static void pausarAgora(Context ctx) {
         if (ctx == null) return;
         app = ctx.getApplicationContext();
+        handler.removeCallbacksAndMessages(null);
         guardaAte = SystemClock.elapsedRealtime() + GUARDA_MS;
         pegarAudioEPausar();
         // a Netflix às vezes retoma logo depois de perder o áudio: confere de novo
         handler.postDelayed(GuardaMiniPlayer::conferir, 1500L);
         handler.postDelayed(GuardaMiniPlayer::conferir, 6000L);
+        // ao encerrar os 3 minutos de guarda, libera o AudioFocus automaticamente
+        handler.postDelayed(() -> liberar(app), GUARDA_MS + 1000L);
     }
 
     /** Uma nova sessão foi liberada (desenho ou app): devolve o áudio para os apps. */

@@ -22,13 +22,27 @@ def _banco(caminho, moedas=10, missao="Escovar os dentes"):
 def test_exporta_sem_segredos_nem_cache():
     with tempfile.TemporaryDirectory() as d:
         db = os.path.join(d, "b.db"); _banco(db)
-        cfg = {"child_name": "Ana", "parental_pin": "4321", "gemini_api_key": "SEGREDO", "sync_password": "x"}
+        cfg = {
+            "child_name": "Ana",
+            "parental_pin": "4321",
+            "gemini_api_key": "SEGREDO",
+            "sync_password": "x",
+            "sync_salt": "sal123",
+            "opencode_cli_path": "/bin/sh",
+        }
         b = backup_dados.exportar(db, cfg, "6.5.0")
         texto = json.dumps(b)
         assert "SEGREDO" not in texto and "sync_password" not in texto
-        assert b["config"]["parental_pin"] == "4321" and b["config"]["child_name"] == "Ana"
+        assert "4321" not in texto and "parental_pin" not in texto
+        assert "sync_salt" not in texto and "opencode_cli_path" not in texto
+        assert b["config"]["child_name"] == "Ana"
         assert "cache_clima" not in b["tabelas"]
         assert backup_dados.resumo(b)["missoes"] == 1
+        filtrada = backup_dados.filtrar_config_segura(
+            {"child_name": "Ana", "parental_pin": "0000", "chave_injetada": "mal"},
+            {"child_name", "mascote"},
+        )
+        assert filtrada == {"child_name": "Ana"}
 
 
 def test_importa_e_troca_os_dados():

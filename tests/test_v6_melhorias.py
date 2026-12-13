@@ -482,3 +482,34 @@ def test_persistencia_voz_neural_e_fallback_genero():
     overlay_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "OverlayAlertaHelper.java")
     assert "fecharAtualSincrono()" in overlay_java
     assert "fecharEste.run()" in overlay_java
+
+
+def test_cinco_melhorias_v682():
+    import backup_dados
+
+    # 1. Backup seguro sem PIN/sal e com whitelist
+    for seg in ("parental_pin", "sync_salt", "opencode_cli_path"):
+        assert seg in backup_dados.CONFIG_FORA
+    assert backup_dados.filtrar_config_segura({"child_name": "Bia", "parental_pin": "9999", "extra": 1}, {"child_name"}) == {"child_name": "Bia"}
+
+    # 2. GuardaMiniPlayer solta AudioFocus automaticamente após 3 min
+    guarda = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "GuardaMiniPlayer.java")
+    assert "handler.removeCallbacksAndMessages(null);" in guarda
+    assert "GUARDA_MS + 1000L" in guarda
+
+    # 3. Leitor de dedos sem loop 60fps e pausa ao apagar tela
+    leitor = _ler("static", "mobile", "leitor_dedos.js")
+    assert "requestAnimationFrame" not in leitor
+    assert "setTimeout(laço, 110)" in leitor
+    assert "visibilitychange" in leitor
+
+    # 4. Tradução com fallback local llama-server
+    idiomas_py = _ler("idiomas.py")
+    assert "llama_local_url" in idiomas_py
+    assert "llama_local_model" in idiomas_py
+
+    # 5. Modularização hud_voz_bateria.js carregada e cacheada no SW
+    voz_js = _ler("static", "mobile", "hud_voz_bateria.js")
+    assert "mostrarAvisoBateria" in voz_js and "pararMicrofoneTotalmente" in voz_js
+    assert "hud_voz_bateria.js" in _ler("templates", "hud_jarvis.html")
+    assert "hud_voz_bateria.js" in _ler("static", "sw.js")
