@@ -14,7 +14,7 @@ android {
         applicationId "br.com.lumikids.pais"
         minSdk 24
         targetSdk 36
-        versionCode 60901
+        versionCode 60902
         versionName resolvedVersionName
     }
 
@@ -33,7 +33,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (chave && file(chave).exists()) {
                 signingConfig signingConfigs.play
             }

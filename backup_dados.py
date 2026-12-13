@@ -32,6 +32,7 @@ CONFIG_FORA = {
     "plano_assinatura",
     "plano_pro_expira_em",
     "plano_trial_fim",
+    "plano_licenca_token",
     "whatsapp_bridge_webhook",
 }
 

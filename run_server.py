@@ -3410,10 +3410,16 @@ def api_admin_plano_ativar_licenca(request: Request):
     brain.config["plano_assinatura"] = info.get("plano", "pro")
     brain.config["plano_email"] = info.get("email", "")
     brain.config["plano_pro_expira_em"] = f"{info.get('expira_em')}T23:59:59+00:00"
+    brain.config["plano_licenca_token"] = codigo
     brain.save_config()
+    msg_ok = (
+        "Licença Vitalícia Pais PRO (Família do Criador) ativada!"
+        if info.get("vitalicia_dev")
+        else f"Licença Pais PRO ativada até {info.get('expira_em')}!"
+    )
     return json_response({
         "ok": True,
-        "mensagem": f"Licença Pais PRO ativada até {info.get('expira_em')}!",
+        "mensagem": msg_ok,
         "plano": planos_assinatura.resolver_estado_plano(brain.config),
     })
 

@@ -1,11 +1,16 @@
 # -*- coding: utf-8 -*-
 """
 Lumi Kids OS — Gestão de Planos (Freemium + Pais PRO), Trial de 7 dias,
-Licenciamento Offline (HMAC-SHA256) e Resumo para WhatsApp dos Pais.
+Licenciamento Assimétrico RSA-2048 Offline (anti-keygen / anti-tamper)
+e Resumo para WhatsApp dos Pais.
 
-Filosofia de custo zero em IA:
-- A IA 100% Local (on-device) é sempre o padrão gratuito para todas as famílias.
-- Chaves de API em nuvem são estritamente opcionais (BYOK — trazidas pelos próprios pais).
+Segurança contra engenharia reversa:
+- O app carrega SOMENTE a Chave Pública RSA-2048 (n, e).
+- A Chave Privada fica 100% fora do aplicativo e fora do repositório Git.
+- Mesmo descompilando todo o APK, é matematicamente impossível gerar uma licença válida.
+- Toda leitura do plano PRO revalida a assinatura criptográfica do token salvo:
+  editar config.json manualmente para "plano_assinatura": "pro" NÃO funciona.
+- A IA 100% Local (on-device) é sempre o padrão gratuito em todos os planos.
 """
 
 from __future__ import annotations
@@ -13,13 +18,26 @@ from __future__ import annotations
 import base64
 import datetime
 import hashlib
-import hmac
 import json
-import os
 import urllib.parse
 from typing import Any, Dict, Optional, Tuple
 
 TRIAL_DIAS_PADRAO = 7
+
+# Chave PÚBLICA RSA-2048 oficial do Lumi Kids (segura para ir no APK; somente verifica)
+PUBLIC_KEY_N_HEX = (
+    "0xaca78c7038e016aea2de1ece5345c228e7f5dfffaead5aeb7c17910cc3e159130d25a8b23d1aa210"
+    "31cbb549326fa144c1a9b7e93d4dfca11526f537421e82fcd1751af354a14ff994fb0f61f8f70635"
+    "1ea41703a6fce8f49ea7d70a1bd5ad1a0aecf3f9d4a1502434d73234c9d5bcc7c8da516f8b5bb8d8"
+    "d4e85bd71dbcdf4e0799fdb6759afa8d34eb76057027cf5a88f5c10c0a46a1995d8544ca52cf0dbd"
+    "62e24ffe1f93e32e0ce41166f0904582751fb885af864df650c9ab53a47b682dbd5303e3ddcf8523"
+    "dd656fc2f3f6d67a5581941d079eeb7f381ae84f7bc3ca6b8fe57f60bf06ba4466f3b04889c40dd7"
+    "2ba9fa0e438177c5f1c20ed52e76769f"
+)
+PUBLIC_KEY_E = 65537
+_RSA_MODULUS_BYTES = 256  # 2048 bits
+# Prefixo DigestInfo ASN.1 DER para SHA-256 (PKCS#1 v1.5)
+_SHA256_DER_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
 
 PRECOS_OFICIAIS = {
     "moeda": "BRL",
@@ -90,52 +108,80 @@ def _parse_iso(valor: Optional[str]) -> Optional[datetime.datetime]:
         return None
 
 
-def _segredo_licenca(segredo_custom: Optional[str] = None) -> bytes:
-    raw = segredo_custom or os.environ.get("LUMI_LICENSE_SECRET") or "lumi-kids-pro-v1-offline-hmac"
-    return raw.encode("utf-8")
+def _pkcs1_v15_em(mensagem: bytes, tamanho_bytes: int = _RSA_MODULUS_BYTES) -> bytes:
+    """Monta o bloco EM PKCS#1 v1.5 SHA-256 padrão (RFC 8017 §9.2)."""
+    digest = hashlib.sha256(mensagem).digest()
+    t = _SHA256_DER_PREFIX + digest
+    ps_len = tamanho_bytes - len(t) - 3
+    if ps_len < 8:
+        raise ValueError("Tamanho de módulo RSA insuficiente.")
+    return b"\x00\x01" + (b"\xff" * ps_len) + b"\x00" + t
 
 
-def gerar_codigo_licenca(
+def assinar_codigo_licenca_rsa(
     email: str,
+    private_n: int,
+    private_d: int,
     plano: str = "pro",
     dias_validade: int = 35,
-    segredo: Optional[str] = None,
+    vitalicia_dev: bool = False,
 ) -> str:
-    """Gera um código de licença assinado (HMAC-SHA256) validável 100% offline."""
+    """
+    Assina uma licença LUMI2-<payload>.<assinatura> usando a chave privada RSA-2048.
+    Usado SOMENTE fora do app (no PC do desenvolvedor ou servidor de checkout).
+    """
     email_limpo = (email or "").strip().lower()
     if not email_limpo or "@" not in email_limpo:
         raise ValueError("Informe um e-mail válido para gerar a licença.")
     plano_limpo = "pro" if plano not in ("pro", "trial") else plano
-    expira = (_agora_utc() + datetime.timedelta(days=max(1, int(dias_validade)))).date().isoformat()
-    payload = json.dumps(
-        {"e": email_limpo, "p": plano_limpo, "x": expira},
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode("utf-8")
-    b64 = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
-    sig = hmac.new(_segredo_licenca(segredo), b64.encode("ascii"), hashlib.sha256).hexdigest()[:16].upper()
-    return f"LUMI-{b64}.{sig}"
+    if vitalicia_dev:
+        expira = "2099-12-31"
+    else:
+        expira = (_agora_utc() + datetime.timedelta(days=max(1, int(dias_validade)))).date().isoformat()
+
+    dados: Dict[str, Any] = {"e": email_limpo, "p": plano_limpo, "x": expira}
+    if vitalicia_dev:
+        dados["dev"] = True
+
+    payload = json.dumps(dados, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    b64_payload = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+
+    em = _pkcs1_v15_em(b64_payload.encode("ascii"))
+    sig_int = pow(int.from_bytes(em, "big"), private_d, private_n)
+    sig_bytes = sig_int.to_bytes(_RSA_MODULUS_BYTES, "big")
+    b64_sig = base64.urlsafe_b64encode(sig_bytes).decode("ascii").rstrip("=")
+    return f"LUMI2-{b64_payload}.{b64_sig}"
 
 
 def validar_codigo_licenca(
     codigo: str,
-    segredo: Optional[str] = None,
     agora: Optional[datetime.datetime] = None,
+    public_n: Optional[int] = None,
+    public_e: int = PUBLIC_KEY_E,
 ) -> Tuple[bool, Dict[str, Any]]:
-    """Valida um código de licença assinado sem precisar de internet."""
+    """
+    Valida uma licença assinada RSA-2048 (LUMI2-...) 100% offline usando apenas a chave pública.
+    Qualquer código adulterado ou forjado sem a chave privada é rejeitado.
+    """
     if not codigo or not isinstance(codigo, str):
         return False, {"erro": "Código de licença vazio."}
     limpo = codigo.strip()
-    if not limpo.startswith("LUMI-") or "." not in limpo:
-        return False, {"erro": "Formato de código inválido. Use o padrão LUMI-xxxx.YYYY."}
+    if not limpo.startswith("LUMI2-") or "." not in limpo:
+        return False, {"erro": "Formato de código inválido. Use o padrão oficial LUMI2-..."}
 
-    corpo, sig_informada = limpo[5:].rsplit(".", 1)
-    sig_esperada = hmac.new(
-        _segredo_licenca(segredo), corpo.encode("ascii"), hashlib.sha256
-    ).hexdigest()[:16].upper()
-
-    if not hmac.compare_digest(sig_informada.strip().upper(), sig_esperada):
-        return False, {"erro": "Assinatura da licença inválida."}
+    corpo, sig_b64 = limpo[6:].rsplit(".", 1)
+    try:
+        sig_pad = "=" * (-len(sig_b64) % 4)
+        sig_bytes = base64.urlsafe_b64decode(sig_b64 + sig_pad)
+        if len(sig_bytes) != _RSA_MODULUS_BYTES:
+            return False, {"erro": "Assinatura criptográfica com tamanho inválido."}
+        n = public_n if public_n is not None else int(PUBLIC_KEY_N_HEX, 16)
+        em_verificado = pow(int.from_bytes(sig_bytes, "big"), public_e, n).to_bytes(_RSA_MODULUS_BYTES, "big")
+        em_esperado = _pkcs1_v15_em(corpo.encode("ascii"))
+        if em_verificado != em_esperado:
+            return False, {"erro": "Assinatura criptográfica da licença inválida."}
+    except Exception:
+        return False, {"erro": "Falha ao verificar assinatura da licença."}
 
     pad = "=" * (-len(corpo) % 4)
     try:
@@ -157,6 +203,7 @@ def validar_codigo_licenca(
         "email": str(dados.get("e") or ""),
         "plano": str(dados.get("p") or "pro"),
         "expira_em": expira_str,
+        "vitalicia_dev": bool(dados.get("dev", False)),
     }
 
 
@@ -180,9 +227,11 @@ def garantir_estado_plano_inicial(config: Dict[str, Any]) -> Dict[str, Any]:
 def resolver_estado_plano(
     config: Dict[str, Any],
     agora: Optional[datetime.datetime] = None,
+    public_n: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    Calcula o plano efetivo atual (free / trial / pro), dias restantes e limites.
+    Calcula o plano efetivo atual (free / trial / pro), revalidando criptograficamente
+    o token RSA-2048 sempre que o plano salvo for 'pro' (impede edição manual do config.json).
     """
     cfg = garantir_estado_plano_inicial(config)
     ref = agora or _agora_utc()
@@ -190,16 +239,23 @@ def resolver_estado_plano(
     plano_efetivo = "free"
     dias_restantes = 0
     expira_em = ""
+    vitalicia_dev = False
+    email_assinante = str(cfg.get("plano_email") or "")
 
-    if plano_salvo == "pro":
-        exp_dt = _parse_iso(cfg.get("plano_pro_expira_em"))
-        if exp_dt is None or ref <= exp_dt:
+    token_licenca = str(cfg.get("plano_licenca_token") or "").strip()
+    if token_licenca:
+        ok_tok, info_tok = validar_codigo_licenca(token_licenca, agora=ref, public_n=public_n)
+        if ok_tok and info_tok.get("plano") == "pro":
             plano_efetivo = "pro"
-            if exp_dt is not None:
-                dias_restantes = max(0, (exp_dt - ref).days + 1)
-                expira_em = exp_dt.date().isoformat()
-        else:
-            plano_efetivo = "free"
+            expira_em = str(info_tok.get("expira_em") or "")
+            email_assinante = str(info_tok.get("email") or email_assinante)
+            vitalicia_dev = bool(info_tok.get("vitalicia_dev", False))
+            if vitalicia_dev:
+                dias_restantes = 99999
+            else:
+                exp_dt = _parse_iso(f"{expira_em}T23:59:59+00:00")
+                if exp_dt is not None:
+                    dias_restantes = max(1, (exp_dt - ref).days + 1)
     elif plano_salvo == "trial":
         fim_dt = _parse_iso(cfg.get("plano_trial_fim"))
         if fim_dt is not None and ref <= fim_dt:
@@ -211,16 +267,18 @@ def resolver_estado_plano(
             plano_efetivo = "free"
 
     limites = dict(LIMITES_POR_PLANO.get(plano_efetivo, LIMITES_POR_PLANO["free"]))
+    nome_plano = "Pais PRO Vitalício (Família do Criador)" if vitalicia_dev else limites["nome"]
     return {
         "plano_salvo": plano_salvo,
         "plano_efetivo": plano_efetivo,
-        "nome_plano": limites["nome"],
+        "nome_plano": nome_plano,
         "is_pro": plano_efetivo in ("pro", "trial"),
         "em_trial": plano_efetivo == "trial",
+        "vitalicia_dev": vitalicia_dev,
         "trial_usado": bool(cfg.get("plano_trial_usado", False)),
         "dias_restantes": dias_restantes,
         "expira_em": expira_em,
-        "email_assinante": str(cfg.get("plano_email") or ""),
+        "email_assinante": email_assinante,
         "ia_padrao": "local",
         "limites": limites,
         "precos": dict(PRECOS_OFICIAIS),
@@ -232,9 +290,10 @@ def plano_permite(
     recurso: str,
     quantidade_atual: int = 0,
     agora: Optional[datetime.datetime] = None,
+    public_n: Optional[int] = None,
 ) -> Tuple[bool, str]:
     """Verifica se o plano efetivo permite um recurso ou limite específico."""
-    estado = resolver_estado_plano(config, agora=agora)
+    estado = resolver_estado_plano(config, agora=agora, public_n=public_n)
     limites = estado["limites"]
 
     if recurso == "nova_missao":

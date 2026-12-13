@@ -2037,7 +2037,7 @@
         <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px;" onclick="carregarPlanoProAdmin()">🔄 Atualizar status</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI-...)" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
+        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI2-...)" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
         <button type="button" class="btn btn-primary" style="flex:1; min-width:140px;" onclick="ativarLicencaProAdmin()">🔑 Ativar Licença</button>
       </div>
       <div id="adm-plano-status" style="font-size:0.84rem; margin-top:8px;"></div>
@@ -3792,7 +3792,9 @@
         if (!d.ok || !d.plano) return;
         const p = d.plano;
         if (p.plano_efetivo === 'pro') {
-          badge.textContent = '⭐ Pais PRO Ativo' + (p.expira_em ? ' · até ' + p.expira_em : '');
+          badge.textContent = p.vitalicia_dev
+            ? '👑 Pais PRO Vitalício (Família do Criador)'
+            : ('⭐ Pais PRO Ativo' + (p.expira_em ? ' · até ' + p.expira_em : ''));
           badge.style.color = '#4ade80';
           badge.style.borderColor = '#166534';
           if (btnTrial) btnTrial.style.display = 'none';
