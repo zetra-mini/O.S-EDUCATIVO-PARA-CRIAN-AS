@@ -243,10 +243,16 @@ def resolver_estado_plano(
     email_assinante = str(cfg.get("plano_email") or "")
 
     token_licenca = str(cfg.get("plano_licenca_token") or "").strip()
+    play_ativo = bool(cfg.get("plano_play_billing_ativo", False))
+    play_token = str(cfg.get("plano_play_purchase_token") or "").strip()
+    play_exp_dt = _parse_iso(cfg.get("plano_play_expira_em"))
+    origem_pro = ""
+
     if token_licenca:
         ok_tok, info_tok = validar_codigo_licenca(token_licenca, agora=ref, public_n=public_n)
         if ok_tok and info_tok.get("plano") == "pro":
             plano_efetivo = "pro"
+            origem_pro = "licenca_rsa"
             expira_em = str(info_tok.get("expira_em") or "")
             email_assinante = str(info_tok.get("email") or email_assinante)
             vitalicia_dev = bool(info_tok.get("vitalicia_dev", False))
@@ -256,6 +262,11 @@ def resolver_estado_plano(
                 exp_dt = _parse_iso(f"{expira_em}T23:59:59+00:00")
                 if exp_dt is not None:
                     dias_restantes = max(1, (exp_dt - ref).days + 1)
+    elif play_ativo and len(play_token) >= 16 and play_exp_dt is not None and ref <= play_exp_dt:
+        plano_efetivo = "pro"
+        origem_pro = "google_play"
+        expira_em = play_exp_dt.date().isoformat()
+        dias_restantes = max(1, (play_exp_dt - ref).days + 1)
     elif plano_salvo == "trial":
         fim_dt = _parse_iso(cfg.get("plano_trial_fim"))
         if fim_dt is not None and ref <= fim_dt:
@@ -267,10 +278,16 @@ def resolver_estado_plano(
             plano_efetivo = "free"
 
     limites = dict(LIMITES_POR_PLANO.get(plano_efetivo, LIMITES_POR_PLANO["free"]))
-    nome_plano = "Pais PRO Vitalício (Família do Criador)" if vitalicia_dev else limites["nome"]
+    if vitalicia_dev:
+        nome_plano = "Pais PRO Vitalício (Família do Criador)"
+    elif origem_pro == "google_play":
+        nome_plano = "Pais PRO (Google Play)"
+    else:
+        nome_plano = limites["nome"]
     return {
         "plano_salvo": plano_salvo,
         "plano_efetivo": plano_efetivo,
+        "origem_pro": origem_pro,
         "nome_plano": nome_plano,
         "is_pro": plano_efetivo in ("pro", "trial"),
         "em_trial": plano_efetivo == "trial",

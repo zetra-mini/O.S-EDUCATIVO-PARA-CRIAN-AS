@@ -14,7 +14,7 @@ android {
         applicationId "br.com.lumikids.pais"
         minSdk 24
         targetSdk 36
-        versionCode 60902
+        versionCode 61000
         versionName resolvedVersionName
     }
 
@@ -45,4 +45,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+}
+
+dependencies {
+    implementation 'com.android.billingclient:billing:7.1.1'
 }

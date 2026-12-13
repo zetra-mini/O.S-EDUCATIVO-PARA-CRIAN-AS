@@ -212,3 +212,40 @@ def test_adblock_status_remoto_e_regras_android():
 
     main_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/MainActivity.java").read_text(encoding="utf-8")
     assert "AdBlockEngine.FAMILY_DNS_HOST" in main_java
+
+
+def test_play_billing_sincronizacao_e_integracao_pais():
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _fluxo():
+        client = TestClient(run_server.app)
+        r_sync = await client.post(
+            "/api/admin/plano/sincronizar_play",
+            body={
+                "pro_ativo": True,
+                "produto_ativo": "lumi_pais_pro_mensal",
+                "order_id": "GPA.1234-5678-9012-34567",
+                "purchase_token": "tok_google_play_billing_valido_123456",
+            },
+        )
+        assert r_sync.status_code == 200
+        plano = r_sync.json["plano"]
+        assert plano["plano_efetivo"] == "pro"
+        assert plano["origem_pro"] == "google_play"
+
+    cfg_orig = dict(run_server.brain.config)
+    try:
+        asyncio.run(_fluxo())
+    finally:
+        run_server.brain.config.clear()
+        run_server.brain.config.update(cfg_orig)
+        run_server.brain.save_config()
+
+    base = Path(__file__).resolve().parent.parent
+    gradle_pais = (base / "deploy/android_pais_app/app/build.gradle").read_text(encoding="utf-8")
+    assert "com.android.billingclient:billing:7.1.1" in gradle_pais
+    billing_java = (base / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/PlayBillingManager.java").read_text(encoding="utf-8")
+    assert "lumi_pais_pro_mensal" in billing_java
+    assert "lumi_pais_pro_anual" in billing_java
+    assert "acknowledgePurchase" in billing_java

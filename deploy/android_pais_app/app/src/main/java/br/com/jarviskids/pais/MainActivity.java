@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private boolean nativeTtsReady = false;
     private String pendingTtsText = null;
     private float pendingTtsPitch = 1.0f;
+    private PlayBillingManager playBilling;
 
     /**
      * Android 15+ (targetSdk 35+) desenha o app por baixo da barra de status e da barra de navegação.
@@ -212,6 +213,21 @@ public class MainActivity extends Activity {
         cm.setAcceptThirdPartyCookies(webView, true);
 
         webView.addJavascriptInterface(new PaisJsBridge(), "JarvisPaisBridge");
+
+        playBilling = new PlayBillingManager(this, (statusJson, evento, mensagem) -> {
+            if (mensagem != null && !mensagem.isEmpty()
+                    && ("compra_concluida".equals(evento) || "erro_compra".equals(evento)
+                    || "sem_assinatura".equals(evento) || "produto_indisponivel".equals(evento))) {
+                Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_LONG).show();
+            }
+            if (webView != null) {
+                String js = "if (typeof window.onLumiPlayBillingUpdate === 'function') { window.onLumiPlayBillingUpdate("
+                        + JSONObject.quote(statusJson != null ? statusJson : "{}") + ", "
+                        + JSONObject.quote(evento != null ? evento : "") + ", "
+                        + JSONObject.quote(mensagem != null ? mensagem : "") + "); }";
+                webView.evaluateJavascript(js, null);
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -410,6 +426,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (playBilling != null) {
+            playBilling.encerrar();
+            playBilling = null;
+        }
         if (nativeTts != null) {
             try {
                 nativeTts.stop();
@@ -574,6 +594,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void falarTexto(String texto, String perfil) {
             falarTextoNativo(texto, perfil);
+        }
+
+        @JavascriptInterface
+        public String getStatusAssinaturaPlay() {
+            return playBilling != null ? playBilling.getStatusJson() : "{\"disponivel\":false}";
+        }
+
+        @JavascriptInterface
+        public void assinarPlanoPlay(String productId) {
+            if (playBilling == null) return;
+            mainHandler.post(() -> playBilling.iniciarAssinatura(MainActivity.this, productId));
+        }
+
+        @JavascriptInterface
+        public void restaurarAssinaturaPlay() {
+            if (playBilling == null) return;
+            mainHandler.post(() -> playBilling.restaurarCompras(true));
+        }
+
+        @JavascriptInterface
+        public void gerenciarAssinaturaPlay() {
+            if (playBilling == null) return;
+            mainHandler.post(() -> playBilling.abrirGerenciamentoPlayStore(MainActivity.this));
         }
     }
 

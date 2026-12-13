@@ -3383,8 +3383,8 @@ def api_admin_plano_iniciar_trial(request: Request):
             {"ok": False, "erro": "O período de 7 dias grátis já foi utilizado neste aparelho."},
             status_code=400,
         )
-    agora = datetime.datetime.now(datetime.timezone.utc)
-    fim = agora + datetime.timedelta(days=planos_assinatura.TRIAL_DIAS_PADRAO)
+    agora = planos_assinatura._agora_utc()
+    fim = agora + planos_assinatura.datetime.timedelta(days=planos_assinatura.TRIAL_DIAS_PADRAO)
     brain.config["plano_assinatura"] = "trial"
     brain.config["plano_trial_inicio"] = agora.isoformat()
     brain.config["plano_trial_fim"] = fim.isoformat()
@@ -3420,6 +3420,38 @@ def api_admin_plano_ativar_licenca(request: Request):
     return json_response({
         "ok": True,
         "mensagem": msg_ok,
+        "plano": planos_assinatura.resolver_estado_plano(brain.config),
+    })
+
+
+@app.route("/api/admin/plano/sincronizar_play", methods=["POST"])
+def api_admin_plano_sincronizar_play(request: Request):
+    """Sincroniza assinatura confirmada pelo Google Play Billing no app Lumi Pais."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    pro_ativo = bool(data.get("pro_ativo", False))
+    token = str(data.get("purchase_token") or "").strip()
+    produto = str(data.get("produto_ativo") or "").strip()[:80]
+    order_id = str(data.get("order_id") or "").strip()[:80]
+
+    if pro_ativo and len(token) >= 16:
+        agora = planos_assinatura._agora_utc()
+        # Janela renovável de 14 dias offline entre conexões do Lumi Pais
+        exp = agora + planos_assinatura.datetime.timedelta(days=14)
+        brain.config["plano_play_billing_ativo"] = True
+        brain.config["plano_play_purchase_token"] = token[:256]
+        brain.config["plano_play_product_id"] = produto
+        brain.config["plano_play_order_id"] = order_id
+        brain.config["plano_play_expira_em"] = exp.isoformat()
+        brain.save_config()
+    elif not pro_ativo and brain.config.get("plano_play_billing_ativo"):
+        brain.config["plano_play_billing_ativo"] = False
+        brain.config["plano_play_purchase_token"] = ""
+        brain.save_config()
+
+    return json_response({
+        "ok": True,
         "plano": planos_assinatura.resolver_estado_plano(brain.config),
     })
 

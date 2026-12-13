@@ -3,6 +3,10 @@
 
 -optimizationpasses 3
 -dontwarn org.json.**
+-dontwarn com.android.billingclient.**
+
+-keep class com.android.billingclient.** { *; }
+-keep interface com.android.billingclient.** { *; }
 
 -keepattributes *Annotation*
 -keepclassmembers class * {
