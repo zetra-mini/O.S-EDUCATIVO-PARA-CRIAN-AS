@@ -54,9 +54,14 @@ public final class AdBlockEngine {
             "googletagservices.com",
             "ads.youtube.com",
             "admob.com",
+            "admob.google.com",
+            "mobileads.google.com",
+            "imasdk.googleapis.com",
+            "fundingchoicesmessages.google.com",
+            "2mdn.net",
             "app-measurement.com",
             "crashlytics.com",
-            // Mobile Game Ad SDKs (Unity, AppLovin, IronSource, Vungle, Chartboost, etc.)
+            // Mobile Game Ad SDKs (Unity, AppLovin, IronSource, Vungle, Chartboost, Pangle, Kwai, etc.)
             "applovin.com",
             "applvn.com",
             "unityads.unity3d.com",
@@ -77,6 +82,8 @@ public final class AdBlockEngine {
             "adcolony.com",
             "pangle-global.com",
             "pangleglobal.com",
+            "pangle.io",
+            "pangolin-sdk-toutiao.com",
             "mbridge.com",
             "mintegral.com",
             "rayjump.com",
@@ -84,6 +91,15 @@ public final class AdBlockEngine {
             "hyprmx.com",
             "smaato.net",
             "digitalturbine.com",
+            "adform.net",
+            "bidswitch.net",
+            "moatads.com",
+            "doubleverify.com",
+            "adsafeprotected.com",
+            "iasds01.com",
+            "snapads.com",
+            "kuaishou.com",
+            "kwai-pro.com",
             // Web Display / Popups / Native Ads
             "taboola.com",
             "outbrain.com",
@@ -123,8 +139,17 @@ public final class AdBlockEngine {
             "flurry.com",
             "an.facebook.com",
             "pixel.facebook.com",
+            "connect.facebook.net",
             "ads.tiktok.com",
             "analytics.tiktok.com",
+            "ads.oppomobile.com",
+            "heytapmobi.com",
+            "samsungads.com",
+            "samsungadhub.com",
+            "krxd.net",
+            "bluekai.com",
+            "demdex.net",
+            "rlcdn.com",
             "ad.xiaomi.com",
             "sdkconfig.ad.xiaomi.com",
             "sdkconfig.ad.intl.xiaomi.com",
@@ -240,7 +265,14 @@ public final class AdBlockEngine {
         String path = uri.getPath();
         if (path != null) {
             String p = path.toLowerCase(Locale.ROOT);
-            if (p.contains("/pagead/") || p.contains("/adserver/") || p.contains("/doubleclick/")) {
+            if (p.contains("/pagead/")
+                    || p.contains("/adserver/")
+                    || p.contains("/doubleclick/")
+                    || p.contains("/api/stats/ads")
+                    || p.contains("/get_midroll_info")
+                    || p.contains("/ptracking")
+                    || p.contains("/banner_ad")
+                    || p.contains("/interstitial")) {
                 return true;
             }
         }

@@ -483,11 +483,14 @@ public class MainActivity extends Activity {
                 dpm.setLockTaskPackages(admin, montarPacotesLockTask());
                 if (Build.VERSION.SDK_INT >= 29) {
                     String savedDns = AdBlockEngine.getSavedDnsHost(this);
-                    if (savedDns != null && !savedDns.isEmpty()) {
-                        try {
-                            dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, savedDns);
-                        } catch (Exception ignored) {
-                        }
+                    if (savedDns == null || savedDns.isEmpty()) {
+                        // Proteção de fábrica no Modo Empresarial: ativa AdGuard Família automaticamente
+                        savedDns = AdBlockEngine.FAMILY_DNS_HOST;
+                        AdBlockEngine.setSavedDnsHost(this, savedDns);
+                    }
+                    try {
+                        dpm.setGlobalPrivateDnsModeSpecifiedHost(admin, savedDns);
+                    } catch (Exception ignored) {
                     }
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

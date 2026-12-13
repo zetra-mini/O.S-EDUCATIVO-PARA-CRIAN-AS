@@ -41,13 +41,15 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("JARVIS_DATA_DIR") or BASE_DIR
 os.makedirs(DATA_DIR, exist_ok=True)
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
+_IS_ANDROID_ENV = bool(os.environ.get("ANDROID_ARGUMENT") or str(DATA_DIR).startswith("/data/"))
+_DEFAULT_LOCAL_PROVIDER = "llama_local" if _IS_ANDROID_ENV else "ollama"
 
 DEFAULT_CONFIG = {
     "child_name": "Estrela",
     "child_age": 0,  # 0 = não informada (tela de boas-vindas pergunta)
     "idioma": "pt",  # 'pt', 'en', 'es' (idiomas.py) — vale para os dois apps, a voz e a IA
-    "active_provider": "ollama",  # 'ollama', 'opencode', 'gemini', 'openai', 'groq', 'offline'
-    "mode": "ollama",  # Mantido para retrocompatibilidade
+    "active_provider": _DEFAULT_LOCAL_PROVIDER,  # IA 100% local por padrão ('llama_local' no Android, 'ollama' no PC); nuvem é opcional (BYOK dos pais)
+    "mode": _DEFAULT_LOCAL_PROVIDER,  # Mantido para retrocompatibilidade
     "opencode_model": "google/gemini-2.0-flash",
     "opencode_server": "",
     "opencode_cli_path": "opencode",

@@ -3517,6 +3517,43 @@ def api_admin_resumo_whatsapp_enviar(request: Request):
 
 
 # ==============================================================================
+# TELEMETRIA DO BLOQUEADOR DE ANÚNCIOS (CELULAR DA CRIANÇA -> PAINEL DOS PAIS)
+# ==============================================================================
+
+ADBLOCK_ANDROID_STATUS: Dict[str, Any] = {
+    "reportado": False,
+    "webview_ativo": True,
+    "bloqueados": 0,
+    "dns_ativo": False,
+    "dns_host": "",
+    "suporta_dns_privado": True,
+}
+
+
+@app.route("/api/android/adblock_status", methods=["POST"])
+def api_android_adblock_status(request: Request):
+    """Recebe do APK Android da criança o estado real do AdBlock WebView + DNS Privado."""
+    data = request.json or {}
+    ADBLOCK_ANDROID_STATUS.update({
+        "reportado": True,
+        "webview_ativo": bool(data.get("webview_ativo", True)),
+        "bloqueados": int(data.get("bloqueados", 0) or 0),
+        "dns_ativo": bool(data.get("dns_ativo", False)),
+        "dns_host": str(data.get("dns_host") or "").strip()[:120],
+        "suporta_dns_privado": bool(data.get("suporta_dns_privado", True)),
+    })
+    return json_response({"ok": True})
+
+
+@app.route("/api/admin/adblock_status", methods=["GET"])
+def api_admin_adblock_status(request: Request):
+    """Permite ao Painel dos Pais remoto consultar se o bloqueador de anúncios está ativo no celular da criança."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response({"ok": True, "status": dict(ADBLOCK_ANDROID_STATUS)})
+
+
+# ==============================================================================
 # PILAR 2: GALERIA DE ARTE DA LOUSA NEON
 # ==============================================================================
 

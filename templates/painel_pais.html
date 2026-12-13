@@ -3561,17 +3561,13 @@
         await carregarAppsAndroidAdmin(false);
       } catch (e) { showToast('Erro ao remover app.'); }
     }
-    // ---- Bloqueador de Anúncios (WebView + DNS Privado Android) ----
-    function atualizarCardAdblockAndroid() {
-      const os = window.AndroidOS;
+    // ---- Bloqueador de Anúncios (WebView + DNS Privado Android — local ou remoto via celular dos pais) ----
+    function _renderizarStatusAdblock(st, temBridgeLocal) {
       const dnsEl = document.getElementById('adm-adblock-dns-status');
       const wvEl = document.getElementById('adm-adblock-webview-status');
       const wvWrap = document.getElementById('adm-adblock-wv-toggle-wrap');
       const wvChk = document.getElementById('adm-adblock-wv-chk');
-      if (!os || typeof os.getStatusBloqueadorAnuncios !== 'function') return;
-      let st = {};
-      try { st = JSON.parse(os.getStatusBloqueadorAnuncios() || '{}'); } catch (e) {}
-      if (wvWrap) wvWrap.style.display = 'flex';
+      if (wvWrap) wvWrap.style.display = temBridgeLocal ? 'flex' : 'none';
       if (wvChk) wvChk.checked = st.webview_ativo !== false;
       if (wvEl) {
         const qtd = Number(st.bloqueados) || 0;
@@ -3581,13 +3577,39 @@
       }
       if (dnsEl) {
         if (st.dns_ativo) {
-          dnsEl.innerHTML = `<span style="color:#4ade80;">✔ DNS Privado ATIVO em todo o celular:</span> <code style="color:#7dd3fc;">${escHtml(st.dns_host)}</code>`;
+          dnsEl.innerHTML = `<span style="color:#4ade80;">✔ DNS Privado ATIVO em todo o celular da criança:</span> <code style="color:#7dd3fc;">${escHtml(st.dns_host)}</code>`;
         } else if (st.suporta_dns_privado === false) {
           dnsEl.innerHTML = '<span style="color:#94a3b8;">ℹ️ Este Android (abaixo do 9) usa apenas o bloqueador embutido no WebView.</span>';
         } else {
-          dnsEl.innerHTML = '<span style="color:#fbbf24;">⚠ DNS Privado ainda não configurado. Toque em "AdGuard Família" abaixo para bloquear anúncios nos jogos!</span>';
+          dnsEl.innerHTML = '<span style="color:#fbbf24;">⚠ DNS Privado ainda não configurado no celular da criança. Ative "AdGuard Família" (family.adguard-dns.com) para bloquear anúncios nos jogos!</span>';
         }
       }
+    }
+
+    async function atualizarCardAdblockAndroid() {
+      const os = window.AndroidOS;
+      if (os && typeof os.getStatusBloqueadorAnuncios === 'function') {
+        let st = {};
+        try { st = JSON.parse(os.getStatusBloqueadorAnuncios() || '{}'); } catch (e) {}
+        _renderizarStatusAdblock(st, true);
+        try {
+          fetch('/api/android/adblock_status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(st)
+          }).catch(() => {});
+        } catch (e) {}
+        return;
+      }
+      // Acesso remoto pelo celular dos pais: consulta o último status reportado pelo aparelho da criança
+      try {
+        const r = await fetch('/api/admin/adblock_status');
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.ok && d.status && d.status.reportado) {
+          _renderizarStatusAdblock(d.status, false);
+        }
+      } catch (e) {}
     }
 
     function alternarBloqueadorWebViewPais(ativo) {

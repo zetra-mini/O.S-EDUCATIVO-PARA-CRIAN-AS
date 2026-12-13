@@ -126,3 +126,41 @@ def test_endpoints_plano_e_resumo_whatsapp():
         run_server.brain.config.clear()
         run_server.brain.config.update(cfg_orig)
         run_server.brain.save_config()
+
+
+def test_adblock_status_remoto_e_regras_android():
+    import asyncio
+    from pathlib import Path
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _fluxo():
+        client = TestClient(run_server.app)
+        r_post = await client.post(
+            "/api/android/adblock_status",
+            body={
+                "webview_ativo": True,
+                "bloqueados": 17,
+                "dns_ativo": True,
+                "dns_host": "family.adguard-dns.com",
+                "suporta_dns_privado": True,
+            },
+        )
+        assert r_post.status_code == 200
+        r_get = await client.get("/api/admin/adblock_status")
+        assert r_get.status_code == 200
+        st = r_get.json["status"]
+        assert st["reportado"] is True
+        assert st["dns_ativo"] is True
+        assert st["dns_host"] == "family.adguard-dns.com"
+        assert st["bloqueados"] == 17
+
+    asyncio.run(_fluxo())
+
+    base = Path(__file__).resolve().parent.parent
+    adblock_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/AdBlockEngine.java").read_text(encoding="utf-8")
+    for dom in ("imasdk.googleapis.com", "2mdn.net", "pangle.io", "samsungads.com", "/api/stats/ads"):
+        assert dom in adblock_java
+
+    main_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/MainActivity.java").read_text(encoding="utf-8")
+    assert "AdBlockEngine.FAMILY_DNS_HOST" in main_java

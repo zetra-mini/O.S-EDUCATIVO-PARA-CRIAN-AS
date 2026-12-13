@@ -1085,3 +1085,20 @@
       }
     }
 
+    // Reporta o estado real do bloqueador de anúncios (WebView + DNS Privado) para o Painel dos Pais remoto
+    function reportarStatusAdblockParaPais() {
+      try {
+        if (!window.AndroidOS || typeof window.AndroidOS.getStatusBloqueadorAnuncios !== 'function') return;
+        const st = JSON.parse(window.AndroidOS.getStatusBloqueadorAnuncios() || '{}');
+        fetch('/api/android/adblock_status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(st)
+        }).catch(() => {});
+      } catch (e) {}
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(reportarStatusAdblockParaPais, 2500);
+    });
+
+
