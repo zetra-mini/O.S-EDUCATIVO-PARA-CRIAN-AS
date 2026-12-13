@@ -89,6 +89,7 @@ from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 import pedidos_desenho
 import denuncias_ia
 import backup_dados
+import planos_assinatura
 
 logger = logging.getLogger("lumi.servidor")
 import registro_falhas  # noqa: E402
@@ -3291,6 +3292,23 @@ def api_admin_missoes(request: Request):
         trava_tela = bool(data.get("trava_tela", False))
         if not titulo:
             return json_response({"ok": False, "erro": "Título da missão obrigatório."}, status_code=400)
+        missoes_atuais = listar_missoes_rotina()
+        ativas_count = sum(1 for m in missoes_atuais if not m.get("concluida"))
+        ok_qtd, msg_qtd = planos_assinatura.plano_permite(
+            brain.config, "nova_missao", quantidade_atual=ativas_count
+        )
+        if not ok_qtd:
+            return json_response(
+                {"ok": False, "upgrade_required": True, "recurso": "missoes_ilimitadas", "erro": msg_qtd},
+                status_code=402,
+            )
+        if trava_tela:
+            ok_trava, msg_trava = planos_assinatura.plano_permite(brain.config, "travar_tela_missao")
+            if not ok_trava:
+                return json_response(
+                    {"ok": False, "upgrade_required": True, "recurso": "travar_tela_missao", "erro": msg_trava},
+                    status_code=402,
+                )
         novo_id = adicionar_missao_rotina(titulo, descricao, recompensa, icone, categoria, trava_tela=trava_tela)
         registrar_atividade_linha_tempo("missao", f"Papai/Mamãe adicionou nova missão: {titulo}", f"Recompensa: +{recompensa} moedas", icone)
         if trava_tela:
@@ -3331,6 +3349,171 @@ def api_admin_missoes_delete(request: Request, id: str):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     sucesso = excluir_missao_rotina(int(id))
     return json_response({"ok": sucesso})
+
+
+# ==============================================================================
+# PLANOS FREEMIUM / PAIS PRO + LICENÇA OFFLINE + RESUMO WHATSAPP
+# ==============================================================================
+
+@app.route("/api/admin/plano", methods=["GET"])
+def api_admin_plano_status(request: Request):
+    """Retorna estado do plano (free/trial/pro), limites, preços e config WhatsApp."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    cfg_atualizado = planos_assinatura.garantir_estado_plano_inicial(brain.config)
+    if cfg_atualizado.get("plano_assinatura") != brain.config.get("plano_assinatura"):
+        brain.config.update(cfg_atualizado)
+        brain.save_config()
+    estado = planos_assinatura.resolver_estado_plano(brain.config)
+    return json_response({
+        "ok": True,
+        "plano": estado,
+        "whatsapp_pais_numero": str(brain.config.get("whatsapp_pais_numero") or ""),
+        "whatsapp_bridge_webhook": str(brain.config.get("whatsapp_bridge_webhook") or ""),
+    })
+
+
+@app.route("/api/admin/plano/iniciar_trial", methods=["POST"])
+def api_admin_plano_iniciar_trial(request: Request):
+    """Ativa o teste grátis de 7 dias (1 vez por instalação, sem cartão)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    if brain.config.get("plano_trial_usado") and brain.config.get("plano_assinatura") != "trial":
+        return json_response(
+            {"ok": False, "erro": "O período de 7 dias grátis já foi utilizado neste aparelho."},
+            status_code=400,
+        )
+    agora = datetime.datetime.now(datetime.timezone.utc)
+    fim = agora + datetime.timedelta(days=planos_assinatura.TRIAL_DIAS_PADRAO)
+    brain.config["plano_assinatura"] = "trial"
+    brain.config["plano_trial_inicio"] = agora.isoformat()
+    brain.config["plano_trial_fim"] = fim.isoformat()
+    brain.config["plano_trial_usado"] = True
+    brain.save_config()
+    return json_response({
+        "ok": True,
+        "mensagem": "Teste grátis de 7 dias do Pais PRO ativado!",
+        "plano": planos_assinatura.resolver_estado_plano(brain.config),
+    })
+
+
+@app.route("/api/admin/plano/ativar_licenca", methods=["POST"])
+def api_admin_plano_ativar_licenca(request: Request):
+    """Ativa uma licença Pais PRO assinada (validável 100% offline)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    codigo = str(data.get("codigo") or "").strip()
+    ok, info = planos_assinatura.validar_codigo_licenca(codigo)
+    if not ok:
+        return json_response({"ok": False, "erro": info.get("erro", "Licença inválida.")}, status_code=400)
+    brain.config["plano_assinatura"] = info.get("plano", "pro")
+    brain.config["plano_email"] = info.get("email", "")
+    brain.config["plano_pro_expira_em"] = f"{info.get('expira_em')}T23:59:59+00:00"
+    brain.save_config()
+    return json_response({
+        "ok": True,
+        "mensagem": f"Licença Pais PRO ativada até {info.get('expira_em')}!",
+        "plano": planos_assinatura.resolver_estado_plano(brain.config),
+    })
+
+
+@app.route("/api/admin/plano/whatsapp_config", methods=["POST"])
+def api_admin_plano_whatsapp_config(request: Request):
+    """Salva o número do WhatsApp dos pais e webhook opcional da ponte WhatsApp."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    numero = str(data.get("whatsapp_pais_numero") or "").strip()[:30]
+    webhook = str(data.get("whatsapp_bridge_webhook") or "").strip()[:300]
+    if webhook and not (webhook.startswith("http://") or webhook.startswith("https://")):
+        return json_response({"ok": False, "erro": "Webhook deve começar com http:// ou https://"}, status_code=400)
+    brain.config["whatsapp_pais_numero"] = numero
+    brain.config["whatsapp_bridge_webhook"] = webhook
+    brain.save_config()
+    return json_response({"ok": True, "mensagem": "Configuração de WhatsApp salva!"})
+
+
+def _montar_resumo_whatsapp_atual(periodo: str = "diario", numero_override: str = "") -> dict:
+    pote = token_mgr.obter_status_pote() or {}
+    perm = media_mgr.check_permission() or {}
+    estrelas = int(pote.get("estrelas", pote.get("total", pote.get("saldo", 0))) or 0)
+    livros = int(media_mgr.get_books_read_today() or 0)
+    minutos = int(perm.get("minutes_left", perm.get("remaining_minutes", 0)) or 0)
+    numero = str(numero_override or brain.config.get("whatsapp_pais_numero") or "").strip()
+    return planos_assinatura.montar_resumo_whatsapp(
+        nome_crianca=str(brain.config.get("child_name") or getattr(brain, "name", "Pequeno Herói")),
+        estrelas=estrelas,
+        livros_lidos=livros,
+        missoes=listar_missoes_rotina(),
+        minutos_desenho_restantes=minutos,
+        periodo=periodo,
+        numero_whatsapp=numero,
+    )
+
+
+@app.route("/api/admin/resumo_whatsapp", methods=["GET"])
+def api_admin_resumo_whatsapp(request: Request):
+    """Gera o resumo diário ou semanal formatado para WhatsApp dos pais."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ok_wpp, msg_wpp = planos_assinatura.plano_permite(brain.config, "resumo_whatsapp")
+    if not ok_wpp:
+        return json_response(
+            {"ok": False, "upgrade_required": True, "recurso": "resumo_whatsapp", "erro": msg_wpp},
+            status_code=402,
+        )
+    periodo = str(request.args.get("periodo", "diario")).strip().lower()
+    resumo = _montar_resumo_whatsapp_atual(periodo=periodo)
+    return json_response({"ok": True, "resumo": resumo})
+
+
+@app.route("/api/admin/resumo_whatsapp/enviar", methods=["POST"])
+def api_admin_resumo_whatsapp_enviar(request: Request):
+    """Dispara o resumo para o webhook da ponte WhatsApp configurada pelos pais."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ok_wpp, msg_wpp = planos_assinatura.plano_permite(brain.config, "resumo_whatsapp")
+    if not ok_wpp:
+        return json_response(
+            {"ok": False, "upgrade_required": True, "recurso": "resumo_whatsapp", "erro": msg_wpp},
+            status_code=402,
+        )
+    data = request.json or {}
+    periodo = str(data.get("periodo", "diario")).strip().lower()
+    webhook = str(data.get("webhook") or brain.config.get("whatsapp_bridge_webhook") or "").strip()
+    numero = str(data.get("numero") or brain.config.get("whatsapp_pais_numero") or "").strip()
+    resumo = _montar_resumo_whatsapp_atual(periodo=periodo, numero_override=numero)
+    if not webhook:
+        return json_response({
+            "ok": True,
+            "enviado_webhook": False,
+            "resumo": resumo,
+            "mensagem": "Resumo pronto! Abra o link do WhatsApp ou configure um webhook de ponte.",
+        })
+    try:
+        req = urllib.request.Request(
+            webhook,
+            data=json.dumps({"numero": numero, "mensagem": resumo["texto"], "periodo": resumo["periodo"]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            status_http = getattr(resp, "status", 200)
+        return json_response({
+            "ok": True,
+            "enviado_webhook": 200 <= status_http < 300,
+            "status_http": status_http,
+            "resumo": resumo,
+            "mensagem": "Resumo enviado pela ponte de WhatsApp!",
+        })
+    except Exception as exc:
+        return json_response({
+            "ok": False,
+            "enviado_webhook": False,
+            "resumo": resumo,
+            "erro": f"Não foi possível enviar pelo webhook: {exc}",
+        }, status_code=502)
 
 
 # ==============================================================================

@@ -2021,6 +2021,51 @@
       <div id="adm-backup-status" style="font-size:0.85rem; margin-top:6px;"></div>
     </div>
 
+    <!-- PLANO PAIS PRO (FREEMIUM + IA 100% LOCAL) -->
+    <div class="card" id="adm-plano-pro-card">
+      <div class="card-title">⭐ Plano Pais PRO · IA 100% Local</div>
+      <div id="adm-plano-badge" style="display:inline-block; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:800; background:#0b1d36; color:#38bdf8; border:1px solid #1e3a5f; margin-bottom:8px;">
+        Carregando plano...
+      </div>
+      <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">
+        🔒 <b>IA 100% Local sempre grátis:</b> o Lumi usa IA direto no aparelho sem custo de servidor. Chaves de IA em nuvem são opcionais e exclusivas dos pais.<br>
+        <b>Plano Grátis:</b> app da criança completo + até 3 missões ativas e 1 app sempre liberado.<br>
+        <b>Pais PRO (R$ 24,90/mês ou R$ 179/ano · 7 dias grátis):</b> missões ilimitadas, travar tela até conclusão, múltiplos filhos, relatórios e resumo no WhatsApp.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" id="btn-iniciar-trial-pro" class="btn btn-primary" style="flex:1; min-width:170px; display:none;" onclick="iniciarTrialProAdmin()">🎁 Ativar 7 dias grátis</button>
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px;" onclick="carregarPlanoProAdmin()">🔄 Atualizar status</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI-...)" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:140px;" onclick="ativarLicencaProAdmin()">🔑 Ativar Licença</button>
+      </div>
+      <div id="adm-plano-status" style="font-size:0.84rem; margin-top:8px;"></div>
+    </div>
+
+    <!-- RESUMO DIÁRIO / SEMANAL NO WHATSAPP DOS PAIS -->
+    <div class="card" id="adm-whatsapp-resumo-card">
+      <div class="card-title">📱 Resumo no WhatsApp dos Pais</div>
+      <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.45; margin-bottom:8px;">
+        Receba o resumo das missões, estrelas, livros lidos e tempo de desenho direto no seu WhatsApp em 1 toque ou via sua ponte de WhatsApp.
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+        <input type="tel" id="adm-wpp-numero" placeholder="WhatsApp dos pais (ex.: 5511999998888)" style="padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
+        <input type="url" id="adm-wpp-webhook" placeholder="Webhook da ponte WhatsApp (opcional: http://...)" style="padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:130px;" onclick="salvarConfigWhatsappAdmin()">💾 Salvar WhatsApp</button>
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:130px;" onclick="gerarResumoWhatsappAdmin('diario')">📋 Resumo Diário</button>
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:130px;" onclick="gerarResumoWhatsappAdmin('semanal')">📅 Resumo Semanal</button>
+      </div>
+      <pre id="adm-wpp-preview" style="display:none; white-space:pre-wrap; background:#071120; border:1.5px solid #1e3a5f; border-radius:10px; padding:10px; font-size:0.82rem; color:#e2e8f0; margin:8px 0;"></pre>
+      <div id="adm-wpp-acoes" style="display:none; gap:8px; flex-wrap:wrap; margin-top:6px;">
+        <a id="adm-wpp-link" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1; min-width:150px; text-align:center; text-decoration:none;">📲 Abrir no WhatsApp</a>
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:150px;" onclick="enviarResumoWhatsappAdmin()">🚀 Enviar pela Ponte</button>
+      </div>
+      <div id="adm-wpp-status" style="font-size:0.84rem; margin-top:8px;"></div>
+    </div>
+
   </div>
 
   <div class="toast" id="toast-msg"></div>
@@ -3703,6 +3748,134 @@
         _statusBackup('Não foi possível importar. ' + (e.message || ''), '#fca5a5');
       }
     }
+
+    // ---- Plano Pais PRO (Freemium + Trial 7 dias + Licença Offline + Resumo WhatsApp) ----
+    let _ultimoPeriodoWpp = 'diario';
+    function _setPlanoStatus(msg, cor) {
+      const el = document.getElementById('adm-plano-status');
+      if (el) { el.textContent = msg; el.style.color = cor || '#94a3b8'; }
+    }
+    function _setWppStatus(msg, cor) {
+      const el = document.getElementById('adm-wpp-status');
+      if (el) { el.textContent = msg; el.style.color = cor || '#94a3b8'; }
+    }
+    async function carregarPlanoProAdmin() {
+      const badge = document.getElementById('adm-plano-badge');
+      const btnTrial = document.getElementById('btn-iniciar-trial-pro');
+      if (!badge) return;
+      try {
+        const r = await fetch('/api/admin/plano');
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!d.ok || !d.plano) return;
+        const p = d.plano;
+        if (p.plano_efetivo === 'pro') {
+          badge.textContent = '⭐ Pais PRO Ativo' + (p.expira_em ? ' · até ' + p.expira_em : '');
+          badge.style.color = '#4ade80';
+          badge.style.borderColor = '#166534';
+          if (btnTrial) btnTrial.style.display = 'none';
+        } else if (p.plano_efetivo === 'trial') {
+          badge.textContent = '🎁 Teste Grátis Pais PRO · ' + p.dias_restantes + ' dia(s) restante(s)';
+          badge.style.color = '#facc15';
+          badge.style.borderColor = '#854d0e';
+          if (btnTrial) btnTrial.style.display = 'none';
+        } else {
+          badge.textContent = '🆓 Plano Grátis · IA Local Liberada';
+          badge.style.color = '#38bdf8';
+          badge.style.borderColor = '#1e3a5f';
+          if (btnTrial) btnTrial.style.display = p.trial_usado ? 'none' : 'inline-flex';
+        }
+        const inpNum = document.getElementById('adm-wpp-numero');
+        const inpWh = document.getElementById('adm-wpp-webhook');
+        if (inpNum && d.whatsapp_pais_numero !== undefined) inpNum.value = d.whatsapp_pais_numero;
+        if (inpWh && d.whatsapp_bridge_webhook !== undefined) inpWh.value = d.whatsapp_bridge_webhook;
+      } catch (e) {}
+    }
+    async function iniciarTrialProAdmin() {
+      _setPlanoStatus('Ativando teste grátis de 7 dias...');
+      try {
+        const r = await fetch('/api/admin/plano/iniciar_trial', { method: 'POST' });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'Não foi possível ativar o teste.');
+        _setPlanoStatus('✅ ' + d.mensagem, '#4ade80');
+        carregarPlanoProAdmin();
+      } catch (e) {
+        _setPlanoStatus(e.message || 'Erro ao ativar trial.', '#fca5a5');
+      }
+    }
+    async function ativarLicencaProAdmin() {
+      const inp = document.getElementById('adm-licenca-codigo');
+      const codigo = (inp ? inp.value : '').trim();
+      if (!codigo) { _setPlanoStatus('Cole um código de licença válido (LUMI-...).', '#facc15'); return; }
+      _setPlanoStatus('Validando licença offline...');
+      try {
+        const r = await fetch('/api/admin/plano/ativar_licenca', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'Código inválido.');
+        if (inp) inp.value = '';
+        _setPlanoStatus('✅ ' + d.mensagem, '#4ade80');
+        carregarPlanoProAdmin();
+      } catch (e) {
+        _setPlanoStatus('❌ ' + (e.message || 'Erro ao validar licença.'), '#fca5a5');
+      }
+    }
+    async function salvarConfigWhatsappAdmin() {
+      const numero = (document.getElementById('adm-wpp-numero')?.value || '').trim();
+      const webhook = (document.getElementById('adm-wpp-webhook')?.value || '').trim();
+      _setWppStatus('Salvando...');
+      try {
+        const r = await fetch('/api/admin/plano/whatsapp_config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ whatsapp_pais_numero: numero, whatsapp_bridge_webhook: webhook })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'Erro ao salvar.');
+        _setWppStatus('✅ ' + d.mensagem, '#4ade80');
+      } catch (e) {
+        _setWppStatus('❌ ' + (e.message || 'Erro ao salvar.'), '#fca5a5');
+      }
+    }
+    async function gerarResumoWhatsappAdmin(periodo) {
+      _ultimoPeriodoWpp = periodo === 'semanal' ? 'semanal' : 'diario';
+      _setWppStatus('Gerando resumo...');
+      try {
+        const r = await fetch('/api/admin/resumo_whatsapp?periodo=' + encodeURIComponent(_ultimoPeriodoWpp));
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'Disponível no Pais PRO.');
+        const pre = document.getElementById('adm-wpp-preview');
+        const acoes = document.getElementById('adm-wpp-acoes');
+        const link = document.getElementById('adm-wpp-link');
+        if (pre) { pre.textContent = d.resumo.texto; pre.style.display = 'block'; }
+        if (link) link.href = d.resumo.whatsapp_url;
+        if (acoes) acoes.style.display = 'flex';
+        _setWppStatus('✅ Resumo pronto para envio!', '#4ade80');
+      } catch (e) {
+        _setWppStatus('🔒 ' + (e.message || 'Erro ao gerar resumo.'), '#facc15');
+      }
+    }
+    async function enviarResumoWhatsappAdmin() {
+      _setWppStatus('Enviando pela ponte WhatsApp...');
+      try {
+        const r = await fetch('/api/admin/resumo_whatsapp/enviar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ periodo: _ultimoPeriodoWpp })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'Falha no envio.');
+        _setWppStatus('✅ ' + (d.mensagem || 'Enviado!'), '#4ade80');
+      } catch (e) {
+        _setWppStatus('❌ ' + (e.message || 'Não foi possível enviar.'), '#fca5a5');
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => { try { carregarPlanoProAdmin(); } catch (e) {} }, 900);
+    });
 
     // ---- Denúncia de respostas da IA (política de IA generativa da Google Play) ----
     let _iaMotivos = {};

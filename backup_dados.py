@@ -29,6 +29,10 @@ CONFIG_FORA = {
     "sync_salt",
     "parental_pin",
     "opencode_cli_path",
+    "plano_assinatura",
+    "plano_pro_expira_em",
+    "plano_trial_fim",
+    "whatsapp_bridge_webhook",
 }
 
 
