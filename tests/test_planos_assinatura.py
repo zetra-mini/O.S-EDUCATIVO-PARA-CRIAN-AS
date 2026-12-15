@@ -19,6 +19,38 @@ _TEST_N2 = int(
 )
 
 
+def _der(tag, conteudo):
+    n = len(conteudo)
+    tam = bytes([n]) if n < 128 else bytes([0x80 | ((n.bit_length() + 7) // 8)]) + n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return bytes([tag]) + tam + conteudo
+
+
+def _int_der(v):
+    b = v.to_bytes((v.bit_length() + 7) // 8 + 1, "big").lstrip(b"\x00")
+    if b[0] & 0x80:
+        b = b"\x00" + b
+    return _der(0x02, b)
+
+
+def _spki_b64(n, e=65537):
+    """Chave pública no formato da Play Console (X.509 SubjectPublicKeyInfo, base64)."""
+    import base64
+    alg = _der(0x30, bytes.fromhex("06092a864886f70d0101010500"))
+    rsa = _der(0x30, _int_der(n) + _int_der(e))
+    return base64.b64encode(_der(0x30, alg + _der(0x03, b"\x00" + rsa))).decode()
+
+
+def _recibo_play(produto, token, n=_TEST_N1, d=_TEST_D1, pacote="br.com.lumikids.pais", estado=0):
+    """Recibo como a Google Play gera, assinado (RSA PKCS#1 v1.5 + SHA1) com a chave de teste."""
+    import base64, hashlib, json as _json
+    recibo = _json.dumps({"orderId": "GPA.1", "packageName": pacote, "productId": produto,
+                          "purchaseTime": 1, "purchaseState": estado, "purchaseToken": token})
+    t = bytes.fromhex("3021300906052b0e03021a05000414") + hashlib.sha1(recibo.encode()).digest()
+    em = b"\x00\x01" + b"\xff" * (256 - len(t) - 3) + b"\x00" + t
+    sig = pow(int.from_bytes(em, "big"), d, n).to_bytes(256, "big")
+    return recibo, base64.b64encode(sig).decode()
+
+
 def test_novo_usuario_comeca_em_trial_7_dias():
     estado = pa.resolver_estado_plano({})
     assert estado["plano_efetivo"] == "trial"
@@ -170,9 +202,12 @@ def test_endpoints_plano_e_resumo_whatsapp():
         assert "Lumi Kids" in r_wpp.json["resumo"]["texto"]
 
     cfg_orig = dict(run_server.brain.config)
+    chave_orig = pa.PLAY_CHAVE_LICENCA_B64
+    pa.PLAY_CHAVE_LICENCA_B64 = _spki_b64(_TEST_N1)
     try:
         asyncio.run(_fluxo())
     finally:
+        pa.PLAY_CHAVE_LICENCA_B64 = chave_orig
         run_server.brain.config.clear()
         run_server.brain.config.update(cfg_orig)
         run_server.brain.save_config()
@@ -220,6 +255,7 @@ def test_play_billing_sincronizacao_e_integracao_pais():
 
     async def _fluxo():
         client = TestClient(run_server.app)
+        recibo, assinatura = _recibo_play("lumi_pais_pro_mensal", "tok_google_play_billing_valido_123456")
         r_sync = await client.post(
             "/api/admin/plano/sincronizar_play",
             body={
@@ -227,6 +263,8 @@ def test_play_billing_sincronizacao_e_integracao_pais():
                 "produto_ativo": "lumi_pais_pro_mensal",
                 "order_id": "GPA.1234-5678-9012-34567",
                 "purchase_token": "tok_google_play_billing_valido_123456",
+                "recibo_json": recibo,
+                "recibo_assinatura": assinatura,
             },
         )
         assert r_sync.status_code == 200
@@ -235,9 +273,12 @@ def test_play_billing_sincronizacao_e_integracao_pais():
         assert plano["origem_pro"] == "google_play"
 
     cfg_orig = dict(run_server.brain.config)
+    chave_orig = pa.PLAY_CHAVE_LICENCA_B64
+    pa.PLAY_CHAVE_LICENCA_B64 = _spki_b64(_TEST_N1)
     try:
         asyncio.run(_fluxo())
     finally:
+        pa.PLAY_CHAVE_LICENCA_B64 = chave_orig
         run_server.brain.config.clear()
         run_server.brain.config.update(cfg_orig)
         run_server.brain.save_config()
@@ -282,18 +323,23 @@ def test_vitalicio_sincroniza_com_janela_maior_e_app_pais():
 
     async def _fluxo():
         client = TestClient(run_server.app)
+        recibo, assinatura = _recibo_play("lumi_pais_pro_vitalicio", "tok_google_play_vitalicio_123456")
         r = await client.post("/api/admin/plano/sincronizar_play", body={
             "pro_ativo": True, "produto_ativo": "lumi_pais_pro_vitalicio",
-            "order_id": "GPA.9999", "purchase_token": "tok_google_play_vitalicio_123456"})
+            "order_id": "GPA.9999", "purchase_token": "tok_google_play_vitalicio_123456",
+            "recibo_json": recibo, "recibo_assinatura": assinatura})
         assert r.status_code == 200
         assert r.json["plano"]["vitalicio"] is True
         exp = datetime.datetime.fromisoformat(run_server.brain.config["plano_play_expira_em"])
         assert (exp - datetime.datetime.now(datetime.timezone.utc)).days >= 89
 
     cfg_orig = dict(run_server.brain.config)
+    chave_orig = pa.PLAY_CHAVE_LICENCA_B64
+    pa.PLAY_CHAVE_LICENCA_B64 = _spki_b64(_TEST_N1)
     try:
         asyncio.run(_fluxo())
     finally:
+        pa.PLAY_CHAVE_LICENCA_B64 = chave_orig
         run_server.brain.config.clear()
         run_server.brain.config.update(cfg_orig)
         run_server.brain.save_config()
@@ -308,3 +354,48 @@ def test_vitalicio_sincroniza_com_janela_maior_e_app_pais():
     painel = (base / "templates/painel_pais.html").read_text(encoding="utf-8")
     assert "assinarPlayBillingPais('lumi_pais_pro_vitalicio')" in painel
     assert "adm-play-vitalicio-ok" in painel
+
+
+def test_recibo_play_falso_nao_libera_pro():
+    """A brecha antiga: mandar pro_ativo=true sem pagar liberava o PRO."""
+    chave = _spki_b64(_TEST_N1)
+    tok = "tok_google_play_vitalicio_123456"
+    recibo, sig = _recibo_play("lumi_pais_pro_vitalicio", tok)
+    assert pa.chave_publica_de_spki_b64(chave) == (_TEST_N1, 65537)
+    assert pa.verificar_recibo_play(recibo, sig, "lumi_pais_pro_vitalicio", tok, chave_b64=chave)[0] is True
+    ok, msg = pa.verificar_recibo_play(recibo, sig, chave_b64="")
+    assert ok is False and "chave" in msg
+    assert pa.verificar_recibo_play(recibo.replace("vitalicio", "mensal"), sig, chave_b64=chave)[0] is False
+    r_outro, s_outro = _recibo_play("lumi_pais_pro_vitalicio", tok, n=_TEST_N2, d=_TEST_D1)
+    assert pa.verificar_recibo_play(r_outro, s_outro, chave_b64=chave)[0] is False
+    r_app, s_app = _recibo_play("lumi_pais_pro_vitalicio", tok, pacote="com.outro.app")
+    assert pa.verificar_recibo_play(r_app, s_app, chave_b64=chave)[0] is False
+    r_pend, s_pend = _recibo_play("lumi_pais_pro_vitalicio", tok, estado=2)
+    assert pa.verificar_recibo_play(r_pend, s_pend, chave_b64=chave)[0] is False
+    assert pa.verificar_recibo_play(recibo, sig, "lumi_pais_pro_mensal", tok, chave_b64=chave)[0] is False
+    assert pa.verificar_recibo_play(recibo, sig, "lumi_pais_pro_vitalicio", "outro_token_123456789", chave_b64=chave)[0] is False
+    assert pa.verificar_recibo_play(recibo, "lixo", chave_b64=chave)[0] is False
+
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _fluxo():
+        client = TestClient(run_server.app)
+        r = await client.post("/api/admin/plano/sincronizar_play", body={
+            "pro_ativo": True, "produto_ativo": "lumi_pais_pro_vitalicio", "purchase_token": tok})
+        assert r.status_code == 400
+        assert r.json["plano"]["origem_pro"] != "google_play"
+
+    cfg_orig = dict(run_server.brain.config)
+    chave_orig = pa.PLAY_CHAVE_LICENCA_B64
+    pa.PLAY_CHAVE_LICENCA_B64 = chave
+    try:
+        run_server.brain.config["plano_play_billing_ativo"] = False
+        asyncio.run(_fluxo())
+    finally:
+        pa.PLAY_CHAVE_LICENCA_B64 = chave_orig
+        run_server.brain.config.clear()
+        run_server.brain.config.update(cfg_orig)
+        run_server.brain.save_config()
+    java = (Path(__file__).resolve().parent.parent / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/PlayBillingManager.java").read_text(encoding="utf-8")
+    assert "getOriginalJson()" in java and "getSignature()" in java

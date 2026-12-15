@@ -60,6 +60,83 @@ PRODUTO_PLAY_VITALICIO = "lumi_pais_pro_vitalicio"   # produto de compra única 
 PLAY_JANELA_DIAS_ASSINATURA = 14
 PLAY_JANELA_DIAS_VITALICIO = 90
 
+# ------------------------------------------------------------------------------
+# Recibo da Google Play (anti-fraude)
+# Cada compra vem com um recibo (JSON) assinado pela Google com RSA/SHA1. O Lumi da criança
+# só libera o PRO se a assinatura bater com a CHAVE DE LICENÇA do app no Play Console
+# (Play Console > o app > Monetização > Configuração da monetização > Licenciamento).
+# Essa chave é pública (pode ir no APK e no GitHub). Cole aqui o texto base64 inteiro:
+PLAY_CHAVE_LICENCA_B64 = ""
+PACOTE_APP_PAIS = "br.com.lumikids.pais"
+_SHA1_DER_PREFIX = bytes.fromhex("3021300906052b0e03021a05000414")
+
+
+def _der_ler(dados: bytes, pos: int) -> Tuple[int, int, int]:
+    """Lê um item DER: devolve (tag, início do conteúdo, fim do conteúdo)."""
+    tag = dados[pos]
+    tam = dados[pos + 1]
+    pos += 2
+    if tam & 0x80:
+        n = tam & 0x7F
+        tam = int.from_bytes(dados[pos:pos + n], "big")
+        pos += n
+    return tag, pos, pos + tam
+
+
+def chave_publica_de_spki_b64(chave_b64: str) -> Tuple[int, int]:
+    """Extrai (n, e) de uma chave pública RSA X.509 (SubjectPublicKeyInfo) em base64."""
+    der = base64.b64decode("".join((chave_b64 or "").split()))
+    _, ini, _ = _der_ler(der, 0)                 # SEQUENCE SubjectPublicKeyInfo
+    _, ini_alg, fim_alg = _der_ler(der, ini)     # SEQUENCE AlgorithmIdentifier
+    tag, ini_bits, _ = _der_ler(der, fim_alg)    # BIT STRING
+    if tag != 0x03:
+        raise ValueError("chave sem BIT STRING")
+    rsa = der[ini_bits + 1:]                     # pula o byte de "bits não usados"
+    _, ini_seq, _ = _der_ler(rsa, 0)             # SEQUENCE RSAPublicKey
+    _, ini_n, fim_n = _der_ler(rsa, ini_seq)
+    _, ini_e, fim_e = _der_ler(rsa, fim_n)
+    return int.from_bytes(rsa[ini_n:fim_n], "big"), int.from_bytes(rsa[ini_e:fim_e], "big")
+
+
+def verificar_recibo_play(
+    recibo_json: str,
+    assinatura_b64: str,
+    produto_esperado: str = "",
+    token_esperado: str = "",
+    chave_b64: Optional[str] = None,
+) -> Tuple[bool, str]:
+    """Confere o recibo assinado pela Google Play (RSA PKCS#1 v1.5 com SHA1), 100% offline."""
+    chave = PLAY_CHAVE_LICENCA_B64 if chave_b64 is None else chave_b64
+    if not chave.strip():
+        return False, ("A chave de licença da Google Play ainda não foi configurada no Lumi "
+                       "(PLAY_CHAVE_LICENCA_B64). Compra não confirmada.")
+    if not recibo_json or not assinatura_b64:
+        return False, "Recibo da Google Play ausente. Atualize o app Lumi Pais e toque em Restaurar compra."
+    try:
+        n, e = chave_publica_de_spki_b64(chave)
+        tam = (n.bit_length() + 7) // 8
+        sig = base64.b64decode(assinatura_b64)
+        if len(sig) != tam:
+            return False, "Assinatura do recibo com tamanho inválido."
+        em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(tam, "big")
+        t = _SHA1_DER_PREFIX + hashlib.sha1(recibo_json.encode("utf-8")).digest()
+        esperado = b"\x00\x01" + b"\xff" * (tam - len(t) - 3) + b"\x00" + t
+        if em != esperado:
+            return False, "Recibo da Google Play com assinatura inválida."
+        dados = json.loads(recibo_json)
+    except Exception:
+        return False, "Não foi possível conferir o recibo da Google Play."
+    if dados.get("packageName") != PACOTE_APP_PAIS:
+        return False, "Recibo de outro aplicativo."
+    if int(dados.get("purchaseState", 0) or 0) != 0:
+        return False, "A compra ainda não foi paga."
+    if produto_esperado and dados.get("productId") != produto_esperado:
+        return False, "O recibo é de outro produto."
+    if token_esperado and dados.get("purchaseToken") != token_esperado:
+        return False, "O recibo não corresponde a esta compra."
+    return True, ""
+
+
 LIMITES_POR_PLANO: Dict[str, Dict[str, Any]] = {
     "free": {
         "nome": "Plano Grátis",

@@ -3436,6 +3436,18 @@ def api_admin_plano_sincronizar_play(request: Request):
     produto = str(data.get("produto_ativo") or "").strip()[:80]
     order_id = str(data.get("order_id") or "").strip()[:80]
 
+    if pro_ativo:
+        # Só libera com recibo assinado pela Google (antes bastava mandar pro_ativo=true)
+        ok_recibo, erro_recibo = planos_assinatura.verificar_recibo_play(
+            str(data.get("recibo_json") or ""), str(data.get("recibo_assinatura") or ""),
+            produto_esperado=produto, token_esperado=token)
+        if not ok_recibo:
+            return json_response({
+                "ok": False,
+                "erro": erro_recibo,
+                "plano": planos_assinatura.resolver_estado_plano(brain.config),
+            }, status_code=400)
+
     if pro_ativo and len(token) >= 16:
         agora = planos_assinatura._agora_utc()
         # Janela renovável offline entre conexões do Lumi Pais (o vitalício aceita mais tempo sem conferir;
