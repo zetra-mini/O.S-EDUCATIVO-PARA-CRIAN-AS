@@ -242,25 +242,66 @@
     }, 1900);
   }
 
-  // 🔋 Bateria de Lumi (topo): média dos 4 cuidados
+  // 🔋 Bateria de Lumi (topo) = bateria REAL do celular (lida em hud_voz_bateria.js,
+  // fonte única: lerBateriaDoAparelho / evento 'lumi:bateria'). Sem bateria conhecida
+  // (ex.: computador na tomada), cai na média dos 4 cuidados, como antes.
   let bateriaAtual = 100;
+  let mediaCuidados = null;
+  function bateriaDoAparelho() {
+    let b = window.lumiBateria;
+    if (!b && typeof window.lerBateriaDoAparelho === 'function') {
+      try { b = window.lerBateriaDoAparelho(); } catch (e) { b = null; }
+    }
+    return b && b.presente && typeof b.porcentagem === 'number' ? b : null;
+  }
+  function desenharBateria() {
+    const b = document.getElementById('kid-bateria');
+    const fill = document.getElementById('kid-bateria-fill');
+    if (!b || !fill) return;
+    const aparelho = bateriaDoAparelho();
+    let carregando = false;
+    if (aparelho) {
+      bateriaAtual = Math.max(0, Math.min(100, Math.round(aparelho.porcentagem)));
+      carregando = Boolean(aparelho.carregando);
+    } else if (mediaCuidados != null) {
+      bateriaAtual = mediaCuidados;
+    } else {
+      return;
+    }
+    fill.style.width = Math.max(6, bateriaAtual) + '%';
+    b.classList.toggle('baixa', bateriaAtual <= 20);
+    b.classList.toggle('media', bateriaAtual > 20 && bateriaAtual < 50);
+    b.classList.toggle('carregando', carregando);
+    b.classList.toggle('do-aparelho', Boolean(aparelho));
+    const pct = document.getElementById('kid-bateria-pct');
+    if (pct) pct.textContent = aparelho ? bateriaAtual + '%' : '';
+    b.setAttribute('aria-label', aparelho
+      ? `Bateria do Lumi: ${bateriaAtual}%${carregando ? ', carregando' : ''}. Toque para cuidar de Lumi`
+      : 'Cuidar de Lumi');
+  }
   function atualizarBateria(pet) {
     const ids = ['alimentacao', 'higiene', 'diversao', 'energia'];
     const vals = ids.map(k => Number(pet[k])).filter(v => !isNaN(v));
-    if (!vals.length) return;
-    bateriaAtual = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-    const fill = document.getElementById('kid-bateria-fill');
-    if (!fill) return;
-    fill.style.width = Math.max(6, bateriaAtual) + '%';
-    const b = document.getElementById('kid-bateria');
-    b.classList.toggle('baixa', bateriaAtual < 35);
-    b.classList.toggle('media', bateriaAtual >= 35 && bateriaAtual < 65);
+    if (vals.length) mediaCuidados = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    desenharBateria();
   }
+  window.addEventListener('lumi:bateria', desenharBateria);
   function falarBateria() {
     bip(700);
-    const frase = bateriaAtual >= 65 ? 'Estou cheio de energia! Vamos brincar?'
-      : bateriaAtual >= 35 ? 'Minha bateria está pela metade. Cuida de mim? Escolha o que eu preciso!'
-      : 'Minha bateria está fraquinha! Me carrega, me limpa e brinca comigo!';
+    const aparelho = bateriaDoAparelho();
+    let frase;
+    if (aparelho) {
+      const n = bateriaAtual;
+      frase = aparelho.carregando
+        ? `Estou carregando! Minha bateria está em ${n}%. Que delícia de energia!`
+        : n >= 50 ? `Minha bateria está em ${n}%! Estou cheio de energia! Vamos brincar?`
+        : n > 20 ? `Minha bateria está em ${n}%. Daqui a pouco vou precisar do carregador!`
+        : `Minha bateria está fraquinha, só ${n}%! Chame o papai ou a mamãe para me colocar no carregador!`;
+    } else {
+      frase = bateriaAtual >= 65 ? 'Estou cheio de energia! Vamos brincar?'
+        : bateriaAtual >= 35 ? 'Minha bateria está pela metade. Cuida de mim? Escolha o que eu preciso!'
+        : 'Minha bateria está fraquinha! Me carrega, me limpa e brinca comigo!';
+    }
     chamar('mostrarFalaPou', '🔋 ' + frase);
     chamar('speak', frase);
   }
@@ -273,7 +314,8 @@
     // Topo: 🪙 moedas (do HUD) · 🔋 bateria de Lumi · 📋 missões com selo de quantas faltam
     topo.classList.add('kid-topo');
     topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar de Lumi', onclick: () => abrirCuidar() },
-      '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
+      '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span><span id="kid-bateria-pct"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
+    desenharBateria();
     topo.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
       onclick: () => { bip(659); abrirModalCom('📋 Missões', '#7c3aed', 'abrirModalMissoesHeroi'); } },
       '<span class="kid-missoes-ic">📋</span><span id="kid-stars-val" class="kid-selo">0</span>'));
