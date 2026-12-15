@@ -197,6 +197,13 @@ def rodar_testes() -> bool:
 def cmd_verificar(_args: list[str]) -> int:
     etapas = [sincronizar_copias(), verificar_python(), verificar_js(), verificar_versoes(), rodar_testes()]
     titulo("Resultado")
+    try:
+        import planos_assinatura
+        if not planos_assinatura.PLAY_CHAVE_LICENCA_B64.strip():
+            aviso("chave de licença da Google Play vazia (planos_assinatura.PLAY_CHAVE_LICENCA_B64): "
+                  "compras pela Play não liberam o PRO até ela ser colada")
+    except Exception:
+        pass
     if all(etapas):
         ok("tudo certo para construir")
         return 0

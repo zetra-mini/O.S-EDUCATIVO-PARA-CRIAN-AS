@@ -42,10 +42,23 @@ Este guia documenta a auditoria real dos manifests atuais (`v6.9.0`) e o passo a
    - Integrar **Google Play Billing** (ou **RevenueCat SDK**, gratuito até US\$ 2.500/mês de receita) com dois produtos de assinatura:
      - `lumi_pais_pro_mensal` — `R$ 24,90/mês` (oferta base com **7 dias grátis**).
      - `lumi_pais_pro_anual` — `R$ 179,00/ano` (oferta base com **7 dias grátis**).
+   - E um **produto de compra única** (Monetização → *Produtos no app*, NÃO é assinatura):
+     - `lumi_pais_pro_vitalicio` — `R$ 299,90` uma vez só (não consumível). Muitas famílias no Brasil preferem não ter mensalidade.
+     - O app reconhece a compra (acknowledge) e nunca a consome; "Restaurar compra" encontra o vitalício em qualquer celular da mesma conta Google.
+     - Reembolso: a Google Play deixa de confirmar a compra e o Lumi da criança volta ao plano grátis em até 90 dias sem reconfirmação.
+   - **Obrigatório antes de vender — chave de licença (anti-fraude):** no Play Console, abra o app *Lumi Pais* →
+     *Monetização* → *Configuração da monetização* → *Licenciamento* e copie a **chave pública RSA (base64)**.
+     Cole em `planos_assinatura.py` na linha `PLAY_CHAVE_LICENCA_B64 = "..."` e publique uma versão nova.
+     Essa chave é pública (pode ir no GitHub). Sem ela o Lumi **recusa** toda compra da Play, porque não consegue
+     conferir que o recibo foi assinado pela Google (`python3 construir.py` avisa enquanto estiver vazia).
    - Taxa da Google Play para pequenos desenvolvedores (Programa de 15%): **15%** nos primeiros US\$ 1 milhão/ano.
 2. **Vendas Diretas na Web / PWA (PIX e Cartão vindos de Reels/TikTok):**
-   - Checkout via Stripe / Mercado Pago / Asaas gera automaticamente um **Código de Licença Offline** usando `planos_assinatura.gerar_codigo_licenca(email, plano="pro", dias_validade=35)` (assinado com `HMAC-SHA256`).
-   - O pai cola o código `LUMI-...` no Painel dos Pais em **Plano Pais PRO → Ativar Licença**, funcionando **mesmo offline** no celular da criança.
+   - Depois do pagamento (Pix, Mercado Pago, Asaas...), gere a licença no seu PC com a chave privada RSA-2048 (fica fora do repositório):
+     - mensal: `python scripts/gerar_licenca_pro.py --email cliente@gmail.com --dias 35`
+     - anual: `python scripts/gerar_licenca_pro.py --email cliente@gmail.com --dias 370`
+     - **vitalícia (pagamento único):** `python scripts/gerar_licenca_pro.py --email cliente@gmail.com --vitalicio-cliente`
+   - O pai cola o código `LUMI2-...` no Painel dos Pais em **Plano Pais PRO → Ativar Licença**, funcionando **mesmo offline** no celular da criança.
+   - Por fora da Google Play não há taxa de 15%, mas o app publicado na Play não pode levar o usuário para pagar fora (regra de pagamentos da Google). Divulgue o Pix só fora do app (site, Instagram, WhatsApp).
 
 ---
 

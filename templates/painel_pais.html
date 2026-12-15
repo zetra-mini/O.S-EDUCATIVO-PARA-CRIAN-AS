@@ -2030,19 +2030,23 @@
       <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">
         🔒 <b>IA 100% Local sempre grátis:</b> o Lumi usa IA direto no aparelho sem custo de servidor. Chaves de IA em nuvem são opcionais e exclusivas dos pais.<br>
         <b>Plano Grátis:</b> app da criança completo + até 3 missões ativas e 1 app sempre liberado.<br>
-        <b>Pais PRO (R$ 24,90/mês ou R$ 179/ano · 7 dias grátis):</b> missões ilimitadas, travar tela até conclusão, múltiplos filhos, relatórios e resumo no WhatsApp.
+        <b>Pais PRO:</b> missões ilimitadas, travar tela até conclusão, múltiplos filhos, relatórios e resumo no WhatsApp.<br>
+        <b>♾️ Vitalício (pague uma vez, sem mensalidade):</b> R$ 299,90 uma vez só, vale para sempre · ou assinatura R$ 24,90/mês, R$ 179/ano.
       </div>
       <div id="adm-play-billing-box" style="display:none; background:#071120; border:1.5px solid #1d4ed8; border-radius:12px; padding:10px; margin-bottom:10px;">
         <div style="font-size:0.86rem; font-weight:800; color:#7dd3fc; margin-bottom:8px;">
-          🛒 Assinatura em 1 toque pela Google Play (7 dias grátis · cancele quando quiser)
+          🛒 Pais PRO em 1 toque pela Google Play
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" id="btn-play-vitalicio" class="btn btn-success" style="width:100%; margin-bottom:8px; font-size:1rem; padding:12px;" onclick="assinarPlayBillingPais('lumi_pais_pro_vitalicio')">♾️ Vitalício · R$ 299,90 · pague uma vez</button>
+        <div id="adm-play-vitalicio-ok" style="display:none; color:#4ade80; font-weight:800; font-size:0.9rem; margin-bottom:8px;">♾️ Você tem o Pais PRO Vitalício. Sem mensalidade, para sempre.</div>
+        <div id="adm-play-assinaturas-titulo" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Ou assinatura (7 dias grátis · cancele quando quiser):</div>
+        <div id="adm-play-assinaturas" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <button type="button" id="btn-play-mensal" class="btn btn-primary" style="flex:1; min-width:160px;" onclick="assinarPlayBillingPais('lumi_pais_pro_mensal')">⭐ Mensal · R$ 24,90/mês</button>
           <button type="button" id="btn-play-anual" class="btn btn-success" style="flex:1; min-width:160px;" onclick="assinarPlayBillingPais('lumi_pais_pro_anual')">🏆 Anual (-40%) · R$ 179/ano</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px; font-size:0.8rem;" onclick="restaurarPlayBillingPais()">🔄 Restaurar compra</button>
-          <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px; font-size:0.8rem;" onclick="gerenciarPlayBillingPais()">⚙️ Gerenciar na Google Play</button>
+          <button type="button" id="btn-play-gerenciar" class="btn btn-secondary" style="flex:1; min-width:140px; font-size:0.8rem;" onclick="gerenciarPlayBillingPais()">⚙️ Gerenciar assinatura</button>
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -2050,7 +2054,7 @@
         <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px;" onclick="carregarPlanoProAdmin()">🔄 Atualizar status</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI2-...)" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
+        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI2-...) · mensal, anual ou vitalícia" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
         <button type="button" class="btn btn-primary" style="flex:1; min-width:140px;" onclick="ativarLicencaProAdmin()">🔑 Ativar Licença</button>
       </div>
       <div id="adm-plano-status" style="font-size:0.84rem; margin-top:8px;"></div>
@@ -3807,6 +3811,8 @@
         if (p.plano_efetivo === 'pro') {
           badge.textContent = p.vitalicia_dev
             ? '👑 Pais PRO Vitalício (Família do Criador)'
+            : p.vitalicio
+            ? '♾️ Pais PRO Vitalício · pago uma vez'
             : (p.origem_pro === 'google_play'
               ? '⭐ Pais PRO Ativo (Google Play)'
               : ('⭐ Pais PRO Ativo' + (p.expira_em ? ' · até ' + p.expira_em : '')));
@@ -3924,10 +3930,17 @@
             pro_ativo: !!st.pro_ativo,
             produto_ativo: st.produto_ativo || '',
             order_id: st.order_id || '',
-            purchase_token: st.purchase_token || ''
+            purchase_token: st.purchase_token || '',
+            recibo_json: st.recibo_json || '',
+            recibo_assinatura: st.recibo_assinatura || ''
           })
         });
-        if (r.ok) carregarPlanoProAdmin();
+        if (r.ok) {
+          carregarPlanoProAdmin();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          _setPlanoStatus(d.erro || 'Não foi possível confirmar a compra.', '#f87171');
+        }
       } catch (e) {}
     }
     function atualizarUiPlayBillingPais(stJson) {
@@ -3947,6 +3960,15 @@
       const ba = document.getElementById('btn-play-anual');
       if (bm && st.preco_mensal) bm.textContent = '⭐ Mensal · ' + st.preco_mensal;
       if (ba && st.preco_anual) ba.textContent = '🏆 Anual (-40%) · ' + st.preco_anual;
+      const bv = document.getElementById('btn-play-vitalicio');
+      if (bv && st.preco_vitalicio) bv.textContent = '♾️ Vitalício · ' + st.preco_vitalicio + ' · pague uma vez';
+      // Quem já tem o vitalício não vê botões de assinatura (nada para cancelar ou renovar)
+      const vit = !!st.vitalicio;
+      [['btn-play-vitalicio', !vit], ['adm-play-assinaturas', !vit], ['adm-play-assinaturas-titulo', !vit],
+       ['btn-play-gerenciar', !vit], ['adm-play-vitalicio-ok', vit]].forEach(([id, ver]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = ver ? '' : 'none';
+      });
       if (st.pro_ativo) _sincronizarStatusPlayNoServidor(st);
     }
     function assinarPlayBillingPais(sku) {
@@ -3970,6 +3992,9 @@
       atualizarUiPlayBillingPais(statusJson);
       if (mensagem) {
         const cor = (evento === 'compra_concluida' || evento === 'assinatura_ativa') ? '#4ade80' : '#facc15';
+        if (evento === 'compra_concluida' || evento === 'assinatura_ativa') {
+          setTimeout(() => { try { carregarPlanoProAdmin(); } catch (e) {} }, 1200);
+        }
         _setPlanoStatus(mensagem, cor);
       }
     };
