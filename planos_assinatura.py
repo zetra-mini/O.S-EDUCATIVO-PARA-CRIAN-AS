@@ -46,8 +46,19 @@ PRECOS_OFICIAIS = {
     "anual": 179.00,
     "anual_formatado": "R$ 179,00/ano",
     "economia_anual_pct": 40,
+    # Compra única (pague uma vez, use para sempre). O preço real vem da Google Play.
+    "vitalicio": 299.90,
+    "vitalicio_formatado": "R$ 299,90 (pagamento único)",
     "trial_dias": TRIAL_DIAS_PADRAO,
 }
+
+# IDs dos produtos no Google Play Console (iguais aos do PlayBillingManager.java)
+PRODUTO_PLAY_MENSAL = "lumi_pais_pro_mensal"
+PRODUTO_PLAY_ANUAL = "lumi_pais_pro_anual"
+PRODUTO_PLAY_VITALICIO = "lumi_pais_pro_vitalicio"   # produto de compra única (não é assinatura)
+# Quantos dias o Lumi da criança aceita sem o app dos pais reconfirmar com a Google Play
+PLAY_JANELA_DIAS_ASSINATURA = 14
+PLAY_JANELA_DIAS_VITALICIO = 90
 
 LIMITES_POR_PLANO: Dict[str, Dict[str, Any]] = {
     "free": {
@@ -125,6 +136,7 @@ def assinar_codigo_licenca_rsa(
     plano: str = "pro",
     dias_validade: int = 35,
     vitalicia_dev: bool = False,
+    vitalicia_cliente: bool = False,
 ) -> str:
     """
     Assina uma licença LUMI2-<payload>.<assinatura> usando a chave privada RSA-2048.
@@ -134,7 +146,7 @@ def assinar_codigo_licenca_rsa(
     if not email_limpo or "@" not in email_limpo:
         raise ValueError("Informe um e-mail válido para gerar a licença.")
     plano_limpo = "pro" if plano not in ("pro", "trial") else plano
-    if vitalicia_dev:
+    if vitalicia_dev or vitalicia_cliente:
         expira = "2099-12-31"
     else:
         expira = (_agora_utc() + datetime.timedelta(days=max(1, int(dias_validade)))).date().isoformat()
@@ -142,6 +154,8 @@ def assinar_codigo_licenca_rsa(
     dados: Dict[str, Any] = {"e": email_limpo, "p": plano_limpo, "x": expira}
     if vitalicia_dev:
         dados["dev"] = True
+    elif vitalicia_cliente:
+        dados["v"] = True  # família que comprou o vitalício (ex.: pagou por Pix)
 
     payload = json.dumps(dados, separators=(",", ":"), sort_keys=True).encode("utf-8")
     b64_payload = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
@@ -204,6 +218,7 @@ def validar_codigo_licenca(
         "plano": str(dados.get("p") or "pro"),
         "expira_em": expira_str,
         "vitalicia_dev": bool(dados.get("dev", False)),
+        "vitalicia": bool(dados.get("dev", False) or dados.get("v", False)),
     }
 
 
@@ -240,6 +255,7 @@ def resolver_estado_plano(
     dias_restantes = 0
     expira_em = ""
     vitalicia_dev = False
+    vitalicio = False
     email_assinante = str(cfg.get("plano_email") or "")
 
     token_licenca = str(cfg.get("plano_licenca_token") or "").strip()
@@ -256,7 +272,8 @@ def resolver_estado_plano(
             expira_em = str(info_tok.get("expira_em") or "")
             email_assinante = str(info_tok.get("email") or email_assinante)
             vitalicia_dev = bool(info_tok.get("vitalicia_dev", False))
-            if vitalicia_dev:
+            vitalicio = bool(info_tok.get("vitalicia", vitalicia_dev))
+            if vitalicio:
                 dias_restantes = 99999
             else:
                 exp_dt = _parse_iso(f"{expira_em}T23:59:59+00:00")
@@ -265,8 +282,13 @@ def resolver_estado_plano(
     elif play_ativo and len(play_token) >= 16 and play_exp_dt is not None and ref <= play_exp_dt:
         plano_efetivo = "pro"
         origem_pro = "google_play"
-        expira_em = play_exp_dt.date().isoformat()
-        dias_restantes = max(1, (play_exp_dt - ref).days + 1)
+        vitalicio = str(cfg.get("plano_play_product_id") or "") == PRODUTO_PLAY_VITALICIO
+        if vitalicio:
+            dias_restantes = 99999
+            expira_em = ""
+        else:
+            expira_em = play_exp_dt.date().isoformat()
+            dias_restantes = max(1, (play_exp_dt - ref).days + 1)
     elif plano_salvo == "trial":
         fim_dt = _parse_iso(cfg.get("plano_trial_fim"))
         if fim_dt is not None and ref <= fim_dt:
@@ -280,6 +302,8 @@ def resolver_estado_plano(
     limites = dict(LIMITES_POR_PLANO.get(plano_efetivo, LIMITES_POR_PLANO["free"]))
     if vitalicia_dev:
         nome_plano = "Pais PRO Vitalício (Família do Criador)"
+    elif vitalicio:
+        nome_plano = "Pais PRO Vitalício"
     elif origem_pro == "google_play":
         nome_plano = "Pais PRO (Google Play)"
     else:
@@ -292,6 +316,7 @@ def resolver_estado_plano(
         "is_pro": plano_efetivo in ("pro", "trial"),
         "em_trial": plano_efetivo == "trial",
         "vitalicia_dev": vitalicia_dev,
+        "vitalicio": vitalicio,
         "trial_usado": bool(cfg.get("plano_trial_usado", False)),
         "dias_restantes": dias_restantes,
         "expira_em": expira_em,

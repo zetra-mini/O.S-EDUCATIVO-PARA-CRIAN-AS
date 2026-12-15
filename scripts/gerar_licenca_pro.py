@@ -9,6 +9,9 @@ Exemplos:
   # Licença vitalícia gratuita para o celular do seu filho:
   python scripts/gerar_licenca_pro.py --email criador@familia.local --vitalicia
 
+  # Licença VITALÍCIA para um cliente que pagou o pagamento único via PIX:
+  python scripts/gerar_licenca_pro.py --email cliente@gmail.com --vitalicio-cliente
+
   # Licença mensal (35 dias) para um cliente que pagou via PIX:
   python scripts/gerar_licenca_pro.py --email cliente@gmail.com --dias 35
 
@@ -37,6 +40,8 @@ def main() -> int:
     parser.add_argument("--email", required=True, help="E-mail da família/assinante")
     parser.add_argument("--dias", type=int, default=35, help="Validade em dias (padrão: 35)")
     parser.add_argument("--vitalicia", action="store_true", help="Emite licença vitalícia (Família do Criador)")
+    parser.add_argument("--vitalicio-cliente", action="store_true",
+                        help="Emite licença vitalícia para família que comprou o pagamento único")
     parser.add_argument("--chave", default=DEFAULT_KEY_PATH, help="Caminho do arquivo JSON da chave privada RSA")
     args = parser.parse_args()
 
@@ -57,13 +62,19 @@ def main() -> int:
         plano="pro",
         dias_validade=args.dias,
         vitalicia_dev=args.vitalicia,
+        vitalicia_cliente=args.vitalicio_cliente and not args.vitalicia,
     )
     ok, info = pa.validar_codigo_licenca(codigo)
     if not ok:
         print(f"ERRO interno na validação: {info}", file=sys.stderr)
         return 2
 
-    tipo = "VITALÍCIA (Família do Criador)" if info.get("vitalicia_dev") else f"PRO até {info.get('expira_em')}"
+    if info.get("vitalicia_dev"):
+        tipo = "VITALÍCIA (Família do Criador)"
+    elif info.get("vitalicia"):
+        tipo = "VITALÍCIA (cliente · pagamento único)"
+    else:
+        tipo = f"PRO até {info.get('expira_em')}"
     print(f"Tipo:   {tipo}")
     print(f"E-mail: {info.get('email')}")
     print("Código (cole no Painel dos Pais -> Plano Pais PRO -> Ativar Licença):")
