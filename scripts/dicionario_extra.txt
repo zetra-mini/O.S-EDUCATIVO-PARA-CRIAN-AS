@@ -427,3 +427,8 @@ Peça para o papai ou a mamãe escolher um app de desenho no painel.|Ask mom or 
 {nome}, os desenhos estão desligados agora. Peça para o papai ou a mamãe.|{nome}, cartoons are turned off right now. Ask mom or dad.|{nome}, los dibujos están apagados ahora. Pide a papá o mamá.
 O papai e a mamãe não liberaram a Netflix.|Mom and dad haven't allowed Netflix.|Papá y mamá no permitieron Netflix.
 O papai e a mamãe não liberaram o YouTube.|Mom and dad haven't allowed YouTube.|Papá y mamá no permitieron YouTube.
+# ---------------- Plano vitalício ----------------
+🛒 Pais PRO em 1 toque pela Google Play|🛒 Parents PRO in 1 tap on Google Play|🛒 Padres PRO en 1 toque en Google Play
+♾️ Você tem o Pais PRO Vitalício. Sem mensalidade, para sempre.|♾️ You have Lifetime Parents PRO. No monthly fee, forever.|♾️ Tienes Padres PRO Vitalicio. Sin mensualidad, para siempre.
+Ou assinatura (7 dias grátis · cancele quando quiser):|Or subscribe (7 days free · cancel anytime):|O suscripción (7 días gratis · cancela cuando quieras):
+⚙️ Gerenciar assinatura|⚙️ Manage subscription|⚙️ Gestionar suscripción

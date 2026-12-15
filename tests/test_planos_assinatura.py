@@ -249,3 +249,62 @@ def test_play_billing_sincronizacao_e_integracao_pais():
     assert "lumi_pais_pro_mensal" in billing_java
     assert "lumi_pais_pro_anual" in billing_java
     assert "acknowledgePurchase" in billing_java
+
+
+def test_vitalicio_licenca_cliente_e_google_play():
+    """Compra vitalícia (pagamento único): por licença Pix e pela Google Play."""
+    n, d = _TEST_N1, _TEST_D1
+    cod = pa.assinar_codigo_licenca_rsa("familia@exemplo.com", n, d, vitalicia_cliente=True)
+    ok, dados = pa.validar_codigo_licenca(cod, public_n=n)
+    assert ok and dados["vitalicia"] is True and dados["vitalicia_dev"] is False
+    assert dados["expira_em"] == "2099-12-31"
+    est = pa.resolver_estado_plano({"plano_assinatura": "pro", "plano_licenca_token": cod}, public_n=n)
+    assert est["plano_efetivo"] == "pro" and est["vitalicio"] is True
+    assert est["nome_plano"] == "Pais PRO Vitalício"
+    assert est["precos"]["vitalicio_formatado"].startswith("R$")
+
+    # Google Play: produto vitalício
+    agora = datetime.datetime.now(datetime.timezone.utc)
+    cfg = {"plano_assinatura": "trial", "plano_play_billing_ativo": True,
+           "plano_play_purchase_token": "tok_google_play_vitalicio_123456",
+           "plano_play_product_id": pa.PRODUTO_PLAY_VITALICIO,
+           "plano_play_expira_em": (agora + datetime.timedelta(days=90)).isoformat()}
+    est_play = pa.resolver_estado_plano(cfg)
+    assert est_play["plano_efetivo"] == "pro" and est_play["vitalicio"] is True
+    # assinatura mensal não vira vitalício
+    cfg["plano_play_product_id"] = pa.PRODUTO_PLAY_MENSAL
+    assert pa.resolver_estado_plano(cfg)["vitalicio"] is False
+
+
+def test_vitalicio_sincroniza_com_janela_maior_e_app_pais():
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _fluxo():
+        client = TestClient(run_server.app)
+        r = await client.post("/api/admin/plano/sincronizar_play", body={
+            "pro_ativo": True, "produto_ativo": "lumi_pais_pro_vitalicio",
+            "order_id": "GPA.9999", "purchase_token": "tok_google_play_vitalicio_123456"})
+        assert r.status_code == 200
+        assert r.json["plano"]["vitalicio"] is True
+        exp = datetime.datetime.fromisoformat(run_server.brain.config["plano_play_expira_em"])
+        assert (exp - datetime.datetime.now(datetime.timezone.utc)).days >= 89
+
+    cfg_orig = dict(run_server.brain.config)
+    try:
+        asyncio.run(_fluxo())
+    finally:
+        run_server.brain.config.clear()
+        run_server.brain.config.update(cfg_orig)
+        run_server.brain.save_config()
+
+    base = Path(__file__).resolve().parent.parent
+    java = (base / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/PlayBillingManager.java").read_text(encoding="utf-8")
+    assert 'SKU_VITALICIO = "lumi_pais_pro_vitalicio"' in java
+    assert "BillingClient.ProductType.INAPP" in java
+    assert "getOneTimePurchaseOfferDetails" in java
+    assert "ITEM_ALREADY_OWNED" in java
+    assert "consume" not in java.lower().replace("consultar", "")  # vitalício nunca é consumido
+    painel = (base / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert "assinarPlayBillingPais('lumi_pais_pro_vitalicio')" in painel
+    assert "adm-play-vitalicio-ok" in painel
