@@ -30,35 +30,48 @@
     }
     window.mostrarAvisoBateria = mostrarAvisoBateria;
 
-    function atualizarMonitorBateria(bat) {
-      if (window.AndroidOS && typeof window.AndroidOS.getNivelBateria === 'function') {
+    // Fonte única da bateria do APARELHO (celular/tablet no app Lumi Kids).
+    // Devolve { presente, porcentagem, carregando, status } ou null quando não há ponte nativa
+    // (no netbook/navegador quem informa é o servidor, em /api/state -> bateria).
+    function lerBateriaDoAparelho() {
+      // O substituto do navegador do PC (android_bridge_fallback.js, ehNavegadorPc) não é o
+      // aparelho: no netbook quem sabe se há bateria é o servidor.
+      if (window.AndroidOS && !window.AndroidOS.ehNavegadorPc && typeof window.AndroidOS.getNivelBateria === 'function') {
         try {
           const info = JSON.parse(window.AndroidOS.getNivelBateria());
           if (info && typeof info.nivel === 'number') {
-            bat = {
+            return {
               presente: true,
-              porcentagem: info.nivel,
+              porcentagem: Math.max(0, Math.min(100, Math.round(info.nivel))),
               carregando: Boolean(info.carregando),
               status: info.carregando ? 'Carregando' : 'Na Bateria'
             };
           }
         } catch (e) {}
-      } else if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.getBatteryPercent === 'function') {
+      }
+      if (window.JarvisAndroidBridge && typeof window.JarvisAndroidBridge.getBatteryPercent === 'function') {
         try {
           const androidPct = window.JarvisAndroidBridge.getBatteryPercent();
           if (typeof androidPct === 'number' && androidPct >= 0) {
             const androidCharging = typeof window.JarvisAndroidBridge.isCharging === 'function'
               ? Boolean(window.JarvisAndroidBridge.isCharging())
               : false;
-            bat = {
+            return {
               presente: true,
-              porcentagem: androidPct,
+              porcentagem: Math.max(0, Math.min(100, Math.round(androidPct))),
               carregando: androidCharging,
               status: androidCharging ? 'Carregando' : 'Na Bateria'
             };
           }
         } catch (e) {}
       }
+      return null;
+    }
+    window.lerBateriaDoAparelho = lerBateriaDoAparelho;
+
+    function atualizarMonitorBateria(bat) {
+      const doAparelho = lerBateriaDoAparelho();
+      if (doAparelho) bat = doAparelho;
       if (!bat) return;
       const badge = document.getElementById('top-battery-badge');
       const icon = document.getElementById('top-battery-icon');
@@ -113,6 +126,23 @@
 
       estadoBateriaAnterior.carregando = bat.carregando;
       estadoBateriaAnterior.porcentagem = bat.porcentagem;
+      avisarBateriaMudou(bat);
+    }
+
+    // Avisa quem mostra a bateria (ex.: a bateria do Lumi no topo da tela inicial)
+    function avisarBateriaMudou(bat) {
+      window.lumiBateria = bat;
+      try { window.dispatchEvent(new CustomEvent('lumi:bateria', { detail: bat })); } catch (e) {}
+    }
+
+    // No celular a bateria é lida direto do aparelho a cada 30 s e quando a tela volta,
+    // sem esperar a próxima atualização do servidor.
+    if (lerBateriaDoAparelho()) {
+      setTimeout(() => atualizarMonitorBateria(null), 300);
+      setInterval(() => atualizarMonitorBateria(null), 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) atualizarMonitorBateria(null);
+      });
     }
 
     // Escapa texto vindo do servidor (livros dos pais ou da IA) antes de pôr no HTML

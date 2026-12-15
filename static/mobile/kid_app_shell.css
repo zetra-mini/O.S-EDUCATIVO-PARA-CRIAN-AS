@@ -149,6 +149,17 @@ html.kid-app #kid-bateria.media #kid-bateria-fill { background: linear-gradient(
 html.kid-app #kid-bateria.baixa #kid-bateria-fill { background: linear-gradient(90deg, #dc2626, #f87171); animation: kidPisca 1s ease-in-out infinite; }
 html.kid-app .kid-bateria-ponta { display: block; width: 7px; height: 16px; margin-left: 2px; border-radius: 0 4px 4px 0; background: #e2e8f0; }
 html.kid-app .kid-bateria-raio { position: absolute; left: 50%; top: 50%; transform: translate(-60%, -50%); font-size: 1.3rem; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* Bateria do celular: número no meio; o raio só aparece quando está carregando */
+html.kid-app #kid-bateria-pct {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
+  font-size: 1rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+html.kid-app #kid-bateria.do-aparelho .kid-bateria-raio { display: none; }
+html.kid-app #kid-bateria.do-aparelho.carregando .kid-bateria-raio {
+  display: block; left: auto; right: -6px; top: -4px; transform: none; font-size: 1.1rem;
+  animation: kidPisca 1.4s ease-in-out infinite;
+}
+html.kid-app #kid-bateria.carregando #kid-bateria-fill { animation: none; }
 @keyframes kidPisca { 50% { opacity: 0.45; } }
 
 /* Missões: prancheta com selo vermelho de quantas faltam (✓ verde quando acabou) */
@@ -186,7 +197,7 @@ html.kid-app .kid-fx-brilho { animation: kidBrilho 0.9s ease-out both; }
 @keyframes kidRaio { 0% { opacity: 0; transform: translateY(120px) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.2); } }
 @keyframes kidEspuma { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.4); } }
 @keyframes kidBrilho { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1.3) rotate(90deg); } 100% { opacity: 0; transform: scale(0.6) rotate(180deg); } }
-@media (prefers-reduced-motion: reduce) { html.kid-app .kid-fx-p, html.kid-app #kid-bateria.baixa #kid-bateria-fill { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.kid-app .kid-fx-p, html.kid-app #kid-bateria.baixa #kid-bateria-fill, html.kid-app #kid-bateria.carregando .kid-bateria-raio { animation: none; } }
 
 /* Os 4 cuidados: anel que esvazia quando o Jarvis precisa de algo */
 html.kid-app #kid-care {

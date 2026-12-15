@@ -557,17 +557,17 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-miss > .kg-miss-acoes { margin-left: auto; }
 
 /* ---------- Jogos de lógica e linguagem (kid_jogos_logica.js) ---------- */
-.kl-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(70vmin, 260px); margin: 0 auto; }
-.kl-grade-p { width: min(60vmin, 220px); }
-.kl-cel { aspect-ratio: 1 / 1; border-radius: 14px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 9vmin, 2.6rem); }
-.kl-falta { background: rgba(250, 204, 21, 0.25); border: 3px dashed #facc15; animation: kgGuia 1.2s ease-in-out infinite; }
-.kl-robo { background: rgba(56, 189, 248, 0.35); border: 3px solid #38bdf8; }
-.kl-setas { text-align: center; font-size: clamp(1.6rem, 8vmin, 2.4rem); letter-spacing: 6px; margin-bottom: 8px; }
-.kl-balanca { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 4px auto 8px; }
-.kl-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
-.kl-prato { min-width: 36%; min-height: 90px; padding: 8px; border-radius: 0 0 40px 40px; border-bottom: 5px solid #facc15; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; transition: transform .4s; }
-.kl-prato .kg-emoji { font-size: clamp(2.2rem, 12vmin, 3.6rem) !important; letter-spacing: 2px; line-height: 1.1; text-align: center; word-break: break-all; }
-.kl-base { font-size: clamp(2.6rem, 13vmin, 4rem); }
-.kl-desce-esq .kl-prato:first-child, .kl-desce-dir .kl-prato:last-child { transform: translateY(14px); }
-.kl-pistas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 2rem; margin-bottom: 6px; }
-.kl-pistas span { font-size: 1.05rem; font-weight: 900; color: #0f172a; background: #fde68a; border-radius: 999px; padding: 6px 12px; margin: 2px; }
+.klg-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(70vmin, 260px); margin: 0 auto; }
+.klg-grade-p { width: min(60vmin, 220px); }
+.klg-cel { aspect-ratio: 1 / 1; border-radius: 14px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 9vmin, 2.6rem); }
+.klg-falta { background: rgba(250, 204, 21, 0.25); border: 3px dashed #facc15; animation: kgGuia 1.2s ease-in-out infinite; }
+.klg-robo { background: rgba(56, 189, 248, 0.35); border: 3px solid #38bdf8; }
+.klg-setas { text-align: center; font-size: clamp(1.6rem, 8vmin, 2.4rem); letter-spacing: 6px; margin-bottom: 8px; }
+.klg-balanca { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 4px auto 8px; }
+.klg-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.klg-prato { min-width: 36%; min-height: 90px; padding: 8px; border-radius: 0 0 40px 40px; border-bottom: 5px solid #facc15; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; transition: transform .4s; }
+.klg-prato .kg-emoji { font-size: clamp(2.2rem, 12vmin, 3.6rem) !important; letter-spacing: 2px; line-height: 1.1; text-align: center; word-break: break-all; }
+.klg-base { font-size: clamp(2.6rem, 13vmin, 4rem); }
+.klg-desce-esq .klg-prato:first-child, .klg-desce-dir .klg-prato:last-child { transform: translateY(14px); }
+.klg-pistas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 2rem; margin-bottom: 6px; }
+.klg-pistas span { font-size: 1.05rem; font-weight: 900; color: #0f172a; background: #fde68a; border-radius: 999px; padding: 6px 12px; margin: 2px; }
