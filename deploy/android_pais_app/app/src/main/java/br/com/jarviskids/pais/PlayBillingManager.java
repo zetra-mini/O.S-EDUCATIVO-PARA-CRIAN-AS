@@ -48,6 +48,9 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
     private static final String KEY_PRODUTO = "play_produto";
     private static final String KEY_ORDER_ID = "play_order_id";
     private static final String KEY_TOKEN = "play_purchase_token";
+    // Recibo assinado pela Google Play: o Lumi da criança confere a assinatura antes de liberar o PRO
+    private static final String KEY_RECIBO = "play_recibo_json";
+    private static final String KEY_ASSINATURA = "play_recibo_assinatura";
 
     public interface Listener {
         void onBillingAtualizado(String statusJson, String evento, String mensagem);
@@ -164,7 +167,7 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
         consultarCompras(BillingClient.ProductType.INAPP, (okUnico, vitalicio) -> {
             if (vitalicio != null) {
                 confirmarCompraSeNecessario(vitalicio);
-                salvarEstadoCompra(true, SKU_VITALICIO, vitalicio.getOrderId(), vitalicio.getPurchaseToken());
+                salvarEstadoCompra(true, SKU_VITALICIO, vitalicio);
                 notificar("assinatura_ativa", "Pais PRO Vitalício confirmado pela Google Play!");
                 return;
             }
@@ -178,10 +181,10 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
                 }
                 if (ativa != null) {
                     confirmarCompraSeNecessario(ativa);
-                    salvarEstadoCompra(true, extrairProduto(ativa), ativa.getOrderId(), ativa.getPurchaseToken());
+                    salvarEstadoCompra(true, extrairProduto(ativa), ativa);
                     notificar("assinatura_ativa", "Assinatura Pais PRO confirmada pela Google Play!");
                 } else {
-                    salvarEstadoCompra(false, "", "", "");
+                    salvarEstadoCompra(false, "", null);
                     if (avisarUsuario) {
                         notificar("sem_assinatura", "Nenhuma compra ou assinatura ativa encontrada nesta conta Google.");
                     } else {
@@ -270,7 +273,7 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
                 if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                     confirmarCompraSeNecessario(p);
                     String prod = extrairProduto(p);
-                    salvarEstadoCompra(true, prod, p.getOrderId(), p.getPurchaseToken());
+                    salvarEstadoCompra(true, prod, p);
                     notificar("compra_concluida", SKU_VITALICIO.equals(prod)
                             ? "Pais PRO Vitalício ativado! Pago uma vez, vale para sempre."
                             : "Assinatura Pais PRO ativada com sucesso!");
@@ -305,13 +308,15 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
         return SKU_MENSAL;
     }
 
-    private void salvarEstadoCompra(boolean ativo, String produto, String orderId, String token) {
+    private void salvarEstadoCompra(boolean ativo, String produto, Purchase p) {
         SharedPreferences prefs = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit()
                 .putBoolean(KEY_PRO_ATIVO, ativo)
                 .putString(KEY_PRODUTO, produto != null ? produto : "")
-                .putString(KEY_ORDER_ID, orderId != null ? orderId : "")
-                .putString(KEY_TOKEN, token != null ? token : "")
+                .putString(KEY_ORDER_ID, p != null && p.getOrderId() != null ? p.getOrderId() : "")
+                .putString(KEY_TOKEN, p != null ? p.getPurchaseToken() : "")
+                .putString(KEY_RECIBO, p != null ? p.getOriginalJson() : "")
+                .putString(KEY_ASSINATURA, p != null ? p.getSignature() : "")
                 .apply();
     }
 
@@ -344,6 +349,8 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
             obj.put("produto_ativo", prefs.getString(KEY_PRODUTO, ""));
             obj.put("order_id", prefs.getString(KEY_ORDER_ID, ""));
             obj.put("purchase_token", prefs.getString(KEY_TOKEN, ""));
+            obj.put("recibo_json", prefs.getString(KEY_RECIBO, ""));
+            obj.put("recibo_assinatura", prefs.getString(KEY_ASSINATURA, ""));
             obj.put("sku_mensal", SKU_MENSAL);
             obj.put("sku_anual", SKU_ANUAL);
             obj.put("preco_mensal", extrairPrecoFormatado(SKU_MENSAL, "R$ 24,90/mês"));

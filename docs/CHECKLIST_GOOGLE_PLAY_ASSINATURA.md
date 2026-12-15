@@ -46,6 +46,11 @@ Este guia documenta a auditoria real dos manifests atuais (`v6.9.0`) e o passo a
      - `lumi_pais_pro_vitalicio` — `R$ 299,90` uma vez só (não consumível). Muitas famílias no Brasil preferem não ter mensalidade.
      - O app reconhece a compra (acknowledge) e nunca a consome; "Restaurar compra" encontra o vitalício em qualquer celular da mesma conta Google.
      - Reembolso: a Google Play deixa de confirmar a compra e o Lumi da criança volta ao plano grátis em até 90 dias sem reconfirmação.
+   - **Obrigatório antes de vender — chave de licença (anti-fraude):** no Play Console, abra o app *Lumi Pais* →
+     *Monetização* → *Configuração da monetização* → *Licenciamento* e copie a **chave pública RSA (base64)**.
+     Cole em `planos_assinatura.py` na linha `PLAY_CHAVE_LICENCA_B64 = "..."` e publique uma versão nova.
+     Essa chave é pública (pode ir no GitHub). Sem ela o Lumi **recusa** toda compra da Play, porque não consegue
+     conferir que o recibo foi assinado pela Google (`python3 construir.py` avisa enquanto estiver vazia).
    - Taxa da Google Play para pequenos desenvolvedores (Programa de 15%): **15%** nos primeiros US\$ 1 milhão/ano.
 2. **Vendas Diretas na Web / PWA (PIX e Cartão vindos de Reels/TikTok):**
    - Depois do pagamento (Pix, Mercado Pago, Asaas...), gere a licença no seu PC com a chave privada RSA-2048 (fica fora do repositório):

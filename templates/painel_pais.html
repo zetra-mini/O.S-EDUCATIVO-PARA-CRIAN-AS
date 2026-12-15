@@ -3930,10 +3930,17 @@
             pro_ativo: !!st.pro_ativo,
             produto_ativo: st.produto_ativo || '',
             order_id: st.order_id || '',
-            purchase_token: st.purchase_token || ''
+            purchase_token: st.purchase_token || '',
+            recibo_json: st.recibo_json || '',
+            recibo_assinatura: st.recibo_assinatura || ''
           })
         });
-        if (r.ok) carregarPlanoProAdmin();
+        if (r.ok) {
+          carregarPlanoProAdmin();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          _setPlanoStatus(d.erro || 'Não foi possível confirmar a compra.', '#f87171');
+        }
       } catch (e) {}
     }
     function atualizarUiPlayBillingPais(stJson) {
