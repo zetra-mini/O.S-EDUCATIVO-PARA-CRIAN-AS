@@ -904,9 +904,7 @@ public class AndroidBridge implements SensorEventListener {
         JSONObject resp = new JSONObject();
         try {
             String h = host != null ? host.trim().toLowerCase(Locale.ROOT) : "";
-            if (!h.isEmpty()
-                    && !AdBlockEngine.FAMILY_DNS_HOST.equals(h)
-                    && !AdBlockEngine.STANDARD_DNS_HOST.equals(h)) {
+            if (!AdBlockEngine.isSupportedDnsHost(h)) {
                 resp.put("ok", false);
                 resp.put("erro", "Host DNS não suportado.");
                 return resp.toString();

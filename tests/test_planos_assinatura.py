@@ -249,3 +249,55 @@ def test_play_billing_sincronizacao_e_integracao_pais():
     assert "lumi_pais_pro_mensal" in billing_java
     assert "lumi_pais_pro_anual" in billing_java
     assert "acknowledgePurchase" in billing_java
+
+
+def test_licenca_escolar_rsa2048_e_overlay_tarefas_e_hagezi():
+    from microdot.test_client import TestClient
+    import run_server
+
+    # 1. Licença escolar RSA-2048
+    cod_esc = pa.assinar_codigo_licenca_rsa(
+        "diretoria@monteiro.edu.br",
+        _TEST_N1,
+        _TEST_D1,
+        plano="escola",
+        dias_validade=365,
+        nome_escola="Escola Monteiro Lobato",
+        max_alunos=80,
+    )
+    ok, info = pa.validar_codigo_licenca(cod_esc, public_n=_TEST_N1)
+    assert ok is True
+    assert info["plano"] == "escola"
+    assert info["nome_escola"] == "Escola Monteiro Lobato"
+    assert info["max_alunos"] == 80
+
+    est = pa.resolver_estado_plano({"plano_assinatura": "escola", "plano_licenca_token": cod_esc}, public_n=_TEST_N1)
+    assert est["plano_efetivo"] == "escola"
+    assert est["is_escola"] is True
+    assert est["is_pro"] is True
+    assert est["limites"]["modo_escola"] is True
+    assert est["limites"]["max_perfis_crianca"] == 80
+
+    # 2. Endpoint ultraleve /api/android/tarefa_ativa
+    async def _check_tarefa():
+        client = TestClient(run_server.app)
+        r = await client.get("/api/android/tarefa_ativa")
+        assert r.status_code == 200
+        assert r.json["ok"] is True
+        assert "ativa" in r.json
+
+    asyncio.run(_check_tarefa())
+
+    # 3. Overlay persistente de tarefas acima de qualquer app + HaGeZi/Mullvad
+    base = Path(__file__).resolve().parent.parent
+    overlay_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/OverlayAlertaHelper.java").read_text(encoding="utf-8")
+    assert "mostrarTarefaPersistente" in overlay_java
+    assert "fecharTarefaPersistente" in overlay_java
+
+    monitor_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/AppLockMonitorService.java").read_text(encoding="utf-8")
+    assert "verificarTarefaSobreApps" in monitor_java
+    assert "/api/android/tarefa_ativa" in monitor_java
+
+    adblock_java = (base / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/AdBlockEngine.java").read_text(encoding="utf-8")
+    assert "family.dns.mullvad.net" in adblock_java
+    assert "hagezi/dns-blocklists" in adblock_java

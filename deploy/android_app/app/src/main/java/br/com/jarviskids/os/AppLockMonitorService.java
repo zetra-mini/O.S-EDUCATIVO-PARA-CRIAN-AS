@@ -131,6 +131,7 @@ public class AppLockMonitorService extends Service {
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
     private static volatile long ultimoAlertaRedeElapsedMs = 0L;
+    private static volatile long ultimaChecagemTarefaMs = 0L;
     // App "sempre liberado" pelos pais: fica permitido (sem cronômetro) até a criança voltar para Lumi.
     private static volatile String pacoteSessaoLivre = "";
     private static volatile long sessaoLivreDesdeMs = 0L;
@@ -394,6 +395,7 @@ public class AppLockMonitorService extends Service {
                 ultimoPacoteDetectado = pkgAtual;
             }
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
+            verificarTarefaSobreApps(agora, noJarvis);
             boolean acess = LumiKioskAccessibilityService.isConectado();
             if (acess) proximoIntervalo = POLL_MS_ATIVO_ACESSIBILIDADE;
             if (noJarvis) {
@@ -439,6 +441,57 @@ public class AppLockMonitorService extends Service {
         if (rodando && telaLigada) {
             handler.postDelayed(this::verificarPrimeiroPlano, proximoIntervalo);
         }
+    }
+
+    /**
+     * Mantém as tarefas dos pais visíveis ACIMA DE QUALQUER APP ABERTO (YouTube Kids, Netflix, jogos).
+     * Roda em background no máximo a cada 5s e apenas com a tela ligada (zero consumo em standby).
+     */
+    private void verificarTarefaSobreApps(final long agoraElapsed, final boolean noJarvis) {
+        if ((agoraElapsed - ultimaChecagemTarefaMs) < 5000L) return;
+        ultimaChecagemTarefaMs = agoraElapsed;
+        rede.execute(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL("http://127.0.0.1:5000/api/android/tarefa_ativa");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(1000);
+                conn.setReadTimeout(1200);
+                if (conn.getResponseCode() != 200) return;
+                java.io.InputStream is = conn.getInputStream();
+                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[512];
+                int n;
+                while ((n = is.read(buf)) > 0) baos.write(buf, 0, n);
+                is.close();
+                JSONObject j = new JSONObject(baos.toString("UTF-8"));
+                boolean ativa = j.optBoolean("ativa", false);
+                if (!ativa) {
+                    OverlayAlertaHelper.fecharTarefaPersistente();
+                    return;
+                }
+                boolean trava = j.optBoolean("trava_tela", false);
+                if (noJarvis && !trava) {
+                    // Dentro do próprio Lumi, tarefas comuns já aparecem na tela; fora do Lumi, exibe por cima!
+                    OverlayAlertaHelper.fecharTarefaPersistente();
+                    return;
+                }
+                String chave = j.optString("id", "") + ":" + (trava ? "1" : "0");
+                String titulo = j.optString("titulo", "Tarefa dos Pais");
+                String desc = j.optString("descricao", "");
+                if (desc.isEmpty()) {
+                    desc = trava
+                            ? "Conclua esta tarefa e peça para papai ou mamãe liberar!"
+                            : "Você tem uma tarefa esperando no Lumi!";
+                }
+                OverlayAlertaHelper.mostrarTarefaPersistente(
+                        AppLockMonitorService.this, chave, titulo, desc, trava);
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
     }
 
     private void trazerLumiParaFrente(String pacoteBloqueado) {

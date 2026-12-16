@@ -41,6 +41,12 @@ public final class OverlayAlertaHelper {
     private static WindowManager wmAtivo = null;
     private static Runnable removerAgendado = null;
 
+    // Overlay dedicado para tarefas/missões que permanecem acima de qualquer app aberto
+    private static View viewTarefaAtiva = null;
+    private static WindowManager wmTarefaAtivo = null;
+    private static String tarefaChaveAtiva = "";
+    private static String tarefaChaveDispensada = "";
+
     private OverlayAlertaHelper() {
     }
 
@@ -210,6 +216,189 @@ public final class OverlayAlertaHelper {
             fecharAtualSincrono();
         } else {
             MAIN.post(OverlayAlertaHelper::fecharAtualSincrono);
+        }
+    }
+
+    /**
+     * Exibe um card de tarefa/missão ACIMA DE QUALQUER APP ABERTO (YouTube Kids, Netflix, jogos, etc.).
+     * Se bloqueante == true (missão obrigatória dos pais), permanece fixo no topo até os pais liberarem.
+     */
+    public static void mostrarTarefaPersistente(
+            Context ctx,
+            String chaveUnica,
+            String titulo,
+            String mensagem,
+            boolean bloqueante) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        final String chave = chaveUnica != null ? chaveUnica.trim() : "";
+        final String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Tarefa dos Pais";
+        final String msg = (mensagem != null) ? mensagem.trim() : "";
+
+        MAIN.post(() -> {
+            if (!bloqueante && !chave.isEmpty() && chave.equals(tarefaChaveDispensada)) {
+                return;
+            }
+            if (viewTarefaAtiva != null && chave.equals(tarefaChaveAtiva)) {
+                return;
+            }
+            if (!podeDesenharOverlay(appCtx)) {
+                return;
+            }
+            try {
+                fecharTarefaSincrono();
+                WindowManager wm = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
+                if (wm == null) return;
+
+                float d = appCtx.getResources().getDisplayMetrics().density;
+                int pad = Math.round(14 * d);
+                int margem = Math.round(12 * d);
+                int corBorda = Color.parseColor(bloqueante ? "#F59E0B" : "#38BDF8");
+
+                LinearLayout card = new LinearLayout(appCtx);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setPadding(pad, pad, pad, pad);
+
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(Color.parseColor(bloqueante ? "#FA1A0E04" : "#F207172B"));
+                bg.setCornerRadius(20 * d);
+                bg.setStroke(Math.round(3 * d), corBorda);
+                card.setBackground(bg);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    card.setElevation(22 * d);
+                }
+
+                LinearLayout col = new LinearLayout(appCtx);
+                col.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
+                colLp.rightMargin = Math.round(8 * d);
+                col.setLayoutParams(colLp);
+
+                TextView tvTit = new TextView(appCtx);
+                tvTit.setText((bloqueante ? "🔒 " : "🎯 ") + tit);
+                tvTit.setTextColor(bloqueante ? Color.parseColor("#FDE68A") : Color.WHITE);
+                tvTit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+                tvTit.setTypeface(Typeface.DEFAULT_BOLD);
+                col.addView(tvTit);
+
+                if (!msg.isEmpty()) {
+                    TextView tvMsg = new TextView(appCtx);
+                    tvMsg.setText(msg);
+                    tvMsg.setTextColor(Color.parseColor("#E2E8F0"));
+                    tvMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                    LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    msgLp.topMargin = Math.round(3 * d);
+                    tvMsg.setLayoutParams(msgLp);
+                    col.addView(tvMsg);
+                }
+
+                Button btnLumi = new Button(appCtx);
+                btnLumi.setText("🤖 Lumi");
+                btnLumi.setTextColor(Color.WHITE);
+                btnLumi.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                btnLumi.setTypeface(Typeface.DEFAULT_BOLD);
+                GradientDrawable btnBg = new GradientDrawable();
+                btnBg.setColor(corBorda);
+                btnBg.setCornerRadius(12 * d);
+                btnLumi.setBackground(btnBg);
+                btnLumi.setPadding(Math.round(12 * d), Math.round(7 * d), Math.round(12 * d), Math.round(7 * d));
+                btnLumi.setMinWidth(0);
+                btnLumi.setMinHeight(0);
+                btnLumi.setOnClickListener(v -> {
+                    try {
+                        Intent abrir = new Intent(appCtx, MainActivity.class);
+                        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        appCtx.startActivity(abrir);
+                    } catch (Exception ignored) {
+                    }
+                });
+
+                card.addView(col);
+                card.addView(btnLumi);
+
+                if (!bloqueante) {
+                    Button btnX = new Button(appCtx);
+                    btnX.setText("✕");
+                    btnX.setTextColor(Color.parseColor("#CBD5E1"));
+                    btnX.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                    GradientDrawable xBg = new GradientDrawable();
+                    xBg.setColor(Color.parseColor("#334155"));
+                    xBg.setCornerRadius(12 * d);
+                    btnX.setBackground(xBg);
+                    LinearLayout.LayoutParams xLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    xLp.leftMargin = Math.round(6 * d);
+                    btnX.setLayoutParams(xLp);
+                    btnX.setPadding(Math.round(10 * d), Math.round(7 * d), Math.round(10 * d), Math.round(7 * d));
+                    btnX.setMinWidth(0);
+                    btnX.setMinHeight(0);
+                    btnX.setOnClickListener(v -> {
+                        tarefaChaveDispensada = chave;
+                        fecharTarefaSincrono();
+                    });
+                    card.addView(btnX);
+                }
+
+                int tipoJanela = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE;
+
+                @SuppressWarnings("deprecation")
+                int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                        | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
+
+                WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                        WindowManager.LayoutParams.MATCH_PARENT,
+                        WindowManager.LayoutParams.WRAP_CONTENT,
+                        tipoJanela,
+                        flags,
+                        PixelFormat.TRANSLUCENT
+                );
+                lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                lp.y = Math.round(28 * d);
+
+                LinearLayout wrapper = new LinearLayout(appCtx);
+                wrapper.setPadding(margem, 0, margem, 0);
+                wrapper.addView(card, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+
+                wm.addView(wrapper, lp);
+                wmTarefaAtivo = wm;
+                viewTarefaAtiva = wrapper;
+                tarefaChaveAtiva = chave;
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private static void fecharTarefaSincrono() {
+        if (wmTarefaAtivo != null && viewTarefaAtiva != null) {
+            try {
+                wmTarefaAtivo.removeViewImmediate(viewTarefaAtiva);
+            } catch (Exception e1) {
+                try {
+                    wmTarefaAtivo.removeView(viewTarefaAtiva);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        viewTarefaAtiva = null;
+        wmTarefaAtivo = null;
+        tarefaChaveAtiva = "";
+    }
+
+    public static void fecharTarefaPersistente() {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            fecharTarefaSincrono();
+        } else {
+            MAIN.post(OverlayAlertaHelper::fecharTarefaSincrono);
         }
     }
 

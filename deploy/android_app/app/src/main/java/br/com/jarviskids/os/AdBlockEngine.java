@@ -30,14 +30,22 @@ public final class AdBlockEngine {
 
     public static final String FAMILY_DNS_HOST = "family.adguard-dns.com";
     public static final String STANDARD_DNS_HOST = "dns.adguard-dns.com";
+    public static final String MULLVAD_FAMILY_DNS_HOST = "family.dns.mullvad.net";
+    public static final String MULLVAD_ADBLOCK_DNS_HOST = "base.dns.mullvad.net";
+    // Lista open-source oficial do GitHub (HaGeZi DNS Blocklists — Light, otimizada para mobile)
+    public static final String GITHUB_HAGEZI_LIGHT_URL =
+            "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/domains/light.txt";
 
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final String KEY_ADBLOCK_ENABLED = "adblock_webview_enabled";
     private static final String KEY_ADBLOCK_COUNT = "adblock_blocked_count";
     private static final String KEY_PRIVATE_DNS_HOST = "adblock_private_dns_host";
+    private static final String CACHE_GITHUB_FILE = "adblock_hagezi_cache.txt";
 
     private static final AtomicInteger sessionBlocked = new AtomicInteger(0);
     private static volatile boolean loadedCount = false;
+    private static final Set<String> DYNAMIC_GITHUB_DOMAINS = Collections.synchronizedSet(new HashSet<String>());
+    private static volatile boolean dynamicLoaded = false;
 
     private static final Set<String> AD_DOMAINS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
             // Google / YouTube Ads
@@ -254,7 +262,7 @@ public final class AdBlockEngine {
         // Busca O(1) do domínio exato e de todos os sufixos pai (ex.: a.b.doubleclick.net -> doubleclick.net)
         String probe = host;
         while (probe != null && !probe.isEmpty()) {
-            if (AD_DOMAINS.contains(probe)) {
+            if (AD_DOMAINS.contains(probe) || DYNAMIC_GITHUB_DOMAINS.contains(probe)) {
                 return true;
             }
             int dot = probe.indexOf('.');
@@ -287,5 +295,75 @@ public final class AdBlockEngine {
             return new WebResourceResponse("text/plain", "UTF-8", 204, "No Content", headers, empty);
         }
         return new WebResourceResponse("text/plain", "UTF-8", empty);
+    }
+
+    public static boolean isSupportedDnsHost(String host) {
+        if (host == null || host.isEmpty()) return true;
+        return FAMILY_DNS_HOST.equals(host)
+                || STANDARD_DNS_HOST.equals(host)
+                || MULLVAD_FAMILY_DNS_HOST.equals(host)
+                || MULLVAD_ADBLOCK_DNS_HOST.equals(host);
+    }
+
+    /** Carrega o cache local da lista GitHub (HaGeZi) se já tiver sido baixado. */
+    public static void carregarCacheGithub(Context ctx) {
+        if (ctx == null || dynamicLoaded) return;
+        dynamicLoaded = true;
+        try {
+            java.io.File f = new java.io.File(ctx.getFilesDir(), CACHE_GITHUB_FILE);
+            if (!f.exists()) return;
+            java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.FileReader(f));
+            String line;
+            int count = 0;
+            while ((line = br.readLine()) != null && count < 60000) {
+                String d = line.trim().toLowerCase(Locale.ROOT);
+                if (!d.isEmpty() && !d.startsWith("#") && d.contains(".")) {
+                    DYNAMIC_GITHUB_DOMAINS.add(d);
+                    count++;
+                }
+            }
+            br.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Atualiza em segundo plano a lista open-source HaGeZi do GitHub (limite 60k domínios para baixa RAM). */
+    public static int atualizarListaGithub(Context ctx) {
+        if (ctx == null) return 0;
+        java.net.HttpURLConnection conn = null;
+        try {
+            java.net.URL url = new java.net.URL(GITHUB_HAGEZI_LIGHT_URL);
+            conn = (java.net.HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(12000);
+            if (conn.getResponseCode() != 200) return 0;
+            java.io.File outFile = new java.io.File(ctx.getFilesDir(), CACHE_GITHUB_FILE);
+            java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+            java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.FileWriter(outFile));
+            Set<String> novos = new HashSet<String>();
+            String line;
+            while ((line = br.readLine()) != null && novos.size() < 60000) {
+                String d = line.trim().toLowerCase(Locale.ROOT);
+                if (!d.isEmpty() && !d.startsWith("#") && d.contains(".")) {
+                    novos.add(d);
+                    bw.write(d);
+                    bw.newLine();
+                }
+            }
+            br.close();
+            bw.close();
+            synchronized (DYNAMIC_GITHUB_DOMAINS) {
+                DYNAMIC_GITHUB_DOMAINS.clear();
+                DYNAMIC_GITHUB_DOMAINS.addAll(novos);
+            }
+            dynamicLoaded = true;
+            return novos.size();
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 }

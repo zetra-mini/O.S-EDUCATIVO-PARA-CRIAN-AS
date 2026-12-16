@@ -33,10 +33,12 @@ DEFAULT_KEY_PATH = os.path.join(os.path.expanduser("~"), ".lumi_keys", "lumi_mas
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Gera licença Pais PRO assinada com RSA-2048.")
-    parser.add_argument("--email", required=True, help="E-mail da família/assinante")
-    parser.add_argument("--dias", type=int, default=35, help="Validade em dias (padrão: 35)")
+    parser = argparse.ArgumentParser(description="Gera licença Pais PRO ou Escolar assinada com RSA-2048.")
+    parser.add_argument("--email", required=True, help="E-mail da família/assinante ou diretoria da escola")
+    parser.add_argument("--dias", type=int, default=35, help="Validade em dias (padrão: 35; escolas ex.: 365)")
     parser.add_argument("--vitalicia", action="store_true", help="Emite licença vitalícia (Família do Criador)")
+    parser.add_argument("--escola", default="", help="Nome da escola/instituição (ativa licença escolar)")
+    parser.add_argument("--alunos", type=int, default=50, help="Limite de alunos/dispositivos da escola (padrão: 50)")
     parser.add_argument("--chave", default=DEFAULT_KEY_PATH, help="Caminho do arquivo JSON da chave privada RSA")
     args = parser.parse_args()
 
@@ -50,20 +52,28 @@ def main() -> int:
     n = int(key_data["n"], 16)
     d = int(key_data["d"], 16)
 
+    plano_alvo = "escola" if args.escola.strip() else "pro"
     codigo = pa.assinar_codigo_licenca_rsa(
         email=args.email,
         private_n=n,
         private_d=d,
-        plano="pro",
+        plano=plano_alvo,
         dias_validade=args.dias,
         vitalicia_dev=args.vitalicia,
+        nome_escola=args.escola.strip(),
+        max_alunos=args.alunos if plano_alvo == "escola" else 0,
     )
     ok, info = pa.validar_codigo_licenca(codigo)
     if not ok:
         print(f"ERRO interno na validação: {info}", file=sys.stderr)
         return 2
 
-    tipo = "VITALÍCIA (Família do Criador)" if info.get("vitalicia_dev") else f"PRO até {info.get('expira_em')}"
+    if info.get("vitalicia_dev"):
+        tipo = "VITALÍCIA (Família do Criador)"
+    elif info.get("plano") == "escola":
+        tipo = f"ESCOLA — {info.get('nome_escola')} (até {info.get('max_alunos')} alunos) até {info.get('expira_em')}"
+    else:
+        tipo = f"PRO até {info.get('expira_em')}"
     print(f"Tipo:   {tipo}")
     print(f"E-mail: {info.get('email')}")
     print("Código (cole no Painel dos Pais -> Plano Pais PRO -> Ativar Licença):")

@@ -88,6 +88,21 @@ LIMITES_POR_PLANO: Dict[str, Dict[str, Any]] = {
         "resumo_whatsapp": True,
         "relatorio_avancado": True,
         "multiplos_filhos": True,
+        "modo_escola": False,
+    },
+    "escola": {
+        "nome": "Licença Escolar",
+        "ia_local": True,
+        "ia_nuvem_propria_pais": True,
+        "max_missoes_ativas": 999,
+        "max_apps_sempre_liberados": 999,
+        "max_perfis_crianca": 500,
+        "travar_tela_missao": True,
+        "progressao_automatica": True,
+        "resumo_whatsapp": True,
+        "relatorio_avancado": True,
+        "multiplos_filhos": True,
+        "modo_escola": True,
     },
 }
 
@@ -125,15 +140,22 @@ def assinar_codigo_licenca_rsa(
     plano: str = "pro",
     dias_validade: int = 35,
     vitalicia_dev: bool = False,
+    nome_escola: str = "",
+    max_alunos: int = 0,
 ) -> str:
     """
     Assina uma licença LUMI2-<payload>.<assinatura> usando a chave privada RSA-2048.
     Usado SOMENTE fora do app (no PC do desenvolvedor ou servidor de checkout).
+    Suporta planos 'pro' (família), 'escola' (institucional) e vitalicia_dev.
     """
     email_limpo = (email or "").strip().lower()
     if not email_limpo or "@" not in email_limpo:
         raise ValueError("Informe um e-mail válido para gerar a licença.")
-    plano_limpo = "pro" if plano not in ("pro", "trial") else plano
+    escola_limpa = (nome_escola or "").strip()[:80]
+    if escola_limpa:
+        plano_limpo = "escola"
+    else:
+        plano_limpo = plano if plano in ("pro", "trial", "escola") else "pro"
     if vitalicia_dev:
         expira = "2099-12-31"
     else:
@@ -142,6 +164,9 @@ def assinar_codigo_licenca_rsa(
     dados: Dict[str, Any] = {"e": email_limpo, "p": plano_limpo, "x": expira}
     if vitalicia_dev:
         dados["dev"] = True
+    if plano_limpo == "escola":
+        dados["esc"] = escola_limpa or "Escola Parceira"
+        dados["alu"] = max(1, int(max_alunos or 50))
 
     payload = json.dumps(dados, separators=(",", ":"), sort_keys=True).encode("utf-8")
     b64_payload = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
@@ -204,6 +229,8 @@ def validar_codigo_licenca(
         "plano": str(dados.get("p") or "pro"),
         "expira_em": expira_str,
         "vitalicia_dev": bool(dados.get("dev", False)),
+        "nome_escola": str(dados.get("esc") or ""),
+        "max_alunos": int(dados.get("alu") or 0),
     }
 
 
@@ -240,6 +267,9 @@ def resolver_estado_plano(
     dias_restantes = 0
     expira_em = ""
     vitalicia_dev = False
+    is_escola = False
+    nome_escola = ""
+    max_alunos = 0
     email_assinante = str(cfg.get("plano_email") or "")
 
     token_licenca = str(cfg.get("plano_licenca_token") or "").strip()
@@ -250,12 +280,16 @@ def resolver_estado_plano(
 
     if token_licenca:
         ok_tok, info_tok = validar_codigo_licenca(token_licenca, agora=ref, public_n=public_n)
-        if ok_tok and info_tok.get("plano") == "pro":
-            plano_efetivo = "pro"
-            origem_pro = "licenca_rsa"
+        if ok_tok and info_tok.get("plano") in ("pro", "escola"):
+            plano_efetivo = str(info_tok.get("plano"))
+            origem_pro = "licenca_escola" if plano_efetivo == "escola" else "licenca_rsa"
             expira_em = str(info_tok.get("expira_em") or "")
             email_assinante = str(info_tok.get("email") or email_assinante)
             vitalicia_dev = bool(info_tok.get("vitalicia_dev", False))
+            if plano_efetivo == "escola":
+                is_escola = True
+                nome_escola = str(info_tok.get("nome_escola") or "Escola Parceira")
+                max_alunos = max(1, int(info_tok.get("max_alunos") or 50))
             if vitalicia_dev:
                 dias_restantes = 99999
             else:
@@ -278,8 +312,12 @@ def resolver_estado_plano(
             plano_efetivo = "free"
 
     limites = dict(LIMITES_POR_PLANO.get(plano_efetivo, LIMITES_POR_PLANO["free"]))
+    if is_escola and max_alunos > 0:
+        limites["max_perfis_crianca"] = max_alunos
     if vitalicia_dev:
         nome_plano = "Pais PRO Vitalício (Família do Criador)"
+    elif is_escola:
+        nome_plano = f"Licença Escolar — {nome_escola} (até {max_alunos} alunos)"
     elif origem_pro == "google_play":
         nome_plano = "Pais PRO (Google Play)"
     else:
@@ -289,7 +327,10 @@ def resolver_estado_plano(
         "plano_efetivo": plano_efetivo,
         "origem_pro": origem_pro,
         "nome_plano": nome_plano,
-        "is_pro": plano_efetivo in ("pro", "trial"),
+        "is_pro": plano_efetivo in ("pro", "trial", "escola"),
+        "is_escola": is_escola,
+        "nome_escola": nome_escola,
+        "max_alunos": max_alunos,
         "em_trial": plano_efetivo == "trial",
         "vitalicia_dev": vitalicia_dev,
         "trial_usado": bool(cfg.get("plano_trial_usado", False)),

@@ -3318,6 +3318,13 @@ def api_admin_missoes(request: Request):
                 cor="#f59e0b",
                 tipo="missao_trava",
             )
+        else:
+            _disparar_alerta_overlay(
+                "🎯 Nova Tarefa dos Pais!",
+                f"{icone} {titulo} (+{recompensa} moedas)",
+                cor="#38bdf8",
+                tipo="missao_nova",
+            )
         return json_response({
             "ok": True,
             "id": novo_id,
@@ -3412,11 +3419,15 @@ def api_admin_plano_ativar_licenca(request: Request):
     brain.config["plano_pro_expira_em"] = f"{info.get('expira_em')}T23:59:59+00:00"
     brain.config["plano_licenca_token"] = codigo
     brain.save_config()
-    msg_ok = (
-        "Licença Vitalícia Pais PRO (Família do Criador) ativada!"
-        if info.get("vitalicia_dev")
-        else f"Licença Pais PRO ativada até {info.get('expira_em')}!"
-    )
+    if info.get("vitalicia_dev"):
+        msg_ok = "Licença Vitalícia Pais PRO (Família do Criador) ativada!"
+    elif info.get("plano") == "escola":
+        msg_ok = (
+            f"🏫 Licença Escolar ativada para {info.get('nome_escola')} "
+            f"(até {info.get('max_alunos')} alunos) até {info.get('expira_em')}!"
+        )
+    else:
+        msg_ok = f"Licença Pais PRO ativada até {info.get('expira_em')}!"
     return json_response({
         "ok": True,
         "mensagem": msg_ok,
@@ -3589,6 +3600,35 @@ def api_admin_adblock_status(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     return json_response({"ok": True, "status": dict(ADBLOCK_ANDROID_STATUS)})
+
+
+@app.route("/api/android/tarefa_ativa", methods=["GET"])
+def api_android_tarefa_ativa(request: Request):
+    """Endpoint ultraleve consultado pelo serviço Android para exibir tarefas acima de qualquer app aberto."""
+    bloq = obter_missao_bloqueante_hoje()
+    if bloq:
+        return json_response({
+            "ok": True,
+            "ativa": True,
+            "trava_tela": True,
+            "id": str(bloq.get("id", "")),
+            "titulo": str(bloq.get("titulo") or "Tarefa Obrigatória"),
+            "descricao": str(bloq.get("descricao") or ""),
+            "icone": str(bloq.get("icone") or "🔒"),
+        })
+    pendentes = [m for m in listar_missoes_rotina() if isinstance(m, dict) and not m.get("concluida")]
+    if pendentes:
+        m = pendentes[0]
+        return json_response({
+            "ok": True,
+            "ativa": True,
+            "trava_tela": False,
+            "id": str(m.get("id", "")),
+            "titulo": str(m.get("titulo") or "Tarefa dos Pais"),
+            "descricao": str(m.get("descricao") or ""),
+            "icone": str(m.get("icone") or "🎯"),
+        })
+    return json_response({"ok": True, "ativa": False, "trava_tela": False})
 
 
 # ==============================================================================

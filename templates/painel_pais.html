@@ -1435,6 +1435,9 @@
         <button type="button" class="btn btn-primary" style="flex:1; min-width:170px;" onclick="ativarDnsAdblockPais('dns.adguard-dns.com')">
           🚫 AdGuard Padrão (Só Anúncios)
         </button>
+        <button type="button" class="btn btn-secondary" style="flex:1; min-width:170px;" onclick="ativarDnsAdblockPais('family.dns.mullvad.net')">
+          🌍 Mullvad Família (HaGeZi GitHub)
+        </button>
       </div>
 
       <div style="font-size:0.8rem; color:#94a3b8; line-height:1.45; background:#071120; border:1px solid #1e293b; border-radius:10px; padding:10px 12px;">
@@ -3804,7 +3807,12 @@
         const d = await r.json();
         if (!d.ok || !d.plano) return;
         const p = d.plano;
-        if (p.plano_efetivo === 'pro') {
+        if (p.plano_efetivo === 'escola') {
+          badge.textContent = '🏫 Licença Escolar · ' + (p.nome_escola || 'Instituição') + ' (até ' + (p.max_alunos || 50) + ' alunos · até ' + (p.expira_em || '') + ')';
+          badge.style.color = '#c084fc';
+          badge.style.borderColor = '#6b21a8';
+          if (btnTrial) btnTrial.style.display = 'none';
+        } else if (p.plano_efetivo === 'pro') {
           badge.textContent = p.vitalicia_dev
             ? '👑 Pais PRO Vitalício (Família do Criador)'
             : (p.origem_pro === 'google_play'
