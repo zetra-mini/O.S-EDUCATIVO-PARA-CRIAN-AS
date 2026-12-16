@@ -3426,6 +3426,8 @@ def api_admin_plano_ativar_licenca(request: Request):
             f"🏫 Licença Escolar ativada para {info.get('nome_escola')} "
             f"(até {info.get('max_alunos')} alunos) até {info.get('expira_em')}!"
         )
+    elif info.get("vitalicia"):
+        msg_ok = "Licença Vitalícia Pais PRO ativada! Pago uma vez, vale para sempre."
     else:
         msg_ok = f"Licença Pais PRO ativada até {info.get('expira_em')}!"
     return json_response({
@@ -3446,10 +3448,25 @@ def api_admin_plano_sincronizar_play(request: Request):
     produto = str(data.get("produto_ativo") or "").strip()[:80]
     order_id = str(data.get("order_id") or "").strip()[:80]
 
+    if pro_ativo:
+        # Só libera com recibo assinado pela Google (antes bastava mandar pro_ativo=true)
+        ok_recibo, erro_recibo = planos_assinatura.verificar_recibo_play(
+            str(data.get("recibo_json") or ""), str(data.get("recibo_assinatura") or ""),
+            produto_esperado=produto, token_esperado=token)
+        if not ok_recibo:
+            return json_response({
+                "ok": False,
+                "erro": erro_recibo,
+                "plano": planos_assinatura.resolver_estado_plano(brain.config),
+            }, status_code=400)
+
     if pro_ativo and len(token) >= 16:
         agora = planos_assinatura._agora_utc()
-        # Janela renovável de 14 dias offline entre conexões do Lumi Pais
-        exp = agora + planos_assinatura.datetime.timedelta(days=14)
+        # Janela renovável offline entre conexões do Lumi Pais (o vitalício aceita mais tempo sem conferir;
+        # se a compra for reembolsada, a Google Play deixa de confirmar e a janela acaba)
+        dias = (planos_assinatura.PLAY_JANELA_DIAS_VITALICIO if produto == planos_assinatura.PRODUTO_PLAY_VITALICIO
+                else planos_assinatura.PLAY_JANELA_DIAS_ASSINATURA)
+        exp = agora + planos_assinatura.datetime.timedelta(days=dias)
         brain.config["plano_play_billing_ativo"] = True
         brain.config["plano_play_purchase_token"] = token[:256]
         brain.config["plano_play_product_id"] = produto

@@ -9,6 +9,9 @@ Exemplos:
   # Licença vitalícia gratuita para o celular do seu filho:
   python scripts/gerar_licenca_pro.py --email criador@familia.local --vitalicia
 
+  # Licença VITALÍCIA para um cliente que pagou o pagamento único via PIX:
+  python scripts/gerar_licenca_pro.py --email cliente@gmail.com --vitalicio-cliente
+
   # Licença mensal (35 dias) para um cliente que pagou via PIX:
   python scripts/gerar_licenca_pro.py --email cliente@gmail.com --dias 35
 
@@ -37,6 +40,8 @@ def main() -> int:
     parser.add_argument("--email", required=True, help="E-mail da família/assinante ou diretoria da escola")
     parser.add_argument("--dias", type=int, default=35, help="Validade em dias (padrão: 35; escolas ex.: 365)")
     parser.add_argument("--vitalicia", action="store_true", help="Emite licença vitalícia (Família do Criador)")
+    parser.add_argument("--vitalicio-cliente", action="store_true",
+                        help="Emite licença vitalícia para família que comprou o pagamento único")
     parser.add_argument("--escola", default="", help="Nome da escola/instituição (ativa licença escolar)")
     parser.add_argument("--alunos", type=int, default=50, help="Limite de alunos/dispositivos da escola (padrão: 50)")
     parser.add_argument("--chave", default=DEFAULT_KEY_PATH, help="Caminho do arquivo JSON da chave privada RSA")
@@ -60,6 +65,7 @@ def main() -> int:
         plano=plano_alvo,
         dias_validade=args.dias,
         vitalicia_dev=args.vitalicia,
+        vitalicia_cliente=args.vitalicio_cliente and not args.vitalicia,
         nome_escola=args.escola.strip(),
         max_alunos=args.alunos if plano_alvo == "escola" else 0,
     )
@@ -72,6 +78,8 @@ def main() -> int:
         tipo = "VITALÍCIA (Família do Criador)"
     elif info.get("plano") == "escola":
         tipo = f"ESCOLA — {info.get('nome_escola')} (até {info.get('max_alunos')} alunos) até {info.get('expira_em')}"
+    elif info.get("vitalicia"):
+        tipo = "VITALÍCIA (cliente · pagamento único)"
     else:
         tipo = f"PRO até {info.get('expira_em')}"
     print(f"Tipo:   {tipo}")

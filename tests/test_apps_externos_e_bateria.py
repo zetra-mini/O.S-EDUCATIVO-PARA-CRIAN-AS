@@ -28,3 +28,25 @@ def test_monitor_confere_menos_com_acessibilidade_e_e_avisado_na_hora():
 def test_modo_economia_da_tela_da_crianca():
     assert "lumi-economia" in HUD and "90000" in HUD
     assert "html.lumi-economia" in CAMADAS and "animation-play-state: paused" in CAMADAS
+
+
+def test_bateria_do_lumi_segue_a_bateria_do_celular():
+    """A bateria no topo da tela inicial mostra a bateria real do aparelho (fonte única em
+    hud_voz_bateria.js) e só usa a média dos cuidados quando não há bateria conhecida."""
+    voz = (RAIZ / "static" / "mobile" / "hud_voz_bateria.js").read_text(encoding="utf-8")
+    shell = (RAIZ / "static" / "mobile" / "kid_app_shell.js").read_text(encoding="utf-8")
+    css = (RAIZ / "static" / "mobile" / "kid_app_shell.css").read_text(encoding="utf-8")
+    # fonte única: lê a ponte nativa, guarda e avisa a tela
+    assert "function lerBateriaDoAparelho()" in voz and "window.lerBateriaDoAparelho = lerBateriaDoAparelho" in voz
+    assert "getNivelBateria" in voz and "getBatteryPercent" in voz
+    assert "!window.AndroidOS.ehNavegadorPc" in voz  # o substituto do PC não é o aparelho
+    assert "new CustomEvent('lumi:bateria'" in voz and "window.lumiBateria = bat" in voz
+    # no celular atualiza sozinho (sem depender do servidor) e quando a tela volta
+    assert "setInterval(() => atualizarMonitorBateria(null), 30000)" in voz
+    assert "visibilitychange" in voz
+    # a bateria do Lumi escuta o evento e mostra a porcentagem; não lê a ponte nativa por conta própria
+    assert "window.addEventListener('lumi:bateria', desenharBateria)" in shell
+    assert "window.lerBateriaDoAparelho" in shell and "getNivelBateria" not in shell
+    assert 'id="kid-bateria-pct"' in shell and "#kid-bateria-pct" in css
+    # raio só quando carregando
+    assert "#kid-bateria.do-aparelho .kid-bateria-raio { display: none; }" in css

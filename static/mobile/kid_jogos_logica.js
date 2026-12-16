@@ -10,7 +10,7 @@
   const K = window.KidGames;
   const M = K.motor;
   const { abrirQuiz, embaralhar, sortear, escolher, chamar } = M;
-  const cel = (conteudo, extra) => `<span class="kl-cel${extra ? ' ' + extra : ''}">${conteudo}</span>`;
+  const cel = (conteudo, extra) => `<span class="klg-cel${extra ? ' ' + extra : ''}">${conteudo}</span>`;
   const emo = e => `<span class="kg-emoji">${e}</span>`;
 
   // ======================================================================
@@ -45,7 +45,7 @@
       return {
         fala: i === 0 ? 'Olhe as linhas! Qual figura falta no cantinho?' : 'Qual figura falta?',
         elogio: escolher(['Isso! Você descobriu o segredo!', 'Muito bem, detetive das figuras!', 'Acertou!']),
-        prompt: `<div class="kl-grade">${g.map((x, k) => k === 8 ? cel('❓', 'kl-falta') : cel(x)).join('')}</div>`,
+        prompt: `<div class="klg-grade">${g.map((x, k) => k === 8 ? cel('❓', 'klg-falta') : cel(x)).join('')}</div>`,
         certa, cols: ops.length === 4 ? 4 : 3,
         opcoes: ops.map(x => ({ id: x, nome: 'Figura', html: emo(x) }))
       };
@@ -60,8 +60,8 @@
     ['🍎', 'maçã', 2], ['🏠', 'casa', 10], ['🎈', 'balão', 0], ['🐱', 'gatinho', 3], ['🛵', 'motinho', 5]
   ];
   const balanca = (esq, dir, lado) => `
-    <div class="kl-balanca kl-desce-${lado || 'meio'}">
-      <div class="kl-prato">${esq}</div><div class="kl-base">⚖️</div><div class="kl-prato">${dir}</div>
+    <div class="klg-balanca klg-desce-${lado || 'meio'}">
+      <div class="klg-prato">${esq}</div><div class="klg-base">⚖️</div><div class="klg-prato">${dir}</div>
     </div>`;
   K.registrar('balanca', () => abrirQuiz({
     titulo: '⚖️ Balança', nomeJogo: 'Balança', fases: 3,
@@ -129,7 +129,7 @@
       const coisas = embaralhar(COISAS_GRADE.slice());
       const grade = [];
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        grade.push(r === ini[0] && c === ini[1] ? cel('🤖', 'kl-robo') : cel(coisas[r * 3 + c]));
+        grade.push(r === ini[0] && c === ini[1] ? cel('🤖', 'klg-robo') : cel(coisas[r * 3 + c]));
       }
       const certa = coisas[fim[0] * 3 + fim[1]];
       const outras = coisas.filter((x, k) => x !== certa && k !== ini[0] * 3 + ini[1]);
@@ -137,7 +137,7 @@
       return {
         fala: i === 0 ? 'O robô anda seguindo as setas. Onde ele vai chegar?' : 'Siga as setas! Onde o robô chega?',
         elogio: escolher(['Isso! Você programou o caminho!', 'Muito bem! O robô chegou!', 'Acertou o caminho!']),
-        prompt: `<div class="kl-col"><div class="kl-setas">${seq.map(s => SETAS[s][0]).join(' ')}</div><div class="kl-grade kl-grade-p">${grade.join('')}</div></div>`,
+        prompt: `<div class="klg-col"><div class="klg-setas">${seq.map(s => SETAS[s][0]).join(' ')}</div><div class="klg-grade klg-grade-p">${grade.join('')}</div></div>`,
         certa, cols: 3,
         opcoes: ops.map(x => ({ id: x, nome: 'Figura', html: emo(x) }))
       };
@@ -234,7 +234,7 @@
       return {
         fala: `Detetive! ${frase}. O que é?`,
         elogio: `Isso! Você descobriu: ${alvo.n}!`,
-        prompt: `<div class="kl-pistas">🕵️ ${pistas.map(t => `<span>${PISTA[t]}</span>`).join('')}</div>`,
+        prompt: `<div class="klg-pistas">🕵️ ${pistas.map(t => `<span>${PISTA[t]}</span>`).join('')}</div>`,
         certa: alvo.e, cols: ops.length === 4 ? 2 : 3,
         opcoes: ops.map(c => ({ id: c.e, nome: c.n, html: emo(c.e) }))
       };
