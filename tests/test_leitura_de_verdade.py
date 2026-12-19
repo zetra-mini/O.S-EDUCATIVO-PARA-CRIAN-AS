@@ -49,3 +49,38 @@ def test_leitores_travam_a_proxima_pagina_ate_ouvir():
     # o tempo mínimo do servidor por página nunca é maior que o do leitor (3 s por página)
     import run_server
     assert run_server.SEGUNDOS_MINIMOS_POR_PAGINA <= 3
+
+
+def test_releitura_ja_premiada_conta_para_desenho_e_config_preservada_no_backup():
+    from microdot.test_client import TestClient
+    import backup_dados
+    import jarvis_brain
+    import run_server
+
+    # 1. Novas chaves existem em DEFAULT_CONFIG e sobrevivem ao filtro de backup
+    for k in ("cinema_divisao", "leitura_exigir_ouvir", "cinema_youtube", "cinema_netflix"):
+        assert k in jarvis_brain.DEFAULT_CONFIG
+    filtrado = backup_dados.filtrar_config_segura(
+        {"cinema_divisao": "dividir", "leitura_exigir_ouvir": True},
+        chaves_permitidas=set(jarvis_brain.DEFAULT_CONFIG.keys()),
+    )
+    assert filtrado == {"cinema_divisao": "dividir", "leitura_exigir_ouvir": True}
+    assert "divisao_cinema" in backup_dados.TABELAS_FORA
+
+    # 2. Releitura no mesmo dia com ja_premiado=True incrementa books_read_today sem duplicar fichas
+    async def fluxo():
+        c = TestClient(run_server.app)
+        run_server._LEITURAS_ABERTAS["relido"] = (time.monotonic() - 20, 4)
+        antes_livros = run_server.media_mgr.get_books_read_today()
+        antes_pote = run_server.token_mgr.obter_status_pote()["saldo"]
+        r = await c.post("/api/book-finished", body={"book_id": "relido", "ja_premiado": True})
+        assert r.json["ok"] is True
+        assert r.json["books_read_today"] == antes_livros + 1
+        assert run_server.token_mgr.obter_status_pote()["saldo"] == antes_pote
+
+    asyncio.run(fluxo())
+
+    # 3. Ouvir de novo reinicia sessão e b.animate tem guard para WebView antigo
+    hud = (RAIZ / "static/mobile/hud_principal.js").read_text(encoding="utf-8")
+    assert "reiniciarSessaoLeituraHud(" in hud
+    assert "typeof b.animate === 'function'" in hud

@@ -310,7 +310,8 @@ class MediaTimeManager:
             # liberação nova: zera a divisão e lembra qual app foi o último
             if st.get("servico"):
                 st["ultimo_servico"] = st["servico"]
-            st.update({"fim": fim, "quota": restante, "uso": {}, "servico": ""})
+            novo_em_uso = "" if self._divisao_cfg()["modo"] == "alternar" else st.get("em_uso", "")
+            st.update({"fim": fim, "quota": restante, "uso": {}, "servico": "", "em_uso": novo_em_uso})
             self._divisao_gravar(st)
         elif fim < int(st["fim"]):
             st["fim"] = fim

@@ -2186,10 +2186,12 @@ def api_book_finished(request: Request):
             "faltam_seg": faltam,
         })
     _LEITURAS_ABERTAS.pop(str(b_id)[:120], None)
+    ja_premiado = bool(data.get("ja_premiado", False))
     count = media_mgr.record_book_read(b_id)
-    token_mgr.creditar_fichas(3, f"Leitura de Livro: {b_id}", "MISSAO")
-    token_mgr.creditar_estrela(1)
-    pet_mgr.brincar(15, "Leitura de Livro")
+    if not ja_premiado:
+        token_mgr.creditar_fichas(3, f"Leitura de Livro: {b_id}", "MISSAO")
+        token_mgr.creditar_estrela(1)
+        pet_mgr.brincar(15, "Leitura de Livro")
     try:
         eventos_mgr.registrar(
             "LIVRO_LIDO",

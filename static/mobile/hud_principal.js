@@ -2925,11 +2925,19 @@
     }
 
     // Só passa a página depois de ouvir (Painel > Leitura). Páginas já ouvidas deste livro:
-    let leituraHud = { bookIdx: -1, ouvidas: new Set() };
+    let leituraHud = { bookIdx: -1, ouvidas: new Set(), timers: [] };
 
-    function abrirLeitorDeLivro(bookIdx, pageIdx = 0) {
+    function limparTimersLeituraHud() {
+      if (leituraHud && Array.isArray(leituraHud.timers)) {
+        leituraHud.timers.forEach(id => { try { clearTimeout(id); } catch (e) {} });
+        leituraHud.timers = [];
+      }
+    }
+
+    function reiniciarSessaoLeituraHud(bookIdx) {
+      limparTimersLeituraHud();
       const book = (appState.books && appState.books[bookIdx]) ? appState.books[bookIdx] : null;
-      leituraHud = { bookIdx, ouvidas: new Set() };
+      leituraHud = { bookIdx, ouvidas: new Set(), timers: [] };
       if (book) {
         fetch('/api/book-started', {
           method: 'POST',
@@ -2937,6 +2945,11 @@
           body: JSON.stringify({ book_id: book.id || 'livro_geral', paginas: (book.pages || []).length })
         }).catch(() => {});
       }
+      return book;
+    }
+
+    function abrirLeitorDeLivro(bookIdx, pageIdx = 0) {
+      const book = reiniciarSessaoLeituraHud(bookIdx);
       const title = book ? `📖 ${book.title}` : '📖 HISTÓRIA MÁGICA';
       pushModalScreen(title, (body) => {
         openBookPage(body, bookIdx, pageIdx);
@@ -3190,22 +3203,28 @@
     function openBookPage(body, bookIdx, pageIdx) {
       const book = appState.books[bookIdx];
       const page = book.pages[pageIdx];
-      if (leituraHud.bookIdx !== bookIdx) leituraHud = { bookIdx, ouvidas: new Set() };
+      limparTimersLeituraHud();
+      if (leituraHud.bookIdx !== bookIdx) reiniciarSessaoLeituraHud(bookIdx);
       const exigeOuvir = !(appState.config && appState.config.leitura_exigir_ouvir === false);
       const palavras = String(page.text || '').trim().split(/\s+/).filter(Boolean).length;
       const minimoMs = Math.max(3000, Math.min(20000, palavras * 420));
       const inicioPagina = Date.now();
       const sessaoLeitura = leituraHud;
       const liberarPagina = () => {
-        sessaoLeitura.ouvidas.add(pageIdx);
         if (leituraHud !== sessaoLeitura) return;
+        sessaoLeitura.ouvidas.add(pageIdx);
         const b = document.getElementById('btn-next') || document.getElementById('btn-finish');
         if (b && b.dataset.pagina === String(pageIdx)) { b.style.opacity = '1'; b.style.filter = 'none'; }
       };
       const travada = () => exigeOuvir && !leituraHud.ouvidas.has(pageIdx);
       playTone(587, 100);
-      speak(page.text, { onEnd: () => setTimeout(liberarPagina, Math.max(0, Math.min(3000, minimoMs / 2) - (Date.now() - inicioPagina))) });
-      setTimeout(liberarPagina, minimoMs + 2500);
+      speak(page.text, {
+        onEnd: () => {
+          const tid = setTimeout(liberarPagina, Math.max(0, Math.min(3000, minimoMs / 2) - (Date.now() - inicioPagina)));
+          if (leituraHud === sessaoLeitura) sessaoLeitura.timers.push(tid);
+        }
+      });
+      sessaoLeitura.timers.push(setTimeout(liberarPagina, minimoMs + 2500));
 
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -3279,7 +3298,11 @@
 
       const avisoTravado = (b) => {
         playTone(220, 120); // sem falar: não corta a história
-        b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 });
+        if (b && typeof b.animate === 'function') {
+          try {
+            b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 });
+          } catch (e) {}
+        }
         const t = document.getElementById('subtitle-bar');
         if (t) t.textContent = '👂 Escute a página até o fim';
       };
@@ -3369,7 +3392,7 @@
             <button type="button" class="big-btn" style="background:#0284c7; border:3px solid #38bdf8; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(2,132,199,0.4);" onclick="voltarTelaModal()">
               <span style="font-size:1.6rem;">📚</span> Outras Histórias
             </button>
-            <button type="button" class="big-btn" style="background:#15803d; border:3px solid #86efac; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(21,128,61,0.4);" onclick="openBookPage(document.getElementById('modal-body'), ${bookIdx}, 0)">
+            <button type="button" class="big-btn" style="background:#15803d; border:3px solid #86efac; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(21,128,61,0.4);" onclick="reiniciarSessaoLeituraHud(${bookIdx}); openBookPage(document.getElementById('modal-body'), ${bookIdx}, 0)">
               <span style="font-size:1.6rem;">🔄</span> Ouvir de Novo
             </button>
             <button type="button" class="big-btn" style="background:#d97706; border:3px solid #fde047; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(217,119,6,0.4);" onclick="closeModal()">

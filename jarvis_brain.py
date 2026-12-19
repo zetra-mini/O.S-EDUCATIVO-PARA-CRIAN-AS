@@ -72,6 +72,15 @@ DEFAULT_CONFIG = {
     "media_end_time": "17:00",
     "media_daily_minutes": 25,
     "require_book_before_media": True,
+    "cinema_youtube": True,
+    "cinema_netflix": True,
+    "cinema_divisao": "livre",
+    "leitura_exigir_ouvir": True,
+    "leitura_libera_sessao": True,
+    "leitura_sessao_minutos": 10,
+    "leitura_fora_do_horario": True,
+    "leitura_livros_max": 3,
+    "leitura_sessoes_max_dia": 3,
     # Jogos que exigem reflexo rápido ou raciocínio avançado (Xadrez, Continhas, Naves, Blocos, Voar).
     # Desligado: a criança pequena não vê esses jogos no celular. Os pais podem ligar no painel.
     "jogos_avancados": False,

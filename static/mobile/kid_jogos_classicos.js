@@ -158,14 +158,14 @@
   }
 
   function registrarLeitura(livro) {
-    // Livro lido conta para liberar o desenho; moedas só uma vez por livro no dia
-    if (jaGanhouHoje('livros', livro.id)) return;
+    // Toda leitura ouvida até o fim conta para liberar o desenho; moedas extras só na 1ª leitura daquele livro no dia
+    const jaPremiado = jaGanhouHoje('livros', livro.id);
     fetch('/api/book-finished', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ book_id: livro.id || 'livro_geral' })
+      body: JSON.stringify({ book_id: livro.id || 'livro_geral', ja_premiado: jaPremiado })
     }).then(r => r.json()).then(d => {
-      if (d && d.ok) marcarGanhoHoje('livros', livro.id);
+      if (d && d.ok && !jaPremiado) marcarGanhoHoje('livros', livro.id);
       const st = estado();
       if (st && d && d.books_read_today !== undefined) st.books_read_today = d.books_read_today;
       chamar('atualizarPoteVisual');

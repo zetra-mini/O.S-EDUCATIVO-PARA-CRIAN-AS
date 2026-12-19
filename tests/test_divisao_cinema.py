@@ -65,6 +65,14 @@ class TestDivisaoCinema(unittest.TestCase):
         self.assertEqual(mgr.escolher_servico_cinema("youtube")["remaining_sec"], 20 * 60)
         self.assertFalse(mgr.escolher_servico_cinema("netflix")["ok"])
 
+    def test_alternar_limpa_em_uso_na_nova_liberacao(self):
+        mgr = self.novo("alternar")
+        mgr.escolher_servico_cinema("youtube")
+        self.assistir(mgr, 20 * 60)
+        mgr.grant_bonus_minutes(15)
+        mgr.divisao_cinema()
+        self.assertEqual(mgr._divisao_ler()["em_uso"], "")
+
 
 if __name__ == "__main__":
     unittest.main()

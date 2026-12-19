@@ -18,7 +18,7 @@ FORMATO = "lumi-backup"
 VERSAO_FORMATO = 1
 
 # Caches, registros técnicos e dados que dependem do aparelho ficam de fora
-TABELAS_FORA = {"cache_clima", "sistema_logs", "catalogo_apps_android", "sqlite_sequence"}
+TABELAS_FORA = {"cache_clima", "sistema_logs", "catalogo_apps_android", "divisao_cinema", "sqlite_sequence"}
 # Segredos e caminhos locais sensíveis que não vão para o arquivo de backup
 CONFIG_FORA = {
     "gemini_api_key",

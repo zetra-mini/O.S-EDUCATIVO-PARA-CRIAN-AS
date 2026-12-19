@@ -199,6 +199,7 @@ public class CinemaService extends Service {
         }
         contando = true;
         acabou = false;
+        soAcabouEsteApp = false;
         avisouDoisMinutos = restante <= 120;
         eventoPendente = null;
         ultimoTickMs = SystemClock.elapsedRealtime();
@@ -232,6 +233,7 @@ public class CinemaService extends Service {
             // "servico_esgotado": acabou só a parte deste app (Painel > Cinema > Dividir/Alternar)
             soAcabouEsteApp = "servico_esgotado".equals(r.optString("reason", ""));
         } else {
+            soAcabouEsteApp = false;
             restante = Math.max(0, restante - passou);   // sem servidor: conta aqui mesmo
         }
         if (restante <= 0) {
@@ -271,7 +273,9 @@ public class CinemaService extends Service {
         }
         final String tituloFim = MODO_APP.equals(modo)
                 ? Idioma.t(this, "⏰ Tempo acabou: " + nome, "⏰ Time's up: " + nome, "⏰ Se acabó el tiempo: " + nome)
-                : Idioma.t(this, "⏰ O desenho acabou!", "⏰ Cartoon time is over!", "⏰ ¡Se acabaron los dibujos!");
+                : (soAcabouEsteApp
+                        ? Idioma.t(this, "⏰ Acabou a parte: " + nome, "⏰ " + nome + " time is over!", "⏰ Se acabó la parte: " + nome)
+                        : Idioma.t(this, "⏰ O desenho acabou!", "⏰ Cartoon time is over!", "⏰ ¡Se acabaron los dibujos!"));
         OverlayAlertaHelper.mostrar(this, tituloFim, Idioma.t(this, "Voltando para o Lumi!", "Going back to Lumi!", "¡Volviendo a Lumi!"), "#EF4444");
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
