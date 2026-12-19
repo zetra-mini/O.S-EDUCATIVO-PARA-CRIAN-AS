@@ -352,6 +352,8 @@
 .cine-btn:active { transform: translateY(6px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
 .cine-logo svg { display: block; height: 4rem; height: min(46cqh, 42cqw); width: auto; }
 .cine-nome { font-weight: 900; font-size: 1.4rem; font-size: max(1.15rem, min(13cqh, 10cqw)); line-height: 1.1; }
+.cine-parte { font-weight: 800; font-size: 1rem; opacity: 0.8; }
+.cine-divisao-msg { text-align: center; font-weight: 900; color: #fde68a; font-size: 1.15rem; margin: 4px 0 8px; }
 .cine-bloqueio {
   margin: auto;
   width: 100%;
@@ -563,6 +565,26 @@
 .kh-btn:disabled { opacity: 0.3; }
 .kh-prox { background: #22c55e; color: #fff; box-shadow: 0 5px 0 #15803d; }
 .kh-fim { background: #f59e0b; box-shadow: 0 5px 0 #b45309; }
+/* Só passa a página depois de ouvir: botão apagado até a Lumi terminar de ler */
+.kh-controles { position: relative; }
+.kh-prox.kh-travado { background: #475569; box-shadow: 0 5px 0 #334155; opacity: 0.55; }
+.kh-dica-ouvir {
+  position: absolute; left: 66.6%; bottom: calc(100% + 8px);
+  transform: translateX(-50%) scale(0.9);
+  background: #0f172a; color: #fde68a; border: 2px solid #facc15;
+  border-radius: 999px; padding: 6px 14px; white-space: nowrap;
+  font-weight: 800; font-size: clamp(0.85rem, 3.6vmin, 1.1rem);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+.kh-dica-ouvir.kh-dica-mostra { opacity: 1; transform: translateX(-50%) scale(1); }
+.kx-nao { animation: khNao 0.4s ease; }
+@keyframes khNao {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
 
 /* ---------- 🧼 Limpinho ---------- */
 .kl-grade {

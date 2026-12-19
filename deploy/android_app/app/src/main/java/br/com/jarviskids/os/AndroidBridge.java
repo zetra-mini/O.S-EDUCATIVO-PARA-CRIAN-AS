@@ -593,6 +593,12 @@ public class AndroidBridge implements SensorEventListener {
         AppLockMonitorService.definirServicosCinema(youtube, netflix);
     }
 
+    /** Painel > Cinema "Dividir" ou "Alternar": na sessão só vale o app escolhido. */
+    @JavascriptInterface
+    public void definirDivisaoCinema(boolean soAppDaSessao) {
+        AppLockMonitorService.definirSoAppDaSessaoCinema(soAppDaSessao);
+    }
+
     /**
      * Abre a configuração da Netflix no Android, onde os pais desligam o "Picture-in-picture"
      * (o mini reprodutor que continua tocando por cima de tudo).

@@ -1184,6 +1184,13 @@
           <input type="checkbox" id="adm-cine-nf" checked style="width:20px; height:20px;" onchange="this.dataset.modificado='true'; avisoCinemaServicos()" /> Netflix
         </label>
       </div>
+      <label style="display:block; font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">Quando os dois estão liberados:
+        <select id="adm-cine-divisao" style="width:100%; margin-top:4px;" onchange="this.dataset.modificado='true'">
+          <option value="livre">Livre: a criança escolhe e pode trocar</option>
+          <option value="dividir">Dividir: metade do tempo no YouTube Kids, metade na Netflix</option>
+          <option value="alternar">Alternar: cada liberação é um app (YouTube, depois Netflix...)</option>
+        </select>
+      </label>
       <div id="adm-cine-aviso" style="display:none; color:#f59e0b; font-size:0.86rem; margin-bottom:10px;">⚠️ Com os dois desmarcados, a criança não consegue assistir desenho.</div>
       <div style="background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem; line-height:1.45;">
         <b>📱 Mini reprodutor da Netflix:</b> quando o tempo acaba, o Lumi pausa o vídeo (inclusive a janelinha que fica por cima). Para a janelinha nem aparecer, desligue o "Picture-in-picture" da Netflix no celular da criança.
@@ -1237,6 +1244,10 @@
         <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
           <input type="checkbox" id="adm-leitura-libera" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
           Quando a criança quiser assistir e o tempo acabou, ler livro(s) libera um pouquinho de desenho
+        </label>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
+          <input type="checkbox" id="adm-leitura-ouvir" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
+          Só passa a página depois que a Lumi terminar de ler (não dá para pular a história)
         </label>
         <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.86rem; color:#e2e8f0;">
           <input type="checkbox" id="adm-leitura-fora" style="width:20px; height:20px; flex:0 0 auto;" checked onchange="this.dataset.modificado='true'" />
@@ -2588,6 +2599,10 @@
         }
         const chkLeit = document.getElementById('adm-leitura-libera');
         if (podeAtualizar(chkLeit)) chkLeit.checked = adminConfig.leitura_libera_sessao !== false;
+        const chkOuvir = document.getElementById('adm-leitura-ouvir');
+        if (podeAtualizar(chkOuvir)) chkOuvir.checked = adminConfig.leitura_exigir_ouvir !== false;
+        const selDiv = document.getElementById('adm-cine-divisao');
+        if (podeAtualizar(selDiv)) selDiv.value = adminConfig.cinema_divisao || 'livre';
         const chkFora = document.getElementById('adm-leitura-fora');
         if (podeAtualizar(chkFora)) chkFora.checked = adminConfig.leitura_fora_do_horario !== false;
         const selLivMax = document.getElementById('adm-leitura-livros-max');
@@ -4650,6 +4665,8 @@
         leitura_libera_sessao: document.getElementById('adm-leitura-libera') ? !!document.getElementById('adm-leitura-libera').checked : true,
         leitura_sessao_minutos: parseInt(document.getElementById('adm-leitura-minutos')?.value, 10) || 10,
         leitura_fora_do_horario: document.getElementById('adm-leitura-fora') ? !!document.getElementById('adm-leitura-fora').checked : true,
+        leitura_exigir_ouvir: document.getElementById('adm-leitura-ouvir') ? !!document.getElementById('adm-leitura-ouvir').checked : true,
+        cinema_divisao: document.getElementById('adm-cine-divisao')?.value || 'livre',
         leitura_livros_max: parseInt(document.getElementById('adm-leitura-livros-max')?.value, 10) || 3,
         leitura_sessoes_max_dia: parseInt(document.getElementById('adm-leitura-max')?.value, 10) || 3,
         jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked,
@@ -4719,7 +4736,7 @@
         [
           'adm-child-name', 'adm-idioma', 'adm-child-age', 'adm-leitura-fora', 'adm-leitura-livros-max', 'adm-voice-profile', 'adm-voz-instantanea',
           'adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais',
-          'adm-yt-url', 'adm-nf-url', 'adm-cine-yt', 'adm-cine-nf', 'adm-start-time', 'adm-end-time',
+          'adm-yt-url', 'adm-nf-url', 'adm-cine-yt', 'adm-cine-nf', 'adm-cine-divisao', 'adm-leitura-ouvir', 'adm-start-time', 'adm-end-time',
           'adm-daily-mins', 'adm-req-book', 'adm-book-step', 'adm-jogos-avancados'
         ].forEach(id => {
           const el = document.getElementById(id);

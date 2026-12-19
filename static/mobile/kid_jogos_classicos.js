@@ -139,6 +139,24 @@
     return livros.filter(b => b && Array.isArray(b.pages) && b.pages.length);
   }
 
+  // Painel > Leitura: "Só passa a página depois de ouvir" (padrão: ligado)
+  function exigeOuvir() {
+    const st = estado();
+    return !(st && st.config && st.config.leitura_exigir_ouvir === false);
+  }
+  // Tempo mínimo em uma página (se a voz não avisar o fim): ~ o tempo de ouvir o texto
+  function tempoMinimoPagina(texto) {
+    const palavras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(3000, Math.min(20000, palavras * 420));
+  }
+  function avisarInicioLeitura(livro) {
+    fetch('/api/book-started', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ book_id: livro.id || 'livro_geral', paginas: (livro.pages || []).length })
+    }).catch(() => {});
+  }
+
   function registrarLeitura(livro) {
     // Livro lido conta para liberar o desenho; moedas só uma vez por livro no dia
     if (jaGanhouHoje('livros', livro.id)) return;
@@ -265,17 +283,58 @@
 
   function abrirLivro(livro) {
     let pag = 0;
+    // Páginas que a criança já ouviu até o fim: só elas deixam avançar
+    const ouvidas = new Set();
+    avisarInicioLeitura(livro);
     abrirTela('📖 ' + (livro.title || 'História'), (root, t) => {
       root.classList.add('kh-leitor');
       root.style.setProperty('--c', corSegura(livro.theme_color, '#0284c7'));
 
+      function liberarPagina(n) {
+        ouvidas.add(n);
+        if (n !== pag || !t.vivo()) return;
+        const prox = root.querySelector('.kh-prox');
+        if (prox && prox.isConnected) {
+          prox.classList.remove('kh-travado');
+          prox.removeAttribute('aria-disabled');
+          prox.classList.add('kx-chamando');
+        }
+      }
+
       function ler() {
         const p = livro.pages[pag];
+        const n = pag;
         const prox = root.querySelector('.kh-prox');
         if (prox) prox.classList.remove('kx-chamando');
-        chamar('speak', p.text, { onEnd: () => { if (t.vivo() && prox && prox.isConnected) prox.classList.add('kx-chamando'); } });
-        // Se a voz não avisar o fim, o botão chama a atenção do mesmo jeito
-        t.depois(Math.min(14000, 2500 + p.text.length * 75), () => { if (prox && prox.isConnected) prox.classList.add('kx-chamando'); });
+        const inicio = Date.now();
+        const minimo = tempoMinimoPagina(p.text);
+        // Acabou de falar: libera (mas nunca antes de um tempinho mínimo, caso a voz esteja desligada)
+        chamar('speak', p.text, { onEnd: () => {
+          const resta = Math.max(0, Math.min(3000, minimo / 2) - (Date.now() - inicio));
+          t.depois(resta, () => liberarPagina(n));
+        } });
+        // Se a voz não avisar o fim (foi interrompida ou falhou), libera depois do tempo de ouvir
+        t.depois(minimo + 2500, () => liberarPagina(n));
+      }
+
+      function paginaTravada() {
+        return exigeOuvir() && !ouvidas.has(pag);
+      }
+
+      function avisarTravado() {
+        const prox = root.querySelector('.kh-prox');
+        if (prox) {
+          prox.classList.remove('kx-nao');
+          void prox.offsetWidth;
+          prox.classList.add('kx-nao');
+        }
+        const dica = root.querySelector('.kh-dica-ouvir');
+        if (dica) {
+          dica.classList.add('kh-dica-mostra');
+          t.depois(2200, () => dica.classList.remove('kh-dica-mostra'));
+        }
+        vibrar(40);
+        tom(220, 120); // sem falar: não corta a história que está sendo lida
       }
 
       function desenhar() {
@@ -294,7 +353,8 @@
           </div>
           <div class="kh-controles">
             <button type="button" class="kh-btn kh-ant" aria-label="Página anterior" ${pag === 0 ? 'disabled' : ''}>◀</button>
-            <button type="button" class="kh-btn kh-prox${ultima ? ' kh-fim' : ''}" aria-label="${ultima ? 'Terminar a história' : 'Próxima página'}">${ultima ? '⭐' : '▶'}</button>
+            <button type="button" class="kh-btn kh-prox${ultima ? ' kh-fim' : ''}${exigeOuvir() && !ouvidas.has(pag) ? ' kh-travado' : ''}" aria-label="${ultima ? 'Terminar a história' : 'Próxima página'}">${ultima ? '⭐' : '▶'}</button>
+            <div class="kh-dica-ouvir" aria-live="polite">👂 Escute a página até o fim</div>
           </div>`;
 
         root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); ler(); });
@@ -337,7 +397,10 @@
           });
         }
         root.querySelector('.kh-ant').addEventListener('click', () => irPara(pag - 1));
-        root.querySelector('.kh-prox').addEventListener('click', () => (ultima ? terminar() : irPara(pag + 1)));
+        root.querySelector('.kh-prox').addEventListener('click', () => {
+          if (paginaTravada()) { avisarTravado(); return; }
+          if (ultima) terminar(); else irPara(pag + 1);
+        });
 
         // Arrastar o dedo para o lado também vira a página (sem disparar o toque no desenho)
         const folha = root.querySelector('.kh-pagina');
@@ -349,7 +412,7 @@
           x0 = null;
           if (Math.abs(dx) < 60) return;
           arrastou = true;
-          if (dx < 0 && !ultima) irPara(pag + 1);
+          if (dx < 0 && !ultima) { if (paginaTravada()) avisarTravado(); else irPara(pag + 1); }
           else if (dx > 0 && pag > 0) irPara(pag - 1);
         });
         folha.addEventListener('pointercancel', () => { x0 = null; arrastou = false; });
@@ -375,7 +438,7 @@
           estrelas: 2,
           fala: `Parabéns, ${nome}! Você ouviu a história todinha!${livro.moral ? ' A lição de hoje é: ' + livro.moral : ''}`,
           iconeRepetir: '🔁', textoRepetir: 'De novo',
-          aoRepetir: () => { pag = 0; desenhar(); },
+          aoRepetir: () => { pag = 0; ouvidas.clear(); avisarInicioLeitura(livro); desenhar(); },
           iconeSair: '📚', textoSair: 'Outra'
         });
       }

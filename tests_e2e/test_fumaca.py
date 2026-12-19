@@ -312,3 +312,64 @@ def test_10_pais_escolhem_youtube_ou_netflix(servidor, navegador):
     pp.wait_for_timeout(1500)
     assert botoes() == (["youtube", "netflix"], False)
     pp.close()
+
+
+def test_11_historia_so_passa_a_pagina_depois_de_ouvir(servidor, navegador):
+    """A criança não consegue pular a história: o ▶ só funciona depois que a Lumi lê a página."""
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+    pg.evaluate("KidGames.abrir('historias')")
+    pg.wait_for_selector(".kh-livro", timeout=10000)
+    pg.click(".kh-livro")
+    pg.wait_for_selector(".kh-prox", timeout=10000)
+    assert pg.evaluate("document.querySelector('.kh-prox').classList.contains('kh-travado')")
+    pg.click(".kh-prox")          # tentou pular
+    pg.click(".kh-prox")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("document.querySelector('.kh-progresso span.agora') === document.querySelector('.kh-progresso span')"), "pulou a página"
+    assert pg.evaluate("document.querySelector('.kh-dica-ouvir').classList.contains('kh-dica-mostra')")
+    # a Lumi terminou de ler (ou passou o tempo de ouvir): agora vai
+    pg.wait_for_function("!document.querySelector('.kh-prox').classList.contains('kh-travado')", timeout=30000)
+    pg.click(".kh-prox")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("[...document.querySelectorAll('.kh-progresso span')].indexOf(document.querySelector('.kh-progresso span.agora'))") == 1
+    # a página nova começa travada de novo
+    assert pg.evaluate("document.querySelector('.kh-prox').classList.contains('kh-travado')")
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()
+
+
+def test_12_desenho_dividido_entre_youtube_e_netflix(servidor, navegador):
+    """Painel > Cinema > Dividir: cada app fica com metade do tempo da liberação."""
+    pp = _pagina(navegador, servidor + "/pais", largura=1280, altura=900)
+    _entrar_painel(pp)
+    pp.evaluate("document.getElementById('adm-cine-divisao').value = 'dividir'; salvarConfiguracoesAdmin()")
+    pp.wait_for_timeout(1500)
+    pp.close()
+    estado = json.loads(urllib.request.urlopen(servidor + "/api/state", timeout=5).read().decode("utf-8"))
+    assert estado["config"]["cinema_divisao"] == "dividir"
+    _api(servidor, "/api/media/bonus", {"minutes": 20})
+    div = json.loads(urllib.request.urlopen(servidor + "/api/cinema/divisao", timeout=5).read().decode("utf-8"))
+    assert div["modo"] == "dividir" and sorted(div["permitidos"]) == ["netflix", "youtube"]
+    metade = div["restante_por_servico"]["youtube"]
+    assert metade == div["restante_por_servico"]["netflix"] > 0
+
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+    pg.evaluate("openCinemaStark()")
+    pg.wait_for_selector("#cinema-kid .cine-btn", timeout=10000)
+    assert pg.evaluate("document.querySelectorAll('#cinema-kid .cine-parte').length") == 2
+    res = pg.evaluate("""fetch('/api/cinema/escolher', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({servico:'youtube', outro_disponivel:true})}).then(r => r.json())""")
+    assert res["ok"] and res["remaining_sec"] == metade
+    tick = pg.evaluate("""fetch('/api/media/tick', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({seconds: 60})}).then(r => r.json())""")
+    assert tick["remaining_sec"] == metade - 60
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()
+    # volta ao padrão
+    pp = _pagina(navegador, servidor + "/pais", largura=1280, altura=900)
+    _entrar_painel(pp)
+    pp.evaluate("document.getElementById('adm-cine-divisao').value = 'livre'; salvarConfiguracoesAdmin()")
+    pp.wait_for_timeout(1500)
+    pp.close()
