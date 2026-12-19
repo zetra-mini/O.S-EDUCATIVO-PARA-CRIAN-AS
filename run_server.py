@@ -25,7 +25,7 @@ import time
 import urllib.parse
 from datetime import datetime
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Tuple
 
 from seguranca_aes import (
     SYNC_AAD_PADRAO,
@@ -993,6 +993,8 @@ def api_state(request: Request):
                 "youtube_url": brain.config.get("youtube_url", "https://www.youtubekids.com"),
                 "cinema_youtube": bool(brain.config.get("cinema_youtube", True)),
                 "cinema_netflix": bool(brain.config.get("cinema_netflix", True)),
+                "cinema_divisao": str(brain.config.get("cinema_divisao", "livre") or "livre"),
+                "leitura_exigir_ouvir": bool(brain.config.get("leitura_exigir_ouvir", True)),
                 "netflix_url": brain.config.get("netflix_url", "https://www.netflix.com/Kids"),
                 "geo_cidade": brain.config.get("geo_cidade", "São Paulo"),
                 "geo_estado": brain.config.get("geo_estado", "São Paulo"),
@@ -2024,6 +2026,8 @@ def api_config(request: Request):
         "youtube_url",
         "cinema_youtube",
         "cinema_netflix",
+        "cinema_divisao",
+        "leitura_exigir_ouvir",
         "picovoice_access_key",
         "geo_cidade",
         "geo_estado",
@@ -2083,7 +2087,10 @@ def api_config(request: Request):
         except (TypeError, ValueError):
             brain.config["child_age"] = 0
     # livro lido libera nova sessão: minutos (5–60) e máximo por dia (0–10)
-    for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario", "cinema_youtube", "cinema_netflix"):
+    if "cinema_divisao" in brain.config and brain.config["cinema_divisao"] not in media_mgr.MODOS_DIVISAO:
+        brain.config["cinema_divisao"] = "livre"
+    for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario", "cinema_youtube", "cinema_netflix",
+                       "leitura_exigir_ouvir"):
         if chave_bool in brain.config:
             v = brain.config[chave_bool]
             brain.config[chave_bool] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)
@@ -2133,10 +2140,52 @@ def api_config(request: Request):
 # ==============================================================================
 
 
+# Leitura de verdade: o livro só conta se ficou aberto o tempo de ouvir as páginas
+_LEITURAS_ABERTAS: Dict[str, Tuple[float, int]] = {}
+SEGUNDOS_MINIMOS_POR_PAGINA = 2
+
+
+@app.route("/api/book-started", methods=["POST"])
+def api_book_started(request: Request):
+    data = request.json or {}
+    b_id = str(data.get("book_id") or "livro_geral")[:120]
+    try:
+        paginas = max(1, min(60, int(data.get("paginas") or 1)))
+    except (TypeError, ValueError):
+        paginas = 1
+    _LEITURAS_ABERTAS[b_id] = (time.monotonic(), paginas)
+    if len(_LEITURAS_ABERTAS) > 50:
+        _LEITURAS_ABERTAS.pop(next(iter(_LEITURAS_ABERTAS)))
+    return json_response({"ok": True})
+
+
+def _leitura_foi_de_verdade(b_id: str) -> Tuple[bool, int]:
+    """(ok, segundos que faltam). Sem a opção ligada no painel, vale como antes."""
+    if not bool(brain.config.get("leitura_exigir_ouvir", True)):
+        return True, 0
+    aberta = _LEITURAS_ABERTAS.get(b_id)
+    if not aberta:
+        return False, 0
+    inicio, paginas = aberta
+    minimo = max(5, paginas * SEGUNDOS_MINIMOS_POR_PAGINA)
+    passou = time.monotonic() - inicio
+    return passou >= minimo, max(0, int(minimo - passou))
+
+
 @app.route("/api/book-finished", methods=["POST"])
 def api_book_finished(request: Request):
     data = request.json or {}
     b_id = data.get("book_id", "livro_geral")
+    ok_leitura, faltam = _leitura_foi_de_verdade(str(b_id)[:120])
+    if not ok_leitura:
+        return json_response({
+            "ok": False,
+            "motivo": "leitura_rapida",
+            "books_read_today": media_mgr.get_books_read_today(),
+            "mensagem": f"{brain.name}, vamos ouvir a história com calma, página por página!",
+            "faltam_seg": faltam,
+        })
+    _LEITURAS_ABERTAS.pop(str(b_id)[:120], None)
     count = media_mgr.record_book_read(b_id)
     token_mgr.creditar_fichas(3, f"Leitura de Livro: {b_id}", "MISSAO")
     token_mgr.creditar_estrela(1)
@@ -2324,7 +2373,9 @@ def api_media_tick(request: Request):
         secs = 0
     if secs:
         media_mgr.add_watched_seconds(secs)
-    perm = media_mgr.check_permission()
+        media_mgr.registrar_uso_servico(secs)
+    # dividir/alternar YouTube e Netflix: o cronômetro vê só o tempo do app em uso
+    perm = media_mgr.aplicar_divisao(media_mgr.check_permission())
     is_allowed = perm.get("allowed", False)
     rem = perm.get("remaining_sec", 0) if is_allowed else 0
     return json_response({
@@ -2335,6 +2386,21 @@ def api_media_tick(request: Request):
         "reason": perm.get("reason", ""),
         "message": perm.get("message", "")
     })
+
+
+@app.route("/api/cinema/divisao", methods=["GET"])
+def api_cinema_divisao(request: Request):
+    """Quais apps de desenho a criança pode escolher agora e quanto tempo cada um tem."""
+    return json_response({"ok": True, **media_mgr.divisao_cinema()})
+
+
+@app.route("/api/cinema/escolher", methods=["POST"])
+def api_cinema_escolher(request: Request):
+    data = request.json or {}
+    outro = data.get("outro_disponivel", True)
+    outro = outro if isinstance(outro, bool) else str(outro).lower() not in ("false", "0")
+    res = media_mgr.escolher_servico_cinema(str(data.get("servico") or ""), outro)
+    return json_response(res, status_code=200 if res.get("ok") else 409)
 
 
 @app.route("/api/media/bonus", methods=["POST"])

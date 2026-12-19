@@ -2924,8 +2924,19 @@
       }, true);
     }
 
+    // Só passa a página depois de ouvir (Painel > Leitura). Páginas já ouvidas deste livro:
+    let leituraHud = { bookIdx: -1, ouvidas: new Set() };
+
     function abrirLeitorDeLivro(bookIdx, pageIdx = 0) {
       const book = (appState.books && appState.books[bookIdx]) ? appState.books[bookIdx] : null;
+      leituraHud = { bookIdx, ouvidas: new Set() };
+      if (book) {
+        fetch('/api/book-started', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ book_id: book.id || 'livro_geral', paginas: (book.pages || []).length })
+        }).catch(() => {});
+      }
       const title = book ? `📖 ${book.title}` : '📖 HISTÓRIA MÁGICA';
       pushModalScreen(title, (body) => {
         openBookPage(body, bookIdx, pageIdx);
@@ -3179,8 +3190,22 @@
     function openBookPage(body, bookIdx, pageIdx) {
       const book = appState.books[bookIdx];
       const page = book.pages[pageIdx];
+      if (leituraHud.bookIdx !== bookIdx) leituraHud = { bookIdx, ouvidas: new Set() };
+      const exigeOuvir = !(appState.config && appState.config.leitura_exigir_ouvir === false);
+      const palavras = String(page.text || '').trim().split(/\s+/).filter(Boolean).length;
+      const minimoMs = Math.max(3000, Math.min(20000, palavras * 420));
+      const inicioPagina = Date.now();
+      const sessaoLeitura = leituraHud;
+      const liberarPagina = () => {
+        sessaoLeitura.ouvidas.add(pageIdx);
+        if (leituraHud !== sessaoLeitura) return;
+        const b = document.getElementById('btn-next') || document.getElementById('btn-finish');
+        if (b && b.dataset.pagina === String(pageIdx)) { b.style.opacity = '1'; b.style.filter = 'none'; }
+      };
+      const travada = () => exigeOuvir && !leituraHud.ouvidas.has(pageIdx);
       playTone(587, 100);
-      speak(page.text);
+      speak(page.text, { onEnd: () => setTimeout(liberarPagina, Math.max(0, Math.min(3000, minimoMs / 2) - (Date.now() - inicioPagina))) });
+      setTimeout(liberarPagina, minimoMs + 2500);
 
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -3252,13 +3277,28 @@
         else speak(page.tap_hint || 'Você tocou no desenho mágico!');
       };
 
+      const avisoTravado = (b) => {
+        playTone(220, 120); // sem falar: não corta a história
+        b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 });
+        const t = document.getElementById('subtitle-bar');
+        if (t) t.textContent = '👂 Escute a página até o fim';
+      };
+      const btnAvancar = document.getElementById('btn-next') || document.getElementById('btn-finish');
+      if (btnAvancar) {
+        btnAvancar.dataset.pagina = String(pageIdx);
+        if (travada()) { btnAvancar.style.opacity = '0.45'; btnAvancar.style.filter = 'grayscale(1)'; }
+      }
       if (pageIdx > 0) document.getElementById('btn-prev').onclick = () => openBookPage(body, bookIdx, pageIdx - 1);
       if (pageIdx < book.pages.length - 1) {
-        document.getElementById('btn-next').onclick = () => openBookPage(body, bookIdx, pageIdx + 1);
+        document.getElementById('btn-next').onclick = (e) => {
+          if (travada()) { avisoTravado(e.currentTarget); return; }
+          openBookPage(body, bookIdx, pageIdx + 1);
+        };
       } else {
         const btnFinish = document.getElementById('btn-finish');
         if (btnFinish) {
-          btnFinish.onclick = () => {
+          btnFinish.onclick = (e) => {
+            if (travada()) { avisoTravado(e.currentTarget); return; }
             concluirLivroComCelebracao(body, bookIdx);
           };
         }
@@ -6717,23 +6757,54 @@
         return;
       }
       const temNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
-      const mostrarYoutube = lib.youtube;
-      const mostrarNetflix = lib.netflix && (temNetflix || !mostrarYoutube);
+      let mostrarYoutube = lib.youtube;
+      let mostrarNetflix = lib.netflix && (temNetflix || !mostrarYoutube);
+      // Dividir / alternar entre os dois (Painel > Cinema): o Lumi da criança diz qual vale agora
+      const doisNoCelular = mostrarYoutube && mostrarNetflix;
+      cinemaOutroDisponivel = doisNoCelular;
+      let div = null;
+      if (doisNoCelular) {
+        try {
+          const rDiv = await fetch('/api/cinema/divisao');
+          div = await rDiv.json();
+        } catch (e) { div = null; }
+      }
+      if (!cinemaRoot()) return;
+      const dividido = !!(div && div.ok && div.modo && div.modo !== 'livre');
+      const tempoDe = {};
+      if (dividido) {
+        const perm2 = div.permitidos || [];
+        mostrarYoutube = mostrarYoutube && perm2.indexOf('youtube') >= 0;
+        mostrarNetflix = mostrarNetflix && perm2.indexOf('netflix') >= 0;
+        ['youtube', 'netflix'].forEach(k => { tempoDe[k] = Math.max(0, Number((div.restante_por_servico || {})[k] || 0)); });
+      }
+      if (!mostrarYoutube && !mostrarNetflix) {
+        // as duas partes acabaram (não deveria acontecer com tempo sobrando)
+        root.innerHTML = `
+          <div class="cine-bloqueio" id="cine-nenhum-servico">
+            <div class="cine-bloqueio-emoji">⏰</div>
+            <div class="cine-bloqueio-titulo">O desenho desta vez acabou</div>
+          </div>`;
+        return;
+      }
       const umSo = !(mostrarYoutube && mostrarNetflix);
+      const etiqueta = k => (dividido ? `<span class="cine-parte">${cinemaMinutos(tempoDe[k])}</span>` : '');
       root.innerHTML = `
         ${cinemaBarraHtml(rem, total)}
+        ${dividido && div.mensagem ? `<div class="cine-divisao-msg" id="cine-divisao-msg">${escHud(div.mensagem)}</div>` : ''}
         <div class="cine-opcoes${umSo ? ' cine-um' : ''}">
           ${mostrarYoutube ? `<button type="button" class="cine-btn cine-yt" data-servico="youtube">
-            <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>
+            <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>${etiqueta('youtube')}
           </button>` : ''}
           ${mostrarNetflix ? `<button type="button" class="cine-btn cine-nf" data-servico="netflix">
-            <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>
+            <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>${etiqueta('netflix')}
           </button>` : ''}
         </div>`;
       root.querySelectorAll('.cine-btn').forEach(b => {
         b.onclick = () => assistirCinema(b.dataset.servico, rem, total);
       });
-      if (opts.boasVindas) speak(`Oba, ${nome}! Hora do desenho! Você tem ${cinemaMinutos(rem)}. Escolha um.`);
+      if (dividido && opts.boasVindas && div.mensagem) speak(`Oba, ${nome}! Hora do desenho! ${div.mensagem}`);
+      else if (opts.boasVindas) speak(`Oba, ${nome}! Hora do desenho! Você tem ${cinemaMinutos(rem)}. Escolha um.`);
       else if (opts.voltou) speak(`Você voltou! Ainda tem ${cinemaMinutos(rem)} de desenho guardados.`);
       else if (opts.fala) speak(opts.fala);
     }
@@ -6796,7 +6867,9 @@
       return lib;
     }
 
-    function assistirCinema(servico, rem, total) {
+    let cinemaOutroDisponivel = true;
+
+    async function assistirCinema(servico, rem, total) {
       const root = cinemaRoot();
       if (!root || rem <= 0) return;
       const lib = cinemaServicosLiberados();
@@ -6810,6 +6883,27 @@
           return;
         }
       }
+      // O servidor confere a divisão (dividir/alternar) e devolve o tempo deste app
+      try {
+        const rEsc = await fetch('/api/cinema/escolher', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ servico, outro_disponivel: cinemaOutroDisponivel })
+        });
+        const dEsc = await rEsc.json();
+        if (dEsc && dEsc.ok === false) {
+          speak(dEsc.mensagem || 'Agora não dá para abrir este desenho.');
+          renderCinemaKid({ silencioso: true });
+          return;
+        }
+        if (dEsc && dEsc.ok && Number(dEsc.remaining_sec) > 0) rem = Math.min(rem, Number(dEsc.remaining_sec));
+      } catch (e) {}
+      const modoDiv = (appState.config && appState.config.cinema_divisao) || 'livre';
+      try {
+        if (window.AndroidOS && typeof window.AndroidOS.definirDivisaoCinema === 'function') {
+          window.AndroidOS.definirDivisaoCinema(modoDiv !== 'livre' && cinemaOutroDisponivel);
+        }
+      } catch (e) {}
       const s = CINEMA_SERVICOS[servico] || CINEMA_SERVICOS.youtube;
       playTone(660, 90);
 

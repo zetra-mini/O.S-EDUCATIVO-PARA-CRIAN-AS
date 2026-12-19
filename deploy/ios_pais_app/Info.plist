@@ -9,9 +9,9 @@
     <key>CFBundleName</key>
     <string>JARVIS Pais</string>
     <key>CFBundleShortVersionString</key>
-    <string>6.11.0</string>
+    <string>6.12.0</string>
     <key>CFBundleVersion</key>
-    <string>61100</string>
+    <string>61200</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>

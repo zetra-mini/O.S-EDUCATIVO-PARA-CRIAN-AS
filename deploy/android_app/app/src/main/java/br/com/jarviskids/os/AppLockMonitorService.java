@@ -229,6 +229,13 @@ public class AppLockMonitorService extends Service {
         netflixLiberado = netflix;
     }
 
+    // Liberação dividida: a criança não troca de app no meio da sessão
+    private static volatile boolean soAppDaSessaoCinema = false;
+
+    public static void definirSoAppDaSessaoCinema(boolean so) {
+        soAppDaSessaoCinema = so;
+    }
+
     public static boolean servicoCinemaLiberado(String pacote) {
         if ("com.netflix.mediaclient".equals(pacote)) return netflixLiberado;
         if ("com.google.android.apps.youtube.kids".equals(pacote)) return youtubeLiberado;
@@ -247,7 +254,11 @@ public class AppLockMonitorService extends Service {
             // Na hora do desenho a criança pode trocar entre YouTube Kids e Netflix, mas só os que os pais deixaram
             if (CinemaService.MODO_CINEMA.equals(CinemaService.getModoAtual())
                     && ("com.google.android.apps.youtube.kids".equals(pkg)
-                    || "com.netflix.mediaclient".equals(pkg))) return servicoCinemaLiberado(pkg);
+                    || "com.netflix.mediaclient".equals(pkg))) {
+                // Dividir/alternar (Painel > Cinema): nesta sessão só vale o app escolhido
+                if (soAppDaSessaoCinema) return pkg.equals(CinemaService.getPacoteAtual());
+                return servicoCinemaLiberado(pkg);
+            }
         }
         if (!pacoteSessaoLivre.isEmpty() && pacoteSessaoLivre.equals(pkg)) return true;
         // Durante um app/desenho liberado, as telas auxiliares (permissão, painel de jogos, voz) não tiram a criança do app

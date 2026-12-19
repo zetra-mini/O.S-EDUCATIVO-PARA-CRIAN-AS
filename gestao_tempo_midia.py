@@ -11,6 +11,7 @@ try:
 except Exception:
     tk = None
 import webbrowser
+from typing import Optional
 
 from banco_dados import db
 
@@ -47,6 +48,11 @@ class MediaTimeManager:
             self.db.executar_escrita(
                 "ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;"
             )
+        except Exception:
+            falha_ignorada()
+        try:
+            self.db.executar_escrita(
+                "CREATE TABLE IF NOT EXISTS divisao_cinema (data_iso TEXT PRIMARY KEY, estado_json TEXT NOT NULL DEFAULT '{}');")
         except Exception:
             falha_ignorada()
         for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao"):
@@ -247,6 +253,164 @@ class MediaTimeManager:
                     livros_desde_liberacao=int(usage.get("livros_desde_liberacao", 0)),
                     livros_proxima=self._livros_para_proxima(usage),
                     restante_seg=self._leitura_restante_seg(usage))
+
+    # ---- DIVISÃO DO DESENHO ENTRE YOUTUBE KIDS E NETFLIX (Painel > Cinema) ----
+    # "livre": a criança usa o que quiser · "dividir": metade do tempo de cada liberação para cada app
+    # "alternar": cada liberação vale um app só, revezando (ex.: YouTube, depois Netflix, depois YouTube)
+    # Uma "liberação" nova é percebida quando o ponto final do tempo (assistido + restante) cresce:
+    # tempo do dia, +15 dos pais ou tempo ganho lendo. Enquanto ela assiste esse ponto não muda.
+    SERVICOS_CINEMA = ("youtube", "netflix")
+    MODOS_DIVISAO = ("livre", "dividir", "alternar")
+
+    def _divisao_cfg(self) -> dict:
+        cfg = self.brain.config
+        modo = str(cfg.get("cinema_divisao", "livre") or "livre")
+        if modo not in self.MODOS_DIVISAO:
+            modo = "livre"
+        liberados = [s for s in self.SERVICOS_CINEMA if cfg.get(f"cinema_{s}", True) is not False]
+        return {"modo": modo, "liberados": liberados}
+
+    def _divisao_ler(self) -> dict:
+        hoje = self._today_key()
+        try:
+            row = self.db.consultar_um("SELECT estado_json FROM divisao_cinema WHERE data_iso = ?;", (hoje,))
+            st = json.loads(row["estado_json"]) if row else {}
+        except Exception:
+            st = {}
+        if not isinstance(st, dict):
+            st = {}
+        st.setdefault("fim", 0)
+        st.setdefault("quota", 0)
+        st.setdefault("uso", {})
+        st.setdefault("servico", "")       # app escolhido nesta liberação
+        st.setdefault("em_uso", "")        # app da sessão que está rodando (passa de uma liberação para outra)
+        st.setdefault("ultimo_servico", "")
+        st.setdefault("outro_disponivel", True)
+        return st
+
+    def _divisao_gravar(self, st: dict) -> None:
+        try:
+            self.db.executar_escrita(
+                "INSERT INTO divisao_cinema (data_iso, estado_json) VALUES (?, ?) "
+                "ON CONFLICT(data_iso) DO UPDATE SET estado_json = excluded.estado_json;",
+                (self._today_key(), json.dumps(st)),
+            )
+        except Exception:
+            falha_ignorada()
+
+    def _divisao_atualizar(self, perm: dict) -> dict:
+        """Percebe liberação nova e devolve o estado da divisão já atualizado (e gravado)."""
+        st = self._divisao_ler()
+        if not perm.get("allowed"):
+            return st
+        assistido = int(self._load_usage().get("seconds_watched", 0))
+        restante = max(0, int(perm.get("remaining_sec", 0) or 0))
+        fim = assistido + restante
+        if fim >= int(st["fim"]) + 60 or not st["quota"]:
+            # liberação nova: zera a divisão e lembra qual app foi o último
+            if st.get("servico"):
+                st["ultimo_servico"] = st["servico"]
+            st.update({"fim": fim, "quota": restante, "uso": {}, "servico": ""})
+            self._divisao_gravar(st)
+        elif fim < int(st["fim"]):
+            st["fim"] = fim
+            self._divisao_gravar(st)
+        return st
+
+    def divisao_cinema(self, perm: Optional[dict] = None) -> dict:
+        """Quais apps a criança pode escolher agora e quanto tempo cada um tem."""
+        perm = perm if perm is not None else self.check_permission()
+        cfgd = self._divisao_cfg()
+        modo, liberados = cfgd["modo"], cfgd["liberados"]
+        restante = max(0, int(perm.get("remaining_sec", 0) or 0)) if perm.get("allowed") else 0
+        st = self._divisao_atualizar(perm)
+        por_servico = {s: restante for s in liberados}
+        permitidos = list(liberados)
+        mensagem = ""
+        if modo != "livre" and len(liberados) == 2 and restante > 0:
+            if modo == "dividir":
+                metade = int(st["quota"]) // 2
+                for s in liberados:
+                    por_servico[s] = max(0, min(restante, metade - int(st["uso"].get(s, 0))))
+                permitidos = [s for s in liberados if por_servico[s] > 0]
+                if st.get("servico") and st["servico"] in permitidos and len(permitidos) == 2:
+                    mensagem = "O tempo é dividido: metade no YouTube Kids e metade na Netflix."
+            else:  # alternar
+                vez = st.get("servico") or ""
+                if not vez:
+                    ultimo = st.get("ultimo_servico") or ""
+                    vez = ("netflix" if ultimo == "youtube" else "youtube") if ultimo else ""
+                if vez:
+                    permitidos = [vez]
+                    mensagem = ("Desta vez é o YouTube Kids!" if vez == "youtube" else "Desta vez é a Netflix!")
+                    por_servico = {s: (restante if s == vez else 0) for s in liberados}
+        return {"modo": modo, "liberados": liberados, "permitidos": permitidos,
+                "restante_por_servico": por_servico, "servico_atual": st.get("servico") or "",
+                "mensagem": mensagem}
+
+    def escolher_servico_cinema(self, servico: str, outro_disponivel: bool = True) -> dict:
+        """A criança escolheu um app: confere se pode e devolve o tempo dele."""
+        servico = "netflix" if "netflix" in str(servico or "").lower() else "youtube"
+        perm = self.check_permission()
+        if not perm.get("allowed"):
+            return {"ok": False, "motivo": perm.get("reason", ""), "mensagem": perm.get("message", "")}
+        st = self._divisao_atualizar(perm)
+        st["outro_disponivel"] = bool(outro_disponivel)
+        cfgd = self._divisao_cfg()
+        # Sem o outro app no celular, dividir ou alternar não tem sentido: vale como livre
+        if not outro_disponivel and cfgd["modo"] != "livre":
+            st["servico"] = st["em_uso"] = servico
+            self._divisao_gravar(st)
+            return {"ok": True, "servico": servico, "remaining_sec": int(perm.get("remaining_sec", 0))}
+        info = self.divisao_cinema(perm)
+        if servico not in info["permitidos"]:
+            nome = "a Netflix" if servico == "netflix" else "o YouTube Kids"
+            if servico not in info["liberados"]:
+                msg = f"O papai e a mamãe não liberaram {nome}."
+            elif info["modo"] == "alternar":
+                msg = info["mensagem"] or f"Agora não é a vez de {nome}."
+            else:
+                msg = f"A parte de {nome} já acabou nesta vez."
+            return {"ok": False, "motivo": "servico_bloqueado", "mensagem": msg, "divisao": info}
+        st = self._divisao_ler()
+        st["servico"] = st["em_uso"] = servico
+        self._divisao_gravar(st)
+        return {"ok": True, "servico": servico, "remaining_sec": int(info["restante_por_servico"].get(servico, 0))}
+
+    def registrar_uso_servico(self, segundos: int) -> None:
+        """Conta os segundos assistidos no app escolhido (para a divisão)."""
+        if segundos <= 0:
+            return
+        st = self._divisao_ler()
+        serv = st.get("em_uso") or ""
+        if serv:
+            if not st.get("servico") and self._divisao_cfg()["modo"] != "alternar":
+                st["servico"] = serv   # continuou assistindo depois de uma liberação nova
+            st["uso"][serv] = int(st["uso"].get(serv, 0)) + int(segundos)
+            self._divisao_gravar(st)
+
+    def aplicar_divisao(self, perm: dict) -> dict:
+        """Limita o tempo restante ao do app em uso (usado pelo cronômetro do cinema)."""
+        if not perm.get("allowed"):
+            return perm
+        cfgd = self._divisao_cfg()
+        if cfgd["modo"] == "livre" or len(cfgd["liberados"]) < 2:
+            return perm
+        st = self._divisao_atualizar(perm)
+        serv = st.get("em_uso") or ""
+        if not serv or not st.get("outro_disponivel", True):
+            return perm
+        info = self.divisao_cinema(perm)
+        rest = int(info["restante_por_servico"].get(serv, 0))
+        novo = dict(perm)
+        novo["remaining_sec"] = rest
+        if rest <= 0:
+            outro = "netflix" if serv == "youtube" else "youtube"
+            nome_outro = "na Netflix" if outro == "netflix" else "no YouTube Kids"
+            novo.update({"allowed": False, "reason": "servico_esgotado",
+                         "message": (f"{self.brain.name}, a parte deste desenho acabou! "
+                                     + (f"Agora dá para assistir {nome_outro}." if outro in info["permitidos"] else ""))})
+        return novo
 
     def get_books_read_today(self) -> int:
         return int(self._load_usage().get("books_read", 0))

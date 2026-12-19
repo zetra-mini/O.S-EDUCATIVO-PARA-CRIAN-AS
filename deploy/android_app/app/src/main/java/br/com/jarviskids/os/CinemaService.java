@@ -63,6 +63,7 @@ public class CinemaService extends Service {
     private static volatile String eventoPendente = null;
     private static volatile String modoAtual = MODO_CINEMA;
     private static volatile String pacoteAtual = "";
+    private boolean soAcabouEsteApp = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
@@ -228,6 +229,8 @@ public class CinemaService extends Service {
         if (!contando) return;
         if (r != null) {
             restante = r.optBoolean("allowed", true) ? Math.max(0, r.optInt("remaining_sec", restante - passou)) : 0;
+            // "servico_esgotado": acabou só a parte deste app (Painel > Cinema > Dividir/Alternar)
+            soAcabouEsteApp = "servico_esgotado".equals(r.optString("reason", ""));
         } else {
             restante = Math.max(0, restante - passou);   // sem servidor: conta aqui mesmo
         }
@@ -259,6 +262,9 @@ public class CinemaService extends Service {
         if (MODO_APP.equals(modo)) {
             falar(Idioma.t(this, "O tempo no " + nome + " acabou! Vamos voltar para o Lumi.",
                     "Time's up on " + nome + "! Let's go back to Lumi.", "¡Se acabó el tiempo en " + nome + "! Volvamos a Lumi."));
+        } else if (soAcabouEsteApp) {
+            falar(Idioma.t(this, "A parte do " + nome + " acabou! Vamos voltar para o Lumi.",
+                    nome + " time is over! Let's go back to Lumi.", "¡Se acabó la parte de " + nome + "! Volvamos a Lumi."));
         } else {
             falar(Idioma.t(this, "O desenho acabou! Vamos voltar para o Lumi.",
                     "Cartoon time is over! Let's go back to Lumi.", "¡Se acabaron los dibujos! Volvamos a Lumi."));
