@@ -2350,6 +2350,16 @@ def api_admin_apagar_tudo(request: Request):
     except Exception:
         falha_ignorada()
     _LEITURAS_ABERTAS.clear()
+    REMOTE_STATE.update({
+        "paused": False,
+        "night_mode": False,
+        "sos_action": None,
+        "alarme": None,
+        "ultimo_tipo_alarme": None,
+        "ultimo_alarme_concluido": None,
+        "ultimo_recado_visto": None,
+        "alerta_overlay": None,
+    })
     logger.info("Pais apagaram todos os dados do Lumi (%d tabelas).", len(res.get("tabelas") or []))
     return json_response({"ok": True, "mensagem": "Todos os dados foram apagados. O Lumi vai recomeçar do zero."})
 

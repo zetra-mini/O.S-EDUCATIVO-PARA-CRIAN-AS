@@ -170,6 +170,7 @@ def apagar_tudo(db_path: str, pastas_extras: Optional[List[str]] = None,
 
     apagadas: List[str] = []
     with sqlite3.connect(db_path) as conn:
+        conn.execute("PRAGMA foreign_keys = OFF")
         for (nome,) in conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
             conn.execute(f'DELETE FROM "{nome}"')
@@ -179,6 +180,7 @@ def apagar_tudo(db_path: str, pastas_extras: Optional[List[str]] = None,
         except sqlite3.Error:
             pass
         conn.commit()
+        conn.execute("PRAGMA foreign_keys = ON")
     try:
         with sqlite3.connect(db_path) as conn:
             conn.execute("VACUUM")  # não deixa os dados apagados sobrando dentro do arquivo

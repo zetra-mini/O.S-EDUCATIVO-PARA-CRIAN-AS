@@ -1043,6 +1043,11 @@
 
       <div id="admin-provider-box" style="background:#071120; border:1px solid #1e293b; border-radius:14px; padding:16px; margin-top:14px;"></div>
 
+      <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.84rem; color:#cbd5e1; margin-top:12px; background:#071120; border:1px solid #1e293b; border-radius:10px; padding:10px 12px;">
+        <input type="checkbox" id="adm-ia-consentimento" style="width:18px; height:18px; flex:0 0 auto; margin-top:2px;" onchange="alternarConsentimentoIaNuvem(this.checked)" />
+        <span>🔒 <b>Consentimento de IA na internet:</b> autorizo enviar perguntas de texto ao provedor externo escolhido acima (sem o nome real da criança). Desmarque a qualquer momento para usar <b>somente a IA 100% local do aparelho</b>.</span>
+      </label>
+
       <div id="admin-ai-status" style="display:none; padding:12px; border-radius:10px; font-weight:800; font-size:0.95rem; margin-top:12px;"></div>
     </div>
 
@@ -2041,7 +2046,7 @@
         O Lumi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <a class="btn btn-secondary" style="flex:1; min-width:150px; text-align:center; text-decoration:none;" href="/privacidade">📄 Política de privacidade</a>
+        <a class="btn btn-secondary" style="flex:1; min-width:150px; text-align:center; text-decoration:none;" href="/privacidade" onclick="return abrirPoliticaPrivacidadeAdmin(event)">📄 Política de privacidade</a>
         <button type="button" class="btn btn-danger" style="flex:1; min-width:150px;" id="adm-apagar-tudo" onclick="apagarTodosOsDadosLumi()">🗑️ Apagar todos os dados</button>
       </div>
       <div id="adm-privacidade-status" style="font-size:0.85rem; margin-top:6px;"></div>
@@ -2615,6 +2620,8 @@
         if (podeAtualizar(chkOuvir)) chkOuvir.checked = adminConfig.leitura_exigir_ouvir !== false;
         const selDiv = document.getElementById('adm-cine-divisao');
         if (podeAtualizar(selDiv)) selDiv.value = adminConfig.cinema_divisao || 'livre';
+        const chkIaCons = document.getElementById('adm-ia-consentimento');
+        if (chkIaCons) chkIaCons.checked = !!adminConfig.ia_nuvem_consentimento;
         const chkFora = document.getElementById('adm-leitura-fora');
         if (podeAtualizar(chkFora)) chkFora.checked = adminConfig.leitura_fora_do_horario !== false;
         const selLivMax = document.getElementById('adm-leitura-livros-max');
@@ -3060,6 +3067,8 @@
           return;
         }
         payload.ia_nuvem_consentimento = true;
+        const chkCons = document.getElementById('adm-ia-consentimento');
+        if (chkCons) chkCons.checked = true;
       }
       sBox.style.display = 'block';
       sBox.style.background = '#1e293b';
@@ -3780,6 +3789,38 @@
     }
 
     // Apaga tudo o que o Lumi guardou neste aparelho (Google Play / LGPD). Pede para digitar APAGAR.
+    function abrirPoliticaPrivacidadeAdmin(ev) {
+      if (window.location.protocol === 'file:') {
+        if (ev) ev.preventDefault();
+        if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.abrirPoliticaPrivacidade === 'function') {
+          window.JarvisPaisBridge.abrirPoliticaPrivacidade();
+        } else {
+          window.open('https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md', '_blank', 'noopener');
+        }
+        return false;
+      }
+      return true;
+    }
+
+    async function alternarConsentimentoIaNuvem(aceito) {
+      try {
+        const payload = { ia_nuvem_consentimento: !!aceito };
+        if (!aceito && ['gemini', 'openai', 'groq', 'opencode'].indexOf(adminConfig.active_provider) >= 0) {
+          payload.active_provider = 'llama_local';
+        }
+        const r = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          adminConfig = Object.assign({}, adminConfig, d.config || payload);
+          showToast(aceito ? '✅ Consentimento de IA na internet ativado.' : '🔒 Revogado! Usando somente IA 100% local no aparelho.');
+        }
+      } catch (e) {}
+    }
+
     async function apagarTodosOsDadosLumi() {
       const st = document.getElementById('adm-privacidade-status');
       const txt = prompt('Isto apaga moedas, missões, loja, histórias lidas, recados, configurações, chaves de IA e o PIN deste aparelho. Não dá para desfazer.\n\nSe quiser guardar antes, use "Exportar dados".\n\nDigite APAGAR para confirmar:');

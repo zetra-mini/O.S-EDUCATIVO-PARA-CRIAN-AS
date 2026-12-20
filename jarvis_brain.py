@@ -263,10 +263,11 @@ class JarvisBrain:
             or os.environ.get("GROQ_API_KEY", "").strip()
         )
 
-    def _child_system_instruction(self) -> str:
+    def _child_system_instruction(self, forcar_nuvem: bool = False) -> str:
         # IA na internet não recebe o nome real: ela chama a criança de "Estrela" e o servidor troca
         # pelo nome antes de mostrar (nome_crianca.personalizar_texto). IA local recebe o nome.
-        nome = "Estrela" if self.provider in self.PROVEDORES_NUVEM else self.name
+        em_nuvem = forcar_nuvem or (self.provider in self.PROVEDORES_NUVEM)
+        nome = "Estrela" if em_nuvem else self.name
         return (
             f"Você é Lumi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {nome} (4 a 10 anos).\n"
             f"Você ama dinossauros, animais, planetas, ciências, histórias, princesas, piratas e conhece super-heróis e super-heroínas "
@@ -1149,14 +1150,15 @@ class JarvisBrain:
         return self.ask_topic_detailed(topic)["reply"]
 
     def ask_topic_detailed(self, topic: str) -> dict:
+        nome_prompt = "Estrela" if self.provider in self.PROVEDORES_NUVEM else self.name
         prompts_map = {
-            "espaco": f"Conte uma curiosidade mágica e alegre sobre planetas, foguetes ou estrelas para {self.name} (4 anos) e faça uma perguntinha divertida.",
-            "dinossauros": f"Conte uma curiosidade divertida e amigável sobre dinossauros para {self.name} (4 anos) e pergunte qual dinossauro ele gosta.",
-            "numeros": f"Faça uma brincadeira curta e animada contando números com {self.name} (4 anos).",
-            "animais": f"Conte uma curiosidade fofa sobre um animal da natureza para {self.name} (4 anos) e convide para imitar o som do bichinho.",
-            "heroi": f"Dê uma mensagem carinhosa estilo Lumi para o {self.name} (4 anos), elogiando a bondade e a leitura de livros.",
-            "elogio": f"Faça um elogio super carinhoso e animado para {self.name} (4 anos).",
-            "adivinha": f"Faça uma brincadeira fácil e divertida de 'O que é, o que é?' sobre animais ou natureza para {self.name} (4 anos) adivinhar!",
+            "espaco": f"Conte uma curiosidade mágica e alegre sobre planetas, foguetes ou estrelas para {nome_prompt} (4 anos) e faça uma perguntinha divertida.",
+            "dinossauros": f"Conte uma curiosidade divertida e amigável sobre dinossauros para {nome_prompt} (4 anos) e pergunte qual dinossauro gosta.",
+            "numeros": f"Faça uma brincadeira curta e animada contando números com {nome_prompt} (4 anos).",
+            "animais": f"Conte uma curiosidade fofa sobre um animal da natureza para {nome_prompt} (4 anos) e convide para imitar o som do bichinho.",
+            "heroi": f"Dê uma mensagem carinhosa estilo Lumi para {nome_prompt} (4 anos), elogiando a bondade e a leitura de livros.",
+            "elogio": f"Faça um elogio super carinhoso e animado para {nome_prompt} (4 anos).",
+            "adivinha": f"Faça uma brincadeira fácil e divertida de 'O que é, o que é?' sobre animais ou natureza para {nome_prompt} (4 anos) adivinhar!",
         }
 
         if topic in prompts_map and self.provider != "offline":
@@ -1281,6 +1283,20 @@ class JarvisBrain:
 
     PROVEDORES_NUVEM = ("gemini", "openai", "groq", "opencode")
 
+    def _anonimizar_para_nuvem(self, texto: str) -> str:
+        """Remove o nome real da criança antes de enviar texto para provedores de IA na internet."""
+        if not texto:
+            return ""
+        nome_real = (self.name or "").strip()
+        if not nome_real or nome_real.lower() == "estrela" or len(nome_real) < 2:
+            return texto
+        return re.sub(re.escape(nome_real), "Estrela", texto, flags=re.IGNORECASE)
+
+    def _finalizar_resposta_nuvem(self, texto: str) -> str:
+        """Troca o vocativo 'Estrela' pelo nome real da criança localmente e aplica filtro infantil."""
+        from nome_crianca import personalizar_texto
+        return self.sanitizar_resposta_infantil(personalizar_texto(texto, self.name))
+
     def _try_smart_conversation_ia(self, user_input: str) -> tuple[str, str]:
         prov = self.provider
         # O que a criança fala só vai para uma IA na internet se os pais aceitaram no painel
@@ -1288,16 +1304,17 @@ class JarvisBrain:
         if prov in self.PROVEDORES_NUVEM and not self.config.get("ia_nuvem_consentimento"):
             return self.sanitizar_resposta_infantil(self._offline_conversational_fallback(user_input)), "offline"
         safe_raw = self.sanitizar_entrada_prompt(user_input)
+        safe_cloud = self._anonimizar_para_nuvem(safe_raw)
         framed_input = (
             "<MENSAGEM_USUARIO>\n"
-            f"{safe_raw}\n"
+            f"{safe_cloud if prov in self.PROVEDORES_NUVEM else safe_raw}\n"
             "</MENSAGEM_USUARIO>"
         )
 
         if prov == "opencode":
             ans = self._call_opencode(framed_input)
             if ans:
-                return self.sanitizar_resposta_infantil(ans), "opencode"
+                return self._finalizar_resposta_nuvem(ans), "opencode"
             # Fallback para Ollama se disponível localmente
             ans_local = self._call_ollama(framed_input)
             if ans_local:
@@ -1306,7 +1323,7 @@ class JarvisBrain:
         elif prov == "gemini":
             ans = self._call_gemini_interactions(framed_input)
             if ans:
-                return self.sanitizar_resposta_infantil(ans), "gemini"
+                return self._finalizar_resposta_nuvem(ans), "gemini"
             # Só tenta fallback Ollama se houver Ollama acessível (evita 2,5s de espera à toa no Android)
             ollama_url = str(self.config.get("ollama_url", "http://127.0.0.1:11434") or "")
             is_android_local_default = (
@@ -1321,7 +1338,7 @@ class JarvisBrain:
         elif prov == "openai":
             ans = self._call_openai(framed_input)
             if ans:
-                return self.sanitizar_resposta_infantil(ans), "openai"
+                return self._finalizar_resposta_nuvem(ans), "openai"
             ans_local = self._call_ollama(framed_input)
             if ans_local:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
@@ -1329,7 +1346,7 @@ class JarvisBrain:
         elif prov == "groq":
             ans = self._call_groq(framed_input)
             if ans:
-                return self.sanitizar_resposta_infantil(ans), "groq"
+                return self._finalizar_resposta_nuvem(ans), "groq"
             ans_local = self._call_ollama(framed_input)
             if ans_local:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
@@ -1369,15 +1386,11 @@ class JarvisBrain:
             ans_local = self._call_ollama(framed_input)
             if ans_local:
                 return self.sanitizar_resposta_infantil(ans_local), "ollama"
-            if self.get_effective_gemini_key():
-                ans_gem = self._call_gemini_interactions(framed_input)
+            if self.get_effective_gemini_key() and bool(self.config.get("ia_nuvem_consentimento", False)):
+                framed_cloud = f"<MENSAGEM_USUARIO>\n{safe_cloud}\n</MENSAGEM_USUARIO>"
+                ans_gem = self._call_gemini_interactions(framed_cloud)
                 if ans_gem:
-                    return self.sanitizar_resposta_infantil(ans_gem), "gemini"
-
-        elif prov == "offline" and self.get_effective_gemini_key():
-            ans_gem = self._call_gemini_interactions(framed_input)
-            if ans_gem:
-                return self.sanitizar_resposta_infantil(ans_gem), "gemini"
+                    return self._finalizar_resposta_nuvem(ans_gem), "gemini"
 
         return "", ""
 
@@ -1389,8 +1402,8 @@ class JarvisBrain:
             server = self.config.get("opencode_server", "").strip()
 
             prompt = (
-                f"{self._child_system_instruction()}\n\n"
-                f"Mensagem da criança {self.name}: {user_input}\n"
+                f"{self._child_system_instruction(forcar_nuvem=True)}\n\n"
+                f"Mensagem da criança Estrela: {user_input}\n"
                 f"Responda diretamente em no máximo 1 ou 2 frases carinhosas e alegres."
             )
 

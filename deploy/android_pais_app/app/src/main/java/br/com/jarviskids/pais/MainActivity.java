@@ -618,6 +618,28 @@ public class MainActivity extends Activity {
             if (playBilling == null) return;
             mainHandler.post(() -> playBilling.abrirGerenciamentoPlayStore(MainActivity.this));
         }
+
+        @JavascriptInterface
+        public void abrirModoDemonstracao() {
+            mainHandler.post(() -> {
+                mostrandoSeletor = true;
+                lblSubtitulo.setText(Idioma.t(MainActivity.this, "Modo Demonstracao", "Demo Mode", "Modo Demostración"));
+                webView.loadDataWithBaseURL("https://lumi.demo.local/",
+                        DemoEPrivacidadePais.construirHtmlDemonstracao(MainActivity.this),
+                        "text/html", "UTF-8", null);
+            });
+        }
+
+        @JavascriptInterface
+        public void abrirPoliticaPrivacidade() {
+            mainHandler.post(() -> {
+                mostrandoSeletor = true;
+                lblSubtitulo.setText(Idioma.t(MainActivity.this, "Politica de Privacidade", "Privacy Policy", "Política de Privacidad"));
+                webView.loadDataWithBaseURL("https://lumi.demo.local/",
+                        DemoEPrivacidadePais.construirHtmlPrivacidade(MainActivity.this),
+                        "text/html", "UTF-8", null);
+            });
+        }
     }
 
     /** Textos da tela de escolher o aparelho (pt -> idioma escolhido). Em português: vazio. */
@@ -665,6 +687,12 @@ public class MainActivity extends Activity {
                         "Check that the child's device is on the same Wi-Fi (or if its IP changed) and tap below to search again.",
                         "Revisa que el dispositivo del niño esté en el mismo Wi-Fi (o si cambió de IP) y toca abajo para buscar de nuevo."},
                 {"🌐 Tentar Link Remoto (4G)", "🌐 Try Remote Link (4G)", "🌐 Probar Enlace Remoto (4G)"},
+                {"🧪 Demonstracao & Privacidade", "🧪 Demo & Privacy", "🧪 Demostración y Privacidad"},
+                {"Quer conhecer o painel antes de instalar no celular da crianca?",
+                        "Want to explore the panel before installing on your child's phone?",
+                        "¿Quieres explorar el panel antes de instalarlo en el teléfono del niño?"},
+                {"🧪 Ver Painel de Demonstracao", "🧪 Open Demo Panel", "🧪 Ver Panel de Demostración"},
+                {"📄 Politica de Privacidade", "📄 Privacy Policy", "📄 Política de Privacidad"},
         };
         for (String[] l : linhas) {
             try {
@@ -721,6 +749,12 @@ public class MainActivity extends Activity {
                 + "<div class='card'>"
                 + "  <div class='title'>🔔 Notificacoes em Tempo Real</div>"
                 + "  <div id='notif-status'></div>"
+                + "</div>"
+                + "<div class='card'>"
+                + "  <div class='title'>🧪 Demonstracao & Privacidade</div>"
+                + "  <p class='muted'>Quer conhecer o painel antes de instalar no celular da crianca?</p>"
+                + "  <button class='btn btn-pri' style='margin-bottom:8px;' onclick='JarvisPaisBridge.abrirModoDemonstracao()'>🧪 Ver Painel de Demonstracao</button>"
+                + "  <button class='btn' style='background:#334155;' onclick='JarvisPaisBridge.abrirPoliticaPrivacidade()'>📄 Politica de Privacidade</button>"
                 + "</div>"
                 + "<script>"
                 + "var L=" + mapaTraducaoSeletor().toString() + ";"

@@ -14,7 +14,7 @@ android {
         applicationId "br.com.lumikids.pais"
         minSdk 24
         targetSdk 36
-        versionCode 61300
+        versionCode 61301
         versionName resolvedVersionName
     }
 
@@ -50,3 +50,11 @@ android {
 dependencies {
     implementation 'com.android.billingclient:billing:7.1.1'
 }
+
+// Empacota a Política de Privacidade dentro dos assets do Lumi Pais para abrir 100% sem internet
+def polPaisOrigem = file("../../../docs/privacidade-lumi-pais.md")
+tasks.register("copiarPoliticaPais", Copy) {
+    from polPaisOrigem
+    into file("src/main/assets")
+}
+preBuild.dependsOn("copiarPoliticaPais")

@@ -215,18 +215,20 @@ class Tradutor:
     def _chamar_ia(self, prompt: str) -> str:
         b = self.brain
         tentativas = []
-        try:
-            k = b.get_effective_gemini_key()
-            if k:
-                tentativas.append(("gemini", k))
-            k = b.get_effective_openai_key()
-            if k:
-                tentativas.append(("openai", k))
-            k = b.get_effective_groq_key()
-            if k:
-                tentativas.append(("groq", k))
-        except Exception:
-            falha_ignorada()
+        # Só envia textos para IA na internet se os pais deram consentimento explícito no painel
+        if bool((getattr(b, "config", None) or {}).get("ia_nuvem_consentimento", False)):
+            try:
+                k = b.get_effective_gemini_key()
+                if k:
+                    tentativas.append(("gemini", k))
+                k = b.get_effective_openai_key()
+                if k:
+                    tentativas.append(("openai", k))
+                k = b.get_effective_groq_key()
+                if k:
+                    tentativas.append(("groq", k))
+            except Exception:
+                falha_ignorada()
         for prov, key in tentativas:
             try:
                 if prov == "gemini":

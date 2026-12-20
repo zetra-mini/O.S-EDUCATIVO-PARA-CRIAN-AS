@@ -107,3 +107,61 @@ def test_sem_permissao_de_fotos():
         txt = (RAIZ / m).read_text(encoding="utf-8")
         for perm in ("READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE", "READ_MEDIA_VIDEO", "MANAGE_EXTERNAL_STORAGE"):
             assert perm not in txt, (m, perm)
+
+
+def test_blindagem_completa_consentimento_nome_revogacao_e_demo_pais():
+    import idiomas
+    import jarvis_brain
+
+    b = jarvis_brain.JarvisBrain()
+    cfg = dict(b.config)
+    try:
+        # 1. ask_topic_detailed e entrada com nome real nunca enviam o nome para a nuvem e personalizam na volta
+        captured_prompts = []
+        b.config.update({
+            "child_name": "Miguel",
+            "active_provider": "gemini",
+            "gemini_api_key": "x" * 39,
+            "ia_nuvem_consentimento": True,
+        })
+        b._call_gemini_interactions = lambda p, *a, **k: (captured_prompts.append(p) or "Olá, Estrela! O Sol é gigante!")
+        res_topico = b.ask_topic_detailed("espaco")
+        assert "Miguel" in res_topico["reply"]
+        assert all("Miguel" not in p for p in captured_prompts)
+
+        captured_prompts.clear()
+        ans_custom = b.ask_custom("Oi Lumi, eu sou o Miguel!")
+        assert "Miguel" in ans_custom
+        assert all("Miguel" not in p for p in captured_prompts)
+
+        # 2. Modo 'ollama' (sem servidor local) e modo 'offline' NUNCA vazam para Gemini sem consentimento
+        captured_prompts.clear()
+        b._call_ollama = lambda *a, **k: ""
+        b.config.update({"active_provider": "ollama", "ia_nuvem_consentimento": False})
+        b._try_smart_conversation_ia("teste sem consentimento")
+        assert not captured_prompts
+
+        b.config.update({"active_provider": "offline", "ia_nuvem_consentimento": True})
+        b._try_smart_conversation_ia("teste modo offline estrito")
+        assert not captured_prompts
+
+        # 3. idiomas.py respeita ia_nuvem_consentimento == False (não tenta nuvem)
+        b.config.update({"ia_nuvem_consentimento": False, "llama_local_url": "http://127.0.0.1:1/v1/chat/completions"})
+        trad = idiomas.Tradutor(None, b)
+        assert trad._chamar_ia('["Olá"]') == ""
+    finally:
+        b.config.clear()
+        b.config.update(cfg)
+
+    # 4. Revogação LGPD no painel e Modo Demonstração + Política offline no Lumi Pais
+    painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert 'id="adm-ia-consentimento"' in painel
+    assert "alternarConsentimentoIaNuvem" in painel
+    assert "abrirPoliticaPrivacidadeAdmin" in painel
+
+    demo_java = (RAIZ / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/DemoEPrivacidadePais.java").read_text(encoding="utf-8")
+    assert "construirHtmlDemonstracao" in demo_java and "construirHtmlPrivacidade" in demo_java
+    main_pais = (RAIZ / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/MainActivity.java").read_text(encoding="utf-8")
+    assert "abrirModoDemonstracao" in main_pais and "abrirPoliticaPrivacidade" in main_pais
+    gradle_pais = (RAIZ / "deploy/android_pais_app/app/build.gradle").read_text(encoding="utf-8")
+    assert "copiarPoliticaPais" in gradle_pais

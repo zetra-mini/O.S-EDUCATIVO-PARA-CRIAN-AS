@@ -35,9 +35,9 @@ Guarde as respostas: no pedido de acesso à Produção a Google pergunta o que v
 O Lumi **não tem login, conta nem código por e-mail**. Em *Conteúdo do app → Acesso ao app*, marque que **há partes restritas** e escreva:
 
 > **Lumi Kids:** abra o app, siga a tela de boas-vindas (nome, idade, idioma). O Painel dos Pais fica no ícone de cadeado e usa o PIN **1234** (padrão de fábrica, a família troca depois).
-> **Lumi Pais:** é o controle remoto do Lumi Kids. Instale o Lumi Kids em outro celular na mesma rede Wi-Fi, abra o Lumi Pais e toque em "Procurar aparelho". PIN **1234**.
+> **Lumi Pais:** é o controle remoto do Lumi Kids. Para testar imediatamente sem um segundo celular, toque em **"🧪 Ver Painel de Demonstração"** na tela inicial. Para controle real, instale o Lumi Kids em outro celular na mesma rede Wi-Fi, toque em "Buscar Aparelhos no Wi-Fi" e use o PIN **1234**.
 
-⚠️ O Lumi Pais **não mostra nada sem um Lumi Kids na mesma rede**. Se o revisor não instalar o Lumi Kids, ele pode reprovar por "o app não funciona". Para não depender disso, o ideal é criar um **modo demonstração** no Lumi Pais (ainda não feito).
+✅ O **Lumi Pais** agora já traz **Modo Demonstração interativo offline** e **Política de Privacidade offline** direto na tela inicial — funciona na revisão da Google Play mesmo sem um segundo celular na rede.
 
 ### 6. Fecha no celular barato 👤 ⚠️
 - O Lumi Kids roda em **Android 7 ou mais novo** (minSdk 24) e só em celulares **64 bits** (arm64). Celulares 32 bits (Android Go) nem conseguem instalar. Isso não é reprovação, só menos celulares.
