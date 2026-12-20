@@ -54,6 +54,7 @@ DEFAULT_CONFIG = {
     "opencode_server": "",
     "opencode_cli_path": "opencode",
     "gemini_api_key": "",
+    "ia_nuvem_consentimento": False,
     "gemini_model": "gemini-2.5-flash",
     "openai_api_key": "",
     "openai_model": "gpt-4o-mini",
@@ -263,8 +264,11 @@ class JarvisBrain:
         )
 
     def _child_system_instruction(self) -> str:
+        # IA na internet não recebe o nome real: ela chama a criança de "Estrela" e o servidor troca
+        # pelo nome antes de mostrar (nome_crianca.personalizar_texto). IA local recebe o nome.
+        nome = "Estrela" if self.provider in self.PROVEDORES_NUVEM else self.name
         return (
-            f"Você é Lumi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {self.name} (4 a 10 anos).\n"
+            f"Você é Lumi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {nome} (4 a 10 anos).\n"
             f"Você ama dinossauros, animais, planetas, ciências, histórias, princesas, piratas e conhece super-heróis e super-heroínas "
             f"(Homem-Aranha, Mulher-Maravilha, Batman, Capitã Marvel, Hulk, Mulher-Aranha, Flash, Super-Homem).\n"
             f"REGRAS OBRIGATÓRIAS:\n"
@@ -1275,8 +1279,14 @@ class JarvisBrain:
                 falha_ignorada()
         return ans, engine
 
+    PROVEDORES_NUVEM = ("gemini", "openai", "groq", "opencode")
+
     def _try_smart_conversation_ia(self, user_input: str) -> tuple[str, str]:
         prov = self.provider
+        # O que a criança fala só vai para uma IA na internet se os pais aceitaram no painel
+        # (Google Play: dados de crianças enviados a terceiros precisam de aviso e consentimento)
+        if prov in self.PROVEDORES_NUVEM and not self.config.get("ia_nuvem_consentimento"):
+            return self.sanitizar_resposta_infantil(self._offline_conversational_fallback(user_input)), "offline"
         safe_raw = self.sanitizar_entrada_prompt(user_input)
         framed_input = (
             "<MENSAGEM_USUARIO>\n"

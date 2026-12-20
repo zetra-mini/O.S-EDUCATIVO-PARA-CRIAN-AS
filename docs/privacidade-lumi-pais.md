@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumi Pais
 
-Última atualização: 9 de dezembro de 2026
+Última atualização: 20 de dezembro de 2026
 
 O **Lumi Pais** (pacote `br.com.lumikids.pais`) é o aplicativo de controle dos pais do **Lumi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular, o aparelho da criança onde o Lumi Kids está instalado.
 
@@ -17,6 +17,7 @@ O **Lumi Pais** (pacote `br.com.lumikids.pais`) é o aplicativo de controle dos 
 3. **Fotos que você escolher**: quando você adiciona um prêmio na loja com foto, a imagem escolhida é enviada apenas para o aparelho Lumi Kids da família.
 4. **Notificações**: o aplicativo consulta periodicamente os alertas do aparelho da criança (por exemplo, um pedido de compra na loja ou uma tentativa de abrir as Configurações) e mostra notificações no seu celular. Essa consulta usa criptografia AES-256-GCM.
 5. **Leitura em voz alta**: quando usada, a voz é gerada pelo próprio Android do seu celular.
+6. **Compra do Pais PRO pela Google Play**: o pagamento é feito e guardado pela Google Play; o Lumi Pais **não vê** cartão, Pix nem dados de pagamento. O app guarda no seu celular o comprovante da compra (produto, número do pedido e o recibo assinado pela Google) e o envia apenas ao aparelho Lumi Kids da família, que confere a assinatura para liberar o Pais PRO.
 
 ## Compartilhamento
 
@@ -34,7 +35,11 @@ O Lumi Pais é destinado a **adultos responsáveis**. Ele não é feito para ser
 
 ## Como apagar os dados
 
-Para apagar o endereço do aparelho e as preferências guardadas no seu celular, basta desinstalar o Lumi Pais ou limpar os dados dele nas configurações do Android. Os dados da criança ficam no aparelho Lumi Kids e podem ser apagados por lá.
+O Lumi Pais **não tem conta nem cadastro**, então não existe conta para excluir.
+
+- Para apagar o endereço do aparelho e as preferências guardadas no seu celular: desinstale o Lumi Pais ou limpe os dados dele nas configurações do Android.
+- Para apagar os dados da criança: Painel dos Pais → **🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR).
+- Compras feitas pela Google Play ficam no histórico da sua conta Google, conforme a política da Google.
 
 ## Contato
 

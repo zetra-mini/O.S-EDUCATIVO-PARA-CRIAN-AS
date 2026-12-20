@@ -2035,6 +2035,18 @@
       <div id="adm-backup-status" style="font-size:0.85rem; margin-top:6px;"></div>
     </div>
 
+    <div class="card" id="adm-privacidade-card">
+      <div class="card-title">🔒 Privacidade e seus dados</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.45;">
+        O Lumi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <a class="btn btn-secondary" style="flex:1; min-width:150px; text-align:center; text-decoration:none;" href="/privacidade">📄 Política de privacidade</a>
+        <button type="button" class="btn btn-danger" style="flex:1; min-width:150px;" id="adm-apagar-tudo" onclick="apagarTodosOsDadosLumi()">🗑️ Apagar todos os dados</button>
+      </div>
+      <div id="adm-privacidade-status" style="font-size:0.85rem; margin-top:6px;"></div>
+    </div>
+
     <!-- PLANO PAIS PRO (FREEMIUM + IA 100% LOCAL) -->
     <div class="card" id="adm-plano-pro-card">
       <div class="card-title">⭐ Plano Pais PRO · IA 100% Local</div>
@@ -3036,6 +3048,19 @@
       }
 
       const sBox = document.getElementById('admin-ai-status');
+      // IA na internet: os pais precisam saber e aceitar que as perguntas da criança saem do aparelho
+      if (['gemini', 'openai', 'groq', 'opencode'].indexOf(prov) >= 0 && !adminConfig.ia_nuvem_consentimento) {
+        const empresa = { gemini: 'Google (Gemini)', openai: 'OpenAI (ChatGPT)', groq: 'Groq', opencode: 'o serviço OpenCode' }[prov];
+        const aceitou = confirm(`IA na internet\n\nCom esta opção, o texto do que a criança pergunta ao Lumi é enviado para ${empresa} para gerar a resposta. O nome da criança não é enviado e o desenvolvedor do Lumi não recebe nada.\n\nSem aceitar, o Lumi continua respondendo com a IA do próprio aparelho.\n\nVocê aceita enviar as perguntas para ${empresa}?`);
+        if (!aceitou) {
+          sBox.style.display = 'block';
+          sBox.style.background = '#7f1d1d';
+          sBox.style.color = '#fff';
+          sBox.textContent = 'Nada foi enviado. A IA na internet só funciona se você aceitar.';
+          return;
+        }
+        payload.ia_nuvem_consentimento = true;
+      }
       sBox.style.display = 'block';
       sBox.style.background = '#1e293b';
       sBox.style.color = '#fff';
@@ -3752,6 +3777,30 @@
     function _statusBackup(txt, cor) {
       const el = document.getElementById('adm-backup-status');
       if (el) { el.textContent = txt; el.style.color = cor || 'var(--text-muted)'; }
+    }
+
+    // Apaga tudo o que o Lumi guardou neste aparelho (Google Play / LGPD). Pede para digitar APAGAR.
+    async function apagarTodosOsDadosLumi() {
+      const st = document.getElementById('adm-privacidade-status');
+      const txt = prompt('Isto apaga moedas, missões, loja, histórias lidas, recados, configurações, chaves de IA e o PIN deste aparelho. Não dá para desfazer.\n\nSe quiser guardar antes, use "Exportar dados".\n\nDigite APAGAR para confirmar:');
+      if (txt === null) return;
+      if (String(txt).trim().toUpperCase() !== 'APAGAR') {
+        if (st) { st.style.color = '#facc15'; st.textContent = 'Nada foi apagado (precisa digitar APAGAR).'; }
+        return;
+      }
+      try {
+        const r = await fetch('/api/admin/apagar_tudo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirmar: 'APAGAR' })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
+        if (st) { st.style.color = '#4ade80'; st.textContent = d.mensagem; }
+        setTimeout(() => location.reload(), 1800);
+      } catch (e) {
+        if (st) { st.style.color = '#f87171'; st.textContent = 'Não foi possível apagar: ' + (e.message || e); }
+      }
     }
 
     async function exportarBackupLumi() {
