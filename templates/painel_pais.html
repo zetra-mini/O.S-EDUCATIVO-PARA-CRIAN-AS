@@ -2244,6 +2244,45 @@
       } catch (e) {}
     }
 
+    // ---- Ativação em 1 toque do Pais PRO (site de compra → ?licenca=LUMI2-... ou app Lumi Pais) ----
+    function _pegarLicencaPendente() {
+      let codigo = '';
+      try {
+        const params = new URLSearchParams(location.search);
+        codigo = (params.get('licenca') || '').trim();
+        if (codigo) {
+          params.delete('licenca');
+          const resto = params.toString();
+          history.replaceState(null, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
+        }
+      } catch (e) {}
+      if (!codigo) {
+        try {
+          const b = window.JarvisPaisBridge;
+          if (b && typeof b.consumirLicencaPendente === 'function') codigo = String(b.consumirLicencaPendente() || '').trim();
+        } catch (e) {}
+      }
+      if (codigo) {
+        try { sessionStorage.setItem('lumi_licenca_pendente', codigo); } catch (e) {}
+      }
+      try { return sessionStorage.getItem('lumi_licenca_pendente') || ''; } catch (e) { return codigo; }
+    }
+
+    async function ativarLicencaPendenteAuto() {
+      const codigo = _pegarLicencaPendente();
+      if (!codigo || !/^LUMI2-/.test(codigo)) return;
+      if (sessionStorage.getItem('jarvis_parental_unlocked') !== 'true' && !(window.parent && window.parent !== window)) {
+        return; // ativa logo depois que os pais digitarem o PIN
+      }
+      try { sessionStorage.removeItem('lumi_licenca_pendente'); } catch (e) {}
+      const inp = document.getElementById('adm-licenca-codigo');
+      if (inp) inp.value = codigo;
+      await ativarLicencaProAdmin();
+      const st = document.getElementById('adm-plano-status');
+      const ok = st && /^✅/.test(st.textContent || '');
+      showToast(ok ? '🎉 Licença Pais PRO ativada automaticamente!' : '⚠️ Não deu para ativar o código. Veja em Plano Pais PRO.');
+    }
+
     function checkParentalGate() {
       const unlocked = sessionStorage.getItem('jarvis_parental_unlocked');
       const insideIframe = window.parent && window.parent !== window;
@@ -2252,7 +2291,9 @@
       prepararGateRedeAes256();
       if (unlocked === 'true' || insideIframe) {
         if (modal) modal.style.display = 'none';
+        setTimeout(ativarLicencaPendenteAuto, 600);
       } else {
+        _pegarLicencaPendente();
         if (modal) {
           modal.style.display = 'flex';
           const input = document.getElementById('gate-pin-input');
@@ -2317,6 +2358,7 @@
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
           showToast(data.criptografado ? '🔐 Acesso liberado com AES-256-GCM!' : '🔓 Acesso liberado ao Painel dos Pais!');
+          setTimeout(ativarLicencaPendenteAuto, 900);
           recarregarEstatisticasFala();
           carregarInfoSyncPais();
         } else {

@@ -1,0 +1,182 @@
+"""Site oficial + checkout PIX na Render: a licença sai assinada pelo próprio planos_assinatura.py."""
+import asyncio
+import datetime
+import importlib.util
+import os
+import re
+from pathlib import Path
+
+import planos_assinatura as pa
+from tests.test_planos_assinatura import _TEST_D1, _TEST_N1, _TEST_N2
+
+RAIZ = Path(__file__).resolve().parent.parent
+EMAIL = "mae.teste@exemplo.com"
+
+
+def _carregar_app():
+    spec = importlib.util.spec_from_file_location("checkout_render_app", RAIZ / "deploy/checkout_render/app.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _pagamento(plano, valor, email=EMAIL, status="approved", dias_atras=0):
+    aprovado = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=dias_atras)
+    return {"id": 123456789, "status": status, "currency_id": "BRL", "transaction_amount": valor,
+            "date_approved": aprovado.isoformat(), "metadata": {"email": email, "plano": plano}}
+
+
+def test_fluxo_pix_cria_aprova_e_entrega_licenca(monkeypatch):
+    app_mod = _carregar_app()
+    monkeypatch.setenv("LUMI_RSA_N_HEX", format(_TEST_N1, "x"))
+    monkeypatch.setenv("LUMI_RSA_D_HEX", format(_TEST_D1, "x"))
+    chamadas = []
+    respostas = {}
+
+    def falso_mp(metodo, caminho, corpo=None, idempotencia=""):
+        chamadas.append((metodo, caminho, corpo, idempotencia))
+        if metodo == "POST":
+            return {"id": 123456789, "status": "pending", "point_of_interaction": {"transaction_data": {
+                "qr_code": "00020126PIXCOPIAECOLA", "qr_code_base64": "iVBORw0KGgo=", "ticket_url": "https://mp/t"}}}
+        return respostas["pag"]
+
+    monkeypatch.setattr(app_mod, "chamar_mercado_pago", falso_mp)
+    from microdot.test_client import TestClient
+
+    async def fluxo():
+        c = TestClient(app_mod.app)
+        assert (await c.get("/healthz")).status_code == 200
+        r = await c.get("/")
+        assert r.status_code == 200 and "Lumi" in r.text
+        r = await c.post("/api/checkout/criar", body={"email": "nao-e-email", "plano": "anual"})
+        assert r.status_code == 400
+        r = await c.post("/api/checkout/criar", body={"email": EMAIL, "plano": "premium"})
+        assert r.status_code == 400
+        for plano, valor, vitalicia, dias in (("mensal", 24.90, False, 35), ("anual", 179.00, False, 370),
+                                             ("vitalicio", 299.90, True, None)):
+            r = await c.post("/api/checkout/criar", body={"email": EMAIL.upper(), "plano": plano})
+            assert r.status_code == 200 and r.json["ok"] and r.json["qr_code"] and r.json["valor"] == valor
+            metodo, caminho, corpo, idem = chamadas[-1]
+            assert caminho == "/v1/payments" and corpo["payment_method_id"] == "pix"
+            assert corpo["transaction_amount"] == valor and corpo["metadata"] == {"email": EMAIL, "plano": plano, "whatsapp": ""}
+            assert idem  # X-Idempotency-Key
+            # ainda não pagou
+            respostas["pag"] = _pagamento(plano, valor, status="pending")
+            r = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+            assert r.json["ok"] and r.json["status"] == "pending" and "codigo_licenca" not in r.json
+            # pagou
+            respostas["pag"] = _pagamento(plano, valor)
+            r = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+            assert r.json["status"] == "approved"
+            ok, info = pa.validar_codigo_licenca(r.json["codigo_licenca"], public_n=_TEST_N1)
+            assert ok and info["email"] == EMAIL and info["vitalicia"] is vitalicia
+            if dias:
+                esperado = (datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=dias)).isoformat()
+                assert info["expira_em"] == esperado
+            else:
+                assert info["expira_em"] == "2099-12-31"
+            # outra chave não aceita
+            assert pa.validar_codigo_licenca(r.json["codigo_licenca"], public_n=_TEST_N2)[0] is False
+        # consultar dias depois devolve o MESMO código (validade conta da aprovação)
+        respostas["pag"] = _pagamento("anual", 179.00, dias_atras=10)
+        r1 = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+        ok, info = pa.validar_codigo_licenca(r1.json["codigo_licenca"], public_n=_TEST_N1)
+        aprov = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=10)
+        assert info["expira_em"] == (aprov + datetime.timedelta(days=370)).isoformat()
+        r2 = await c.post("/api/checkout/reenviar", body={"email": EMAIL, "payment_id": "123456789"})
+        assert r2.json["codigo_licenca"] == r1.json["codigo_licenca"]
+        # golpes: pagou menos, e-mail trocado, plano inventado
+        respostas["pag"] = _pagamento("vitalicio", 24.90)
+        r = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+        assert r.json["status"] == "valor_menor" and "codigo_licenca" not in r.json
+        respostas["pag"] = _pagamento("anual", 179.00, email="outro@exemplo.com")
+        r = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+        assert r.json["status"] == "email_diferente" and "codigo_licenca" not in r.json
+        r = await c.post("/api/checkout/reenviar", body={"email": EMAIL, "payment_id": "123456789"})
+        assert r.status_code == 404
+        respostas["pag"] = _pagamento("vip", 1.00)
+        r = await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")
+        assert r.json["status"] == "plano_invalido"
+        # tolerância de 5 centavos
+        respostas["pag"] = _pagamento("mensal", 24.86)
+        assert (await c.get(f"/api/checkout/status?id=123456789&email={EMAIL}")).json["status"] == "approved"
+
+    asyncio.run(fluxo())
+
+
+def test_sem_token_ou_sem_chave_avisa_e_nao_finge(monkeypatch):
+    app_mod = _carregar_app()
+    monkeypatch.delenv("MERCADO_PAGO_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("LUMI_RSA_D_HEX", raising=False)
+    from microdot.test_client import TestClient
+
+    async def fluxo():
+        c = TestClient(app_mod.app)
+        r = await c.post("/api/checkout/criar", body={"email": EMAIL, "plano": "mensal"})
+        assert r.status_code == 502 and "MERCADO_PAGO_ACCESS_TOKEN" in r.json["erro"]
+        cfg = (await c.get("/api/checkout/config")).json
+        assert cfg["pagamento_configurado"] is False and cfg["precos"]["vitalicio"] == 299.90
+
+    asyncio.run(fluxo())
+    try:
+        app_mod.emitir_licenca(EMAIL, "mensal", datetime.date.today())
+        raise AssertionError("emitiu sem chave")
+    except app_mod.ErroMercadoPago:
+        pass
+
+
+def test_webhook_confere_assinatura(monkeypatch):
+    import hashlib
+    import hmac as _hmac
+    app_mod = _carregar_app()
+    monkeypatch.setenv("MP_WEBHOOK_SECRET", "segredo-teste")
+    manifesto = "id:987;request-id:req-1;ts:1700000000;"
+    v1 = _hmac.new(b"segredo-teste", manifesto.encode(), hashlib.sha256).hexdigest()
+    assert app_mod.assinatura_webhook_ok({"x-signature": f"ts=1700000000,v1={v1}", "x-request-id": "req-1"}, "987")
+    assert not app_mod.assinatura_webhook_ok({"x-signature": "ts=1700000000,v1=00", "x-request-id": "req-1"}, "987")
+
+
+def test_precos_do_checkout_iguais_aos_do_app():
+    app_mod = _carregar_app()
+    assert app_mod.PLANOS["mensal"]["valor"] == pa.PRECOS_OFICIAIS["mensal"]
+    assert app_mod.PLANOS["anual"]["valor"] == pa.PRECOS_OFICIAIS["anual"]
+    assert app_mod.PLANOS["vitalicio"]["valor"] == pa.PRECOS_OFICIAIS["vitalicio"]
+
+
+def test_deep_link_e_ativacao_automatica():
+    manifest = (RAIZ / "deploy/android_pais_app/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+    assert 'android:scheme="lumipais"' in manifest and 'android:host="licenca"' in manifest
+    assert "android.intent.category.BROWSABLE" in manifest
+    java = (RAIZ / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/MainActivity.java").read_text(encoding="utf-8")
+    assert "public String consumirLicencaPendente()" in java and '"licenca_pendente"' in java
+    assert java.count("guardarLicencaDoLink(") >= 3  # onCreate, onNewIntent e a própria função
+    painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert "params.get('licenca')" in painel and "history.replaceState" in painel
+    assert "consumirLicencaPendente" in painel and "ativarLicencaProAdmin();" in painel
+
+
+def test_site_e_render_sem_segredos():
+    site = RAIZ / "deploy/site_oficial"
+    html = (site / "index.html").read_text(encoding="utf-8")
+    for trecho in ("btn-apk-kids", "btn-apk-pais", "Adicionar à Tela de Início", 'data-plano="mensal"',
+                   'data-plano="anual"', 'data-plano="vitalicio"', "R$ 24,90", "R$ 179,00", "R$ 299,90",
+                   "lumi-privacidade/blob/main/lumi-kids.md", "lumi-privacidade/blob/main/lumi-pais.md",
+                   "7 dias", "Sou Escola"):
+        assert trecho in html, trecho
+    js = (site / "checkout.js").read_text(encoding="utf-8")
+    for trecho in ("/api/checkout/criar", "/api/checkout/status", "lumipais://licenca?codigo=", "https://wa.me/?text="):
+        assert trecho in js, trecho
+    render = (RAIZ / "render.yaml").read_text(encoding="utf-8")
+    assert "healthCheckPath: /healthz" in render and "python deploy/checkout_render/app.py" in render
+    for chave in ("MERCADO_PAGO_ACCESS_TOKEN", "MERCADO_PAGO_PUBLIC_KEY", "LUMI_RSA_N_HEX", "LUMI_RSA_D_HEX"):
+        assert re.search(rf"- key: {chave}\n\s+sync: false", render), chave
+    # nenhum segredo escrito em arquivo nenhum do site/checkout
+    arquivos = list(site.glob("*.*")) + [RAIZ / "render.yaml"] + list((RAIZ / "deploy/checkout_render").glob("*.*"))
+    for arq in arquivos:
+        txt = arq.read_text(encoding="utf-8")
+        assert not re.search(r"APP_USR-[0-9a-f-]{20,}|TEST-[0-9]{10,}", txt), arq   # tokens do Mercado Pago
+        assert not re.search(r"[0-9a-fA-F]{300,}", txt), arq                       # chave RSA em hex
+    # regras do WebView também no site (vale para quem abrir no app)
+    css = (site / "estilos.css").read_text(encoding="utf-8")
+    for proibido in ("backdrop-filter", "inset:", ":has("):
+        assert proibido not in css and proibido not in html

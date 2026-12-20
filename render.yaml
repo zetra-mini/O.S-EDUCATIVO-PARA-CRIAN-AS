@@ -1,0 +1,33 @@
+# Site oficial do Lumi + checkout PIX (Mercado Pago) com entrega automática da licença.
+# Guia: docs/GUIA_RENDER_E_MERCADO_PAGO.md
+services:
+  - type: web
+    name: lumi-kids-site
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r deploy/checkout_render/requirements.txt
+    startCommand: python deploy/checkout_render/app.py
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Segredos: preencha no painel da Render (Environment). Nunca no repositório.
+      - key: MERCADO_PAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADO_PAGO_PUBLIC_KEY
+        sync: false
+      - key: LUMI_RSA_N_HEX
+        sync: false
+      - key: LUMI_RSA_D_HEX
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      # Links públicos mostrados no site (opcionais)
+      - key: APK_KIDS_URL
+        sync: false
+      - key: APK_PAIS_URL
+        sync: false
+      - key: WHATSAPP_ESCOLA
+        sync: false

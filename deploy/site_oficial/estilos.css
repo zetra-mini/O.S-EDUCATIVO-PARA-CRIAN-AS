@@ -1,0 +1,98 @@
+/* Site oficial do Lumi — leve, mobile-first, sem fontes nem bibliotecas externas */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #0b1326;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+a { color: #7dd3fc; }
+img { max-width: 100%; height: auto; }
+.topo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; position: sticky; top: 0; background: #0b1326;
+  border-bottom: 1px solid #1e293b; z-index: 5;
+}
+.marca { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 800; text-decoration: none; font-size: 1.1rem; }
+.marca img { border-radius: 10px; }
+.topo nav a { margin-left: 14px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+main { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
+
+.hero { text-align: center; padding: 34px 0 20px; }
+.hero h1 { font-size: clamp(1.55rem, 5.4vw, 2.6rem); line-height: 1.2; margin: 0 0 12px; color: #fff; }
+.sub { color: #94a3b8; font-size: 1.05rem; margin: 0 0 18px; }
+.hero-botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.selos { list-style: none; padding: 0; margin: 20px 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.selos li { background: #111c33; border: 1px solid #1e3a5f; border-radius: 999px; padding: 6px 12px; font-size: 0.9rem; }
+.galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 18px; }
+.galeria img { border-radius: 14px; border: 1px solid #1e293b; }
+
+.bloco { padding: 34px 0 10px; scroll-margin-top: 60px; }
+#ajuda { scroll-margin-top: 60px; }
+.bloco h2 { text-align: center; font-size: 1.6rem; margin: 0 0 6px; color: #fff; }
+.bloco > .sub, .destaque, .centro { text-align: center; }
+.destaque { color: #4ade80; font-weight: 800; margin: 0 0 16px; }
+.cartoes { display: grid; gap: 14px; margin-top: 14px; }
+.cartoes.dois { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.cartao { background: #111c33; border: 1px solid #1e3a5f; border-radius: 16px; padding: 18px; }
+.cartao h3 { margin: 0 0 6px; color: #fde68a; }
+.cartao p { margin: 0 0 12px; }
+.passo-a-passo ol { padding-left: 20px; margin: 8px 0; }
+.passo-a-passo li { margin-bottom: 8px; }
+.passos-ios { list-style: none; padding-left: 0 !important; counter-reset: passo; }
+.passos-ios li { display: flex; gap: 10px; align-items: flex-start; background: #0b1326; border-radius: 12px; padding: 10px; }
+.passos-ios .icone { font-size: 1.5rem; flex: 0 0 auto; }
+.mini { font-size: 0.86rem; color: #94a3b8; }
+.aviso-link { text-align: center; color: #facc15; font-weight: 700; }
+
+.btn {
+  display: inline-block; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+  background: #0284c7; color: #fff; font-weight: 800; font-size: 1rem;
+  padding: 12px 18px; border-radius: 12px; box-shadow: 0 4px 0 #075985;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #075985; }
+.btn-grande { width: 100%; padding: 15px 18px; font-size: 1.05rem; }
+.hero .btn-grande { width: auto; }
+.btn-roxo { background: #7c3aed; box-shadow: 0 4px 0 #5b21b6; }
+.btn-claro { background: transparent; color: #7dd3fc; border: 2px solid #1e3a5f; box-shadow: none; }
+.btn[disabled] { opacity: 0.6; cursor: wait; }
+
+.planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+.plano { position: relative; background: #111c33; border: 1px solid #1e3a5f; border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; }
+.plano h3 { margin: 0; }
+.plano ul { padding-left: 18px; flex: 1; }
+.preco { font-size: 1.7rem; font-weight: 900; color: #fff; margin: 6px 0; }
+.preco span { font-size: 0.9rem; font-weight: 600; color: #94a3b8; }
+.plano-destaque { border: 2px solid #facc15; }
+.etiqueta { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #facc15; color: #111; font-weight: 900; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.escola { text-align: center; margin-top: 18px; }
+
+.form-linha { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+input, textarea {
+  font: inherit; color: #f8fafc; background: #071120; border: 1.5px solid #1e3a5f;
+  border-radius: 10px; padding: 11px 12px; width: 100%;
+}
+.form-linha input { flex: 1 1 200px; width: auto; }
+textarea { font-family: ui-monospace, monospace; font-size: 0.8rem; resize: none; word-break: break-all; }
+label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 12px; }
+label input { margin-top: 4px; }
+
+.rodape { max-width: 1060px; margin: 40px auto 0; padding: 20px 16px 40px; border-top: 1px solid #1e293b; font-size: 0.92rem; text-align: center; }
+
+.modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(2, 6, 23, 0.82); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; }
+.modal[hidden] { display: none; }
+.modal-caixa { position: relative; background: #111c33; border: 1px solid #1e3a5f; border-radius: 18px; padding: 22px 18px; width: 100%; max-width: 440px; max-height: 94vh; overflow-y: auto; text-align: center; }
+.modal-caixa h3 { margin: 0 0 14px; color: #fde68a; }
+.modal-caixa form, .modal-caixa label { text-align: left; }
+.modal-caixa .btn { margin-top: 8px; }
+.modal-fechar { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #94a3b8; font-size: 1.3rem; cursor: pointer; }
+#pix-qr { background: #fff; border-radius: 12px; padding: 8px; margin: 8px auto; display: block; }
+.aguardando { color: #facc15; font-weight: 700; }
+.bolinha { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #facc15; animation: pisca 1s infinite alternate; }
+@keyframes pisca { from { opacity: 0.2; } to { opacity: 1; } }
+.ok { color: #4ade80; font-weight: 800; font-size: 1.05rem; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0f172a; border: 1px solid #4ade80; color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 30; }
+.toast[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bolinha { animation: none; } }
