@@ -995,6 +995,7 @@ def api_state(request: Request):
                 "cinema_netflix": bool(brain.config.get("cinema_netflix", True)),
                 "cinema_divisao": str(brain.config.get("cinema_divisao", "livre") or "livre"),
                 "leitura_exigir_ouvir": bool(brain.config.get("leitura_exigir_ouvir", True)),
+                "ia_nuvem_consentimento": bool(brain.config.get("ia_nuvem_consentimento", False)),
                 "netflix_url": brain.config.get("netflix_url", "https://www.netflix.com/Kids"),
                 "geo_cidade": brain.config.get("geo_cidade", "São Paulo"),
                 "geo_estado": brain.config.get("geo_estado", "São Paulo"),
@@ -2028,6 +2029,7 @@ def api_config(request: Request):
         "cinema_netflix",
         "cinema_divisao",
         "leitura_exigir_ouvir",
+        "ia_nuvem_consentimento",
         "picovoice_access_key",
         "geo_cidade",
         "geo_estado",
@@ -2090,7 +2092,7 @@ def api_config(request: Request):
     if "cinema_divisao" in brain.config and brain.config["cinema_divisao"] not in media_mgr.MODOS_DIVISAO:
         brain.config["cinema_divisao"] = "livre"
     for chave_bool in ("leitura_libera_sessao", "leitura_fora_do_horario", "cinema_youtube", "cinema_netflix",
-                       "leitura_exigir_ouvir"):
+                       "leitura_exigir_ouvir", "ia_nuvem_consentimento"):
         if chave_bool in brain.config:
             v = brain.config[chave_bool]
             brain.config[chave_bool] = (str(v).strip().lower() not in ("false", "0", "no", "nao")) if isinstance(v, str) else bool(v)
@@ -2308,6 +2310,48 @@ def api_admin_backup_importar(request: Request):
         "copia_anterior": os.path.basename(copia),
         "tabelas": len(res.get("tabelas") or []),
     })
+
+
+@app.route("/privacidade")
+@app.route("/privacidade/<qual>")
+def pagina_privacidade_route(request: Request, qual: str = "kids"):
+    """Política de privacidade dentro do app (sem precisar de internet)."""
+    import pagina_privacidade
+    return Response(body=pagina_privacidade.pagina_html(qual), status_code=200,
+                    headers={"Content-Type": "text/html; charset=utf-8"})
+
+
+@app.route("/api/admin/apagar_tudo", methods=["POST"])
+def api_admin_apagar_tudo(request: Request):
+    """Painel > Privacidade > Apagar todos os dados (exigência da Google Play e da LGPD)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso só para os pais."}, status_code=401)
+    data = request.json or {}
+    if str(data.get("confirmar") or "").strip().upper() != "APAGAR":
+        return json_response({"ok": False, "erro": "Digite APAGAR para confirmar."}, status_code=400)
+    import mensagens_pais
+    import gestao_tempo_midia as _gtm
+    from jarvis_brain import DEFAULT_CONFIG as _DEF_CFG, CONFIG_PATH as _CFG_PATH
+    res = backup_dados.apagar_tudo(
+        db.db_path,
+        pastas_extras=[mensagens_pais.UPLOADS_DIR],
+        arquivos_extras=[_gtm.USAGE_PATH],
+    )
+    brain.config.clear()
+    brain.config.update(dict(_DEF_CFG))
+    try:
+        if os.path.isfile(_CFG_PATH):
+            os.remove(_CFG_PATH)
+    except OSError:
+        falha_ignorada()
+    brain.save_config()
+    try:
+        brain.reset_conversation()
+    except Exception:
+        falha_ignorada()
+    _LEITURAS_ABERTAS.clear()
+    logger.info("Pais apagaram todos os dados do Lumi (%d tabelas).", len(res.get("tabelas") or []))
+    return json_response({"ok": True, "mensagem": "Todos os dados foram apagados. O Lumi vai recomeçar do zero."})
 
 
 # ---- Denúncia de conteúdo da IA (política de IA generativa da Google Play) ----

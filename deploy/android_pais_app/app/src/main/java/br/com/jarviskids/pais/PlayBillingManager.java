@@ -336,7 +336,11 @@ public final class PlayBillingManager implements PurchasesUpdatedListener {
         if (phases == null || phases.isEmpty()) return fallback;
         // Última fase representa o preço recorrente após o período de 7 dias grátis
         ProductDetails.PricingPhase ultima = phases.get(phases.size() - 1);
-        return ultima.getFormattedPrice() != null ? ultima.getFormattedPrice() : fallback;
+        if (ultima.getFormattedPrice() == null) return fallback;
+        // Sempre com o período certo: o anual nunca aparece como se fosse por mês (regra da Google Play)
+        String periodo = ultima.getBillingPeriod();
+        String sufixo = "P1Y".equals(periodo) ? "/ano" : ("P1M".equals(periodo) ? "/mês" : "");
+        return ultima.getFormattedPrice() + sufixo;
     }
 
     public String getStatusJson() {

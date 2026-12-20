@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumi Kids
 
-Última atualização: 9 de dezembro de 2026
+Última atualização: 20 de dezembro de 2026
 
 O **Lumi Kids** (pacote `br.com.lumikids.kids`) é um ambiente educativo para crianças, configurado e controlado pelos pais ou responsáveis. A criança lê histórias, brinca, cumpre missões e conversa com a mascote Lumi. Os pais configuram tudo pelo Painel dos Pais, protegido por PIN.
 
@@ -17,13 +17,23 @@ O **Lumi Kids** (pacote `br.com.lumikids.kids`) é um ambiente educativo para cr
 - Configurações de tempo de tela e lista de apps liberados.
 - PIN dos pais (protegido).
 
-Esses dados podem ser apagados desinstalando o app ou limpando os dados dele nas configurações do Android.
+## Como apagar os dados
+
+O Lumi Kids **não tem conta nem cadastro**, então não existe conta para excluir. Para apagar tudo o que ele guardou:
+
+- **No próprio app:** Painel dos Pais → aba de configurações → **🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR). Apaga moedas, missões, loja, histórias, desenhos, recados, configurações, chaves de IA, cópias de segurança e o PIN.
+- **Pelo Android:** desinstalar o app ou limpar os dados dele nas configurações.
+
+Como nada é enviado ao desenvolvedor, não há dados guardados com ele para apagar. Dúvidas: e-mail no fim desta página.
 
 ## Recursos que usam serviços externos
 
 | Recurso | O que é enviado | Para quem | Quando |
 | --- | --- | --- | --- |
-| Conversa com Lumi por IA | O texto da pergunta da criança | Google (Gemini) ou outro provedor de IA escolhido pelos pais | Só se os pais configurarem uma chave de IA no painel. Sem chave, Lumi responde com frases prontas, no aparelho |
+| Conversa com Lumi por IA na internet | O texto da pergunta da criança (o nome dela **não** é enviado) | Google (Gemini), OpenAI, Groq ou OpenCode, o que os pais escolherem | Só se os pais colocarem uma chave de IA no painel **e aceitarem o aviso** de que as perguntas saem do aparelho. Sem isso, Lumi responde com a IA do próprio aparelho |
+| Busca de curiosidades | Palavras da pergunta da criança | Wikipédia (e Free Dictionary API quando ela pergunta o que uma palavra significa) | Quando Lumi usa a IA do próprio aparelho, para responder curiosidades com fatos verdadeiros. Vem ligada; os pais podem desligar em "Busca Educativa Segura" no painel da IA |
+| Clima | O nome da cidade configurada pelos pais | Open-Meteo | Para mostrar o tempo e a temperatura |
+| Leitor de dedos (jogo de contas) | Nada da criança: só baixa os arquivos do reconhecedor de mãos | jsDelivr (MediaPipe) | Na primeira vez que o jogo abre, se os arquivos não estiverem no aparelho |
 | Voz de Lumi | O texto que Lumi vai falar | Serviço de voz da Microsoft (Edge) | Quando a voz neural está ativa; sem internet, usa a voz do próprio Android |
 | Reconhecimento de fala | O áudio do que a criança fala para Lumi | Serviço de reconhecimento de fala do Android (Google) | Só enquanto o microfone de Lumi está ouvindo |
 | Acesso pelo celular dos pais fora de casa | Os dados do Painel dos Pais, criptografados | Túnel Cloudflare configurado pelos pais | Só se os pais ativarem o acesso remoto |

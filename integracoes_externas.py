@@ -319,13 +319,3 @@ def obter_fase_lua():
     }
 
 
-# ==============================================================================
-# 6. 🤖 GERADOR DE AVATAR ROBÓTICO (ROBOHASH & FALLBACK SVG)
-# ==============================================================================
-def obter_url_avatar_robocop(nome: str):
-    """
-    Retorna a URL do avatar com fallback seguro e leve para telas de 1024x600.
-    """
-    nome_limpo = urllib.parse.quote((nome or 'Heroi').strip())
-    # RoboHash com tamanho compacto de 120x120 pixels para economizar banda e memória RAM
-    return f"https://robohash.org/{nome_limpo}.png?size=120x120&set=set1"

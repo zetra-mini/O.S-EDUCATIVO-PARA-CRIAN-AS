@@ -157,3 +157,41 @@ def salvar_copia_de_seguranca(data_dir: str, backup: Dict[str, Any], prefixo: st
         except OSError:
             pass
     return caminho
+
+
+def apagar_tudo(db_path: str, pastas_extras: Optional[List[str]] = None,
+                arquivos_extras: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Apaga TODOS os dados da família guardados neste aparelho (Painel > Apagar todos os dados).
+
+    Esvazia todas as tabelas do banco (sem apagar o arquivo, que está aberto), apaga as cópias de
+    segurança, os recados com áudio/foto e o arquivo de uso diário. A configuração é zerada por quem chama.
+    """
+    import shutil
+
+    apagadas: List[str] = []
+    with sqlite3.connect(db_path) as conn:
+        for (nome,) in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+            conn.execute(f'DELETE FROM "{nome}"')
+            apagadas.append(nome)
+        try:
+            conn.execute("DELETE FROM sqlite_sequence")
+        except sqlite3.Error:
+            pass
+        conn.commit()
+    try:
+        with sqlite3.connect(db_path) as conn:
+            conn.execute("VACUUM")  # não deixa os dados apagados sobrando dentro do arquivo
+    except sqlite3.Error:
+        pass
+    pastas = [os.path.join(os.path.dirname(db_path), "backups")] + list(pastas_extras or [])
+    for pasta in pastas:
+        if pasta and os.path.isdir(pasta):
+            shutil.rmtree(pasta, ignore_errors=True)
+    for arq in arquivos_extras or []:
+        try:
+            if arq and os.path.isfile(arq):
+                os.remove(arq)
+        except OSError:
+            pass
+    return {"ok": True, "tabelas": apagadas}
