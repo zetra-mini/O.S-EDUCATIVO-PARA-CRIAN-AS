@@ -6,8 +6,8 @@
   // variáveis APK_KIDS_URL / APK_PAIS_URL / WHATSAPP_ESCOLA na Render), que têm prioridade.
   const CONFIG_SITE = {
     API: '',              // mesma origem (o site e o checkout rodam juntos na Render)
-    APK_KIDS_URL: '',     // ex.: https://github.com/<usuario>/<repo-publico>/releases/latest/download/lumi-kids.apk
-    APK_PAIS_URL: '',
+    APK_KIDS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/jarvis-kids-os-6.14.1-android.apk',
+    APK_PAIS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/jarvis-pais-6.14.1-android.apk',
     WHATSAPP_ESCOLA: '',  // só números, com DDI e DDD: 5511999999999
     INTERVALO_STATUS_MS: 4000,
   };
@@ -254,6 +254,12 @@
   $('btn-copiar-licenca').addEventListener('click', () => copiar($('licenca-codigo').value, '📋 Código da licença copiado!'));
   $('form-recuperar').addEventListener('submit', recuperar);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharCompra(); });
+
+  const gal = $('galeria-fones');
+  if (gal && $('gal-prev') && $('gal-next')) {
+    $('gal-prev').addEventListener('click', () => gal.scrollBy({ left: -284, behavior: 'smooth' }));
+    $('gal-next').addEventListener('click', () => gal.scrollBy({ left: 284, behavior: 'smooth' }));
+  }
 
   // Voltou para a página com um PIX em aberto (ex.: foi pagar no app do banco): continua esperando
   try {
