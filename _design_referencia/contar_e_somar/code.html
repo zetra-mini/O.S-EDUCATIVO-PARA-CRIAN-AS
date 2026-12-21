@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contar e Somar — Jarvis Kids OS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'berry': '#C2185B',
+        'on-berry': '#FFFFFF',
+        'berry-container': '#FCE4EC',
+        'on-berry-container': '#880E4F',
+        'grape': '#6D28D9',
+        'on-grape': '#FFFFFF',
+        'grape-container': '#EDE9FE',
+        'on-grape-container': '#4C1D95',
+        'sun-container': '#FFF3D6',
+        'on-sun-container': '#684000',
+        'sky-container': '#E3EEFF',
+        'on-sky-container': '#003B82',
+        'mint-container': '#DCFCE7',
+        'on-mint-container': '#005236',
+        'light-primary': '#0057B9',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D6FE0',
+        'light-on-primary-container': '#FAF9FF',
+        'light-secondary': '#855300',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEA619',
+        'light-on-secondary-container': '#684000',
+        'light-tertiary': '#006746',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00835A',
+        'light-on-tertiary-container': '#E8FFEF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#191B22',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D8D9E3',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FD',
+        'light-surface-container': '#ECEDF7',
+        'light-surface-container-high': '#E6E8F1',
+        'light-surface-container-highest': '#E1E2EC',
+        'light-on-surface': '#191B22',
+        'light-surface-variant': '#DEE2F2',
+        'light-on-surface-variant': '#424753',
+        'light-outline': '#727785',
+        'light-outline-variant': '#C2C6D6',
+        'light-inverse-surface': '#2E3038',
+        'light-inverse-on-surface': '#EFF0FA',
+        'light-inverse-primary': '#ADC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ADC6FF',
+        'dark-on-primary': '#002E69',
+        'dark-primary-container': '#1D6FE0',
+        'dark-on-primary-container': '#FAF9FF',
+        'dark-secondary': '#FFB95F',
+        'dark-on-secondary': '#472A00',
+        'dark-secondary-container': '#EE9800',
+        'dark-on-secondary-container': '#5B3800',
+        'dark-tertiary': '#4EDEA3',
+        'dark-on-tertiary': '#003824',
+        'dark-tertiary-container': '#00835A',
+        'dark-on-tertiary-container': '#E8FFEF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#10131A',
+        'dark-on-background': '#E1E2EC',
+        'dark-surface': '#10131A',
+        'dark-surface-dim': '#10131A',
+        'dark-surface-bright': '#363941',
+        'dark-surface-container-lowest': '#0B0E15',
+        'dark-surface-container-low': '#191B22',
+        'dark-surface-container': '#1D2027',
+        'dark-surface-container-high': '#272A31',
+        'dark-surface-container-highest': '#32353C',
+        'dark-on-surface': '#E1E2EC',
+        'dark-surface-variant': '#424753',
+        'dark-on-surface-variant': '#C2C6D6',
+        'dark-outline': '#8C909F',
+        'dark-outline-variant': '#424753',
+        'dark-inverse-surface': '#E1E2EC',
+        'dark-inverse-on-surface': '#2E3038',
+        'dark-inverse-primary': '#005BC1',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '72px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Sometype Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '1px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Capriola&amp;family=Sometype+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 min-h-touch-min px-page-margin bg-light-surface-container-lowest border-b-2 border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+      <button type="button" aria-label="Voltar" data-component-id="button-back" data-component-type="button" data-component-variant="icon" class="min-h-touch-min min-w-touch-min rounded-lg bg-light-surface-container-low text-light-primary border-2 border-light-outline-variant border-b-4 flex items-center justify-center">
+        <span class="material-symbols-outlined text-display-lg-mobile" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Somar</h1>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+        <span class="material-symbols-outlined text-title-lg text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+        <span class="material-symbols-outlined text-title-lg text-light-outline-variant" aria-hidden="true">star</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col justify-between gap-gutter-md">
+      <!-- Desafio visual com maçãs -->
+      <section class="flex-1 rounded-lg bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg shadow-sm flex flex-col items-center justify-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-display-lg text-berry" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">nutrition</span>
+          <span class="material-symbols-outlined text-display-lg text-berry" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">nutrition</span>
+          <span class="font-display text-display-lg text-light-primary" data-design-text-token="display-lg">+</span>
+          <span class="material-symbols-outlined text-display-lg text-berry" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">nutrition</span>
+        </div>
+        <span class="font-display text-display-lg text-light-secondary" data-design-text-token="display-lg">= ?</span>
+      </section>
+
+      <!-- 3 botões gigantes de resposta -->
+      <section class="grid grid-cols-3 gap-gutter-md pb-gutter-sm">
+        <button type="button" class="min-h-touch-min py-gutter-md rounded-lg bg-sky-container text-on-sky-container border-2 border-light-primary border-b-4 font-display text-display-lg" data-design-text-token="display-lg">2</button>
+        <button type="button" class="min-h-touch-min py-gutter-md rounded-lg bg-mint-container text-on-mint-container border-2 border-light-tertiary border-b-4 font-display text-display-lg" data-design-text-token="display-lg">3</button>
+        <button type="button" class="min-h-touch-min py-gutter-md rounded-lg bg-sun-container text-on-sun-container border-2 border-light-secondary-container border-b-4 font-display text-display-lg" data-design-text-token="display-lg">4</button>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

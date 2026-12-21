@@ -6,8 +6,8 @@
   // variáveis APK_KIDS_URL / APK_PAIS_URL / WHATSAPP_ESCOLA na Render), que têm prioridade.
   const CONFIG_SITE = {
     API: '',              // mesma origem (o site e o checkout rodam juntos na Render)
-    APK_KIDS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/jarvis-kids-os-6.14.1-android.apk',
-    APK_PAIS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/jarvis-pais-6.14.1-android.apk',
+    APK_KIDS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-kids.apk',
+    APK_PAIS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-pais.apk',
     WHATSAPP_ESCOLA: '',  // só números, com DDI e DDD: 5511999999999
     INTERVALO_STATUS_MS: 4000,
   };

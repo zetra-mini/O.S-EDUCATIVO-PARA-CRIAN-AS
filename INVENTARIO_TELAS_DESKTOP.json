@@ -1,0 +1,250 @@
+{
+  "alvo": "Desktop / PC / Netbook (1280x800) — Identidade visual futurista + Robozinho JARVIS atual",
+  "total_telas_core": 7,
+  "total_jogos_catalogo": 32,
+  "total_geral": 39,
+  "telas_core": [
+    {
+      "id": "pc_home",
+      "titulo": "HUD Principal Desktop (Sala do Robozinho JARVIS)",
+      "origem": "templates/hud_jarvis.html"
+    },
+    {
+      "id": "pc_falar",
+      "titulo": "Falar com Jarvis (Desktop Overlay)",
+      "origem": "templates/hud_jarvis.html"
+    },
+    {
+      "id": "pc_loja",
+      "titulo": "Loja do Tesouro & Armário (Desktop 2 Abas)",
+      "origem": "templates/hud_jarvis.html"
+    },
+    {
+      "id": "pc_jogos_hub",
+      "titulo": "Central de Jogos Stark (Desktop Widescreen)",
+      "origem": "templates/hud_jarvis.html"
+    },
+    {
+      "id": "pc_trava_parental",
+      "titulo": "Trava Parental (Adultos — Desktop)",
+      "origem": "templates/hud_jarvis.html"
+    },
+    {
+      "id": "pc_painel_pais",
+      "titulo": "Painel dos Pais (Desktop Completo)",
+      "origem": "templates/painel_pais.html"
+    },
+    {
+      "id": "pc_engenharia",
+      "titulo": "Quarto de Engenharia & Robótica (Blockly Desktop)",
+      "origem": "templates/quarto_engenharia.html"
+    }
+  ],
+  "jogos": [
+    {
+      "id": "historias",
+      "nome": "Histórias Mágicas",
+      "desc": "Livros ilustrados e lições de vida",
+      "icone": "📚"
+    },
+    {
+      "id": "letras",
+      "nome": "Ler & Escrever (Método Fônico)",
+      "desc": "Sons das letrinhas e lousa neon",
+      "icone": "🔤"
+    },
+    {
+      "id": "contar",
+      "nome": "Mãos & Contar de 1 a 10",
+      "desc": "Aprenda a contar com os dedinhos",
+      "icone": "🖐️"
+    },
+    {
+      "id": "idiomas",
+      "nome": "Idiomas Mágicos (English & Español)",
+      "desc": "Cards falantes e mini-quiz com moedas",
+      "icone": "🌍"
+    },
+    {
+      "id": "prato",
+      "nome": "Prato dos Super Campeões",
+      "desc": "Nutrição, alimentos coloridos e superpoderes",
+      "icone": "🍎"
+    },
+    {
+      "id": "higiene",
+      "nome": "Super Herói Limpinho (Higiene)",
+      "desc": "Dentes brilhando, banho e mãos limpas",
+      "icone": "🧼"
+    },
+    {
+      "id": "pintura",
+      "nome": "Pintura & Lousa Mágica Neon",
+      "desc": "Desenhe e pinte com cores vibrantes",
+      "icone": "🎨"
+    },
+    {
+      "id": "musica",
+      "nome": "Laboratório Musical & Piano",
+      "desc": "Notas musicais, teclado e canções infantis",
+      "icone": "🎵"
+    },
+    {
+      "id": "tech",
+      "nome": "Academia Tech: Mouse, Teclado & Scroll",
+      "desc": "Treino de teclado, cliques e rodinha do mouse",
+      "icone": "💻"
+    },
+    {
+      "id": "datas",
+      "nome": "Festas & Datas Comemorativas",
+      "desc": "Carnaval, Páscoa, São João, Natal e Brasil",
+      "icone": "🇧🇷"
+    },
+    {
+      "id": "cinema",
+      "nome": "Cinema & Desenhos Stark",
+      "desc": "Tempo educativo no YouTube e Netflix",
+      "icone": "🎬"
+    },
+    {
+      "id": "clima",
+      "nome": "Clima, Geografia & Meu Lugar no Mundo",
+      "desc": "Minha cidade, estado, Brasil e 4 estações",
+      "icone": "🌤️"
+    },
+    {
+      "id": "semaforo",
+      "nome": "Desafio do Semáforo Stark",
+      "desc": "Treino de atenção rápida e controle mental",
+      "icone": "🚦"
+    },
+    {
+      "id": "emocoes",
+      "nome": "Flor da Calma & Emoções",
+      "desc": "Respiração mágica e inteligência emocional",
+      "icone": "💚"
+    },
+    {
+      "id": "leitner",
+      "nome": "Baú Leitner da Memória",
+      "desc": "Flashcards de repetição e curiosidades",
+      "icone": "📦"
+    },
+    {
+      "id": "formas",
+      "nome": "Cores, Formas & Lógica Espacial",
+      "desc": "Encaixar formas geométricas e padrões",
+      "icone": "🔷"
+    },
+    {
+      "id": "diccao",
+      "nome": "Fonoaudiologia & Dicção do Herói",
+      "desc": "Treino de pronúncia, sílabas e trava-línguas do herói",
+      "icone": "🗣️"
+    },
+    {
+      "id": "solar",
+      "nome": "Sistema Solar & Planetas do Universo",
+      "desc": "Pilote a nave espacial, visite planetas e estrelas",
+      "icone": "🪐"
+    },
+    {
+      "id": "animais",
+      "nome": "Reino Animal & Sons da Natureza",
+      "desc": "Descubra os animais, habitats e adivinhe o som",
+      "icone": "🦁"
+    },
+    {
+      "id": "relogio",
+      "nome": "O Relógio Mágico do Tempo & Horas",
+      "desc": "Aprenda horas, minutos, dia, noite e rotina",
+      "icone": "⏰"
+    },
+    {
+      "id": "detetive",
+      "nome": "Detetive Stark: Jogo dos 7 Erros",
+      "desc": "Olhos de águia para encontrar detalhes secretos",
+      "icone": "🕵️"
+    },
+    {
+      "id": "ciencias",
+      "nome": "Laboratório de Misturas & Ciências",
+      "desc": "Cores mágicas, estados da água e super ímã",
+      "icone": "🔬"
+    },
+    {
+      "id": "xadrez",
+      "nome": "Academia de Xadrez do Pequeno Mestre",
+      "desc": "Peão, Cavalo em L, Torre e grandes jogadas",
+      "icone": "♟️"
+    },
+    {
+      "id": "dinossauros",
+      "nome": "Parque dos Dinossauros & Fósseis Stark",
+      "desc": "Escave fósseis de T-Rex e monte o esqueleto gigante",
+      "icone": "🦖"
+    },
+    {
+      "id": "engenharia",
+      "nome": "Quarto de Engenharia & Robótica",
+      "desc": "Bancada de programação visual com blocos Blockly",
+      "icone": "⚙️"
+    },
+    {
+      "id": "matematica",
+      "nome": "Mestre da Matemática (+, -, ×, ÷)",
+      "desc": "Aprenda a somar, diminuir, multiplicar e dividir com frutas e heróis",
+      "icone": "🧮"
+    },
+    {
+      "id": "reciclagem",
+      "nome": "Guardiões da Terra & Reciclagem",
+      "desc": "Separe o lixo nas lixeiras coloridas e salve o planeta",
+      "icone": "♻️"
+    },
+    {
+      "id": "corrida_turbo",
+      "nome": "Corrida Turbo Stark",
+      "desc": "Pilote o super carro neon na pista interestelar, colete moedas e ative o nitro",
+      "icone": "🏎️"
+    },
+    {
+      "id": "defensor_galactico",
+      "nome": "Defensor Galáctico Stark",
+      "desc": "Nave de combate espacial com disparos de plasma, ondas de drones alienígenas e Turbo Laser",
+      "icone": "🚀"
+    },
+    {
+      "id": "reator_arkanoid",
+      "nome": "Reator Arkanoid Stark",
+      "desc": "Rebata a esfera quântica na base magnética, destrua os blocos de energia e pegue power-ups",
+      "icone": "⚡"
+    },
+    {
+      "id": "jetpack_repulsor",
+      "nome": "Jetpack Repulsor Stark",
+      "desc": "Voe contra a gravidade com os jatos do Homem de Ferro, atravesse portais e ative o turbo",
+      "icone": "🦸‍♂️"
+    },
+    {
+      "id": "circuito_neon",
+      "nome": "Circuito Neon Stark",
+      "desc": "Cobrinha cibernética em alta velocidade na grade de luz com turbo sprint e bônus",
+      "icone": "💠"
+    }
+  ],
+  "abas_painel_pais": [
+    "📊 Visão Geral & Presença",
+    "📋 Missões & Rotina",
+    "🎨 Galeria de Arte",
+    "🎁 Tesouros & Recompensas",
+    "🤖 Motores de IA & Provedores",
+    "👦 Filho & Voz Neural",
+    "🎬 Cinema & Horários",
+    "📚 Histórias & Desenvolvimento",
+    "🌐 Conexão Remota",
+    "💻 Hardware & Energia",
+    "🛠️ Diagnóstico & Logs"
+  ]
+}
