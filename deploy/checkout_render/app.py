@@ -165,7 +165,7 @@ def index(request):
 
 @app.route("/<arquivo>")
 def arquivo_site(request, arquivo):
-    if arquivo in ("estilos.css", "checkout.js"):
+    if arquivo in ("estilos.css", "checkout.js", "robots.txt", "sitemap.xml", "llms.txt"):
         return send_file(os.path.join(SITE_DIR, arquivo), max_age=300)
     return _json({"ok": False, "erro": "Não encontrado."}, 404)
 
@@ -179,12 +179,15 @@ def imagem(request, nome):
 
 @app.route("/api/checkout/config")
 def config_site(request):
-    """Links públicos do site (download dos apps e WhatsApp da escola), vindos das variáveis da Render."""
+    """Links públicos do site, download dos apps e IDs opcionais de Pixel/GA4 para Ads."""
     return _json({
         "ok": True,
         "apk_kids_url": os.environ.get("APK_KIDS_URL", ""),
         "apk_pais_url": os.environ.get("APK_PAIS_URL", ""),
         "whatsapp_escola": re.sub(r"\D", "", os.environ.get("WHATSAPP_ESCOLA", "")),
+        "meta_pixel_id": re.sub(r"\D", "", os.environ.get("META_PIXEL_ID", "")),
+        "ga4_measurement_id": re.sub(r"[^A-Za-z0-9_-]", "", os.environ.get("GA4_MEASUREMENT_ID", "")),
+        "tiktok_pixel_id": re.sub(r"[^A-Za-z0-9_-]", "", os.environ.get("TIKTOK_PIXEL_ID", "")),
         "pagamento_configurado": bool(os.environ.get("MERCADO_PAGO_ACCESS_TOKEN", "").strip()),
         "precos": {k: v["valor"] for k, v in PLANOS.items()},
     })
@@ -200,19 +203,27 @@ def criar(request):
     email = email_valido(dados.get("email"))
     plano = str(dados.get("plano") or "")
     whatsapp = re.sub(r"\D", "", str(dados.get("whatsapp") or ""))[:15]
+    utm_raw = dados.get("utm") if isinstance(dados.get("utm"), dict) else {}
+    utm_limpo = {
+        str(k)[:32]: str(v)[:120]
+        for k, v in utm_raw.items()
+        if k in ("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "ttclid") and v
+    }
     if not email:
         return _json({"ok": False, "erro": "Digite um e-mail válido."}, 400)
     if plano not in PLANOS:
         return _json({"ok": False, "erro": "Plano inválido."}, 400)
     p = PLANOS[plano]
     expira = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30))
+    meta_mp = {"email": email, "plano": plano, "whatsapp": whatsapp}
+    meta_mp.update(utm_limpo)
     try:
         pag = chamar_mercado_pago("POST", "/v1/payments", {
             "transaction_amount": p["valor"],
             "description": p["titulo"],
             "payment_method_id": "pix",
             "payer": {"email": email},
-            "metadata": {"email": email, "plano": plano, "whatsapp": whatsapp},
+            "metadata": meta_mp,
             "date_of_expiration": expira.strftime("%Y-%m-%dT%H:%M:%S.000+00:00"),
         }, idempotencia=str(uuid.uuid4()))
     except ErroMercadoPago as e:

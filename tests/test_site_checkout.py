@@ -180,3 +180,39 @@ def test_site_e_render_sem_segredos():
     css = (site / "estilos.css").read_text(encoding="utf-8")
     for proibido in ("backdrop-filter", "inset:", ":has("):
         assert proibido not in css and proibido not in html
+
+
+def test_seo_aio_ads_site_oficial_e_rotas_checkout():
+    from microdot.test_client import TestClient
+    import deploy.checkout_render.app as ck
+
+    site = RAIZ / "deploy" / "site_oficial"
+    html = (site / "index.html").read_text(encoding="utf-8")
+    for trecho in (
+        'rel="canonical"',
+        'name="robots"',
+        'property="og:type"',
+        'name="twitter:card"',
+        '"@type": "SoftwareApplication"',
+        '"@type": "FAQPage"',
+        '"@type": "Organization"',
+        'id="faq"',
+    ):
+        assert trecho in html, trecho
+
+    assert "OAI-SearchBot" in (site / "robots.txt").read_text(encoding="utf-8")
+    assert "<urlset" in (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert "Lumi Kids" in (site / "llms.txt").read_text(encoding="utf-8")
+
+    js = (site / "checkout.js").read_text(encoding="utf-8")
+    assert "utm_source" in js and "InitiateCheckout" in js and "Purchase" in js
+
+    async def _rotas():
+        c = TestClient(ck.app)
+        for path in ("/", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api/checkout/config"):
+            r = await c.get(path)
+            assert r.status_code == 200, path
+        r_cfg = await c.get("/api/checkout/config")
+        assert "meta_pixel_id" in r_cfg.json and "ga4_measurement_id" in r_cfg.json
+
+    asyncio.run(_rotas())
