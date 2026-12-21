@@ -197,6 +197,8 @@ def test_seo_aio_ads_site_oficial_e_rotas_checkout():
         '"@type": "FAQPage"',
         '"@type": "Organization"',
         'id="faq"',
+        'Testado em criança real',
+        'barra-mobile',
     ):
         assert trecho in html, trecho
 
