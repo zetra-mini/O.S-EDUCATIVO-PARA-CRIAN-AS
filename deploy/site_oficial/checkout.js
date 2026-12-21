@@ -8,7 +8,8 @@
     API: '',              // mesma origem (o site e o checkout rodam juntos na Render)
     APK_KIDS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-kids.apk',
     APK_PAIS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-pais.apk',
-    WHATSAPP_ESCOLA: '',  // só números, com DDI e DDD: 5511999999999
+    WHATSAPP_ESCOLA: '5593991540851',
+    EMAIL_COMERCIAL: 'giulersoncaldeiragomes@gmail.com',
     INTERVALO_STATUS_MS: 4000,
   };
 
@@ -112,13 +113,32 @@
         };
       }
     });
-    const esc = $('btn-escola');
-    if (esc && CONFIG_SITE.WHATSAPP_ESCOLA) {
-      esc.href = 'https://wa.me/' + CONFIG_SITE.WHATSAPP_ESCOLA + '?text=' + encodeURIComponent('Olá! Quero saber do Lumi para a minha escola.');
-      esc.target = '_blank';
-      esc.rel = 'noopener';
-    } else if (esc) {
-      esc.textContent = '🏫 Sou Escola (falar por e-mail)';
+  }
+
+  function abrirModalEscola() {
+    fecharMenuHamburguer();
+    const m = $('modal-escola');
+    if (!m) return;
+    m.hidden = false;
+    setTimeout(() => { if ($('esc-nome')) $('esc-nome').focus(); }, 50);
+  }
+
+  function fecharModalEscola() {
+    if ($('modal-escola')) $('modal-escola').hidden = true;
+  }
+
+  function enviarPedidoEscola(ev) {
+    ev.preventDefault();
+    const nome = ($('esc-nome') && $('esc-nome').value || '').trim();
+    const qtd = ($('esc-qtd') && $('esc-qtd').value || '').trim();
+    const msg = 'Olá! Quero conhecer a licença institucional do Lumi Kids para minha escola.'
+      + (nome ? '\n🏫 Instituição: ' + nome : '')
+      + (qtd ? '\n📱 Aparelhos/Alunos: ' + qtd : '');
+    const fone = (CONFIG_SITE.WHATSAPP_ESCOLA || '5593991540851').replace(/\D/g, '');
+    const url = 'https://wa.me/' + fone + '?text=' + encodeURIComponent(msg);
+    const novaJanela = window.open(url, '_blank', 'noopener');
+    if (!novaJanela) {
+      window.location.href = url;
     }
   }
 
@@ -333,11 +353,26 @@
       abrirMenuHamburguer(true);
     });
   }
+  if ($('btn-escola')) $('btn-escola').addEventListener('click', abrirModalEscola);
+  if ($('btn-gaveta-escola')) $('btn-gaveta-escola').addEventListener('click', abrirModalEscola);
+  if ($('escola-fechar')) $('escola-fechar').addEventListener('click', fecharModalEscola);
+  if ($('modal-escola')) {
+    $('modal-escola').addEventListener('click', (ev) => {
+      if (ev.target === $('modal-escola')) fecharModalEscola();
+    });
+  }
+  if ($('form-escola')) $('form-escola').addEventListener('submit', enviarPedidoEscola);
+  if ($('btn-copiar-contato-escola')) {
+    $('btn-copiar-contato-escola').addEventListener('click', () => {
+      copiar('WhatsApp: +55 93 99154-0851 | E-mail: ' + CONFIG_SITE.EMAIL_COMERCIAL, '📋 WhatsApp e e-mail copiados!');
+    });
+  }
   atualizarBannerLicencaSalva();
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
       fecharCompra();
       fecharMenuHamburguer();
+      fecharModalEscola();
     }
   });
 

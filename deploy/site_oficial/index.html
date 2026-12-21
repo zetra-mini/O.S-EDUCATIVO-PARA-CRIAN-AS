@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Desenho só depois da historinha, missões com aprovação dos pais e IA 100% local sem anúncios.">
   <meta name="twitter:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
   <link rel="icon" type="image/png" href="img/lumi-192.png">
-  <link rel="stylesheet" href="estilos.css?v=6144">
+  <link rel="stylesheet" href="estilos.css?v=6145">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -137,6 +137,7 @@
         <a href="#prova" class="gaveta-item"><span>⭐</span><span>Resultados em Criança Real</span></a>
         <a href="#baixar" class="gaveta-item"><span>📲</span><span>Baixar Grátis (Android &amp; iOS)</span></a>
         <a href="#planos" class="gaveta-item"><span>💎</span><span>Planos Pais PRO (PIX)</span></a>
+        <button type="button" class="gaveta-item gaveta-btn-escola" id="btn-gaveta-escola"><span>🏫</span><span>Sou Escola / Creche</span></button>
         <a href="#faq" class="gaveta-item"><span>❓</span><span>Perguntas Frequentes</span></a>
       </nav>
 
@@ -627,7 +628,7 @@
               <strong>Licença Especial para Escolas, Creches e Clínicas</strong>
               <p>Tablets educativos em modo quiosque, sem anúncios e 100% offline em sala de aula.</p>
             </div>
-            <a class="btn btn-fantasma" id="btn-escola" href="mailto:giulersoncaldeiragomes@gmail.com?subject=Lumi%20para%20escolas">🏫 Sou Escola (Falar no WhatsApp)</a>
+            <button type="button" class="btn btn-ciano" id="btn-escola">🏫 Sou Escola (Solicitar Licença)</button>
           </div>
         </div>
       </div>
@@ -735,7 +736,29 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL B2B PARA ESCOLAS, CRECHES E CLÍNICAS ==================== -->
+  <div class="modal" id="modal-escola" hidden role="dialog" aria-modal="true" aria-labelledby="escola-titulo">
+    <div class="modal-caixa">
+      <button type="button" class="modal-fechar" id="escola-fechar" aria-label="Fechar">✕</button>
+      <div class="modal-selo">🏫 Licenciamento Institucional</div>
+      <h3 id="escola-titulo">Lumi Kids para Escolas e Creches</h3>
+      <p class="escola-modal-sub">Transforme tablets e celulares escolares em estações educativas 100% seguras, em modo quiosque, offline e sem anúncios.</p>
+
+      <form id="form-escola">
+        <label>Nome da Escola, Creche ou Clínica
+          <input type="text" id="esc-nome" required placeholder="Ex.: Colégio Pequeno Príncipe">
+        </label>
+        <label>Quantidade aproximada de aparelhos / alunos
+          <input type="text" id="esc-qtd" placeholder="Ex.: 15 tablets / 60 alunos">
+        </label>
+        <button type="submit" class="btn btn-cta btn-grande" id="btn-enviar-escola-wpp">💬 Falar Agora no WhatsApp Comercial</button>
+        <button type="button" class="btn btn-fantasma btn-grande" id="btn-copiar-contato-escola">📋 Copiar WhatsApp e E-mail Comercial</button>
+      </form>
+      <p class="mini nota-modal">Atendimento direto: WhatsApp <b>(93) 99154-0851</b> · E-mail <b>giulersoncaldeiragomes@gmail.com</b></p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
-  <script src="checkout.js?v=6144"></script>
+  <script src="checkout.js?v=6145"></script>
 </body>
 </html>

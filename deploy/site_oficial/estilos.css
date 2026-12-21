@@ -254,6 +254,10 @@ a {
   display: flex;
   align-items: center;
   gap: 11px;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   text-decoration: none;
   color: #f1f5f9;
   background: rgba(15, 27, 51, 0.72);
@@ -1581,9 +1585,10 @@ label input {
   margin-top: 10px;
 }
 
-.modal-instrucao {
-  font-size: 0.9rem;
-  margin: 0 0 10px;
+.modal-instrucao, .escola-modal-sub {
+  font-size: 0.88rem;
+  color: var(--txt-muted);
+  margin: 0 0 14px;
 }
 
 .nota-modal {
