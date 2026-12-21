@@ -631,7 +631,14 @@ a {
   font-size: 0.77rem;
 }
 
-@media (min-width: 520px) {
+.selo-txt-curto {
+  display: none;
+}
+
+@media (min-width: 780px) {
+  .hero {
+    padding: 36px 0 48px;
+  }
   .hero-acoes {
     display: flex;
     flex-wrap: wrap;
@@ -639,13 +646,7 @@ a {
   }
   .hero-acoes .btn-grande {
     width: auto;
-    min-width: 210px;
-  }
-}
-
-@media (min-width: 780px) {
-  .hero {
-    padding: 36px 0 48px;
+    min-width: 215px;
   }
   .hero-grid {
     grid-template-columns: 1.06fr 0.94fr;
@@ -1663,6 +1664,391 @@ label input {
 
 .toast[hidden] {
   display: none;
+}
+
+/* ==================== REFINAMENTO HARMONIOSO EXCLUSIVO MOBILE (< 780px) ==================== */
+@media (max-width: 779px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .container {
+    padding: 0 15px;
+  }
+  .topo-inner {
+    padding: 9px 14px;
+  }
+  .btn-hamburguer {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  .marca {
+    font-size: 1.02rem;
+    gap: 8px;
+  }
+  .menu-topo .nav-cta {
+    padding: 6px 13px;
+    font-size: 0.82rem;
+  }
+
+  /* Hero Mobile: centralizado, simétrico e mostrando os celulares logo na dobra */
+  .hero {
+    padding: 18px 0 28px;
+  }
+  .hero-grid {
+    gap: 20px;
+  }
+  .hero-copy {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .selo-txt-completo {
+    display: none;
+  }
+  .selo-txt-curto {
+    display: inline;
+  }
+  .selo-topo {
+    font-size: 0.74rem;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    white-space: nowrap;
+  }
+  .hero h1 {
+    font-size: clamp(1.52rem, 6.5vw, 1.92rem);
+    line-height: 1.15;
+    margin-bottom: 10px;
+    max-width: 360px;
+  }
+  .hero-sub {
+    font-size: 0.92rem;
+    line-height: 1.48;
+    margin-bottom: 16px;
+    max-width: 355px;
+  }
+  .hero-acoes {
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 8px;
+  }
+  .hero-acoes .btn-grande {
+    padding: 13px 12px;
+    font-size: 0.86rem;
+    border-radius: 13px;
+    white-space: nowrap;
+  }
+  .hero-acoes .btn-cta svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .hero-garantia {
+    justify-content: center;
+    margin: 10px 0 14px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+
+  /* Grade simétrica de 3 colunas nos diferenciais */
+  .pilares-rapidos {
+    width: 100%;
+    max-width: 368px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .pilar-chip {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 6px;
+    gap: 5px;
+    font-size: 0.71rem;
+    line-height: 1.22;
+    border-radius: 12px;
+  }
+
+  /* Dupla de celulares no mobile: compacta, proporcional e inteira na tela */
+  .dupla-fones {
+    max-width: 332px;
+    gap: 11px;
+  }
+  .fone-selo {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    margin-bottom: 6px;
+  }
+  .fone-chassi {
+    border-radius: 24px;
+    padding: 5px;
+  }
+  .fone-camera {
+    width: 42px;
+    height: 4px;
+    margin: 1px auto 4px;
+  }
+  .fone-tela {
+    border-radius: 19px;
+  }
+  .flutuante-status {
+    max-width: 344px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  .flutuante-status strong {
+    font-size: 0.81rem;
+  }
+  .flutuante-status > div > span {
+    font-size: 0.73rem;
+  }
+
+  /* Ritmo uniforme de seções no mobile */
+  .secao {
+    padding: 34px 0;
+  }
+  .secao-prova {
+    padding-top: 8px;
+  }
+  .cabecalho-secao {
+    margin-bottom: 20px;
+  }
+  .cabecalho-secao h2 {
+    font-size: 1.38rem;
+    line-height: 1.2;
+  }
+  .sub-secao {
+    font-size: 0.89rem;
+  }
+
+  /* Prova Real no mobile: cabeçalho centralizado + 3 métricas horizontais escaneáveis */
+  .card-prova-real {
+    padding: 20px 15px;
+    border-radius: 20px;
+  }
+  .prova-cabecalho {
+    text-align: center;
+  }
+  .estrelas-ouro {
+    gap: 3px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .estrelas-ouro svg {
+    width: 15px;
+    height: 15px;
+  }
+  .estrelas-ouro span {
+    font-size: 0.74rem;
+    margin-left: 4px;
+  }
+  .prova-cabecalho h2 {
+    font-size: 1.28rem;
+    text-align: center;
+  }
+  .prova-relato {
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .grade-resultados {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .resultado-box {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 13px 14px;
+    text-align: left;
+  }
+  .res-numero {
+    font-size: 1.22rem;
+    text-align: center;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 12px;
+    padding: 10px 4px;
+    margin: 0;
+  }
+  .res-corpo h3 {
+    font-size: 0.95rem;
+    margin-bottom: 3px;
+  }
+  .res-corpo p {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  /* Carrossel Mobile: cada celular cabe 100% na altura da tela junto com a legenda */
+  .seta-galeria {
+    display: none;
+  }
+  .controles-galeria {
+    margin-bottom: 12px;
+  }
+  .dica-arraste {
+    background: rgba(15, 27, 51, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .carrossel-fones {
+    gap: 12px;
+    padding: 4px 10px 14px;
+  }
+  .card-fone-item {
+    flex: 0 0 70%;
+    max-width: 236px;
+    padding: 12px 12px 14px;
+    border-radius: 20px;
+  }
+  .fone-galeria {
+    max-width: 172px;
+  }
+  .card-fone-item figcaption {
+    margin-top: 10px;
+  }
+  .card-fone-item figcaption strong {
+    font-size: 0.89rem;
+  }
+  .card-fone-item figcaption span {
+    font-size: 0.77rem;
+  }
+
+  /* 3 Passos no mobile: layout horizontal compacto */
+  .grade-passos {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .passo-card {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 15px 14px;
+  }
+  .passo-num {
+    margin-bottom: 0;
+    width: 36px;
+    height: 36px;
+  }
+  .passo-corpo h3 {
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+  }
+  .passo-corpo p {
+    font-size: 0.85rem;
+  }
+
+  /* Comparativo Antes x Depois mais limpo no mobile */
+  .comp-card {
+    padding: 18px 15px;
+    border-radius: 18px;
+  }
+  .comp-titulo {
+    font-size: 0.98rem;
+    margin-bottom: 11px;
+  }
+  .comp-lista {
+    font-size: 0.86rem;
+    gap: 9px;
+  }
+
+  /* Downloads e Guias no mobile */
+  .banner-trial {
+    padding: 14px;
+    gap: 11px;
+    border-radius: 16px;
+  }
+  .banner-trial strong {
+    font-size: 0.92rem;
+  }
+  .banner-trial span {
+    font-size: 0.8rem;
+  }
+  .dl-card {
+    padding: 18px 16px;
+    text-align: center;
+    align-items: center;
+  }
+  .dl-etiqueta {
+    align-self: center;
+  }
+  .dl-card h3 {
+    font-size: 1.16rem;
+  }
+  .dl-card p {
+    font-size: 0.87rem;
+  }
+
+  /* Planos no mobile: espaçamento limpo sem vácuos */
+  .grade-planos {
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .card-plano {
+    padding: 20px 16px 18px;
+    border-radius: 20px;
+  }
+  .plano-campeao {
+    margin-top: 6px;
+  }
+  .plano-equivale {
+    min-height: 0;
+    margin-bottom: 8px;
+  }
+  .preco {
+    font-size: 1.82rem;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .plano-itens {
+    font-size: 0.85rem;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .box-garantia {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 16px;
+  }
+  .box-escola {
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .box-escola .btn {
+    width: 100%;
+  }
+
+  /* FAQ e Barra Fixa Mobile com safe-area iOS */
+  .faq-item {
+    padding: 14px 15px;
+  }
+  .faq-item summary {
+    font-size: 0.91rem;
+  }
+  .faq-item p {
+    font-size: 0.86rem;
+  }
+  .barra-mobile {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Desenho só depois da historinha, missões com aprovação dos pais e IA 100% local sem anúncios.">
   <meta name="twitter:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
   <link rel="icon" type="image/png" href="img/lumi-192.png">
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="estilos.css?v=6144">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -174,7 +174,8 @@
         <div class="hero-copy">
           <div class="selo-topo">
             <span class="ponto-vivo" aria-hidden="true"></span>
-            <span>Criado por um pai · Testado em criança real todos os dias</span>
+            <span class="selo-txt-completo">Criado por um pai · Testado em criança real todos os dias</span>
+            <span class="selo-txt-curto">Criado por um pai · Testado em criança real</span>
           </div>
 
           <h1>Seu filho pede para ler e fazer tarefas <span class="txt-gradiente">antes do desenho</span> — sem brigas em casa.</h1>
@@ -186,7 +187,8 @@
           <div class="hero-acoes">
             <a class="btn btn-cta btn-grande" href="#baixar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-              <span>Baixar Grátis no Celular</span>
+              <span class="selo-txt-completo">Baixar Grátis no Celular</span>
+              <span class="selo-txt-curto">Baixar Grátis</span>
             </a>
             <a class="btn btn-fantasma btn-grande" href="#telas">Ver Telas do App</a>
           </div>
@@ -276,18 +278,24 @@
           <div class="grade-resultados">
             <article class="resultado-box">
               <span class="res-numero">100%</span>
-              <h3>Leitura de verdade (sem pular)</h3>
-              <p>O botão de próxima página só libera quando a narração termina. A criança acompanha a história inteira antes do vídeo.</p>
+              <div class="res-corpo">
+                <h3>Leitura de verdade (sem pular)</h3>
+                <p>O botão de próxima página só libera quando a narração termina. A criança acompanha a história inteira antes do vídeo.</p>
+              </div>
             </article>
             <article class="resultado-box">
               <span class="res-numero">Zero</span>
-              <h3>Choro para entregar o celular</h3>
-              <p>O combinado fica claro: o Lumi avisa faltando 2 minutos e encerra o YouTube Kids ou a Netflix sozinho quando o tempo zera.</p>
+              <div class="res-corpo">
+                <h3>Choro para entregar o celular</h3>
+                <p>O combinado fica claro: o Lumi avisa faltando 2 minutos e encerra o YouTube Kids ou a Netflix sozinho quando o tempo zera.</p>
+              </div>
             </article>
             <article class="resultado-box">
               <span class="res-numero">24h</span>
-              <h3>Protegido contra anúncios</h3>
-              <p>Modo quiosque que bloqueia botões de saída, barra anúncios invasivos em joguinhos e exige aprovação dos pais nas tarefas.</p>
+              <div class="res-corpo">
+                <h3>Protegido contra anúncios</h3>
+                <p>Modo quiosque que bloqueia botões de saída, barra anúncios invasivos em joguinhos e exige aprovação dos pais nas tarefas.</p>
+              </div>
             </article>
           </div>
         </div>
@@ -422,18 +430,24 @@
         <div class="grade-passos">
           <div class="passo-card">
             <span class="passo-num">01</span>
-            <h3>Instale no celular da criança</h3>
-            <p>Baixe o <strong>Lumi Kids</strong> gratuitamente no Android que seu filho usa e ative a proteção com seu PIN de adulto.</p>
+            <div class="passo-corpo">
+              <h3>Instale no celular da criança</h3>
+              <p>Baixe o <strong>Lumi Kids</strong> gratuitamente no Android que seu filho usa e ative a proteção com seu PIN de adulto.</p>
+            </div>
           </div>
           <div class="passo-card">
             <span class="passo-num">02</span>
-            <h3>Conecte o seu celular</h3>
-            <p>Abra o <strong>Lumi Pais</strong> no seu Android (ou no iPhone pelo Safari) escaneando o QR Code da família.</p>
+            <div class="passo-corpo">
+              <h3>Conecte o seu celular</h3>
+              <p>Abra o <strong>Lumi Pais</strong> no seu Android (ou no iPhone pelo Safari) escaneando o QR Code da família.</p>
+            </div>
           </div>
           <div class="passo-card">
             <span class="passo-num">03</span>
-            <h3>Deixe a regra trabalhar por você</h3>
-            <p>O próprio Lumi cobra a leitura e as missões antes de liberar os desenhos — você deixa de ser o “vilão” que toma o celular.</p>
+            <div class="passo-corpo">
+              <h3>Deixe a regra trabalhar por você</h3>
+              <p>O próprio Lumi cobra a leitura e as missões antes de liberar os desenhos — você deixa de ser o “vilão” que toma o celular.</p>
+            </div>
           </div>
         </div>
 
@@ -722,6 +736,6 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="checkout.js"></script>
+  <script src="checkout.js?v=6144"></script>
 </body>
 </html>

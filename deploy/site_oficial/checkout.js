@@ -347,6 +347,11 @@
     $('gal-next').addEventListener('click', () => gal.scrollBy({ left: 284, behavior: 'smooth' }));
   }
 
+  // No celular, recolhe por padrão os dois guias passo-a-passo para manter a página enxuta
+  if (window.matchMedia && window.matchMedia('(max-width: 779px)').matches) {
+    document.querySelectorAll('.ajuda-card[open]').forEach(d => d.removeAttribute('open'));
+  }
+
   // Voltou para a página com um PIX em aberto (ex.: foi pagar no app do banco): continua esperando
   try {
     const salvo = JSON.parse(localStorage.getItem('lumi_ultimo_pagamento') || 'null');
