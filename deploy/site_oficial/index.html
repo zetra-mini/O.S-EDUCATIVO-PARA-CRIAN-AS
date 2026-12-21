@@ -98,21 +98,74 @@
   </script>
 </head>
 <body>
-  <!-- CABEÇALHO FIXO COMPACTO -->
+  <!-- CABEÇALHO FIXO COM MENU HAMBÚRGUER NO CANTO SUPERIOR ESQUERDO -->
   <header class="topo">
     <div class="topo-inner">
-      <a class="marca" href="#">
-        <img src="img/lumi-192.png" alt="Logo Lumi Kids" width="36" height="36">
-        <span class="marca-txt">Lumi <em>Kids</em></span>
-      </a>
+      <div class="topo-esq">
+        <button type="button" class="btn-hamburguer" id="btn-abrir-menu" aria-label="Abrir menu e recuperar licença" aria-expanded="false" aria-controls="menu-hamburguer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
+          </svg>
+        </button>
+        <a class="marca" href="#">
+          <img src="img/lumi-192.png" alt="Logo Lumi Kids" width="34" height="34">
+          <span class="marca-txt">Lumi <em>Kids</em></span>
+        </a>
+      </div>
       <nav class="menu-topo" aria-label="Navegação principal">
-        <a href="#telas">Telas</a>
-        <a href="#prova">Resultados</a>
-        <a href="#planos">Planos</a>
-        <a class="nav-cta" href="#baixar">Baixar</a>
+        <a class="nav-link-desk" href="#telas">Telas</a>
+        <a class="nav-link-desk" href="#prova">Resultados</a>
+        <a class="nav-link-desk" href="#planos">Planos</a>
+        <a class="nav-cta" href="#baixar">Baixar Grátis</a>
       </nav>
     </div>
   </header>
+
+  <!-- GAVETA / MODAL DO MENU HAMBÚRGUER (CANTO SUPERIOR ESQUERDO) -->
+  <div class="gaveta-fundo" id="menu-hamburguer" hidden role="dialog" aria-modal="true" aria-labelledby="gaveta-titulo">
+    <aside class="gaveta-painel">
+      <div class="gaveta-topo">
+        <div class="marca" id="gaveta-titulo">
+          <img src="img/lumi-192.png" alt="" width="30" height="30">
+          <span class="marca-txt">Lumi <em>Kids</em></span>
+        </div>
+        <button type="button" class="gaveta-fechar" id="btn-fechar-menu" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <nav class="gaveta-links" aria-label="Menu completo">
+        <a href="#telas" class="gaveta-item"><span>📱</span><span>Ver Telas no Celular</span></a>
+        <a href="#prova" class="gaveta-item"><span>⭐</span><span>Resultados em Criança Real</span></a>
+        <a href="#baixar" class="gaveta-item"><span>📲</span><span>Baixar Grátis (Android &amp; iOS)</span></a>
+        <a href="#planos" class="gaveta-item"><span>💎</span><span>Planos Pais PRO (PIX)</span></a>
+        <a href="#faq" class="gaveta-item"><span>❓</span><span>Perguntas Frequentes</span></a>
+      </nav>
+
+      <!-- RECUPERAÇÃO AUTOMÁTICA DE LICENÇA EMBUTIDA NO MENU HAMBÚRGUER -->
+      <div class="gaveta-recuperar" id="recuperar">
+        <div id="licenca-salva-banner" class="licenca-salva-box" hidden>
+          <strong>✅ Licença Pais PRO salva neste aparelho</strong>
+          <button type="button" class="btn btn-cta btn-grande" id="btn-abrir-salva">🚀 Ver / Ativar em 1 Toque</button>
+        </div>
+
+        <div class="gaveta-rec-cab">
+          <span class="gaveta-rec-selo">🔑 Área do Cliente</span>
+          <h3>Já comprou seu código Pais PRO?</h3>
+          <p>Digite apenas o <strong>e-mail usado na compra</strong> — localizamos seu PIX automaticamente:</p>
+        </div>
+
+        <form id="form-recuperar" class="gaveta-form-rec">
+          <input type="email" id="rec-email" placeholder="Seu e-mail da compra" required autocomplete="email">
+          <input type="hidden" id="rec-id" value="">
+          <button type="submit" class="btn btn-ciano btn-grande" id="btn-recuperar">Recuperar código automaticamente</button>
+        </form>
+        <p id="rec-status" class="mini centro gaveta-rec-status"></p>
+      </div>
+
+      <div class="gaveta-rodape">
+        <a href="mailto:giulersoncaldeiragomes@gmail.com">Precisa de ajuda? Fale com o suporte</a>
+      </div>
+    </aside>
+  </div>
 
   <main>
     <!-- ==================== HERO MOBILE-FIRST PREMIUM ==================== -->
@@ -596,22 +649,6 @@
             <p>Assim que você confirma o PIX no app do seu banco, esta mesma página detecta o pagamento em poucos segundos, exibe seu código criptográfico <code>LUMI2-...</code> e mostra o botão <strong>Ativar em 1 Toque no Lumi Pais</strong>.</p>
           </details>
         </div>
-
-        <!-- RECUPERAÇÃO AUTOMÁTICA DE LICENÇA (1 TOQUE / SÓ E-MAIL) -->
-        <div class="box-recuperar" id="recuperar">
-          <div id="licenca-salva-banner" class="licenca-salva-box" hidden>
-            <strong>✅ Sua licença Pais PRO já está salva neste aparelho!</strong>
-            <button type="button" class="btn btn-cta" id="btn-abrir-salva">🚀 Ver / Ativar em 1 Toque</button>
-          </div>
-          <h3>Já comprou o Pais PRO? Recupere em 1 clique</h3>
-          <p>Basta digitar o <strong>mesmo e-mail usado no PIX</strong> — o sistema localiza sua compra automaticamente no Mercado Pago (sem precisar procurar comprovante):</p>
-          <form id="form-recuperar" class="form-linha">
-            <input type="email" id="rec-email" placeholder="Digite seu e-mail da compra" required autocomplete="email">
-            <input type="hidden" id="rec-id" value="">
-            <button type="submit" class="btn btn-ciano" id="btn-recuperar">Recuperar automaticamente</button>
-          </form>
-          <p id="rec-status" class="mini centro"></p>
-        </div>
       </div>
     </section>
   </main>
@@ -624,6 +661,8 @@
         <span><strong>Lumi Kids &amp; Lumi Pais</strong> · Educação, leitura e tempo de tela saudável.</span>
       </div>
       <div class="rodape-links">
+        <a href="#recuperar" id="link-rodape-recuperar">🔑 Já comprou? Recuperar licença PRO</a>
+        <span class="sep">·</span>
         <a href="https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md" target="_blank" rel="noopener">Política de Privacidade — Lumi Kids</a>
         <span class="sep">·</span>
         <a href="https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md" target="_blank" rel="noopener">Política de Privacidade — Lumi Pais</a>

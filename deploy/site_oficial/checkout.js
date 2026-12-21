@@ -161,6 +161,23 @@
     setTimeout(() => $('compra-email').focus(), 50);
   }
 
+  function abrirMenuHamburguer(focarRecuperacao) {
+    const m = $('menu-hamburguer');
+    if (!m) return;
+    m.hidden = false;
+    if ($('btn-abrir-menu')) $('btn-abrir-menu').setAttribute('aria-expanded', 'true');
+    if (focarRecuperacao && $('rec-email')) {
+      setTimeout(() => $('rec-email').focus(), 60);
+    }
+  }
+
+  function fecharMenuHamburguer() {
+    const m = $('menu-hamburguer');
+    if (!m) return;
+    m.hidden = true;
+    if ($('btn-abrir-menu')) $('btn-abrir-menu').setAttribute('aria-expanded', 'false');
+  }
+
   function fecharCompra() {
     $('modal-compra').hidden = true;
     clearInterval(consulta);
@@ -272,6 +289,7 @@
       const d = await lerJsonSeguro(r);
       if (!r.ok || !d.ok) throw new Error(d.erro || 'Compra não encontrada.');
       st.textContent = '✅ Compra localizada! Seu código foi aberto na tela.';
+      fecharMenuHamburguer();
       $('modal-titulo').textContent = 'Seu código Pais PRO';
       mostrarLicenca(d.codigo_licenca, false);
     } catch (e) {
@@ -294,14 +312,34 @@
       try {
         const salva = JSON.parse(localStorage.getItem('lumi_licenca_salva') || 'null');
         if (salva && salva.codigo) {
+          fecharMenuHamburguer();
           $('modal-titulo').textContent = 'Sua Licença Pais PRO';
           mostrarLicenca(salva.codigo, false);
         }
       } catch (e) {}
     });
   }
+  if ($('btn-abrir-menu')) $('btn-abrir-menu').addEventListener('click', () => abrirMenuHamburguer(false));
+  if ($('btn-fechar-menu')) $('btn-fechar-menu').addEventListener('click', fecharMenuHamburguer);
+  if ($('menu-hamburguer')) {
+    $('menu-hamburguer').addEventListener('click', (ev) => {
+      if (ev.target === $('menu-hamburguer')) fecharMenuHamburguer();
+    });
+    $('menu-hamburguer').querySelectorAll('.gaveta-item').forEach(a => a.addEventListener('click', fecharMenuHamburguer));
+  }
+  if ($('link-rodape-recuperar')) {
+    $('link-rodape-recuperar').addEventListener('click', (ev) => {
+      ev.preventDefault();
+      abrirMenuHamburguer(true);
+    });
+  }
   atualizarBannerLicencaSalva();
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharCompra(); });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      fecharCompra();
+      fecharMenuHamburguer();
+    }
+  });
 
   const gal = $('galeria-fones');
   if (gal && $('gal-prev') && $('gal-next')) {
