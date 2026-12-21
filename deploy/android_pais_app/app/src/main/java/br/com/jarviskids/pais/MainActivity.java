@@ -149,6 +149,7 @@ public class MainActivity extends Activity {
         registrarVoltarAndroidNovo();
 
         ParentMonitorService.iniciarSeConfigurado(this);
+        guardarLicencaDoLink(getIntent());
 
         String tabExtra = getIntent() != null ? getIntent().getStringExtra("extra_tab") : null;
         SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
@@ -164,6 +165,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        guardarLicencaDoLink(intent);
         String tabExtra = intent != null ? intent.getStringExtra("extra_tab") : null;
         SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
         String activeUrl = prefs.getString(ParentMonitorService.KEY_ACTIVE_URL, "");
@@ -479,7 +481,40 @@ public class MainActivity extends Activity {
         });
     }
 
+    // ---- Ativação em 1 toque: o site de compra abre lumipais://licenca?codigo=LUMI2-... ----
+    static final String KEY_LICENCA_PENDENTE = "licenca_pendente";
+
+    /** Guarda o código vindo do site; o Painel dos Pais ativa sozinho quando conectar ao Lumi Kids. */
+    private void guardarLicencaDoLink(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri dados = intent.getData();
+        if (dados == null || !"lumipais".equals(dados.getScheme()) || !"licenca".equals(dados.getHost())) return;
+        String codigo = dados.getQueryParameter("codigo");
+        if (codigo == null) return;
+        codigo = codigo.trim();
+        // Só o formato oficial; o Lumi Kids confere a assinatura RSA antes de ativar
+        if (!codigo.matches("LUMI2-[A-Za-z0-9_-]{10,600}\\.[A-Za-z0-9_-]{300,400}")) {
+            Toast.makeText(this, "Código Pais PRO inválido.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE)
+                .edit().putString(KEY_LICENCA_PENDENTE, codigo).apply();
+        Toast.makeText(this, "Código Pais PRO recebido! Conecte-se ao aparelho da criança para ativar automaticamente.",
+                Toast.LENGTH_LONG).show();
+    }
+
     private class PaisJsBridge {
+        /** Código Pais PRO vindo do site (lumipais://licenca). Devolve uma vez e apaga. */
+        @JavascriptInterface
+        public String consumirLicencaPendente() {
+            SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+            String codigo = prefs.getString(KEY_LICENCA_PENDENTE, "");
+            if (codigo != null && !codigo.isEmpty()) {
+                prefs.edit().remove(KEY_LICENCA_PENDENTE).apply();
+            }
+            return codigo == null ? "" : codigo;
+        }
+
         /** Idioma escolhido no Painel dos Pais (mesmo do Lumi Kids) ou nas bandeiras da tela inicial. */
         @JavascriptInterface
         public void definirIdioma(String idioma) {
