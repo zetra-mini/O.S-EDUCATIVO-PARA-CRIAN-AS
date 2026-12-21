@@ -7,20 +7,20 @@
   <meta name="description" content="Testado em criança real todos os dias: o Lumi Kids libera YouTube Kids e Netflix só após a leitura, transforma tarefas em missões e bloqueia anúncios com IA 100% local.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#050914">
-  <link rel="canonical" href="https://lumi-kids.onrender.com/">
+  <link rel="canonical" href="https://lumi-jwrr.onrender.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Lumi Kids">
   <meta property="og:title" content="Lumi Kids — Seu filho pede para ler antes do desenho">
   <meta property="og:description" content="Criado por um pai e testado em criança real com altos resultados: leitura sem pular páginas, missões da casa, modo quiosque e zero anúncios. Teste 7 dias grátis.">
-  <meta property="og:url" content="https://lumi-kids.onrender.com/">
-  <meta property="og:image" content="https://lumi-kids.onrender.com/img/og-lumi.jpg">
+  <meta property="og:url" content="https://lumi-jwrr.onrender.com/">
+  <meta property="og:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lumi Kids — Controle Parental, Leitura e Missões">
   <meta name="twitter:description" content="Desenho só depois da historinha, missões com aprovação dos pais e IA 100% local sem anúncios.">
-  <meta name="twitter:image" content="https://lumi-kids.onrender.com/img/og-lumi.jpg">
+  <meta name="twitter:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
   <link rel="icon" type="image/png" href="img/lumi-192.png">
   <link rel="stylesheet" href="estilos.css">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
       {
         "@type": "Organization",
         "name": "Lumi Kids",
-        "url": "https://lumi-kids.onrender.com/",
-        "logo": "https://lumi-kids.onrender.com/img/lumi-192.png",
+        "url": "https://lumi-jwrr.onrender.com/",
+        "logo": "https://lumi-jwrr.onrender.com/img/lumi-192.png",
         "email": "giulersoncaldeiragomes@gmail.com"
       },
       {
@@ -597,14 +597,18 @@
           </details>
         </div>
 
-        <!-- RECUPERAÇÃO DE LICENÇA -->
+        <!-- RECUPERAÇÃO AUTOMÁTICA DE LICENÇA (1 TOQUE / SÓ E-MAIL) -->
         <div class="box-recuperar" id="recuperar">
-          <h3>Já comprou e quer recuperar seu código Pais PRO?</h3>
-          <p>Informe o mesmo e-mail usado na compra e o número da transação que aparece no comprovante do seu PIX:</p>
+          <div id="licenca-salva-banner" class="licenca-salva-box" hidden>
+            <strong>✅ Sua licença Pais PRO já está salva neste aparelho!</strong>
+            <button type="button" class="btn btn-cta" id="btn-abrir-salva">🚀 Ver / Ativar em 1 Toque</button>
+          </div>
+          <h3>Já comprou o Pais PRO? Recupere em 1 clique</h3>
+          <p>Basta digitar o <strong>mesmo e-mail usado no PIX</strong> — o sistema localiza sua compra automaticamente no Mercado Pago (sem precisar procurar comprovante):</p>
           <form id="form-recuperar" class="form-linha">
-            <input type="email" id="rec-email" placeholder="E-mail usado na compra" required autocomplete="email">
-            <input type="text" id="rec-id" placeholder="Nº do pagamento PIX" inputmode="numeric" required>
-            <button type="submit" class="btn btn-ciano">Recuperar código</button>
+            <input type="email" id="rec-email" placeholder="Digite seu e-mail da compra" required autocomplete="email">
+            <input type="hidden" id="rec-id" value="">
+            <button type="submit" class="btn btn-ciano" id="btn-recuperar">Recuperar automaticamente</button>
           </form>
           <p id="rec-status" class="mini centro"></p>
         </div>

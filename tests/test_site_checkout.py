@@ -218,3 +218,46 @@ def test_seo_aio_ads_site_oficial_e_rotas_checkout():
         assert "meta_pixel_id" in r_cfg.json and "ga4_measurement_id" in r_cfg.json
 
     asyncio.run(_rotas())
+
+
+def test_recuperacao_automatica_so_por_email_e_sanitizacao_env(monkeypatch):
+    from microdot.test_client import TestClient
+    app_mod = _carregar_app()
+    n_hex = format(_TEST_N1, "x")
+    d_hex = format(_TEST_D1, "x")
+    # Simula colagem multilinha / com prefixo KEY= na Render
+    bloco = f"MERCADO_PAGO_ACCESS_TOKEN=TEST-1234567890-abcdef # comentario\nLUMI_RSA_N_HEX={n_hex}\nLUMI_RSA_D_HEX={d_hex}\n"
+    monkeypatch.setenv("MERCADO_PAGO_ACCESS_TOKEN", bloco)
+    monkeypatch.delenv("LUMI_RSA_N_HEX", raising=False)
+    monkeypatch.delenv("LUMI_RSA_D_HEX", raising=False)
+
+    assert app_mod._obter_mp_token() == "TEST-1234567890-abcdef"
+    assert app_mod._licenca_pronta() is True
+
+    def falso_mp_busca(metodo, caminho, corpo=None, idempotencia=""):
+        assert caminho.startswith("/v1/payments/search?")
+        p_anual = _pagamento("anual", 179.00, email=EMAIL, dias_atras=2)
+        p_anual["id"] = 987654321
+        return {
+            "results": [
+                _pagamento("mensal", 24.90, email=EMAIL, dias_atras=5),
+                p_anual,
+            ]
+        }
+
+    monkeypatch.setattr(app_mod, "chamar_mercado_pago", falso_mp_busca)
+
+    async def _fluxo():
+        c = TestClient(app_mod.app)
+        cfg = (await c.get("/api/checkout/config")).json
+        assert cfg["pagamento_configurado"] is True and cfg["licenca_configurada"] is True
+        # Recupera informando APENAS o e-mail (sem payment_id) e devolve o plano mais vantajoso (anual)
+        r = await c.post("/api/checkout/reenviar", body={"email": EMAIL})
+        assert r.status_code == 200 and r.json["ok"] and r.json["plano"] == "anual"
+        ok, info = pa.validar_codigo_licenca(r.json["codigo_licenca"], public_n=_TEST_N1)
+        assert ok and info["email"] == EMAIL
+        # E-mail sem compra aprovada retorna 404 amigável em JSON
+        r_404 = await c.post("/api/checkout/reenviar", body={"email": "outro@exemplo.com"})
+        assert r_404.status_code == 404 and "erro" in r_404.json
+
+    asyncio.run(_fluxo())

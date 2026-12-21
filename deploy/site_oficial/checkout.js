@@ -122,10 +122,19 @@
     }
   }
 
+  async function lerJsonSeguro(r) {
+    const txt = await r.text();
+    try {
+      return JSON.parse(txt || '{}');
+    } catch (e) {
+      throw new Error('O servidor respondeu com erro temporário (HTTP ' + r.status + '). Tente novamente em instantes.');
+    }
+  }
+
   async function carregarConfig() {
     try {
       const r = await fetch(CONFIG_SITE.API + '/api/checkout/config');
-      const d = await r.json();
+      const d = await lerJsonSeguro(r);
       if (d && d.ok) {
         if (d.apk_kids_url) CONFIG_SITE.APK_KIDS_URL = d.apk_kids_url;
         if (d.apk_pais_url) CONFIG_SITE.APK_PAIS_URL = d.apk_pais_url;
@@ -172,7 +181,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, whatsapp, plano: planoAtual, utm: UTMS_ATUAIS }),
       });
-      const d = await r.json();
+      const d = await lerJsonSeguro(r);
       if (!r.ok || !d.ok) throw new Error(d.erro || 'Não foi possível gerar o PIX.');
       pagamentoAtual = { id: d.payment_id, email };
       try { localStorage.setItem('lumi_ultimo_pagamento', JSON.stringify(pagamentoAtual)); } catch (e) {}
@@ -196,12 +205,12 @@
     try {
       const q = '?id=' + encodeURIComponent(pagamentoAtual.id) + '&email=' + encodeURIComponent(pagamentoAtual.email);
       const r = await fetch(CONFIG_SITE.API + '/api/checkout/status' + q);
-      const d = await r.json();
+      const d = await lerJsonSeguro(r);
       if (d && d.status === 'approved' && d.codigo_licenca) {
         clearInterval(consulta);
         consulta = null;
         dispararEventoAds('Purchase', d.plano || planoAtual);
-        mostrarLicenca(d.codigo_licenca);
+        mostrarLicenca(d.codigo_licenca, true);
       } else if (d && (d.status === 'rejected' || d.status === 'cancelled' || d.status === 'expired')) {
         clearInterval(consulta);
         consulta = null;
@@ -213,35 +222,62 @@
     } catch (e) { /* rede oscilou: tenta de novo no próximo ciclo */ }
   }
 
-  function mostrarLicenca(codigo) {
+  function atualizarBannerLicencaSalva() {
+    try {
+      const salva = JSON.parse(localStorage.getItem('lumi_licenca_salva') || 'null');
+      const box = $('licenca-salva-banner');
+      if (box && salva && salva.codigo) {
+        box.hidden = false;
+        if ($('rec-email') && salva.email && !$('rec-email').value) $('rec-email').value = salva.email;
+      }
+    } catch (e) {}
+  }
+
+  function mostrarLicenca(codigo, autoAtivar) {
     $('licenca-codigo').value = codigo;
-    $('btn-ativar-app').href = 'lumipais://licenca?codigo=' + encodeURIComponent(codigo);
+    const deepUrl = 'lumipais://licenca?codigo=' + encodeURIComponent(codigo);
+    $('btn-ativar-app').href = deepUrl;
     $('btn-salvar-wpp').href = 'https://wa.me/?text=' + encodeURIComponent(
       'Meu código Lumi Pais PRO (guarde!):\n' + codigo +
       '\n\nPara ativar: Lumi Kids → Painel dos Pais → Plano Pais PRO → colar o código → Ativar.');
     $('modal-compra').hidden = false;
     mostrarEtapa('etapa-licenca');
-    try { localStorage.removeItem('lumi_ultimo_pagamento'); } catch (e) {}
+    try {
+      const emailSalvo = (pagamentoAtual && pagamentoAtual.email) || ($('compra-email') && $('compra-email').value.trim().toLowerCase()) || ($('rec-email') && $('rec-email').value.trim().toLowerCase()) || '';
+      localStorage.setItem('lumi_licenca_salva', JSON.stringify({ codigo, email: emailSalvo, ts: Date.now() }));
+      localStorage.removeItem('lumi_ultimo_pagamento');
+    } catch (e) {}
+    atualizarBannerLicencaSalva();
+    if (autoAtivar) {
+      copiar(codigo, '🎉 Pagamento aprovado! Código copiado automaticamente!');
+    }
   }
 
-  // ------------------------------------------------------------ recuperar código
+  // ------------------------------------------------------------ recuperar código (automático só pelo e-mail)
   async function recuperar(ev) {
     ev.preventDefault();
     const st = $('rec-status');
-    st.textContent = 'Procurando…';
+    const btn = $('btn-recuperar');
+    st.textContent = 'Buscando sua compra automaticamente…';
+    if (btn) btn.disabled = true;
     try {
+      const payload = { email: $('rec-email').value.trim().toLowerCase() };
+      const pidOpt = ($('rec-id') && $('rec-id').value || '').trim();
+      if (pidOpt) payload.payment_id = pidOpt;
       const r = await fetch(CONFIG_SITE.API + '/api/checkout/reenviar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: $('rec-email').value.trim().toLowerCase(), payment_id: $('rec-id').value.trim() }),
+        body: JSON.stringify(payload),
       });
-      const d = await r.json();
-      if (!r.ok || !d.ok) throw new Error(d.erro || 'Não encontrado.');
-      st.textContent = '';
+      const d = await lerJsonSeguro(r);
+      if (!r.ok || !d.ok) throw new Error(d.erro || 'Compra não encontrada.');
+      st.textContent = '✅ Compra localizada! Seu código foi aberto na tela.';
       $('modal-titulo').textContent = 'Seu código Pais PRO';
-      mostrarLicenca(d.codigo_licenca);
+      mostrarLicenca(d.codigo_licenca, false);
     } catch (e) {
       st.textContent = '❌ ' + (e.message || e);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -253,6 +289,18 @@
   $('btn-copiar-pix').addEventListener('click', () => copiar($('pix-copia').value, '📋 Código PIX copiado!'));
   $('btn-copiar-licenca').addEventListener('click', () => copiar($('licenca-codigo').value, '📋 Código da licença copiado!'));
   $('form-recuperar').addEventListener('submit', recuperar);
+  if ($('btn-abrir-salva')) {
+    $('btn-abrir-salva').addEventListener('click', () => {
+      try {
+        const salva = JSON.parse(localStorage.getItem('lumi_licenca_salva') || 'null');
+        if (salva && salva.codigo) {
+          $('modal-titulo').textContent = 'Sua Licença Pais PRO';
+          mostrarLicenca(salva.codigo, false);
+        }
+      } catch (e) {}
+    });
+  }
+  atualizarBannerLicencaSalva();
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharCompra(); });
 
   const gal = $('galeria-fones');

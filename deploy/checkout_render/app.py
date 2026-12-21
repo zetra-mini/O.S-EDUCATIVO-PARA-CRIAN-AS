@@ -14,6 +14,7 @@ Variáveis de ambiente (painel da Render → Environment; NUNCA no repositório)
 import datetime
 import hashlib
 import hmac
+import http.client
 import json
 import logging
 import os
@@ -21,6 +22,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -64,27 +66,93 @@ class ErroMercadoPago(Exception):
     pass
 
 
+def _extrair_env_colado(chave: str) -> str:
+    """Lê variável de ambiente tolerando colagens com 'CHAVE=', aspas ou bloco .env multilinha."""
+    val = os.environ.get(chave, "")
+    if not val or not val.strip():
+        bloco = os.environ.get("MERCADO_PAGO_ACCESS_TOKEN", "")
+        if "\n" in bloco or "\r" in bloco:
+            for linha in bloco.splitlines():
+                m = re.match(rf"^\s*{re.escape(chave)}\s*=\s*(.+?)\s*$", linha)
+                if m:
+                    val = m.group(1)
+                    break
+    val = str(val or "").strip()
+    val = re.sub(rf"^\s*{re.escape(chave)}\s*=\s*", "", val)
+    return val.strip().strip("\"'").strip()
+
+
+def _obter_mp_token() -> str:
+    """Extrai token ASCII puro do Mercado Pago, mesmo se colado com quebras de linha ou comentários."""
+    bruto = _extrair_env_colado("MERCADO_PAGO_ACCESS_TOKEN")
+    if not bruto:
+        return ""
+    m = re.search(r"((?:APP_USR|TEST)-[A-Za-z0-9_-]{10,})", bruto)
+    if m:
+        return m.group(1)
+    primeira = bruto.splitlines()[0].split("#", 1)[0].strip().strip("\"'")
+    limpo = re.sub(r"[^\x21-\x7e]", "", primeira)
+    return limpo
+
+
+def _obter_rsa_par():
+    """Retorna (n, d) inteiros validados ou levanta ErroMercadoPago amigável."""
+    n_raw = _extrair_env_colado("LUMI_RSA_N_HEX")
+    d_raw = _extrair_env_colado("LUMI_RSA_D_HEX")
+    n_m = re.search(r"[0-9a-fA-F]{64,}", n_raw)
+    d_m = re.search(r"[0-9a-fA-F]{64,}", d_raw)
+    n_hex = n_m.group(0) if n_m else re.sub(r"\s+", "", n_raw)
+    d_hex = d_m.group(0) if d_m else re.sub(r"\s+", "", d_raw)
+    if not n_hex or not d_hex:
+        raise ErroMercadoPago("Chave da licença não configurada no servidor (LUMI_RSA_N_HEX/LUMI_RSA_D_HEX).")
+    try:
+        return int(n_hex, 16), int(d_hex, 16)
+    except ValueError as e:
+        raise ErroMercadoPago("Chave RSA mal formatada na Render (cole apenas o valor hexadecimal em LUMI_RSA_N_HEX e LUMI_RSA_D_HEX).") from e
+
+
+def _licenca_pronta() -> bool:
+    try:
+        _obter_rsa_par()
+        return True
+    except ErroMercadoPago:
+        return False
+
+
+def _traduzir_erro_mp(msg: str) -> str:
+    low = (msg or "").lower()
+    if "invalid access token" in low or "unauthorized" in low or "invalid_token" in low:
+        return "Token do Mercado Pago inválido ou expirado (verifique MERCADO_PAGO_ACCESS_TOKEN na Render)."
+    if "without key enabled" in low or "qr render" in low:
+        return "Sua conta do Mercado Pago precisa ter uma Chave PIX cadastrada para gerar QR Code."
+    return f"Mercado Pago: {msg}"
+
+
 def chamar_mercado_pago(metodo: str, caminho: str, corpo=None, idempotencia: str = ""):
     """Chamada HTTP à API oficial do Mercado Pago (os testes trocam esta função por uma falsa)."""
-    token = os.environ.get("MERCADO_PAGO_ACCESS_TOKEN", "").strip()
+    token = _obter_mp_token()
     if not token:
         raise ErroMercadoPago("Pagamento ainda não configurado (MERCADO_PAGO_ACCESS_TOKEN).")
     cab = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     if idempotencia:
         cab["X-Idempotency-Key"] = idempotencia
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
-    req = urllib.request.Request(MP_API + caminho, data=dados, headers=cab, method=metodo)
     try:
+        req = urllib.request.Request(MP_API + caminho, data=dados, headers=cab, method=metodo)
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         try:
-            msg = json.loads(e.read().decode("utf-8")).get("message") or str(e)
+            err_json = json.loads(e.read().decode("utf-8", "replace"))
+            msg = err_json.get("message") or err_json.get("error") or str(e)
         except Exception:
             msg = str(e)
-        raise ErroMercadoPago(f"Mercado Pago: {msg}") from e
+        raise ErroMercadoPago(_traduzir_erro_mp(msg)) from e
     except urllib.error.URLError as e:
-        raise ErroMercadoPago("Mercado Pago fora do ar. Tente de novo em instantes.") from e
+        raise ErroMercadoPago("Mercado Pago fora do ar no momento. Tente de novo em instantes.") from e
+    except (http.client.HTTPException, ValueError, UnicodeError, TimeoutError, OSError) as e:
+        logger.warning("Falha HTTP/formato ao chamar Mercado Pago: %s", type(e).__name__)
+        raise ErroMercadoPago("Falha ao conectar com o Mercado Pago (verifique o formato de MERCADO_PAGO_ACCESS_TOKEN na Render).") from e
 
 
 def conferir_pagamento(pag: dict, email: str):
@@ -121,11 +189,7 @@ def emitir_licenca(email: str, plano: str, aprovado_em: datetime.date) -> str:
 
     A validade conta do dia da aprovação: consultar de novo dias depois devolve a mesma data final.
     """
-    n_hex = os.environ.get("LUMI_RSA_N_HEX", "").strip()
-    d_hex = os.environ.get("LUMI_RSA_D_HEX", "").strip()
-    if not n_hex or not d_hex:
-        raise ErroMercadoPago("Chave da licença não configurada no servidor (LUMI_RSA_N_HEX/LUMI_RSA_D_HEX).")
-    n, d = int(n_hex, 16), int(d_hex, 16)
+    n, d = _obter_rsa_par()
     if plano == "vitalicio":
         return planos_assinatura.assinar_codigo_licenca_rsa(email, n, d, vitalicia_cliente=True)
     hoje = datetime.datetime.now(datetime.timezone.utc).date()
@@ -182,13 +246,14 @@ def config_site(request):
     """Links públicos do site, download dos apps e IDs opcionais de Pixel/GA4 para Ads."""
     return _json({
         "ok": True,
-        "apk_kids_url": os.environ.get("APK_KIDS_URL", ""),
-        "apk_pais_url": os.environ.get("APK_PAIS_URL", ""),
-        "whatsapp_escola": re.sub(r"\D", "", os.environ.get("WHATSAPP_ESCOLA", "")),
-        "meta_pixel_id": re.sub(r"\D", "", os.environ.get("META_PIXEL_ID", "")),
-        "ga4_measurement_id": re.sub(r"[^A-Za-z0-9_-]", "", os.environ.get("GA4_MEASUREMENT_ID", "")),
-        "tiktok_pixel_id": re.sub(r"[^A-Za-z0-9_-]", "", os.environ.get("TIKTOK_PIXEL_ID", "")),
-        "pagamento_configurado": bool(os.environ.get("MERCADO_PAGO_ACCESS_TOKEN", "").strip()),
+        "apk_kids_url": _extrair_env_colado("APK_KIDS_URL"),
+        "apk_pais_url": _extrair_env_colado("APK_PAIS_URL"),
+        "whatsapp_escola": re.sub(r"\D", "", _extrair_env_colado("WHATSAPP_ESCOLA")),
+        "meta_pixel_id": re.sub(r"\D", "", _extrair_env_colado("META_PIXEL_ID")),
+        "ga4_measurement_id": re.sub(r"[^A-Za-z0-9_-]", "", _extrair_env_colado("GA4_MEASUREMENT_ID")),
+        "tiktok_pixel_id": re.sub(r"[^A-Za-z0-9_-]", "", _extrair_env_colado("TIKTOK_PIXEL_ID")),
+        "pagamento_configurado": bool(_obter_mp_token()),
+        "licenca_configurada": _licenca_pronta(),
         "precos": {k: v["valor"] for k, v in PLANOS.items()},
     })
 
@@ -218,16 +283,23 @@ def criar(request):
     meta_mp = {"email": email, "plano": plano, "whatsapp": whatsapp}
     meta_mp.update(utm_limpo)
     try:
+        if _obter_mp_token():
+            # Garante que a chave RSA consegue emitir a licença ANTES de cobrar o PIX do cliente
+            emitir_licenca(email, plano, datetime.date.today())
         pag = chamar_mercado_pago("POST", "/v1/payments", {
             "transaction_amount": p["valor"],
             "description": p["titulo"],
             "payment_method_id": "pix",
+            "external_reference": f"lumi:{email}",
             "payer": {"email": email},
             "metadata": meta_mp,
             "date_of_expiration": expira.strftime("%Y-%m-%dT%H:%M:%S.000+00:00"),
         }, idempotencia=str(uuid.uuid4()))
     except ErroMercadoPago as e:
         return _json({"ok": False, "erro": str(e)}, 502)
+    except Exception as e:
+        logger.exception("Erro inesperado ao criar PIX")
+        return _json({"ok": False, "erro": f"Erro interno ao gerar PIX ({type(e).__name__})."}, 502)
     tx = ((pag.get("point_of_interaction") or {}).get("transaction_data") or {})
     logger.info("PIX criado %s (%s)", pag.get("id"), plano)
     return _json({
@@ -261,24 +333,61 @@ def status(request):
         return _json(_licenca_do_pagamento(pid, email))
     except ErroMercadoPago as e:
         return _json({"ok": False, "erro": str(e)}, 502)
+    except Exception as e:
+        logger.exception("Erro inesperado ao consultar status PIX")
+        return _json({"ok": False, "erro": f"Erro interno ao consultar pagamento ({type(e).__name__})."}, 502)
+
+
+def _buscar_licenca_por_email(email: str):
+    """Localiza automaticamente no Mercado Pago a compra aprovada mais vantajosa deste e-mail."""
+    candidatos = []
+    consultas = [
+        {"external_reference": f"lumi:{email}", "status": "approved", "sort": "date_created", "criteria": "desc", "limit": 15},
+        {"status": "approved", "sort": "date_created", "criteria": "desc", "limit": 50},
+    ]
+    vistos = set()
+    for params in consultas:
+        q = urllib.parse.urlencode(params)
+        busca = chamar_mercado_pago("GET", f"/v1/payments/search?{q}")
+        for pag in (busca.get("results") or []):
+            pid = str((pag or {}).get("id") or "")
+            if pid in vistos:
+                continue
+            vistos.add(pid)
+            ok, plano = conferir_pagamento(pag, email)
+            if ok:
+                aprov = _data_aprovacao(pag)
+                peso = 99_999_999 if plano == "vitalicio" else (aprov + datetime.timedelta(days=PLANOS[plano]["dias"])).toordinal()
+                candidatos.append((peso, plano, aprov))
+        if candidatos:
+            break
+    if not candidatos:
+        return {"ok": False, "status": "nao_encontrado"}
+    candidatos.sort(key=lambda x: x[0], reverse=True)
+    _, melhor_plano, melhor_data = candidatos[0]
+    codigo = emitir_licenca(email, melhor_plano, melhor_data)
+    return {"ok": True, "status": "approved", "plano": melhor_plano, "codigo_licenca": codigo}
 
 
 @app.route("/api/checkout/reenviar", methods=["POST"])
 def reenviar(request):
-    """O pai perdeu o código: número do pagamento (está no comprovante PIX) + e-mail → mesmo código."""
-    if limite_excedido(request, 10, "reenviar"):
+    """Recuperação automática apenas pelo e-mail da compra (ou com payment_id opcional)."""
+    if limite_excedido(request, 8, "reenviar"):
         return _json({"ok": False, "erro": "Muitas tentativas. Espere um minuto."}, 429)
     dados = request.json or {}
     email = email_valido(dados.get("email"))
     pid = re.sub(r"\D", "", str(dados.get("payment_id") or ""))
-    if not email or not pid:
-        return _json({"ok": False, "erro": "Informe o número do pagamento e o e-mail."}, 400)
+    if not email:
+        return _json({"ok": False, "erro": "Digite o e-mail usado na compra."}, 400)
     try:
-        res = _licenca_do_pagamento(pid, email)
+        res = _licenca_do_pagamento(pid, email) if pid else _buscar_licenca_por_email(email)
     except ErroMercadoPago as e:
         return _json({"ok": False, "erro": str(e)}, 502)
+    except Exception as e:
+        logger.exception("Erro inesperado ao reenviar licença")
+        return _json({"ok": False, "erro": f"Erro interno ao recuperar licença ({type(e).__name__})."}, 502)
     if res.get("status") != "approved":
-        return _json({"ok": False, "erro": "Pagamento não aprovado ou de outro e-mail."}, 404)
+        return _json({"ok": False, "erro": "Nenhuma compra aprovada encontrada para este e-mail."}, 404)
     return _json(res)
 
 

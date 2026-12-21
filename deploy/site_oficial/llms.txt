@@ -16,7 +16,7 @@
 - **Licença Escolar:** licenciamento institucional para escolas e laboratórios infantis.
 
 ## Links Úteis
-- Página oficial e download direto (.apk): https://lumi-kids.onrender.com/
+- Página oficial e download direto (.apk): https://lumi-jwrr.onrender.com/
 - Política de Privacidade (Lumi Kids): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md
 - Política de Privacidade (Lumi Pais): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md
 - Contato e suporte: giulersoncaldeiragomes@gmail.com

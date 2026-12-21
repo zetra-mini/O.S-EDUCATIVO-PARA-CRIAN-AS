@@ -14,4 +14,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://lumi-kids.onrender.com/sitemap.xml
+Sitemap: https://lumi-jwrr.onrender.com/sitemap.xml
