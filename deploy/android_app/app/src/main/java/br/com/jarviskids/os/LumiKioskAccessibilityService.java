@@ -121,6 +121,7 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         // a tela do PIN por cima em qualquer Android; o monitor sozinho depende de permissões que podem faltar.
         boolean voltouAoLumiOuInicio = (pkg.equals(getPackageName()) && cls.endsWith(".MainActivity")) || ehLauncher(pkg);
         AppLockMonitorService.acessibilidadeViuTela(this, pkg, voltouAoLumiOuInicio);
+        if (voltouAoLumiOuInicio || AndroidBridge.PKG_NETFLIX.equals(pkg)) BrilhoTela.appNaFrente(this, pkg);
         if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) AppLockMonitorService.verificarEmBreve(120L);
 
         if (!kioskAtivo()) return;

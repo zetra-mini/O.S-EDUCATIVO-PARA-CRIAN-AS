@@ -198,6 +198,7 @@ public class CinemaService extends Service {
             return START_NOT_STICKY;
         }
         contando = true;
+        BrilhoTela.seguirNoApp(this); // a Netflix usa um brilho só dela: aqui ele passa a seguir o do celular
         acabou = false;
         soAcabouEsteApp = false;
         avisouDoisMinutos = restante <= 120;
@@ -475,6 +476,7 @@ public class CinemaService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        BrilhoTela.soltarDoApp();
         if (contando) {
             // A criança voltou antes do fim: desconta os últimos segundos assistidos.
             contando = false;

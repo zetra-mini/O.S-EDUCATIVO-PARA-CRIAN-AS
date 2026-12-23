@@ -96,11 +96,15 @@ class TestAES256Security(unittest.TestCase):
     def test_aes256_session_cookie_and_diagnostics(self):
         client = TestClient(rs.app)
         remote_headers = {"CF-Connecting-IP": "198.51.100.88"}
+        # De fora de casa o PIN de fábrica não entra: usa um PIN próprio e devolve o anterior no fim
+        pin_antes = rs.brain.config.get("parental_pin")
+        self.addCleanup(rs.brain.config.__setitem__, "parental_pin", pin_antes)
+        rs.brain.config["parental_pin"] = "4829"
 
         async def run():
             res_login = await client.post(
                 "/api/admin/login",
-                body=json.dumps({"pin": "1234"}),
+                body=json.dumps({"pin": "4829"}),
                 headers={**remote_headers, "Content-Type": "application/json"},
             )
             self.assertEqual(res_login.status_code, 200)

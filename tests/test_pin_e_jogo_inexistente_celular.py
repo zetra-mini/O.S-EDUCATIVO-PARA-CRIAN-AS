@@ -31,7 +31,7 @@ def test_painel_nao_diz_protecao_ativa_quando_o_pin_nao_aparece():
     assert 'obj.put("protege", AppLockMonitorService.protegeDeVerdade(activity));' in bridge
     painel = ler(RAIZ / "templates/painel_pais.html")
     bloco = painel.split("function atualizarCardTravaConfigAndroid()", 1)[1].split("function alternarTravaConfigAndroid", 1)[0]
-    assert bloco.index("('protege' in st) && !st.protege") < bloco.index("PROTEÇÃO ATIVA")
+    assert bloco.index("('protege' in st) && !st.protege") < bloco.index("Proteção ativa")
 
 
 def test_cinco_toques_sempre_pedem_o_pin():

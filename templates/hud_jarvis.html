@@ -1503,6 +1503,12 @@
     .pou-mascot-box:active {
       transform: scale(0.96);
     }
+    /* os olhos viram para o toque (atualizarOlharPou) e ficam ali até o próximo */
+    .pou-pupil { transition: transform 0.18s ease-out; }
+    /* carinho (^ ^) e dormindo (- -) aparecem no lugar dos olhos abertos, não por cima.
+       visibility (e não display): o olhar continua sendo calculado enquanto isso */
+    #robot-eyes-happy[style*="block"] ~ #lumi-olhos-abertos,
+    #pou-eyes-sleeping[style*="block"] ~ #lumi-olhos-abertos { visibility: hidden; }
     .pou-mascot-box.bob-bounce {
       animation: pouBob 0.35s ease;
     }
@@ -2369,36 +2375,36 @@
     }
   </style>
   <!-- Carregado por ultimo para que as correcoes mobile vencam os estilos do HUD -->
-  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_familia.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.17.0" />
+  <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_app_shell.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_familia.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.18.0" />
   <script>
     // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
     (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
       if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
       if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/boas_vindas.css?v=6.17.0" />
-  <link rel="stylesheet" href="/static/mobile/continhas.css?v=6.17.0" />
+  <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/boas_vindas.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/continhas.css?v=6.18.0" />
   <!-- Idioma (tela + voz): carrega antes de tudo para a tela já nascer no idioma certo -->
-  <script src="/static/i18n/lumi_idioma.js?v=6.17.0"></script>
+  <script src="/static/i18n/lumi_idioma.js?v=6.18.0"></script>
   <!-- WebView antigo do Android: aplica o `gap` do flexbox como margens (só onde o navegador não aplica) -->
-  <script src="/static/mobile/flex_gap_polyfill.js?v=6.17.0"></script>
+  <script src="/static/mobile/flex_gap_polyfill.js?v=6.18.0"></script>
   <!-- Mapa único de camadas: o aviso dos pais fica sempre por cima (sempre o ÚLTIMO css) -->
-  <link rel="stylesheet" href="/static/mobile/camadas.css?v=6.17.0" />
+  <link rel="stylesheet" href="/static/mobile/camadas.css?v=6.18.0" />
 </head>
 <body>
   <div id="pou-app-container">
     <!-- 1. TOP BAR FUTURISTA TRANSLÚCIDA CLEAN (LINHA ÚNICA, CENTRALIZADA) -->
     <header class="pou-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
-        <!-- MOEDAS DO TESOURO -->
-        <div class="pou-coin-badge" onclick="abrirLojaTesouro()" title="Loja do Tesouro & Armário">
+        <!-- MOEDAS DO TESOURO (no celular, com os recados da família ligados, o 💌 entra no lugar delas) -->
+        <div id="top-coins-badge" class="pou-coin-badge" onclick="abrirLojaTesouro()" title="Loja do Tesouro & Armário">
           <img src="/static/ui/star_coin.svg" alt="Moedas" style="width:18px; height:18px; display:block;" />
           <span id="pote-fichas-val">20</span>
         </div>
@@ -2600,15 +2606,6 @@
             <circle cx="96" cy="48" r="8" fill="#f472b6" /><circle cx="84" cy="54" r="7" fill="#a78bfa" />
           </g>
 
-          <!-- OLHOS DE NEON CIANO (SUPER EXPRESSIVOS - ACOMPANHAM O MOUSE) -->
-          <ellipse id="robot-eye-left" class="robot-neon-eye" cx="95" cy="84" rx="13" ry="16" fill="#00f0ff" filter="url(#neonCyanGlow)" />
-          <circle id="pou-pupil-left" class="pou-pupil" cx="95" cy="84" r="7.5" fill="#0f172a" />
-          <circle cx="92" cy="79" r="3" fill="#ffffff" />
-
-          <ellipse id="robot-eye-right" class="robot-neon-eye" cx="145" cy="84" rx="13" ry="16" fill="#00f0ff" filter="url(#neonCyanGlow)" />
-          <circle id="pou-pupil-right" class="pou-pupil" cx="145" cy="84" r="7.5" fill="#0f172a" />
-          <circle cx="142" cy="79" r="3" fill="#ffffff" />
-
           <!-- Olhos Felizes sorrindo (^ ^) quando faz carinho, come ou joga -->
           <g id="robot-eyes-happy" style="display:none;">
             <path d="M 83,86 Q 95,72 107,86" fill="none" stroke="#00f0ff" stroke-width="4.5" stroke-linecap="round" filter="url(#neonCyanGlow)" />
@@ -2619,6 +2616,29 @@
           <g id="pou-eyes-sleeping" style="display:none;">
             <line x1="84" y1="86" x2="106" y2="86" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" opacity="0.75" />
             <line x1="134" y1="86" x2="156" y2="86" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" opacity="0.75" />
+          </g>
+
+          <!-- OLHOS: a pupila (com o brilho) vira para onde a criança tocou — ver atualizarOlharPou() -->
+          <g id="lumi-olhos-abertos">
+            <defs>
+              <clipPath id="olho-recorte-esq"><ellipse cx="95" cy="84" rx="11.8" ry="14.8" /></clipPath>
+              <clipPath id="olho-recorte-dir"><ellipse cx="145" cy="84" rx="11.8" ry="14.8" /></clipPath>
+            </defs>
+            <ellipse id="robot-eye-left" class="robot-neon-eye" cx="95" cy="84" rx="13" ry="16" fill="#00f0ff" filter="url(#neonCyanGlow)" />
+            <g clip-path="url(#olho-recorte-esq)">
+              <g id="pou-pupil-left" class="pou-pupil">
+                <circle cx="95" cy="84" r="7.5" fill="#0f172a" />
+                <circle cx="92" cy="79.5" r="3" fill="#ffffff" />
+              </g>
+            </g>
+
+            <ellipse id="robot-eye-right" class="robot-neon-eye" cx="145" cy="84" rx="13" ry="16" fill="#00f0ff" filter="url(#neonCyanGlow)" />
+            <g clip-path="url(#olho-recorte-dir)">
+              <g id="pou-pupil-right" class="pou-pupil">
+                <circle cx="145" cy="84" r="7.5" fill="#0f172a" />
+                <circle cx="142" cy="79.5" r="3" fill="#ffffff" />
+              </g>
+            </g>
           </g>
 
           <!-- BOCA DE LED CIANO (Sorriso Tecnológico & Ondas de Fala) -->
@@ -3088,12 +3108,12 @@
   </script>
   <!-- MÚSICA BOXCAT GAMES - YOUNG LOVE EM LOOP DURANTE TAREFAS COM TIMER -->
   <audio id="audio-timer-young-love" src="/static/assets_poupy/musica/BoxCat Games - Young Love.mp3" loop preload="none"></audio>
-  <script src="/static/mobile/dinos_dados.js?v=6.17.0"></script>
-  <script src="/static/mobile/hud_principal.js?v=6.17.0"></script>
-  <script src="/static/mobile/hud_voz_bateria.js?v=6.17.0"></script>
-  <script src="/static/mobile/boas_vindas.js?v=6.17.0"></script>
-  <script src="/static/mobile/leitor_dedos.js?v=6.17.0"></script>
-  <script src="/static/mobile/continhas.js?v=6.17.0"></script>
+  <script src="/static/mobile/dinos_dados.js?v=6.18.0"></script>
+  <script src="/static/mobile/hud_principal.js?v=6.18.0"></script>
+  <script src="/static/mobile/hud_voz_bateria.js?v=6.18.0"></script>
+  <script src="/static/mobile/boas_vindas.js?v=6.18.0"></script>
+  <script src="/static/mobile/leitor_dedos.js?v=6.18.0"></script>
+  <script src="/static/mobile/continhas.js?v=6.18.0"></script>
   <!-- OVERLAY DE LIBERAÇÃO DE HORÁRIO DE CINEMA COM PERGUNTA AO USUÁRIO -->
   <div id="media-time-release-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
     <div class="cine-aviso">
@@ -3116,15 +3136,16 @@
   <script src="/static/js/android_bridge_fallback.js"></script>
   <script src="/static/js/game_router_ribs.js"></script>
   <script src="/static/js/mobile_canvas_adapter.js"></script>
-  <script src="/static/mobile/kid_games.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_ilustracoes.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_jogos_classicos.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_games_mais.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_brincar.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_jogos_logica.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_xadrez.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_apps.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_app_shell.js?v=6.17.0"></script>
-  <script src="/static/mobile/kid_familia.js?v=6.17.0"></script>
+  <script src="/static/mobile/kid_games.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_ilustracoes.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_jogos_classicos.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_games_mais.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_brincar.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_jogos_logica.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_xadrez.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_apps.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_app_shell.js?v=6.18.0"></script>
+  <script src="/static/mobile/permissoes_chamada.js?v=6.18.0"></script>
+  <script src="/static/mobile/kid_familia.js?v=6.18.0"></script>
 </body>
 </html>

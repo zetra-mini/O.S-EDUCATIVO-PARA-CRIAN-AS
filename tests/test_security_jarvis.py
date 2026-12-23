@@ -18,9 +18,17 @@ class TestSecurityJarvis(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(rs.app)
         rs._ADMIN_AUTH_ATTEMPTS.clear()
+        rs._ERROS_DE_FORA.clear()
+        rs._AVISOS_DE_FORA.clear()
+        # De fora de casa o PIN de fábrica não entra: estes testes usam um PIN próprio
+        self._pin_antes = rs.brain.config.get("parental_pin")
+        rs.brain.config["parental_pin"] = "4829"
 
     def tearDown(self):
+        rs.brain.config["parental_pin"] = self._pin_antes
         rs._ADMIN_AUTH_ATTEMPTS.clear()
+        rs._ERROS_DE_FORA.clear()
+        rs._AVISOS_DE_FORA.clear()
 
     def test_remote_admin_routes_blocked_without_auth_and_allowed_with_httponly_cookie(self):
         async def run():
@@ -48,7 +56,7 @@ class TestSecurityJarvis(unittest.TestCase):
             # 3. Login remoto retorna cookie HttpOnly; SameSite=Lax sem vazar token no JSON
             res_login = await self.client.post(
                 "/api/admin/login",
-                body=json.dumps({"pin": "1234"}),
+                body=json.dumps({"pin": "4829"}),
                 headers={**remote_headers, "Content-Type": "application/json"},
             )
             self.assertEqual(res_login.status_code, 200)
@@ -71,10 +79,10 @@ class TestSecurityJarvis(unittest.TestCase):
     def test_bruteforce_pin_rate_limit(self):
         async def run():
             ip_headers = {"X-Forwarded-For": "203.0.113.77", "Content-Type": "application/json"}
-            for _ in range(rs._ADMIN_MAX_ATTEMPTS):
-                r = await self.client.post("/api/parental/verify-pin", body=json.dumps({"pin": "0000"}), headers=ip_headers)
+            for n in range(rs._ADMIN_MAX_ATTEMPTS):
+                r = await self.client.post("/api/parental/verify-pin", body=json.dumps({"pin": f"00{n:02d}"}), headers=ip_headers)
                 self.assertEqual(r.status_code, 401)
-            r_blk = await self.client.post("/api/parental/verify-pin", body=json.dumps({"pin": "1234"}), headers=ip_headers)
+            r_blk = await self.client.post("/api/parental/verify-pin", body=json.dumps({"pin": "4829"}), headers=ip_headers)
             self.assertEqual(r_blk.status_code, 429)
 
         asyncio.run(run())

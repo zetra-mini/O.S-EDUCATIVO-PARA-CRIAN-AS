@@ -60,7 +60,7 @@
         const k = btn.getAttribute('data-k');
         if (k === 'del') pin = pin.slice(0, -1);
         else if (k === 'ok') { validar(); return; }
-        else if (pin.length < 6) pin += k;
+        else if (pin.length < 8) pin += k;
         renderDisp();
       });
     },

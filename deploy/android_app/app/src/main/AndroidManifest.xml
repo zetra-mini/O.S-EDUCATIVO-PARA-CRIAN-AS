@@ -20,6 +20,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Permite (se os pais autorizarem) trazer o Jarvis de volta quando o tempo do desenho acaba -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Brilho do celular inteiro pela voz e pelo Painel (os pais liberam uma vez; sem isso vale só no Lumi) -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Proteção com senha (PIN) das Configurações do Android, APKPure e Instalador de Pacotes -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Fecha apps externos liberados ao sair ou acabar o tempo para preservar RAM e bateria -->

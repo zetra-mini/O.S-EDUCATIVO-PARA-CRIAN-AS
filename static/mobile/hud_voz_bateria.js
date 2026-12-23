@@ -1083,35 +1083,36 @@
       }
     }
 
-    // Brilho da tela (comando de voz): no celular usa o brilho da janela; no PC, um véu escuro por cima
+    // Brilho da tela (comando de voz). No celular quem manda é o Android (BrilhoTela.java): vale no aparelho
+    // inteiro e ele mesmo lembra o nível. No PC, um véu escuro por cima.
+    function brilhoDoAndroid() {
+      return !!(window.AndroidOS && !window.AndroidOS.ehNavegadorPc && typeof window.AndroidOS.ajustarBrilho === 'function');
+    }
     function aplicarBrilhoTela(nivel, salvar = true) {
-      const n = Math.max(10, Math.min(100, Number(nivel) || 100));
-      let nativo = false;
-      try {
-        if (window.AndroidOS && !window.AndroidOS.ehNavegadorPc && typeof window.AndroidOS.ajustarBrilho === 'function') {
-          window.AndroidOS.ajustarBrilho(n / 100);
-          nativo = true;
-        }
-      } catch (e) {}
+      const n = Math.max(5, Math.min(100, Number(nivel) || 100));
+      if (brilhoDoAndroid()) {
+        try { window.AndroidOS.ajustarBrilho(n / 100); } catch (e) {}
+        return;
+      }
       let veu = document.getElementById('lumi-veu-brilho');
-      if (!nativo && n < 100) {
+      if (n < 100) {
         if (!veu) {
           veu = document.createElement('div');
           veu.id = 'lumi-veu-brilho';
           veu.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000;pointer-events:none;z-index:2147483000;';
           document.body.appendChild(veu);
         }
-        veu.style.opacity = String(Math.min(0.85, (100 - n) / 100));
+        veu.style.opacity = String(Math.min(0.92, (100 - n) / 100));
       } else if (veu) {
         veu.remove();
       }
       if (salvar) { try { localStorage.setItem('lumi_brilho_tela', String(n)); } catch (e) {} }
     }
     window.aplicarBrilhoTela = aplicarBrilhoTela;
-    // Ao abrir o app, volta o brilho que a criança/pais pediram por último
+    // Ao abrir no PC, volta o brilho pedido por último
     try {
       const salvo = parseInt(localStorage.getItem('lumi_brilho_tela') || '', 10);
-      if (salvo >= 10 && salvo < 100) setTimeout(() => aplicarBrilhoTela(salvo, false), 600);
+      if (!brilhoDoAndroid() && salvo >= 5 && salvo < 100) setTimeout(() => aplicarBrilhoTela(salvo, false), 600);
     } catch (e) {}
 
     async function askQuickPrompt(questionText) {

@@ -142,6 +142,7 @@ public class LumiServidorService extends Service {
     public void onCreate() {
         super.onCreate();
         contextoApp = getApplicationContext();
+        BrilhoTela.preparar(contextoApp); // o Painel dos Pais muda o brilho mesmo com o Lumi fora da tela
         criarCanal();
         Intent abrir = new Intent(this, MainActivity.class);
         abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

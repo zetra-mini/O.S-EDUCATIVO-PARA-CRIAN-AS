@@ -241,7 +241,7 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         painel = ler("templates", "painel_pais.html")
         self.assertIn("gemini-2.5-flash-lite", painel)
         self.assertIn("adm-voz-instantanea", painel)
-        self.assertIn("payload.gemini_model", painel)
+        self.assertIn("por('gemini_model', 'adm-prov-model')", painel)  # trocar o modelo grava na hora
 
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
         hud = texto_hud()

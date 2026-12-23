@@ -33,7 +33,6 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
-import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -186,18 +185,50 @@ public class AndroidBridge implements SensorEventListener {
     }
 
     /**
-     * Salva um arquivo do Painel dos Pais (ex.: backup) na pasta Downloads do celular.
+     * O que os pais já liberaram para as chamadas da família, SEM abrir pergunta nenhuma.
+     * A tela da criança usa isto para nunca pedir câmera ou microfone (quem libera é o Painel dos Pais).
+     */
+    @JavascriptInterface
+    public String permissoesDaChamada() {
+        boolean camera = true;
+        boolean microfone = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            camera = activity.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+            microfone = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        }
+        return "{\"camera\":" + camera + ",\"microfone\":" + microfone + "}";
+    }
+
+    /**
+     * Salva um arquivo de texto do Painel dos Pais (ex.: backup) na pasta Downloads do celular.
      * Retorna onde ficou, ou começa com "erro:".
      */
     @JavascriptInterface
     public String salvarArquivoDownloads(String nome, String conteudo) {
-        String seguro = (nome == null ? "lumi-backup.json" : nome).replaceAll("[^A-Za-z0-9._-]", "_");
         byte[] bytes = (conteudo == null ? "" : conteudo).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return gravarEmDownloads(nome == null ? "lumi-backup.json" : nome, "application/json", bytes);
+    }
+
+    /** Guarda um desenho da criança (data:image/...;base64,...) na pasta Downloads. Mesma resposta de cima. */
+    @JavascriptInterface
+    public String salvarImagemDownloads(String nome, String dataUrl) {
+        int corte = dataUrl == null ? -1 : dataUrl.indexOf(";base64,");
+        if (corte < 0 || !dataUrl.startsWith("data:image/")) return "erro: figura inválida";
+        try {
+            byte[] bytes = android.util.Base64.decode(dataUrl.substring(corte + 8), android.util.Base64.DEFAULT);
+            return gravarEmDownloads(nome == null ? "desenho.png" : nome, dataUrl.substring(5, corte), bytes);
+        } catch (IllegalArgumentException e) {
+            return "erro: figura inválida";
+        }
+    }
+
+    private String gravarEmDownloads(String nome, String tipo, byte[] bytes) {
+        String seguro = nome.replaceAll("[^A-Za-z0-9._-]", "_");
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, seguro);
-                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, tipo);
                 v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
                 android.net.Uri uri = activity.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (uri == null) return "erro: não foi possível criar o arquivo";
@@ -428,15 +459,30 @@ public class AndroidBridge implements SensorEventListener {
         }
     }
 
+    /** Brilho pedido pela voz (0.05 a 1.0). Vale no celular inteiro quando os pais liberaram (ver BrilhoTela). */
     @JavascriptInterface
     public void ajustarBrilho(final float nivel) {
+        BrilhoTela.definir(Math.round(nivel * 100f));
+    }
+
+    /** Nível do brilho e o que falta liberar (JSON), para o Painel dos Pais aberto neste celular. */
+    @JavascriptInterface
+    public String getBrilhoDoCelular() {
+        return BrilhoTela.estado();
+    }
+
+    /** Abre a tela do Android onde os pais deixam o Lumi mudar o brilho do celular inteiro. */
+    @JavascriptInterface
+    public void pedirPermissaoBrilho() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         activity.runOnUiThread(() -> {
             try {
-                float clamped = Math.max(0.05f, Math.min(1.0f, nivel));
-                WindowManager.LayoutParams lp = activity.getWindow().getAttributes();
-                lp.screenBrightness = clamped;
-                activity.getWindow().setAttributes(lp);
-            } catch (Exception ignored) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                        Uri.parse("package:" + activity.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception e) {
+                abrirTelaConfig(Settings.ACTION_SETTINGS);
             }
         });
     }
@@ -473,8 +519,16 @@ public class AndroidBridge implements SensorEventListener {
         if (pkg.equals(activity.getPackageName())) return false;
         AppLockMonitorService.liberarSessaoApp(pkg);
         boolean ok = abrirApp(pkg);
+        if (ok) BrilhoTela.seguirNoApp(activity);
         if (!ok) AppLockMonitorService.liberarSessaoApp("");
         return ok;
+    }
+
+    /** Painel dos Pais: abre um link de fora (WhatsApp, chave da IA, loja) no app certo do celular. */
+    @JavascriptInterface
+    public void abrirForaDoLumi(final String url) {
+        if (!(activity instanceof MainActivity)) return;
+        activity.runOnUiThread(() -> ((MainActivity) activity).abrirForaDoLumi(url));
     }
 
     @JavascriptInterface

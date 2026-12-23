@@ -4,14 +4,17 @@
  *    a criança responde com um áudio.
  *  - chamada chegando: o celular toca, mostra quem é e dois botões grandes (atender / agora não).
  *    Só os parentes ligam; daqui não sai ligação para ninguém.
+ * Tudo vem DESLIGADO de fábrica: o botão 💌 e as chamadas só aparecem depois que os pais ligam no Painel.
+ * Câmera e microfone: esta tela nunca pergunta (LumiPermissoes só lê o que os pais já liberaram).
  * Os recados são marcados como vistos pela mesma rota dos recados dos pais (/api/mensagens/marcar_aberta).
  */
 (function () {
   'use strict';
-  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+  const ICE_SEM_RELE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const MAX_RESPOSTA_SEG = 60;
-  let dados = { pessoas: [], novos: 0 };
+  let dados = { pessoas: [], novos: 0, ligado: false, chamadas: false };
   let pessoaAberta = null;
+  let perm = { camera: false, microfone: false };
 
   function nome() { try { return window.nomeDaCrianca ? window.nomeDaCrianca() : ''; } catch (e) { return ''; } }
   function falar(t) { try { if (typeof window.speak === 'function') window.speak(t); } catch (e) {} }
@@ -19,7 +22,14 @@
   function el(tag, cls, texto) { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
   function android() { return window.AndroidOS || null; }
 
+  async function lerPermissoes() {
+    if (!window.LumiPermissoes) return perm;
+    try { perm = await window.LumiPermissoes.informar(); } catch (e) {}
+    return perm;
+  }
+
   // =================================================================== RECADOS
+  // O 💌 divide o canto esquerdo do topo com as moedas: um ou outro (regra no kid_familia.css).
   function montarBotaoTopo() {
     if (document.getElementById('kid-familia-btn')) return true;
     const topo = document.querySelector('html.kid-app .pou-top-bar');
@@ -28,7 +38,8 @@
     b.type = 'button'; b.id = 'kid-familia-btn'; b.setAttribute('aria-label', 'Recados da família');
     b.innerHTML = '<span class="kid-familia-ic">💌</span><span id="kid-familia-selo" class="kid-selo" style="display:none">0</span>';
     b.onclick = () => { bip(659); abrir(); };
-    topo.appendChild(b);
+    const lugar = topo.firstElementChild && topo.firstElementChild.tagName === 'DIV' ? topo.firstElementChild : topo;
+    lugar.insertBefore(b, lugar.firstChild);
     mostrarSelo();
     return true;
   }
@@ -50,6 +61,9 @@
   }
 
   function mostrarSelo() {
+    // 💌 no lugar das moedas: com os recados da família ligados pelos pais, ou com recado novo dos
+    // próprios pais (com a família desligada, "novos" só conta os dos pais) até a criança abrir.
+    document.documentElement.classList.toggle('kf-recados-no-topo', !!dados.ligado || (dados.novos || 0) > 0);
     const selo = document.getElementById('kid-familia-selo');
     if (selo) { selo.textContent = String(dados.novos || 0); selo.style.display = dados.novos ? '' : 'none'; }
   }
@@ -60,11 +74,11 @@
     pag = el('section', '');
     pag.id = 'kid-familia';
     pag.setAttribute('role', 'dialog');
-    pag.innerHTML = '<header class="kf-topo"><button type="button" class="kf-voltar" aria-label="Voltar">⬅️</button>'
-      + '<div class="kf-titulo"></div><button type="button" class="kf-fechar" aria-label="Fechar">✖️</button></header>'
+    // mesmo topo das outras telas: só a seta (volta um passo); sem X
+    pag.innerHTML = '<header class="kf-topo"><button type="button" class="kf-voltar" aria-label="Voltar">⬅</button>'
+      + '<div class="kf-titulo"></div><span class="kf-espaco"></span></header>'
       + '<div class="kf-corpo"></div>';
-    pag.querySelector('.kf-fechar').onclick = fechar;
-    pag.querySelector('.kf-voltar').onclick = () => { if (pessoaAberta) { pararMidias(); pessoaAberta = null; renderLista(); } else fechar(); };
+    pag.querySelector('.kf-voltar').onclick = () => { bip(520); if (pessoaAberta) { pararMidias(); pararResposta(true); pessoaAberta = null; renderLista(); } else fechar(); };
     document.body.appendChild(pag);
     return pag;
   }
@@ -165,7 +179,8 @@
       corpo.appendChild(c);
     });
     if (!recados.length) corpo.appendChild(el('div', 'kf-vazio', `${p.nome} ainda não mandou recado.`));
-    if (p.parente_id) {
+    // responder com áudio: só se os pais já liberaram o microfone (esta tela nunca pergunta)
+    if (p.parente_id && perm.microfone) {
       const resp = el('button', 'kf-responder', `🎤 Mandar um áudio para ${p.nome}`);
       resp.type = 'button';
       resp.onclick = () => gravarResposta(p, resp);
@@ -188,10 +203,12 @@
   async function gravarResposta(p, botao) {
     if (resposta) { pararResposta(false); return; }
     if (!window.MediaRecorder || !navigator.mediaDevices) { falar('Não consigo gravar aqui.'); return; }
+    await lerPermissoes();
+    if (!perm.microfone) { botao.remove(); return; } // os pais tiraram o microfone: some o botão, sem perguntar
     pararMidias();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { falar('Preciso do microfone para gravar.'); return; }
+    catch (e) { falar('Não consegui usar o microfone agora.'); return; }
     const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : {});
     const partes = [];
@@ -229,6 +246,13 @@
   let chamada = null;      // { id, nome, emoji, tipo, oferta, estado }
   let ligacao = null;      // { pc, stream, inicio, relogio }
   let toque = null;
+  let icePronto = null;    // pedido dos endereços (relé) feito enquanto toca, para atender mais rápido
+
+  function pedirIce() {
+    return fetch('/api/familia/ice').then(r => (r.ok ? r.json() : null))
+      .then(d => (d && Array.isArray(d.iceServers) && d.iceServers.length ? d.iceServers : ICE_SEM_RELE))
+      .catch(() => ICE_SEM_RELE);
+  }
 
   function telaChamada() {
     let t = document.getElementById('lumi-chamada');
@@ -251,6 +275,16 @@
     toque = setInterval(anel, 1800);
   }
 
+  // ícone grande num círculo branco e a palavra embaixo: a criança ainda não lê
+  function botaoChamada(cls, icone, texto, acao) {
+    const b = el('button', cls);
+    b.type = 'button';
+    b.appendChild(el('span', 'lc-ic', icone));
+    b.appendChild(el('span', 'lc-tx', texto));
+    b.onclick = () => acao();
+    return b;
+  }
+
   function mostrarTocando(c) {
     const t = telaChamada();
     t.className = 'tocando aberta';
@@ -259,13 +293,12 @@
     t.querySelector('.lc-status').textContent = c.tipo === 'video' ? '🎥 Chamada de vídeo' : '📞 Está ligando!';
     const bt = t.querySelector('.lc-botoes');
     bt.innerHTML = '';
-    const nao = el('button', 'lc-nao', '✖️ Agora não'); nao.type = 'button';
-    nao.onclick = () => { desligar(); };
-    const sim = el('button', 'lc-sim', c.tipo === 'video' ? '🎥 Atender' : '📞 Atender'); sim.type = 'button';
-    sim.onclick = () => atender();
-    bt.appendChild(nao); bt.appendChild(sim);
+    bt.appendChild(botaoChamada('lc-nao', '✖', 'Agora não', desligar));
+    bt.appendChild(botaoChamada('lc-sim', c.tipo === 'video' ? '🎥' : '📞', 'Atender', atender));
     tocarCampainha(true);
     pararMidias();
+    icePronto = pedirIce();
+    lerPermissoes();
     try { window.dispatchEvent(new CustomEvent('lumi:chamada', { detail: { estado: 'tocando' } })); } catch (e) {}
     setTimeout(() => { if (chamada && chamada.estado === 'tocando') falar(`${c.nome} está ligando! Toque no botão verde para atender.`); }, 400);
   }
@@ -280,27 +313,41 @@
   }
 
   async function atender() {
-    if (!chamada || ligacao) return;
+    if (!chamada || ligacao || chamada.atendendo || chamada.estado === 'encerrada') return;
     const c = chamada;
+    c.atendendo = true; // dois toques rápidos no verde não abrem duas ligações
     tocarCampainha(false);
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     const a = android(); if (a && a.chamadaDaFamiliaAtendidaOuAcabou) { try { a.chamadaDaFamiliaAtendidaOuAcabou(); } catch (e) {} }
     const t = telaChamada();
     t.className = 'conectando aberta' + (c.tipo === 'video' ? ' video' : '');
     t.querySelector('.lc-status').textContent = 'Conectando...';
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true,
-        video: c.tipo === 'video' ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false });
-    } catch (e) {
-      t.querySelector('.lc-status').textContent = 'Preciso do microfone e da câmera para atender.';
-      falar('Não consegui usar o microfone.');
-      setTimeout(desligar, 3000);
-      return;
+    const bt = t.querySelector('.lc-botoes');
+    bt.innerHTML = '';
+    const tchau = el('button', 'lc-nao', '👋 Tchau'); tchau.type = 'button'; tchau.onclick = desligar;
+    bt.appendChild(tchau);
+    // Só usa o que os pais liberaram no Painel; nada de pergunta para a criança.
+    // Sem câmera: atende só com a voz. Sem microfone: só ouve (o parente fica sabendo).
+    await lerPermissoes();
+    const querVideo = c.tipo === 'video' && perm.camera;
+    let stream = null;
+    if (perm.microfone || querVideo) {
+      const video = querVideo ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: perm.microfone, video }); }
+      catch (e) {
+        try { stream = perm.microfone ? await navigator.mediaDevices.getUserMedia({ audio: true }) : null; } catch (e2) { stream = null; }
+      }
     }
-    const pc = new RTCPeerConnection({ iceServers: ICE });
-    ligacao = { pc, stream, inicio: 0, relogio: null };
-    stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+    const iceServers = await (icePronto || pedirIce());
+    // desligaram (ou a criança tocou em Tchau) enquanto preparava: não abre nada
+    if (chamada !== c || c.estado === 'encerrada') { if (stream) stream.getTracks().forEach(tr => tr.stop()); return; }
+    const temVideo = !!(stream && stream.getVideoTracks().length);
+    const temAudio = !!(stream && stream.getAudioTracks().length);
+    const classe = (c.tipo === 'video' ? ' video' : '') + (temVideo ? '' : ' sem-camera');
+    t.className = 'conectando aberta' + classe;
+    const pc = new RTCPeerConnection({ iceServers });
+    ligacao = { pc, stream: stream || new MediaStream(), inicio: 0, relogio: null };
+    if (stream) stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
     pc.ontrack = e => {
       const s = e.streams[0];
       if (c.tipo === 'video') t.querySelector('.lc-dele').srcObject = s;
@@ -310,7 +357,7 @@
       if (!ligacao || ligacao.pc !== pc) return;
       if (pc.connectionState === 'connected' && !ligacao.inicio) {
         ligacao.inicio = Date.now();
-        t.className = 'em-chamada aberta' + (c.tipo === 'video' ? ' video' : '');
+        t.className = 'em-chamada aberta' + classe;
         ligacao.relogio = setInterval(() => {
           const s = Math.floor((Date.now() - ligacao.inicio) / 1000);
           t.querySelector('.lc-status').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -318,17 +365,13 @@
       }
       if (pc.connectionState === 'failed') { falar('A ligação não conseguiu conectar.'); desligar(); }
     };
-    if (c.tipo === 'video') t.querySelector('.lc-meu').srcObject = stream;
-    const bt = t.querySelector('.lc-botoes');
-    bt.innerHTML = '';
-    const tchau = el('button', 'lc-nao', '👋 Tchau'); tchau.type = 'button'; tchau.onclick = desligar;
-    bt.appendChild(tchau);
+    if (temVideo) t.querySelector('.lc-meu').srcObject = stream;
     try {
       await pc.setRemoteDescription({ type: 'offer', sdp: c.oferta });
       await pc.setLocalDescription(await pc.createAnswer());
       await esperarCandidatos(pc);
       const r = await fetch('/api/familia/chamada/atender', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: c.id, resposta: pc.localDescription.sdp }) });
+        body: JSON.stringify({ id: c.id, resposta: pc.localDescription.sdp, sem_camera: c.tipo === 'video' && !temVideo, sem_microfone: !temAudio }) });
       if (!r.ok) { t.querySelector('.lc-status').textContent = 'A chamada já tinha acabado.'; setTimeout(fecharChamada, 2500); return; }
       chamada.estado = 'em_andamento';
       setTimeout(() => { if (ligacao && ligacao.pc === pc && !ligacao.inicio) { falar('A ligação não conseguiu conectar.'); desligar(); } }, 25000);
@@ -346,6 +389,7 @@
 
   function fecharChamada() {
     tocarCampainha(false);
+    icePronto = null;
     const a = android(); if (a && a.chamadaDaFamiliaAtendidaOuAcabou) { try { a.chamadaDaFamiliaAtendidaOuAcabou(); } catch (e) {} }
     if (ligacao) {
       clearInterval(ligacao.relogio);
@@ -379,15 +423,21 @@
   function iniciar() {
     let tentativas = 0;
     const botao = setInterval(() => { if (montarBotaoTopo() || ++tentativas > 40) clearInterval(botao); }, 500);
-    atualizar();
+    lerPermissoes();
+    atualizar().then(() => { if (dados.chamadas) vigiarChamada(); });
     setInterval(() => { if (!document.hidden) atualizar(); }, 20000);
-    vigiarChamada();
-    setInterval(() => { if (!document.hidden || chamada) vigiarChamada(); }, 2000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { vigiarChamada(); atualizar(); } });
+    // chamadas desligadas pelos pais: não fica perguntando a cada 2 s (a lista de 20 s avisa quando ligarem)
+    setInterval(() => { if ((dados.chamadas && !document.hidden) || (chamada && chamada.estado !== 'encerrada')) vigiarChamada(); }, 2000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      lerPermissoes();
+      atualizar().then(() => { if (dados.chamadas) vigiarChamada(); });
+    });
   }
 
   window.KidFamilia = {
     abrir,
+    verificarChamada: () => atualizar().then(() => vigiarChamada()),
     abrirRecado(id) {
       const p = (dados.pessoas || []).find(x => (x.recados || []).some(r => r.id === id));
       abrir(p ? p.chave : null);

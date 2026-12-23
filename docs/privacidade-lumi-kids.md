@@ -50,7 +50,8 @@ O Lumi Kids é um app de controle parental. Com autorização dos pais, ele usa:
 
 - **Serviço de Acessibilidade:** só para saber qual app ou tela abriu, no momento em que abre, e assim fechar a tela de telas abertas (Recentes), voltar para o Lumi quando a criança abre a tela inicial ou um app não liberado, e manter abertos os apps liberados. Não lê textos, mensagens nem senhas e não guarda o histórico do que foi aberto.
 - **Acesso ao uso de apps:** para pedir o PIN quando a criança tenta abrir as Configurações ou lojas de apps.
-- **Sobrepor a outros apps e notificações:** para mostrar a tela de PIN e o aviso de fim do tempo de desenho.
+- **Sobrepor a outros apps e notificações:** para mostrar a tela de PIN e o aviso de fim do tempo de desenho, e para o brilho da Netflix ficar igual ao do celular.
+- **Modificar configurações do sistema:** só para mudar o brilho da tela quando vocês pedem, por voz ou no Painel.
 - **Administrador do dispositivo:** para impedir que a criança desinstale o Lumi sem os pais.
 
 ## Crianças

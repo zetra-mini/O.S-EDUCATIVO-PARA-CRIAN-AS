@@ -183,36 +183,40 @@ public class PinLockActivity extends Activity {
             return;
         }
         if ("OK".equals(t)) {
-            validarPinAtual();
+            validarPinAtual(true);
             return;
         }
         if (pinDigitado.length() < 8) {
             pinDigitado.append(t);
             atualizarPontos();
-            if (pinDigitado.length() == 4) {
-                validarPinAtual();
+            if (pinDigitado.length() >= 4) {
+                // O PIN pode ter de 4 a 8 números: confere sozinho a cada um, sem acusar erro no meio
+                validarPinAtual(pinDigitado.length() == 8);
             }
         }
     }
 
-    private void validarPinAtual() {
+    private void validarPinAtual(final boolean acusarErro) {
         final String tentativa = pinDigitado.toString().trim();
         if (tentativa.isEmpty()) return;
-        validando = true;
-        statusView.setTextColor(Color.parseColor("#38BDF8"));
-        statusView.setText("Verificando...");
+        if (acusarErro) {
+            validando = true;
+            statusView.setTextColor(Color.parseColor("#38BDF8"));
+            statusView.setText("Verificando...");
+        }
 
         new Thread(() -> {
             boolean ok = checarPinServidorLocal(tentativa);
             runOnUiThread(() -> {
-                validando = false;
+                if (isFinishing()) return;
+                if (acusarErro) validando = false;
                 if (ok) {
                     AppLockMonitorService.liberarTemporariamente(5 * 60 * 1000L);
                     AppLockMonitorService.marcarUsoEmManutencao();
                     Toast.makeText(PinLockActivity.this, Idioma.t(PinLockActivity.this, "🔓 Liberado para os pais (trava volta automaticamente ao sair).",
                             "🔓 Unlocked for parents (locks again when you leave).", "🔓 Desbloqueado para los padres (se bloquea al salir)."), Toast.LENGTH_SHORT).show();
                     finish();
-                } else {
+                } else if (acusarErro) {
                     vibrarErro();
                     pinDigitado.setLength(0);
                     atualizarPontos();

@@ -455,6 +455,7 @@ public class AppLockMonitorService extends Service {
             String pkgAtual = obterPacotePrimeiroPlano();
             if (pkgAtual != null && !pkgAtual.isEmpty()) {
                 ultimoPacoteDetectado = pkgAtual;
+                BrilhoTela.appNaFrente(this, pkgAtual);
             }
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
             verificarTarefaSobreApps(agora, noJarvis);

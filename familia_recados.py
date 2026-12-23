@@ -2,26 +2,33 @@
 Família de longe: recados (texto, áudio, vídeo, foto) e chamadas de voz/vídeo dos parentes.
 
 Como funciona:
+- De fábrica fica tudo DESLIGADO: os pais ligam no Painel os recados e, se quiserem, as chamadas.
+  Desligado, ninguém de fora entra nem manda nada e a criança não vê nada dos parentes.
 - Os pais criam no Painel uma CHAVE DE ACESSO e mandam o link do domínio (/familia) para os parentes.
 - Cada parente entra com a chave e cria o próprio perfil: nome + parentesco (vovó, tio, prima...).
   O aparelho dele recebe um acesso próprio (cookie com token aleatório, guardado aqui só como hash).
 - Os recados vão direto para a criança (mesma tabela mensagens_familia dos recados dos pais).
   A criança pode responder com um áudio.
 - Chamadas: SEMPRE o parente liga; o celular da criança só toca e atende. A conversa vai direto entre
-  os aparelhos (WebRTC); o Lumi só faz a ponte do "alô" (oferta/resposta).
-- Os pais podem bloquear um parente, apagar recados, trocar a chave e desligar as chamadas.
+  os aparelhos (WebRTC); o Lumi só faz a ponte do "alô" (oferta/resposta). Quando a ligação direta não
+  passa (comum na internet do chip), entra o relé da Cloudflare, se os pais colaram a chave dele no Painel.
+- Câmera e microfone do aparelho da criança: só os pais liberam (no Painel). A tela da criança nunca pede;
+  sem câmera liberada ela atende só com a voz.
+- Os pais podem bloquear um parente, apagar recados, trocar a chave e desligar recados ou chamadas.
 """
 
 import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from banco_dados import db
+from config_nuvem import _http_json  # mesmo cliente HTTPS do domínio próprio (certificados e tempo limite)
 from seguranca_aes import criptografar_texto_aes256, descriptografar_texto_aes256
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +49,14 @@ RECADOS_POR_HORA = 30
 TEMPO_TOCANDO = 45                     # segundos tocando antes de "não atendeu"
 SEM_SINAL_EM_CHAMADA = 25              # sem notícia de um dos lados por isso, a chamada acabou
 GUARDAR_CHAMADA_ENCERRADA = 90
+
+# Relé das chamadas (TURN da Cloudflare): só é usado quando a ligação direta entre os celulares falha.
+URL_RELE = "https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers"
+AAD_RELE = "familia:rele"
+STUN_PUBLICO: List[Dict[str, Any]] = [{"urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}]
+RELE_VALIDADE = 4 * 3600               # a senha do relé que vai para os aparelhos vale 4 horas
+RELE_REUSAR = 2 * 3600                 # e é reaproveitada por 2 horas (sobram 2 h para a chamada)
+RELE_ESPERA_APOS_FALHA = 60            # se a Cloudflare não respondeu, liga sem o relé por 1 minuto
 
 # Fonte única dos parentescos (página dos parentes, Painel e tela da criança usam esta lista).
 PARENTESCOS: List[Tuple[str, str, str]] = [
@@ -114,14 +129,18 @@ def detectar_midia(dados: bytes) -> Optional[Tuple[str, str]]:
 
 
 class FamiliaDeLonge:
-    def __init__(self, database=db, config_path: str = CONFIG_FAMILIA, midia_dir: str = MIDIA_DIR):
+    def __init__(self, database=db, config_path: str = CONFIG_FAMILIA, midia_dir: str = MIDIA_DIR, http=None):
         self.db = database
         self.config_path = config_path
         self.midia_dir = midia_dir
+        self._http = http or _http_json
         self._lock = threading.RLock()
         self._tentativas: Dict[str, List[float]] = {}
         self._tentativas_total: List[float] = []
         self._chamada: Optional[Dict[str, Any]] = None
+        self._rele_cache: Dict[str, Tuple[float, List[Dict[str, Any]]]] = {}
+        self._rele_erro = ""
+        self._rele_falhou_em = 0.0
         # ganchos: avisar os pais (linha do tempo) e fazer o celular tocar (Android)
         self.ao_registrar_evento: Optional[Callable[[str, str, str], None]] = None
         self.ao_tocar: Optional[Callable[[Dict[str, Any]], None]] = None
@@ -167,16 +186,51 @@ class FamiliaDeLonge:
             cfg.pop("chave_criada_em", None)
             self._salvar_config(cfg)
 
-    def chamadas_ligadas(self) -> bool:
-        return bool(self._ler_config().get("chamadas_ligadas", True))
+    # ------------------------------------------------------------------ liga/desliga (só os pais, no Painel)
+    def recados_ligados(self) -> bool:
+        """De fábrica fica DESLIGADO. Desligado: ninguém de fora entra nem manda, e a criança não vê os parentes."""
+        return bool(self._ler_config().get("recados_liberados", False))
 
-    def definir_chamadas(self, ligadas: bool) -> None:
+    def chamadas_ligadas(self) -> bool:
+        """Chamadas dependem dos recados (o parente precisa do perfil) e também vêm desligadas de fábrica."""
+        cfg = self._ler_config()
+        return bool(cfg.get("recados_liberados", False)) and bool(cfg.get("chamadas_liberadas", False))
+
+    def definir_recados(self, ligados: bool) -> Dict[str, Any]:
         with self._lock:
             cfg = self._ler_config()
-            cfg["chamadas_ligadas"] = bool(ligadas)
+            cfg["recados_liberados"] = bool(ligados)
             self._salvar_config(cfg)
-            if not ligadas and self._chamada and self._chamada["estado"] in ("tocando", "em_andamento"):
-                self._encerrar(self._chamada, "pais_desligaram")
+            if not ligados:
+                self._encerrar_chamada_atual("pais_desligaram")
+        return {"ok": True}
+
+    def definir_chamadas(self, ligadas: bool) -> Dict[str, Any]:
+        with self._lock:
+            cfg = self._ler_config()
+            if ligadas and not cfg.get("recados_liberados", False):
+                return {"ok": False, "erro": "Ligue primeiro os recados da família."}
+            cfg["chamadas_liberadas"] = bool(ligadas)
+            self._salvar_config(cfg)
+            if not ligadas:
+                self._encerrar_chamada_atual("pais_desligaram")
+        return {"ok": True}
+
+    def _encerrar_chamada_atual(self, motivo: str) -> None:
+        with self._lock:
+            c = self._chamada
+            if c and c["estado"] in ("tocando", "em_andamento"):
+                self._encerrar(c, motivo)
+
+    def informar_aparelho(self, camera: bool, microfone: bool) -> None:
+        """A tela da criança conta o que os pais já liberaram (câmera, microfone). Ela mesma nunca pede."""
+        with self._lock:
+            cfg = self._ler_config()
+            antes = cfg.get("aparelho") if isinstance(cfg.get("aparelho"), dict) else {}
+            if antes.get("camera") is bool(camera) and antes.get("microfone") is bool(microfone):
+                return
+            cfg["aparelho"] = {"camera": bool(camera), "microfone": bool(microfone), "em": int(time.time())}
+            self._salvar_config(cfg)
 
     # ------------------------------------------------------------------ parentes
     def _limite_tentativas(self, ip: str) -> bool:
@@ -195,6 +249,9 @@ class FamiliaDeLonge:
 
     def entrar(self, chave: str, nome: str, parentesco: str, ip: str = "") -> Dict[str, Any]:
         """Parente entra com a chave e cria o perfil. Devolve o token (vai num cookie só dele)."""
+        if not self.recados_ligados():
+            return {"ok": False, "desligado": True,
+                    "erro": "Os pais ainda não ligaram os recados da família. Peça para eles ligarem no Painel dos Pais."}
         if not self._limite_tentativas(ip):
             return {"ok": False, "erro": "Muitas tentativas. Espere 15 minutos e confira a chave com os pais."}
         certa = self.chave_atual()
@@ -320,7 +377,9 @@ class FamiliaDeLonge:
         return int((linha or {}).get("n") or 0)
 
     def enviar_recado(self, parente: Dict[str, Any], tipo: str, texto: str = "", dados: bytes = b"") -> Dict[str, Any]:
-        """Recado do parente para a criança: chega direto, sem esperar os pais."""
+        """Recado do parente para a criança: chega direto (os pais já liberaram ao ligar os recados)."""
+        if not self.recados_ligados():
+            return {"ok": False, "desligado": True, "erro": "Os pais desligaram os recados por enquanto."}
         if self._recados_na_ultima_hora(parente["id"], "para_crianca") >= RECADOS_POR_HORA:
             return {"ok": False, "erro": "Muitos recados em pouco tempo. Espere um pouquinho."}
         texto = (texto or "").strip()[:LIMITE_TEXTO]
@@ -348,6 +407,8 @@ class FamiliaDeLonge:
         return {"ok": True, "id": int(mid or 0), "tipo": tipo}
 
     def resposta_da_crianca(self, parente_id: int, dados: bytes, remetente: str) -> Dict[str, Any]:
+        if not self.recados_ligados():
+            return {"ok": False, "erro": "Os recados da família estão desligados."}
         perfil = self.perfil(parente_id)
         if not perfil or perfil["bloqueado"]:
             return {"ok": False, "erro": "Essa pessoa não está mais na lista da família."}
@@ -387,9 +448,11 @@ class FamiliaDeLonge:
         return [self._formatar(m) for m in reversed(linhas)]
 
     def recados_para_crianca(self) -> Dict[str, Any]:
-        """Tela da criança: cada pessoa da família com os recados dela (e quantos ainda não viu)."""
+        """Tela da criança: cada pessoa da família com os recados dela (e quantos ainda não viu).
+        Com os recados da família desligados, só aparecem os recados dos próprios pais (como antes)."""
+        ligado = self.recados_ligados()
         pessoas: Dict[str, Dict[str, Any]] = {}
-        for p in self.listar_parentes():
+        for p in (self.listar_parentes() if ligado else []):
             if not p["bloqueado"]:
                 pessoas[f"p{p['id']}"] = {"chave": f"p{p['id']}", "parente_id": p["id"], "nome": p["nome_exibicao"],
                                           "emoji": p["emoji"], "recados": [], "novos": 0}
@@ -412,7 +475,8 @@ class FamiliaDeLonge:
                 pessoas[chave]["novos"] += 1
         lista = [p for p in pessoas.values() if p["recados"] or p["parente_id"]]
         lista.sort(key=lambda p: (-(p["novos"] > 0), -(p["recados"][-1]["id"] if p["recados"] else 0)))
-        return {"pessoas": lista, "novos": sum(p["novos"] for p in lista)}
+        return {"pessoas": lista, "novos": sum(p["novos"] for p in lista), "ligado": ligado,
+                "chamadas": self.chamadas_ligadas()}
 
     def marcar_respostas_ouvidas(self, parente_id: int) -> None:
         self.db.executar_escrita(
@@ -526,7 +590,8 @@ class FamiliaDeLonge:
             if not c or c["id"] != chamada_id or c["parente_id"] != parente_id:
                 return {"ok": False, "estado": "encerrada", "motivo": "nao_encontrada"}
             c["visto_parente"] = time.time()
-            return {"ok": True, "estado": c["estado"], "motivo": c["motivo"], "resposta": c["resposta"]}
+            return {"ok": True, "estado": c["estado"], "motivo": c["motivo"], "resposta": c["resposta"],
+                    "crianca_sem_camera": bool(c.get("sem_camera")), "crianca_sem_microfone": bool(c.get("sem_microfone"))}
 
     def estado_para_crianca(self) -> Dict[str, Any]:
         with self._lock:
@@ -539,7 +604,8 @@ class FamiliaDeLonge:
                 publico["oferta"] = c["oferta"]
             return {"ok": True, "chamada": publico}
 
-    def atender(self, chamada_id: str, resposta: str) -> Dict[str, Any]:
+    def atender(self, chamada_id: str, resposta: str, sem_camera: bool = False, sem_microfone: bool = False) -> Dict[str, Any]:
+        """A criança atende. Sem câmera ou microfone liberados pelos pais, atende assim mesmo (o parente fica sabendo)."""
         if not resposta or len(resposta) > LIMITE_SDP or "v=0" not in resposta:
             return {"ok": False, "erro": "Não deu para atender (resposta inválida)."}
         with self._lock:
@@ -547,6 +613,8 @@ class FamiliaDeLonge:
             if not c or c["id"] != chamada_id or c["estado"] != "tocando":
                 return {"ok": False, "erro": "Essa chamada já acabou."}
             c["resposta"] = resposta
+            c["sem_camera"] = bool(sem_camera) and c["tipo"] == "video"
+            c["sem_microfone"] = bool(sem_microfone)
             c["estado"] = "em_andamento"
             c["atendida_em"] = time.time()
             c["visto_crianca"] = c["visto_parente"] = time.time()
@@ -563,6 +631,151 @@ class FamiliaDeLonge:
                 self._encerrar(c, "desligou_parente")
             return {"ok": True}
 
+    # ------------------------------------------------------------------ relé das chamadas (TURN da Cloudflare)
+    def _rele_cfg(self) -> Dict[str, Any]:
+        r = self._ler_config().get("rele")
+        return r if isinstance(r, dict) else {}
+
+    def rele_status(self) -> Dict[str, Any]:
+        r = self._rele_cfg()
+        kid = str(r.get("id") or "")
+        return {"ligado": bool(kid and r.get("segredo_cript")), "fim_id": kid[-4:], "testado_em": r.get("testado_em"),
+                "erro": self._rele_erro}
+
+    @staticmethod
+    def extrair_chave_rele(texto: str) -> Tuple[List[str], str]:
+        """Do texto colado pelos pais (os dois valores, um JSON ou o comando de exemplo): IDs possíveis e o segredo."""
+        t = str(texto or "")[:6000]
+        ids: List[str] = []
+        for m in re.findall(r"(?<![0-9A-Za-z])[0-9a-fA-F]{32}(?![0-9A-Za-z])", t):
+            if m.lower() not in ids:
+                ids.append(m.lower())
+        k1 = re.findall(r"(?<![A-Za-z0-9_-])k1[A-Za-z0-9_-]{20,}", t)
+        if k1:
+            segredo = max(k1, key=len)
+        else:  # chaves antigas: segredo com 64 letras/números hexadecimais
+            hexa = re.findall(r"(?<![0-9A-Za-z])[0-9a-fA-F]{64}(?![0-9A-Za-z])", t)
+            segredo = hexa[0] if hexa else ""
+        return ids[:4], segredo
+
+    def _pedir_credenciais(self, key_id: str, segredo: str, validade: int) -> Tuple[int, Any]:
+        return self._http("POST", URL_RELE.format(id=key_id), {"ttl": int(validade)},
+                          {"Authorization": f"Bearer {segredo}"}, 8.0)
+
+    @staticmethod
+    def _limpar_ice(dados: Any) -> Optional[List[Dict[str, Any]]]:
+        """Só o que o navegador precisa (endereços, usuário e senha curta). Confere que veio mesmo um relé."""
+        lista = dados.get("iceServers") if isinstance(dados, dict) else None
+        if isinstance(lista, dict):
+            lista = [lista]  # a rota antiga da Cloudflare devolvia um objeto só
+        if not isinstance(lista, list):
+            return None
+        saida: List[Dict[str, Any]] = []
+        tem_rele = False
+        for s in lista[:6]:
+            if not isinstance(s, dict):
+                continue
+            urls = s.get("urls")
+            urls = [urls] if isinstance(urls, str) else urls
+            if not isinstance(urls, list):
+                continue
+            urls = [u for u in urls if isinstance(u, str) and len(u) < 200
+                    and u.split(":", 1)[0] in ("stun", "turn", "turns")][:10]
+            if not urls:
+                continue
+            item: Dict[str, Any] = {"urls": urls}
+            if isinstance(s.get("username"), str) and isinstance(s.get("credential"), str):
+                item["username"] = s["username"][:200]
+                item["credential"] = s["credential"][:200]
+                tem_rele = tem_rele or any(u.startswith(("turn:", "turns:")) for u in urls)
+            saida.append(item)
+        return saida if tem_rele else None
+
+    @staticmethod
+    def _erro_rele(status: int) -> str:
+        if status == 0:
+            return "Sem internet para falar com a Cloudflare agora. Tente de novo."
+        if status in (400, 401, 403, 404):
+            return "A Cloudflare não aceitou essa chave. Confira se o ID e o segredo são da mesma chave."
+        return f"A Cloudflare não respondeu direito (erro {status}). Tente de novo daqui a pouco."
+
+    def configurar_rele(self, texto: str) -> Dict[str, Any]:
+        """Os pais colam o ID e o segredo da chave. Só salva depois que a Cloudflare aceitou de verdade."""
+        ids, segredo = self.extrair_chave_rele(texto)
+        if not ids and not segredo:
+            return {"ok": False, "erro": "Não achei a chave no que foi colado. Cole o ID e o segredo que a Cloudflare mostrou."}
+        if not ids:
+            return {"ok": False, "erro": "Faltou o ID da chave (32 letras e números)."}
+        if not segredo:
+            return {"ok": False, "erro": "Faltou o segredo da chave (começa com k1). Ele só aparece quando a chave é criada; "
+                                         "se não guardou, crie outra chave."}
+        status = 0
+        for key_id in ids:
+            status, dados = self._pedir_credenciais(key_id, segredo, 60)
+            if status in (200, 201) and self._limpar_ice(dados):
+                with self._lock:
+                    cfg = self._ler_config()
+                    cfg["rele"] = {"id": key_id, "segredo_cript": criptografar_texto_aes256(segredo, aad=AAD_RELE),
+                                   "testado_em": int(time.time())}
+                    self._salvar_config(cfg)
+                    self._rele_cache.clear()
+                    self._rele_erro, self._rele_falhou_em = "", 0.0
+                return {"ok": True}
+            if status == 0:
+                break
+        return {"ok": False, "erro": self._erro_rele(status)}
+
+    def testar_rele(self) -> Dict[str, Any]:
+        r = self._rele_cfg()
+        segredo = descriptografar_texto_aes256(r.get("segredo_cript", ""), aad=AAD_RELE) if r.get("id") else ""
+        if not segredo:
+            return {"ok": False, "erro": "A ponte das chamadas ainda não foi ligada (ou a chave precisa ser colada de novo)."}
+        status, dados = self._pedir_credenciais(r["id"], segredo, 60)
+        with self._lock:
+            if status in (200, 201) and self._limpar_ice(dados):
+                cfg = self._ler_config()
+                if isinstance(cfg.get("rele"), dict):
+                    cfg["rele"]["testado_em"] = int(time.time())
+                    self._salvar_config(cfg)
+                self._rele_erro, self._rele_falhou_em = "", 0.0
+                return {"ok": True}
+            self._rele_erro = self._erro_rele(status)
+            return {"ok": False, "erro": self._rele_erro}
+
+    def remover_rele(self) -> Dict[str, Any]:
+        with self._lock:
+            cfg = self._ler_config()
+            cfg.pop("rele", None)
+            self._salvar_config(cfg)
+            self._rele_cache.clear()
+            self._rele_erro, self._rele_falhou_em = "", 0.0
+        return {"ok": True}
+
+    def ice_servers(self, quem: str) -> Dict[str, Any]:
+        """Endereços para a chamada. Com o relé: senha curta da Cloudflare (o segredo nunca sai daqui). Sem: só STUN."""
+        r = self._rele_cfg()
+        if not r.get("id") or not r.get("segredo_cript"):
+            return {"iceServers": STUN_PUBLICO, "rele": False}
+        agora = time.time()
+        with self._lock:
+            guardado = self._rele_cache.get(quem)
+            if guardado and agora - guardado[0] < RELE_REUSAR:
+                return {"iceServers": guardado[1], "rele": True}
+            if agora - self._rele_falhou_em < RELE_ESPERA_APOS_FALHA:
+                return {"iceServers": STUN_PUBLICO, "rele": False}
+        segredo = descriptografar_texto_aes256(r.get("segredo_cript", ""), aad=AAD_RELE)
+        status, dados = self._pedir_credenciais(r["id"], segredo, RELE_VALIDADE) if segredo else (401, None)
+        servidores = self._limpar_ice(dados) if status in (200, 201) else None
+        with self._lock:
+            if not servidores:
+                self._rele_erro, self._rele_falhou_em = self._erro_rele(status), agora
+                return {"iceServers": STUN_PUBLICO, "rele": False}
+            self._rele_erro = ""
+            if len(self._rele_cache) > 50:
+                self._rele_cache.clear()
+            self._rele_cache[quem] = (agora, servidores)
+        return {"iceServers": servidores, "rele": True}
+
     # ------------------------------------------------------------------ painel
     def resumo_pais(self) -> Dict[str, Any]:
         cfg = self._ler_config()
@@ -572,11 +785,14 @@ class FamiliaDeLonge:
             chamada = {k: c[k] for k in ("nome", "tipo", "estado")} if c and c["estado"] != "encerrada" else None
         return {
             "ok": True,
+            "recados_ligados": bool(cfg.get("recados_liberados", False)),
+            "chamadas_ligadas": self.chamadas_ligadas(),
             "chave": formatar_chave(chave) if chave else "",
             "chave_criada_em": cfg.get("chave_criada_em"),
-            "chamadas_ligadas": self.chamadas_ligadas(),
             "parentes": self.listar_parentes(),
             "chamada_agora": chamada,
+            "aparelho": cfg.get("aparelho") if isinstance(cfg.get("aparelho"), dict) else None,
+            "rele": self.rele_status(),
             "parentescos": [{"id": k, "rotulo": r, "emoji": e} for k, r, e in PARENTESCOS],
         }
 

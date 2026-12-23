@@ -13,10 +13,9 @@ def test_sem_botao_robo_no_topo():
 
 def test_cada_cartao_marcado_tem_ajuda_e_cada_aba_tem_guia():
     chaves = set(re.findall(r'data-ajuda="([a-z_]+)"', PAINEL))
-    assert len(chaves) == 37  # + denúncia da IA (Google Play) + backup + família de longe
     bloco = PAINEL[PAINEL.index("var CARTOES = {"):PAINEL.index("var ORDEM_INICIO")]
-    for k in chaves:
-        assert re.search(r"\b" + k + r": \{ t: '", bloco), k
+    # todo cartão tem ajuda, e não sobra ajuda de cartão que não existe mais
+    assert chaves == set(re.findall(r"^\s+([a-z_]+): \{ t: '", bloco, re.M))
     abas = set(re.findall(r'id="pane-([a-z]+)"', PAINEL))
     guia = PAINEL[PAINEL.index("var ABAS = {"):PAINEL.index("var CARTOES = {")]
     for a in abas:

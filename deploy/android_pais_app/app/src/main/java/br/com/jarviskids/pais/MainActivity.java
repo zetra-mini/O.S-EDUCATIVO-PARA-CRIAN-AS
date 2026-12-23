@@ -239,12 +239,27 @@ public class MainActivity extends Activity {
                 }
             }
 
+            /** O Painel fica aqui; um link para fora (WhatsApp, chave da IA, loja) abre no app certo. */
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (request == null || request.getUrl() == null) return false;
-                String scheme = request.getUrl().getScheme();
+                Uri destino = request.getUrl();
+                String scheme = destino.getScheme();
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-                    return false;
+                    String atual = view.getUrl();
+                    String hostAtual = atual == null ? null : Uri.parse(atual).getHost();
+                    if (request.isRedirect() || hostAtual == null || destino.getHost() == null
+                            || hostAtual.equalsIgnoreCase(destino.getHost())) {
+                        return false;
+                    }
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, destino));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, Idioma.t(MainActivity.this,
+                            "Não achei um app neste celular para abrir esse link.",
+                            "No app on this phone can open that link.",
+                            "No hay una app en este teléfono para abrir ese enlace."), Toast.LENGTH_LONG).show();
                 }
                 return true;
             }
@@ -504,16 +519,36 @@ public class MainActivity extends Activity {
     }
 
     private class PaisJsBridge {
-        /** Salva o backup na pasta Downloads. Devolve onde ficou, ou um texto que começa com "erro". */
+        /**
+         * Salva um arquivo de texto do Painel dos Pais (ex.: backup) na pasta Downloads do celular.
+         * Retorna onde ficou, ou começa com "erro:".
+         */
         @JavascriptInterface
         public String salvarArquivoDownloads(String nome, String conteudo) {
-            String seguro = (nome == null ? "lumi-backup.json" : nome).replaceAll("[^A-Za-z0-9._-]", "_");
             byte[] bytes = (conteudo == null ? "" : conteudo).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            return gravarEmDownloads(nome == null ? "lumi-backup.json" : nome, "application/json", bytes);
+        }
+
+        /** Guarda um desenho da criança (data:image/...;base64,...) na pasta Downloads. Mesma resposta de cima. */
+        @JavascriptInterface
+        public String salvarImagemDownloads(String nome, String dataUrl) {
+            int corte = dataUrl == null ? -1 : dataUrl.indexOf(";base64,");
+            if (corte < 0 || !dataUrl.startsWith("data:image/")) return "erro: figura inválida";
+            try {
+                byte[] bytes = android.util.Base64.decode(dataUrl.substring(corte + 8), android.util.Base64.DEFAULT);
+                return gravarEmDownloads(nome == null ? "desenho.png" : nome, dataUrl.substring(5, corte), bytes);
+            } catch (IllegalArgumentException e) {
+                return "erro: figura inválida";
+            }
+        }
+
+        private String gravarEmDownloads(String nome, String tipo, byte[] bytes) {
+            String seguro = nome.replaceAll("[^A-Za-z0-9._-]", "_");
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     android.content.ContentValues v = new android.content.ContentValues();
                     v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, seguro);
-                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, tipo);
                     v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
                     Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (uri == null) return "erro: não foi possível criar o arquivo";

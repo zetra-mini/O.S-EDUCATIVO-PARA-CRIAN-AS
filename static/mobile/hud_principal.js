@@ -565,35 +565,28 @@
       } catch (e) {}
     }
 
-    // EYE TRACKING (OLHOS SEGUEM O CURSOR / DEDO)
+    // OLHAR DA LUMI: os olhos viram para onde a criança tocou e ficam ali até o próximo toque
+    const OLHOS_LUMI = [['robot-eye-left', 'pou-pupil-left'], ['robot-eye-right', 'pou-pupil-right']];
     function atualizarOlharPou(clientX, clientY) {
-      if (pouDormindo) return;
-      const pou = document.getElementById('pou-svg');
-      if (!pou) return;
-      const rect = pou.getBoundingClientRect();
-      const pouCenterX = rect.left + rect.width / 2;
-      const pouCenterY = rect.top + rect.height * 0.38;
-
-      const angle = Math.atan2(clientY - pouCenterY, clientX - pouCenterX);
-      const maxDist = 7;
-      const pupilX = Math.cos(angle) * maxDist;
-      const pupilY = Math.sin(angle) * maxDist;
-
-      const pL = document.getElementById('pou-pupil-left');
-      const pR = document.getElementById('pou-pupil-right');
-      if (pL) {
-        pL.setAttribute('cx', 95 + pupilX);
-        pL.setAttribute('cy', 74 + pupilY);
-      }
-      if (pR) {
-        pR.setAttribute('cx', 145 + pupilX);
-        pR.setAttribute('cy', 74 + pupilY);
-      }
+      OLHOS_LUMI.forEach(([idOlho, idPupila]) => {
+        const olho = document.getElementById(idOlho);
+        const pupila = document.getElementById(idPupila);
+        if (!olho || !pupila) return;
+        const r = olho.getBoundingClientRect();
+        if (!r.width) return; // a Lumi não está na tela
+        const dx = clientX - (r.left + r.width / 2);
+        const dy = clientY - (r.top + r.height / 2);
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const forca = Math.min(1, dist / r.width); // dedo em cima do olho: olha para a frente
+        pupila.style.transform = `translate(${(dx / dist * 6.5 * forca).toFixed(1)}px, ${(dy / dist * 9 * forca).toFixed(1)}px)`;
+      });
     }
-    window.addEventListener('mousemove', e => atualizarOlharPou(e.clientX, e.clientY));
-    window.addEventListener('touchmove', e => {
-      if (e.touches && e.touches[0]) atualizarOlharPou(e.touches[0].clientX, e.touches[0].clientY);
-    });
+    // na captura: vale para qualquer toque, mesmo em botões e telas que param o evento
+    const olharParaOToque = e => {
+      const p = e.touches ? e.touches[0] : e;
+      if (p) atualizarOlharPou(p.clientX, p.clientY);
+    };
+    window.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', olharParaOToque, { capture: true, passive: true });
 
     // PISCAR NATURAL (BLINKING)
     setInterval(() => {
@@ -9275,7 +9268,7 @@
       const eyesHappy = document.getElementById('robot-eyes-happy');
       if (eyesHappy) eyesHappy.style.display = 'block';
 
-      showToast(`🌟 Sensacional! Pronúncia de "${palavraAlvo}" Nota 10! +5 Moedas!`);
+      showToast(`🌟 Sensacional! Você falou "${palavraAlvo}" muito bem! +2 moedas`);
       speak(`Sensacional, ${nomeDaCrianca()}! Sua pronúncia e dicção ficaram perfeitas! Você ganhou duas moedas de herói!`);
 
       try {
@@ -9766,7 +9759,7 @@
 
     function gateAppend(digit) {
       const inp = document.getElementById('gate-input');
-      if (inp && inp.value.length < 6) inp.value += digit;
+      if (inp && inp.value.length < 8) inp.value += digit;  // o PIN pode ter até 8 números
       const errEl = document.getElementById('gate-error');
       if (errEl) errEl.textContent = '';
     }
@@ -16598,19 +16591,18 @@
       } catch (e) {}
 
       try {
-        await fetch('/api/mensagens/marcar_aberta', {
+        const res = await fetch('/api/mensagens/marcar_aberta', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ id: msgId })
         });
+        const dados = await res.json().catch(() => ({}));
         document.getElementById('btn-secret-msg').style.display = 'none';
         msgSecretaAtualId = null;
         closeModal();
-        if (appState) {
-          appState.coins = (appState.coins || 0) + 5;
-          atualizarPoteVisual();
-        }
-        showToast('❤️ Mensagem confirmada com carinho para o papai! (+5 Moedas 🪙)');
+        const ganhou = Number(dados.moedas) || 0;
+        if (ganhou) atualizarPoteVisual();
+        showToast(ganhou ? `❤️ Recado visto! +${ganhou} moeda${ganhou > 1 ? 's' : ''}` : '❤️ Recado visto!');
         playTone(880, 180);
       } catch (e) {}
     }
@@ -17421,8 +17413,8 @@
           alert('❌ PIN incorreto!');
           return;
         }
-        showToast('🔓 Liberando desktop antiX Linux...');
-        await fetch('/manutencao', { method: 'POST' });
+        const r = await (await fetch('/manutencao', { method: 'POST' })).json();
+        showToast(r.sucesso ? `🔓 ${r.mensagem}` : `⚠️ ${r.erro || 'Não deu para liberar a área de trabalho.'}`);
       } catch (e) {
         alert('❌ Erro ao validar PIN no servidor.');
       }

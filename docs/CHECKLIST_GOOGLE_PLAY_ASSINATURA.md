@@ -31,6 +31,7 @@ Este guia documenta a auditoria real dos manifests atuais (`v6.9.0`) e o passo a
      - *Exigência do Google:* justificar uso exclusivo para modo Kiosk/controle parental ativado manualmente pelo responsável.
   3. **`PACKAGE_USAGE_STATS` e `SYSTEM_ALERT_WINDOW`**
      - *Exigência do Google:* declarar como parte do controle de tempo de tela (YouTube Kids / Netflix) e proteção com PIN das Configurações do aparelho.
+     - `WRITE_SETTINGS` ("Modificar configurações do sistema"): usada só para o brilho da tela (`BrilhoTela`); quem libera são os pais, no Painel.
   4. **`FOREGROUND_SERVICE_SPECIAL_USE`** (`CinemaService`, `AppLockMonitorService`)
      - *Já atendido:* ambos possuem `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE` preenchido corretamente.
 
