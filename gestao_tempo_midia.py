@@ -26,6 +26,21 @@ USAGE_PATH = os.path.join(DATA_DIR, "uso_diario.json")
 CINEMA_PERFIL = os.path.join(tempfile.gettempdir(), "jarvis-cinema-perfil")
 
 
+def segundos_ate_o_fim_da_janela(inicio_hhmm: str, fim_hhmm: str,
+                                 agora: Optional[datetime.time] = None) -> Optional[int]:
+    """Quanto falta, em segundos, para a janela HH:MM–HH:MM fechar.
+    None quando não há fim para avisar: dia inteiro (00:00–23:59) ou horário ilegível."""
+    try:
+        sh, sm = (int(x) for x in inicio_hhmm.split(":"))
+        eh, em = (int(x) for x in fim_hhmm.split(":"))
+    except (AttributeError, ValueError):
+        return None
+    if (sh, sm) == (0, 0) and (eh, em) == (23, 59):
+        return None
+    t = agora or datetime.datetime.now().time()
+    return (eh * 3600 + em * 60 - (t.hour * 3600 + t.minute * 60 + t.second)) % 86400
+
+
 class MediaTimeManager:
     """
     Controlador pedagógico de tempo para Netflix & YouTube Kids ('Tudo tem o seu tempo'):
@@ -534,10 +549,21 @@ class MediaTimeManager:
         total_allowed_sec = (daily_limit_min + bonus_min) * 60
         remaining_sec = total_allowed_sec - watched_sec
         leitura_seg = self._leitura_restante_seg(usage)
+        # Sem tempo extra dos pais, o vídeo fecha junto com o horário. A conta regressiva precisa mostrar isso
+        # (e tocar o aviso de 2 minutos) em vez de cortar o desenho quando ainda parecia sobrar tempo.
+        ate_fim = None
+        if in_window and bonus_min == 0 and not liberado_pelos_pais:
+            ate_fim = segundos_ate_o_fim_da_janela(start_str, end_str)
 
-        if leitura_seg > 0 and (in_window or self._config_leitura()["fora_do_horario"]):
+        fora_vale = self._config_leitura()["fora_do_horario"]
+        if leitura_seg > 0 and (in_window or fora_vale):
             # tempo ganho lendo: vale agora (fora do horário só ele; dentro soma ao que restar do dia)
-            total = max(remaining_sec, 0) + leitura_seg if in_window else leitura_seg
+            saldo = max(remaining_sec, 0) if in_window else 0
+            if ate_fim is not None:
+                saldo = min(saldo, ate_fim)
+            total = saldo + leitura_seg
+            if ate_fim is not None and not fora_vale:
+                total = min(total, max(1, ate_fim))
             return {"allowed": True, "remaining_sec": total, "total_sec": total,
                     "schedule": f"{start_str} às {end_str}", "liberado_pelos_pais": liberado_pelos_pais,
                     "via_leitura": True}
@@ -560,6 +586,7 @@ class MediaTimeManager:
                 "allowed": False,
                 "reason": "need_book",
                 "via_leitura": True,
+                "horario_fechado": not in_window,  # quem cortou foi o relógio, não os minutos
                 "books_read": books_read,
                 "books_required": books_read + faltam,
                 "cycles_unlocked": int(usage.get("cycles_unlocked", 0)),
@@ -595,6 +622,8 @@ class MediaTimeManager:
         if falta_ler and liberado_pelos_pais:
             # sem o livro lido, só vale o tempo que os pais acabaram de dar
             remaining_sec = min(remaining_sec, pais_ate - watched_sec)
+        if ate_fim is not None:
+            remaining_sec = min(remaining_sec, max(1, ate_fim))
 
         return {
             "allowed": True,

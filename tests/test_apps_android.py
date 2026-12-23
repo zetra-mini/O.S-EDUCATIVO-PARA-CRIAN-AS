@@ -125,6 +125,10 @@ class TestControleAppsAndroid(unittest.TestCase):
         self.assertTrue(p3["allowed"])
         self.assertEqual(p3["remaining_sec"], 1800)
 
+        # Perto do fim do horário: a conta mostra o que falta para fechar, não os 30 min do app
+        p4 = self.mgr.verificar_permissao("com.minecraft.kids", agora=datetime.time(17, 50))
+        self.assertEqual(p4["remaining_sec"], 600)
+
         # Remover retira da lista da criança e dos pacotes liberados
         self.mgr.remover_app("com.minecraft.kids")
         self.assertEqual(self.mgr.listar_apps_crianca(), [])

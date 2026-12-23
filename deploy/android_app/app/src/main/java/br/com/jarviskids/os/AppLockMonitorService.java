@@ -57,6 +57,8 @@ public class AppLockMonitorService extends Service {
     // Então a conferência periódica vira só uma rede de segurança: muito menos bateria.
     private static final long POLL_MS_ATIVO_ACESSIBILIDADE = 4000L;
     private static final long POLL_MS_JARVIS_ACESSIBILIDADE = 8000L;
+    // Com desenho ou app liberado em andamento, confere de novo antes de tirar a criança de lá
+    private static final long CONFIRMA_SESSAO_MS = 500L;
 
     public static final Set<String> PACOTES_BLOQUEADOS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
             // Configurações do Android e gerenciadores de sistema OEM
@@ -143,6 +145,7 @@ public class AppLockMonitorService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
     private String ultimoPacoteDetectado = "";
+    private String pacoteSuspeito = "";
     private volatile boolean telaLigada = true;
     private boolean screenReceiverRegistrado = false;
 
@@ -346,6 +349,7 @@ public class AppLockMonitorService extends Service {
         if (!PACOTES_BLOQUEADOS.contains(pkg) || PinLockActivity.isVisivel()) return;
         if ((agora - ultimoBloqueioElapsedMs) < 1200L) return;
         ultimoBloqueioElapsedMs = agora;
+        CinemaService.anotarMotivoDaVolta(pkg);
         try {
             Intent i = new Intent(ctx, PinLockActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -458,6 +462,7 @@ public class AppLockMonitorService extends Service {
                 BrilhoTela.appNaFrente(this, pkgAtual);
             }
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
+            if (noJarvis) pacoteSuspeito = "";
             verificarTarefaSobreApps(agora, noJarvis);
             boolean acess = LumiKioskAccessibilityService.isConectado();
             if (acess) proximoIntervalo = POLL_MS_ATIVO_ACESSIBILIDADE;
@@ -487,6 +492,7 @@ public class AppLockMonitorService extends Service {
                     && !PinLockActivity.isVisivel()
                     && (agora - ultimoBloqueioElapsedMs) > 1500L) {
                 ultimoBloqueioElapsedMs = agora;
+                CinemaService.anotarMotivoDaVolta(ultimoPacoteDetectado);
                 abrirTelaPin(ultimoPacoteDetectado);
                 notificarTentativaAosPais(ultimoPacoteDetectado);
             } else if (!noJarvis
@@ -497,10 +503,21 @@ public class AppLockMonitorService extends Service {
                     && isModoKioskAtivo(this)
                     && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)) {
                 // No modo Kiosk, só permite sair se for o app/desenho liberado agora (cronômetro ou sempre liberado)
-                if (!pacotePermitidoAgora(ultimoPacoteDetectado)
-                        && (agora - ultimoBloqueioElapsedMs) > 650L) {
-                    ultimoBloqueioElapsedMs = agora;
-                    trazerLumiParaFrente(ultimoPacoteDetectado);
+                if (!pacotePermitidoAgora(ultimoPacoteDetectado)) {
+                    if ((agora - ultimoBloqueioElapsedMs) > 650L) {
+                        boolean emSessao = CinemaService.isContando() || !pacoteSessaoLivre.isEmpty();
+                        if (emSessao && !ultimoPacoteDetectado.equals(pacoteSuspeito)) {
+                            // Uma tela que pisca por cima e some sozinha não encerra o desenho: confere já de novo
+                            pacoteSuspeito = ultimoPacoteDetectado;
+                            proximoIntervalo = CONFIRMA_SESSAO_MS;
+                        } else {
+                            pacoteSuspeito = "";
+                            ultimoBloqueioElapsedMs = agora;
+                            trazerLumiParaFrente(ultimoPacoteDetectado);
+                        }
+                    }
+                } else {
+                    pacoteSuspeito = "";
                 }
             }
         } catch (Exception ignored) {
@@ -562,6 +579,7 @@ public class AppLockMonitorService extends Service {
     }
 
     private void trazerLumiParaFrente(String pacoteBloqueado) {
+        CinemaService.anotarMotivoDaVolta(pacoteBloqueado);
         try {
             Intent voltar = new Intent(this, MainActivity.class);
             voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

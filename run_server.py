@@ -2945,7 +2945,8 @@ def api_media_tick(request: Request):
         "remaining_sec": rem,
         "total_sec": perm.get("total_sec", 0),
         "reason": perm.get("reason", ""),
-        "message": perm.get("message", "")
+        "message": perm.get("message", ""),
+        "horario_fechado": bool(perm.get("horario_fechado"))
     })
 
 

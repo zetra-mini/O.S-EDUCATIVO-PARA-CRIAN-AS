@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     private TextView lblSubtitulo;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileUploadCallback;
+    private int pedidoDoPainel = 0;
     private boolean mostrandoSeletor = true;
     private TextToSpeech nativeTts;
     private boolean nativeTtsReady = false;
@@ -343,11 +344,29 @@ public class MainActivity extends Activity {
             return;
         }
         mostrandoSeletor = false;
+        final int pedido = ++pedidoDoPainel;
+        SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
+        String fora = LanDiscoveryClient.normalizarBaseUrl(prefs.getString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, ""));
+        if (!LanDiscoveryClient.ehUrlLocalLan(normalizada) || fora.isEmpty() || fora.equalsIgnoreCase(normalizada)) {
+            carregarPainel(normalizada, tabExtra);
+            return;
+        }
+        // Noutro Wi-Fi o IP de casa não responde (e demora a desistir): testa rápido e vai pelo endereço de fora
+        lblSubtitulo.setText(Idioma.t(this, "Procurando o aparelho…", "Looking for the device…", "Buscando el dispositivo…"));
+        new Thread(() -> {
+            boolean emCasa = LanDiscoveryClient.responde(normalizada, 2500);
+            mainHandler.post(() -> {
+                if (pedido == pedidoDoPainel && !mostrandoSeletor) carregarPainel(emCasa ? normalizada : fora, tabExtra);
+            });
+        }, "lumi-pais-em-casa").start();
+    }
+
+    private void carregarPainel(String endereco, String tabExtra) {
         SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
         String nome = prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "");
-        lblSubtitulo.setText((nome != null && !nome.isEmpty() ? nome + " • " : "") + normalizada);
+        lblSubtitulo.setText((nome != null && !nome.isEmpty() ? nome + " • " : "") + endereco);
 
-        String destino = normalizada + "/pais";
+        String destino = endereco + "/pais";
         if (tabExtra != null && !tabExtra.trim().isEmpty()) {
             destino += "#tab=" + tabExtra.trim();
         }
@@ -355,6 +374,7 @@ public class MainActivity extends Activity {
     }
 
     private void abrirTelaSeletor() {
+        pedidoDoPainel++;
         mostrandoSeletor = true;
         lblSubtitulo.setText(Idioma.t(this, "Descobrir ou escolher aparelho da crianca", "Find or choose your child's device", "Buscar o elegir el dispositivo del niño"));
         webView.loadDataWithBaseURL("https://jarvispais.local/", construirHtmlSeletor(), "text/html", "UTF-8", null);
@@ -368,6 +388,9 @@ public class MainActivity extends Activity {
         String btnRemoto = (remoteUrl != null && !remoteUrl.isEmpty())
                 ? "<button class='btn btn-sec' onclick=\"JarvisPaisBridge.conectarDispositivo('" + remoteUrl.replace("'", "") + "','','')\">🌐 Tentar Link Remoto (4G)</button>"
                 : "";
+        String dica = urlFalha.startsWith("https://")
+                ? "Confira se o celular da crianca esta ligado e com internet. Por este endereco nao precisa ser o mesmo Wi-Fi."
+                : "Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.";
         String html = "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<style>body{background:#060d1f;color:#e2e8f0;font-family:sans-serif;padding:24px;margin:0;}"
                 + ".card{background:#0f172a;border:1.5px solid #1e3a5f;border-radius:16px;padding:20px;}"
@@ -376,7 +399,7 @@ public class MainActivity extends Activity {
                 + ".btn-pri{background:#0284c7;}.btn-sec{background:#7c3aed;}</style></head><body>"
                 + "<div class='card'><h2>📡 Nao foi possivel conectar</h2>"
                 + "<p>Endereco tentado: <code>" + safeUrl + "</code></p>"
-                + "<p>Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.</p>"
+                + "<p>" + dica + "</p>"
                 + "<button class='btn btn-pri' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>🔍 Buscar Aparelhos no Wi-Fi</button>"
                 + btnRemoto + "</div>"
                 + "<script>var L=" + mapaTraducaoSeletor().toString() + ";var w=document.createTreeWalker(document.body,4,null,false),n;"
@@ -635,6 +658,11 @@ public class MainActivity extends Activity {
             }
             if (normRem != null && !normRem.isEmpty()) {
                 ed.putString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, normRem);
+            } else {
+                String nomeAntigo = prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "");
+                if (nome != null && !nome.trim().isEmpty() && !nomeAntigo.isEmpty() && !nome.trim().equalsIgnoreCase(nomeAntigo)) {
+                    ed.remove(ParentMonitorService.KEY_ACTIVE_REMOTE_URL); // outra criança: o endereço de fora era da anterior
+                }
             }
             if (!norm.equalsIgnoreCase(antiga)) {
                 ed.putInt(ParentMonitorService.KEY_LAST_EVENT_ID, 0);
@@ -664,6 +692,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void abrirSeletorDispositivos() {
             mainHandler.post(MainActivity.this::abrirTelaSeletor);
+        }
+
+        /** O Painel da criança contou o endereço de fora (domínio ou link): guarda para usar noutra rede. */
+        @JavascriptInterface
+        public void guardarEnderecoDeFora(String url) {
+            String norm = LanDiscoveryClient.normalizarBaseUrl(url);
+            if (!norm.startsWith("https://")) return;
+            getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE)
+                    .edit().putString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, norm).apply();
         }
 
         @JavascriptInterface
@@ -787,6 +824,9 @@ public class MainActivity extends Activity {
                 {"Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.",
                         "Check that the child's device is on the same Wi-Fi (or if its IP changed) and tap below to search again.",
                         "Revisa que el dispositivo del niño esté en el mismo Wi-Fi (o si cambió de IP) y toca abajo para buscar de nuevo."},
+                {"Confira se o celular da crianca esta ligado e com internet. Por este endereco nao precisa ser o mesmo Wi-Fi.",
+                        "Check that the child's phone is on and has internet. With this address it does not need to be the same Wi-Fi.",
+                        "Revisa que el teléfono del niño esté encendido y con internet. Con esta dirección no hace falta el mismo Wi-Fi."},
                 {"🌐 Tentar Link Remoto (4G)", "🌐 Try Remote Link (4G)", "🌐 Probar Enlace Remoto (4G)"},
                 {"🧪 Demonstracao & Privacidade", "🧪 Demo & Privacy", "🧪 Demostración y Privacidad"},
                 {"Quer conhecer o painel antes de instalar no celular da crianca?",

@@ -17,6 +17,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from banco_dados import db
+from gestao_tempo_midia import segundos_ate_o_fim_da_janela
 
 _PACOTE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
 _HORA_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
@@ -330,6 +331,10 @@ class AndroidAppsManager:
                     "bonus_min": bonus_min,
                     "schedule": schedule,
                 }
+            # o app fecha junto com o horário: a conta regressiva mostra isso e o aviso de 2 minutos toca
+            ate_fim = segundos_ate_o_fim_da_janela(h_ini, h_fim, now_t)
+            if ate_fim is not None:
+                restante_seg = min(restante_seg, max(1, ate_fim))
 
         return {
             "allowed": True,

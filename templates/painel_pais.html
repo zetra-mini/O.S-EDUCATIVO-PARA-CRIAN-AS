@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.0" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.1" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -4442,6 +4442,9 @@
         const info = await res.json();
         if (!info || !info.ok) return;
         _ultimoSyncInfo = info;
+        // No app Lumi Pais: aprende o endereço de fora para continuar funcionando em outro Wi-Fi
+        const ponte = window.JarvisPaisBridge;
+        if (ponte && ponte.guardarEnderecoDeFora && info.url_remota) ponte.guardarEnderecoDeFora(info.url_remota);
         aplicarAdaptacaoDispositivo(info);
         document.getElementById('sync-pais-nome').textContent = info.nome_crianca ? `Aparelho de ${info.nome_crianca}` : 'Aparelho da criança';
         document.getElementById('sync-pais-url').textContent = info.url_lan || location.origin;
@@ -6198,7 +6201,7 @@
             <div class="pp-item-ico">${escHtml(ev.icone || '🌟')}</div>
             <div class="pp-item-txt"><b>${escHtml(ev.titulo)}</b><span>${escHtml(ev.descricao || '')}</span></div>
             <div class="pp-item-hora">${escHtml(ev.hora)}</div>
-          </div>`).join('') : '<div class="pp-vazio">Nada por enquanto. Missões, livros e compras de hoje aparecem aqui.</div>');
+          </div>`).join('') : '<div class="pp-vazio">Nada por enquanto. Missões, livros, desenhos e compras de hoje aparecem aqui.</div>');
         if (window.PainelApp) window.PainelApp.resumo('linha', eventos.length ? `${eventos[0].titulo} · ${eventos[0].hora}` : 'Nada por enquanto');
       } catch (e) {}
     }
@@ -6711,6 +6714,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.18.0"></script>
+  <script src="/static/mobile/painel_app.js?v=6.18.1"></script>
 </body>
 </html>

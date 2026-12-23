@@ -309,6 +309,7 @@ public class MainActivity extends Activity {
             boolean eraApp = CinemaService.MODO_APP.equals(CinemaService.getModoAtual());
             String pkg = CinemaService.getPacoteAtual();
             if (pkg != null && !pkg.isEmpty()) pkgParaEncerrar = pkg;
+            CinemaService.registrarSaidaAntesDoFim(this);
             CinemaService.parar(this);
             if (evento == null) {
                 evento = eraApp ? ("app_voltou:" + (pkg != null ? pkg : "")) : "voltou";

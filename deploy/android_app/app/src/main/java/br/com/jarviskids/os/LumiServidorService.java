@@ -92,6 +92,7 @@ public class LumiServidorService extends Service {
         } catch (Exception ignored) {
         }
         // Com o Lumi já aberto na frente, a própria tela mostra a chamada; se não, tenta abrir direto.
+        CinemaService.anotarMotivoDaVolta(CinemaService.MOTIVO_CHAMADA);
         try {
             ctx.startActivity(abrir);
         } catch (Exception ignored) {

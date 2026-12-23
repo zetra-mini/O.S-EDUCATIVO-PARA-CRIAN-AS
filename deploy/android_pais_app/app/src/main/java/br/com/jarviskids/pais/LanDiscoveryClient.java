@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,12 +47,12 @@ public final class LanDiscoveryClient {
         if (raw == null) return "";
         String url = raw.trim();
         if (url.isEmpty()) return "";
+        // Endereço da internet (domínio próprio ou link) vai sempre com cadeado, mesmo se digitado com http://
+        if (url.regionMatches(true, 0, "http://", 0, 7) && ehNomeNaInternet(url.substring(7))) {
+            url = "https://" + url.substring(7);
+        }
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            if (url.contains(".trycloudflare.com") || url.contains(".ngrok")) {
-                url = "https://" + url;
-            } else {
-                url = "http://" + url;
-            }
+            url = (ehNomeNaInternet(url) ? "https://" : "http://") + url;
         }
         // Remove caminho /pais ou /admin no fim, se o usuario colou o link completo
         int schemeIdx = url.indexOf("://");
@@ -70,6 +71,29 @@ public final class LanDiscoveryClient {
             }
         }
         return url;
+    }
+
+    /** "lumi.meusite.com" é um nome da internet; IP, "localhost", nomes da casa e endereço com porta não. */
+    private static boolean ehNomeNaInternet(String semEsquema) {
+        String host = semEsquema.toLowerCase(Locale.ROOT);
+        int barra = host.indexOf('/');
+        if (barra >= 0) host = host.substring(0, barra);
+        return host.contains(".") && !host.contains(":") && !host.matches("^[0-9.]+$")
+                && !host.endsWith(".local") && !host.endsWith(".lan") && !host.endsWith(".home")
+                && !host.endsWith(".home.arpa");
+    }
+
+    /** O aparelho atende nesse endereço agora? (não usar na thread da tela) */
+    public static boolean responde(String baseUrl, int esperaMs) {
+        try {
+            URL u = new URL(baseUrl);
+            try (Socket s = new Socket()) {
+                s.connect(new InetSocketAddress(u.getHost(), u.getPort() > 0 ? u.getPort() : u.getDefaultPort()), esperaMs);
+                return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static boolean ehUrlLocalLan(String url) {

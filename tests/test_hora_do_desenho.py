@@ -8,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from gestao_tempo_midia import MediaTimeManager
+from gestao_tempo_midia import MediaTimeManager, segundos_ate_o_fim_da_janela
 
 
 class BancoMemoria:
@@ -103,6 +103,27 @@ class TestHoraDoDesenho(unittest.TestCase):
         mgr = self.novo()
         mgr.revoke_all_media_time()
         self.assertFalse(mgr.check_permission()["allowed"])
+
+    def test_perto_do_fim_do_horario_a_conta_mostra_quanto_falta(self):
+        # antes: mostrava os 25 min e o desenho era cortado no fim do horário, "com tempo sobrando"
+        agora = datetime.datetime.now()
+        inicio = (agora - datetime.timedelta(hours=1)).strftime("%H:%M")
+        fim = (agora + datetime.timedelta(minutes=5)).strftime("%H:%M")
+        perm = self.novo(media_start_time=inicio, media_end_time=fim).check_permission()
+        self.assertTrue(perm["allowed"])
+        self.assertLessEqual(perm["remaining_sec"], 5 * 60)
+        self.assertGreater(perm["remaining_sec"], 3 * 60)
+        # com tempo extra dado pelos pais, o horário não corta
+        mgr = self.novo(media_start_time=inicio, media_end_time=fim)
+        mgr.grant_bonus_minutes(10)
+        self.assertEqual(mgr.check_permission()["remaining_sec"], 35 * 60)
+
+    def test_quanto_falta_para_o_horario_fechar(self):
+        t = datetime.time
+        self.assertEqual(segundos_ate_o_fim_da_janela("16:00", "17:00", t(16, 50)), 600)
+        self.assertEqual(segundos_ate_o_fim_da_janela("22:00", "01:00", t(23, 0)), 2 * 3600)  # vira a noite
+        self.assertIsNone(segundos_ate_o_fim_da_janela("00:00", "23:59", t(23, 50)))  # dia inteiro
+        self.assertIsNone(segundos_ate_o_fim_da_janela("16:00", "cinco", t(16, 50)))
 
 
 class TestRotaTick(unittest.TestCase):
