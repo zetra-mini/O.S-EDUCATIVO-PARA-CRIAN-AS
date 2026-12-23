@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }
         hideSystemUI();
+        aplicarChamadaChegando(getIntent());
 
         prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         if (!prefs.contains(KEY_APP_MODE)) {
@@ -132,7 +133,7 @@ public class MainActivity extends Activity {
 
         configurarWebView();
         inicializarVozNativaAndroid();
-        EmbeddedPythonServer.ensureStarted(getApplicationContext());
+        LumiServidorService.iniciar(getApplicationContext());
         AppLockMonitorService.garantirEstado(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
@@ -348,6 +349,43 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        aplicarChamadaChegando(intent);
+    }
+
+    /** Um parente está ligando: o Lumi aparece mesmo com a tela apagada/bloqueada, só durante a chamada. */
+    private void aplicarChamadaChegando(Intent intent) {
+        boolean chamada = intent != null && intent.getBooleanExtra(LumiServidorService.EXTRA_CHAMADA, false);
+        if (!chamada) return;
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        }
+        chamadaSobreBloqueio = true;
+    }
+
+    private boolean chamadaSobreBloqueio = false;
+
+    private void tirarDeSobreOBloqueio() {
+        if (!chamadaSobreBloqueio) return;
+        chamadaSobreBloqueio = false;
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(false);
+            setTurnScreenOn(false);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        // Só quando o Lumi sai da tela (não no onPause: a caixinha do Android pedindo câmera/microfone
+        // na primeira chamada pausa a tela, e a chamada sumiria atrás do bloqueio).
+        tirarDeSobreOBloqueio();
+        super.onStop();
     }
 
     @Override

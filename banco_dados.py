@@ -433,6 +433,29 @@ class DatabaseManager:
             """
         )
 
+        # 10b. FAMÍLIA DE LONGE: parentes com perfil (nome + parentesco) que mandam recados e ligam.
+        #      O acesso de cada parente é um token aleatório guardado só como hash.
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS familia_parentes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL,
+                parentesco TEXT NOT NULL DEFAULT 'outro',
+                token_hash TEXT NOT NULL UNIQUE,
+                bloqueado INTEGER NOT NULL DEFAULT 0,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                ultimo_acesso TIMESTAMP DEFAULT NULL
+            );
+            """
+        )
+        # recado de um parente (parente_id) para a criança, ou resposta da criança para ele (direcao)
+        for coluna, definicao in (("parente_id", "INTEGER DEFAULT NULL"),
+                                  ("direcao", "TEXT NOT NULL DEFAULT 'para_crianca'")):
+            try:
+                cursor.execute(f"ALTER TABLE mensagens_familia ADD COLUMN {coluna} {definicao};")
+            except sqlite3.OperationalError:
+                pass
+
         # 11. REGISTRO DE USO DE MÍDIA E HORÁRIOS (SUBSTITUI USO_DIARIO.JSON)
         cursor.execute(
             """

@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Chamada da família e fim do desenho: o Lumi abre por cima mesmo com a tela apagada/bloqueada.
+         Sem Google Play por enquanto (decisão dos pais). Se um dia for para a Play, ela exige declarar
+         esta permissão no Console (só aceita para apps de chamada ou alarme). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Permite (se os pais autorizarem) trazer o Jarvis de volta quando o tempo do desenho acaba -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Proteção com senha (PIN) das Configurações do Android, APKPure e Instalador de Pacotes -->
@@ -121,11 +125,23 @@
             android:screenOrientation="fullUser"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
 
+        <service
+            android:name="br.com.jarviskids.os.LumiServidorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Mantém o servidor local do app ligado para receber recados e chamadas da família e o acesso dos pais" />
+        </service>
+
         <receiver
             android:name="br.com.jarviskids.os.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

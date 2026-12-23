@@ -40,6 +40,38 @@ if [ -d "$ROOT_DIR/sounds" ]; then
     cp -r "$ROOT_DIR/sounds" "$PYTHON_APP_DIR/"
 fi
 
+# Programa do túnel da Cloudflare (domínio próprio e link de fora de casa no celular).
+# Vai como biblioteca (lib/arm64-v8a/libcloudflared.so): no Android 10+ só essa pasta pode ser executada.
+# Versão fixa e conferida pelo SHA-256 publicado pela Cloudflare; não fica no repositório.
+CLOUDFLARED_VERSAO="2026.12.2"
+CLOUDFLARED_SHA256="4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947"
+CF_DESTINO="app/src/main/jniLibs/arm64-v8a/libcloudflared.so"
+confere_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        echo "$CLOUDFLARED_SHA256  $1" | sha256sum -c --status
+    else
+        [ "$(shasum -a 256 "$1" | cut -d' ' -f1)" = "$CLOUDFLARED_SHA256" ]
+    fi
+}
+if [ ! -f "$CF_DESTINO" ] || ! confere_sha256 "$CF_DESTINO"; then
+    mkdir -p "$(dirname "$CF_DESTINO")"
+    rm -f "$CF_DESTINO"
+    if curl -fsSL --retry 3 -o "$CF_DESTINO.tmp" \
+        "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSAO}/cloudflared-linux-arm64" \
+        && confere_sha256 "$CF_DESTINO.tmp"; then
+        mv "$CF_DESTINO.tmp" "$CF_DESTINO"
+        chmod 755 "$CF_DESTINO"
+        echo "✅ cloudflared ${CLOUDFLARED_VERSAO} conferido (SHA-256) e incluído no APK."
+    else
+        rm -f "$CF_DESTINO.tmp"
+        if [ "${LUMI_EXIGIR_CLOUDFLARED:-0}" = "1" ]; then
+            echo "❌ Não consegui baixar/conferir o cloudflared: o APK sairia sem o túnel de fora de casa."
+            exit 1
+        fi
+        echo "⚠️  cloudflared não baixado: este APK vai dizer no Painel que o túnel não está disponível."
+    fi
+fi
+
 # Localiza ANDROID_HOME / ANDROID_SDK_ROOT
 SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then

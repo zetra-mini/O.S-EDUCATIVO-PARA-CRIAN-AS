@@ -926,6 +926,43 @@
       </div>
     </div>
 
+    <!-- FAMÍLIA DE LONGE: parentes mandam recados e ligam (familia_recados.py) -->
+    <div data-ajuda="familia" class="card" id="card-familia" style="border: 2px solid #db2777;">
+      <div class="card-title">👪 Família de longe: recados e chamadas</div>
+      <div style="font-size:0.88rem; color:#cbd5e1; line-height:1.45;">
+        Os parentes (vovó, tios, primos...) abrem um link, entram com a chave e criam um perfil com o nome e o parentesco.
+        Eles mandam <b>texto, áudio, vídeo e foto</b>, que chegam direto para a criança, e podem fazer <b>chamada de voz ou de vídeo</b>.
+        Só os parentes ligam: o celular da criança só toca e atende.
+      </div>
+      <div id="fam-sem-dominio" style="display:none; margin-top:10px; background:#422006; border:1px solid #f59e0b; color:#fde68a; border-radius:10px; padding:10px; font-size:0.86rem; font-weight:700;">
+        Para os parentes de outra cidade entrarem, ligue antes o <b>Domínio próprio</b> (em 📡 Acesso de outro aparelho). Sem ele, o link só abre no Wi-Fi de casa.
+      </div>
+      <div style="margin-top:10px; display:grid; gap:8px;">
+        <div style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:10px;">
+          <div style="font-size:0.78rem; color:#94a3b8; font-weight:800;">LINK DA FAMÍLIA</div>
+          <div id="fam-link" style="font-weight:900; color:#f9a8d4; word-break:break-all;">—</div>
+          <div style="font-size:0.78rem; color:#94a3b8; font-weight:800; margin-top:8px;">CHAVE DE ACESSO</div>
+          <div id="fam-chave" style="font-size:1.6rem; font-weight:900; letter-spacing:3px; color:#fde68a;">—</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="fam-btn-convite" onclick="copiarConviteFamilia()">📋 Copiar convite</button>
+            <button type="button" class="btn btn-success" id="fam-btn-whats" onclick="mandarConviteWhatsApp()">💬 Mandar no WhatsApp</button>
+            <button type="button" class="btn" onclick="trocarChaveFamilia('nova')">🔑 Nova chave</button>
+            <button type="button" class="btn" style="background:#450a0a; border:1px solid #ef4444; color:#fecaca;" onclick="trocarChaveFamilia('desligar')">⛔ Fechar entrada</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-top:6px;">Nova chave: quem já entrou continua; a chave antiga para de funcionar para gente nova.</div>
+        </div>
+        <label style="display:flex; align-items:center; gap:10px; font-weight:800; color:#e2e8f0; background:#0b1220; border:1px solid #334155; border-radius:10px; padding:10px; cursor:pointer;">
+          <input type="checkbox" id="fam-chamadas" onchange="definirChamadasFamilia(this.checked)" style="width:22px; height:22px;">
+          📞 Parentes podem ligar (voz e vídeo)
+        </label>
+        <div id="fam-chamada-agora" style="display:none; background:#052e16; border:1px solid #22c55e; color:#bbf7d0; border-radius:10px; padding:10px; font-weight:800;"></div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:800; color:#94a3b8; margin-bottom:6px;">Quem já entrou:</div>
+          <div id="fam-parentes" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- STATUS EM TEMPO REAL DAS AÇÕES & CONFIRMAÇÕES DO NETBOOK -->
     <div id="box-confirmacoes-tempo-real" style="display:flex; flex-direction:column; gap:8px;">
       <!-- CARD DE ALARME DE ROTINA CUMPRIDO -->
@@ -1815,42 +1852,55 @@
       </div>
     </div>
 
-    <!-- 3. TÚNEL COM DOMÍNIO PRÓPRIO (REGISTRO.BR / CLOUDFLARE DNS) -->
+    <!-- 3. DOMÍNIO PRÓPRIO COM HTTPS AUTOMÁTICO (TÚNEL DA CLOUDFLARE, SEM PORTA ABERTA) -->
     <div data-ajuda="dominio" class="card" style="border: 2px solid var(--gold);">
-      <div class="card-title" style="color:var(--gold);">🌐 3. Túnel com Domínio Próprio (Opcional — Para quem tem domínio no Registro.br)</div>
+      <div class="card-title" style="color:var(--gold);">🌐 3. Domínio próprio com cadeado HTTPS (automático)</div>
       <div style="font-size:0.92rem; color:var(--text-muted); line-height:1.5;">
-        Se você já comprou um domínio próprio (ex: <code>jarvis.seusite.com.br</code> ou qualquer outro), digite-o abaixo para mapear:
+        Sem abrir porta no roteador e sem mostrar o IP da sua casa. O Lumi cria o túnel, aponta o endereço
+        e a Cloudflare coloca o certificado SSL sozinha (grátis, renovado por ela). Funciona no netbook e no celular da criança.
       </div>
+      <details style="margin-top:8px; background:#071120; border:1px solid #1e3a5f; border-radius:12px; padding:10px 14px;">
+        <summary style="cursor:pointer; font-weight:800; color:#38bdf8;">📋 Passo a passo (uma vez só, uns 10 minutos)</summary>
+        <ol style="margin:8px 0 0 18px; padding:0; font-size:0.9rem; line-height:1.55; color:var(--text-muted);">
+          <li><strong>Conta grátis na Cloudflare:</strong> entre em <code>dash.cloudflare.com</code> e crie a conta.</li>
+          <li><strong>Token:</strong> Meu perfil › Tokens de API › Criar token › Token personalizado. Permissões:
+            <code>Conta · Cloudflare Tunnel · Editar</code>, <code>Zona · DNS · Editar</code> e <code>Zona · Zona · Editar</code>.
+            Em Recursos da zona: <em>Todas as zonas da conta</em>. Crie e copie o token.</li>
+          <li><strong>Aqui:</strong> digite o endereço (ex.: <code>lumi.seudominio.com.br</code>), cole o token e toque em <em>Ligar domínio próprio</em>.</li>
+          <li><strong>Na Hostinger (ou onde comprou):</strong> troque os servidores DNS para os dois que vão aparecer aqui embaixo.</li>
+        </ol>
+        <div style="font-size:0.82rem; color:#94a3b8; margin-top:6px;">O token é usado só nesse momento e não fica guardado no aparelho.</div>
+      </details>
       <div style="background:#071120; border:1px solid #1e3a5f; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; margin-top:8px;">
         <div>
-          <label style="display:block; font-size:0.85rem; font-weight:800; color:#38bdf8; margin-bottom:4px;">Seu Domínio Pessoal:</label>
-          <input type="text" id="nuvem-dominio-input" placeholder="ex: jarvis.meusite.com.br" style="font-family:monospace; font-size:0.95rem;" />
+          <label for="nuvem-dominio-input" style="display:block; font-size:0.85rem; font-weight:800; color:#38bdf8; margin-bottom:4px;">Endereço:</label>
+          <input type="text" id="nuvem-dominio-input" placeholder="ex: lumi.seudominio.com.br" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-family:monospace; font-size:0.95rem;" />
+        </div>
+        <div>
+          <label for="nuvem-token-input" style="display:block; font-size:0.85rem; font-weight:800; color:#38bdf8; margin-bottom:4px;">Token da API da Cloudflare:</label>
+          <input type="password" id="nuvem-token-input" placeholder="cole aqui o token" autocomplete="off" spellcheck="false" style="font-family:monospace; font-size:0.95rem;" />
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-warning" onclick="configurarTunnelAdmin()" style="flex:1;">
-            ⚙️ Gerar Configuração de Domínio
+          <button type="button" class="btn btn-warning" id="btn-ligar-dominio" onclick="configurarTunnelAdmin()" style="flex:1;">
+            🔒 Ligar domínio próprio
           </button>
-          <button type="button" class="btn btn-success" onclick="iniciarTunnelAdmin()">
-            ▶️ Iniciar com Domínio
-          </button>
+          <button type="button" class="btn btn-secondary" onclick="testarDominioAdmin()">🔎 Testar agora</button>
+          <button type="button" class="btn btn-success" onclick="iniciarTunnelAdmin()">↻ Religar</button>
+          <button type="button" class="btn btn-danger" onclick="pararTunnelAdmin()">⏹️ Desligar</button>
         </div>
-        <div style="background:#050c18; border:1px dashed var(--gold); border-radius:10px; padding:12px; font-family:monospace; font-size:0.88rem; display:flex; flex-direction:column; gap:6px;">
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#94a3b8;">TIPO:</span>
-            <span style="color:#10b981; font-weight:900;">CNAME</span>
-          </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#94a3b8;">NOME:</span>
-            <span style="color:#38bdf8; font-weight:900;" id="dns-cname-nome">jarvis</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
-            <span style="color:#94a3b8;">DESTINO:</span>
-            <span style="color:#facc15; font-weight:900;" id="dns-cname-destino">Aguardando geração</span>
-          </div>
+        <div id="dominio-estado" style="background:#050c18; border:1px dashed var(--gold); border-radius:10px; padding:12px; font-size:0.9rem; line-height:1.6; color:var(--text-muted);">
+          Nenhum domínio configurado ainda.
         </div>
-        <button type="button" class="btn btn-secondary" onclick="copiarDnsRegistroBr()" style="font-size:0.85rem;">
-          📋 Copiar Entrada CNAME para Registro.br
-        </button>
+        <div id="dominio-hostinger" style="display:none; background:#1a1405; border:1.5px solid var(--gold); border-radius:10px; padding:12px; font-size:0.9rem; line-height:1.55;">
+          <div style="font-weight:900; color:var(--gold); margin-bottom:6px;">Falta 1 passo: trocar os servidores DNS onde você comprou o domínio</div>
+          <div style="font-family:monospace; font-weight:900; color:#facc15; font-size:1rem;" id="dominio-nameservers"></div>
+          <button type="button" class="btn btn-secondary" onclick="copiarNameservers()" style="font-size:0.85rem; margin:8px 0;">📋 Copiar os dois servidores</button>
+          <div style="color:var(--text-muted);"><strong>Na Hostinger, pelo celular:</strong> entre em <code>hpanel.hostinger.com</code> › <em>Domínios</em> ›
+            toque no seu domínio › <em>DNS / Nameservers</em> › <em>Alterar nameservers</em> › escolha usar nameservers personalizados ›
+            apague os da Hostinger, cole os dois de cima › <em>Salvar</em>.</div>
+          <div style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Se aparecer DNSSEC ligado, desligue antes. A troca leva de minutos a 24 horas:
+            o Lumi testa sozinho e mostra aqui quando o endereço abrir. Se o domínio tem e-mail ou site, confira na Cloudflare (DNS) se os registros antigos vieram.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -5527,7 +5577,7 @@
           return;
         }
         box.innerHTML = list.map(m => {
-          const autor = m.remetente || m.autor || 'Papai';
+          const autor = m.direcao === 'da_crianca' ? `${m.remetente || 'A criança'} respondeu` : (m.remetente || m.autor || 'Papai');
           const tipo = m.tipo || 'texto';
           const status = m.status || 'ENVIADA';
           let statusBadge = '<span style="background:#854d0e; color:#fef08a; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">🟡 ENVIADA</span>';
@@ -5541,13 +5591,17 @@
           let tipoBadge = '✍️ Texto';
           if (tipo === 'audio') tipoBadge = '🎤 Áudio de Voz';
           else if (tipo === 'video') tipoBadge = '🎥 Vídeo Gravado';
+          else if (tipo === 'foto') tipoBadge = '📷 Foto';
 
           let midiaPlayer = '';
-          const mediaSrc = String(m.caminho_midia || '').startsWith('/static/') ? escHtml(m.caminho_midia) : '';
+          const caminhoMidia = String(m.caminho_midia || '');
+          const mediaSrc = (caminhoMidia.startsWith('/static/') || caminhoMidia.startsWith('/familia/midia/')) ? escHtml(caminhoMidia) : '';
           if (tipo === 'audio' && mediaSrc) {
             midiaPlayer = `<audio controls src="${mediaSrc}" style="width:100%; height:32px; margin-top:6px;"></audio>`;
           } else if (tipo === 'video' && mediaSrc) {
             midiaPlayer = `<div style="margin-top:6px;"><video controls playsinline src="${mediaSrc}" style="max-height:130px; border-radius:8px; border:1px solid #38bdf8; background:#000;"></video></div>`;
+          } else if (tipo === 'foto' && mediaSrc) {
+            midiaPlayer = `<div style="margin-top:6px;"><img alt="" src="${mediaSrc}" style="max-height:130px; max-width:100%; border-radius:8px; border:1px solid #38bdf8;"></div>`;
           }
 
           return `
@@ -6117,7 +6171,7 @@
     }
 
     // =========================================================================
-    // CONEXÃO REMOTA: CLOUDFLARE TUNNEL & REGISTRO.BR
+    // CONEXÃO REMOTA: TÚNEL DA CLOUDFLARE (LINK GRÁTIS E DOMÍNIO PRÓPRIO)
     // =========================================================================
     async function carregarStatusNuvemAdmin() {
       try {
@@ -6136,13 +6190,14 @@
         const quickStatus = document.getElementById('quick-tunnel-status');
         const quickBtnAbrir = document.getElementById('quick-tunnel-btn-abrir');
 
-        if (quickUrl && data.esta_rodando) {
+        if (quickUrl && data.esta_rodando && data.modo === 'quick') {
           const adminUrl = `${quickUrl}/admin`;
           const safeUrl = /^https?:\/\//i.test(adminUrl) ? escHtml(adminUrl) : '#';
           if (quickEl) quickEl.innerHTML = `<a href="${safeUrl}" target="_blank" style="color:#00f0ff; text-decoration:underline;">${safeUrl}</a>`;
           if (quickStatus) {
-            quickStatus.textContent = '🟢 Online e Criptografado!';
-            quickStatus.style.color = '#10b981';
+            const ok = data.modo === 'quick' && data.endereco_ok;
+            quickStatus.textContent = ok ? '🟢 No ar (testado de fora)' : '🟡 Criado, testando se abre de fora...';
+            quickStatus.style.color = ok ? '#10b981' : '#facc15';
           }
           if (quickBtnAbrir) {
             quickBtnAbrir.href = adminUrl;
@@ -6150,24 +6205,13 @@
           }
         } else {
           if (quickStatus) {
-            quickStatus.textContent = data.esta_rodando ? '🟢 Túnel Ativo' : '⚪ Inativo';
-            quickStatus.style.color = data.esta_rodando ? '#10b981' : '#94a3b8';
+            quickStatus.textContent = (data.esta_rodando && data.modo === 'quick') ? '🟡 Ligando...' : '⚪ Desligado';
+            quickStatus.style.color = (data.esta_rodando && data.modo === 'quick') ? '#facc15' : '#94a3b8';
           }
         }
 
-        // 3. Atualiza Domínio Próprio se houver
-        if (data.status) {
-          const domInput = document.getElementById('nuvem-dominio-input');
-          if (domInput && !domInput.value && data.status.dominio) {
-            domInput.value = data.status.dominio;
-          }
-          if (data.apontamento_dns) {
-            const nomeEl = document.getElementById('dns-cname-nome');
-            const destEl = document.getElementById('dns-cname-destino');
-            if (nomeEl) nomeEl.textContent = data.apontamento_dns.nome || 'jarvis';
-            if (destEl) destEl.textContent = data.apontamento_dns.destino || 'Aguardando geração';
-          }
-        }
+        // 3. Domínio próprio
+        renderDominioAdmin(data);
       } catch (e) {}
     }
 
@@ -6217,28 +6261,96 @@
       }
     }
 
-    async function configurarTunnelAdmin() {
-      const dom = (document.getElementById('nuvem-dominio-input').value || '').trim();
-      if (!dom) {
-        showToast('Digite o seu domínio ou subdomínio!');
+    function renderDominioAdmin(data) {
+      const box = document.getElementById('dominio-estado');
+      const hBox = document.getElementById('dominio-hostinger');
+      if (!box) return;
+      const dom = data.dominio || {};
+      const domInput = document.getElementById('nuvem-dominio-input');
+      if (domInput && !domInput.value && dom.endereco) domInput.value = dom.endereco;
+      if (!dom.configurado) {
+        box.textContent = data.disponivel === false && data.no_celular
+          ? 'Esta versão do app não trouxe o programa do túnel. Atualize o Lumi Kids.'
+          : 'Nenhum domínio configurado ainda.';
+        if (hBox) hBox.style.display = 'none';
         return;
       }
-      showToast('⏳ Configurando Cloudflare Tunnel...');
+      const ehDominio = data.modo === 'dominio';
+      const rodando = ehDominio && data.esta_rodando;
+      const conexoes = rodando ? (data.conexoes || 0) : 0;
+      const ok = ehDominio && data.endereco_ok;
+      const url = 'https://' + dom.endereco;
+      const linhas = [];
+      linhas.push(`<div><strong>Endereço:</strong> <code>${escHtml(dom.endereco)}</code></div>`);
+      linhas.push(`<div>${conexoes > 0 ? '✅' : (rodando ? '⏳' : '⚪')} Túnel ${conexoes > 0 ? `conectado à Cloudflare (${conexoes} conexões)` : (rodando ? 'ligando...' : 'desligado')}</div>`);
+      linhas.push(`<div>${dom.zona_ativa ? '✅ Servidores DNS já apontam para a Cloudflare' : '⏳ Falta trocar os servidores DNS (veja abaixo)'}</div>`);
+      linhas.push(ok
+        ? `<div>✅ <strong>No ar com HTTPS</strong> (testado de fora): <a href="${escHtml(url)}/admin" target="_blank" style="color:#00f0ff;">${escHtml(url)}</a></div>`
+        : `<div>⏳ ${escHtml((rodando && data.status && data.status.ultima_msg) || 'O endereço ainda não abriu de fora.')}</div>`);
+      if ((dom.registros_trocados || []).length) {
+        linhas.push(`<div style="color:#94a3b8; font-size:0.82rem;">Apontamento antigo trocado pelo túnel: ${dom.registros_trocados.map(escHtml).join(', ')}. Agora pode fechar a porta no roteador.</div>`);
+      }
+      box.innerHTML = linhas.join('');
+      const ns = dom.nameservers || [];
+      if (hBox) {
+        hBox.style.display = (!dom.zona_ativa && !ok && ns.length) ? 'block' : 'none';
+        const nsEl = document.getElementById('dominio-nameservers');
+        if (nsEl) nsEl.innerHTML = ns.map(escHtml).join('<br>');
+      }
+    }
+
+    async function configurarTunnelAdmin() {
+      const domEl = document.getElementById('nuvem-dominio-input');
+      const tokEl = document.getElementById('nuvem-token-input');
+      const dom = (domEl.value || '').trim();
+      const tok = (tokEl.value || '').trim();
+      if (!dom) { showToast('Digite o endereço (ex.: lumi.seudominio.com.br)'); return; }
+      if (!tok) { showToast('Cole o token da API da Cloudflare'); return; }
+      const btn = document.getElementById('btn-ligar-dominio');
+      if (btn) btn.disabled = true;
+      showToast('⏳ Configurando na Cloudflare (pode levar 1 minuto)...');
       try {
         const res = await fetch('/api/admin/nuvem/configurar', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ dominio: dom, porta_local: 8000 })
+          body: JSON.stringify({ dominio: dom, token_api: tok })
         });
-        const data = await res.json();
-        if (data.sucesso) {
-          showToast('✅ Túnel gerado com sucesso!');
-          carregarStatusNuvemAdmin();
+        const d = await res.json();
+        if (d.sucesso) {
+          tokEl.value = '';
+          showToast('✅ ' + (d.mensagem || 'Domínio configurado!'));
+          if (d.erro_tunel && window.Swal) Swal.fire({ icon: 'warning', title: 'Falta ligar o túnel', text: d.erro_tunel, confirmButtonText: 'Entendi' });
+        } else if (window.Swal) {
+          Swal.fire({ icon: 'error', title: 'Não deu certo ainda', text: d.erro || 'Erro ao configurar', confirmButtonText: 'Entendi' });
         } else {
-          showToast(data.erro || 'Erro ao gerar túnel');
+          showToast(d.erro || 'Erro ao configurar');
         }
       } catch (e) {
         showToast('Falha na comunicação com o servidor');
+      } finally {
+        if (btn) btn.disabled = false;
+        carregarStatusNuvemAdmin();
+      }
+    }
+
+    async function testarDominioAdmin() {
+      showToast('🔎 Abrindo o endereço de fora...');
+      try {
+        const res = await fetch('/api/admin/nuvem/testar', { method: 'POST' });
+        const d = await res.json();
+        showToast((d.endereco_ok ? '✅ ' : '⏳ ') + (d.mensagem || ''));
+      } catch (e) { showToast('Falha de conexão'); }
+      carregarStatusNuvemAdmin();
+    }
+
+    function copiarNameservers() {
+      const el = document.getElementById('dominio-nameservers');
+      const texto = el ? el.innerText.trim() : '';
+      if (!texto) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto).then(() => showToast('📋 Servidores DNS copiados!')).catch(() => prompt('Copie:', texto));
+      } else {
+        prompt('Copie:', texto);
       }
     }
 
@@ -6266,21 +6378,6 @@
           carregarStatusNuvemAdmin();
         }
       } catch (e) { showToast('Falha de conexão'); }
-    }
-
-    function copiarDnsRegistroBr() {
-      const nome = document.getElementById('dns-cname-nome').textContent;
-      const dest = document.getElementById('dns-cname-destino').textContent;
-      const texto = `Tipo: CNAME\nNome: ${nome}\nDestino: ${dest}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(texto).then(() => {
-          showToast('📋 Apontamento DNS copiado para a área de transferência!');
-        }).catch(() => {
-          prompt('Copie os dados abaixo para o Registro.br:', texto);
-        });
-      } else {
-        prompt('Copie os dados abaixo para o Registro.br:', texto);
-      }
     }
 
     // =========================================================================
@@ -6716,15 +6813,86 @@
       } catch (e) {}
     }
 
+
+    // ===== FAMÍLIA DE LONGE (familia_recados.py) =====
+    let familiaDados = null;
+    function conviteFamiliaTexto() {
+      if (!familiaDados || !familiaDados.link || !familiaDados.chave) return '';
+      const nome = (window.nomeDaCrianca ? nomeDaCrianca() : '') || 'a criança';
+      return `Oi! Para mandar recados (texto, áudio, vídeo e foto) e ligar para ${nome}, abra ${familiaDados.link} e use a chave ${familiaDados.chave}. Na primeira vez, coloque seu nome e quem você é dele(a).`;
+    }
+    function renderFamiliaAdmin(d) {
+      familiaDados = d;
+      const link = document.getElementById('fam-link');
+      if (!link) return;
+      link.textContent = d.link || 'Ligue o Domínio próprio para ter o link de fora de casa';
+      document.getElementById('fam-sem-dominio').style.display = d.link ? 'none' : 'block';
+      document.getElementById('fam-chave').textContent = d.chave || 'Entrada fechada';
+      const pode = !!(d.link && d.chave);
+      document.getElementById('fam-btn-convite').disabled = !pode;
+      document.getElementById('fam-btn-whats').disabled = !pode;
+      document.getElementById('fam-chamadas').checked = !!d.chamadas_ligadas;
+      const agora = document.getElementById('fam-chamada-agora');
+      if (d.chamada_agora) {
+        agora.style.display = 'block';
+        agora.textContent = `📞 ${d.chamada_agora.nome}: ${d.chamada_agora.estado === 'tocando' ? 'tocando agora' : 'em chamada agora'} (${d.chamada_agora.tipo === 'video' ? 'vídeo' : 'voz'})`;
+      } else agora.style.display = 'none';
+      const box = document.getElementById('fam-parentes');
+      const lista = d.parentes || [];
+      box.innerHTML = lista.length ? lista.map(p => `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#0b1220; border:1px solid ${p.bloqueado ? '#7f1d1d' : '#334155'}; border-radius:10px; padding:8px 10px;">
+          <span style="font-size:1.5rem;">${escHtml(p.emoji)}</span>
+          <div style="flex:1 1 140px; min-width:0;">
+            <div style="font-weight:900; color:${p.bloqueado ? '#fca5a5' : '#f8fafc'};">${escHtml(p.nome_exibicao)}${p.bloqueado ? ' (bloqueado)' : ''}</div>
+            <div style="font-size:0.75rem; color:#94a3b8;">${escHtml(p.parentesco_rotulo)} · último acesso ${escHtml(p.ultimo_acesso || '—')}</div>
+          </div>
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.8rem;" onclick="acaoParenteFamilia(${Number(p.id)}, '${p.bloqueado ? 'desbloquear' : 'bloquear'}')">${p.bloqueado ? '✅ Desbloquear' : '🚫 Bloquear'}</button>
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.8rem; background:#450a0a; border:1px solid #ef4444; color:#fecaca;" onclick="acaoParenteFamilia(${Number(p.id)}, 'apagar')">🗑️ Apagar</button>
+        </div>`).join('') : '<div style="font-size:0.85rem; color:#64748b;">Ninguém entrou ainda. Mande o convite para a família.</div>';
+    }
+    async function carregarFamiliaAdmin() {
+      try {
+        const r = await fetch('/api/admin/familia');
+        if (r.ok) renderFamiliaAdmin(await r.json());
+      } catch (e) {}
+    }
+    async function postFamiliaAdmin(url, corpo) {
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+        const d = await r.json();
+        if (r.ok && d.ok !== false) renderFamiliaAdmin(d); else showToast(d.erro || 'Não deu certo. Tente de novo.');
+      } catch (e) { showToast('Sem conexão com o Lumi.'); }
+    }
+    function trocarChaveFamilia(acao) {
+      if (acao === 'desligar' && !confirm('Fechar a entrada? Ninguém novo consegue entrar até você gerar uma chave nova. Quem já entrou continua.')) return;
+      if (acao === 'nova' && familiaDados && familiaDados.chave && !confirm('Gerar uma chave nova? A chave antiga para de funcionar para quem ainda não entrou.')) return;
+      postFamiliaAdmin('/api/admin/familia/chave', { acao });
+    }
+    function definirChamadasFamilia(ligadas) { postFamiliaAdmin('/api/admin/familia/chamadas', { ligadas }); }
+    function acaoParenteFamilia(id, acao) {
+      if (acao === 'apagar' && !confirm('Apagar este parente e todos os recados dele?')) return;
+      postFamiliaAdmin('/api/admin/familia/parente', { id, acao });
+    }
+    async function copiarConviteFamilia() {
+      const t = conviteFamiliaTexto();
+      if (!t) return;
+      try { await navigator.clipboard.writeText(t); showToast('Convite copiado. Cole no grupo da família.'); }
+      catch (e) { prompt('Copie o convite:', t); }
+    }
+    function mandarConviteWhatsApp() {
+      const t = conviteFamiliaTexto();
+      if (t) window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+    }
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
     carregarEstadoGeral(true);
     carregarRecados();
+    carregarFamiliaAdmin();
     carregarLinhaTempoAdmin();
     setInterval(() => { if (!document.hidden) carregarEstadoGeral(false); }, 12000);
     setInterval(() => {
       if (document.hidden) return;
       const stPane = document.getElementById('pane-status');
-      if (stPane && stPane.classList.contains('active')) carregarRecados();
+      if (stPane && stPane.classList.contains('active')) { carregarRecados(); carregarFamiliaAdmin(); }
     }, 15000);
   </script>
   <!-- ===== Painel organizado: guia de cada tela, ℹ️ em cada cartão e cartões recolhíveis ===== -->
@@ -6778,6 +6946,7 @@
     var CARTOES = {
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
       acoes: { t: '⚡ Ações rápidas', usar: ['+15 min: dá mais tempo de desenho agora.', 'Acabar o desenho: zera os minutos de desenho de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      familia: { t: '👪 Família de longe', recolher: true, usar: ['Ligue o Domínio próprio (para funcionar fora de casa).', 'Toque em Mandar no WhatsApp ou Copiar convite e mande para a família.', 'Cada parente entra com a chave e coloca o nome e o parentesco.'], funciona: 'Os recados chegam direto para a criança, que pode responder com um áudio. Só os parentes ligam; a criança só atende. Você pode bloquear alguém, trocar a chave ou desligar as chamadas quando quiser.' },
       recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'O recado aparece como um envelope brilhante no app e Lumi avisa a criança. Abaixo você vê se ela já abriu.' },
       chamar: { t: '⏰ Chamar para uma rotina', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, almoço, dormir).', 'Ou escreva um recado e toque em Soar.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Lumi chama em voz alta.' },
       linha: { t: '🕒 O que a criança fez hoje', recolher: true, usar: ['Toque em Atualizar para ver o mais recente.'], funciona: 'Lista o que aconteceu hoje: missões feitas, compras, livros e desenhos.' },
@@ -6804,7 +6973,7 @@
       senha_rede: { t: '🔐 Senha da rede', recolher: true, usar: ['Toque em Gerar senha (ou escreva uma).', 'Salve e use a mesma senha no app dos Pais.'], funciona: 'Protege o acesso feito de outro aparelho. Os dados viajam criptografados.' },
       wifi_casa: { t: '🏠 Em casa (mesmo Wi-Fi)', recolher: true, usar: ['Conecte seu celular no mesmo Wi-Fi.', 'Toque em Copiar e abra o link no seu celular.'], funciona: 'Acesso direto e rápido, sem gastar internet.' },
       tunel: { t: '🌍 Fora de casa (link grátis)', recolher: true, usar: ['Toque em Iniciar.', 'Copie o link https e abra no seu celular.', 'Toque em Parar quando não precisar mais.'], funciona: 'Cria um link seguro que funciona de qualquer lugar enquanto estiver ligado. Não precisa comprar domínio.' },
-      dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Escreva o domínio, gere a configuração e copie a entrada CNAME para o seu provedor.'], funciona: 'Deixa um endereço fixo com o seu domínio. Não é obrigatório: o link grátis já funciona.' },
+      dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Siga o passo a passo: token da Cloudflare, endereço aqui e, por último, trocar os servidores DNS onde comprou.'], funciona: 'Endereço fixo com cadeado HTTPS, sem abrir porta no roteador. O Lumi só mostra "no ar" depois de abrir o endereço de fora.' },
       wifi: { t: '📶 Wi-Fi', usar: ['Veja a rede conectada.', 'Toque em Escanear para ver outras redes e conectar.'], funciona: 'Vale para o netbook ou PC de Lumi.' },
       volume: { t: '🔊 Volume', usar: ['Arraste a barra.', 'Toque em Mudo para silenciar.'], funciona: 'Muda o volume do netbook ou PC de Lumi.' },
       brilho: { t: '💡 Brilho e luz noturna', usar: ['Arraste a barra de brilho.', 'À noite, ative a luz noturna.'], funciona: 'A luz noturna deixa a tela mais amarelada e cansa menos os olhos.' },

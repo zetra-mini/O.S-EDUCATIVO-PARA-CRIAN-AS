@@ -205,6 +205,8 @@ jobs:
           LUMI_PAIS_KEYSTORE_PASSWORD: ${{ secrets.LUMI_PAIS_KEYSTORE_PASSWORD }}
           LUMI_PAIS_KEY_ALIAS: ${{ secrets.LUMI_PAIS_KEY_ALIAS }}
           LUMI_PAIS_KEY_PASSWORD: ${{ secrets.LUMI_PAIS_KEY_PASSWORD }}
+          # Sem o cloudflared o domínio próprio não funciona no celular: falha em vez de publicar sem ele
+          LUMI_EXIGIR_CLOUDFLARED: "1"
         run: |
           VERSION="${VERSION:-3.9.6}"
           echo "Compilando pacote Android da criança .apk..."

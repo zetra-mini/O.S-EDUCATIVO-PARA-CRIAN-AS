@@ -44,7 +44,9 @@ def test_lumi_kids_pronto_para_a_play():
     assert int(re.search(r"targetSdk (\d+)", g).group(1)) >= 36
     assert "signingConfig signingConfigs.play" in g
     m = _ler(KIDS / "app" / "src" / "main" / "AndroidManifest.xml")
-    assert "USE_FULL_SCREEN_INTENT" not in m  # Play só aceita para chamadas e alarmes
+    # USE_FULL_SCREEN_INTENT voltou (chamada da família e fim do desenho): sem Google Play por enquanto.
+    # Antes de mandar para a Play, declarar no Console (app com chamadas) ou tirar a permissão.
+    assert m.count("USE_FULL_SCREEN_INTENT") == 1
     assert 'enableOnBackInvokedCallback="true"' in m
     act = _ler(KIDS / "app" / "src" / "main" / "java" / "br" / "com" / "jarviskids" / "os" / "MainActivity.java")
     assert "registerOnBackInvokedCallback" in act

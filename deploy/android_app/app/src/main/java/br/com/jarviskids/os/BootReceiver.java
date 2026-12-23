@@ -13,7 +13,19 @@ public class BootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+        String acao = intent == null ? "" : String.valueOf(intent.getAction());
+        boolean ligou = Intent.ACTION_BOOT_COMPLETED.equals(acao)
+                || "android.intent.action.QUICKBOOT_POWERON".equals(acao)
+                || "com.htc.intent.action.QUICKBOOT_POWERON".equals(acao);
+        boolean atualizou = Intent.ACTION_MY_PACKAGE_REPLACED.equals(acao);
+        if (!ligou && !atualizou) {
+            return;
+        }
+        // O celular ligou de novo (ex.: depois que a bateria acabou) ou o app foi atualizado:
+        // o Lumi volta sozinho (servidor, recados da família, chamadas e o domínio dos pais),
+        // sem ninguém precisar abrir a tela.
+        LumiServidorService.iniciar(context.getApplicationContext());
+        if (atualizou) {
             return;
         }
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);

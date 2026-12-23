@@ -47,6 +47,10 @@ def iniciar_servidor_embutido(data_dir: str, porta: int = 8000) -> str:
 
         import run_server
 
+        try:
+            run_server.tunnel_mgr.religar_se_estava_ligado()  # domínio próprio que os pais deixaram ligado
+        except Exception:
+            pass
         run_server.app.run(host="0.0.0.0", port=int(porta), debug=False)
         return "STOPPED"
     except Exception:

@@ -149,8 +149,9 @@ class TestCinemaUniversalMobile(unittest.TestCase):
         cinema_java = open(os.path.join(raiz, "deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "CinemaService.java"), encoding="utf-8").read()
 
         self.assertIn('android:screenOrientation="fullUser"', manifest)
-        # Google Play só aceita USE_FULL_SCREEN_INTENT em apps de chamada e alarme: o aviso vira notificação comum
-        self.assertNotIn("USE_FULL_SCREEN_INTENT", manifest)
+        # Sem Google Play por enquanto (decisão dos pais): com USE_FULL_SCREEN_INTENT o aviso de fim do desenho
+        # volta a abrir o Lumi por cima (a Play só aceitaria essa permissão declarada no Console).
+        self.assertIn("USE_FULL_SCREEN_INTENT", manifest)
         self.assertIn("cinemaEventoPendente", main_java)
         self.assertIn("onPageFinished", main_java)
         self.assertIn("abrirDetalhesAppAndroid", bridge_java)

@@ -14,6 +14,7 @@ import hashlib
 import collections
 import gzip
 import hmac
+import ipaddress
 import json
 import os
 import platform
@@ -25,7 +26,7 @@ import time
 import urllib.parse
 from datetime import datetime
 import logging
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from seguranca_aes import (
     SYNC_AAD_PADRAO,
@@ -121,7 +122,9 @@ from jarvis_pet_status import pet_mgr
 from mensagens_pais import messages_mgr
 from rotinas_companheiro import routines_mgr
 from voz_jarvis import VOICE_PROFILES, neural_tts
+import config_nuvem  # noqa: E402
 from config_nuvem import tunnel_mgr
+from familia_recados import familia, COOKIE_PARENTE, PARENTESCOS  # noqa: E402
 from config_hardware import hardware_mgr
 from escuta_jarvis import obter_audio_tts_em_cache
 
@@ -246,7 +249,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         try:
             st = tunnel_mgr.state or {}
             if st.get("ativo"):
-                url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
+                url_remota = tunnel_mgr.url_publica()
         except Exception:
             url_remota = ""
     pin_atual = str(brain.config.get("parental_pin", "")).strip()
@@ -498,6 +501,22 @@ def _possui_headers_proxy_remoto(request: Request) -> bool:
     )
 
 
+def _vem_direto_da_internet(request: Request) -> bool:
+    """Chegou de um IP público sem túnel (porta aberta no roteador). Rede de casa e o próprio aparelho: False."""
+    ip = getattr(request, "client_addr", None)
+    if isinstance(ip, (list, tuple)):
+        ip = ip[0] if ip else ""
+    try:
+        return ipaddress.ip_address(str(ip or "").split("%")[0]).is_global
+    except ValueError:
+        return False
+
+
+def _veio_de_fora_de_casa(request: Request) -> bool:
+    """Pelo túnel (cabeçalhos do proxy) ou direto da internet pelo IP: vale a regra de 'fora de casa'."""
+    return _possui_headers_proxy_remoto(request) or _vem_direto_da_internet(request)
+
+
 # ------------------------------------------------------------------------------
 # Acesso de fora de casa (túnel/link https): é o caminho do app dos pais.
 # Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho
@@ -512,6 +531,38 @@ ROTAS_ENTRADA_PAIS = frozenset({
 })
 
 
+# De fora de casa, sem o PIN, só passa o necessário para a tela do PIN aparecer e funcionar.
+LIVRE_DE_FORA_SEM_PIN = frozenset({
+    "/pais", "/admin", "/pais/sw.js", "/pais/manifest.json", "/favicon.ico",
+    "/privacidade", "/api/nuvem/eco", "/familia", "/familia/",
+}) | ROTAS_ENTRADA_PAIS
+# Página dos parentes: cada rota confere o acesso do parente (chave da família) ou o PIN dos pais.
+LIVRE_DE_FORA_PREFIXOS = ("/privacidade/", "/api/familia/p/", "/familia/midia/")
+# Arquivos com coisas da criança (recados gravados, falas com o nome dela) nunca passam sem o PIN.
+STATIC_PRIVADOS = ("/static/uploads_recados/", "/static/sounds/cache_tts/")
+
+
+@app.before_request
+def _de_fora_de_casa_so_com_pin(request: Request):
+    """
+    O Lumi da criança é só dela, no aparelho dela. Quem chega pela internet (domínio/túnel ou IP público)
+    não vê nem lê nada (tela, estado, estatísticas, recados) sem o PIN dos pais.
+    """
+    if not _veio_de_fora_de_casa(request):
+        return None
+    caminho = request.path or "/"
+    if caminho in LIVRE_DE_FORA_SEM_PIN or caminho.startswith(LIVRE_DE_FORA_PREFIXOS):
+        return None
+    if caminho.startswith("/static/") and not caminho.startswith(STATIC_PRIVADOS):
+        return None
+    if esta_autenticado_admin(request):
+        return None
+    if caminho.startswith("/api/") or request.method != "GET":
+        msg = "Pelo link de fora de casa, só os pais com o PIN (no app dos pais ou no Painel) podem ver ou mudar alguma coisa."
+        return json_response({"ok": False, "sucesso": False, "erro": msg, "mensagem": msg}, status_code=401)
+    return Response.redirect("/pais", status_code=302)
+
+
 @app.before_request
 def _proteger_acesso_pelo_tunel(request: Request):
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
@@ -519,7 +570,11 @@ def _proteger_acesso_pelo_tunel(request: Request):
     caminho = request.path or ""
     if not (caminho.startswith("/api/") or caminho == "/volume") or caminho in ROTAS_ENTRADA_PAIS:
         return None
-    if not _possui_headers_proxy_remoto(request):
+    if caminho.startswith("/api/familia/p/"):
+        return None  # parentes: cada rota exige o acesso do parente
+    # Antes só valia para o túnel: quem abria uma porta no roteador e entrava pelo IP público
+    # era tratado como se estivesse no Wi-Fi de casa e mudava tudo sem PIN.
+    if not _veio_de_fora_de_casa(request):
         return None
     if esta_autenticado_admin(request):
         return None
@@ -568,7 +623,7 @@ def _requisicao_local_confiavel(request: Request) -> bool:
     onde não há segredo, o acesso físico no próprio aparelho continua liberado como antes.
     """
     try:
-        if _possui_headers_proxy_remoto(request):
+        if _veio_de_fora_de_casa(request):
             return False
         ip = request.client_addr
         if isinstance(ip, (list, tuple)):
@@ -646,9 +701,19 @@ def esta_autenticado_admin(request: Request) -> bool:
     return False
 
 
+def _ir_para_o_painel_se_de_fora(request: Request):
+    """De fora de casa (túnel/domínio ou IP público) quem chega são os pais: abre o Painel, não a tela da criança."""
+    if _veio_de_fora_de_casa(request):
+        return Response.redirect("/pais", status_code=302)
+    return None
+
+
 @app.route("/")
 def index(request: Request):
     """Serve a interface principal de Lumi EXCLUSIVAMENTE em modo Kiosk."""
+    desvio = _ir_para_o_painel_se_de_fora(request)
+    if desvio:
+        return desvio
     conteudo = obter_template_cache("hud_jarvis.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
@@ -665,6 +730,9 @@ def index(request: Request):
 @app.route("/mobile/")
 def mobile_home(request: Request):
     """Serve a interface mobile infantil limpa e modular (100dvh, zero sobreposição)."""
+    desvio = _ir_para_o_painel_se_de_fora(request)
+    if desvio:
+        return desvio
     conteudo = obter_template_cache("mobile/index.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
@@ -1484,6 +1552,285 @@ def api_admin_mensagens_status(request: Request):
         d["texto"] = d.get("conteudo_texto", "")
         formatadas.append(d)
     return json_response(formatadas)
+
+
+# ==============================================================================
+# FAMÍLIA DE LONGE: recados e chamadas dos parentes (familia_recados.py)
+# Só o parente liga; o celular da criança só toca e atende.
+# ==============================================================================
+
+
+def _registrar_evento_familia(tipo: str, titulo: str, mensagem: str) -> None:
+    eventos_mgr.registrar(tipo, titulo, mensagem, aba_destino="status")
+
+
+def _tocar_chamada_no_aparelho(chamada: Dict[str, Any]) -> None:
+    """No celular (Android) a chamada toca e abre a tela mesmo com o Lumi fechado ou a tela apagada."""
+    try:
+        from java import jclass  # type: ignore  # Chaquopy: só existe dentro do app Android
+    except ImportError:
+        return
+    try:
+        jclass("br.com.jarviskids.os.LumiServidorService").chamadaChegando(
+            str(chamada.get("nome", "")), str(chamada.get("tipo", "voz")))
+    except Exception:
+        falha_ignorada()
+
+
+familia.ao_registrar_evento = _registrar_evento_familia
+familia.ao_tocar = _tocar_chamada_no_aparelho
+
+
+def _parente_da_requisicao(request: Request) -> Optional[Dict[str, Any]]:
+    token = ""
+    try:
+        token = request.cookies.get(COOKIE_PARENTE, "") or ""
+    except Exception:
+        token = ""
+    if not token:
+        for parte in (request.headers.get("Cookie") or "").split(";"):
+            chave, _, val = parte.strip().partition("=")
+            if chave == COOKIE_PARENTE:
+                token = val.strip()
+    return familia.parente_pelo_token(token) if token else None
+
+
+def _parente_ou_erro(request: Request):
+    parente = _parente_da_requisicao(request)
+    if not parente:
+        return None, json_response({"ok": False, "sair": True,
+                                    "erro": "Entre de novo com a chave da família (ou os pais tiraram este acesso)."}, status_code=401)
+    if request.method != "GET" and request.headers.get("X-Lumi-Familia") != "1":
+        return None, json_response({"ok": False, "erro": "Pedido recusado."}, status_code=403)
+    return parente, None
+
+
+def _veio_por_https(request: Request) -> bool:
+    proto = (request.headers.get("X-Forwarded-Proto") or "").lower()
+    return proto == "https" or '"https"' in (request.headers.get("CF-Visitor") or "")
+
+
+def _link_da_familia() -> str:
+    try:
+        base = tunnel_mgr.url_publica()
+    except Exception:
+        base = ""
+    return (base.rstrip("/") + "/familia") if base else ""
+
+
+@app.route("/familia")
+@app.route("/familia/")
+def pagina_familia(request: Request):
+    conteudo = obter_template_cache("familia.html")
+    return Response(body=conteudo, status_code=200, headers={
+        "Content-Type": "text/html; charset=utf-8",
+        "Permissions-Policy": "microphone=(self), camera=(self)",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+    })
+
+
+@app.route("/api/familia/p/eu", methods=["GET"])
+def api_familia_eu(request: Request):
+    parentescos = [{"id": k, "rotulo": r, "emoji": e} for k, r, e in PARENTESCOS]
+    parente = _parente_da_requisicao(request)
+    if not parente:
+        return json_response({"ok": True, "logado": False, "parentescos": parentescos})
+    familia.tocar_acesso(parente["id"])
+    return json_response({"ok": True, "logado": True, "perfil": parente, "crianca": brain.name,
+                          "chamadas_ligadas": familia.chamadas_ligadas(), "parentescos": parentescos})
+
+
+@app.route("/api/familia/p/entrar", methods=["POST"])
+def api_familia_entrar(request: Request):
+    if request.headers.get("X-Lumi-Familia") != "1":
+        return json_response({"ok": False, "erro": "Pedido recusado."}, status_code=403)
+    data = request.json or {}
+    res = familia.entrar(str(data.get("chave", "")), str(data.get("nome", "")), str(data.get("parentesco", "")),
+                         ip=_obter_ip_cliente(request))
+    if not res.get("ok"):
+        return json_response(res, status_code=400)
+    resp = json_response({"ok": True, "perfil": res["perfil"], "crianca": brain.name})
+    # Lax: abre normal pelo link do WhatsApp, mas outro site não consegue mandar nada em nome do parente
+    resp.headers["Set-Cookie"] = [f"{COOKIE_PARENTE}={res['token']}; Path=/; Max-Age={400 * 24 * 3600}; HttpOnly; SameSite=Lax"
+                                  + ("; Secure" if _veio_por_https(request) else "")]
+    return resp
+
+
+@app.route("/api/familia/p/sair", methods=["POST"])
+def api_familia_sair(request: Request):
+    resp = json_response({"ok": True})
+    resp.headers["Set-Cookie"] = [f"{COOKIE_PARENTE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"]
+    return resp
+
+
+@app.route("/api/familia/p/conversa", methods=["GET"])
+def api_familia_conversa(request: Request):
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    msgs = familia.conversa(parente["id"])
+    familia.marcar_respostas_ouvidas(parente["id"])
+    return json_response({"ok": True, "recados": msgs, "crianca": brain.name})
+
+
+@app.route("/api/familia/p/recado", methods=["POST"])
+def api_familia_recado(request: Request):
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    tipo = str(request.args.get("tipo", "texto"))
+    if tipo == "texto":
+        data = request.json or {}
+        res = familia.enviar_recado(parente, "texto", texto=str(data.get("texto", "")))
+    else:
+        res = familia.enviar_recado(parente, tipo, texto=str(request.args.get("texto", "")), dados=request.body or b"")
+    return json_response(res, status_code=200 if res.get("ok") else 400)
+
+
+@app.route("/api/familia/p/ligar", methods=["POST"])
+def api_familia_ligar(request: Request):
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    data = request.json or {}
+    res = familia.ligar(parente, str(data.get("tipo", "")), str(data.get("oferta", "")))
+    return json_response(res, status_code=200 if res.get("ok") else 409)
+
+
+@app.route("/api/familia/p/chamada/<chamada_id>", methods=["GET"])
+def api_familia_chamada_estado(request: Request, chamada_id):
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    return json_response(familia.estado_para_parente(parente["id"], str(chamada_id)))
+
+
+@app.route("/api/familia/p/chamada/<chamada_id>/desligar", methods=["POST"])
+def api_familia_chamada_desligar(request: Request, chamada_id):
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    return json_response(familia.desligar(str(chamada_id), "parente", parente_id=parente["id"]))
+
+
+@app.route("/familia/midia/<nome>")
+def familia_midia(request: Request, nome):
+    """Fotos, áudios e vídeos da família: a criança (em casa), os pais com PIN ou o parente da conversa."""
+    caminho = familia.caminho_arquivo(str(nome))
+    if not caminho:
+        return Response(body="", status_code=404)
+    permitido = not _veio_de_fora_de_casa(request) or esta_autenticado_admin(request)
+    if not permitido:
+        parente = _parente_da_requisicao(request)
+        permitido = bool(parente and familia.parente_pode_ver(parente["id"], str(nome)))
+    if not permitido:
+        return Response(body="", status_code=404)
+    tipos = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif",
+             "webm": "video/webm", "ogg": "audio/ogg", "wav": "audio/wav", "mp3": "audio/mpeg",
+             "m4a": "audio/mp4", "mp4": "video/mp4", "mov": "video/mp4"}
+    ext = caminho.rsplit(".", 1)[-1].lower()
+    resp = Response.send_file(caminho, content_type=tipos.get(ext, "application/octet-stream"))
+    resp.headers["Cache-Control"] = "private, max-age=86400"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+# --- tela da criança (no aparelho dela) ---
+
+@app.route("/api/familia/crianca", methods=["GET"])
+def api_familia_crianca(request: Request):
+    return json_response({"ok": True, **familia.recados_para_crianca()})
+
+
+@app.route("/api/familia/crianca/responder", methods=["POST"])
+def api_familia_crianca_responder(request: Request):
+    try:
+        parente_id = int(request.args.get("parente_id", "0"))
+    except ValueError:
+        parente_id = 0
+    res = familia.resposta_da_crianca(parente_id, request.body or b"", remetente=brain.name)
+    return json_response(res, status_code=200 if res.get("ok") else 400)
+
+
+@app.route("/api/familia/chamada", methods=["GET"])
+def api_familia_chamada_crianca(request: Request):
+    return json_response(familia.estado_para_crianca())
+
+
+@app.route("/api/familia/chamada/atender", methods=["POST"])
+def api_familia_chamada_atender(request: Request):
+    data = request.json or {}
+    res = familia.atender(str(data.get("id", "")), str(data.get("resposta", "")))
+    return json_response(res, status_code=200 if res.get("ok") else 409)
+
+
+@app.route("/api/familia/chamada/desligar", methods=["POST"])
+def api_familia_chamada_desligar_crianca(request: Request):
+    data = request.json or {}
+    return json_response(familia.desligar(str(data.get("id", "")), "crianca"))
+
+
+# --- Painel dos Pais ---
+
+@app.route("/api/admin/familia", methods=["GET"])
+def api_admin_familia(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+
+
+@app.route("/api/admin/familia/chave", methods=["POST"])
+def api_admin_familia_chave(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    acao = (request.json or {}).get("acao", "nova")
+    if acao == "desligar":
+        familia.desligar_chave()
+    else:
+        familia.gerar_chave()
+    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+
+
+@app.route("/api/admin/familia/parente", methods=["POST"])
+def api_admin_familia_parente(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    try:
+        pid = int(data.get("id", 0))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "erro": "Parente inválido."}, status_code=400)
+    acao = data.get("acao")
+    if acao == "bloquear":
+        familia.bloquear(pid, True)
+    elif acao == "desbloquear":
+        familia.bloquear(pid, False)
+    elif acao == "apagar":
+        familia.apagar_parente(pid)
+    else:
+        return json_response({"ok": False, "erro": "Ação inválida."}, status_code=400)
+    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+
+
+@app.route("/api/admin/familia/chamadas", methods=["POST"])
+def api_admin_familia_chamadas(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    familia.definir_chamadas(bool((request.json or {}).get("ligadas")))
+    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+
+
+@app.route("/api/admin/familia/recado/apagar", methods=["POST"])
+def api_admin_familia_recado_apagar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    try:
+        ok = familia.apagar_recado(int((request.json or {}).get("id", 0)))
+    except (TypeError, ValueError):
+        ok = False
+    return json_response({"ok": ok})
 
 
 @app.route("/api/admin/sos", methods=["POST"])
@@ -3151,9 +3498,34 @@ def api_nuvem_configurar(request: Request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
     dominio = str(data.get("dominio", "")).strip()
-    porta_local = int(data.get("porta_local", 8000))
-    res = tunnel_mgr.configurar_tunnel(dominio, porta_local=porta_local)
+    token_api = str(data.get("token_api", "") or data.get("token", "")).strip()  # usado uma vez; não é salvo
+    porta_local = int(os.environ.get("JARVIS_PORT", "8000") or 8000)
+    res = tunnel_mgr.configurar_dominio(dominio, token_api, porta_local=porta_local)
     return json_response(res)
+
+
+@app.route("/api/admin/nuvem/testar", methods=["POST"])
+def api_nuvem_testar(request: Request):
+    """Abre o endereço público de verdade e confere se quem respondeu foi este aparelho."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response(tunnel_mgr.testar_endereco())
+
+
+@app.route("/api/nuvem/eco", methods=["GET"])
+def api_nuvem_eco(request: Request):
+    """Responde o código deste aparelho: é assim que o teste do endereço sabe que chegou aqui."""
+    return json_response({"eco": config_nuvem.ECO})
+
+
+@app.route("/interno/cloudflared/tunnel", methods=["POST"])
+def interno_cloudflared_link_gratis(request: Request):
+    """Ponte só para o cloudflared do próprio aparelho (no Android ele não acha o DNS sozinho)."""
+    ip = request.client_addr[0] if isinstance(request.client_addr, (list, tuple)) and request.client_addr else request.client_addr
+    if str(ip or "") not in ("127.0.0.1", "::1") or _veio_de_fora_de_casa(request):
+        return json_response({"success": False}, status_code=403)
+    status, corpo = config_nuvem.repassar_pedido_link_gratis(request.body or b"", request.headers.get("User-Agent", ""))
+    return Response(body=corpo, status_code=status, headers={"Content-Type": "application/json"})
 
 
 @app.route("/api/admin/nuvem/iniciar_rapido", methods=["POST"])
@@ -3965,5 +4337,6 @@ if __name__ == "__main__":
         else:
             print("[!] Porcupine não iniciado (usando escuta nativa no navegador)")
 
+    tunnel_mgr.religar_se_estava_ligado()  # domínio próprio que os pais deixaram ligado
     gc.collect()
     app.run(host="0.0.0.0", port=porta, debug=False)

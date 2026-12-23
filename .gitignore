@@ -31,6 +31,8 @@ static/sounds/cache_tts/
 scratch/
 deploy/android_app/app/src/main/python/jarvis_app/
 deploy/android_app/app/build/
+# Baixado pelo build_apk.sh (versão fixa + SHA-256)
+deploy/android_app/app/src/main/jniLibs/arm64-v8a/libcloudflared.so
 deploy/android_app/.gradle/
 deploy/android_app/build/
 _backup_mobile_master/
@@ -44,3 +46,6 @@ backups/
 
 # gerado no build a partir de templates/painel_pais.html (uma cópia só no repositório)
 deploy/android_app/app/src/main/assets/painel_pais.html
+# Família de longe: chave e fotos/áudios/vídeos dos parentes (dados da família, nunca no Git)
+familia.json
+familia_midia/
