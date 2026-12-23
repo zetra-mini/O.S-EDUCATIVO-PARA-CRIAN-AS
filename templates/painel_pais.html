@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.1" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.2" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -1466,9 +1466,11 @@
             <div class="pp-item-ico">2️⃣</div><div class="pp-item-txt"><b>Aparecer por cima dos apps</b><span>É assim que a tela do PIN abre na frente.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
           <button type="button" class="pp-item pp-toque" id="btn-trava-recentes" onclick="pedirTravaRecentesAndroid()">
-            <div class="pp-item-ico">3️⃣</div><div class="pp-item-txt"><b>Travar o botão de telas abertas</b><span>A criança só troca de app pelo Lumi.</span></div><span class="pp-selo aviso">Falta</span>
+            <div class="pp-item-ico">3️⃣</div><div class="pp-item-txt"><b>Travar o botão de telas abertas</b><span>Sem isto, a criança usa apps mesmo sem tempo.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
         </div>
+        <div class="pp-dica" id="adm-trava-config-dica-restrita" style="display:none;">Se aparecer "Configuração restrita": nas Configurações, abra Apps, Lumi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.</div>
+        <div class="pp-dica" id="adm-trava-config-dica-xiaomi" style="display:none;">Celular Xiaomi ou Redmi: em Apps, Lumi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.</div>
         <button type="button" class="btn" id="btn-trava-manutencao" onclick="liberarManutencaoTravaConfig()">🔓 Liberar por 5 minutos</button>
       </div>
       <button type="button" class="btn" id="btn-trava-reset-remoto" onclick="resetarTravaConfigRemoto()">🔒 Voltar a pedir o PIN agora</button>
@@ -3598,6 +3600,8 @@
       passo('btn-trava-perm-overlay', !!st.permissao_sobrepor);
       passo('btn-trava-recentes', travaRec);
       mostrarEl('btn-trava-recentes', 'trava_recentes' in st);
+      mostrarEl('adm-trava-config-dica-restrita', 'trava_recentes' in st && !travaRec && Number(st.sdk) >= 33);
+      mostrarEl('adm-trava-config-dica-xiaomi', /xiaomi|redmi|poco/i.test(st.marca || '') && !(travaRec && st.trava_recentes_conectada));
       document.getElementById('btn-trava-manutencao').textContent = livre > 0 ? '🔒 Travar agora' : '🔓 Liberar por 5 minutos';
       const aviso = document.getElementById('adm-trava-config-status');
       const dizer = (cor, texto, resumo) => {
@@ -3615,8 +3619,13 @@
           : !permUso ? 'Faça o passo 3, que funciona em qualquer celular. Ou os passos 1 e 2.'
           : (Number(st.sdk) || 0) >= 35 ? 'Neste Android é preciso fazer o passo 3.' : 'Faça o passo 2 ou o passo 3.';
         dizer('ruim', '⚠️ As Configurações ainda abrem SEM pedir o PIN. ' + falta, 'Falta liberar no Android');
+      } else if ((permUso || st.protege) && 'trava_recentes' in st && !travaRec) {
+        // Nada falso: sem o passo 3 o botão de telas abertas continua solto
+        dizer('ruim', '⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.', 'Falta o passo 3');
+      } else if ((permUso || st.protege) && travaRec && !st.trava_recentes_conectada) {
+        dizer('ruim', '⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.', 'Falta o passo 3');
       } else if (permUso || st.protege) {
-        dizer('bom', '✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês.' + ('trava_recentes' in st && !travaRec ? ' O passo 3 é opcional e trava também o botão de telas abertas.' : ''), 'Ligada');
+        dizer('bom', '✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.', 'Ligada');
       } else {
         dizer('atencao', '⚠️ Falta o passo 1 para funcionar.', 'Falta liberar no Android');
       }
@@ -6604,7 +6613,7 @@
       apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Lumi avisa, e no fim volta para Lumi.' },
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
-      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ligue a opção e faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Toque em Liberar por 5 minutos.'], funciona: 'Quando a criança tenta abrir as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês.' },
+      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ligue a opção e faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.' },
       jogos: { t: '🎮 Jogos', usar: ['Ligue quando a criança crescer.'], funciona: 'Libera Xadrez, Continhas, Naves, Blocos e Voar no app da criança.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Lumi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
@@ -6714,6 +6723,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.18.1"></script>
+  <script src="/static/mobile/painel_app.js?v=6.18.2"></script>
 </body>
 </html>

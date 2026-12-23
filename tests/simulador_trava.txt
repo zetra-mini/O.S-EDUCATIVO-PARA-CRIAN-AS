@@ -1,0 +1,837 @@
+// Celular de mentira para testar a trava do Lumi Kids sem aparelho (usado por test_trava_simulada.py).
+// Os serviços LumiKioskAccessibilityService e AppLockMonitorService são compilados como estão no app;
+// o que é do Android (e o resto do app) vem daqui. Cada arquivo começa numa linha "//== caminho".
+
+//== android/R.java
+package android;
+public class R {
+    public static class drawable { public static final int ic_lock_lock = 1; public static final int ic_dialog_info = 2; }
+}
+
+//== android/content/Context.java
+package android.content;
+import android.content.pm.PackageManager;
+public class Context {
+    public static final int MODE_PRIVATE = 0;
+    public static final String APP_OPS_SERVICE = "appops", NOTIFICATION_SERVICE = "notification",
+            POWER_SERVICE = "power", USAGE_STATS_SERVICE = "usagestats", ACTIVITY_SERVICE = "activity";
+    public String getPackageName() { return sim.Mundo.LUMI; }
+    public PackageManager getPackageManager() { return sim.Mundo.PM; }
+    public SharedPreferences getSharedPreferences(String nome, int modo) { return sim.Mundo.PREFS; }
+    public Object getSystemService(String nome) { return sim.Mundo.servicoDoSistema(nome); }
+    public void startActivity(Intent i) { sim.Mundo.startActivity(i); }
+    public ContentResolver getContentResolver() { return new ContentResolver(); }
+    public Context getApplicationContext() { return this; }
+    public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { sim.Mundo.receptores.add(r); return null; }
+    public void unregisterReceiver(BroadcastReceiver r) { sim.Mundo.receptores.remove(r); }
+    public Object startForegroundService(Intent i) { return null; }
+    public Object startService(Intent i) { return null; }
+    public boolean stopService(Intent i) { return true; }
+}
+
+//== android/content/BroadcastReceiver.java
+package android.content;
+public abstract class BroadcastReceiver {
+    public abstract void onReceive(Context context, Intent intent);
+}
+
+//== android/content/IntentFilter.java
+package android.content;
+public class IntentFilter {
+    public IntentFilter() { }
+    public IntentFilter(String a) { }
+    public void addAction(String a) { }
+}
+
+//== android/content/ContentResolver.java
+package android.content;
+public class ContentResolver { }
+
+//== android/content/SharedPreferences.java
+package android.content;
+public interface SharedPreferences {
+    String getString(String k, String padrao);
+    boolean getBoolean(String k, boolean padrao);
+    Editor edit();
+    interface Editor {
+        Editor putString(String k, String v);
+        Editor putBoolean(String k, boolean v);
+        void apply();
+    }
+}
+
+//== android/content/ComponentName.java
+package android.content;
+public class ComponentName {
+    private final String pacote, classe;
+    public ComponentName(String pacote, String classe) { this.pacote = pacote; this.classe = classe; }
+    public ComponentName(Context c, Class<?> cls) { this(c.getPackageName(), cls.getName()); }
+    public String getPackageName() { return pacote; }
+    public String getClassName() { return classe; }
+    public String flattenToString() { return pacote + "/" + classe; }
+    public String flattenToShortString() { return pacote + "/" + classe; }
+}
+
+//== android/content/Intent.java
+package android.content;
+public class Intent {
+    public static final String ACTION_MAIN = "android.intent.action.MAIN", CATEGORY_HOME = "android.intent.category.HOME",
+            ACTION_SCREEN_OFF = "android.intent.action.SCREEN_OFF", ACTION_SCREEN_ON = "android.intent.action.SCREEN_ON";
+    public static final int FLAG_ACTIVITY_NEW_TASK = 1, FLAG_ACTIVITY_REORDER_TO_FRONT = 2,
+            FLAG_ACTIVITY_SINGLE_TOP = 4, FLAG_ACTIVITY_CLEAR_TOP = 8;
+    public Class<?> alvo;
+    private String acao;
+    public Intent() { }
+    public Intent(String acao) { this.acao = acao; }
+    public Intent(Context c, Class<?> cls) { this.alvo = cls; }
+    public Intent addFlags(int f) { return this; }
+    public Intent addCategory(String c) { return this; }
+    public Intent putExtra(String k, String v) { return this; }
+    public Intent putExtra(String k, boolean v) { return this; }
+    public String getAction() { return acao; }
+}
+
+//== android/content/pm/ActivityInfo.java
+package android.content.pm;
+public class ActivityInfo { public String packageName; }
+
+//== android/content/pm/ResolveInfo.java
+package android.content.pm;
+public class ResolveInfo { public ActivityInfo activityInfo; }
+
+//== android/content/pm/ServiceInfo.java
+package android.content.pm;
+public class ServiceInfo { public static final int FOREGROUND_SERVICE_TYPE_SPECIAL_USE = 1 << 30; }
+
+//== android/content/pm/PackageManager.java
+package android.content.pm;
+import android.content.ComponentName;
+import android.content.Intent;
+import java.util.ArrayList;
+import java.util.List;
+public class PackageManager {
+    public static final int MATCH_DEFAULT_ONLY = 65536;
+    public static class NameNotFoundException extends Exception { }
+    public ActivityInfo getActivityInfo(ComponentName c, int f) throws NameNotFoundException {
+        if (!sim.Mundo.temTela(c.getPackageName(), c.getClassName())) throw new NameNotFoundException();
+        ActivityInfo a = new ActivityInfo();
+        a.packageName = c.getPackageName();
+        return a;
+    }
+    public Object getPackageInfo(String p, int f) throws NameNotFoundException {
+        if (!sim.Mundo.instalado(p)) throw new NameNotFoundException();
+        return new Object();
+    }
+    public Intent getLaunchIntentForPackage(String p) { return sim.Mundo.temIcone(p) ? new Intent() : null; }
+    public List<ResolveInfo> queryIntentActivities(Intent i, int f) {
+        ResolveInfo r = new ResolveInfo();
+        r.activityInfo = new ActivityInfo();
+        r.activityInfo.packageName = sim.Mundo.INICIO;
+        List<ResolveInfo> l = new ArrayList<>();
+        l.add(r);
+        return l;
+    }
+}
+
+//== android/os/Build.java
+package android.os;
+public class Build {
+    public static class VERSION { public static final int SDK_INT = 33; }
+    public static class VERSION_CODES { public static final int KITKAT_WATCH = 20, M = 23, O = 26, Q = 29; }
+}
+
+//== android/os/IBinder.java
+package android.os;
+public interface IBinder { }
+
+//== android/os/Looper.java
+package android.os;
+public class Looper {
+    public static Looper getMainLooper() { return new Looper(); }
+}
+
+//== android/os/Handler.java
+package android.os;
+public class Handler {
+    public Handler(Looper l) { }
+    public boolean post(Runnable r) { sim.Mundo.agendar(this, 0, r); return true; }
+    public boolean postDelayed(Runnable r, long ms) { sim.Mundo.agendar(this, ms, r); return true; }
+    public void removeCallbacks(Runnable r) { sim.Mundo.cancelar(this, r); }
+    public void removeCallbacksAndMessages(Object token) { sim.Mundo.cancelar(this, null); }
+}
+
+//== android/os/SystemClock.java
+package android.os;
+public class SystemClock {
+    public static long elapsedRealtime() { return sim.Mundo.agora; }
+}
+
+//== android/os/PowerManager.java
+package android.os;
+public class PowerManager {
+    public boolean isInteractive() { return sim.Mundo.telaLigada; }
+    public boolean isScreenOn() { return sim.Mundo.telaLigada; }
+}
+
+//== android/os/Process.java
+package android.os;
+public class Process { public static int myUid() { return 10123; } }
+
+//== android/provider/Settings.java
+package android.provider;
+import android.content.ContentResolver;
+import android.content.Context;
+public class Settings {
+    public static boolean canDrawOverlays(Context c) { return true; }
+    public static class Secure {
+        public static final String ENABLED_ACCESSIBILITY_SERVICES = "acess", DEFAULT_INPUT_METHOD = "ime";
+        public static String getString(ContentResolver r, String chave) {
+            if (DEFAULT_INPUT_METHOD.equals(chave)) return "com.google.android.inputmethod.latin/.LatinIME";
+            return sim.Mundo.acessibilidade
+                    ? sim.Mundo.LUMI + "/br.com.jarviskids.os.LumiKioskAccessibilityService" : "";
+        }
+    }
+}
+
+//== android/text/TextUtils.java
+package android.text;
+public class TextUtils {
+    public static boolean isEmpty(CharSequence s) { return s == null || s.length() == 0; }
+}
+
+//== android/view/accessibility/AccessibilityEvent.java
+package android.view.accessibility;
+public class AccessibilityEvent {
+    public static final int TYPE_WINDOW_STATE_CHANGED = 32;
+    private final String pacote, classe;
+    public AccessibilityEvent(String pacote, String classe) { this.pacote = pacote; this.classe = classe; }
+    public int getEventType() { return TYPE_WINDOW_STATE_CHANGED; }
+    public CharSequence getPackageName() { return pacote; }
+    public CharSequence getClassName() { return classe; }
+}
+
+//== android/app/Service.java
+package android.app;
+import android.content.Context;
+import android.content.Intent;
+import android.os.IBinder;
+public class Service extends Context {
+    public static final int START_STICKY = 1, START_NOT_STICKY = 2;
+    public void onCreate() { }
+    public int onStartCommand(Intent i, int flags, int id) { return START_STICKY; }
+    public IBinder onBind(Intent i) { return null; }
+    public boolean onUnbind(Intent i) { return false; }
+    public void onDestroy() { }
+    public final void startForeground(int id, Notification n) { }
+    public final void startForeground(int id, Notification n, int tipo) { }
+    public final void stopSelf() { }
+}
+
+//== android/accessibilityservice/AccessibilityService.java
+package android.accessibilityservice;
+import android.app.Service;
+import android.view.accessibility.AccessibilityEvent;
+public abstract class AccessibilityService extends Service {
+    public static final int GLOBAL_ACTION_BACK = 1, GLOBAL_ACTION_HOME = 2;
+    public abstract void onAccessibilityEvent(AccessibilityEvent e);
+    public abstract void onInterrupt();
+    protected void onServiceConnected() { }
+    public final boolean performGlobalAction(int acao) { return sim.Mundo.acaoGlobal(acao); }
+    public final void ligadoPeloSistema() { onServiceConnected(); }
+}
+
+//== android/app/AppOpsManager.java
+package android.app;
+public class AppOpsManager {
+    public static final String OPSTR_GET_USAGE_STATS = "uso";
+    public static final int MODE_ALLOWED = 0, MODE_IGNORED = 1;
+    public int unsafeCheckOpNoThrow(String op, int uid, String pkg) { return sim.Mundo.acessoAoUso ? MODE_ALLOWED : MODE_IGNORED; }
+    public int checkOpNoThrow(String op, int uid, String pkg) { return unsafeCheckOpNoThrow(op, uid, pkg); }
+}
+
+//== android/app/Notification.java
+package android.app;
+import android.content.Context;
+public class Notification {
+    public static class Builder {
+        public Builder(Context c) { }
+        public Builder(Context c, String canal) { }
+        public Builder setSmallIcon(int i) { return this; }
+        public Builder setContentTitle(CharSequence s) { return this; }
+        public Builder setContentText(CharSequence s) { return this; }
+        public Builder setContentIntent(PendingIntent p) { return this; }
+        public Builder setOngoing(boolean b) { return this; }
+        public Notification build() { return new Notification(); }
+    }
+}
+
+//== android/app/NotificationChannel.java
+package android.app;
+public class NotificationChannel {
+    public NotificationChannel(String id, CharSequence nome, int importancia) { }
+    public void setDescription(String d) { }
+    public void setSound(Object som, Object atributos) { }
+}
+
+//== android/app/NotificationManager.java
+package android.app;
+public class NotificationManager {
+    public static final int IMPORTANCE_LOW = 2;
+    public NotificationChannel getNotificationChannel(String id) { return null; }
+    public void createNotificationChannel(NotificationChannel c) { }
+}
+
+//== android/app/PendingIntent.java
+package android.app;
+import android.content.Context;
+import android.content.Intent;
+public class PendingIntent {
+    public static final int FLAG_UPDATE_CURRENT = 1, FLAG_IMMUTABLE = 2;
+    public static PendingIntent getActivity(Context c, int id, Intent i, int flags) { return new PendingIntent(); }
+}
+
+//== android/app/usage/UsageEvents.java
+package android.app.usage;
+import java.util.List;
+public class UsageEvents {
+    private final List<String[]> lista;
+    private int i = 0;
+    public UsageEvents(List<String[]> lista) { this.lista = lista; }
+    public boolean hasNextEvent() { return i < lista.size(); }
+    public boolean getNextEvent(Event e) {
+        e.pacote = lista.get(i)[0];
+        e.classe = lista.get(i)[1];
+        i++;
+        return true;
+    }
+    public static final class Event {
+        public static final int MOVE_TO_FOREGROUND = 1;
+        String pacote, classe;
+        public int getEventType() { return MOVE_TO_FOREGROUND; }
+        public String getPackageName() { return pacote; }
+        public String getClassName() { return classe; }
+    }
+}
+
+//== android/app/usage/UsageStatsManager.java
+package android.app.usage;
+public class UsageStatsManager {
+    public UsageEvents queryEvents(long inicio, long fim) { return new UsageEvents(sim.Mundo.telasRecentes(fim - inicio)); }
+}
+
+//== org/json/JSONObject.java
+package org.json;
+public class JSONObject {
+    public JSONObject() { }
+    public JSONObject(String s) { }
+    public JSONObject put(String k, Object v) { return this; }
+    public boolean optBoolean(String k, boolean padrao) { return padrao; }
+    public String optString(String k, String padrao) { return padrao; }
+}
+
+//== br/com/jarviskids/os/MainActivity.java
+package br.com.jarviskids.os;
+/** Só o que a trava consulta. onStop/onResume repetem o que o app de verdade faz com a trava. */
+public class MainActivity {
+    private static final String TRAVA = "br.com.jarviskids.os.AppLockMonitorService";
+    public static boolean emPrimeiroPlano = true;
+    private static boolean pausaSemRetorno; // versões antigas: a pausa ficava até "Reativar"
+    public static boolean isEmPrimeiroPlano() { return emPrimeiroPlano; }
+    public static boolean isKioskPausado() {
+        Object r = sim.Mundo.tentar(TRAVA, "pausadoPelosPais");
+        return r != null ? (Boolean) r : pausaSemRetorno;
+    }
+    public static void pausarNoMenuDosPais() {
+        if (!sim.Mundo.existe(TRAVA, "pausarPelosPais")) pausaSemRetorno = true;
+        else sim.Mundo.tentar(TRAVA, "pausarPelosPais");
+    }
+    public static void sistemaEscondeu() {
+        emPrimeiroPlano = false;
+        sim.Mundo.tentar(TRAVA, "aoSairDoLumi");
+    }
+    public static void sistemaMostrou() {
+        emPrimeiroPlano = true;
+        AppLockMonitorService.resetarSeRetornouDeManutencao();
+        sim.Mundo.tentar(TRAVA, "aoVoltarAoLumi");
+        CinemaService.contando = false; // voltar ao Lumi encerra o cronômetro do desenho
+    }
+}
+
+//== br/com/jarviskids/os/PinLockActivity.java
+package br.com.jarviskids.os;
+public class PinLockActivity {
+    public static final String EXTRA_PACOTE = "pacote_bloqueado";
+    public static boolean visivel;
+    public static boolean isVisivel() { return visivel; }
+}
+
+//== br/com/jarviskids/os/CinemaService.java
+package br.com.jarviskids.os;
+import android.content.Context;
+import android.content.Intent;
+public class CinemaService {
+    public static final String MODO_CINEMA = "cinema", MODO_APP = "app";
+    public static boolean contando;
+    public static String pacote = "";
+    public static boolean isContando() { return contando; }
+    public static String getPacoteAtual() { return pacote; }
+    public static String getModoAtual() { return MODO_CINEMA; }
+    public static void anotarMotivoDaVolta(String p) { }
+    public static void encerrarAppEmSegundoPlano(Context c, String p) { }
+    /** Como terminar() do app: para de contar, chama o Lumi e confere se a criança saiu do app. */
+    public static void tempoAcabou() {
+        contando = false;
+        sim.Mundo.startActivity(new Intent((Context) null, MainActivity.class));
+        sim.Mundo.tentar("br.com.jarviskids.os.LumiKioskAccessibilityService", "conferirSaida");
+    }
+}
+
+//== br/com/jarviskids/os/AndroidBridge.java
+package br.com.jarviskids.os;
+public class AndroidBridge {
+    static final String PKG_YOUTUBE_KIDS = "com.google.android.apps.youtube.kids";
+    static final String PKG_NETFLIX = "com.netflix.mediaclient";
+}
+
+//== br/com/jarviskids/os/BrilhoTela.java
+package br.com.jarviskids.os;
+import android.content.Context;
+public class BrilhoTela {
+    public static void appNaFrente(Context c, String p) { }
+    public static void seguirNoApp(Context c) { }
+}
+
+//== br/com/jarviskids/os/GuardaMiniPlayer.java
+package br.com.jarviskids.os;
+import android.content.Context;
+public class GuardaMiniPlayer {
+    public static void liberar(Context c) { }
+}
+
+//== br/com/jarviskids/os/OverlayAlertaHelper.java
+package br.com.jarviskids.os;
+import android.content.Context;
+public class OverlayAlertaHelper {
+    public static void fecharTarefaPersistente() { }
+    public static void mostrarTarefaPersistente(Context c, String chave, String t, String d, boolean trava) { }
+}
+
+//== br/com/jarviskids/os/LumiSegredoLocal.java
+package br.com.jarviskids.os;
+import android.content.Context;
+import java.net.HttpURLConnection;
+public class LumiSegredoLocal {
+    public static void aplicar(HttpURLConnection con, Context c) { throw new IllegalStateException("sem servidor na simulação"); }
+}
+
+//== br/com/jarviskids/os/Idioma.java
+package br.com.jarviskids.os;
+import android.content.Context;
+public class Idioma {
+    public static String t(Context c, String pt, String en, String es) { return pt; }
+}
+
+//== sim/Mundo.java
+package sim;
+
+import android.app.AppOpsManager;
+import android.app.NotificationManager;
+import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.PowerManager;
+import android.view.accessibility.AccessibilityEvent;
+import br.com.jarviskids.os.AppLockMonitorService;
+import br.com.jarviskids.os.LumiKioskAccessibilityService;
+import br.com.jarviskids.os.MainActivity;
+import br.com.jarviskids.os.PinLockActivity;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+
+/** Qual tela está na frente, quem recebe os avisos do Android e um relógio que anda quando mandamos. */
+public class Mundo {
+    public static final String LUMI = "br.com.lumikids.kids";
+    public static final String LUMI_TELA = "br.com.jarviskids.os.MainActivity";
+    public static final String PIN_TELA = "br.com.jarviskids.os.PinLockActivity";
+    public static final String INICIO = "com.miui.home";
+    public static final String INICIO_TELA = "com.miui.home.launcher.Launcher";
+    public static final String APPS_ABERTOS_TELA = "com.miui.home.recents.RecentsActivity";
+    public static final String KIDS = "com.google.android.apps.youtube.kids";
+    public static final String KIDS_TELA = KIDS + ".activity.MainActivity";
+    public static final String AJUSTES = "com.android.settings";
+    public static final String AJUSTES_TELA = "com.android.settings.MainSettings";
+    public static final String BATERIA = "com.miui.powerkeeper"; // tela das Configurações, sem ícone próprio
+    public static final String BATERIA_TELA = BATERIA + ".ui.HiddenAppsConfigActivity";
+    public static final String JOGO = "com.exemplo.jogo";
+    public static final String JOGO_TELA = JOGO + ".TelaDoJogo";
+    public static final String SEGURANCA = "com.miui.securitycenter";
+
+    public static long agora = 1_000_000L;
+    public static boolean telaLigada = true;
+    public static boolean celularBarraAbertura; // MIUI sem "abrir janelas em segundo plano"
+    public static boolean acessoAoUso = true;
+    public static boolean acessibilidade = true;
+
+    public static String frente = LUMI, frenteTela = LUMI_TELA;
+    private static String antes = LUMI, antesTela = LUMI_TELA;
+
+    public static final PackageManager PM = new PackageManager();
+    public static final SharedPreferences PREFS = new Prefs();
+    public static final List<BroadcastReceiver> receptores = new ArrayList<>();
+    private static final List<String[]> telas = new ArrayList<>(); // [pacote, tela, hora]
+
+    private static LumiKioskAccessibilityService servico;
+    private static AppLockMonitorService monitor;
+
+    private static final Map<String, List<String>> APPS = new HashMap<>();
+    static {
+        instalar(LUMI, LUMI_TELA, PIN_TELA);
+        instalar(INICIO, INICIO_TELA, APPS_ABERTOS_TELA);
+        instalar(KIDS, KIDS_TELA);
+        instalar(AJUSTES, AJUSTES_TELA);
+        instalar(BATERIA, BATERIA_TELA);
+        instalar(JOGO, JOGO_TELA);
+        instalar(SEGURANCA, SEGURANCA + ".MainActivity");
+    }
+
+    private static void instalar(String p, String... t) { APPS.put(p, Arrays.asList(t)); }
+    public static boolean instalado(String p) { return APPS.containsKey(p); }
+    public static boolean temTela(String p, String t) { return APPS.containsKey(p) && APPS.get(p).contains(t); }
+    public static boolean temIcone(String p) { return APPS.containsKey(p) && !BATERIA.equals(p) && !INICIO.equals(p); }
+
+    /** Liga o que os pais liberaram no celular (Acessibilidade e/ou "Acesso ao uso"). */
+    public static void ligar() {
+        if (acessibilidade) {
+            servico = new LumiKioskAccessibilityService();
+            servico.ligadoPeloSistema();
+        }
+        if (acessoAoUso) {
+            monitor = new AppLockMonitorService();
+            monitor.onCreate();
+            monitor.onStartCommand(null, 0, 0);
+        }
+        telas.add(new String[]{LUMI, LUMI_TELA, String.valueOf(agora)});
+    }
+
+    // ---------------- o que a criança (ou o Android) faz ----------------
+    public static void abrir(String pacote, String tela) { abrir(pacote, tela, tela); }
+
+    /** Uma tela de verdade vem para a frente. telaNoAviso é o nome que o aviso de Acessibilidade traz. */
+    public static void abrir(String pacote, String tela, String telaNoAviso) {
+        boolean eraLumi = LUMI.equals(frente) && LUMI_TELA.equals(frenteTela);
+        boolean ehLumi = LUMI.equals(pacote) && LUMI_TELA.equals(tela);
+        if (!pacote.equals(frente) || !tela.equals(frenteTela)) {
+            antes = frente;
+            antesTela = frenteTela;
+        }
+        frente = pacote;
+        frenteTela = tela;
+        boolean pinSaiu = PinLockActivity.visivel && !PIN_TELA.equals(tela);
+        PinLockActivity.visivel = PIN_TELA.equals(tela);
+        if (pinSaiu) tentar("br.com.jarviskids.os.AppLockMonitorService", "pinSaiuDaTela"); // o onStop da tela
+        telas.add(new String[]{pacote, tela, String.valueOf(agora)});
+        if (eraLumi && !ehLumi) MainActivity.sistemaEscondeu();
+        if (!eraLumi && ehLumi) MainActivity.sistemaMostrou();
+        aviso(pacote, telaNoAviso);
+    }
+
+    public static void botaoInicio() { abrir(INICIO, INICIO_TELA); }
+    public static void botaoAppsAbertos() { abrir(INICIO, APPS_ABERTOS_TELA); }
+    /** Janela por cima (barra lateral, balão): só a Acessibilidade fica sabendo. */
+    public static void janela(String pacote, String classe) { aviso(pacote, classe); }
+
+    private static void aviso(String pacote, String classe) {
+        if (servico != null) agendar(null, 40, () -> servico.onAccessibilityEvent(new AccessibilityEvent(pacote, classe)));
+    }
+
+    public static void apagarEAcenderTela() {
+        telaLigada = false;
+        transmitir(Intent.ACTION_SCREEN_OFF);
+        avancar(2000);
+        telaLigada = true;
+        transmitir(Intent.ACTION_SCREEN_ON);
+        abrir(frente, frenteTela);
+    }
+
+    private static void transmitir(String acao) {
+        for (BroadcastReceiver r : new ArrayList<>(receptores)) r.onReceive(new Context(), new Intent(acao));
+    }
+
+    /** O que a tela do PIN faz depois do PIN certo: libera e fecha (volta o que estava atrás). */
+    public static void paisDigitamOPin() {
+        exigir(PIN_TELA.equals(frenteTela), "a tela do PIN não está na frente");
+        if (existe("br.com.jarviskids.os.AppLockMonitorService", "liberarComPin", long.class)) {
+            tentar("br.com.jarviskids.os.AppLockMonitorService", "liberarComPin", new Class<?>[]{long.class}, 300000L);
+        } else {
+            AppLockMonitorService.liberarTemporariamente(300000L);
+            AppLockMonitorService.marcarUsoEmManutencao();
+        }
+        String p = antes, t = antesTela;
+        abrir(p, t);
+    }
+
+    // ---------------- o que o app pede ao Android ----------------
+    public static void startActivity(Intent i) {
+        if (i.alvo == null) return;
+        if (celularBarraAbertura && !LUMI.equals(frente)) return;
+        String tela = i.alvo.getName();
+        agendar(null, 150, () -> abrir(LUMI, tela));
+    }
+
+    public static boolean acaoGlobal(int acao) {
+        if (acao == 2) agendar(null, 80, Mundo::botaoInicio);
+        if (acao == 1) {
+            agendar(null, 80, () -> {
+                if (APPS_ABERTOS_TELA.equals(frenteTela)) abrir(antes, antesTela);
+            });
+        }
+        return true;
+    }
+
+    public static Object servicoDoSistema(String nome) {
+        if (Context.APP_OPS_SERVICE.equals(nome)) return new AppOpsManager();
+        if (Context.POWER_SERVICE.equals(nome)) return new PowerManager();
+        if (Context.USAGE_STATS_SERVICE.equals(nome)) return new UsageStatsManager();
+        if (Context.NOTIFICATION_SERVICE.equals(nome)) return new NotificationManager();
+        return null;
+    }
+
+    public static List<String[]> telasRecentes(long janelaMs) {
+        List<String[]> r = new ArrayList<>();
+        for (String[] t : telas) if (Long.parseLong(t[2]) >= agora - janelaMs) r.add(t);
+        return r;
+    }
+
+    // ---------------- relógio ----------------
+    private static final class Tarefa implements Comparable<Tarefa> {
+        final long quando, ordem;
+        final Object dono;
+        final Runnable r;
+        Tarefa(long quando, long ordem, Object dono, Runnable r) { this.quando = quando; this.ordem = ordem; this.dono = dono; this.r = r; }
+        public int compareTo(Tarefa o) { return quando != o.quando ? Long.compare(quando, o.quando) : Long.compare(ordem, o.ordem); }
+    }
+    private static final PriorityQueue<Tarefa> fila = new PriorityQueue<>();
+    private static long ordem = 0;
+
+    public static void agendar(Object dono, long ms, Runnable r) { fila.add(new Tarefa(agora + ms, ordem++, dono, r)); }
+    public static void cancelar(Object dono, Runnable r) { fila.removeIf(t -> t.dono == dono && (r == null || t.r == r)); }
+
+    public static void avancar(long ms) {
+        long fim = agora + ms;
+        while (!fila.isEmpty() && fila.peek().quando <= fim) {
+            Tarefa t = fila.poll();
+            agora = Math.max(agora, t.quando);
+            t.r.run();
+        }
+        agora = fim;
+    }
+
+    public static void exigir(boolean certo, String oQue) {
+        if (!certo) throw new AssertionError(oQue + " (na frente: " + frenteTela + ")");
+    }
+
+    // Métodos que só existem em versões novas do app são chamados pelo nome, para a simulação rodar em qualquer versão
+    public static boolean existe(String classe, String metodo, Class<?>... tipos) {
+        try {
+            Class.forName(classe).getDeclaredMethod(metodo, tipos);
+            return true;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+    public static Object tentar(String classe, String metodo) { return tentar(classe, metodo, new Class<?>[0]); }
+    public static Object tentar(String classe, String metodo, Class<?>[] tipos, Object... args) {
+        try {
+            Method m = Class.forName(classe).getDeclaredMethod(metodo, tipos);
+            m.setAccessible(true);
+            return m.invoke(null, args);
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            return null;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static final class Prefs implements SharedPreferences, SharedPreferences.Editor {
+        private final Map<String, Object> m = new HashMap<>();
+        public String getString(String k, String p) { return (String) m.getOrDefault(k, p); }
+        public boolean getBoolean(String k, boolean p) { return (Boolean) m.getOrDefault(k, p); }
+        public Editor edit() { return this; }
+        public Editor putString(String k, String v) { m.put(k, v); return this; }
+        public Editor putBoolean(String k, boolean v) { m.put(k, v); return this; }
+        public void apply() { }
+    }
+}
+
+//== sim/Cenarios.java
+package sim;
+
+import br.com.jarviskids.os.CinemaService;
+import br.com.jarviskids.os.MainActivity;
+
+import static sim.Mundo.*;
+
+/** Situações do dia a dia com a criança. Cada uma roda numa JVM separada (estado limpo). */
+public class Cenarios {
+    public static void main(String[] args) {
+        try {
+            rodar(args[0]);
+            System.out.println("ok");
+            System.exit(0);
+        } catch (AssertionError e) {
+            System.out.println("FALHOU: " + e.getMessage());
+            System.exit(1);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            System.exit(2);
+        }
+    }
+
+    /** Por 10 s, soma quanto tempo o app ficou na frente; a criança não pode conseguir usar. */
+    static void naoConsegueUsar(String pacote) {
+        long usado = 0;
+        for (int i = 0; i < 100; i++) {
+            avancar(100);
+            if (pacote.equals(frente)) usado += 100;
+        }
+        exigir(usado <= 2500, "a criança ficou " + usado / 1000.0 + " s em " + pacote);
+        exigir(!pacote.equals(frente), "o app continuou na frente: " + pacote);
+    }
+
+    static void desenho() {
+        CinemaService.contando = true;
+        CinemaService.pacote = KIDS;
+        abrir(KIDS, KIDS_TELA);
+        avancar(8000);
+        exigir(KIDS.equals(frente), "o desenho não ficou aberto");
+    }
+
+    static void pedeOPin(String quando) {
+        abrir(AJUSTES, AJUSTES_TELA);
+        avancar(2500);
+        exigir(PIN_TELA.equals(frenteTela), "não pediu o PIN " + quando);
+    }
+
+    static void rodar(String cenario) {
+        if (cenario.startsWith("so_acessibilidade:")) acessoAoUso = false;
+        if (cenario.startsWith("so_acesso_ao_uso:")) acessibilidade = false;
+        String caso = cenario.substring(cenario.indexOf(':') + 1);
+        if (caso.endsWith("_celular_barra")) celularBarraAbertura = true;
+        ligar();
+        avancar(3000);
+        switch (caso.replace("_celular_barra", "")) {
+            case "tempo_acaba_dentro_do_app":
+                desenho();
+                CinemaService.tempoAcabou();
+                naoConsegueUsar(KIDS);
+                break;
+            case "sem_tempo_volta_pelos_apps_abertos":
+                // o Android às vezes avisa só "uma janela" quando um app volta pela tela de apps abertos
+                botaoAppsAbertos();
+                avancar(100);
+                abrir(KIDS, KIDS_TELA, "android.widget.FrameLayout");
+                naoConsegueUsar(KIDS);
+                break;
+            case "app_nao_liberado":
+                botaoInicio();
+                avancar(100);
+                abrir(JOGO, JOGO_TELA);
+                naoConsegueUsar(JOGO);
+                break;
+            case "apps_abertos_nao_cortam_o_desenho":
+                desenho();
+                botaoAppsAbertos();
+                avancar(6000);
+                exigir(KIDS.equals(frente) && CinemaService.contando, "o desenho foi cortado");
+                break;
+            case "janela_por_cima_nao_corta_o_desenho":
+                desenho();
+                janela(SEGURANCA, "android.widget.FrameLayout");
+                janela("com.miui.gamebooster", "android.widget.FrameLayout");
+                avancar(6000);
+                exigir(KIDS.equals(frente) && CinemaService.contando, "a janela por cima derrubou o desenho");
+                break;
+            case "pin_toda_vez":
+                pedeOPin("na primeira vez");
+                paisDigitamOPin();
+                avancar(6000);
+                exigir(AJUSTES.equals(frente), "com o PIN certo as Configurações não ficaram abertas");
+                abrir(LUMI, LUMI_TELA, "android.widget.FrameLayout"); // botão voltar até o Lumi
+                avancar(3000);
+                pedeOPin("depois de voltar para o Lumi");
+                paisDigitamOPin();
+                avancar(6000);
+                botaoInicio();
+                avancar(3000);
+                pedeOPin("depois de ir para a tela inicial");
+                paisDigitamOPin();
+                avancar(6000);
+                apagarEAcenderTela();
+                avancar(2500);
+                exigir(PIN_TELA.equals(frenteTela) || !AJUSTES.equals(frente), "apagar a tela não voltou a travar");
+                if (!PIN_TELA.equals(frenteTela)) pedeOPin("depois de apagar a tela");
+                paisDigitamOPin();
+                avancar(6000);
+                abrir(JOGO, JOGO_TELA); // saiu das Configurações direto para um jogo
+                naoConsegueUsar(JOGO);
+                pedeOPin("depois de ir para outro app");
+                break;
+            case "pin_fechado_pede_de_novo":
+                abrir(AJUSTES, AJUSTES_TELA);
+                avancar(300);
+                exigir(PIN_TELA.equals(frenteTela), "não pediu o PIN na primeira vez");
+                botaoInicio(); // fechou o PIN sem digitar e voltou logo em seguida
+                avancar(300);
+                abrir(AJUSTES, AJUSTES_TELA);
+                avancar(500);
+                exigir(PIN_TELA.equals(frenteTela), "abriu as Configurações de novo sem pedir o PIN");
+                break;
+            case "balao_de_app_com_icone_nao_corta_o_desenho":
+                desenho();
+                janela(JOGO, "android.widget.FrameLayout"); // balão de conversa, por exemplo
+                avancar(6000);
+                exigir(KIDS.equals(frente) && CinemaService.contando, "um balão por cima derrubou o desenho");
+                break;
+            case "pin_nao_repete_dentro_das_configuracoes":
+                pedeOPin("na primeira vez");
+                paisDigitamOPin();
+                avancar(5000);
+                abrir(BATERIA, BATERIA_TELA);
+                avancar(5000);
+                exigir(BATERIA.equals(frente), "não deixou mexer na bateria dentro das Configurações");
+                abrir(AJUSTES, AJUSTES_TELA);
+                avancar(3000);
+                exigir(AJUSTES.equals(frente), "pediu o PIN de novo sem ter saído das Configurações");
+                break;
+            case "tela_do_pin_barrada":
+                abrir(AJUSTES, AJUSTES_TELA);
+                naoConsegueUsar(AJUSTES);
+                break;
+            case "pausa_acaba_ao_voltar":
+                MainActivity.pausarNoMenuDosPais();
+                botaoInicio();
+                avancar(3000);
+                abrir(JOGO, JOGO_TELA);
+                avancar(6000);
+                exigir(JOGO.equals(frente), "com a pausa dos pais o app não ficou aberto");
+                abrir(LUMI, LUMI_TELA);
+                avancar(3000);
+                botaoInicio();
+                avancar(100);
+                abrir(JOGO, JOGO_TELA);
+                naoConsegueUsar(JOGO);
+                break;
+            default:
+                throw new IllegalArgumentException(cenario);
+        }
+    }
+}

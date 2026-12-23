@@ -81,7 +81,6 @@ public class MainActivity extends Activity {
     private volatile boolean servidorPronto = false;
     private volatile boolean limparHistoricoAoCarregar = false;
     private volatile String cinemaEventoPendente = null;
-    private static volatile boolean kioskPausado = false;
 
     /** Troca o idioma da voz nativa (chamado pela ponte quando os pais mudam o idioma). */
     public void aplicarIdiomaVozNativa() {
@@ -92,7 +91,7 @@ public class MainActivity extends Activity {
     }
 
     public static boolean isKioskPausado() {
-        return kioskPausado;
+        return AppLockMonitorService.pausadoPelosPais();
     }
     private TextToSpeech nativeTts;
     private volatile boolean nativeTtsReady = false;
@@ -173,7 +172,7 @@ public class MainActivity extends Activity {
 
     private boolean isKioskRestritoAtivo() {
         return isModoKiosk()
-                && !kioskPausado
+                && !isKioskPausado()
                 && !CinemaService.isContando()
                 && !AppLockMonitorService.isLiberadoTemporariamente()
                 && !AppLockMonitorService.temSessaoLivreAtiva()
@@ -275,8 +274,9 @@ public class MainActivity extends Activity {
             androidBridge.onResume();
         }
         BrilhoTela.telaAbriu(this);
+        AppLockMonitorService.resetarSeRetornouDeManutencao(); // voltou ao Lumi: o PIN volta a valer
+        AppLockMonitorService.aoVoltarAoLumi(); // antes de reativar a trava: a pausa dos pais acaba aqui
         ativarModoEmpresarialSeAutorizado();
-        AppLockMonitorService.resetarSeRetornouDeManutencao();
         AppLockMonitorService.garantirEstado(getApplicationContext());
         tratarRetornoDoCinema();
         if (servidorPronto && androidBridge != null) {
@@ -392,6 +392,7 @@ public class MainActivity extends Activity {
         // Só quando o Lumi sai da tela (não no onPause: a caixinha do Android pedindo câmera/microfone
         // na primeira chamada pausa a tela, e a chamada sumiria atrás do bloqueio).
         tirarDeSobreOBloqueio();
+        AppLockMonitorService.aoSairDoLumi();
         super.onStop();
     }
 
@@ -531,7 +532,7 @@ public class MainActivity extends Activity {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             if (dpm == null) return;
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
-            boolean ativarKiosk = isModoKiosk() && servidorPronto && !kioskPausado;
+            boolean ativarKiosk = isModoKiosk() && servidorPronto && !isKioskPausado();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && dpm.isDeviceOwnerApp(getPackageName())) {
                 // YouTube Kids, Netflix e todos os apps liberados pelos pais podem abrir no Modo Empresarial
                 dpm.setLockTaskPackages(admin, montarPacotesLockTask());
@@ -559,7 +560,7 @@ public class MainActivity extends Activity {
     }
 
     private void encerrarModoEmpresarialTemporariamente() {
-        kioskPausado = true;
+        AppLockMonitorService.pausarPelosPais();
         try {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             ComponentName admin = JarvisDeviceAdminReceiver.getComponentName(this);
@@ -569,7 +570,7 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 stopLockTask();
             }
-            Toast.makeText(this, "Modo Empresarial pausado para manutenção dos pais.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Pausado até voltarem para o Lumi ou apagarem a tela.", Toast.LENGTH_LONG).show();
             moveTaskToBack(true);
         } catch (Exception ignored) {
         }
@@ -1322,7 +1323,7 @@ public class MainActivity extends Activity {
                 "El servidor de Lumi no respondió. Reinícialo e inténtalo de nuevo para abrir el menú de los padres."));
         if (servidorDesteCelular) {
             builder.setPositiveButton(Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor"), (d, w) -> {
-                kioskPausado = false;
+                AppLockMonitorService.encerrarPausa();
                 conectarServidorEmbutido(DEFAULT_LOCAL_URL);
             });
         }
@@ -1381,7 +1382,7 @@ public class MainActivity extends Activity {
         builder.setItems(opcoes, (dialog, which) -> {
             String curUrl = prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL);
             if (which == 0) {
-                kioskPausado = false;
+                AppLockMonitorService.encerrarPausa();
                 conectarServidorEmbutido(DEFAULT_LOCAL_URL);
             } else if (which == 1) {
                 solicitarIpLocal();
@@ -1394,7 +1395,7 @@ public class MainActivity extends Activity {
             } else if (which == 4) {
                 encerrarModoEmpresarialTemporariamente();
             } else if (which == 5) {
-                kioskPausado = false;
+                AppLockMonitorService.encerrarPausa();
                 ativarModoEmpresarialSeAutorizado();
                 Toast.makeText(MainActivity.this, "🔒 Modo Empresarial reativado.", Toast.LENGTH_SHORT).show();
             } else if (which == 6) {

@@ -1169,6 +1169,14 @@
   "Usando o PIN dos pais": "Using the parents' PIN",
   "Ligado e no ar ✅": "On and online ✅",
   "✅ Senha criada. Os outros aparelhos entram com ela.": "✅ Password created. Other devices sign in with it.",
-  "Nenhum domínio configurado ainda.": "No domain set up yet."
+  "Nenhum domínio configurado ainda.": "No domain set up yet.",
+  "Sem isto, a criança usa apps mesmo sem tempo.": "Without this, the child can use apps even with no time left.",
+  "Se aparecer \"Configuração restrita\": nas Configurações, abra Apps, Lumi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.": "If you see \"Restricted setting\": in Settings open Apps, Lumi Kids, tap the three dots and Allow restricted settings. Then do step 3.",
+  "Celular Xiaomi ou Redmi: em Apps, Lumi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.": "Xiaomi or Redmi phone: in Apps, Lumi Kids, turn on Autostart, set battery to No restrictions and allow pop-up windows in the background.",
+  "⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.": "⚠️ Step 3 is missing. Without it, the child can still use apps with no time left through the recent apps button.",
+  "⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.": "⚠️ Step 3 is on, but Android stopped the service. In Accessibility, turn Lumi Kids off and on again.",
+  "Falta o passo 3": "Step 3 is missing",
+  "✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.": "✅ Protection on: Settings, stores and installer ask for your PIN every time.",
+  "Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.": "Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step 3, without time or permission the child can't use any other app, not even from the recent apps button."
  }
 }

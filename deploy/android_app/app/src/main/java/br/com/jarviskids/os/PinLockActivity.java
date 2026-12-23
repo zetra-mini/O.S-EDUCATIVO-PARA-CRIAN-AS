@@ -74,8 +74,8 @@ public class PinLockActivity extends Activity {
         root.addView(titulo);
 
         TextView sub = new TextView(this);
-        sub.setText(nomeApp + "\n" + Idioma.t(this, "Digite o PIN dos pais para liberar por 5 minutos",
-                "Enter the parents' PIN to unlock for 5 minutes", "Escribe el PIN de los padres para desbloquear por 5 minutos"));
+        sub.setText(nomeApp + "\n" + Idioma.t(this, "Digite o PIN dos pais. Saiu daqui, pede de novo.",
+                "Enter the parents' PIN. Leave and it asks again.", "Escribe el PIN de los padres. Al salir, lo pide otra vez."));
         sub.setTextColor(Color.parseColor("#94A3B8"));
         sub.setTextSize(14);
         sub.setGravity(Gravity.CENTER);
@@ -153,6 +153,14 @@ public class PinLockActivity extends Activity {
         root.addView(btnVoltar);
 
         setContentView(root);
+
+        // Android 13+: o botão voltar não chama mais onBackPressed. Sem isto, "voltar" só fechava a tela do
+        // PIN e as Configurações apareciam atrás, sem senha
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    this::voltarParaJarvis);
+        }
     }
 
     private int dp(int v) {
@@ -211,10 +219,9 @@ public class PinLockActivity extends Activity {
                 if (isFinishing()) return;
                 if (acusarErro) validando = false;
                 if (ok) {
-                    AppLockMonitorService.liberarTemporariamente(5 * 60 * 1000L);
-                    AppLockMonitorService.marcarUsoEmManutencao();
-                    Toast.makeText(PinLockActivity.this, Idioma.t(PinLockActivity.this, "🔓 Liberado para os pais (trava volta automaticamente ao sair).",
-                            "🔓 Unlocked for parents (locks again when you leave).", "🔓 Desbloqueado para los padres (se bloquea al salir)."), Toast.LENGTH_SHORT).show();
+                    AppLockMonitorService.liberarComPin(5 * 60 * 1000L);
+                    Toast.makeText(PinLockActivity.this, Idioma.t(PinLockActivity.this, "🔓 Liberado. Ao sair daqui, o PIN é pedido de novo.",
+                            "🔓 Unlocked. Leave this screen and the PIN is asked again.", "🔓 Desbloqueado. Al salir, se pide el PIN otra vez."), Toast.LENGTH_SHORT).show();
                     finish();
                 } else if (acusarErro) {
                     vibrarErro();
@@ -304,6 +311,7 @@ public class PinLockActivity extends Activity {
             pinDigitado.setLength(0);
             atualizarPontos();
         }
+        AppLockMonitorService.pinSaiuDaTela();
         AppLockMonitorService.verificarEmBreve(400L);
         super.onStop();
     }

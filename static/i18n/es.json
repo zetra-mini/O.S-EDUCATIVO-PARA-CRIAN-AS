@@ -1169,6 +1169,14 @@
   "Usando o PIN dos pais": "Usando el PIN de los padres",
   "Ligado e no ar ✅": "Activado y en línea ✅",
   "✅ Senha criada. Os outros aparelhos entram com ela.": "✅ Contraseña creada. Los otros aparatos entran con ella.",
-  "Nenhum domínio configurado ainda.": "Todavía no hay ningún dominio configurado."
+  "Nenhum domínio configurado ainda.": "Todavía no hay ningún dominio configurado.",
+  "Sem isto, a criança usa apps mesmo sem tempo.": "Sin esto, el niño usa apps aunque no le quede tiempo.",
+  "Se aparecer \"Configuração restrita\": nas Configurações, abra Apps, Lumi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.": "Si aparece \"Ajuste restringido\": en Ajustes abre Apps, Lumi Kids, toca los tres puntos y Permitir ajustes restringidos. Luego haz el paso 3.",
+  "Celular Xiaomi ou Redmi: em Apps, Lumi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.": "Teléfono Xiaomi o Redmi: en Apps, Lumi Kids, activa el Inicio automático, deja la batería Sin restricciones y permite ventanas en segundo plano.",
+  "⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.": "⚠️ Falta el paso 3. Sin él, con el botón de apps recientes el niño todavía usa apps sin tiempo.",
+  "⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.": "⚠️ El paso 3 está activado, pero Android detuvo el servicio. En Accesibilidad, desactiva y activa Lumi Kids otra vez.",
+  "Falta o passo 3": "Falta el paso 3",
+  "✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.": "✅ Protección activa: Ajustes, tiendas e instalador piden su PIN cada vez.",
+  "Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.": "Cada vez que se abren los Ajustes, una tienda o el instalador, el teléfono pide su PIN. Con el paso 3, sin tiempo o sin permiso el niño no usa ninguna otra app, ni con el botón de apps recientes."
  }
 }

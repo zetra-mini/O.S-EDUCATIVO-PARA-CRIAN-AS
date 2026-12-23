@@ -46,13 +46,11 @@ O **Device Owner** é o modo corporativo oficial do Android que permite travar a
 Conecte o Redmi Note 8 Pro ao computador via cabo USB, aceite a janela *"Permitir depuração USB"* na tela do celular e execute no terminal:
 
 ```bash
-adb shell dpm set-device-owner br.com.jarviskids.os/.JarvisDeviceAdminReceiver
+adb shell dpm set-device-owner br.com.lumikids.kids/br.com.jarviskids.os.JarvisDeviceAdminReceiver
 ```
 
 Se tudo estiver correto, o terminal exibirá:
-> `Success: Device owner set to package br.com.jarviskids.os`
-
-*(Caso a variante instalada seja de debug, o pacote terá sufixo `.debug`: `br.com.jarviskids.os.debug/br.com.jarviskids.os.JarvisDeviceAdminReceiver`.)*
+> `Success: Device owner set to package br.com.lumikids.kids`
 
 ### Passo 3.3 — Definir como Launcher (Tela Inicial)
 Ao pressionar o botão **Home**, selecione **JARVIS Kids OS** → **Sempre**. Sempre que o celular reiniciar (`BootReceiver`), ele voltará direto para o JARVIS travado em **Lock Task Mode**.
@@ -83,7 +81,7 @@ Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem d
 - **Trocar entre Tela da Criança (`/`) e Painel dos Pais (`/pais`):** Use **"🔄 Alternar Tela"** dentro do mesmo menu secreto.
 - **Remover o Modo Empresarial definitivamente (via ADB, se precisar desinstalar o app):**
   ```bash
-  adb shell dpm remove-active-admin br.com.jarviskids.os/.JarvisDeviceAdminReceiver
+  adb shell dpm remove-active-admin br.com.lumikids.kids/br.com.jarviskids.os.JarvisDeviceAdminReceiver
   ```
 
 ---

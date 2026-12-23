@@ -9,7 +9,6 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
@@ -128,7 +127,7 @@ public class CinemaService extends Service {
         } else if (MOTIVO_CHAMADA.equals(pkg)) {
             porque = Idioma.t(ctx, "Chegou uma chamada da família.", "A family call came in.",
                     "Llegó una llamada de la familia.");
-        } else if (ehTelaInicial(ctx, pkg)) {
+        } else if (AppLockMonitorService.ehTelaInicial(ctx, pkg)) {
             porque = Idioma.t(ctx, "Apareceu a tela inicial do celular (botão ou gesto de início).",
                     "The phone home screen showed up (home button or gesture).",
                     "Apareció la pantalla de inicio del teléfono (botón o gesto).");
@@ -147,17 +146,6 @@ public class CinemaService extends Service {
         String titulo = Idioma.t(ctx, nomeAtual + " fechou com " + min + " min sobrando",
                 nomeAtual + " closed with " + min + " min left", nomeAtual + " se cerró con " + min + " min");
         enviarParaLinhaDoTempo(ctx.getApplicationContext(), servidorAtual, titulo, porque);
-    }
-
-    private static boolean ehTelaInicial(Context ctx, String pkg) {
-        try {
-            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-            for (ResolveInfo ri : ctx.getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)) {
-                if (ri.activityInfo != null && pkg.equals(ri.activityInfo.packageName)) return true;
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
     }
 
     private static String nomeDoApp(Context ctx, String pkg) {
@@ -399,6 +387,8 @@ public class CinemaService extends Service {
             nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, Idioma.t(this, "Toque para voltar para o Lumi.", "Tap to go back to Lumi.", "Toca para volver a Lumi."), false, evFim));
         }
         trazerJarvisParaFrente(evFim);
+        // Se o Android não deixar o Lumi voltar, o app do vídeo sai da frente do mesmo jeito
+        LumiKioskAccessibilityService.conferirSaida();
         final String pkgParaFechar = pacote;
         if (pkgParaFechar != null && !pkgParaFechar.isEmpty()) {
             handler.postDelayed(() -> encerrarAppEmSegundoPlano(getApplicationContext(), pkgParaFechar), 1200L);
