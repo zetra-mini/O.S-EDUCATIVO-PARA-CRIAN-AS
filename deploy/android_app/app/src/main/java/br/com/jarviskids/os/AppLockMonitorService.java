@@ -129,6 +129,9 @@ public class AppLockMonitorService extends Service {
     private static volatile AppLockMonitorService instanciaAtiva = null;
     private static volatile long liberadoAteElapsedMs = 0L;
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
+    private static volatile long liberadoDesdeElapsedMs = 0L;
+    // Tempo para a tela do PIN fechar e as Configurações voltarem para a frente
+    private static final long CARENCIA_LIBERACAO_MS = 4000L;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
     private static volatile long ultimoAlertaRedeElapsedMs = 0L;
     private static volatile long ultimaChecagemTarefaMs = 0L;
@@ -300,7 +303,8 @@ public class AppLockMonitorService extends Service {
     }
 
     public static void liberarTemporariamente(long duracaoMs) {
-        liberadoAteElapsedMs = SystemClock.elapsedRealtime() + Math.max(10000L, duracaoMs);
+        liberadoDesdeElapsedMs = SystemClock.elapsedRealtime();
+        liberadoAteElapsedMs = liberadoDesdeElapsedMs + Math.max(10000L, duracaoMs);
         usouAppProtegidoNaLiberacao = false;
     }
 
@@ -419,8 +423,12 @@ public class AppLockMonitorService extends Service {
             if (agora < liberadoAteElapsedMs) {
                 if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)) {
                     usouAppProtegidoNaLiberacao = true;
-                } else if (usouAppProtegidoNaLiberacao && noJarvis) {
-                    // Pais terminaram de usar Configurações/APKPure e voltaram ao JARVIS -> exigir PIN de novo!
+                } else if (usouAppProtegidoNaLiberacao
+                        && !ultimoPacoteDetectado.isEmpty()
+                        && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)
+                        && (agora - liberadoDesdeElapsedMs) > CARENCIA_LIBERACAO_MS) {
+                    // Pais saíram das Configurações/loja (para o Lumi, a tela inicial ou outro app): PIN de novo!
+                    // Antes só travava ao voltar para o Lumi; pela tela inicial ficavam 5 minutos sem PIN.
                     travarAgora();
                 }
                 handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS_JARVIS);

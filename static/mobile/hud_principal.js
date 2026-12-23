@@ -9695,6 +9695,7 @@
     // =========================================================================
     function abrirModalPainelPais() {
       sessionStorage.setItem('jarvis_parental_unlocked', 'true');
+      sessionStorage.setItem('jarvis_parental_liberado_em', String(Date.now())); // o painel aceita só por alguns segundos
       const adminUrl = window.location.protocol === 'file:' ? 'painel_pais.html' : '/admin';
       if (window.innerWidth <= 768) {
         window.location.href = adminUrl;

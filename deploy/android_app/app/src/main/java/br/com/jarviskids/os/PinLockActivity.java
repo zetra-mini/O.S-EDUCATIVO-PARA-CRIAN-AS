@@ -48,7 +48,6 @@ public class PinLockActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        visivel = true;
 
         String pkg = getIntent() != null ? getIntent().getStringExtra(EXTRA_PACOTE) : "";
         String nomeApp = AppLockMonitorService.nomeAmigavelPacote(pkg);
@@ -284,6 +283,25 @@ public class PinLockActivity extends Activity {
     @Override
     public void onBackPressed() {
         voltarParaJarvis();
+    }
+
+    // "Visível" acompanha a tela de verdade. Antes só voltava a falso no onDestroy: quem saía do PIN
+    // pelo botão Início deixava a trava achando que o PIN ainda estava aberto, e ela parava de pedir.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visivel = true;
+    }
+
+    @Override
+    protected void onStop() {
+        visivel = false;
+        if (!validando) {
+            pinDigitado.setLength(0);
+            atualizarPontos();
+        }
+        AppLockMonitorService.verificarEmBreve(400L);
+        super.onStop();
     }
 
     @Override

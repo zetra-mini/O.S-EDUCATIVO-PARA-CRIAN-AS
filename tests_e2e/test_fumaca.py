@@ -392,3 +392,52 @@ def test_13_raio_de_carregamento_fica_dentro_da_bateria(servidor, navegador):
       const r = document.getElementById('battery-alert-banner').getBoundingClientRect(); return [r.left, r.right, innerWidth]; }""")
     assert b[0] >= 0 and b[1] <= b[2], b
     pg.close()
+
+
+def test_14_painel_pede_pin_toda_vez_que_volta(servidor, navegador):
+    """O PIN não pode ficar liberado depois que os pais saem do painel."""
+    pg = _pagina(navegador, servidor + "/pais")
+    travado = "getComputedStyle(document.getElementById('parental-gate-modal')).display !== 'none'"
+    assert pg.evaluate(travado)
+    _entrar_painel(pg)
+    assert not pg.evaluate(travado)
+    # recarregar não incomoda
+    pg.reload()
+    pg.wait_for_timeout(800)
+    assert not pg.evaluate(travado)
+    # foi para a tela da criança e voltou
+    pg.goto(servidor + "/")
+    pg.wait_for_timeout(800)
+    pg.goto(servidor + "/pais")
+    pg.wait_for_timeout(800)
+    assert pg.evaluate(travado), "voltou ao painel sem PIN"
+    _entrar_painel(pg)
+    assert not pg.evaluate(travado)
+    sair = """(ms) => { const d = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden'); let h = true;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      document.dispatchEvent(new Event('visibilitychange'));
+      return new Promise(r => setTimeout(() => { h = false; document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden; r(true); }, ms)); }"""
+    pg.evaluate(sair, 300)          # piscada rápida (ex.: aviso do Android)
+    assert not pg.evaluate(travado)
+    pg.evaluate("_escolhendoArquivo = true")
+    pg.evaluate(sair, 3500)         # escolhendo foto/backup
+    assert not pg.evaluate(travado)
+    pg.evaluate(sair, 3500)         # foi para outro app
+    assert pg.evaluate(travado), "voltou de outro app sem PIN"
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()
+
+
+def test_15_backup_no_lumi_pais_grava_ou_avisa(servidor, navegador):
+    pg = _pagina(navegador, servidor + "/pais")
+    _entrar_painel(pg)
+    pg.evaluate("window.JarvisPaisBridge = {}; exportarBackupLumi()")
+    pg.wait_for_timeout(1200)
+    assert "✅" not in pg.evaluate("document.getElementById('adm-backup-status').textContent")
+    pg.evaluate("""window.JarvisPaisBridge = { salvarArquivoDownloads: (n, c) => { window._bk = [n, c.length]; return 'Downloads/' + n; } };
+      exportarBackupLumi()""")
+    pg.wait_for_timeout(1200)
+    assert "✅ Backup salvo em Downloads/" in pg.evaluate("document.getElementById('adm-backup-status').textContent")
+    assert pg.evaluate("window._bk[1]") > 500
+    pg.close()
