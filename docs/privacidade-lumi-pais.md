@@ -1,6 +1,6 @@
 # Política de Privacidade — Lumi Pais
 
-Última atualização: 20 de dezembro de 2026
+Última atualização: 23 de dezembro de 2026
 
 O **Lumi Pais** (pacote `br.com.lumikids.pais`) é o aplicativo de controle dos pais do **Lumi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular, o aparelho da criança onde o Lumi Kids está instalado.
 
@@ -17,7 +17,7 @@ O **Lumi Pais** (pacote `br.com.lumikids.pais`) é o aplicativo de controle dos 
 3. **Fotos que você escolher**: quando você adiciona um prêmio na loja com foto, a imagem escolhida é enviada apenas para o aparelho Lumi Kids da família.
 4. **Notificações**: o aplicativo consulta periodicamente os alertas do aparelho da criança (por exemplo, um pedido de compra na loja ou uma tentativa de abrir as Configurações) e mostra notificações no seu celular. Essa consulta usa criptografia AES-256-GCM.
 5. **Leitura em voz alta**: quando usada, a voz é gerada pelo próprio Android do seu celular.
-6. **Compra do Pais PRO pela Google Play**: o pagamento é feito e guardado pela Google Play; o Lumi Pais **não vê** cartão, Pix nem dados de pagamento. O app guarda no seu celular o comprovante da compra (produto, número do pedido e o recibo assinado pela Google) e o envia apenas ao aparelho Lumi Kids da família, que confere a assinatura para liberar o Pais PRO.
+6. **Compras**: o Lumi é gratuito e hoje não vende nada. O app ainda consulta a Google Play para reconhecer uma compra antiga feita na sua conta, se existir; nesse caso, o comprovante (produto, número do pedido e recibo assinado pela Google) fica no seu celular e vai apenas para o aparelho Lumi Kids da família. O Lumi Pais **nunca vê** cartão, Pix nem dados de pagamento.
 
 ## Compartilhamento
 

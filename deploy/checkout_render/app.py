@@ -310,6 +310,10 @@ def config_site(request):
 def criar(request):
     if limite_excedido(request, 30, "criar"):
         return _json({"ok": False, "erro": "Muitas tentativas. Espere um minuto."}, 429)
+    if planos_assinatura.MODO_CODIGO_ABERTO_GRATUITO:
+        # O Lumi é gratuito: nunca cobrar por algo que já está liberado para todos
+        return _json({"ok": False, "gratuito": True,
+                      "erro": "O Lumi agora é 100% gratuito. Não precisa pagar nada!"}, 410)
     dados = request.json or {}
     email = email_valido(dados.get("email"))
     plano = str(dados.get("plano") or "")

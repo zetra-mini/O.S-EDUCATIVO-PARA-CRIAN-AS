@@ -373,3 +373,22 @@ def test_12_desenho_dividido_entre_youtube_e_netflix(servidor, navegador):
     pp.evaluate("document.getElementById('adm-cine-divisao').value = 'livre'; salvarConfiguracoesAdmin()")
     pp.wait_for_timeout(1500)
     pp.close()
+
+
+def test_13_raio_de_carregamento_fica_dentro_da_bateria(servidor, navegador):
+    """Celular na tomada: o raio não pode sair do desenho da bateria, nem o aviso sair da tela."""
+    pg = _pagina(navegador, servidor + "/")
+    for pct in (100, 15, 5):
+        r = pg.evaluate("""(n) => {
+          window.lumiBateria = { presente: true, porcentagem: n, carregando: true };
+          window.dispatchEvent(new Event('lumi:bateria'));
+          const q = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+          return { corpo: q('.kid-bateria-corpo'), raio: q('.kid-bateria-raio') };
+        }""", pct)
+        c, a = r["corpo"], r["raio"]
+        assert a[2] > a[0], "raio não apareceu"
+        assert a[0] >= c[0] and a[1] >= c[1] and a[2] <= c[2] and a[3] <= c[3], (pct, r)
+    b = pg.evaluate("""() => { mostrarAvisoBateria('Carregador conectado!', 'carregando', 60000);
+      const r = document.getElementById('battery-alert-banner').getBoundingClientRect(); return [r.left, r.right, innerWidth]; }""")
+    assert b[0] >= 0 and b[1] <= b[2], b
+    pg.close()

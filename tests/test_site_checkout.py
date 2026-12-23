@@ -27,6 +27,7 @@ def _pagamento(plano, valor, email=EMAIL, status="approved", dias_atras=0):
 
 
 def test_fluxo_pix_cria_aprova_e_entrega_licenca(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     app_mod = _carregar_app()
     monkeypatch.setenv("LUMI_RSA_N_HEX", format(_TEST_N1, "x"))
     monkeypatch.setenv("LUMI_RSA_D_HEX", format(_TEST_D1, "x"))
@@ -105,6 +106,7 @@ def test_fluxo_pix_cria_aprova_e_entrega_licenca(monkeypatch):
 
 
 def test_sem_token_ou_sem_chave_avisa_e_nao_finge(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     app_mod = _carregar_app()
     monkeypatch.delenv("MERCADO_PAGO_ACCESS_TOKEN", raising=False)
     monkeypatch.delenv("LUMI_RSA_D_HEX", raising=False)
@@ -263,3 +265,20 @@ def test_recuperacao_automatica_so_por_email_e_sanitizacao_env(monkeypatch):
         assert r_404.status_code == 404 and "erro" in r_404.json
 
     asyncio.run(_fluxo())
+
+
+def test_modo_gratuito_nunca_cobra(monkeypatch):
+    app_mod = _carregar_app()
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", True)
+
+    def nao_pode(*a, **k):
+        raise AssertionError("gerou PIX com o app gratuito")
+
+    monkeypatch.setattr(app_mod, "chamar_mercado_pago", nao_pode)
+    from microdot.test_client import TestClient
+
+    async def fluxo():
+        r = await TestClient(app_mod.app).post("/api/checkout/criar", body={"email": EMAIL, "plano": "anual"})
+        assert r.status_code == 410 and r.json["gratuito"] is True
+
+    asyncio.run(fluxo())
