@@ -23,8 +23,14 @@ fi
 if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
     export ANDROID_HOME="$SDK_DIR"
     export ANDROID_SDK_ROOT="$SDK_DIR"
-    gradle --no-daemon assembleDebug
-    BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
+        echo "🔑 Assinando APK Lumi Pais com chave permanente oficial (permite atualizar por cima)..."
+        gradle --no-daemon assembleRelease
+        BUILT_APK="$DIR/app/build/outputs/apk/release/app-release.apk"
+    else
+        gradle --no-daemon assembleDebug
+        BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    fi
     if [ -f "$BUILT_APK" ]; then
         cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
         echo "✅ APK Lumi Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"

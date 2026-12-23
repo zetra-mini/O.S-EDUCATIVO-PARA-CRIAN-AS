@@ -199,7 +199,7 @@ def cmd_verificar(_args: list[str]) -> int:
     titulo("Resultado")
     try:
         import planos_assinatura
-        if not planos_assinatura.PLAY_CHAVE_LICENCA_B64.strip():
+        if not getattr(planos_assinatura, "MODO_CODIGO_ABERTO_GRATUITO", False) and not planos_assinatura.PLAY_CHAVE_LICENCA_B64.strip():
             aviso("chave de licença da Google Play vazia (planos_assinatura.PLAY_CHAVE_LICENCA_B64): "
                   "compras pela Play não liberam o PRO até ela ser colada")
     except Exception:

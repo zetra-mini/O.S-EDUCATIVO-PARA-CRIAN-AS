@@ -224,7 +224,53 @@ def healthz(request):
 
 @app.route("/")
 def index(request):
-    return send_file(os.path.join(SITE_DIR, "index.html"), max_age=300)
+    return send_file(os.path.join(SITE_DIR, "index.html"), max_age=120)
+
+
+@app.route("/pais")
+@app.route("/app-pais")
+def painel_pais_web_pwa(request):
+    """Painel Web / PWA instalável na Tela de Início do iPhone (iOS Safari), Android e Desktop."""
+    return send_file(os.path.join(SITE_DIR, "pais_pwa.html"), max_age=120)
+
+
+@app.route("/pais/manifest.json")
+def manifest_pais_pwa(request):
+    return send_file(
+        os.path.join(RAIZ, "static", "pais-manifest.json"),
+        content_type="application/manifest+json; charset=utf-8",
+        max_age=3600,
+    )
+
+
+@app.route("/pais/sw.js")
+def sw_pais_pwa(request):
+    caminho = os.path.join(RAIZ, "static", "pais-sw.js")
+    with open(caminho, "rb") as f:
+        corpo = f.read()
+    return Response(
+        body=corpo,
+        status_code=200,
+        headers={
+            "Content-Type": "application/javascript; charset=utf-8",
+            "Service-Worker-Allowed": "/",
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+@app.route("/static/icons/<nome>")
+def icone_estatico_pwa(request, nome):
+    if re.fullmatch(r"pais-icon-(180|192|512)\.png", nome or ""):
+        arq = os.path.join(RAIZ, "static", "icons", nome)
+        if os.path.isfile(arq):
+            return send_file(arq, max_age=86400)
+    return _json({"ok": False}, 404)
+
+
+@app.route("/static/js/jarvis_aes256_gcm.js")
+def js_aes_pwa(request):
+    return send_file(os.path.join(RAIZ, "static", "js", "jarvis_aes256_gcm.js"), max_age=86400)
 
 
 @app.route("/<arquivo>")

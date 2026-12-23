@@ -2052,43 +2052,38 @@
       <div id="adm-privacidade-status" style="font-size:0.85rem; margin-top:6px;"></div>
     </div>
 
-    <!-- PLANO PAIS PRO (FREEMIUM + IA 100% LOCAL) -->
+    <!-- PROJETO 100% GRATUITO E CÓDIGO ABERTO (OPEN SOURCE) -->
     <div class="card" id="adm-plano-pro-card">
-      <div class="card-title">⭐ Plano Pais PRO · IA 100% Local</div>
-      <div id="adm-plano-badge" style="display:inline-block; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:800; background:#0b1d36; color:#38bdf8; border:1px solid #1e3a5f; margin-bottom:8px;">
-        Carregando plano...
+      <div class="card-title">🌍 100% Gratuito &amp; Código Aberto · IA 100% Local</div>
+      <div id="adm-plano-badge" style="display:inline-block; padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:800; background:#052e16; color:#4ade80; border:1px solid #166534; margin-bottom:8px;">
+        🌍 100% Gratuito &amp; Código Aberto — Todos os recursos liberados
       </div>
-      <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">
-        🔒 <b>IA 100% Local sempre grátis:</b> o Lumi usa IA direto no aparelho sem custo de servidor. Chaves de IA em nuvem são opcionais e exclusivas dos pais.<br>
-        <b>Plano Grátis:</b> app da criança completo + até 3 missões ativas e 1 app sempre liberado.<br>
-        <b>Pais PRO:</b> missões ilimitadas, travar tela até conclusão, múltiplos filhos, relatórios e resumo no WhatsApp.<br>
-        <b>♾️ Vitalício (pague uma vez, sem mensalidade):</b> R$ 299,90 uma vez só, vale para sempre · ou assinatura R$ 24,90/mês, R$ 179/ano.
+      <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
+        ✅ <b>Todos os recursos desbloqueados para sempre (sem assinatura):</b> missões ilimitadas, travar tela até conclusão, múltiplos filhos, divisão YouTube Kids / Netflix, bloqueador de anúncios e resumo no WhatsApp.<br>
+        🔒 <b>IA 100% Local sem custos:</b> processamento direto no aparelho com privacidade total. Chaves de IA em nuvem continuam sendo opcionais dos pais.<br>
+        💻 <b>Código Aberto no GitHub (Licença MIT):</b> auditável, transparente e livre para famílias e escolas.
       </div>
-      <div id="adm-play-billing-box" style="display:none; background:#071120; border:1.5px solid #1d4ed8; border-radius:12px; padding:10px; margin-bottom:10px;">
-        <div style="font-size:0.86rem; font-weight:800; color:#7dd3fc; margin-bottom:8px;">
-          🛒 Pais PRO em 1 toque pela Google Play
-        </div>
-        <button type="button" id="btn-play-vitalicio" class="btn btn-success" style="width:100%; margin-bottom:8px; font-size:1rem; padding:12px;" onclick="assinarPlayBillingPais('lumi_pais_pro_vitalicio')">♾️ Vitalício · R$ 299,90 · pague uma vez</button>
-        <div id="adm-play-vitalicio-ok" style="display:none; color:#4ade80; font-weight:800; font-size:0.9rem; margin-bottom:8px;">♾️ Você tem o Pais PRO Vitalício. Sem mensalidade, para sempre.</div>
-        <div id="adm-play-assinaturas-titulo" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Ou assinatura (7 dias grátis · cancele quando quiser):</div>
-        <div id="adm-play-assinaturas" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <button type="button" id="btn-play-mensal" class="btn btn-primary" style="flex:1; min-width:160px;" onclick="assinarPlayBillingPais('lumi_pais_pro_mensal')">⭐ Mensal · R$ 24,90/mês</button>
-          <button type="button" id="btn-play-anual" class="btn btn-success" style="flex:1; min-width:160px;" onclick="assinarPlayBillingPais('lumi_pais_pro_anual')">🏆 Anual (-40%) · R$ 179/ano</button>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px; font-size:0.8rem;" onclick="restaurarPlayBillingPais()">🔄 Restaurar compra</button>
-          <button type="button" id="btn-play-gerenciar" class="btn btn-secondary" style="flex:1; min-width:140px; font-size:0.8rem;" onclick="gerenciarPlayBillingPais()">⚙️ Gerenciar assinatura</button>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <button type="button" id="btn-iniciar-trial-pro" class="btn btn-primary" style="flex:1; min-width:170px; display:none;" onclick="iniciarTrialProAdmin()">🎁 Ativar 7 dias grátis</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1; min-width:170px; text-decoration:none; text-align:center;">💻 Ver Código Aberto no GitHub</a>
         <button type="button" class="btn btn-secondary" style="flex:1; min-width:140px;" onclick="carregarPlanoProAdmin()">🔄 Atualizar status</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="adm-licenca-codigo" placeholder="Cole seu código de licença (LUMI2-...) · mensal, anual ou vitalícia" style="flex:2; min-width:200px; padding:10px 12px; border-radius:10px; border:1.5px solid #1e3a5f; background:#071120; color:#f8fafc; font-size:0.88rem;" />
-        <button type="button" class="btn btn-primary" style="flex:1; min-width:140px;" onclick="ativarLicencaProAdmin()">🔑 Ativar Licença</button>
+      <!-- Mantido oculto apenas para compatibilidade interna de pontes antigas -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="adm-play-billing-box">
+          <button type="button" id="btn-play-vitalicio" onclick="assinarPlayBillingPais('lumi_pais_pro_vitalicio')"></button>
+          <div id="adm-play-vitalicio-ok"></div>
+          <div id="adm-play-assinaturas-titulo"></div>
+          <div id="adm-play-assinaturas">
+            <button type="button" id="btn-play-mensal" onclick="assinarPlayBillingPais('lumi_pais_pro_mensal')"></button>
+            <button type="button" id="btn-play-anual" onclick="assinarPlayBillingPais('lumi_pais_pro_anual')"></button>
+          </div>
+          <button type="button" id="btn-play-gerenciar" onclick="gerenciarPlayBillingPais()"></button>
+        </div>
+        <button type="button" id="btn-iniciar-trial-pro" onclick="iniciarTrialProAdmin()"></button>
+        <input type="text" id="adm-licenca-codigo" />
+        <button type="button" onclick="ativarLicencaProAdmin()"></button>
       </div>
-      <div id="adm-plano-status" style="font-size:0.84rem; margin-top:8px;"></div>
+      <div id="adm-plano-status" style="font-size:0.84rem; margin-top:6px;"></div>
     </div>
 
     <!-- RESUMO DIÁRIO / SEMANAL NO WHATSAPP DOS PAIS -->
@@ -3958,7 +3953,13 @@
         const d = await r.json();
         if (!d.ok || !d.plano) return;
         const p = d.plano;
-        if (p.plano_efetivo === 'escola') {
+        if (p.open_source || p.origem_pro === 'open_source') {
+          badge.textContent = '🌍 100% Gratuito & Código Aberto — Todos os recursos liberados';
+          badge.style.color = '#4ade80';
+          badge.style.background = '#052e16';
+          badge.style.borderColor = '#166534';
+          if (btnTrial) btnTrial.style.display = 'none';
+        } else if (p.plano_efetivo === 'escola') {
           badge.textContent = '🏫 Licença Escolar · ' + (p.nome_escola || 'Instituição') + ' (até ' + (p.max_alunos || 50) + ' alunos · até ' + (p.expira_em || '') + ')';
           badge.style.color = '#c084fc';
           badge.style.borderColor = '#6b21a8';

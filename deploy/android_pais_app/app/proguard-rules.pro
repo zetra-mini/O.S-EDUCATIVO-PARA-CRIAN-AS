@@ -13,6 +13,4 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
--keep class br.com.jarviskids.pais.MainActivity { *; }
--keep class br.com.jarviskids.pais.ParentMonitorService { *; }
--keep class br.com.jarviskids.pais.BootReceiver { *; }
+-keep class br.com.jarviskids.pais.** { *; }

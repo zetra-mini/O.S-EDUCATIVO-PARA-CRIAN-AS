@@ -24,6 +24,9 @@ from typing import Any, Dict, Optional, Tuple
 
 TRIAL_DIAS_PADRAO = 7
 
+# Projeto 100% Gratuito e de Código Aberto (MIT): todos os recursos liberados sem assinatura.
+MODO_CODIGO_ABERTO_GRATUITO = True
+
 # Chave PÚBLICA RSA-2048 oficial do Lumi Kids (segura para ir no APK; somente verifica)
 PUBLIC_KEY_N_HEX = (
     "0xaca78c7038e016aea2de1ece5345c228e7f5dfffaead5aeb7c17910cc3e159130d25a8b23d1aa210"
@@ -354,6 +357,64 @@ def resolver_estado_plano(
     """
     cfg = garantir_estado_plano_inicial(config)
     ref = agora or _agora_utc()
+
+    token_licenca = str(cfg.get("plano_licenca_token") or "").strip()
+    if MODO_CODIGO_ABERTO_GRATUITO:
+        # Mantém suporte opcional a crachá institucional caso uma escola configure identificação,
+        # mas por padrão libera 100% dos recursos gratuitamente para todas as famílias e escolas.
+        if token_licenca:
+            ok_tok, info_tok = validar_codigo_licenca(token_licenca, agora=ref, public_n=public_n)
+            if ok_tok and info_tok.get("plano") == "escola":
+                esc = str(info_tok.get("nome_escola") or "Escola Parceira")
+                alu = max(1, int(info_tok.get("max_alunos") or 500))
+                lim_esc = dict(LIMITES_POR_PLANO["escola"])
+                lim_esc["max_perfis_crianca"] = alu
+                return {
+                    "plano_salvo": "escola",
+                    "plano_efetivo": "escola",
+                    "origem_pro": "open_source_escola",
+                    "nome_plano": f"Edição Escolar Gratuita — {esc}",
+                    "is_pro": True,
+                    "is_escola": True,
+                    "nome_escola": esc,
+                    "max_alunos": alu,
+                    "em_trial": False,
+                    "vitalicia_dev": False,
+                    "vitalicio": True,
+                    "trial_usado": False,
+                    "dias_restantes": 99999,
+                    "expira_em": "",
+                    "email_assinante": str(info_tok.get("email") or ""),
+                    "ia_padrao": "local",
+                    "open_source": True,
+                    "limites": lim_esc,
+                    "precos": dict(PRECOS_OFICIAIS),
+                }
+        lim_livre = dict(LIMITES_POR_PLANO["pro"])
+        lim_livre["nome"] = "100% Gratuito & Código Aberto"
+        lim_livre["max_perfis_crianca"] = 500
+        return {
+            "plano_salvo": "pro",
+            "plano_efetivo": "pro",
+            "origem_pro": "open_source",
+            "nome_plano": "100% Gratuito & Código Aberto (MIT)",
+            "is_pro": True,
+            "is_escola": False,
+            "nome_escola": "",
+            "max_alunos": 500,
+            "em_trial": False,
+            "vitalicia_dev": False,
+            "vitalicio": True,
+            "trial_usado": False,
+            "dias_restantes": 99999,
+            "expira_em": "",
+            "email_assinante": "",
+            "ia_padrao": "local",
+            "open_source": True,
+            "limites": lim_livre,
+            "precos": dict(PRECOS_OFICIAIS),
+        }
+
     plano_salvo = str(cfg.get("plano_assinatura") or "free").strip().lower()
     plano_efetivo = "free"
     dias_restantes = 0

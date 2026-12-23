@@ -384,6 +384,15 @@ public class MainActivity extends Activity {
         pkgs.add(getPackageName());
         pkgs.add(AndroidBridge.PKG_YOUTUBE_KIDS);
         pkgs.add(AndroidBridge.PKG_NETFLIX);
+        // Instaladores oficiais do Android/MIUI/Samsung (protegidos por PIN no AppLockMonitorService)
+        // para permitir instalar atualizações do Lumi por cima mesmo com Modo Quiosque/Empresarial ativo
+        pkgs.add("com.android.packageinstaller");
+        pkgs.add("com.google.android.packageinstaller");
+        pkgs.add("com.miui.packageinstaller");
+        pkgs.add("com.miui.global.packageinstaller");
+        pkgs.add("com.samsung.android.packageinstaller");
+        pkgs.add("com.android.permissioncontroller");
+        pkgs.add("com.google.android.permissioncontroller");
         try {
             String raw = prefs.getString(KEY_ALLOWED_PACKAGES, "[]");
             JSONArray arr = new JSONArray(raw);

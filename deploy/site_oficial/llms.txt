@@ -1,22 +1,19 @@
-# Lumi Kids & Lumi Pais
+# Lumi Kids & Lumi Pais (100% Gratuito & Código Aberto)
 
-> Sistema educativo infantil e controle parental para Android (app da criança) e Android / iPhone PWA (app dos pais), com Inteligência Artificial 100% local no aparelho, leitura obrigatória antes do desenho e zero anúncios.
+> Sistema educativo infantil e controle parental 100% gratuito e de código aberto (Licença MIT) para Android (app da criança) e Android / iPhone PWA (app dos pais), com Inteligência Artificial 100% local no aparelho, leitura obrigatória antes do desenho e zero anúncios.
 
 ## O que o Lumi resolve
 - **Desenho só depois da leitura:** a criança precisa ouvir/ler a historinha até o fim antes de liberar YouTube Kids ou Netflix, com dificuldade progressiva configurável pelos pais.
-- **Missões e recompensas educativas:** tarefas reais (guardar brinquedos, escovar os dentes, lição) com moedas, loja de prêmios dos pais e opção de travar a tela até aprovação.
+- **Missões e recompensas educativas ilimitadas:** tarefas reais (guardar brinquedos, escovar os dentes, lição) com moedas, loja de prêmios dos pais e opção de travar a tela até aprovação.
 - **Modo Quiosque e bloqueador de anúncios:** proteção com PIN para Configurações e lojas de apps, além de filtro de anúncios no WebView e DNS Privado Família.
-- **Privacidade e custo zero de IA:** a IA conversa e educa usando processamento local no próprio dispositivo (`llama_local` / `offline`), sem anúncios e sem enviar o nome real da criança para servidores de terceiros.
+- **Privacidade e custo zero:** 100% gratuito, sem mensalidade, sem anúncios e com processamento de IA local no próprio dispositivo (`llama_local` / `offline`).
 
-## Planos e Preços (BRL)
-- **Plano Grátis (`R$ 0`):** app da criança completo, IA 100% local, até 3 missões ativas e **7 dias grátis de Pais PRO** sem pedir cartão.
-- **Pais PRO Mensal (`R$ 24,90/mês`):** missões ilimitadas, trava de tela até aprovação, divisão de tempo YouTube Kids / Netflix, múltiplos filhos e resumo no WhatsApp. Não renova automaticamente.
-- **Pais PRO Anual (`R$ 179,00/ano`):** todos os recursos PRO com 40% de economia.
-- **Pais PRO Vitalício (`R$ 299,90` pagamento único):** acesso permanente sem mensalidade.
-- **Licença Escolar:** licenciamento institucional para escolas e laboratórios infantis.
+## Licença e Acesso
+- **100% Gratuito & Open Source (`R$ 0` para sempre — Licença MIT):** todos os recursos liberados para famílias, escolas, creches e desenvolvedores.
 
-## Links Úteis
+## Links Oficiais
 - Página oficial e download direto (.apk): https://lumi-jwrr.onrender.com/
+- Código-fonte aberto no GitHub: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS
 - Política de Privacidade (Lumi Kids): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md
 - Política de Privacidade (Lumi Pais): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md
 - Contato e suporte: giulersoncaldeiragomes@gmail.com

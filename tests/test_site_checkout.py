@@ -158,11 +158,13 @@ def test_deep_link_e_ativacao_automatica():
 def test_site_e_render_sem_segredos():
     site = RAIZ / "deploy/site_oficial"
     html = (site / "index.html").read_text(encoding="utf-8")
-    for trecho in ("btn-apk-kids", "btn-apk-pais", "Adicionar à Tela de Início", 'data-plano="mensal"',
-                   'data-plano="anual"', 'data-plano="vitalicio"', "R$ 24,90", "R$ 179,00", "R$ 299,90",
+    for trecho in ("btn-apk-kids", "btn-apk-pais", "Adicionar à Tela de Início",
+                   "100% Gratuito", "Código Aberto", "R$ 0",
+                   "github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS",
                    "lumi-privacidade/blob/main/lumi-kids.md", "lumi-privacidade/blob/main/lumi-pais.md",
-                   "7 dias", "Sou Escola"):
+                   "Sou Escola"):
         assert trecho in html, trecho
+    assert (RAIZ / "LICENSE").is_file() and "MIT License" in (RAIZ / "LICENSE").read_text(encoding="utf-8")
     js = (site / "checkout.js").read_text(encoding="utf-8")
     for trecho in ("/api/checkout/criar", "/api/checkout/status", "lumipais://licenca?codigo=", "https://wa.me/?text="):
         assert trecho in js, trecho
@@ -211,7 +213,7 @@ def test_seo_aio_ads_site_oficial_e_rotas_checkout():
 
     async def _rotas():
         c = TestClient(ck.app)
-        for path in ("/", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api/checkout/config"):
+        for path in ("/", "/pais", "/pais/manifest.json", "/pais/sw.js", "/static/icons/pais-icon-180.png", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api/checkout/config"):
             r = await c.get(path)
             assert r.status_code == 200, path
         r_cfg = await c.get("/api/checkout/config")

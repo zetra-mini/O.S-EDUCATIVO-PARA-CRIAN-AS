@@ -51,7 +51,21 @@ def _recibo_play(produto, token, n=_TEST_N1, d=_TEST_D1, pacote="br.com.lumikids
     return recibo, base64.b64encode(sig).decode()
 
 
-def test_novo_usuario_comeca_em_trial_7_dias():
+def test_modo_padrao_codigo_aberto_100_gratuito():
+    assert pa.MODO_CODIGO_ABERTO_GRATUITO is True
+    estado = pa.resolver_estado_plano({})
+    assert estado["open_source"] is True
+    assert estado["is_pro"] is True
+    assert estado["vitalicio"] is True
+    assert estado["ia_padrao"] == "local"
+    assert pa.plano_permite({}, "nova_missao", quantidade_atual=50) == (True, "")
+    assert pa.plano_permite({}, "app_sempre_liberado", quantidade_atual=20) == (True, "")
+    assert pa.plano_permite({}, "travar_tela_missao") == (True, "")
+    assert pa.plano_permite({}, "resumo_whatsapp") == (True, "")
+
+
+def test_novo_usuario_comeca_em_trial_7_dias(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     estado = pa.resolver_estado_plano({})
     assert estado["plano_efetivo"] == "trial"
     assert estado["em_trial"] is True
@@ -62,7 +76,8 @@ def test_novo_usuario_comeca_em_trial_7_dias():
     assert estado["limites"]["travar_tela_missao"] is True
 
 
-def test_trial_expirado_volta_para_free_com_limites():
+def test_trial_expirado_volta_para_free_com_limites(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     inicio = datetime.datetime(2026, 1, 1, 12, 0, tzinfo=datetime.timezone.utc)
     fim = inicio + datetime.timedelta(days=7)
     cfg = {
@@ -91,7 +106,8 @@ def test_trial_expirado_volta_para_free_com_limites():
     assert ok_wpp is False
 
 
-def test_anti_tamper_editar_config_json_sem_token_rsa_nao_libera_pro():
+def test_anti_tamper_editar_config_json_sem_token_rsa_nao_libera_pro(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     # Mesmo se alguém com root editar config.json para "plano_assinatura": "pro",
     # sem um token RSA-2048 assinado pela chave privada o app volta para "free".
     cfg_adulterada = {
@@ -104,7 +120,8 @@ def test_anti_tamper_editar_config_json_sem_token_rsa_nao_libera_pro():
     assert estado["is_pro"] is False
 
 
-def test_licenca_rsa2048_valida_vitalicia_adulterada_e_expirada():
+def test_licenca_rsa2048_valida_vitalicia_adulterada_e_expirada(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     n, d = _TEST_N1, _TEST_D1
 
     # Licença mensal válida
@@ -249,7 +266,8 @@ def test_adblock_status_remoto_e_regras_android():
     assert "AdBlockEngine.FAMILY_DNS_HOST" in main_java
 
 
-def test_play_billing_sincronizacao_e_integracao_pais():
+def test_play_billing_sincronizacao_e_integracao_pais(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     from microdot.test_client import TestClient
     import run_server
 
@@ -344,8 +362,9 @@ def test_licenca_escolar_rsa2048_e_overlay_tarefas_e_hagezi():
     assert "hagezi/dns-blocklists" in adblock_java
 
 
-def test_vitalicio_licenca_cliente_e_google_play():
+def test_vitalicio_licenca_cliente_e_google_play(monkeypatch):
     """Compra vitalícia (pagamento único): por licença Pix e pela Google Play."""
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     n, d = _TEST_N1, _TEST_D1
     cod = pa.assinar_codigo_licenca_rsa("familia@exemplo.com", n, d, vitalicia_cliente=True)
     ok, dados = pa.validar_codigo_licenca(cod, public_n=n)
@@ -369,7 +388,8 @@ def test_vitalicio_licenca_cliente_e_google_play():
     assert pa.resolver_estado_plano(cfg)["vitalicio"] is False
 
 
-def test_vitalicio_sincroniza_com_janela_maior_e_app_pais():
+def test_vitalicio_sincroniza_com_janela_maior_e_app_pais(monkeypatch):
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     from microdot.test_client import TestClient
     import run_server
 
@@ -408,8 +428,9 @@ def test_vitalicio_sincroniza_com_janela_maior_e_app_pais():
     assert "adm-play-vitalicio-ok" in painel
 
 
-def test_recibo_play_falso_nao_libera_pro():
+def test_recibo_play_falso_nao_libera_pro(monkeypatch):
     """A brecha antiga: mandar pro_ativo=true sem pagar liberava o PRO."""
+    monkeypatch.setattr(pa, "MODO_CODIGO_ABERTO_GRATUITO", False)
     chave = _spki_b64(_TEST_N1)
     tok = "tok_google_play_vitalicio_123456"
     recibo, sig = _recibo_play("lumi_pais_pro_vitalicio", tok)

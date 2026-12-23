@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Lumi Pais — Controle Parental (Web &amp; iPhone PWA)</title>
+  <meta name="description" content="Aplicativo Web PWA do Lumi Pais para iPhone (iOS), Android e PC. Instale na Tela de Início e controle o celular da criança em tempo real.">
+  <meta name="theme-color" content="#0b1326">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lumi Pais">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/pais/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/pais-icon-192.png">
+  <style>
+    :root {
+      --bg: #040812;
+      --card: #0c162b;
+      --card-hi: #11203d;
+      --border: rgba(56, 189, 248, 0.28);
+      --border-sub: rgba(148, 163, 184, 0.18);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(120% 480px at 50% 0%, rgba(14, 165, 233, 0.18) 0%, rgba(4, 8, 18, 0) 100%), var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.5;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      background: rgba(12, 22, 43, 0.94);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand img { width: 40px; height: 40px; border-radius: 11px; }
+    .brand h1 { font-size: 1.12rem; font-weight: 900; color: #fff; line-height: 1.15; }
+    .brand span { font-size: 0.76rem; color: #6ee7b7; font-weight: 700; display: block; }
+    .link-site {
+      color: var(--cyan); text-decoration: none; font-size: 0.8rem; font-weight: 800;
+      border: 1px solid var(--border-sub); padding: 7px 11px; border-radius: 10px; background: #081020;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card) 0%, #081020 100%);
+      border: 1px solid var(--border-sub);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 36px -14px rgba(0, 0, 0, 0.7);
+    }
+    .card-ios {
+      background: linear-gradient(145deg, #0f2547 0%, #0a172e 100%);
+      border: 1.5px solid var(--cyan);
+    }
+    .selo {
+      align-self: flex-start;
+      font-size: 0.73rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .selo-verde {
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35);
+    }
+    h2 { font-size: 1.08rem; font-weight: 900; color: #fff; }
+    p { font-size: 0.88rem; color: var(--muted); }
+
+    .passos-pwa { list-style: none; display: grid; gap: 8px; }
+    .passos-pwa li {
+      background: rgba(4, 8, 18, 0.65); border: 1px solid var(--border-sub);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; color: #e2e8f0;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .passo-ic {
+      width: 28px; height: 28px; border-radius: 8px; background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan); font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 700; color: #e2e8f0; }
+    input[type="text"] {
+      font: inherit; font-size: 0.96rem; color: #fff; background: #050a15;
+      border: 1.5px solid #1e3a5f; border-radius: 12px; padding: 12px 13px; width: 100%;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--cyan); border-color: var(--cyan); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; cursor: pointer; text-decoration: none; font: inherit; font-weight: 800;
+      font-size: 0.95rem; padding: 13px 16px; border-radius: 13px; color: #fff; width: 100%;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 22px -6px rgba(2, 132, 199, 0.5);
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-verde {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 22px -6px rgba(16, 185, 129, 0.5);
+    }
+    .btn-fantasma {
+      background: #0b1528; color: #cbd5e1; border: 1px solid var(--border-sub); box-shadow: none;
+    }
+    .btn-peq { width: auto; padding: 8px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .lista-salvos { display: grid; gap: 9px; }
+    .item-salvo {
+      background: #071021; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 14px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .item-salvo b { display: block; font-size: 0.92rem; color: #fff; }
+    .item-salvo span { display: block; font-size: 0.76rem; color: var(--muted); word-break: break-all; }
+    .acoes-salvo { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-lixo {
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 10px; padding: 8px 10px; cursor: pointer; font-weight: 800;
+    }
+
+    /* MODO DEMONSTRAÇÃO INTERATIVO NO IPHONE */
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .demo-stat {
+      background: #060d1c; border: 1px solid var(--border-sub); border-radius: 13px;
+      padding: 11px; text-align: center;
+    }
+    .demo-stat strong { display: block; font-size: 1.35rem; color: var(--cyan); font-weight: 900; }
+    .demo-stat span { font-size: 0.76rem; color: var(--muted); }
+    .demo-botoes { display: grid; gap: 8px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%); background: #071326; border: 1px solid #34d399;
+      color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.7); z-index: 40; white-space: nowrap;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/static/icons/pais-icon-180.png" alt="Lumi Pais" width="40" height="40">
+        <div>
+          <h1>Lumi Pais</h1>
+          <span id="status-pwa">100% Gratuito &amp; Código Aberto</span>
+        </div>
+      </div>
+      <a class="link-site" href="/">Site Oficial</a>
+    </header>
+
+    <!-- BANNER DE INSTALAÇÃO PWA NO IPHONE / ANDROID -->
+    <section class="card card-ios" id="box-instalar-pwa">
+      <span class="selo">📲 Instalar Aplicativo no iPhone (PWA)</span>
+      <h2 id="titulo-instalar">Adicione o Lumi Pais à Tela de Início</h2>
+      <p id="desc-instalar">Tenha o ícone oficial do Lumi Pais em tela cheia no seu iPhone, sem precisar da App Store:</p>
+      <button type="button" class="btn btn-verde" id="btn-instalar-nativo" hidden>📲 Instalar Lumi Pais Agora</button>
+      <ol class="passos-pwa" id="passos-ios">
+        <li><span class="passo-ic">1</span><span>No <b>Safari</b> do iPhone, toque no botão <b>Compartilhar (⬆️)</b> na barra do navegador.</span></li>
+        <li><span class="passo-ic">2</span><span>Role para baixo e toque em <b>Adicionar à Tela de Início (➕)</b>.</span></li>
+        <li><span class="passo-ic">3</span><span>Toque em <b>Adicionar</b> no canto superior direito — o app <b>Lumi Pais</b> aparecerá junto aos seus aplicativos!</span></li>
+      </ol>
+    </section>
+
+    <!-- APARELHOS SALVOS -->
+    <section class="card" id="box-salvos" hidden>
+      <span class="selo selo-verde">⚡ Conexão Rápida</span>
+      <h2>Aparelhos da família salvos</h2>
+      <div class="lista-salvos" id="lista-salvos"></div>
+    </section>
+
+    <!-- CONECTAR AO CELULAR DA CRIANÇA -->
+    <section class="card">
+      <span class="selo">🔗 Conectar ao Lumi Kids</span>
+      <h2>Acessar o celular ou tablet da criança</h2>
+      <p>No celular Android da criança, abra <b>Painel dos Pais → App Lumi Pais</b> e veja o endereço de Wi-Fi (ex.: <code>192.168.0.15:8000</code>) ou o link remoto HTTPS:</p>
+      <form id="form-conectar" style="display:grid; gap:10px;">
+        <label>Nome para identificar (opcional)
+          <input type="text" id="inp-nome" placeholder="Ex.: Celular do Meu Filho">
+        </label>
+        <label>IP na Rede Wi-Fi ou Link Remoto HTTPS
+          <input type="text" id="inp-alvo" required placeholder="Ex.: 192.168.0.15:8000 ou https://..." autocapitalize="off" autocorrect="off" spellcheck="false">
+        </label>
+        <button type="submit" class="btn btn-verde">🚀 Salvar e Abrir Painel dos Pais</button>
+      </form>
+      <p style="font-size:0.78rem;">💡 <b>Dica iPhone no mesmo Wi-Fi:</b> ao abrir o painel pelo IP do celular da criança no Safari, você também pode tocar em <b>Compartilhar → Adicionar à Tela de Início</b> direto naquele endereço.</p>
+    </section>
+
+    <!-- MODO DEMONSTRAÇÃO INTERATIVO (PARA TESTAR NA HORA NO IPHONE) -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <span class="selo">👀 Prévia Interativa</span>
+          <h2 style="margin-top:6px;">Testar Painel no iPhone agora</h2>
+        </div>
+        <button type="button" class="btn btn-fantasma btn-peq" id="btn-toggle-demo">Abrir Demo</button>
+      </div>
+      <div id="area-demo" hidden style="display:grid; gap:12px; margin-top:4px;">
+        <div class="demo-grid">
+          <div class="demo-stat"><strong id="dm-livros">3</strong><span>📖 Livros Lidos Hoje</span></div>
+          <div class="demo-stat"><strong id="dm-tempo">15m</strong><span>🎬 Desenho Restante</span></div>
+          <div class="demo-stat"><strong id="dm-moedas" style="color:#fbbf24;">140</strong><span>🪙 Moedas no Pote</span></div>
+          <div class="demo-stat"><strong style="color:#4ade80;">100%</strong><span>🔋 Bateria do Aparelho</span></div>
+        </div>
+        <div class="demo-botoes">
+          <button type="button" class="btn btn-verde" data-demo="+15">🎁 +15 min de desenho</button>
+          <button type="button" class="btn" style="background:linear-gradient(180deg,#ef4444,#b91c1c);" data-demo="zerar">⛔ Acabar o desenho de hoje</button>
+          <button type="button" class="btn" style="background:linear-gradient(180deg,#f59e0b,#d97706); color:#091020;" data-demo="pausar">⏸️ Pausar a tela da criança</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const CHAVE = 'lumi_pais_aparelhos_v1';
+      let eventoInstalacao = null;
+      let minDemo = 15;
+
+      function aviso(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.hidden = false;
+        clearTimeout(aviso._t);
+        aviso._t = setTimeout(() => { t.hidden = true; }, 2600);
+      }
+
+      // Registra Service Worker oficial para instalação PWA no iOS 16.4+, Android e Desktop
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/pais/sw.js', { scope: '/' }).catch(() => {});
+      }
+
+      // Detecta se já está rodando instalado como App na Tela de Início do iPhone / Android
+      const instalado = (window.navigator && window.navigator.standalone === true)
+        || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (instalado) {
+        $('box-instalar-pwa').hidden = true;
+        $('status-pwa').textContent = 'App Instalado · 100% Gratuito';
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        eventoInstalacao = e;
+        $('btn-instalar-nativo').hidden = false;
+        $('passos-ios').hidden = true;
+      });
+
+      $('btn-instalar-nativo').addEventListener('click', async () => {
+        if (!eventoInstalacao) return;
+        eventoInstalacao.prompt();
+        try { await eventoInstalacao.userChoice; } catch (e) {}
+        eventoInstalacao = null;
+        $('btn-instalar-nativo').hidden = true;
+      });
+
+      function normalizarUrlPainel(bruto) {
+        let u = String(bruto || '').trim();
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) {
+          // Se digitou apenas o IP (ex.: 192.168.0.15), adiciona porta 8000 padrão do Lumi Kids
+          if (/^\d{1,3}(\.\d{1,3}){3}$/.test(u)) u += ':8000';
+          u = 'http://' + u;
+        }
+        u = u.replace(/\/+$/, '');
+        if (!/\/(pais|admin)(\?|$|\/)/i.test(u)) u += '/pais';
+        return u;
+      }
+
+      function lerSalvos() {
+        try { return JSON.parse(localStorage.getItem(CHAVE) || '[]') || []; }
+        catch (e) { return []; }
+      }
+
+      function gravarSalvos(lista) {
+        try { localStorage.setItem(CHAVE, JSON.stringify(lista.slice(0, 8))); } catch (e) {}
+      }
+
+      function renderizarSalvos() {
+        const lista = lerSalvos();
+        const box = $('box-salvos');
+        const cont = $('lista-salvos');
+        if (!lista.length) {
+          box.hidden = true;
+          return;
+        }
+        box.hidden = false;
+        cont.innerHTML = '';
+        lista.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'item-salvo';
+          const info = document.createElement('div');
+          const b = document.createElement('b');
+          b.textContent = item.nome || 'Celular da Criança';
+          const s = document.createElement('span');
+          s.textContent = item.url;
+          info.appendChild(b);
+          info.appendChild(s);
+
+          const acoes = document.createElement('div');
+          acoes.className = 'acoes-salvo';
+          const abrir = document.createElement('a');
+          abrir.className = 'btn btn-verde btn-peq';
+          abrir.href = item.url;
+          abrir.textContent = 'Abrir';
+          const rem = document.createElement('button');
+          rem.type = 'button';
+          rem.className = 'btn-lixo';
+          rem.textContent = '✕';
+          rem.setAttribute('aria-label', 'Remover aparelho');
+          rem.onclick = () => {
+            const nova = lerSalvos().filter((_, i) => i !== idx);
+            gravarSalvos(nova);
+            renderizarSalvos();
+          };
+          acoes.appendChild(abrir);
+          acoes.appendChild(rem);
+          div.appendChild(info);
+          div.appendChild(acoes);
+          cont.appendChild(div);
+        });
+      }
+
+      $('form-conectar').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const url = normalizarUrlPainel($('inp-alvo').value);
+        if (!url) return;
+        const nome = ($('inp-nome').value || '').trim() || 'Celular da Criança';
+        const lista = lerSalvos().filter(x => x.url !== url);
+        lista.unshift({ nome, url, ts: Date.now() });
+        gravarSalvos(lista);
+        renderizarSalvos();
+        aviso('Conectando ao Painel dos Pais…');
+        window.location.href = url;
+      });
+
+      // Suporte a pareamento direto via link/QR (?alvo=http://192.168.0.15:8000)
+      const params = new URLSearchParams(window.location.search || '');
+      const alvoQr = params.get('alvo');
+      if (alvoQr) {
+        $('inp-alvo').value = alvoQr;
+      }
+
+      $('btn-toggle-demo').addEventListener('click', () => {
+        const area = $('area-demo');
+        area.hidden = !area.hidden;
+        $('btn-toggle-demo').textContent = area.hidden ? 'Abrir Demo' : 'Fechar Demo';
+      });
+
+      document.querySelectorAll('[data-demo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const acao = btn.dataset.demo;
+          if (acao === '+15') {
+            minDemo += 15;
+            $('dm-tempo').textContent = minDemo + 'm';
+            aviso('✅ +15 min enviados (Modo Demonstração)');
+          } else if (acao === 'zerar') {
+            minDemo = 0;
+            $('dm-tempo').textContent = '0m';
+            aviso('⛔ Tempo de desenho encerrado (Demo)');
+          } else if (acao === 'pausar') {
+            aviso('⏸️ Tela pausada remotamente (Demo)');
+          }
+        });
+      });
+
+      renderizarSalvos();
+    })();
+  </script>
+</body>
+</html>

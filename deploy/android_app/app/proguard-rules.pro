@@ -16,11 +16,5 @@
 }
 -keep class br.com.jarviskids.os.AndroidBridge { *; }
 
-# Componentes declarados no AndroidManifest.xml
--keep class br.com.jarviskids.os.MainActivity { *; }
--keep class br.com.jarviskids.os.PinLockActivity { *; }
--keep class br.com.jarviskids.os.JarvisDeviceAdminReceiver { *; }
--keep class br.com.jarviskids.os.LumiKioskAccessibilityService { *; }
--keep class br.com.jarviskids.os.CinemaService { *; }
--keep class br.com.jarviskids.os.AppLockMonitorService { *; }
--keep class br.com.jarviskids.os.BootReceiver { *; }
+# Componentes e helpers internos do Lumi Kids OS (open-source: preserva todas as classes do app)
+-keep class br.com.jarviskids.os.** { *; }

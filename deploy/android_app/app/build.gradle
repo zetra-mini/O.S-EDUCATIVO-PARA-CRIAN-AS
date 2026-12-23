@@ -15,7 +15,7 @@ android {
         applicationId "br.com.lumikids.kids"
         minSdk 24
         targetSdk 36
-        versionCode 61403
+        versionCode 61500
         versionName resolvedVersionName
 
         ndk {
@@ -37,6 +37,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (chave && file(chave).exists()) {
+                signingConfig signingConfigs.play
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

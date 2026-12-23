@@ -51,8 +51,14 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
     export ANDROID_HOME="$SDK_DIR"
     export ANDROID_SDK_ROOT="$SDK_DIR"
     export CHAQUOPY_PYTHON="${CHAQUOPY_PYTHON:-$(command -v python3)}"
-    gradle --no-daemon assembleDebug
-    BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
+        echo "🔑 Assinando APK com chave permanente oficial (permite atualizar por cima sem desinstalar)..."
+        gradle --no-daemon assembleRelease
+        BUILT_APK="$DIR/app/build/outputs/apk/release/app-release.apk"
+    else
+        gradle --no-daemon assembleDebug
+        BUILT_APK="$DIR/app/build/outputs/apk/debug/app-debug.apk"
+    fi
     if [ -f "$BUILT_APK" ]; then
         cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
         echo "✅ APK Android Chaquopy gerado e assinado com sucesso: $ROOT_DIR/$OUTPUT_APK"
