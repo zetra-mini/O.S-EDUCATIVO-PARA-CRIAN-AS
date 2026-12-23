@@ -274,6 +274,7 @@ public class MainActivity extends Activity {
         if (androidBridge != null) {
             androidBridge.onResume();
         }
+        BrilhoTela.telaAbriu(this);
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.resetarSeRetornouDeManutencao();
         AppLockMonitorService.garantirEstado(getApplicationContext());
@@ -308,6 +309,7 @@ public class MainActivity extends Activity {
             boolean eraApp = CinemaService.MODO_APP.equals(CinemaService.getModoAtual());
             String pkg = CinemaService.getPacoteAtual();
             if (pkg != null && !pkg.isEmpty()) pkgParaEncerrar = pkg;
+            CinemaService.registrarSaidaAntesDoFim(this);
             CinemaService.parar(this);
             if (evento == null) {
                 evento = eraApp ? ("app_voltou:" + (pkg != null ? pkg : "")) : "voltou";
@@ -364,6 +366,11 @@ public class MainActivity extends Activity {
                     | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         }
         chamadaSobreBloqueio = true;
+        // tela já aberta: confere a chamada agora, sem esperar a próxima consulta da página
+        if (webView != null) {
+            webView.post(() -> webView.evaluateJavascript(
+                    "window.KidFamilia && window.KidFamilia.verificarChamada && window.KidFamilia.verificarChamada()", null));
+        }
     }
 
     private boolean chamadaSobreBloqueio = false;
@@ -644,6 +651,49 @@ public class MainActivity extends Activity {
             }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    /**
+     * Um link do Painel dos Pais para fora (WhatsApp, página da chave da IA, loja) abre no app certo
+     * do celular. Antes o site tomava o lugar do Lumi e o WhatsApp nem abria.
+     * Só vale enquanto a tela principal é uma página do próprio Lumi.
+     */
+    void abrirForaDoLumi(String url) {
+        String atual = webView == null ? null : webView.getUrl();
+        if (atual == null || url == null) return;
+        Uri pagina = Uri.parse(atual);
+        String host = pagina.getHost();
+        if (!("127.0.0.1".equals(host) || "localhost".equals(host) || atual.startsWith("file:///android_asset/"))) return;
+        Uri destino = Uri.parse(url);
+        String esquema = destino.getScheme() == null ? "" : destino.getScheme().toLowerCase(Locale.ROOT);
+        if (!(esquema.equals("http") || esquema.equals("https") || esquema.equals("whatsapp")
+                || esquema.equals("mailto") || esquema.equals("tel") || esquema.equals("market"))) return;
+
+        // No Modo Empresarial o Android não deixa abrir outros apps (e não avisa): aí o link é copiado
+        ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        boolean presa = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && am != null
+                && am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
+        if (!presa) {
+            try {
+                // o outro app fica liberado só até os pais voltarem para o Lumi (no máximo 3 minutos)
+                AppLockMonitorService.liberarTemporariamente(3L * 60L * 1000L);
+                AppLockMonitorService.marcarUsoEmManutencao();
+                startActivity(new Intent(Intent.ACTION_VIEW, destino).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            } catch (Exception e) {
+                AppLockMonitorService.travarAgora();
+            }
+        }
+        try {
+            android.content.ClipboardManager area =
+                    (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            area.setPrimaryClip(android.content.ClipData.newPlainText("Lumi", url));
+        } catch (Exception ignored) {
+        }
+        Toast.makeText(this, Idioma.t(this,
+                "Não deu para abrir outro app por aqui. O link foi copiado.",
+                "Another app can't be opened from here. The link was copied.",
+                "No se puede abrir otra app desde aquí. El enlace se copió."), Toast.LENGTH_LONG).show();
     }
 
     private void configurarWebView() {

@@ -416,9 +416,10 @@ class CloudflareTunnelManager:
             time.sleep(15)
 
     def religar_se_estava_ligado(self):
-        """Na abertura do servidor: se os pais deixaram o domínio ligado, liga de novo (em segundo plano)."""
+        """Na abertura do servidor: se os pais deixaram o domínio ligado, liga de novo (em segundo plano).
+        Ao ligar o celular o Wi-Fi ainda pode não ter conectado, então quem liga é a vigia, que insiste."""
         if self.state.get("desejado") and self.state.get("modo") == "dominio" and self.state.get("tunnel_token"):
-            threading.Thread(target=self.iniciar_tunnel_dominio, name="LumiTunelReligar", daemon=True).start()
+            self._garantir_vigia()
 
     # ======================================================================
     # MODO 1: LINK GRÁTIS (trycloudflare.com)

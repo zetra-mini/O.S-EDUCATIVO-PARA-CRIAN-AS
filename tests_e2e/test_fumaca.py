@@ -469,3 +469,122 @@ def test_15_backup_no_lumi_pais_grava_ou_avisa(servidor, navegador):
     assert "✅ Backup salvo em Downloads/" in pg.evaluate("document.getElementById('adm-backup-status').textContent")
     assert pg.evaluate("window._bk[1]") > 500
     pg.close()
+
+
+_TOPO = """() => {
+  const ver = s => { const e = document.querySelector(s); if (!e) return false;
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0; };
+  const b = document.getElementById('kid-bateria').getBoundingClientRect();
+  return { moedas: ver('#top-coins-badge'), recados: ver('#kid-familia-btn'),
+           bateriaNoMeio: Math.abs((b.left + b.right) / 2 - innerWidth / 2) <= 3 };
+}"""
+_CABECALHO = """() => {
+  const h = document.querySelector('#kid-familia .kf-topo').getBoundingClientRect();
+  const s = document.querySelector('#kid-familia .kf-voltar').getBoundingClientRect();
+  return { inteira: s.top >= h.top && s.bottom <= h.bottom && s.left >= 0, redonda: Math.abs(s.width - s.height) <= 1,
+           x: document.querySelectorAll('#kid-familia .kf-fechar').length };
+}"""
+
+
+def test_16_familia_desligada_de_fabrica_e_so_os_pais_ligam(servidor, navegador):
+    """De fábrica: moedas no topo, nada de 💌, parente vê "desligado". Ligou no Painel: 💌 no lugar das moedas.
+    A criança atende a chamada sem nunca ver pergunta de câmera/microfone."""
+    # sem o service worker: ele responderia /api/familia/chamada antes da chamada simulada abaixo
+    ctx = navegador.new_context(viewport={"width": 393, "height": 851}, service_workers="block")
+    ctx.add_init_script("""window.__pedidos = []; if (navigator.mediaDevices) {
+      const o = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = c => { window.__pedidos.push(JSON.stringify(c)); return o(c); }; }""")
+    pg = ctx.new_page()
+    pg.erros = []
+    pg.on("pageerror", lambda e: pg.erros.append(str(e)))
+    pg.goto(servidor + "/")
+    pg.wait_for_function("window.KidFamilia && document.getElementById('kid-familia-btn')", timeout=15000)
+    pg.add_style_tag(content=ESCONDER + "#routine-alarm-modal{display:none!important}")
+    pg.evaluate("window.LumiBoasVindas && LumiBoasVindas.fechar()")
+    atualizar = "KidFamilia.atualizar()"
+    pg.evaluate(atualizar)
+    assert pg.evaluate(_TOPO) == {"moedas": True, "recados": False, "bateriaNoMeio": True}
+
+    parente = navegador.new_page(viewport={"width": 390, "height": 844})
+    parente.goto(servidor + "/familia")
+    parente.wait_for_selector("#tela-desligado:not(.escondido)", timeout=8000)
+    parente.close()
+
+    assert _api(servidor, "/api/admin/familia/recados", {"ligados": True})["chave"]
+    pg.evaluate(atualizar)
+    assert pg.evaluate(_TOPO) == {"moedas": False, "recados": True, "bateriaNoMeio": True}
+    pg.click("#kid-familia-btn")
+    assert pg.evaluate(_CABECALHO) == {"inteira": True, "redonda": True, "x": 0}
+    pg.click("#kid-familia .kf-voltar")
+    assert pg.locator("#kid-familia.aberta").count() == 0
+
+    # mesma página no netbook (o topo antigo do HUD cortava a seta)
+    netbook = navegador.new_page(viewport={"width": 1024, "height": 600})
+    netbook.goto(servidor + "/")
+    netbook.wait_for_function("window.KidFamilia", timeout=15000)
+    netbook.evaluate("KidFamilia.abrir()")
+    netbook.wait_for_timeout(400)
+    assert netbook.evaluate(_CABECALHO) == {"inteira": True, "redonda": True, "x": 0}
+    netbook.close()
+
+    # chamada de vídeo chegando num aparelho em que os pais ainda não liberaram câmera e microfone
+    assert _api(servidor, "/api/admin/familia/chamadas", {"ligadas": True})["chamadas_ligadas"] is True
+    oferta = pg.evaluate("""async () => { const c = new RTCPeerConnection(); c.addTransceiver('audio'); c.addTransceiver('video');
+      const o = await c.createOffer(); await c.setLocalDescription(o); return o.sdp; }""")
+    atendida = []
+    pg.route("**/api/familia/chamada", lambda r: r.fulfill(json={"ok": True, "chamada": {"id": "t1", "nome": "Vovó Maria",
+             "emoji": "👵", "tipo": "video", "oferta": oferta, "estado": "em_andamento" if atendida else "tocando"}}))
+    pg.route("**/api/familia/chamada/atender", lambda r: (atendida.append(r.request.post_data_json), r.fulfill(json={"ok": True})))
+    pg.evaluate("KidFamilia.verificarChamada()")
+    pg.wait_for_selector("#lumi-chamada.tocando", timeout=8000)
+    pg.click("#lumi-chamada .lc-sim", force=True)
+    for _ in range(60):
+        if atendida:
+            break
+        pg.wait_for_timeout(200)
+    assert atendida and atendida[0]["sem_camera"] is True and atendida[0]["sem_microfone"] is True
+    assert pg.evaluate("window.__pedidos") == [], "a tela da criança pediu câmera/microfone"
+    pg.click("#lumi-chamada .lc-nao", force=True)
+    pg.unroute("**/api/familia/chamada")
+    pg.unroute("**/api/familia/chamada/atender")
+
+    # desligou: as moedas voltam; recado dos próprios pais aparece no 💌 até a criança abrir
+    _api(servidor, "/api/admin/familia/recados", {"ligados": False})
+    pg.evaluate(atualizar)
+    assert pg.evaluate(_TOPO) == {"moedas": True, "recados": False, "bateriaNoMeio": True}
+    _api(servidor, "/api/admin/mensagem/enviar", {"remetente": "Papai", "tipo": "texto", "texto": "Te amo!"})
+    pg.evaluate(atualizar)
+    assert pg.evaluate(_TOPO)["recados"] is True
+    pg.click("#kid-familia-btn")
+    pg.click("#kid-familia .kf-pessoa")
+    pg.wait_for_timeout(800)
+    pg.evaluate(atualizar)
+    assert pg.evaluate(_TOPO) == {"moedas": True, "recados": False, "bateriaNoMeio": True}
+    assert pg.erros == [], pg.erros[:5]
+    ctx.close()
+
+
+def test_17_olhos_da_lumi_viram_para_o_toque(servidor, navegador):
+    """Tocou em qualquer lugar da tela: os olhos viram para lá e ficam assim até o próximo toque."""
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important} .pou-pupil{transition:none!important}")
+    olhar = """() => ['left', 'right'].map(l => {
+      const m = new DOMMatrix(getComputedStyle(document.getElementById('pou-pupil-' + l)).transform);
+      return [Math.sign(Math.round(m.e)), Math.sign(Math.round(m.f))]; })"""
+    tocar = """([x, y]) => { (document.elementFromPoint(x, y) || document.body).dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y, isPrimary: true })); }"""
+    olho = pg.evaluate("(() => { const r = document.getElementById('robot-eye-left').getBoundingClientRect(); return r.top + r.height / 2; })()")
+    for ponto, espera in [((2, 5), [-1, -1]), ((410, 5), [1, -1]), ((2, olho), [-1, 0]), ((410, olho), [1, 0]), ((410, 850), [1, 1])]:
+        pg.evaluate(tocar, list(ponto))
+        assert pg.evaluate(olhar) == [espera, espera], ponto
+    # passar o dedo/mouse sem tocar não mexe; o olhar fica onde estava
+    pg.mouse.move(5, 5)
+    pg.mouse.move(60, 300)
+    assert pg.evaluate(olhar) == [[1, 1], [1, 1]]
+    # toque de verdade na própria Lumi: olhos de carinho no lugar dos abertos e, depois, olhando para o dedo
+    pg.evaluate("document.getElementById('pou-mascot').click()")
+    assert pg.evaluate("getComputedStyle(document.getElementById('robot-eye-left')).visibility") == "hidden"
+    pg.wait_for_function("getComputedStyle(document.getElementById('robot-eye-left')).visibility === 'visible'", timeout=8000)
+    assert pg.evaluate(olhar) == [[1, 1], [1, 1]]
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()

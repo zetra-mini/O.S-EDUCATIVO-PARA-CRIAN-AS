@@ -448,3 +448,580 @@ Só passa a página depois que a Lumi terminar de ler (não dá para pular a his
 📄 Política de privacidade|📄 Privacy policy|📄 Política de privacidad
 🗑️ Apagar todos os dados|🗑️ Delete all data|🗑️ Borrar todos los datos
 O Lumi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.|Lumi has no sign-up or account: everything stays on this device. Read what is stored and where each thing goes.|Lumi no tiene registro ni cuenta: todo queda guardado en este dispositivo. Lee qué se guarda y adónde va cada cosa.
+# ---------------- Painel dos Pais em cara de aplicativo (6.18) ----------------
+Só para adultos. Responda a conta ou digite o PIN dos pais:|For adults only. Solve the sum or type the parents' PIN:|Solo para adultos. Resuelvan la cuenta o escriban el PIN de los padres:
+🔒 Conexão protegida|🔒 Protected connection|🔒 Conexión protegida
+Quanto é {n0} × {n1}?|What is {n0} × {n1}?|¿Cuánto es {n0} × {n1}?
+PIN de fábrica: {n0}|Factory PIN: {n0}|PIN de fábrica: {n0}
+Como usar esta tela|How to use this screen|Cómo usar esta pantalla
+📲 Deixe o painel em tela cheia|📲 Make the panel full screen|📲 Pon el panel en pantalla completa
+Instale como aplicativo: ganha um ícone na tela do celular e avisos.|Install it as an app: you get an icon on your phone and notifications.|Instálalo como aplicación: tendrás un icono en el teléfono y avisos.
+Compras na loja, recados, tentativas de abrir as Configurações e fim do tempo aparecem aqui.|Shop purchases, messages, attempts to open Settings and time running out show up here.|Las compras de la tienda, los mensajes, los intentos de abrir Ajustes y el fin del tiempo aparecen aquí.
+🔔 Receber avisos|🔔 Get notifications|🔔 Recibir avisos
+✔ Marcar como lidos|✔ Mark as read|✔ Marcar como leídos
+Nenhum alerta por enquanto.|No alerts for now.|Ningún aviso por ahora.
+📲 Instalar no celular|📲 Install on the phone|📲 Instalar en el teléfono
+No iPhone ou iPad (Safari)|On iPhone or iPad (Safari)|En iPhone o iPad (Safari)
+, na barra de baixo.|, in the bottom bar.|, en la barra de abajo.
+e depois em|and then|y después en
+que apareceu e, no sino 🔔, ligue os avisos.|that appeared and, on the bell 🔔, turn notifications on.|que apareció y, en la campana 🔔, activen los avisos.
+No Android (Chrome)|On Android (Chrome)|En Android (Chrome)
+Toque nos três pontinhos|Tap the three dots|Toca los tres puntitos
+, em cima.|, at the top.|, arriba.
+Instalar app|Install app|Instalar aplicación
+Adicionar à tela inicial|Add to home screen|Añadir a la pantalla de inicio
+Outro jeito no iPhone: baixar o atalho pronto|Another way on iPhone: download the ready-made shortcut|Otra forma en iPhone: descargar el acceso directo listo
+Baixe o arquivo e depois abra|Download the file and then open|Descarga el archivo y después abre
+Ajustes › Perfil Baixado › Instalar|Settings › Downloaded Profile › Install|Ajustes › Perfil descargado › Instalar
+🍎 Baixar para iPhone / iPad|🍎 Download for iPhone / iPad|🍎 Descargar para iPhone / iPad
+Mais telas do painel|More panel screens|Más pantallas del panel
+Tarefas que valem moedas|Tasks that are worth coins|Tareas que valen monedas
+Desenhos, jogos e aplicativos|Cartoons, games and apps|Dibujos, juegos y aplicaciones
+Desenhos que a criança mandou|Drawings the child sent|Dibujos que envió el niño
+Livros da estante e histórias novas|Books on the shelf and new stories|Libros del estante y cuentos nuevos
+Nome, voz, mascote e cidade|Name, voice, mascot and city|Nombre, voz, mascota y ciudad
+Quem responde as perguntas da criança|Who answers the child's questions|Quién responde las preguntas del niño
+Usar o painel do seu celular|Use the panel on your phone|Usar el panel en su teléfono
+Segurança e dados|Security and data|Seguridad y datos
+PIN, cópia dos dados e privacidade|PIN, data copy and privacy|PIN, copia de datos y privacidad
+Quando algo não funcionar|When something doesn't work|Cuando algo no funciona
+Deixar em tela cheia|Make it full screen|Ponerlo en pantalla completa
+Instalar o painel como aplicativo|Install the panel as an app|Instalar el panel como aplicación
+Sair do painel|Leave the panel|Salir del panel
+Trava e pede o PIN de novo|Locks and asks for the PIN again|Bloquea y vuelve a pedir el PIN
+Telas principais|Main screens|Pantallas principales
+🔒 Segurança e dados|🔒 Security and data|🔒 Seguridad y datos
+Como usar: 📊 Hoje|How to use: 📊 Today|Cómo usar: 📊 Hoy
+moedas no pote|coins in the jar|monedas en el bote
+palavras faladas|words spoken|palabras dichas
+Como usar: ⚡ Ações rápidas|How to use: ⚡ Quick actions|Cómo usar: ⚡ Acciones rápidas
+Como usar: 💌 Mandar recado|How to use: 💌 Send a message|Cómo usar: 💌 Enviar un mensaje
+Quem está mandando|Who is sending|Quién lo envía
+👨 Papai|👨 Dad|👨 Papá
+👩 Mamãe|👩 Mom|👩 Mamá
+Enviar recado|Send message|Enviar mensaje
+🎙️ Gravar a voz|🎙️ Record your voice|🎙️ Grabar la voz
+Ouça antes de enviar:|Listen before sending:|Escucha antes de enviar:
+Ou escolha um áudio pronto (WhatsApp, gravador)|Or choose a ready audio (WhatsApp, recorder)|O elige un audio listo (WhatsApp, grabadora)
+Escreva algo junto (se quiser)|Write something too (optional)|Escribe algo también (si quieres)
+Enviar áudio|Send audio|Enviar audio
+📹 Gravar um vídeo|📹 Record a video|📹 Grabar un video
+Assista antes de enviar:|Watch before sending:|Mira antes de enviar:
+Ou escolha um vídeo pronto (até {n0} MB)|Or choose a ready video (up to {n0} MB)|O elige un video listo (hasta {n0} MB)
+Enviar vídeo|Send video|Enviar video
+Últimos recados|Latest messages|Últimos mensajes
+Texto · {n0}|Text · {n0}|Texto · {n0}
+Visto {n0}|Seen {n0}|Visto {n0}
+⏰ Chamar a criança|⏰ Call the child|⏰ Llamar al niño
+Como usar: ⏰ Chamar a criança|How to use: ⏰ Call the child|Cómo usar: ⏰ Llamar al niño
+Toca um alarme no aparelho da criança e Lumi chama em voz alta.|An alarm rings on the child's device and Lumi calls out loud.|Suena una alarma en el aparato del niño y Lumi lo llama en voz alta.
+Guardar os brinquedos|Put the toys away|Guardar los juguetes
+Hora de comer|Time to eat|Hora de comer
+Hora de dormir|Bedtime|Hora de dormir
+Ou diga do seu jeito|Or say it your way|O dilo a tu manera
+Ex.: Vem tomar o leitinho!|E.g.: Come drink your milk!|Ej.: ¡Ven a tomar la leche!
+📢 Chamar agora|📢 Call now|📢 Llamar ahora
+Como usar: 👪 Família de longe|How to use: 👪 Family far away|Cómo usar: 👪 Familia lejos
+Vem|Go to|Ve a
+. Se vocês quiserem, os parentes mandam recados e podem ligar. Só eles ligam: o celular da criança toca e ela atende.|. If you want, relatives can send messages and call. Only they call: the child's phone rings and the child answers.|. Si quieren, los familiares envían mensajes y pueden llamar. Solo ellos llaman: el teléfono del niño suena y el niño contesta.
+💌 Recados da família|💌 Family messages|💌 Mensajes de la familia
+📞 Chamadas de voz e vídeo|📞 Voice and video calls|📞 Llamadas de voz y video
+Convite para os parentes|Invitation for relatives|Invitación para los familiares
+Chave de acesso|Access key|Clave de acceso
+⛔ Fechar a entrada|⛔ Close the entrance|⛔ Cerrar la entrada
+Com uma chave nova, quem já entrou continua; a antiga para de valer para gente nova.|With a new key, those already in stay; the old one stops working for new people.|Con una clave nueva, quien ya entró sigue; la antigua deja de servir para gente nueva.
+Para as chamadas funcionarem|For calls to work|Para que las llamadas funcionen
+🌐 Chamadas pela internet do chip|🌐 Calls over mobile data|🌐 Llamadas con datos móviles
+Como ligar a ponte (passo a passo)|How to turn on the bridge (step by step)|Cómo activar el puente (paso a paso)
+com a mesma conta do domínio.|with the same account as the domain.|con la misma cuenta del dominio.
+No menu, abra|In the menu, open|En el menú, abre
+Realtime|Realtime|Realtime
+TURN Server|TURN Server|TURN Server
+Crie uma chave (pode chamar de|Create a key (you can call it|Crea una clave (puedes llamarla
+A Cloudflare mostra um|Cloudflare shows a|Cloudflare muestra un
+segredo|secret|secreto
+. Copie os dois e cole aqui embaixo. O segredo só aparece uma vez.|. Copy both and paste them below. The secret only shows once.|. Copia los dos y pégalos aquí abajo. El secreto solo aparece una vez.
+Salvar e testar|Save and test|Guardar y probar
+É grátis até {n0} GB; depois a Cloudflare cobra US$ {n1} por GB. Uma chamada de vídeo de {n2} minutos pela ponte gasta menos de meio GB. Se a Cloudflare pedir um cartão, é só para cobrar o que passar do grátis.|It's free up to {n0} GB; after that Cloudflare charges US$ {n1} per GB. A {n2}-minute video call through the bridge uses less than half a GB. If Cloudflare asks for a card, it's only to charge what goes beyond the free part.|Es gratis hasta {n0} GB; después Cloudflare cobra US$ {n1} por GB. Una videollamada de {n2} minutos por el puente gasta menos de medio GB. Si Cloudflare pide una tarjeta, es solo para cobrar lo que pase de lo gratis.
+💾 Salvar e testar|💾 Save and test|💾 Guardar y probar
+🔄 Testar de novo|🔄 Test again|🔄 Probar de nuevo
+🗑️ Tirar a chave|🗑️ Remove the key|🗑️ Quitar la clave
+Como usar: 🕒 O que a criança fez hoje|How to use: 🕒 What the child did today|Cómo usar: 🕒 Lo que hizo el niño hoy
+Criou uma nova obra de arte na Lousa Neon!|Created a new artwork on the Neon Board!|¡Creó una nueva obra en la Pizarra de Neón!
++{n0} moedas de ouro adicionadas ao pote!|+{n0} gold coins added to the jar!|¡+{n0} monedas de oro al bote!
+📈 Hábitos de hoje|📈 Today's habits|📈 Hábitos de hoy
+Como usar: 📈 Hábitos de hoje|How to use: 📈 Today's habits|Cómo usar: 📈 Hábitos de hoy
+Falar com a criança|Talk to the child|Hablar con el niño
+O último já foi visto ({n0})|The last one was already seen ({n0})|El último ya fue visto ({n0})
+Chamar a criança|Call the child|Llamar al niño
+Escovar os dentes, almoçar, dormir...|Brush teeth, have lunch, sleep...|Cepillarse, almorzar, dormir...
+Recados e chamadas dos parentes|Messages and calls from relatives|Mensajes y llamadas de los familiares
+Acompanhar|Follow along|Acompañar
+Hábitos de hoje|Today's habits|Hábitos de hoy
+Missões, livros e fala de hoje|Missions, books and speech today|Misiones, libros y habla de hoy
+Quem responde quando a criança conversa.|Who answers when the child talks.|Quién responde cuando el niño conversa.
+🧠 Quem responde as perguntas|🧠 Who answers the questions|🧠 Quién responde las preguntas
+Como usar: 🧠 Quem responde as perguntas|How to use: 🧠 Who answers the questions|Cómo usar: 🧠 Quién responde las preguntas
+Em uso agora:|In use now:|En uso ahora:
+IA do próprio celular|The phone's own AI|IA del propio teléfono
+Grátis. Funciona até sem internet, com respostas mais simples.|Free. Works even without internet, with simpler answers.|Gratis. Funciona hasta sin internet, con respuestas más simples.
+Em uso|In use|En uso
+Conversa melhor. Precisa de internet e de uma chave grátis.|Talks better. Needs internet and a free key.|Conversa mejor. Necesita internet y una clave gratis.
+Responde bem rápido. Precisa de internet e de uma chave grátis.|Answers very fast. Needs internet and a free key.|Responde muy rápido. Necesita internet y una clave gratis.
+Precisa de internet e de uma chave paga.|Needs internet and a paid key.|Necesita internet y una clave de pago.
+Um computador da casa|A computer at home|Una computadora de la casa
+Para quem já usa o programa Ollama.|For those who already use the Ollama program.|Para quien ya usa el programa Ollama.
+Para quem já usa este programa no computador.|For those who already use this program on the computer.|Para quien ya usa este programa en la computadora.
+🔒 Permitir IA da internet|🔒 Allow internet AI|🔒 Permitir IA de internet
+As perguntas da criança vão para a empresa escolhida, sem o nome dela. Desligado, só a IA do celular responde.|The child's questions go to the chosen company, without the child's name. When off, only the phone's AI answers.|Las preguntas del niño van a la empresa elegida, sin su nombre. Apagado, solo responde la IA del teléfono.
+⚙️ Ajustes da IA|⚙️ AI settings|⚙️ Ajustes de la IA
+Como usar: ⚙️ Ajustes da IA|How to use: ⚙️ AI settings|Cómo usar: ⚙️ Ajustes de la IA
+Usar esta IA|Use this AI|Usar esta IA
+🚩 Respostas de Lumi|🚩 Lumi's answers|🚩 Respuestas de Lumi
+Como usar: 🚩 Respostas de Lumi|How to use: 🚩 Lumi's answers|Cómo usar: 🚩 Respuestas de Lumi
+Se alguma resposta for ofensiva, assustadora ou errada para a idade, toque em Denunciar. Vai para quem faz o Lumi só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.|If an answer is offensive, scary or wrong for the age, tap Report. Only the answer text and the reason go to the makers of Lumi, never the child's name or what was said by the child.|Si alguna respuesta es ofensiva, da miedo o no es apropiada para la edad, toquen Denunciar. A quien hace Lumi solo le llega el texto de la respuesta y el motivo, nunca el nombre del niño ni lo que dijo.
+🔄 Ver as últimas respostas|🔄 See the latest answers|🔄 Ver las últimas respuestas
+Respostas de Lumi|Lumi's answers|Respuestas de Lumi
+Veja e denuncie uma resposta ruim|See and report a bad answer|Ver y denunciar una respuesta mala
+Nome, voz, bichinho, cores e cidade.|Name, voice, pet, colors and city.|Nombre, voz, mascota, colores y ciudad.
+🧒 Nome, idade e idioma|🧒 Name, age and language|🧒 Nombre, edad e idioma
+Como usar: 🧒 Nome, idade e idioma|How to use: 🧒 Name, age and language|Cómo usar: 🧒 Nombre, edad e idioma
+Como Lumi deve chamar|What Lumi should call the child|Cómo debe llamarlo Lumi
+Idioma do Lumi e deste painel|Language of Lumi and this panel|Idioma de Lumi y de este panel
+🔊 Voz do Lumi|🔊 Lumi's voice|🔊 Voz de Lumi
+Como usar: 🔊 Voz do Lumi|How to use: 🔊 Lumi's voice|Cómo usar: 🔊 Voz de Lumi
+Quem fala|Who speaks|Quién habla
+Antonio: alegre e amigo|Antonio: cheerful and friendly|Antonio: alegre y amigable
+Thalita: animada e carinhosa|Thalita: lively and sweet|Thalita: animada y cariñosa
+Francisca: doce e calma|Francisca: gentle and calm|Francisca: dulce y tranquila
+Fábio: jovem e divertido|Fábio: young and fun|Fábio: joven y divertido
+Letícia: clara e meiga|Letícia: clear and tender|Letícia: clara y tierna
+Puck: brincalhão|Puck: playful|Puck: juguetón
+Sulafat: acolhedora|Sulafat: welcoming|Sulafat: acogedora
+Charon: professor|Charon: teacher|Charon: profesor
+Fenrir: herói|Fenrir: hero|Fenrir: héroe
+Aoede: contadora de histórias|Aoede: storyteller|Aoede: cuentacuentos
+Kore: tranquila|Kore: calm|Kore: tranquila
+▶️ Ouvir esta voz|▶️ Hear this voice|▶️ Escuchar esta voz
+⚡ Responder mais rápido|⚡ Answer faster|⚡ Responder más rápido
+Usa a voz que já vem no celular, sem esperar a internet. É menos natural.|Uses the voice that comes with the phone, without waiting for the internet. It sounds less natural.|Usa la voz que ya trae el teléfono, sin esperar internet. Suena menos natural.
+🐾 Bichinho e cores|🐾 Pet and colors|🐾 Mascota y colores
+Como usar: 🐾 Bichinho e cores|How to use: 🐾 Pet and colors|Cómo usar: 🐾 Mascota y colores
+Bichinho|Pet|Mascota
+Muda na hora no aparelho da criança.|Changes right away on the child's device.|Cambia al instante en el aparato del niño.
+📍 Onde a criança mora|📍 Where the child lives|📍 Dónde vive el niño
+Como usar: 📍 Onde a criança mora|How to use: 📍 Where the child lives|Cómo usar: 📍 Dónde vive el niño
+Lumi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.|Lumi uses it to tell today's weather and teach the names of the city, state and country.|Lumi lo usa para decir el tiempo de hoy y enseñar el nombre de la ciudad, del estado y del país.
+Ex.: Curitiba|E.g.: Curitiba|Ej.: Curitiba
+Ex.: Paraná|E.g.: Paraná|Ej.: Paraná
+Ex.: Brasil|E.g.: Brazil|Ej.: Brasil
+Nome, idade e idioma|Name, age and language|Nombre, edad e idioma
+Como Lumi chama a criança|What Lumi calls the child|Cómo llama Lumi al niño
+Onde a criança mora|Where the child lives|Dónde vive el niño
+Para a previsão do tempo|For the weather forecast|Para el pronóstico del tiempo
+Bichinho e cores|Pet and colors|Mascota y colores
+Robô, gatinho, dinossauro ou unicórnio|Robot, kitten, dinosaur or unicorn|Robot, gatito, dinosaurio o unicornio
+Voz do Lumi|Lumi's voice|Voz de Lumi
+Escolha quem fala|Choose who speaks|Elige quién habla
+⏱️ Desenho hoje|⏱️ Cartoons today|⏱️ Dibujos de hoy
+Como usar: ⏱️ Desenho hoje|How to use: ⏱️ Cartoons today|Cómo usar: ⏱️ Dibujos de hoy
+🚫 Acabar agora|🚫 End now|🚫 Terminar ahora
+Como usar: 🎬 Desenhos|How to use: 🎬 Cartoons|Cómo usar: 🎬 Dibujos
+Onde a criança assiste|Where the child watches|Dónde ve el niño
+⚠️ Com os dois desligados, a criança não consegue assistir desenho.|⚠️ With both off, the child can't watch cartoons.|⚠️ Con los dos apagados, el niño no puede ver dibujos.
+Com os dois ligados|With both on|Con los dos encendidos
+A criança escolhe e pode trocar|The child chooses and can switch|El niño elige y puede cambiar
+Metade do tempo em cada um|Half the time on each|Mitad del tiempo en cada uno
+Um de cada vez: hoje um, depois o outro|One at a time: one today, the other next|Uno cada vez: hoy uno, después el otro
+Quando e quanto|When and how long|Cuándo y cuánto
+Começa às|Starts at|Empieza a las
+Termina às|Ends at|Termina a las
+Minutos por dia|Minutes per day|Minutos por día
+Menos {n0}|{n0} less|{n0} menos
+Mais {n0}|{n0} more|{n0} más
+Ler antes de assistir|Read before watching|Leer antes de ver
+📚 O desenho só abre depois da leitura|📚 Cartoons only open after reading|📚 Los dibujos solo se abren después de leer
+Hoje pede|Today it asks for|Hoy pide
+. Já liberou|. Already unlocked|. Ya liberó
+vez(es).|time(s).|vez (veces).
+Ouvir a página inteira|Listen to the whole page|Escuchar la página entera
+Só passa para a próxima quando Lumi terminar de ler.|Only moves to the next one when Lumi finishes reading.|Solo pasa a la siguiente cuando Lumi termina de leer.
+Quantos livros pede|How many books it asks for|Cuántos libros pide
+Sempre {n0} livro|Always {n0} book|Siempre {n0} libro
+Um a mais a cada vez ({n0}, {n1}, {n2}...)|One more each time ({n0}, {n1}, {n2}...)|Uno más cada vez ({n0}, {n1}, {n2}...)
+Dois a mais a cada vez ({n0}, {n1}, {n2}...)|Two more each time ({n0}, {n1}, {n2}...)|Dos más cada vez ({n0}, {n1}, {n2}...)
+🔄 Hoje, voltar para {n0} livro|🔄 Today, go back to {n0} book|🔄 Hoy, volver a {n0} libro
+Quando o tempo acabar|When the time runs out|Cuando se acaba el tiempo
+Ler de novo libera mais um pouco|Reading again unlocks a bit more|Leer otra vez libera un poco más
+Cada vez libera|Each time unlocks|Cada vez libera
+Vezes por dia|Times per day|Veces por día
+Pede no máximo|Asks for at most|Pide como máximo
+{n0} livro por vez|{n0} book at a time|{n0} libro cada vez
+{n0} livros por vez|{n0} books at a time|{n0} libros cada vez
+Fechar o desenho no fim do tempo|Close the cartoon when time is up|Cerrar el dibujo al acabar el tiempo
+O YouTube Kids e a Netflix abrem nos apps de verdade, e Lumi conta o tempo. Para Lumi voltar sozinho, o Android pede a permissão de aparecer por cima dos outros apps. Em alguns celulares também é preciso liberar "abrir em segundo plano".|YouTube Kids and Netflix open in their real apps, and Lumi counts the time. For Lumi to come back on its own, Android asks for permission to appear on top of other apps. On some phones you also need to allow "open in the background".|YouTube Kids y Netflix se abren en sus aplicaciones reales, y Lumi cuenta el tiempo. Para que Lumi vuelva solo, Android pide permiso para aparecer encima de otras aplicaciones. En algunos teléfonos también hay que permitir "abrir en segundo plano".
+⚙️ Permissões do Lumi|⚙️ Lumi permissions|⚙️ Permisos de Lumi
+Mais opções|More options|Más opciones
+Janelinha da Netflix|Netflix mini window|Ventanita de Netflix
+No fim do tempo Lumi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.|When time is up Lumi pauses the video, even in the mini window that stays on top. If you prefer it not to appear at all, turn it off in Android.|Al acabar el tiempo, Lumi pausa el video, incluso en la ventanita que queda encima. Si prefieren que ni aparezca, desactívenla en Android.
+Páginas que abrem no computador|Pages that open on the computer|Páginas que se abren en la computadora
+🔆 Brilho da tela|🔆 Screen brightness|🔆 Brillo de la pantalla
+Como usar: 🔆 Brilho da tela|How to use: 🔆 Screen brightness|Cómo usar: 🔆 Brillo de la pantalla
+Liberar o celular inteiro|Unlock the whole phone|Liberar todo el teléfono
+Brilho da tela|Screen brightness|Brillo de la pantalla
+Automático|Automatic|Automático
+O celular muda sozinho conforme a luz do lugar.|The phone changes it by itself according to the light around.|El teléfono lo cambia solo según la luz del lugar.
+Como usar: 📱 Apps do celular|How to use: 📱 Phone apps|Cómo usar: 📱 Aplicaciones del teléfono
+Ligue os que a criança pode usar. Toque no nome para escolher os minutos e o horário.|Turn on the ones the child can use. Tap the name to choose the minutes and the schedule.|Activen las que el niño puede usar. Toquen el nombre para elegir los minutos y el horario.
+Escondidos|Hidden|Ocultas
+🔍 Procurar um app|🔍 Search for an app|🔍 Buscar una aplicación
+Só os que vocês instalaram|Only the ones you installed|Solo las que ustedes instalaron
+🔄 Ler os apps do celular de novo|🔄 Read the phone's apps again|🔄 Volver a leer las aplicaciones
+Não achou o app na lista?|Didn't find the app in the list?|¿No encontraron la aplicación en la lista?
+Coloque o código do app. Ele aparece no fim do endereço da Play Store, depois de|Type the app's code. It appears at the end of the Play Store address, after|Escriban el código de la aplicación. Aparece al final de la dirección de Play Store, después de
+Código do app|App code|Código de la aplicación
+⚙️ Regras do app|⚙️ App rules|⚙️ Reglas de la aplicación
+Como usar: ⚙️ Regras do app|How to use: ⚙️ App rules|Cómo usar: ⚙️ Reglas de la aplicación
+Sem limite de minutos, de horário e de livro.|No limit on minutes, schedule or books.|Sin límite de minutos, de horario ni de libros.
+Pode usar das|Can be used from|Se puede usar de
+Até|Until|Hasta
+Deixe os dois vazios para valer a qualquer hora.|Leave both empty to allow it at any time.|Dejen los dos vacíos para que valga a cualquier hora.
+📚 Ler um livro antes|📚 Read a book first|📚 Leer un libro antes
+O app só abre depois de uma história lida no dia.|The app only opens after a story read that day.|La aplicación solo se abre después de leer un cuento en el día.
+Nome que a criança vê|Name the child sees|Nombre que ve el niño
+Salvar e liberar|Save and allow|Guardar y permitir
+Como usar: 🛡️ Bloquear anúncios|How to use: 🛡️ Block ads|Cómo usar: 🛡️ Bloquear anuncios
+Para ver como está, abra este painel uma vez no celular da criança.|To see how it is, open this panel once on the child's phone.|Para ver cómo está, abran este panel una vez en el teléfono del niño.
+No celular inteiro, inclusive nos jogos|On the whole phone, including games|En todo el teléfono, incluso en los juegos
+Bloqueia anúncios e sites impróprios. É o recomendado.|Blocks ads and unsuitable sites. Recommended.|Bloquea anuncios y sitios inapropiados. Es lo recomendado.
+Ligado|On|Activado
+Bloqueia só os anúncios.|Blocks ads only.|Bloquea solo los anuncios.
+Outra opção, se o AdGuard não funcionar na sua internet.|Another option, if AdGuard doesn't work on your internet.|Otra opción, si AdGuard no funciona con su internet.
+Dentro do Lumi|Inside Lumi|Dentro de Lumi
+Bloquear anúncios nas páginas|Block ads on pages|Bloquear anuncios en las páginas
+Como usar: 🔐 Travar Configurações e lojas|How to use: 🔐 Lock Settings and stores|Cómo usar: 🔐 Bloquear Ajustes y tiendas
+Para abrir as Configurações do celular, a loja de apps ou instalar algo novo, o celular pede o PIN de vocês.|To open the phone's Settings, the app store or install something new, the phone asks for your PIN.|Para abrir los Ajustes del teléfono, la tienda de aplicaciones o instalar algo nuevo, el teléfono pide su PIN.
+Para ligar, abra este painel no celular da criança.|To turn it on, open this panel on the child's phone.|Para activarlo, abran este panel en el teléfono del niño.
+Pedir o PIN dos pais|Ask for the parents' PIN|Pedir el PIN de los padres
+O que o Android precisa liberar|What Android needs to allow|Lo que Android necesita permitir
+Ver qual app abriu|See which app opened|Ver qué aplicación se abrió
+No Android chama "Acesso ao uso".|In Android it's called "Usage access".|En Android se llama "Acceso de uso".
+Aparecer por cima dos apps|Appear on top of apps|Aparecer encima de las aplicaciones
+É assim que a tela do PIN abre na frente.|That's how the PIN screen opens in front.|Así la pantalla del PIN se abre delante.
+Travar o botão de telas abertas|Lock the recent apps button|Bloquear el botón de aplicaciones abiertas
+A criança só troca de app pelo Lumi.|The child only switches apps through Lumi.|El niño solo cambia de aplicación desde Lumi.
+🔓 Liberar por {n0} minutos|🔓 Unlock for {n0} minutes|🔓 Liberar por {n0} minutos
+🔒 Voltar a pedir o PIN agora|🔒 Ask for the PIN again now|🔒 Volver a pedir el PIN ahora
+Horário e minutos por dia|Schedule and minutes per day|Horario y minutos por día
+Quais a criança pode usar|Which ones the child can use|Cuáles puede usar el niño
+De {n0}% a {n1}%, no celular inteiro|From {n0}% to {n1}%, on the whole phone|De {n0}% a {n1}%, en todo el teléfono
+Proteção do celular|Phone protection|Protección del teléfono
+Só abrem com o PIN de vocês|Only open with your PIN|Solo se abren con su PIN
+🎮 Jogos|🎮 Games|🎮 Juegos
+Como usar: 🎮 Jogos|How to use: 🎮 Games|Cómo usar: 🎮 Juegos
+🎮 Jogos para crianças maiores|🎮 Games for older children|🎮 Juegos para niños mayores
+Xadrez, Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.|Chess, Sums, Spaceships, Blocks and Fly. When off, they don't show up.|Ajedrez, Cuentitas, Naves, Bloques y Volar. Apagado, no aparecen.
+📚 Coleções da estante|📚 Shelf collections|📚 Colecciones del estante
+Como usar: 📚 Coleções da estante|How to use: 📚 Shelf collections|Cómo usar: 📚 Colecciones del estante
+Desligue as coleções que a criança não deve ver.|Turn off the collections the child shouldn't see.|Apaguen las colecciones que el niño no debe ver.
+📖 Todos os livros|📖 All books|📖 Todos los libros
+Como usar: 📖 Todos os livros|How to use: 📖 All books|Cómo usar: 📖 Todos los libros
+✨ Nova história|✨ New story|✨ Cuento nuevo
+Como usar: ✨ Nova história|How to use: ✨ New story|Cómo usar: ✨ Cuento nuevo
+Lumi monta uma história curta com o nome da criança e coloca na estante. Escolha o assunto:|Lumi makes up a short story with the child's name and puts it on the shelf. Choose the topic:|Lumi arma un cuento corto con el nombre del niño y lo pone en el estante. Elijan el tema:
+O castelo de blocos caiu. E agora?|The block castle fell down. Now what?|Se cayó el castillo de bloques. ¿Y ahora?
+A sombra que parecia assustadora no quarto.|The shadow that looked scary in the bedroom.|La sombra que daba miedo en el cuarto.
+A sementinha que demora para virar flor.|The little seed that takes a while to become a flower.|La semillita que tarda en convertirse en flor.
+Agradecer o abraço e dividir o brinquedo.|Being grateful for a hug and sharing a toy.|Agradecer un abrazo y compartir un juguete.
+Arrumar a cama, comer bem e aprender.|Making the bed, eating well and learning.|Tender la cama, comer bien y aprender.
+Criar a história|Create the story|Crear el cuento
+Todos os livros|All books|Todos los libros
+Tudo o que ela tem para ler|Everything there is to read|Todo lo que hay para leer
+Como usar: 🛠️ Saúde do aparelho|How to use: 🛠️ Device health|Cómo usar: 🛠️ Salud del aparato
+📦 Versão|📦 Version|📦 Versión
+Como usar: 🎙️ Microfone|How to use: 🎙️ Microphone|Cómo usar: 🎙️ Micrófono
+Testa o microfone do aparelho onde este Painel está aberto.|Tests the microphone of the device where this panel is open.|Prueba el micrófono del aparato donde está abierto este panel.
+Ainda não testado.|Not tested yet.|Todavía no probado.
+🎙️ Testar o microfone|🎙️ Test the microphone|🎙️ Probar el micrófono
+Como usar: 📋 Registros|How to use: 📋 Records|Cómo usar: 📋 Registros
+Avisos|Warnings|Avisos
+🧹 Limpar registros|🧹 Clear records|🧹 Borrar registros
+🗑️ Apagar históricos...|🗑️ Delete histories...|🗑️ Borrar historiales...
+Consertar|Fix|Arreglar
+Ver se o Lumi consegue ouvir|See if Lumi can hear|Ver si Lumi puede oír
+Erros e avisos do sistema|System errors and warnings|Errores y avisos del sistema
+💰 Moedas da criança|💰 Child's coins|💰 Monedas del niño
+Como usar: 💰 Moedas da criança|How to use: 💰 Child's coins|Cómo usar: 💰 Monedas del niño
+moedas para gastar na loja|coins to spend in the shop|monedas para gastar en la tienda
+Arrumou o quarto|Tidied the bedroom|Ordenó el cuarto
+Comeu tudo|Ate everything|Se comió todo
+Ajudou muito|Helped a lot|Ayudó mucho
+Como usar: 📦 Pedidos da loja|How to use: 📦 Shop orders|Cómo usar: 📦 Pedidos de la tienda
+Como usar: ➕ Novo produto|How to use: ➕ New item|Cómo usar: ➕ Producto nuevo
+Ideias prontas: toque em uma e mude o que quiser.|Ready ideas: tap one and change whatever you like.|Ideas listas: toquen una y cambien lo que quieran.
+🎁 Coisa ou passeio|🎁 Thing or outing|🎁 Cosa o paseo
+O tempo entra na hora em que a criança compra. Por segurança, são até {n0} minutos a mais por dia nos desenhos e {n1} em cada app. Passou disso, a compra não acontece e ela não perde moedas.|The time is added when the child buys it. For safety, up to {n0} extra minutes per day of cartoons and {n1} in each app. Beyond that, the purchase doesn't happen and no coins are lost.|El tiempo se suma cuando el niño lo compra. Por seguridad, hasta {n0} minutos extra por día de dibujos y {n1} en cada aplicación. Pasado eso, la compra no se hace y no pierde monedas.
+Ex.: Carrinho de controle remoto|E.g.: Remote control car|Ej.: Carrito a control remoto
+📷 Usar uma foto|📷 Use a photo|📷 Usar una foto
+Tirar a foto|Remove the photo|Quitar la foto
+Na loja aparece só um presente embrulhado.|The shop only shows a wrapped present.|En la tienda solo aparece un regalo envuelto.
+Sai da loja depois que a criança comprar.|Leaves the shop after the child buys it.|Sale de la tienda cuando el niño lo compra.
+Onde comprar (se quiser, só vocês veem)|Where to buy (optional, only you see it)|Dónde comprar (si quieren, solo ustedes lo ven)
+https://...|https://...|https://...
+Como usar: 🛍️ Produtos da loja|How to use: 🛍️ Shop items|Cómo usar: 🛍️ Productos de la tienda
+Usar o Painel no seu celular, em casa ou fora.|Use the panel on your phone, at home or away.|Usar el panel en su teléfono, en casa o fuera.
+Como usar: 📲 App dos Pais no seu celular|How to use: 📲 Parents' app on your phone|Cómo usar: 📲 App de los padres en su teléfono
+celular para o código abaixo.|phone at the code below.|teléfono al código de abajo.
+🌍 De fora|🌍 Away|🌍 Desde fuera
+📲 Como instalar no celular|📲 How to install on the phone|📲 Cómo instalar en el teléfono
+Como usar: 🏠 Em casa (mesmo Wi-Fi)|How to use: 🏠 At home (same Wi-Fi)|Cómo usar: 🏠 En casa (mismo Wi-Fi)
+Com o seu celular no|With your phone on the|Con su teléfono en el
+de casa, abra este endereço no navegador. Não gasta internet.|at home, open this address in the browser. It doesn't use mobile data.|de casa, abran esta dirección en el navegador. No gasta internet.
+Endereço de casa|Home address|Dirección de casa
+📋 Copiar endereço|📋 Copy address|📋 Copiar dirección
+Como usar: 🌍 Fora de casa (link grátis)|How to use: 🌍 Away from home (free link)|Cómo usar: 🌍 Fuera de casa (enlace gratis)
+Primeiro criem o PIN de vocês: o {n0} de fábrica não vale para quem entra de fora.|First create your own PIN: the factory {n0} doesn't work from outside.|Primero creen su PIN: el {n0} de fábrica no sirve desde fuera.
+🔑 Criar o PIN|🔑 Create the PIN|🔑 Crear el PIN
+Um link com cadeado (https) que abre o Painel de qualquer lugar, enquanto estiver ligado. Não precisa comprar nada.|A link with a padlock (https) that opens the panel from anywhere while it's on. Nothing to buy.|Un enlace con candado (https) que abre el panel desde cualquier lugar mientras esté activado. No hay que comprar nada.
+▶️ Ligar o link|▶️ Turn the link on|▶️ Activar el enlace
+📋 Copiar link|📋 Copy link|📋 Copiar enlace
+Como usar: 🌐 Domínio próprio (avançado)|How to use: 🌐 Own domain (advanced)|Cómo usar: 🌐 Dominio propio (avanzado)
+Se vocês têm um endereço na internet (ex.:|If you have an address on the internet (e.g.:|Si tienen una dirección en internet (ej.:
+), o Lumi pode usar ele, com cadeado. Sem abrir nada no roteador.|), Lumi can use it, with a padlock. Without opening anything on the router.|), Lumi puede usarla, con candado. Sin abrir nada en el router.
+Os dois servidores da Cloudflare|The two Cloudflare servers|Los dos servidores de Cloudflare
+entre em hpanel.hostinger.com › Domínios › toque no seu domínio › DNS / Nameservers › Alterar nameservers › escolha nameservers personalizados › apague os da Hostinger, cole os dois de cima › Salvar.|go to hpanel.hostinger.com › Domains › tap your domain › DNS / Nameservers › Change nameservers › choose custom nameservers › delete Hostinger's, paste the two above › Save.|entren en hpanel.hostinger.com › Dominios › toquen su dominio › DNS / Nameservers › Cambiar nameservers › elijan nameservers personalizados › borren los de Hostinger, peguen los dos de arriba › Guardar.
+Configurar o domínio (uma vez só)|Set up the domain (only once)|Configurar el dominio (una sola vez)
+digite o endereço, cole o token e toque em|type the address, paste the token and tap|escriban la dirección, peguen el token y toquen
+Onde comprou o domínio:|Where you bought the domain:|Donde compraron el dominio:
+troque os servidores DNS pelos dois que vão aparecer.|change the DNS servers to the two that will appear.|cambien los servidores DNS por los dos que van a aparecer.
+Token da Cloudflare|Cloudflare token|Token de Cloudflare
+🔐 Senha de outros aparelhos|🔐 Password for other devices|🔐 Contraseña de otros aparatos
+Como usar: 🔐 Senha de outros aparelhos|How to use: 🔐 Password for other devices|Cómo usar: 🔐 Contraseña de otros aparatos
+Uma senha só para abrir o Painel em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.|A password just to open the panel on another device (your phone, a computer). Without it, the parents' PIN works.|Una contraseña solo para abrir el panel en otro aparato (su teléfono, una computadora). Sin ella, vale el PIN de los padres.
+Conferindo...|Checking...|Comprobando...
+{n0} letras ou números, ou mais|{n0} letters or numbers, or more|{n0} letras o números, o más
+🎲 Gerar uma senha|🎲 Generate a password|🎲 Generar una contraseña
+💾 Salvar senha|💾 Save password|💾 Guardar contraseña
+Nos outros aparelhos, aceitar só essa senha|On other devices, accept only this password|En otros aparatos, aceptar solo esta contraseña
+Desligado: o PIN dos pais também entra.|Off: the parents' PIN also works.|Apagado: el PIN de los padres también sirve.
+Usar o Painel no seu celular|Use the panel on your phone|Usar el panel en su teléfono
+Código QR e como instalar|QR code and how to install|Código QR y cómo instalar
+No mesmo Wi-Fi de casa|On the same home Wi-Fi|En el mismo Wi-Fi de casa
+Link grátis para qualquer lugar|Free link for anywhere|Enlace gratis para cualquier lugar
+Se vocês já têm um endereço|If you already have an address|Si ya tienen una dirección
+Senha de outros aparelhos|Password for other devices|Contraseña de otros aparatos
+Para entrar de outro aparelho|To sign in from another device|Para entrar desde otro aparato
+Como usar: 📋 Missões de hoje|How to use: 📋 Today's missions|Cómo usar: 📋 Misiones de hoy
+Como usar: ➕ Nova missão|How to use: ➕ New mission|Cómo usar: ➕ Misión nueva
+O que a criança vai fazer|What the child is going to do|Qué va a hacer el niño
+Ex.: Escovar os dentes|E.g.: Brush teeth|Ej.: Cepillarse los dientes
+Um detalhe (se quiser)|A detail (optional)|Un detalle (si quieren)
+Ex.: Os de cima e os de baixo|E.g.: The top and bottom ones|Ej.: Los de arriba y los de abajo
+Quantas moedas vale|How many coins it's worth|Cuántas monedas vale
+🔒 Travar a tela até vocês aprovarem|🔒 Lock the screen until you approve|🔒 Bloquear la pantalla hasta que aprueben
+Bom para o que não pode ficar para depois. A criança só volta a usar quando vocês tocarem em Aprovar.|Good for things that can't wait. The child can only use it again when you tap Approve.|Bueno para lo que no puede esperar. El niño solo vuelve a usarlo cuando ustedes toquen Aprobar.
+Criar missão|Create mission|Crear misión
+Como usar: 🎨 Desenhos da criança|How to use: 🎨 Child's drawings|Cómo usar: 🎨 Dibujos del niño
+PIN, backup e privacidade. No computador, também Wi-Fi e energia.|PIN, backup and privacy. On the computer, also Wi-Fi and power.|PIN, copia de seguridad y privacidad. En la computadora, también Wi-Fi y energía.
+🔑 PIN dos pais|🔑 Parents' PIN|🔑 PIN de los padres
+Como usar: 🔑 PIN dos pais|How to use: 🔑 Parents' PIN|Cómo usar: 🔑 PIN de los padres
+Vocês ainda usam o PIN de fábrica ({n0}). Criem o de vocês: é ele que protege este Painel.|You're still using the factory PIN ({n0}). Create your own: it's what protects this panel.|Todavía usan el PIN de fábrica ({n0}). Creen el suyo: es el que protege este panel.
+O PIN abre este Painel e as Configurações do celular. De {n0} a {n1} números (com {n2} ou mais fica bem mais difícil de adivinhar).|The PIN opens this panel and the phone's Settings. {n0} to {n1} numbers (with {n2} or more it's much harder to guess).|El PIN abre este panel y los Ajustes del teléfono. De {n0} a {n1} números (con {n2} o más es mucho más difícil de adivinar).
+Só números|Numbers only|Solo números
+Repita o novo PIN|Repeat the new PIN|Repitan el PIN nuevo
+Igual ao de cima|Same as above|Igual al de arriba
+💾 Salvar PIN|💾 Save PIN|💾 Guardar PIN
+Como usar: 💾 Backup dos dados|How to use: 💾 Data backup|Cómo usar: 💾 Copia de seguridad
+Guarda moedas, missões, loja, histórias, progresso, configurações e o PIN num arquivo. Serve para trocar de celular sem perder nada. As chaves de IA não vão no arquivo.|Saves coins, missions, shop, stories, progress, settings and the PIN in a file. Use it to change phones without losing anything. AI keys don't go in the file.|Guarda monedas, misiones, tienda, cuentos, progreso, ajustes y el PIN en un archivo. Sirve para cambiar de teléfono sin perder nada. Las claves de IA no van en el archivo.
+Como usar: 🔒 Privacidade e seus dados|How to use: 🔒 Privacy and your data|Cómo usar: 🔒 Privacidad y sus datos
+Como usar: 📱 Resumo no WhatsApp|How to use: 📱 WhatsApp summary|Cómo usar: 📱 Resumen en WhatsApp
+Um resumo das missões, moedas e do tempo de desenho, pronto para mandar no WhatsApp.|A summary of missions, coins and cartoon time, ready to send on WhatsApp.|Un resumen de las misiones, monedas y del tiempo de dibujos, listo para enviar por WhatsApp.
+WhatsApp de vocês|Your WhatsApp|Su WhatsApp
+Ex.: {n0}|E.g.: {n0}|Ej.: {n0}
+💾 Salvar número|💾 Save number|💾 Guardar número
+📋 Resumo de hoje|📋 Today's summary|📋 Resumen de hoy
+📅 Da semana|📅 This week's|📅 De la semana
+Envio automático (avançado)|Automatic sending (advanced)|Envío automático (avanzado)
+Só para quem tem um serviço próprio de envio. Depois de salvar, o botão manda o último resumo por ele.|Only for those who have their own sending service. After saving, the button sends the latest summary through it.|Solo para quien tiene su propio servicio de envío. Después de guardar, el botón manda el último resumen por él.
+Endereço de envio|Sending address|Dirección de envío
+💾 Salvar endereço|💾 Save address|💾 Guardar dirección
+🚀 Enviar por ele|🚀 Send through it|🚀 Enviar por él
+🌍 Grátis e código aberto|🌍 Free and open source|🌍 Gratis y de código abierto
+Como usar: 🌍 Grátis e código aberto|How to use: 🌍 Free and open source|Cómo usar: 🌍 Gratis y de código abierto
+🌍 Grátis e de código aberto|🌍 Free and open source|🌍 Gratis y de código abierto
+🌍 Grátis: tudo liberado|🌍 Free: everything unlocked|🌍 Gratis: todo liberado
+Sem assinatura e sem anúncios. A IA pode rodar no próprio aparelho; chaves de IA na internet são opcionais. O código está aberto no GitHub (licença MIT).|No subscription and no ads. The AI can run on the device itself; internet AI keys are optional. The code is open on GitHub (MIT license).|Sin suscripción y sin anuncios. La IA puede funcionar en el propio aparato; las claves de IA de internet son opcionales. El código está abierto en GitHub (licencia MIT).
+💻 Ver no GitHub|💻 See on GitHub|💻 Ver en GitHub
+📶 Wi-Fi do computador|📶 Computer Wi-Fi|📶 Wi-Fi de la computadora
+Como usar: 📶 Wi-Fi do computador|How to use: 📶 Computer Wi-Fi|Cómo usar: 📶 Wi-Fi de la computadora
+🔍 Procurar redes|🔍 Look for networks|🔍 Buscar redes
+🔊 Volume do computador|🔊 Computer volume|🔊 Volumen de la computadora
+Como usar: 🔊 Volume do computador|How to use: 🔊 Computer volume|Cómo usar: 🔊 Volumen de la computadora
+🔇 Tirar ou devolver o som|🔇 Mute or unmute|🔇 Quitar o devolver el sonido
+Como usar: 💡 Brilho e luz noturna|How to use: 💡 Brightness and night light|Cómo usar: 💡 Brillo y luz nocturna
+🌙 Ligar luz noturna|🌙 Turn night light on|🌙 Activar luz nocturna
+☀️ Luz normal|☀️ Normal light|☀️ Luz normal
+Como usar: ⚙️ Manutenção e desligar|How to use: ⚙️ Maintenance and shutdown|Cómo usar: ⚙️ Mantenimiento y apagado
+Liberar a área de trabalho fecha o modo criança (até reiniciar), para instalar programas.|Unlocking the desktop closes child mode (until restart), to install programs.|Liberar el escritorio cierra el modo niño (hasta reiniciar), para instalar programas.
+🔓 Liberar a área de trabalho|🔓 Unlock the desktop|🔓 Liberar el escritorio
+🔄 Reiniciar o computador|🔄 Restart the computer|🔄 Reiniciar la computadora
+🛑 Desligar o computador|🛑 Shut down the computer|🛑 Apagar la computadora
+Proteção e dados|Protection and data|Protección y datos
+Abre o Painel e as Configurações|Opens the panel and Settings|Abre el panel y los Ajustes
+Guardar ou trazer de volta|Save or bring it back|Guardar o traer de vuelta
+Política e apagar tudo|Policy and delete everything|Política y borrar todo
+O resumo do dia no seu WhatsApp|The day's summary on your WhatsApp|El resumen del día en su WhatsApp
+Grátis e código aberto|Free and open source|Gratis y de código abierto
+Sem assinatura e sem anúncios|No subscription and no ads|Sin suscripción y sin anuncios
+Este computador|This computer|Esta computadora
+Wi-Fi do computador|Computer Wi-Fi|Wi-Fi de la computadora
+Rede conectada|Connected network|Red conectada
+Volume do computador|Computer volume|Volumen de la computadora
+Som do computador|Computer sound|Sonido de la computadora
+Brilho da tela e luz noturna|Screen brightness and night light|Brillo de la pantalla y luz nocturna
+Reiniciar e desligar|Restart and shut down|Reiniciar y apagar
+Nova história|New story|Cuento nuevo
+Ligado: quem tem a chave manda recados. O botão 💌 fica no lugar das moedas, na tela da criança.|On: whoever has the key sends messages. The 💌 button takes the coins' place on the child's screen.|Activado: quien tiene la clave envía mensajes. El botón 💌 ocupa el lugar de las monedas en la pantalla del niño.
+Ligado: os parentes podem ligar e a criança atende.|On: relatives can call and the child answers.|Activado: los familiares pueden llamar y el niño contesta.
+⚠️ Falta liberar a câmera e o microfone no celular da criança. Sem câmera ela atende só com a voz; sem microfone, só escuta. Ela nunca vê pergunta sobre isso.|⚠️ Camera and microphone still need to be allowed on the child's phone. Without the camera the child answers with voice only; without the microphone, just listens. The child never sees a question about it.|⚠️ Falta permitir la cámara y el micrófono en el teléfono del niño. Sin cámara contesta solo con la voz; sin micrófono, solo escucha. Nunca ve una pregunta sobre esto.
+📷 Liberar câmera e microfone agora|📷 Allow camera and microphone now|📷 Permitir cámara y micrófono ahora
+Ponte desligada. No Wi-Fi a chamada costuma funcionar sem ela. Na internet do chip, às vezes os dois celulares não se acham: aí a chamada precisa passar por uma ponte da Cloudflare, a mesma empresa do domínio.|Bridge off. On Wi-Fi the call usually works without it. On mobile data, sometimes the two phones can't find each other: then the call has to go through a bridge from Cloudflare, the same company as the domain.|Puente apagado. En Wi-Fi la llamada suele funcionar sin él. Con datos móviles, a veces los dos teléfonos no se encuentran: entonces la llamada tiene que pasar por un puente de Cloudflare, la misma empresa del dominio.
+Só no Wi-Fi de casa|On home Wi-Fi only|Solo en el Wi-Fi de casa
+Recados e chamadas ligados · {n0} parente|Messages and calls on · {n0} relative|Mensajes y llamadas activados · {n0} familiar
+⏳ Missão feita: Guardar os Brinquedos|⏳ Mission done: Put the toys away|⏳ Misión hecha: Guardar los juguetes
+Sem senha própria: os outros aparelhos entram com o PIN dos pais.|No password of its own: other devices sign in with the parents' PIN.|Sin contraseña propia: los otros aparatos entran con el PIN de los padres.
+⚠️ Ainda é o de fábrica ({n0})|⚠️ Still the factory one ({n0})|⚠️ Todavía es el de fábrica ({n0})
+de desenho liberados|of cartoons unlocked|de dibujos liberados
+{n0} de {n1} livros|{n0} of {n1} books|{n0} de {n1} libros
+{n0} de {n1} missão|{n0} of {n1} mission|{n0} de {n1} misión
+{n0} de {n1} missões|{n0} of {n1} missions|{n0} de {n1} misiones
+Estudos|Studies|Estudios
+{n0} palavras hoje, {n1} no total|{n0} words today, {n1} in total|{n0} palabras hoy, {n1} en total
+{n0} livros · {n1} de {n2} missões · {n3} palavras|{n0} books · {n1} of {n2} missions · {n3} words|{n0} libros · {n1} de {n2} misiones · {n3} palabras
+{n0} de {n1} feitas|{n0} of {n1} done|{n0} de {n1} hechas
+Uma missão espera vocês aprovarem|A mission is waiting for your approval|Una misión espera su aprobación
+Disse "Já fiz!" às {n0}|Said "Done!" at {n0}|Dijo "¡Ya lo hice!" a las {n0}
+Feita às {n0}|Done at {n0}|Hecha a las {n0}
+Hoje já usou {n0} de {n1} vezes. A próxima pede {n2} livro.|Already used {n0} of {n1} times today. The next one asks for {n2} book.|Hoy ya usó {n0} de {n1} veces. La próxima pide {n2} libro.
+Das {n0} às {n1} · {n2} min por dia|From {n0} to {n1} · {n2} min per day|De las {n0} a las {n1} · {n2} min por día
+{nome} · {n0} anos · English|{nome} · {n0} years · English|{nome} · {n0} años · English
+Endereço do computador|Computer address|Dirección de la computadora
+Llama {n0} {n1}B: recomendado|Llama {n0} {n1}B: recommended|Llama {n0} {n1}B: recomendado
+Qwen {n0} {n1}B: mais leve|Qwen {n0} {n1}B: lighter|Qwen {n0} {n1}B: más liviano
+O programa Ollama precisa estar aberto nesse computador. Nada sai da casa de vocês.|The Ollama program has to be open on that computer. Nothing leaves your home.|El programa Ollama tiene que estar abierto en esa computadora. Nada sale de su casa.
+🔓 Painel liberado.|🔓 Panel unlocked.|🔓 Panel desbloqueado.
+Aparelho de {nome}|{nome}'s device|Aparato de {nome}
+🍦 Sorvete|🍦 Ice cream|🍦 Helado
+🧸 Brinquedo novo|🧸 New toy|🧸 Juguete nuevo
+🎬 Cinema em família|🎬 Family movie night|🎬 Cine en familia
+🌳 Passeio no parque|🌳 Trip to the park|🌳 Paseo por el parque
+🍫 Chocolate|🍫 Chocolate|🍫 Chocolate
+📚 Livro novo|📚 New book|📚 Libro nuevo
+🎈 Balão|🎈 Balloon|🎈 Globo
+⭐ Adesivos|⭐ Stickers|⭐ Pegatinas
+⏱️ +{n0} min de Desenhos|⏱️ +{n0} min of Cartoons|⏱️ +{n0} min de Dibujos
+{n0} Histórias Especiais antes de Dormir|{n0} Special Stories before Bed|{n0} Cuentos Especiales antes de Dormir
+Banho Mágico de Espuma e Brinquedos|Magic Bubble Bath with Toys|Baño Mágico de Espuma y Juguetes
++{n0} Minutos de Massinha ou Lego|+{n0} Minutes of Play-Dough or Lego|+{n0} Minutos de Plastilina o Lego
+Fazer Panquecas ou Bolo Juntos|Make Pancakes or Cake Together|Hacer Panqueques o Pastel Juntos
+Tarde de Pintura com Tinta Guache|Finger-Paint Afternoon|Tarde de Pintura con Témperas
++{n0} Minutos Acordado na Sexta|+{n0} Minutes Up Late on Friday|+{n0} Minutos Despierto el Viernes
+Escolher o Filme do Cinema em Família|Choose the Family Movie|Elegir la Película en Familia
+Passeio de Bicicleta ou Patinete|Bike or Scooter Ride|Paseo en Bicicleta o Patinete
+Passeio na Sorveteria com {n0} Sabores|Ice Cream Trip with {n0} Flavors|Salida a la Heladería con {n0} Sabores
+Passeio no Parque com o Papai|Park Walk with Dad|Paseo al Parque con Papá
+Noite da Cabaninha de Lençol|Blanket Fort Night|Noche de la Cabaña de Sábanas
+Dia da Superestrela (Escolhe o Almoço)|Superstar Day (Chooses Lunch)|Día de la Superestrella (Elige el Almuerzo)
+📦 Quando a criança comprar algo, o pedido aparece aqui para vocês entregarem.|📦 When the child buys something, the order shows up here for you to deliver.|📦 Cuando el niño compre algo, el pedido aparece aquí para que lo entreguen.
+Não liberado|Not allowed|No permitida
+Lições · {n0} páginas|Lessons · {n0} pages|Lecciones · {n0} páginas
+Contos · {n0} páginas|Tales · {n0} pages|Cuentos · {n0} páginas
+Escola · {n0} páginas|School · {n0} pages|Escuela · {n0} páginas
+Bíblia · {n0} páginas|Bible · {n0} pages|Biblia · {n0} páginas
+Nenhuma resposta desde que o Lumi foi aberto.|No answer since Lumi was opened.|Ninguna respuesta desde que se abrió Lumi.
+Este aparelho não deixa o Lumi mudar o volume. Use os botões de volume dele.|This device doesn't let Lumi change the volume. Use its volume buttons.|Este aparato no deja que Lumi cambie el volumen. Usen sus botones de volumen.
+Sem controle por aqui|No control from here|Sin control desde aquí
+Sem Wi-Fi|No Wi-Fi|Sin Wi-Fi
+Toque em Procurar redes para conectar.|Tap Look for networks to connect.|Toquen Buscar redes para conectar.
+Nenhum erro|No errors|Ningún error
+Procurando redes...|Looking for networks...|Buscando redes...
+Nenhuma rede encontrada.|No network found.|No se encontró ninguna red.
+Regras do app|App rules|Reglas de la aplicación
+⚠️ Os avisos estão bloqueados neste navegador. Libere nas permissões do site. Enquanto isso, eles aparecem aqui.|⚠️ Notifications are blocked in this browser. Allow them in the site permissions. Meanwhile, they show up here.|⚠️ Los avisos están bloqueados en este navegador. Permítanlos en los permisos del sitio. Mientras tanto, aparecen aquí.
+Apagar históricos|Delete histories|Borrar historiales
+Somem os registros, os recados, o histórico das moedas, os pedidos da loja e a linha do tempo. Não dá para desfazer.|The records, messages, coin history, shop orders and timeline disappear. This can't be undone.|Desaparecen los registros, los mensajes, el historial de monedas, los pedidos de la tienda y la línea del tiempo. No se puede deshacer.
+Apagar e manter as moedas|Delete and keep the coins|Borrar y mantener las monedas
+Apagar e voltar para {n0} moedas|Delete and go back to {n0} coins|Borrar y volver a {n0} monedas
+Escreva, grave a voz ou um vídeo|Write, record your voice or a video|Escriban, graben la voz o un video
+O que já aconteceu hoje|What has happened today|Lo que ya pasó hoy
+Digite o PIN dos pais.|Type the parents' PIN.|Escriban el PIN de los padres.
+Digite a senha de outros aparelhos.|Type the password for other devices.|Escriban la contraseña de otros aparatos.
+Digite o PIN dos pais ou a senha de outros aparelhos.|Type the parents' PIN or the password for other devices.|Escriban el PIN de los padres o la contraseña de otros aparatos.
+PIN ou senha|PIN or password|PIN o contraseña
+Senha|Password|Contraseña
+PIN dos pais|Parents' PIN|PIN de los padres
+Primeira vez? O PIN é {n0}. Depois criem o de vocês em Segurança e dados.|First time? The PIN is {n0}. Then create your own in Security and data.|¿Primera vez? El PIN es {n0}. Después creen el suyo en Seguridad y datos.
+Preencha o campo para entrar.|Fill in the field to sign in.|Completen el campo para entrar.
+Senha ou PIN incorreto.|Wrong password or PIN.|Contraseña o PIN incorrecto.
+Senha ou PIN incorreto. (Primeiro acesso: use {n0})|Wrong password or PIN. (First time: use {n0})|Contraseña o PIN incorrecto. (Primera vez: usen {n0})
+Não deu para conferir. Veja a conexão e tente de novo.|Couldn't check. Look at the connection and try again.|No se pudo comprobar. Revisen la conexión e inténtenlo de nuevo.
+O PIN precisa ter de {n0} a {n1} números.|The PIN needs {n0} to {n1} numbers.|El PIN debe tener de {n0} a {n1} números.
+{n0} é o de fábrica. Escolham outro.|{n0} is the factory one. Choose another.|{n0} es el de fábrica. Elijan otro.
+Os dois PINs não são iguais.|The two PINs don't match.|Los dos PIN no son iguales.
+Sem conexão com o aparelho. O PIN não mudou.|No connection with the device. The PIN didn't change.|Sin conexión con el aparato. El PIN no cambió.
+Senha criada. Anote e toque em Salvar senha.|Password created. Write it down and tap Save password.|Contraseña creada. Anótenla y toquen Guardar contraseña.
+A senha precisa ter pelo menos {n0} letras ou números.|The password needs at least {n0} letters or numbers.|La contraseña debe tener al menos {n0} letras o números.
+Sem conexão com o aparelho. A senha não mudou.|No connection with the device. The password didn't change.|Sin conexión con el aparato. La contraseña no cambió.
+Nos outros aparelhos, só a senha entra.|On other devices, only the password works.|En otros aparatos, solo sirve la contraseña.
+O PIN dos pais também entra.|The parents' PIN also works.|El PIN de los padres también sirve.
+Criem o PIN de vocês primeiro|Create your own PIN first|Primero creen su PIN
+De fora de casa, o PIN de fábrica ({n0}) não entra. Criem o de vocês e depois liguem.|From outside, the factory PIN ({n0}) doesn't work. Create your own, then turn it on.|Desde fuera, el PIN de fábrica ({n0}) no sirve. Creen el suyo y después actívenlo.
+Criar o PIN|Create the PIN|Crear el PIN
+Para o código de fora de casa, primeiro ligue o link grátis ou o domínio próprio.|For the away-from-home code, first turn on the free link or your own domain.|Para el código de fuera de casa, primero activen el enlace gratis o el dominio propio.
+Ligando o link... leva alguns segundos.|Turning the link on... it takes a few seconds.|Activando el enlace... tarda unos segundos.
+No ar|Online|En línea
+Ligando...|Turning on...|Activando...
+Desligado|Off|Apagado
+Desligar o acesso de fora?|Turn off access from outside?|¿Desactivar el acceso desde fuera?
+Quem estiver usando o link de fora para de conseguir entrar.|Whoever is using the outside link can no longer get in.|Quien esté usando el enlace de fuera ya no podrá entrar.
+Desligar|Turn off|Apagar
+Endereço copiado.|Address copied.|Dirección copiada.
+Link copiado.|Link copied.|Enlace copiado.
+Servidores copiados.|Servers copied.|Servidores copiados.
+Copie o texto|Copy the text|Copien el texto
+Pronto|Done|Listo
+Conectar|Connect|Conectar
+Senha do Wi-Fi|Wi-Fi password|Contraseña del Wi-Fi
+Liberar a área de trabalho?|Unlock the desktop?|¿Liberar el escritorio?
+O modo criança fecha até o computador reiniciar.|Child mode closes until the computer restarts.|El modo niño se cierra hasta reiniciar la computadora.
+Liberar|Unlock|Liberar
+Reiniciar o computador agora?|Restart the computer now?|¿Reiniciar la computadora ahora?
+Desligar o computador agora?|Shut down the computer now?|¿Apagar la computadora ahora?
+Reiniciar|Restart|Reiniciar
+Apagar todos os dados?|Delete all data?|¿Borrar todos los datos?
+Apagar tudo|Delete everything|Borrar todo
+Trazer este backup?|Bring this backup back?|¿Traer esta copia?
+Trazer|Bring back|Traer
+Nenhum registro aqui.|No records here.|Ningún registro aquí.
+Detalhes|Details|Detalles
+Erro|Error|Error
+Aviso|Warning|Aviso
+Info|Info|Info
+Limpar os registros?|Clear the records?|¿Borrar los registros?
+Apaga só esta lista técnica.|Only this technical list is deleted.|Solo se borra esta lista técnica.
+Limpar|Clear|Borrar
+Apagar os recados?|Delete the messages?|¿Borrar los mensajes?
+Apagar|Delete|Borrar
+Pedindo o microfone...|Asking for the microphone...|Pidiendo el micrófono...
+Por este endereço o navegador não deixa usar o microfone.|At this address the browser doesn't allow the microphone.|En esta dirección el navegador no deja usar el micrófono.
+Abra o Painel no próprio aparelho do Lumi, ou pelo endereço com cadeado (https).|Open the panel on Lumi's own device, or through the padlock address (https).|Abran el panel en el propio aparato de Lumi o en la dirección con candado (https).
+✅ O microfone está funcionando neste aparelho.|✅ The microphone works on this device.|✅ El micrófono funciona en este aparato.
+Este aparelho não tem microfone disponível.|This device has no microphone available.|Este aparato no tiene micrófono disponible.
+O microfone está bloqueado.|The microphone is blocked.|El micrófono está bloqueado.
+No celular: Configurações › Apps › Lumi Kids › Permissões › Microfone › Permitir.|On the phone: Settings › Apps › Lumi Kids › Permissions › Microphone › Allow.|En el teléfono: Ajustes › Aplicaciones › Lumi Kids › Permisos › Micrófono › Permitir.
+No navegador: toque no ícone ao lado do endereço e mude Microfone para Permitir.|In the browser: tap the icon next to the address and set Microphone to Allow.|En el navegador: toquen el ícono junto a la dirección y cambien Micrófono a Permitir.
+Criada ✅|Created ✅|Creada ✅
+Usando o PIN dos pais|Using the parents' PIN|Usando el PIN de los padres
+Ligado e no ar ✅|On and online ✅|Activado y en línea ✅
+✅ Senha criada. Os outros aparelhos entram com ela.|✅ Password created. Other devices sign in with it.|✅ Contraseña creada. Los otros aparatos entran con ella.
+Nenhum domínio configurado ainda.|No domain set up yet.|Todavía no hay ningún dominio configurado.

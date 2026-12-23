@@ -555,32 +555,51 @@ def montar_resumo_whatsapp(
     minutos_desenho_restantes: int = 0,
     periodo: str = "diario",
     numero_whatsapp: str = "",
+    missoes_feitas: Optional[int] = None,
+    moedas_ganhas: Optional[int] = None,
+    minutos_assistidos: Optional[int] = None,
+    ia_no_aparelho: bool = True,
 ) -> Dict[str, Any]:
     """
-    Gera o texto do resumo diário/semanal pronto para enviar no WhatsApp dos pais,
-    além do link direto https://wa.me/... para disparo em 1 toque.
+    Texto do resumo do dia ou dos últimos 7 dias, pronto para o WhatsApp dos pais, e o link que abre a conversa.
+    `missoes` são as de hoje; o que passou do dia (7 dias, moedas, minutos) vem contado em números. O que não
+    foi medido (None) não aparece.
     """
     crianca = (nome_crianca or "Pequeno Herói").strip()
-    lista = missoes if isinstance(missoes, list) else []
-    concluidas = [m for m in lista if isinstance(m, dict) and m.get("concluida")]
-    pendentes = [m for m in lista if isinstance(m, dict) and not m.get("concluida")]
+    semanal = periodo == "semanal"
+    lista = [m for m in (missoes if isinstance(missoes, list) else []) if isinstance(m, dict)]
+    concluidas = [m for m in lista if m.get("cumprida") or m.get("concluida")]
+    esperando = [m for m in lista if m not in concluidas and m.get("aguardando_aprovacao")]
+    pendentes = [m for m in lista if m not in concluidas and m not in esperando]
+    feitas = len(concluidas) if missoes_feitas is None else int(missoes_feitas)
 
-    titulo = "Resumo Diário" if periodo != "semanal" else "Resumo Semanal"
+    def nomes(itens: list) -> str:
+        return ", ".join(str(m.get("titulo") or "Missão") for m in itens[:4]) + (" e outras" if len(itens) > 4 else "")
+
+    def tempo(minutos: int) -> str:
+        horas, resto = divmod(max(0, int(minutos)), 60)
+        return f"{horas} h {resto} min" if horas else f"{resto} min"
+
     linhas = [
-        f"🤖 *Lumi Kids — {titulo} ({crianca})*",
+        f"🤖 *Lumi Kids: {'os últimos 7 dias' if semanal else 'o dia'} de {crianca}*",
         "",
-        f"⭐ Estrelas acumuladas: *{int(estrelas or 0)}*",
+        f"✅ Missões feitas: *{feitas}*" + ("" if semanal or not lista else f" de {max(feitas, len(lista))}"),
         f"📚 Histórias lidas: *{int(livros_lidos or 0)}*",
-        f"✅ Missões concluídas: *{len(concluidas)}*",
-        f"🎯 Missões em andamento: *{len(pendentes)}*",
     ]
-    if minutos_desenho_restantes > 0:
-        linhas.append(f"📺 Tempo de desenho restante: *{int(minutos_desenho_restantes)} min*")
-    if pendentes:
-        titulos_pend = ", ".join(str(m.get("titulo") or "Missão") for m in pendentes[:3])
-        linhas.append(f"📌 Próximas missões: {titulos_pend}")
-    linhas.append("")
-    linhas.append("🔒 IA 100% local no aparelho • Controle Parental Lumi Kids")
+    if minutos_assistidos is not None:
+        resta = f" (ainda pode ver {tempo(minutos_desenho_restantes)})" if minutos_desenho_restantes > 0 else ""
+        linhas.append(f"📺 Desenhos: *{tempo(minutos_assistidos)}*{resta}")
+    elif minutos_desenho_restantes > 0:
+        linhas.append(f"📺 Desenhos: ainda pode ver *{tempo(minutos_desenho_restantes)}*")
+    if moedas_ganhas is not None:
+        linhas.append(f"💰 Moedas ganhas: *{int(moedas_ganhas)}*")
+    linhas.append(f"💰 Moedas guardadas: *{int(estrelas or 0)}*")
+    if esperando and not semanal:
+        linhas.append(f"📨 Esperando o seu sim: {nomes(esperando)}")
+    if pendentes and not semanal:
+        linhas.append(f"📌 Ainda faltam: {nomes(pendentes)}")
+    if ia_no_aparelho:
+        linhas += ["", "🔒 IA 100% local: as conversas não saem do aparelho."]
 
     texto = "\n".join(linhas)
     digitos = "".join(ch for ch in str(numero_whatsapp or "") if ch.isdigit())
@@ -588,9 +607,9 @@ def montar_resumo_whatsapp(
     wa_url = f"{wa_base}?text={urllib.parse.quote(texto)}"
 
     return {
-        "periodo": "semanal" if periodo == "semanal" else "diario",
+        "periodo": "semanal" if semanal else "diario",
         "texto": texto,
         "whatsapp_url": wa_url,
-        "missoes_concluidas": len(concluidas),
-        "missoes_pendentes": len(pendentes),
+        "missoes_concluidas": feitas,
+        "missoes_pendentes": len(pendentes) + len(esperando),
     }

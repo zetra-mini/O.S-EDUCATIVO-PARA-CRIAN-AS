@@ -92,6 +92,7 @@ public class LumiServidorService extends Service {
         } catch (Exception ignored) {
         }
         // Com o Lumi já aberto na frente, a própria tela mostra a chamada; se não, tenta abrir direto.
+        CinemaService.anotarMotivoDaVolta(CinemaService.MOTIVO_CHAMADA);
         try {
             ctx.startActivity(abrir);
         } catch (Exception ignored) {
@@ -142,6 +143,7 @@ public class LumiServidorService extends Service {
     public void onCreate() {
         super.onCreate();
         contextoApp = getApplicationContext();
+        BrilhoTela.preparar(contextoApp); // o Painel dos Pais muda o brilho mesmo com o Lumi fora da tela
         criarCanal();
         Intent abrir = new Intent(this, MainActivity.class);
         abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

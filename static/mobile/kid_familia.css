@@ -1,10 +1,14 @@
 /* Família de longe na tela da criança (kid_familia.js). Camadas (z-index) ficam no camadas.css. */
 
-/* Botão 💌 no topo (ao lado das missões) */
+/* Canto esquerdo do topo: moedas OU 💌 (um lugar só, para o início não ficar poluído).
+   kid_familia.js põe .kf-recados-no-topo no <html> quando os pais ligaram os recados da família
+   (ou quando há recado novo dos próprios pais, até a criança abrir). Sem isso, ficam as moedas. */
+html.kid-app.kf-recados-no-topo #top-coins-badge,
+html.kid-app:not(.kf-recados-no-topo) #kid-familia-btn { display: none !important; }
 html.kid-app #kid-familia-btn {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: relative;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 54px; height: 54px; border-radius: 18px; padding: 0; margin-left: 8px;
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 54px; height: 54px; border-radius: 18px; padding: 0;
   background: #fce7f3; box-shadow: 0 4px 0 #db2777;
 }
 html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #db2777; }
@@ -17,15 +21,28 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
   font-family: var(--kid-fonte, system-ui, sans-serif);
 }
 #kid-familia.aberta { display: flex; }
+/* Mesmo topo das outras telas da criança. É um <header>: anula a altura fixa da barra antiga do HUD
+   (56px/44px), que cortava os botões em cima e embaixo no netbook. */
 #kid-familia .kf-topo {
-  display: flex; align-items: center; gap: 10px;
-  padding: calc(10px + var(--kid-safe-t, 0px)) 12px 10px; background: #9d174d;
+  height: auto; min-height: calc(74px + var(--kid-safe-t, 0px)); flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(10px + var(--kid-safe-t, 0px)) 14px 12px; margin-bottom: 6px;
+  background: #be185d; border-bottom: none; border-radius: 0 0 26px 26px; box-shadow: 0 5px 0 #831843;
 }
-#kid-familia .kf-topo button {
-  -webkit-appearance: none; appearance: none; border: none; cursor: pointer;
-  width: 56px; height: 56px; border-radius: 16px; font-size: 1.7rem; background: rgba(255, 255, 255, 0.18); color: #fff;
+#kid-familia .kf-voltar {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; flex: 0 0 auto;
+  width: 52px; height: 52px; min-width: 52px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; color: #0f172a; font-size: 1.6rem; font-weight: 900; line-height: 1;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
 }
-#kid-familia .kf-titulo { flex: 1; font-size: 1.5rem; font-weight: 900; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kid-familia .kf-voltar:active { transform: translateY(3px); box-shadow: none; }
+#kid-familia .kf-espaco { flex: 0 0 52px; width: 52px; }
+#kid-familia .kf-titulo {
+  flex: 1 1 auto; min-width: 0; text-align: center; color: #fff; font-weight: 900;
+  font-size: clamp(1.25rem, 6.4vw, 1.7rem); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 #kid-familia .kf-corpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 12px 28px; }
 #kid-familia .kf-vazio { text-align: center; font-size: 1.3rem; font-weight: 800; color: #f9a8d4; padding: 40px 10px; }
 #kid-familia .kf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
@@ -82,6 +99,8 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
   display: block; position: absolute; right: 12px; top: calc(12px + var(--kid-safe-t, 0px)); width: 30%; max-width: 170px;
   border-radius: 16px; border: 3px solid #fff; background: #000;
 }
+/* câmera não liberada pelos pais: atende só com a voz (sem quadradinho preto) */
+#lumi-chamada.video.sem-camera .lc-meu { display: none; }
 #lumi-chamada .lc-quem { position: relative; text-align: center; padding: 20px; }
 #lumi-chamada.video.em-chamada .lc-quem { position: absolute; left: 0; right: 0; top: calc(10px + var(--kid-safe-t, 0px)); padding: 6px; }
 #lumi-chamada.video.em-chamada .lc-emoji, #lumi-chamada.video.em-chamada .lc-nome { display: none; }
@@ -95,9 +114,29 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
 }
 #lumi-chamada .lc-botoes button {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer;
-  flex: 0 1 220px; min-height: 92px; border-radius: 46px; font-size: 1.55rem; font-weight: 900; color: #fff;
+  flex: 0 1 220px; min-width: 0; min-height: 92px; border-radius: 46px; font-size: 1.55rem; font-weight: 900; color: #fff;
+  font-family: inherit;
 }
+/* Tocando: ícone grande em cima, palavra embaixo; cabe em qualquer largura de celular */
+#lumi-chamada.tocando .lc-botoes button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 132px; padding: 12px 8px; border-radius: 34px; font-size: 1.25rem; line-height: 1.15;
+}
+#lumi-chamada .lc-ic {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 62px; height: 62px; margin-bottom: 8px; border-radius: 50%; background: #fff; font-size: 2rem; line-height: 1;
+}
+#lumi-chamada .lc-nao .lc-ic { color: #dc2626; }
+#lumi-chamada .lc-tx { max-width: 100%; text-align: center; }
 #lumi-chamada .lc-sim { background: #16a34a; box-shadow: 0 6px 0 #14532d; animation: lc-pulsa 1.2s ease-in-out infinite; }
 #lumi-chamada .lc-nao { background: #dc2626; box-shadow: 0 6px 0 #7f1d1d; }
 @keyframes lc-balanca { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 @keyframes lc-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+/* Celular deitado (tela baixa): quem está ligando sobe e diminui, para não ficar atrás dos botões */
+@media (max-height: 480px) {
+  #lumi-chamada.tocando, #lumi-chamada.conectando { justify-content: flex-start; }
+  #lumi-chamada .lc-quem { padding: 10px 20px 0; }
+  #lumi-chamada .lc-emoji { font-size: 4.2rem; }
+  #lumi-chamada .lc-nome { font-size: 1.7rem; margin-top: 2px; }
+  #lumi-chamada .lc-status { font-size: 1.15rem; margin-top: 2px; }
+}

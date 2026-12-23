@@ -30,6 +30,7 @@ import java.util.Set;
  *                        sem atrapalhar o desenho ou o app liberado pelos pais).
  *  - Tela inicial do celular (Home) -> volta para o Lumi.
  *  - App que não está liberado agora -> volta para o Lumi e fecha o app.
+ *  - Janela por cima (aviso rápido, balão, barra lateral de jogos/vídeo) -> não conta como troca de tela.
  *
  * Configurações/lojas: abre a tela de PIN dos pais na hora (AppLockMonitorService.acessibilidadeViuTela),
  * com ou sem o modo Kiosk.
@@ -42,6 +43,8 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final long CARENCIA_ABERTURA_MS = 1600L;
     private static final long CONFERE_RECENTES_MS = 380L;
+    // Com desenho ou app liberado em andamento, uma tela que pisca e some sozinha não encerra nada
+    private static final long CONFIRMA_SESSAO_MS = 500L;
 
     private static volatile boolean conectado = false;
 
@@ -109,6 +112,11 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         CharSequence c = event.getClassName();
         String cls = c == null ? "" : c.toString();
 
+        if (ehSoJanelaPorCima(pkg, cls)) {
+            // Se forem mesmo as Configurações ou uma loja, o monitor confere já pelo "Acesso de uso"
+            if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) AppLockMonitorService.verificarEmBreve(300L);
+            return;
+        }
         if (!pkg.equals(pacoteAtual)) {
             pacoteAnterior = pacoteAtual;
         }
@@ -121,6 +129,7 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         // a tela do PIN por cima em qualquer Android; o monitor sozinho depende de permissões que podem faltar.
         boolean voltouAoLumiOuInicio = (pkg.equals(getPackageName()) && cls.endsWith(".MainActivity")) || ehLauncher(pkg);
         AppLockMonitorService.acessibilidadeViuTela(this, pkg, voltouAoLumiOuInicio);
+        if (voltouAoLumiOuInicio || AndroidBridge.PKG_NETFLIX.equals(pkg)) BrilhoTela.appNaFrente(this, pkg);
         if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) AppLockMonitorService.verificarEmBreve(120L);
 
         if (!kioskAtivo()) return;
@@ -146,11 +155,14 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
 
         // Acabou de sair do Lumi para este app: o cronômetro do desenho/app pode estar
         // começando agora (o serviço inicia uma fração de segundo depois). Confere de novo antes de agir.
-        if (!reconferencia && eu.equals(pacoteAnterior)) {
+        // No meio de um desenho, também confere de novo: só volta se a outra tela continuar na frente.
+        boolean saindoDoLumi = eu.equals(pacoteAnterior);
+        boolean emSessao = CinemaService.isContando() || AppLockMonitorService.temSessaoLivre();
+        if (!reconferencia && (saindoDoLumi || emSessao)) {
             final String alvo = pkg;
             handler.postDelayed(() -> {
                 if (kioskAtivo() && alvo.equals(pacoteAtual)) avaliar(alvo, classeAtual, true);
-            }, CARENCIA_ABERTURA_MS);
+            }, saindoDoLumi ? CARENCIA_ABERTURA_MS : CONFIRMA_SESSAO_MS);
             return;
         }
         voltarAoLumi(pkg);
@@ -166,6 +178,31 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         return !MainActivity.isKioskPausado()
                 && !AppLockMonitorService.isLiberadoTemporariamente()
                 && !PinLockActivity.isVisivel();
+    }
+
+    /**
+     * Janela por cima não é troca de tela: aviso rápido, balão, barra lateral ou "Turbo para jogos" da MIUI
+     * aparecem sobre o desenho sem tirar a criança dele. Só uma tela de verdade (Activity) conta.
+     * A tela inicial e a de Recentes ficam de fora: nelas, qualquer janela vale.
+     */
+    private boolean ehSoJanelaPorCima(String pkg, String cls) {
+        if (cls.isEmpty() || ehRecentesPorClasse(cls) || ehLauncher(pkg)) return false;
+        PackageManager pm = getPackageManager();
+        try {
+            pm.getActivityInfo(new ComponentName(pkg, cls), 0);
+            return false;
+        } catch (PackageManager.NameNotFoundException naoEhTela) {
+            if (cls.startsWith("android.widget.") || cls.startsWith("android.view.")
+                    || cls.startsWith("android.app.") || cls.startsWith("android.inputmethodservice.")) {
+                return true;
+            }
+            try {
+                pm.getPackageInfo(pkg, 0);
+                return true; // enxergamos o app e essa classe não é uma tela dele
+            } catch (PackageManager.NameNotFoundException escondido) {
+                return false; // não dá para saber: vale como tela (mais seguro)
+            }
+        }
     }
 
     private boolean ehRecentes(String pkg, String cls) {
@@ -198,6 +235,7 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         long agora = SystemClock.elapsedRealtime();
         if (agora - ultimaAcaoMs < 400L) return;
         ultimaAcaoMs = agora;
+        CinemaService.anotarMotivoDaVolta(pacoteAtual);
         try {
             Intent voltar = new Intent(this, MainActivity.class);
             voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

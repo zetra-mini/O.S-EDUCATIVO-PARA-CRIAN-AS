@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from typing import Any, Dict, Optional, Tuple
 
@@ -207,6 +207,22 @@ def _exige_senha_rede() -> bool:
     return bool(brain.config.get("require_network_password", True))
 
 
+def _pin_de_fabrica() -> bool:
+    """Os pais ainda não criaram o PIN deles: vale o de fábrica, que qualquer pessoa conhece."""
+    return str(brain.config.get("parental_pin", "")).strip() in ("", "1234")
+
+
+def _fechado_para_fora() -> bool:
+    """De fora de casa ninguém entra enquanto valer o PIN de fábrica (a não ser com a senha de outros aparelhos)."""
+    return _pin_de_fabrica() and not _tem_senha_rede_exclusiva()
+
+
+TEXTO_CRIAR_PIN = (
+    "Para entrar de fora de casa, primeiro criem o PIN de vocês no aparelho da criança: "
+    "Painel dos Pais › Segurança e dados › PIN dos pais."
+)
+
+
 def _obter_senha_sync_efetiva() -> str:
     senha_rede = str(brain.config.get("sync_password", "")).strip()
     if senha_rede:
@@ -215,13 +231,14 @@ def _obter_senha_sync_efetiva() -> str:
     return pin or "1234"
 
 
-def _validar_senha_rede_segura(tentativa: str, eh_rede: bool = True) -> Dict[str, Any]:
+def _validar_senha_rede_segura(tentativa: str, eh_rede: bool = True, de_fora: bool = False) -> Dict[str, Any]:
     """
     Valida credencial de rede/sincronização:
     - Se houver senha de rede exclusiva (`sync_password`), exige ela nos acessos pela rede
       (ou aceita o PIN exclusivo apenas quando o acesso for físico/local).
     - Caso contrário, usa a validação segura do PIN parental (rejeitando perguntas fáceis se
       `require_network_password` estiver ativo e houver PIN customizado).
+    - `de_fora` (internet): o PIN de fábrica e a pergunta de adulto nunca valem.
     """
     cand = str(tentativa or "").strip()
     if not cand:
@@ -232,8 +249,10 @@ def _validar_senha_rede_segura(tentativa: str, eh_rede: bool = True) -> Dict[str
         d_esp = derivar_compromisso_credencial(senha_rede, "jarvis-sync-net-v1")
         if hmac.compare_digest(d_cand, d_esp):
             return {"ok": True, "modo": "senha_rede_aes256"}
-        if eh_rede and _exige_senha_rede():
+        if (eh_rede and _exige_senha_rede()) or (de_fora and _pin_de_fabrica()):
             return {"ok": False, "modo": "senha_rede_exclusiva"}
+    if de_fora and _pin_de_fabrica():
+        return {"ok": False, "modo": "criar_pin"}
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
     veredito = validar_credencial_parental_segura(cand, pin_salvo)
     if eh_rede and _exige_senha_rede() and veredito.get("modo") == "pergunta_resolvida" and pin_salvo and pin_salvo != "1234":
@@ -475,9 +494,16 @@ def validar_credencial_parental_segura(tentativa: str, pin_configurado: str) -> 
     return {"ok": aprovado, "modo": "pergunta_resolvida", "ledger": trilha}
 
 
-_ADMIN_AUTH_ATTEMPTS: Dict[str, list] = {}
+_ADMIN_AUTH_ATTEMPTS: Dict[str, list] = {}  # endereço -> [(quando, marca da senha errada)]
 _ADMIN_MAX_ATTEMPTS = 10
 _ADMIN_WINDOW_SECS = 300.0
+# De fora de casa quem tenta adivinhar pode trocar de endereço a cada tentativa. Por isso vale também um
+# limite para todos juntos, contando as senhas erradas diferentes: (quando, marca da senha errada).
+_ERROS_DE_FORA: list = []
+_FORA_MAX_HORA = 20
+_FORA_MAX_DIA = 60
+_FORA_AVISAR_COM = 5
+_AVISOS_DE_FORA: Dict[str, float] = {}
 
 
 def _obter_ip_cliente(request: Request) -> str:
@@ -559,7 +585,9 @@ def _de_fora_de_casa_so_com_pin(request: Request):
         return None
     if caminho.startswith("/api/") or request.method != "GET":
         msg = "Pelo link de fora de casa, só os pais com o PIN (no app dos pais ou no Painel) podem ver ou mudar alguma coisa."
-        return json_response({"ok": False, "sucesso": False, "erro": msg, "mensagem": msg}, status_code=401)
+        # a tela de entrada só precisa saber se o que se digita é o PIN (números) ou uma senha
+        return json_response({"ok": False, "sucesso": False, "de_fora": True, "erro": msg, "mensagem": msg,
+                              "pede_senha": bool(str(brain.config.get("sync_password", "")).strip())}, status_code=401)
     return Response.redirect("/pais", status_code=302)
 
 
@@ -585,17 +613,75 @@ def _proteger_acesso_pelo_tunel(request: Request):
     )
 
 
+def _erros_de_fora(agora: float) -> tuple:
+    """(senhas erradas na última hora, no último dia) vindas de fora de casa, de todos os endereços juntos."""
+    _ERROS_DE_FORA[:] = [e for e in _ERROS_DE_FORA if agora - e[0] < 86400]
+    return sum(1 for e in _ERROS_DE_FORA if agora - e[0] < 3600), len(_ERROS_DE_FORA)
+
+
+def _entrada_de_fora_fechada(agora: float) -> bool:
+    na_hora, no_dia = _erros_de_fora(agora)
+    return na_hora >= _FORA_MAX_HORA or no_dia >= _FORA_MAX_DIA
+
+
 def _verificar_rate_limit_admin(request: Request) -> bool:
     ip = _obter_ip_cliente(request)
     agora = time.time()
-    recentes = [t for t in _ADMIN_AUTH_ATTEMPTS.get(ip, []) if agora - t < _ADMIN_WINDOW_SECS]
-    _ADMIN_AUTH_ATTEMPTS[ip] = recentes
-    return len(recentes) < _ADMIN_MAX_ATTEMPTS
+    recentes = [e for e in _ADMIN_AUTH_ATTEMPTS.get(ip, []) if agora - e[0] < _ADMIN_WINDOW_SECS]
+    if recentes:
+        _ADMIN_AUTH_ATTEMPTS[ip] = recentes
+    else:
+        _ADMIN_AUTH_ATTEMPTS.pop(ip, None)
+    if len(recentes) >= _ADMIN_MAX_ATTEMPTS:
+        return False
+    return not (_veio_de_fora_de_casa(request) and _entrada_de_fora_fechada(agora))
 
 
-def _registrar_falha_admin(request: Request) -> None:
-    ip = _obter_ip_cliente(request)
-    _ADMIN_AUTH_ATTEMPTS.setdefault(ip, []).append(time.time())
+def _registrar_falha_admin(request: Request, tentativa: str = "") -> None:
+    """
+    Conta uma senha errada. A mesma senha errada repetida conta uma vez só: é o app dos pais que ainda
+    guarda o PIN antigo, e contar cada consulta dele fecharia a porta para os próprios pais.
+    """
+    agora = time.time()
+    marca = derivar_compromisso_credencial(tentativa, "jarvis-tentativa") if tentativa else ""
+    if len(_ADMIN_AUTH_ATTEMPTS) > 500:  # endereços inventados não enchem a memória
+        _ADMIN_AUTH_ATTEMPTS.clear()
+    recentes = _ADMIN_AUTH_ATTEMPTS.setdefault(_obter_ip_cliente(request), [])
+    if not marca or all(e[1] != marca for e in recentes):
+        recentes.append((agora, marca))
+    if _veio_de_fora_de_casa(request) and (not marca or all(e[1] != marca for e in _ERROS_DE_FORA)):
+        _ERROS_DE_FORA.append((agora, marca))
+        _avisar_pais_dos_erros_de_fora(agora)
+
+
+def _avisar_pais_dos_erros_de_fora(agora: float) -> None:
+    na_hora, _no_dia = _erros_de_fora(agora)
+    fechou = _entrada_de_fora_fechada(agora)
+    if not fechou and na_hora < _FORA_AVISAR_COM:
+        return
+    chave = "fechou" if fechou else "errou"
+    if agora - _AVISOS_DE_FORA.get(chave, 0.0) < 3600:
+        return
+    _AVISOS_DE_FORA[chave] = agora
+    if fechou:
+        titulo = "🔐 Entrada de fora fechada por um tempo"
+        texto = ("Erraram o PIN muitas vezes de fora de casa, então ela fica fechada por um tempo. "
+                 "No Wi-Fi de casa e em quem já entrou, continua funcionando.")
+    else:
+        titulo = "🔐 Alguém errou o PIN de fora de casa"
+        texto = f"Foram {na_hora} senhas erradas na última hora. Se não foram vocês, troquem o PIN em Segurança e dados."
+    try:
+        eventos_mgr.registrar("ACESSO_NEGADO", titulo, texto, aba_destino="hardware")
+    except Exception:
+        falha_ignorada()
+
+
+def _resposta_muitas_tentativas(request: Request) -> Response:
+    if _veio_de_fora_de_casa(request) and _entrada_de_fora_fechada(time.time()):
+        msg = "Muitas senhas erradas. A entrada de fora de casa fica fechada por um tempo. No Wi-Fi de casa continua funcionando."
+    else:
+        msg = "Muitas tentativas. Espere 5 minutos e tente de novo."
+    return json_response({"ok": False, "erro": msg}, status_code=429)
 
 
 def _segredo_local_configurado() -> str:
@@ -645,15 +731,13 @@ def esta_autenticado_admin(request: Request) -> bool:
     2. Cabeçalho 'X-Admin-Pin' ou 'Authorization: Bearer <pin>' com proteção anti brute-force
     3. Cookie HttpOnly 'admin_token' assinado
     """
-    client_ip = getattr(request, "client_addr", None)
-    if isinstance(client_ip, (list, tuple)) and len(client_ip) > 0:
-        client_ip = str(client_ip[0])
-    elif client_ip:
-        client_ip = str(client_ip)
-
     if _requisicao_local_confiavel(request):
         sincronizar_quota_epoca("local_loopback_session", 1)
         return True
+
+    de_fora = _veio_de_fora_de_casa(request)
+    if de_fora and _fechado_para_fora():
+        return False  # nem com uma sessão antiga: 1234 e a pergunta de adulto não são segredo
 
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
     senha_sync = _obter_senha_sync_efetiva()
@@ -683,9 +767,9 @@ def esta_autenticado_admin(request: Request) -> bool:
         or request.headers.get("X-Admin-Token")
     )
     if x_pin:
-        if _validar_senha_rede_segura(str(x_pin), eh_rede=True)["ok"]:
+        if _validar_senha_rede_segura(str(x_pin), eh_rede=True, de_fora=de_fora)["ok"]:
             return True
-        _registrar_falha_admin(request)
+        _registrar_falha_admin(request, str(x_pin))
         return False
 
     auth = request.headers.get("Authorization", "")
@@ -693,9 +777,9 @@ def esta_autenticado_admin(request: Request) -> bool:
         token = auth.split("Bearer ")[1].strip()
         if token.startswith("jarvis-"):
             token = token[7:]
-        if _validar_senha_rede_segura(token, eh_rede=True)["ok"]:
+        if _validar_senha_rede_segura(token, eh_rede=True, de_fora=de_fora)["ok"]:
             return True
-        _registrar_falha_admin(request)
+        _registrar_falha_admin(request, token)
         return False
 
     return False
@@ -841,8 +925,7 @@ def rota_manutencao(request: Request):
     """Libera o desktop Linux fechando o navegador quiosque (Kiosk Bypass)."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    res = hardware_mgr.liberar_kiosk_para_manutencao()
-    return json_response(res)
+    return json_response(hardware_mgr.liberar_modo_kiosk())
 
 
 
@@ -1043,6 +1126,7 @@ def api_state(request: Request):
                 "llama_local_web_rag": bool(brain.config.get("llama_local_web_rag", True)),
                 "opencode_model": brain.config.get("opencode_model", "google/gemini-2.0-flash"),
                 "opencode_server": brain.config.get("opencode_server", ""),
+                "gemini_model": brain.config.get("gemini_model", "gemini-2.5-flash"),
                 "media_start_time": brain.config.get("media_start_time", "16:00"),
                 "media_end_time": brain.config.get("media_end_time", "17:00"),
                 "media_daily_minutes": brain.config.get("media_daily_minutes", 25),
@@ -1488,7 +1572,8 @@ def api_public_lua(request: Request):
 
 @app.route("/api/mensagens/novas", methods=["GET"])
 def api_mensagens_novas(request: Request):
-    msg = messages_mgr.verificar_novas_para_crianca()
+    # recados dos parentes só aparecem com a "Família de longe" ligada pelos pais
+    msg = messages_mgr.verificar_novas_para_crianca(incluir_parentes=familia.recados_ligados())
     return json_response(msg or {})
 
 
@@ -1497,19 +1582,19 @@ def api_mensagens_marcar_aberta(request: Request):
     data = request.json or {}
     msg_id = int(data.get("id", 0))
     res = messages_mgr.marcar_como_aberta(msg_id)
-    try:
-        from jarvis_pet_status import pet_mgr
-        pet_mgr.ganhar_moedas(1, "Recado de amor da família assistido")
-    except Exception:
-        falha_ignorada()
-    import time
-    REMOTE_STATE["ultimo_recado_visto"] = {
-        "msg_id": msg_id,
-        "horario": datetime.now().strftime("%H:%M:%S"),
-        "timestamp": time.time(),
-        "status": f"Assistido por {brain.name}",
-        "recompensa": 1
-    }
+    res["moedas"] = 0
+    if res.get("primeira_vez"):
+        # Abrir um recado novo vale 1 moeda (até 5 por dia: economia_fichas). O valor mostrado é o que entrou mesmo.
+        antes = token_mgr.obter_saldo()
+        token_mgr.creditar_fichas(1, "Recado da família aberto", "RECADO")
+        res["moedas"] = max(0, token_mgr.obter_saldo() - antes)
+        REMOTE_STATE["ultimo_recado_visto"] = {
+            "msg_id": msg_id,
+            "horario": datetime.now().strftime("%H:%M:%S"),
+            "timestamp": time.time(),
+            "status": f"Assistido por {brain.name}",
+            "recompensa": res["moedas"],
+        }
     return json_response(res)
 
 
@@ -1602,6 +1687,9 @@ def _parente_ou_erro(request: Request):
                                     "erro": "Entre de novo com a chave da família (ou os pais tiraram este acesso)."}, status_code=401)
     if request.method != "GET" and request.headers.get("X-Lumi-Familia") != "1":
         return None, json_response({"ok": False, "erro": "Pedido recusado."}, status_code=403)
+    if not familia.recados_ligados():
+        return None, json_response({"ok": False, "desligado": True,
+                                    "erro": "Os pais desligaram os recados da família por enquanto."}, status_code=403)
     return parente, None
 
 
@@ -1634,11 +1722,13 @@ def pagina_familia(request: Request):
 @app.route("/api/familia/p/eu", methods=["GET"])
 def api_familia_eu(request: Request):
     parentescos = [{"id": k, "rotulo": r, "emoji": e} for k, r, e in PARENTESCOS]
+    liberado = familia.recados_ligados()
     parente = _parente_da_requisicao(request)
-    if not parente:
-        return json_response({"ok": True, "logado": False, "parentescos": parentescos})
+    if not parente or not liberado:
+        # o nome da criança só aparece para quem já entrou e com os recados ligados
+        return json_response({"ok": True, "logado": bool(parente), "liberado": liberado, "parentescos": parentescos})
     familia.tocar_acesso(parente["id"])
-    return json_response({"ok": True, "logado": True, "perfil": parente, "crianca": brain.name,
+    return json_response({"ok": True, "logado": True, "liberado": True, "perfil": parente, "crianca": brain.name,
                           "chamadas_ligadas": familia.chamadas_ligadas(), "parentescos": parentescos})
 
 
@@ -1699,6 +1789,17 @@ def api_familia_ligar(request: Request):
     return json_response(res, status_code=200 if res.get("ok") else 409)
 
 
+@app.route("/api/familia/p/ice", methods=["GET"])
+def api_familia_ice_parente(request: Request):
+    """Endereços para a chamada do parente (com o relé, uma senha curta só dele)."""
+    parente, erro = _parente_ou_erro(request)
+    if erro:
+        return erro
+    if not familia.chamadas_ligadas():
+        return json_response({"ok": False, "erro": "Os pais desligaram as chamadas por agora."}, status_code=403)
+    return json_response({"ok": True, **familia.ice_servers(f"p{parente['id']}")})
+
+
 @app.route("/api/familia/p/chamada/<chamada_id>", methods=["GET"])
 def api_familia_chamada_estado(request: Request, chamada_id):
     parente, erro = _parente_ou_erro(request)
@@ -1722,7 +1823,7 @@ def familia_midia(request: Request, nome):
     if not caminho:
         return Response(body="", status_code=404)
     permitido = not _veio_de_fora_de_casa(request) or esta_autenticado_admin(request)
-    if not permitido:
+    if not permitido and familia.recados_ligados():
         parente = _parente_da_requisicao(request)
         permitido = bool(parente and familia.parente_pode_ver(parente["id"], str(nome)))
     if not permitido:
@@ -1762,8 +1863,26 @@ def api_familia_chamada_crianca(request: Request):
 @app.route("/api/familia/chamada/atender", methods=["POST"])
 def api_familia_chamada_atender(request: Request):
     data = request.json or {}
-    res = familia.atender(str(data.get("id", "")), str(data.get("resposta", "")))
+    res = familia.atender(str(data.get("id", "")), str(data.get("resposta", "")),
+                          sem_camera=bool(data.get("sem_camera")), sem_microfone=bool(data.get("sem_microfone")))
     return json_response(res, status_code=200 if res.get("ok") else 409)
+
+
+@app.route("/api/familia/ice", methods=["GET"])
+def api_familia_ice_crianca(request: Request):
+    if not familia.chamadas_ligadas():
+        return json_response({"ok": False, "erro": "Chamadas desligadas."}, status_code=403)
+    return json_response({"ok": True, **familia.ice_servers("crianca")})
+
+
+@app.route("/api/familia/aparelho", methods=["POST"])
+def api_familia_aparelho(request: Request):
+    """A tela da criança (ou o Painel no mesmo aparelho) conta o que já está liberado: câmera e microfone."""
+    if not _requisicao_local_confiavel(request):
+        return json_response({"ok": False, "erro": "Só o próprio aparelho da criança informa isso."}, status_code=403)
+    data = request.json or {}
+    familia.informar_aparelho(bool(data.get("camera")), bool(data.get("microfone")))
+    return json_response({"ok": True})
 
 
 @app.route("/api/familia/chamada/desligar", methods=["POST"])
@@ -1774,11 +1893,48 @@ def api_familia_chamada_desligar_crianca(request: Request):
 
 # --- Painel dos Pais ---
 
+def _familia_para_pais(request: Request):
+    """Resumo do cartão "Família de longe". neste_aparelho: o Painel está aberto no próprio aparelho da criança
+    (só ali dá para liberar a câmera e o microfone dela)."""
+    return json_response({**familia.resumo_pais(), "link": _link_da_familia(),
+                          "neste_aparelho": _requisicao_local_confiavel(request)})
+
+
 @app.route("/api/admin/familia", methods=["GET"])
 def api_admin_familia(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+    return _familia_para_pais(request)
+
+
+@app.route("/api/admin/familia/recados", methods=["POST"])
+def api_admin_familia_recados(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ligados = bool((request.json or {}).get("ligados"))
+    familia.definir_recados(ligados)
+    if ligados and not familia.chave_atual():
+        familia.gerar_chave()  # ligou: já deixa uma chave pronta para o convite
+    return _familia_para_pais(request)
+
+
+@app.route("/api/admin/familia/rele", methods=["POST"])
+def api_admin_familia_rele(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    acao = data.get("acao")
+    if acao == "salvar":
+        res = familia.configurar_rele(str(data.get("texto", "")))
+    elif acao == "testar":
+        res = familia.testar_rele()
+    elif acao == "remover":
+        res = familia.remover_rele()
+    else:
+        return json_response({"ok": False, "erro": "Ação inválida."}, status_code=400)
+    if not res.get("ok"):
+        return json_response(res, status_code=400)
+    return _familia_para_pais(request)
 
 
 @app.route("/api/admin/familia/chave", methods=["POST"])
@@ -1790,7 +1946,7 @@ def api_admin_familia_chave(request: Request):
         familia.desligar_chave()
     else:
         familia.gerar_chave()
-    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+    return _familia_para_pais(request)
 
 
 @app.route("/api/admin/familia/parente", methods=["POST"])
@@ -1811,15 +1967,17 @@ def api_admin_familia_parente(request: Request):
         familia.apagar_parente(pid)
     else:
         return json_response({"ok": False, "erro": "Ação inválida."}, status_code=400)
-    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+    return _familia_para_pais(request)
 
 
 @app.route("/api/admin/familia/chamadas", methods=["POST"])
 def api_admin_familia_chamadas(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    familia.definir_chamadas(bool((request.json or {}).get("ligadas")))
-    return json_response({**familia.resumo_pais(), "link": _link_da_familia()})
+    res = familia.definir_chamadas(bool((request.json or {}).get("ligadas")))
+    if not res.get("ok"):
+        return json_response(res, status_code=400)
+    return _familia_para_pais(request)
 
 
 @app.route("/api/admin/familia/recado/apagar", methods=["POST"])
@@ -2265,7 +2423,7 @@ def api_boas_vindas(request: Request):
     brain.config["boas_vindas_ok"] = True
     brain.save_config()
     try:
-        eventos_mgr.registrar("BOAS_VINDAS", f"Perfil criado: {nome}, {idade} anos, idioma {brain.config['idioma']}")
+        eventos_mgr.registrar("BOAS_VINDAS", "👋 Perfil criado", f"{nome}, {idade} anos, idioma {brain.config['idioma']}")
     except Exception:
         falha_ignorada()
     return json_response({"ok": True, "child_name": nome, "child_age": idade, "idioma": brain.config["idioma"],
@@ -2787,7 +2945,8 @@ def api_media_tick(request: Request):
         "remaining_sec": rem,
         "total_sec": perm.get("total_sec", 0),
         "reason": perm.get("reason", ""),
-        "message": perm.get("message", "")
+        "message": perm.get("message", ""),
+        "horario_fechado": bool(perm.get("horario_fechado"))
     })
 
 
@@ -3047,8 +3206,10 @@ def api_sync_parear(request: Request):
     Valida a senha de sincronização da rede sem trafegá-la em texto aberto no Wi-Fi,
     emite cookie de sessão AES-256-GCM e devolve estado de sincronização cifrado.
     """
+    if _veio_de_fora_de_casa(request) and _fechado_para_fora():
+        return json_response({"ok": False, "criar_pin": True, "erro": TEXTO_CRIAR_PIN}, status_code=403)
     if not _verificar_rate_limit_admin(request):
-        return json_response({"ok": False, "erro": "Muitas tentativas. Aguarde alguns minutos."}, status_code=429)
+        return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
     envelope = data.get("envelope")
@@ -3058,7 +3219,7 @@ def api_sync_parear(request: Request):
     if not dec:
         _registrar_falha_admin(request)
         return json_response(
-            {"ok": False, "erro": "Senha de sincronização incorreta ou envelope AES-256-GCM inválido."},
+            {"ok": False, "erro": "Senha incorreta."},
             status_code=401,
         )
 
@@ -3067,12 +3228,10 @@ def api_sync_parear(request: Request):
     if ts_cli is not None:
         try:
             if abs(time.time() - float(ts_cli)) > 300:
-                return json_response({"ok": False, "erro": "Desafio expirado. Sincronize o relógio e tente novamente."}, status_code=401)
+                return json_response({"ok": False, "erro": TEXTO_RELOGIO}, status_code=401)
         except (TypeError, ValueError):
             pass
 
-    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    token_cookie = _emitir_token_sessao_aes256(pin_salvo)
     try:
         pendentes = len(token_mgr.listar_resgates_familia(status="PENDENTE") or [])
     except Exception:
@@ -3100,10 +3259,7 @@ def api_sync_parear(request: Request):
             "Cache-Control": "no-store",
         },
     )
-    resp.set_cookie("admin_token", token_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
-    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-        resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
-    return resp
+    return _dar_sessao_dos_pais(resp)
 
 
 @app.route("/api/admin/sync/seguranca", methods=["GET"])
@@ -3138,7 +3294,7 @@ def api_admin_sync_senha(request: Request):
         nova = str(data.get("sync_password") or "").strip()
         if len(nova) < 6:
             return json_response(
-                {"ok": False, "erro": "A senha de rede deve ter pelo menos 6 caracteres."},
+                {"ok": False, "erro": "A senha precisa ter pelo menos 6 letras ou números."},
                 status_code=400,
             )
         brain.config["sync_password"] = nova
@@ -3147,13 +3303,11 @@ def api_admin_sync_senha(request: Request):
         brain.config["sync_salt"] = gerar_salt_sync_b64()
 
     brain.save_config()
-    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    novo_cookie = _emitir_token_sessao_aes256(pin_salvo)
     resp = Response(
         body=json.dumps(
             {
                 "ok": True,
-                "mensagem": "Criptografia AES-256-GCM e senha de rede atualizadas!",
+                "mensagem": "Senha salva. Os outros aparelhos vão pedir a senha de novo.",
                 "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
                 "requer_senha_rede": _exige_senha_rede(),
                 "sync_salt": _obter_sync_salt(),
@@ -3163,10 +3317,7 @@ def api_admin_sync_senha(request: Request):
         status_code=200,
         headers={"Content-Type": "application/json; charset=utf-8"},
     )
-    resp.set_cookie("admin_token", novo_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
-    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-        resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
-    return resp
+    return _dar_sessao_dos_pais(resp)
 
 
 @app.route("/api/eventos/registrar_local", methods=["POST"])
@@ -3224,9 +3375,15 @@ def api_admin_eventos(request: Request):
         or "aes-256-gcm" in str(request.headers.get("X-Jarvis-Crypto", "")).lower()
     )
     if quer_cripto:
+        # Fecha com a senha que o aparelho mandou: quem entrou com o PIN quando também existe a senha de
+        # outros aparelhos não conseguia abrir a resposta, e os avisos sumiam sem ninguém perceber.
+        chave = _obter_senha_sync_efetiva()
+        enviada = str(request.headers.get("X-Sync-Password") or request.headers.get("X-Admin-Pin") or "").strip()
+        if enviada and _validar_senha_rede_segura(enviada, eh_rede=True, de_fora=_veio_de_fora_de_casa(request))["ok"]:
+            chave = enviada
         envelope = criptografar_envelope_rede_aes256(
             payload,
-            _obter_senha_sync_efetiva(),
+            chave,
             _obter_sync_salt(),
             aad=SYNC_AAD_PADRAO,
         )
@@ -3287,7 +3444,9 @@ def api_remote_alarme(request: Request):
     texto_final = msg if (tipo == "personalizado" and msg) else mensagens_padrao.get(tipo, mensagens_padrao["dente"])
 
     import time
-    REMOTE_STATE["ultimo_tipo_alarme"] = texto_final
+    # nome curto, para o Painel dizer o que a criança atendeu
+    nomes_curtos = {"dente": "Escovar os dentes", "brinquedos": "Guardar os brinquedos", "almoco": "Hora de comer", "dormir": "Hora de dormir"}
+    REMOTE_STATE["ultimo_tipo_alarme"] = nomes_curtos.get(tipo) or texto_final
     REMOTE_STATE["alarme"] = {
         "ativo": True,
         "tipo": tipo,
@@ -3302,18 +3461,22 @@ def api_remote_alarme(request: Request):
 def api_remote_alarme_dispensar(request: Request):
     import time
     tipo_desc = REMOTE_STATE.get("ultimo_tipo_alarme") or "Missão de Rotina"
+    # As rotinas têm limite de moedas por dia: o valor mostrado é o que entrou mesmo no pote
+    antes = token_mgr.obter_saldo()
+    token_mgr.creditar_fichas(2, "Alarme de Rotina Cumprido", "ROTINA")
+    saldo = token_mgr.obter_saldo()
+    ganhou = max(0, saldo - antes)
     REMOTE_STATE["ultimo_alarme_concluido"] = {
         "tipo": tipo_desc,
         "horario": datetime.now().strftime("%H:%M:%S"),
         "timestamp": time.time(),
-        "recompensa": 2
+        "recompensa": ganhou
     }
     REMOTE_STATE["alarme"] = None
-    token_mgr.creditar_fichas(2, "Alarme de Rotina Cumprido", "ROTINA")
     return json_response({
         "ok": True,
-        "recompensa": 2,
-        "saldo": token_mgr.obter_status_pote()["saldo"],
+        "recompensa": ganhou,
+        "saldo": saldo,
         "ultimo_alarme_concluido": REMOTE_STATE["ultimo_alarme_concluido"]
     })
 
@@ -3340,6 +3503,21 @@ def _emitir_token_sessao_aes256(pin_salvo: str) -> str:
     )
 
 
+def _dar_sessao_dos_pais(resp: Response) -> Response:
+    """
+    Guarda no aparelho dos pais a sessão deles (30 dias). Trocar o PIN ou a senha de outros aparelhos encerra
+    as sessões antigas; quem trocou recebe a nova aqui e continua dentro.
+    """
+    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    resp.set_cookie("admin_token", _emitir_token_sessao_aes256(pin_salvo), path="/", max_age=60 * 60 * 24 * 30, http_only=True)
+    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
+        resp.headers["Set-Cookie"][-1] += "; SameSite=Lax"
+    return resp
+
+
+TEXTO_RELOGIO = "O relógio deste aparelho está diferente do aparelho da criança. Acerte a hora e tente de novo."
+
+
 @app.route("/api/admin/pin/verificar", methods=["POST"])
 @app.route("/api/parental/verify-pin", methods=["POST"])
 def api_pin_verificar(request: Request):
@@ -3347,12 +3525,15 @@ def api_pin_verificar(request: Request):
     Valida PIN dos pais ou Senha de Rede (aceitando envelope AES-256-GCM quando acessado pela rede)
     com proteção anti brute-force e emissão de cookie de sessão AES-256-GCM.
     """
+    de_fora = _veio_de_fora_de_casa(request)
+    if de_fora and _fechado_para_fora():
+        return json_response({"ok": False, "criar_pin": True, "erro": TEXTO_CRIAR_PIN}, status_code=403)
     if not _verificar_rate_limit_admin(request):
-        return json_response({"ok": False, "erro": "Muitas tentativas. Aguarde alguns minutos."}, status_code=429)
+        return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
     eh_rede = not _is_loopback_request(request)
-    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
+    tentativa = ""
     usou_envelope_aes = False
 
     if isinstance(data.get("envelope"), dict):
@@ -3375,13 +3556,12 @@ def api_pin_verificar(request: Request):
             else:
                 veredito = {"ok": False, "modo": "expirado"}
         else:
-            veredito = {"ok": False, "modo": "senha_rede_exclusiva"}
+            veredito = {"ok": False, "modo": "senha_rede_exclusiva" if _tem_senha_rede_exclusiva() else "pin_exclusivo"}
     else:
         tentativa = str(data.get("pin", "")).strip()
-        veredito = _validar_senha_rede_segura(tentativa, eh_rede=eh_rede)
+        veredito = _validar_senha_rede_segura(tentativa, eh_rede=eh_rede, de_fora=de_fora)
 
     if veredito["ok"]:
-        token_cookie = _emitir_token_sessao_aes256(pin_salvo)
         payload_ok: Dict[str, Any] = {
             "ok": True,
             "criptografado": usou_envelope_aes,
@@ -3398,16 +3578,13 @@ def api_pin_verificar(request: Request):
                 "X-Content-Type-Options": "nosniff",
             },
         )
-        resp.set_cookie("admin_token", token_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
-        if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-            resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
-        return resp
+        return _dar_sessao_dos_pais(resp)
 
-    _registrar_falha_admin(request)
+    _registrar_falha_admin(request, tentativa)
     if veredito["modo"] == "senha_rede_exclusiva":
-        msg_erro = "Senha de rede incorreta! Use a senha de sincronização configurada pelos pais."
+        msg_erro = "Senha incorreta! Use a senha de outros aparelhos que vocês criaram em Acesso."
     elif veredito["modo"] == "expirado":
-        msg_erro = "Sessão de desafio expirada. Tente novamente."
+        msg_erro = TEXTO_RELOGIO
     else:
         msg_erro = "PIN incorreto!" if veredito["modo"] == "pin_exclusivo" else "Resposta incorreta. Tente novamente!"
     return json_response({"ok": False, "erro": msg_erro}, status_code=401)
@@ -3421,28 +3598,41 @@ def api_pin_definir(request: Request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
     novo_pin = str(data.get("pin", "")).strip()
-    if len(novo_pin) >= 4 and novo_pin.isdigit():
-        brain.config["parental_pin"] = novo_pin
-        brain.save_config()
-        sincronizar_quota_epoca("update_parental_pin", 3)
-        return json_response({"ok": True, "mensagem": "PIN de segurança salvo com sucesso!"})
-    return json_response({"ok": False, "erro": "O PIN deve conter pelo menos 4 números."}, status_code=400)
+    if not re.fullmatch(r"[0-9]{4,8}", novo_pin):  # 8 é o que cabe na tela de PIN do celular
+        return json_response({"ok": False, "erro": "O PIN precisa ter de 4 a 8 números."}, status_code=400)
+    if novo_pin == "1234":
+        return json_response({"ok": False, "erro": "1234 é o PIN de fábrica, todo mundo conhece. Escolha outro."}, status_code=400)
+    brain.config["parental_pin"] = novo_pin
+    brain.save_config()
+    sincronizar_quota_epoca("update_parental_pin", 3)
+    return _dar_sessao_dos_pais(json_response({
+        "ok": True,
+        "mensagem": "PIN salvo. Os outros aparelhos vão pedir o PIN novo.",
+        "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
+    }))
 
 
 @app.route("/api/estatisticas/fala", methods=["GET"])
 def api_estatisticas_fala(request: Request):
-    """Retorna dados de progresso fonoaudiológico da criança para o painel dos pais."""
+    """Palavras treinadas nos jogos de falar (cada uma credita "Treino de Dicção: palavra"), hoje e no total."""
     try:
         registro = db.consultar_um(
-            "SELECT COUNT(*) as total FROM historico_fichas WHERE motivo LIKE '%Dicção%' OR motivo LIKE '%Fala%'"
-        )
-        total_diccao = int(registro["total"]) if registro and "total" in registro else 0
+            """
+            SELECT COUNT(*) AS total,
+                   COALESCE(SUM(date(data_hora, 'localtime') = date('now', 'localtime')), 0) AS hoje
+            FROM transacoes_fichas WHERE tipo = 'GANHO' AND descricao LIKE 'Treino de Dicção:%'
+            """
+        ) or {}
+        total_diccao = int(registro.get("total") or 0)
+        hoje = int(registro.get("hoje") or 0)
     except Exception:
-        total_diccao = 0
+        falha_ignorada()
+        total_diccao = hoje = 0
 
     return json_response({
         "ok": True,
         "total_palavras_treinadas": total_diccao,
+        "palavras_hoje": hoje,
         "ultimo_alarme": REMOTE_STATE.get("ultimo_alarme_concluido"),
         "timestamp": time.time()
     })
@@ -3454,17 +3644,18 @@ def api_estatisticas_fala(request: Request):
 
 @app.route("/api/admin/login", methods=["POST"])
 def api_admin_login(request: Request):
-    """Autentica o acesso dos pais remotamente via PIN ou Pergunta de Adulto com cookie HttpOnly e rate-limit."""
+    """Entrada dos pais por outro aparelho, com as mesmas regras da tela do PIN (senha de outros aparelhos inclusive)."""
+    de_fora = _veio_de_fora_de_casa(request)
+    if de_fora and _fechado_para_fora():
+        return json_response({"ok": False, "criar_pin": True, "erro": TEXTO_CRIAR_PIN}, status_code=403)
     if not _verificar_rate_limit_admin(request):
-        return json_response({"ok": False, "erro": "Muitas tentativas de login. Aguarde alguns minutos."}, status_code=429)
+        return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
     tentativa = str(data.get("pin", "")).strip()
-    pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    veredito = validar_credencial_parental_segura(tentativa, pin_salvo)
+    veredito = _validar_senha_rede_segura(tentativa, eh_rede=not _is_loopback_request(request), de_fora=de_fora)
 
     if veredito["ok"]:
-        token_cookie = _emitir_token_sessao_aes256(pin_salvo)
         resp = Response(
             body=json.dumps({"ok": True, "mensagem": "Autenticado com sucesso!"}, ensure_ascii=False),
             status_code=200,
@@ -3473,11 +3664,8 @@ def api_admin_login(request: Request):
                 "X-Content-Type-Options": "nosniff",
             },
         )
-        resp.set_cookie("admin_token", token_cookie, path="/", max_age=60 * 60 * 24 * 30, http_only=True)
-        if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-            resp.headers["Set-Cookie"][0] += "; SameSite=Lax"
-        return resp
-    _registrar_falha_admin(request)
+        return _dar_sessao_dos_pais(resp)
+    _registrar_falha_admin(request, tentativa)
     return json_response({"ok": False, "erro": "PIN de acesso incorreto."}, status_code=401)
 
 
@@ -3532,7 +3720,7 @@ def interno_cloudflared_link_gratis(request: Request):
 def api_nuvem_iniciar_rapido(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    porta_local = 8000
+    porta_local = int(os.environ.get("JARVIS_PORT", "8000") or 8000)
     return json_response(tunnel_mgr.iniciar_tunnel_rapido(porta_local=porta_local))
 
 
@@ -3601,13 +3789,22 @@ def api_hardware_volume(request: Request):
     return json_response(hardware_mgr.obter_volume_atual())
 
 
-@app.route("/api/admin/hardware/brilho", methods=["POST"])
+@app.route("/api/admin/hardware/brilho", methods=["GET", "POST"])
 def api_hardware_brilho(request: Request):
+    """Celular: {nivel: 5–100} ou {automatico: true}, vale no aparelho inteiro. Computador: {brilho: 0.2–1.0}."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    if request.method != "POST":
+        return json_response(hardware_mgr.obter_brilho())
     data = request.json or {}
-    brilho = float(data.get("brilho", 1.0))
-    return json_response(hardware_mgr.ajustar_brilho(brilho))
+    if data.get("automatico") is True:
+        return json_response(hardware_mgr.definir_brilho_celular(automatico=True))
+    try:
+        if "nivel" in data:
+            return json_response(hardware_mgr.definir_brilho_celular(int(data["nivel"])))
+        return json_response(hardware_mgr.ajustar_brilho(float(data.get("brilho", 1.0))))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "sucesso": False, "erro": "Escolha um brilho de 5 a 100."}, status_code=400)
 
 
 @app.route("/api/admin/hardware/energia", methods=["POST"])
@@ -3636,7 +3833,7 @@ def api_hardware_filtro_luz(request: Request):
 def api_hardware_manutencao(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    return json_response(hardware_mgr.liberar_kiosk_para_manutencao())
+    return json_response(hardware_mgr.liberar_modo_kiosk())
 
 
 # ==============================================================================
@@ -3787,9 +3984,8 @@ def api_admin_missoes(request: Request):
         if not titulo:
             return json_response({"ok": False, "erro": "Título da missão obrigatório."}, status_code=400)
         missoes_atuais = listar_missoes_rotina()
-        ativas_count = sum(1 for m in missoes_atuais if not m.get("concluida"))
         ok_qtd, msg_qtd = planos_assinatura.plano_permite(
-            brain.config, "nova_missao", quantidade_atual=ativas_count
+            brain.config, "nova_missao", quantidade_atual=len(missoes_atuais)
         )
         if not ok_qtd:
             return json_response(
@@ -3987,28 +4183,48 @@ def api_admin_plano_whatsapp_config(request: Request):
     numero = str(data.get("whatsapp_pais_numero") or "").strip()[:30]
     webhook = str(data.get("whatsapp_bridge_webhook") or "").strip()[:300]
     if webhook and not (webhook.startswith("http://") or webhook.startswith("https://")):
-        return json_response({"ok": False, "erro": "Webhook deve começar com http:// ou https://"}, status_code=400)
+        return json_response({"ok": False, "erro": "O endereço de envio precisa começar com http:// ou https://"}, status_code=400)
     brain.config["whatsapp_pais_numero"] = numero
     brain.config["whatsapp_bridge_webhook"] = webhook
     brain.save_config()
     return json_response({"ok": True, "mensagem": "Configuração de WhatsApp salva!"})
 
 
+def _numeros_do_periodo(dias: int) -> Dict[str, int]:
+    """O que a criança fez de verdade hoje (dias=1) ou nos últimos `dias`, contando hoje."""
+    desde = (datetime.now().date() - timedelta(days=max(1, dias) - 1)).isoformat()
+    missoes = db.consultar_um("SELECT COUNT(*) AS n FROM missoes_cumpridas WHERE data_dia >= ?;", (desde,)) or {}
+    midia = db.consultar_um(
+        "SELECT COALESCE(SUM(segundos_assistidos), 0) AS seg, COALESCE(SUM(livros_lidos), 0) AS livros "
+        "FROM uso_tempo_midia WHERE data_iso >= ?;", (desde,)) or {}
+    moedas = db.consultar_um(  # data_hora é guardada na hora de Londres; o dia é o da casa
+        "SELECT COALESCE(SUM(quantidade), 0) AS n FROM transacoes_fichas "
+        "WHERE tipo = 'GANHO' AND date(data_hora, 'localtime') >= ?;", (desde,)) or {}
+    return {
+        "missoes": int(missoes.get("n") or 0),
+        "livros": int(midia.get("livros") or 0),
+        "minutos": int(midia.get("seg") or 0) // 60,
+        "moedas": int(moedas.get("n") or 0),
+    }
+
+
 def _montar_resumo_whatsapp_atual(periodo: str = "diario", numero_override: str = "") -> dict:
-    pote = token_mgr.obter_status_pote() or {}
-    perm = media_mgr.check_permission() or {}
-    estrelas = int(pote.get("estrelas", pote.get("total", pote.get("saldo", 0))) or 0)
-    livros = int(media_mgr.get_books_read_today() or 0)
-    minutos = int(perm.get("minutes_left", perm.get("remaining_minutes", 0)) or 0)
+    semanal = periodo == "semanal"
+    feito = _numeros_do_periodo(7 if semanal else 1)
+    perm = {} if semanal else (media_mgr.check_permission() or {})
     numero = str(numero_override or brain.config.get("whatsapp_pais_numero") or "").strip()
     return planos_assinatura.montar_resumo_whatsapp(
-        nome_crianca=str(brain.config.get("child_name") or getattr(brain, "name", "Pequeno Herói")),
-        estrelas=estrelas,
-        livros_lidos=livros,
+        nome_crianca=brain.name,
+        estrelas=token_mgr.obter_saldo(),
+        livros_lidos=feito["livros"],
         missoes=listar_missoes_rotina(),
-        minutos_desenho_restantes=minutos,
+        minutos_desenho_restantes=int(perm.get("remaining_sec") or 0) // 60 if perm.get("allowed") else 0,
         periodo=periodo,
         numero_whatsapp=numero,
+        missoes_feitas=feito["missoes"],
+        moedas_ganhas=feito["moedas"],
+        minutos_assistidos=feito["minutos"],
+        ia_no_aparelho=brain.provider not in brain.PROVEDORES_NUVEM and not brain.config.get("ia_nuvem_consentimento"),
     )
 
 
@@ -4049,7 +4265,7 @@ def api_admin_resumo_whatsapp_enviar(request: Request):
             "ok": True,
             "enviado_webhook": False,
             "resumo": resumo,
-            "mensagem": "Resumo pronto! Abra o link do WhatsApp ou configure um webhook de ponte.",
+            "mensagem": "Resumo pronto. Toque em Abrir no WhatsApp para enviar.",
         })
     try:
         req = urllib.request.Request(
@@ -4065,14 +4281,14 @@ def api_admin_resumo_whatsapp_enviar(request: Request):
             "enviado_webhook": 200 <= status_http < 300,
             "status_http": status_http,
             "resumo": resumo,
-            "mensagem": "Resumo enviado pela ponte de WhatsApp!",
+            "mensagem": "Resumo enviado.",
         })
     except Exception as exc:
         return json_response({
             "ok": False,
             "enviado_webhook": False,
             "resumo": resumo,
-            "erro": f"Não foi possível enviar pelo webhook: {exc}",
+            "erro": f"O endereço de envio automático não respondeu ({exc}).",
         }, status_code=502)
 
 
@@ -4127,7 +4343,7 @@ def api_android_tarefa_ativa(request: Request):
             "descricao": str(bloq.get("descricao") or ""),
             "icone": str(bloq.get("icone") or "🔒"),
         })
-    pendentes = [m for m in listar_missoes_rotina() if isinstance(m, dict) and not m.get("concluida")]
+    pendentes = [m for m in listar_missoes_rotina() if not m.get("cumprida") and not m.get("aguardando_aprovacao")]
     if pendentes:
         m = pendentes[0]
         return json_response({

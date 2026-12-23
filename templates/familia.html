@@ -53,6 +53,15 @@
 <body>
 <div class="wrap">
 
+  <!-- DESLIGADO: os pais ainda não ligaram (ou desligaram) os recados no Painel -->
+  <section id="tela-desligado" class="escondido">
+    <h1>💌 Recados para a família</h1>
+    <div class="card">
+      <p style="margin:0 0 8px; font-weight:800;">Os recados estão desligados por enquanto.</p>
+      <p class="aviso" style="margin:0;">Quem liga são os pais da criança, no Painel dos Pais. Quando eles ligarem, é só abrir este link de novo.</p>
+    </div>
+  </section>
+
   <!-- ENTRAR: chave + perfil -->
   <section id="tela-entrar" class="escondido">
     <h1>💌 Recados para a família</h1>
@@ -121,6 +130,7 @@
 <!-- CHAMADA -->
 <div id="tela-chamada">
   <div id="chamada-status">Chamando...</div>
+  <div id="chamada-aviso" class="aviso escondido" style="text-align:center; padding:0 14px 10px;"></div>
   <video id="video-dele" playsinline autoplay></video>
   <video id="video-meu" playsinline autoplay muted></video>
   <audio id="audio-dele" autoplay></audio>
@@ -137,12 +147,14 @@
   const H = { 'X-Lumi-Familia': '1' };
   const MAX_BYTES = 28 * 1024 * 1024;
   const MAX_SEG = 60;
-  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+  const ICE_SEM_RELE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   let eu = null, crianca = 'a criança', parentescoEscolhido = '';
 
   function mostrar(id) {
-    ['tela-entrar', 'tela-principal'].forEach(t => $(t).classList.toggle('escondido', t !== id));
+    ['tela-desligado', 'tela-entrar', 'tela-principal'].forEach(t => $(t).classList.toggle('escondido', t !== id));
   }
+  // os pais desligaram os recados: some tudo e fica só o aviso
+  function desligado() { eu = null; if (emChamada) encerrar(); mostrar('tela-desligado'); }
   function msg(el, texto) { const e = $(el); e.textContent = texto || ''; e.style.display = texto ? 'block' : 'none'; }
   function quando(s) {
     if (!s) return '';
@@ -155,6 +167,7 @@
     let d = null;
     try { d = await (await fetch('/api/familia/p/eu', { credentials: 'same-origin' })).json(); } catch (e) {}
     if (!d) { document.body.innerHTML = '<p class="wrap">Sem conexão com o Lumi. Tente de novo daqui a pouco.</p>'; return; }
+    if (d.liberado === false) { desligado(); return; }
     const grade = $('parentescos');
     grade.innerHTML = '';
     (d.parentescos || []).forEach(p => {
@@ -178,9 +191,11 @@
       const r = await fetch('/api/familia/p/entrar', { method: 'POST', credentials: 'same-origin',
         headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify(corpo) });
       const d = await r.json();
+      if (d.desligado) { desligado(); return; }
       if (!r.ok || !d.ok) { msg('erro-entrar', d.erro || 'Não deu certo.'); return; }
       history.replaceState(null, '', location.pathname);
       const eu2 = await (await fetch('/api/familia/p/eu', { credentials: 'same-origin' })).json();
+      if (eu2.liberado === false) { desligado(); return; }
       entrouCom(eu2);
     } catch (e) { msg('erro-entrar', 'Sem conexão com o Lumi. Tente de novo.'); }
     finally { $('btn-entrar').disabled = false; }
@@ -194,7 +209,7 @@
     $('btn-ligar-voz').disabled = $('btn-ligar-video').disabled = !pode;
     $('aviso-chamadas').textContent = pode
       ? `${crianca} atende no celular dele(a). Se não atender, mande um recado!`
-      : 'Os pais desligaram as chamadas por agora. Os recados continuam chegando.';
+      : 'As chamadas estão desligadas pelos pais. Os recados chegam normalmente.';
     mostrar('tela-principal');
     carregarConversa();
   }
@@ -222,6 +237,7 @@
       const r = await fetch('/api/familia/p/conversa', { credentials: 'same-origin' });
       d = await r.json();
       if (r.status === 401) { location.reload(); return; }
+      if (d.desligado) { desligado(); return; }
     } catch (e) { return; }
     const box = $('conversa');
     const lista = d.recados || [];
@@ -263,6 +279,7 @@
       xhr.onload = () => {
         barra.style.display = 'none';
         let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
+        if (d.desligado) { desligado(); resolve(false); return; }
         if (xhr.status === 200 && d.ok) { msg('ok-envio', `Enviado para ${crianca}! 💌`); carregarConversa(); resolve(true); }
         else { msg('erro-envio', d.erro || 'Não deu para enviar. Tente de novo.'); resolve(false); }
       };
@@ -280,6 +297,7 @@
       const r = await fetch('/api/familia/p/recado?tipo=texto', { method: 'POST', credentials: 'same-origin',
         headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ texto }) });
       const d = await r.json();
+      if (d.desligado) { desligado(); return; }
       if (r.ok && d.ok) { $('texto').value = ''; msg('ok-envio', `Enviado para ${crianca}! 💌`); carregarConversa(); }
       else msg('erro-envio', d.erro || 'Não deu para enviar.');
     } catch (e) { msg('erro-envio', 'Sem conexão com o Lumi.'); }
@@ -397,15 +415,30 @@
     });
   }
 
+  // Endereços da chamada. Com o relé da Cloudflare ligado pelos pais, vem também uma senha curta dele,
+  // que só é usada quando a ligação direta entre os dois celulares não passa (comum na internet do chip).
+  async function enderecosDaChamada() {
+    try {
+      const r = await fetch('/api/familia/p/ice', { credentials: 'same-origin' });
+      const d = await r.json();
+      if (d.desligado) { desligado(); return null; }
+      if (r.ok && d.ok && Array.isArray(d.iceServers) && d.iceServers.length) return d.iceServers;
+      if (r.status === 403) { alert(d.erro || 'Os pais desligaram as chamadas por agora. Mande um recado!'); return null; }
+    } catch (e) {}
+    return ICE_SEM_RELE;
+  }
+
   async function ligar(tipo) {
     if (emChamada) return;
     if (!window.RTCPeerConnection || !navigator.mediaDevices) { alert('Este navegador não faz chamadas. Abra o link no Chrome (Android) ou Safari (iPhone).'); return; }
+    const iceServers = await enderecosDaChamada();
+    if (!iceServers) return;
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true,
         video: tipo === 'video' ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false });
     } catch (e) { alert(tipo === 'video' ? 'Precisa deixar usar a câmera e o microfone para a chamada.' : 'Precisa deixar usar o microfone para a chamada.'); return; }
-    const pc = new RTCPeerConnection({ iceServers: ICE });
+    const pc = new RTCPeerConnection({ iceServers });
     emChamada = { pc, stream, tipo, id: null, timer: null, conectou: false, inicio: 0, relogio: null };
     stream.getTracks().forEach(t => pc.addTrack(t, stream));
     if (tipo !== 'video') pc.addTransceiver('video', { direction: 'inactive' });
@@ -436,6 +469,7 @@
         headers: Object.assign({ 'Content-Type': 'application/json' }, H),
         body: JSON.stringify({ tipo, oferta: pc.localDescription.sdp }) });
       const d = await r.json();
+      if (d.desligado) { desligado(); return; }
       if (!r.ok || !d.ok) { encerrar(d.erro || 'Não deu para ligar agora.'); return; }
       emChamada.id = d.id;
       statusChamada(`Chamando ${crianca}... 📳`);
@@ -451,6 +485,12 @@
     if (d && d.estado === 'em_andamento' && d.resposta && !emChamada.temResposta) {
       emChamada.temResposta = true;
       statusChamada('Conectando...');
+      // os pais ainda não liberaram a câmera ou o microfone do aparelho da criança: avisa quem ligou
+      const falta = [];
+      if (d.crianca_sem_camera) falta.push(`📷 A câmera de ${crianca} ainda não foi liberada pelos pais: ${crianca} te vê, mas você não vê ${crianca}.`);
+      if (d.crianca_sem_microfone) falta.push(`🎙️ O microfone de ${crianca} ainda não foi liberado pelos pais: ${crianca} te ouve, mas você não ouve ${crianca}.`);
+      $('chamada-aviso').textContent = falta.join(' ');
+      $('chamada-aviso').classList.toggle('escondido', !falta.length);
       try { await emChamada.pc.setRemoteDescription({ type: 'answer', sdp: d.resposta }); }
       catch (e) { encerrar('A chamada não conseguiu conectar. Tente de novo.'); return; }
       setTimeout(() => {
@@ -477,6 +517,7 @@
       if (c.id) fetch(`/api/familia/p/chamada/${encodeURIComponent(c.id)}/desligar`, { method: 'POST', credentials: 'same-origin', headers: H }).catch(() => {});
     }
     $('video-dele').srcObject = null; $('video-meu').srcObject = null; $('audio-dele').srcObject = null;
+    $('chamada-aviso').classList.add('escondido');
     statusChamada(texto || 'A chamada terminou.');
     setTimeout(() => { if (!emChamada) $('tela-chamada').style.display = 'none'; }, texto ? 3500 : 300);
   }

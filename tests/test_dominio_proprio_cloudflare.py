@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import types
 
 import pytest
 
@@ -160,6 +161,30 @@ def test_no_celular_passa_os_enderecos_da_cloudflare(mgr, monkeypatch):
     monkeypatch.setattr(cn, "ips_da_borda_cloudflare", lambda: [])
     r = mgr.iniciar_tunnel_dominio()
     assert r["sucesso"] is False and "internet" in r["erro"].lower()
+
+
+def test_celular_ligado_antes_do_wifi_o_dominio_liga_quando_a_internet_chega(mgr, monkeypatch):
+    # antes: uma tentativa só na abertura; sem Wi-Fi naquela hora, o domínio ficava fora até reabrir o app
+    mgr.state.update({"dominio": "lumi.meusite.com", "tunnel_token": TOKEN_TUNEL, "modo": "dominio", "desejado": True})
+    vigias = []
+    monkeypatch.setattr(mgr, "_garantir_vigia", lambda: vigias.append(1))
+    mgr.religar_se_estava_ligado()
+    assert vigias == [1]
+
+    monkeypatch.setenv("JARVIS_ANDROID_EMBEDDED", "1")
+    redes = [[], [], ["198.41.192.27"]]  # as duas primeiras tentativas ainda sem internet
+    monkeypatch.setattr(cn, "ips_da_borda_cloudflare", lambda: redes.pop(0) if len(redes) > 1 else redes[0])
+    relogio = {"agora": 1000.0, "voltas": 0}
+
+    def dormir(_segundos):
+        relogio["agora"] += 61
+        relogio["voltas"] += 1
+        if mgr.abertos or relogio["voltas"] > 6:
+            mgr.state["desejado"] = False
+
+    monkeypatch.setattr(cn, "time", types.SimpleNamespace(time=lambda: relogio["agora"], sleep=dormir))
+    mgr._vigiar()
+    assert len(mgr.abertos) == 1 and relogio["voltas"] == 3
 
 
 def test_link_gratis_no_celular_pede_pela_ponte_local(mgr, monkeypatch, tmp_path):

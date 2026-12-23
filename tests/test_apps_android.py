@@ -125,6 +125,10 @@ class TestControleAppsAndroid(unittest.TestCase):
         self.assertTrue(p3["allowed"])
         self.assertEqual(p3["remaining_sec"], 1800)
 
+        # Perto do fim do horário: a conta mostra o que falta para fechar, não os 30 min do app
+        p4 = self.mgr.verificar_permissao("com.minecraft.kids", agora=datetime.time(17, 50))
+        self.assertEqual(p4["remaining_sec"], 600)
+
         # Remover retira da lista da criança e dos pacotes liberados
         self.mgr.remover_app("com.minecraft.kids")
         self.assertEqual(self.mgr.listar_apps_crianca(), [])
@@ -241,7 +245,7 @@ class TestIntegracaoAppsAndroid(unittest.TestCase):
         painel = ler("templates", "painel_pais.html")
         self.assertIn("gemini-2.5-flash-lite", painel)
         self.assertIn("adm-voz-instantanea", painel)
-        self.assertIn("payload.gemini_model", painel)
+        self.assertIn("por('gemini_model', 'adm-prov-model')", painel)  # trocar o modelo grava na hora
 
     def test_frontend_e_sw_carregam_meus_apps_na_ordem_correta(self):
         hud = texto_hud()

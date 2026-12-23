@@ -220,16 +220,18 @@ class FamilyMessagesManager:
             "mensagem": f"Recado de {tipo} enviado com carinho para o netbook da criança!",
         }
 
-    def verificar_novas_para_crianca(self) -> Optional[Dict[str, Any]]:
+    def verificar_novas_para_crianca(self, incluir_parentes: bool = True) -> Optional[Dict[str, Any]]:
         """
         Retorna a mensagem pendente mais recente para a criança.
         Transiciona automaticamente de 'ENVIADA' para 'RECEBIDA'.
+        incluir_parentes=False: só os recados dos pais (a "Família de longe" está desligada no Painel).
         """
+        so_pais = "" if incluir_parentes else " AND parente_id IS NULL"
         msg = self.db.consultar_um(
-            """
+            f"""
             SELECT id, remetente, tipo, conteudo_texto, caminho_midia, status, data_envio
             FROM mensagens_familia
-            WHERE status IN ('ENVIADA', 'RECEBIDA') AND COALESCE(direcao, 'para_crianca') = 'para_crianca'
+            WHERE status IN ('ENVIADA', 'RECEBIDA') AND COALESCE(direcao, 'para_crianca') = 'para_crianca'{so_pais}
             ORDER BY id DESC LIMIT 1;
             """
         )
@@ -246,7 +248,10 @@ class FamilyMessagesManager:
         return None
 
     def marcar_como_aberta(self, msg_id: int) -> Dict[str, Any]:
-        """Marca mensagem como ABERTA com timestamp no exato momento da reprodução."""
+        """Marca mensagem como ABERTA com timestamp no exato momento da reprodução (só na primeira vez)."""
+        atual = self.db.consultar_um("SELECT status FROM mensagens_familia WHERE id = ?;", (msg_id,))
+        if not atual or atual.get("status") == "ABERTA":
+            return {"sucesso": bool(atual), "status": "ABERTA" if atual else "", "primeira_vez": False}
         self.db.executar_escrita(
             """
             UPDATE mensagens_familia
@@ -255,7 +260,7 @@ class FamilyMessagesManager:
             """,
             (msg_id,),
         )
-        return {"sucesso": True, "status": "ABERTA"}
+        return {"sucesso": True, "status": "ABERTA", "primeira_vez": True}
 
     def listar_status_pais(self, limite: int = 15) -> List[Dict[str, Any]]:
         """Retorna histórico de recados para visualização dos pais no smartphone (descriptografado em RAM)."""

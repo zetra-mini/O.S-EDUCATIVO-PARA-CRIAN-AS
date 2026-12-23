@@ -3,12 +3,13 @@ Módulo de Configuração de Hardware e Energia para antiX Linux & Cross-Platfor
 Otimizado para o netbook Acer Aspire One 532h / Asus Eee PC (Intel Atom N450 / GMA 3150):
 1. Wi-Fi: Escaneamento e conexão em background via nmcli (Linux) e netsh (Windows).
 2. Áudio ALSA: Controle de volume mestre (0-100%) e alternância de Mute via amixer.
-3. Brilho do Visor: Controle via xrandr (0.2 a 1.0) ou sysfs backlight.
+3. Brilho: no computador via xrandr (0.2 a 1.0); no celular, o do aparelho inteiro (BrilhoTela.java).
 4. Energia: Comandos seguros de desligamento e reinicialização.
 5. Kiosk Bypass (/manutencao): Finaliza navegadores em modo quiosque para acesso dos pais ao desktop.
 6. Filtro Noturno Circadiano: Aplicação de temperatura de cor (3500K noturno / 6500K diurno) via redshift.
 """
 
+import json
 import os
 import platform
 import re
@@ -17,7 +18,18 @@ import socket
 import subprocess
 from typing import Any, Dict, List, Optional
 
+from registro_falhas import falha_ignorada
+
 SISTEMA = platform.system().lower()
+
+
+def _no_celular() -> bool:
+    return os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1"
+
+
+def _nao_da(erro: str) -> Dict[str, Any]:
+    """O que o computador não deixa o Lumi fazer é dito como é, sem fingir que deu certo."""
+    return {"ok": False, "sucesso": False, "erro": erro}
 
 
 def obter_ip_local_maquina() -> str:
@@ -66,8 +78,8 @@ class HardwareManager:
                         return {
                             "conectado": True,
                             "ssid": ssid,
-                            "signal": f"{sinal_m.group(1)}%" if sinal_m else "95%",
-                            "security": sec_m.group(1).strip() if sec_m else "WPA2",
+                            "signal": f"{sinal_m.group(1)}%" if sinal_m else "",
+                            "security": sec_m.group(1).strip() if sec_m else "",
                             "ip": ip_atual,
                             "bars": "▂▄▆█",
                         }
@@ -77,8 +89,8 @@ class HardwareManager:
 
         # 2. LINUX (antiX / Debian: iwgetid, nmcli ou /proc/net/wireless)
         conectada_ssid = None
-        sinal = "90%"
-        seguranca = "WPA2"
+        sinal = ""
+        seguranca = ""
 
         # Tentativa 1: iwgetid (mais leve e rápido no antiX Linux)
         if shutil.which("iwgetid"):
@@ -115,7 +127,7 @@ class HardwareManager:
                     if len(parts) >= 4 and parts[0].strip() == "*":
                         conectada_ssid = parts[1].replace(r"\:", ":").strip()
                         sinal = f"{parts[2].strip()}%"
-                        seguranca = parts[3].strip() or "WPA2"
+                        seguranca = parts[3].strip() or "Aberta"
                         break
             except Exception:
                 pass
@@ -151,8 +163,8 @@ class HardwareManager:
                     timeout=5
                 )
                 curr_ssid = None
-                curr_sec = "Aberta"
-                curr_sig = "70%"
+                curr_sec = ""
+                curr_sig = ""
 
                 for line in out_net.splitlines():
                     line = line.strip()
@@ -169,8 +181,8 @@ class HardwareManager:
                             })
                         parts = line.split(":", 1)
                         curr_ssid = parts[1].strip()
-                        curr_sec = "Aberta"
-                        curr_sig = "70%"
+                        curr_sec = ""
+                        curr_sig = ""
                     elif "Autentica" in line and ":" in line:
                         curr_sec = line.split(":", 1)[1].strip()
                     elif "Sinal" in line and ":" in line:
@@ -196,8 +208,8 @@ class HardwareManager:
                 if not any(r["ssid"] == ssid_conectado for r in redes):
                     redes.insert(0, {
                         "ssid": ssid_conectado,
-                        "signal": info_conectada.get("signal", "95%"),
-                        "security": info_conectada.get("security", "WPA2"),
+                        "signal": info_conectada.get("signal", ""),
+                        "security": info_conectada.get("security", ""),
                         "bars": "▂▄▆█",
                         "conectado": True,
                     })
@@ -261,10 +273,13 @@ class HardwareManager:
                         if ssid and ssid not in ssids_vistos:
                             ssids_vistos.add(ssid)
                             is_con = bool(ssid_conectado and ssid == ssid_conectado)
+                            nota, _, maximo = (qual_m.group(1) if qual_m else "").partition("/")
+                            sinal_pct = (f"{round(100 * int(nota) / int(maximo))}%"
+                                         if nota.isdigit() and maximo.isdigit() and int(maximo) else "")
                             redes.append({
                                 "ssid": ssid,
-                                "signal": "85%",
-                                "security": "WPA2" if (enc_m and enc_m.group(1) == "on") else "Aberta",
+                                "signal": sinal_pct,
+                                "security": "Com senha" if (enc_m and enc_m.group(1) == "on") else "Aberta",
                                 "bars": "▂▄▆█",
                                 "conectado": is_con,
                             })
@@ -276,8 +291,8 @@ class HardwareManager:
             if not any(r["ssid"] == ssid_conectado for r in redes):
                 redes.insert(0, {
                     "ssid": ssid_conectado,
-                    "signal": info_conectada.get("signal", "90%"),
-                    "security": info_conectada.get("security", "WPA2"),
+                    "signal": info_conectada.get("signal", ""),
+                    "security": info_conectada.get("security", ""),
                     "bars": "▂▄▆█",
                     "conectado": True,
                 })
@@ -293,23 +308,22 @@ class HardwareManager:
         """Conecta o netbook a uma rede Wi-Fi via nmcli (Linux) ou netsh (Windows)."""
         ssid = ssid.strip()
         if not ssid:
-            return {"sucesso": False, "erro": "SSID da rede não informado."}
+            return _nao_da("Escolha uma rede da lista.")
 
         # 1. WINDOWS
         if "windows" in SISTEMA:
             try:
                 # Tenta conectar se o perfil já estiver salvo
                 res = subprocess.run(["netsh", "wlan", "connect", f"name={ssid}"], capture_output=True, text=True, timeout=10)
-                if res.returncode == 0 and "sucesso" in res.stdout.lower():
-                    return {"sucesso": True, "mensagem": f"Conectado à rede '{ssid}' com sucesso!"}
-                else:
-                    return {"sucesso": True, "mensagem": f"Comando de conexão enviado para '{ssid}'. Verifique o ícone do Wi-Fi."}
+                if res.returncode == 0:
+                    return {"sucesso": True, "mensagem": f"O Windows está entrando na rede {ssid}. Confira em alguns segundos."}
+                return _nao_da("O Windows ainda não tem a senha dessa rede. Entre nela uma vez pelo próprio Windows.")
             except Exception as e:
-                return {"sucesso": False, "erro": str(e)}
+                return _nao_da(f"Não deu para trocar de rede ({e}).")
 
         # 2. LINUX (antiX / nmcli)
         if not shutil.which("nmcli"):
-            return {"sucesso": False, "erro": "nmcli não encontrado no sistema. Instale o network-manager no antiX."}
+            return _nao_da("Este computador não deixa o Lumi trocar de rede. Troque pelo próprio sistema dele.")
 
         try:
             cmd = ["nmcli", "dev", "wifi", "connect", ssid]
@@ -318,54 +332,52 @@ class HardwareManager:
 
             proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=18)
             if proc.returncode == 0:
-                return {"sucesso": True, "mensagem": f"Conectado à rede '{ssid}' com sucesso!"}
-            else:
-                erro = proc.stderr.strip() or proc.stdout.strip()
-                return {"sucesso": False, "erro": erro or "Falha ao autenticar na rede."}
+                return {"sucesso": True, "mensagem": f"Conectado em {ssid}."}
+            detalhe = (proc.stderr.strip() or proc.stdout.strip()).lower()
+            if "secrets were required" in detalhe or "password" in detalhe or "802-11-wireless-security" in detalhe:
+                return _nao_da("A senha dessa rede não está certa.")
+            return _nao_da(f"Não deu para entrar em {ssid}. Chegue mais perto do roteador e tente de novo.")
         except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+            return _nao_da(f"Não deu para entrar em {ssid} ({e}).")
 
     # ==========================================================================
     # 2. GESTÃO DE ÁUDIO ALSA (amixer)
     # ==========================================================================
-    def obter_volume_atual(self) -> Dict[str, Any]:
-        """Obtém o volume percentual atual e estado do Mute."""
-        if "linux" not in SISTEMA or not shutil.which("amixer"):
-            return {"volume": 75, "mutado": False}
+    SEM_SOM = "Este aparelho não deixa o Lumi mudar o volume. Use os botões de volume dele."
 
+    @staticmethod
+    def _muda_o_som() -> bool:
+        return "linux" in SISTEMA and not _no_celular() and bool(shutil.which("amixer"))
+
+    def obter_volume_atual(self) -> Dict[str, Any]:
+        """Volume e mudo de agora. Quando o aparelho não informa, `volume` vem None (nunca um número inventado)."""
+        if not self._muda_o_som():
+            return {"volume": None, "mutado": False, **_nao_da(self.SEM_SOM)}
         try:
             out = subprocess.check_output(["amixer", "sget", "Master"], stderr=subprocess.DEVNULL, timeout=2).decode()
-            vol_match = re.search(r"\[(\d+)%\]", out)
-            mute_match = re.search(r"\[(on|off)\]", out)
-
-            vol = int(vol_match.group(1)) if vol_match else 75
-            mutado = mute_match.group(1) == "off" if mute_match else False
-            return {"volume": vol, "mutado": mutado}
         except Exception:
-            return {"volume": 75, "mutado": False}
+            return {"volume": None, "mutado": False, **_nao_da(self.SEM_SOM)}
+        vol = re.search(r"\[(\d+)%\]", out)
+        mudo = re.search(r"\[(on|off)\]", out)
+        return {"ok": True, "sucesso": True, "volume": int(vol.group(1)) if vol else None,
+                "mutado": bool(mudo and mudo.group(1) == "off")}
+
+    def _mandar_som(self, *comando: str) -> Dict[str, Any]:
+        if not self._muda_o_som():
+            return {"volume": None, "mutado": False, **_nao_da(self.SEM_SOM)}
+        try:
+            subprocess.run(["amixer", "sset", "Master", *comando], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2, check=True)
+        except Exception:
+            return {"volume": None, "mutado": False, **_nao_da(self.SEM_SOM)}
+        return self.obter_volume_atual()  # o que o computador diz que ficou
 
     def ajustar_volume(self, volume: int) -> Dict[str, Any]:
-        """Ajusta o volume do ALSA com trava segura (máximo 90% para audição infantil)."""
-        vol = max(0, min(90, int(volume)))
-        if "linux" not in SISTEMA or not shutil.which("amixer"):
-            return {"volume": vol, "mutado": False, "sucesso": True}
-
-        try:
-            subprocess.run(["amixer", "sset", "Master", f"{vol}%", "unmute"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
-            return {"volume": vol, "mutado": False, "sucesso": True}
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+        """Muda o volume do computador, no máximo até 90% (cuidado com o ouvido da criança)."""
+        return self._mandar_som(f"{max(0, min(90, int(volume)))}%", "unmute")
 
     def alternar_mute(self) -> Dict[str, Any]:
-        """Alterna estado de mudo (mute/unmute) no ALSA."""
-        if "linux" not in SISTEMA or not shutil.which("amixer"):
-            return {"mutado": True, "sucesso": True}
-
-        try:
-            subprocess.run(["amixer", "sset", "Master", "toggle"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
-            return self.obter_volume_atual()
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+        """Liga ou desliga o mudo do computador."""
+        return self._mandar_som("toggle")
 
     # ==========================================================================
     # 3. GESTÃO DE BRILHO E FILTRO NOTURNO
@@ -385,11 +397,51 @@ class HardwareManager:
             pass
         return "LVDS-1"
 
+    # -- Celular (Android): o brilho vale no aparelho inteiro. A regra toda mora em BrilhoTela.java. --
+    @staticmethod
+    def _brilho_do_app():
+        """Classe do aplicativo que cuida do brilho do celular (None fora do app Android)."""
+        try:
+            from java import jclass  # type: ignore  # Chaquopy: só existe dentro do app Android
+        except ImportError:
+            return None
+        try:
+            return jclass("br.com.jarviskids.os.BrilhoTela")
+        except Exception:
+            falha_ignorada()
+            return None
+
+    @staticmethod
+    def _ler_estado_brilho(texto: Any) -> Dict[str, Any]:
+        try:
+            estado = json.loads(str(texto))
+        except ValueError:
+            estado = {}
+        estado["aparelho"] = "android"
+        estado["sucesso"] = bool(estado.get("ok"))
+        return estado
+
+    def obter_brilho(self) -> Dict[str, Any]:
+        """Brilho de agora. No celular: nivel (1–100), automatico, celular_inteiro (os pais já liberaram?) e por_cima."""
+        app = self._brilho_do_app()
+        if app is None:
+            return {"ok": True, "sucesso": True, "aparelho": "pc", "nivel": None}
+        return self._ler_estado_brilho(app.estado())
+
+    def definir_brilho_celular(self, nivel: Optional[int] = None, automatico: bool = False) -> Dict[str, Any]:
+        """Escolhe o brilho do celular (5–100) ou devolve ao automático do Android. Responde o estado que ficou."""
+        app = self._brilho_do_app()
+        if app is None:
+            return {"ok": False, "sucesso": False, "aparelho": "pc", "erro": "O Lumi não está em um celular."}
+        if automatico:
+            return self._ler_estado_brilho(app.usarAutomatico())
+        return self._ler_estado_brilho(app.definir(max(5, min(100, int(nivel or 0)))))
+
     def ajustar_brilho(self, brilho: float) -> Dict[str, Any]:
-        """Ajusta o brilho do visor via xrandr (valor entre 0.2 e 1.0)."""
+        """Ajusta o brilho do visor do computador via xrandr (valor entre 0.2 e 1.0)."""
         b = max(0.2, min(1.0, float(brilho)))
         if "linux" not in SISTEMA or not shutil.which("xrandr"):
-            return {"brilho": b, "sucesso": True}
+            return {"sucesso": False, "erro": "Este computador não deixa o Lumi mudar o brilho. Use as teclas de brilho dele."}
 
         try:
             display = self._obter_saida_video()
@@ -402,68 +454,64 @@ class HardwareManager:
             return {"sucesso": False, "erro": str(e)}
 
     def aplicar_filtro_luz_noturna(self, ativar: bool = True) -> Dict[str, Any]:
-        """Aplica filtro de luz noturna quente (3500K) para proteção ocular da criança."""
-        if "linux" not in SISTEMA:
-            return {"sucesso": True, "ativo": ativar}
-
-        env = os.environ.copy()
-        if "DISPLAY" not in env:
-            env["DISPLAY"] = ":0"
-
+        """Deixa a tela do computador amarelada à noite (3500K) ou volta à cor normal."""
+        comando = None
+        if "linux" in SISTEMA and not _no_celular():
+            if shutil.which("redshift"):
+                comando = ["redshift", "-P", "-O", "3500"] if ativar else ["redshift", "-x"]
+            elif shutil.which("sct"):
+                comando = ["sct", "3500"] if ativar else ["sct"]
+        if comando is None:
+            return _nao_da("Este aparelho não deixa o Lumi mudar a cor da tela. Use a luz noturna dele.")
         try:
-            if ativar:
-                if shutil.which("redshift"):
-                    subprocess.run(["redshift", "-P", "-O", "3500"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-                elif shutil.which("sct"):
-                    subprocess.run(["sct", "3500"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-            else:
-                if shutil.which("redshift"):
-                    subprocess.run(["redshift", "-x"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-                elif shutil.which("sct"):
-                    subprocess.run(["sct"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-            return {"sucesso": True, "ativo": ativar}
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+            env = dict(os.environ)
+            env.setdefault("DISPLAY", ":0")
+            subprocess.run(comando, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, check=True)
+            return {"ok": True, "sucesso": True, "ativo": ativar}
+        except Exception:
+            return _nao_da("Não deu para mudar a cor da tela agora.")
 
     # ==========================================================================
     # 4. KIOSK BYPASS & MANUTENÇÃO (/manutencao)
     # ==========================================================================
     def liberar_modo_kiosk(self) -> Dict[str, Any]:
-        """Finaliza o navegador quiosque para que os pais acessem o desktop Linux antiX."""
-        if "linux" not in SISTEMA:
-            return {"sucesso": True, "mensagem": "[Simulado] Modo quiosque finalizado."}
-
-        try:
-            # Encerra navegadores quiosque comuns no antiX
-            subprocess.run(["pkill", "-f", "midori"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.run(["pkill", "-f", "falkon"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.run(["pkill", "-f", "chromium"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return {"sucesso": True, "mensagem": "Navegadores em modo quiosque encerrados. Desktop antiX liberado!"}
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+        """Fecha o navegador em tela cheia para os pais usarem a área de trabalho do computador (Linux)."""
+        if "linux" not in SISTEMA or _no_celular() or not shutil.which("pkill"):
+            return _nao_da("Isso só funciona no computador da criança com Linux.")
+        fechou = False
+        for navegador in ("midori", "falkon", "chromium"):
+            try:
+                fechou = subprocess.run(["pkill", "-f", navegador], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5).returncode == 0 or fechou
+            except Exception:
+                falha_ignorada()
+        if not fechou:
+            return _nao_da("Não achei o Lumi aberto em tela cheia neste computador.")
+        return {"ok": True, "sucesso": True, "mensagem": "A área de trabalho está livre. Para voltar, abram o Lumi de novo."}
 
     # ==========================================================================
     # 5. GESTÃO DE ENERGIA DO NETBOOK
     # ==========================================================================
-    def reiniciar_netbook(self) -> Dict[str, Any]:
-        """Reinicia o netbook de forma segura."""
-        if "linux" not in SISTEMA:
-            return {"sucesso": True, "mensagem": "[Simulado] Reinicialização agendada."}
+    @staticmethod
+    def _pedir_ao_sistema(comando: List[str], fazendo: str) -> Dict[str, Any]:
+        if "linux" not in SISTEMA or _no_celular():
+            return _nao_da("Este aparelho não deixa o Lumi fazer isso. Use o botão de ligar dele.")
         try:
-            subprocess.Popen(["sudo", "reboot"])
-            return {"sucesso": True, "mensagem": "Reiniciando o sistema operacional..."}
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+            pedido = subprocess.run(["sudo", "-n", *comando], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except subprocess.TimeoutExpired:
+            return {"ok": True, "sucesso": True, "mensagem": fazendo}  # já está desligando
+        except Exception:
+            pedido = None
+        if pedido is None or pedido.returncode != 0:
+            return _nao_da("O computador não deu permissão para o Lumi fazer isso. Use o botão de ligar dele.")
+        return {"ok": True, "sucesso": True, "mensagem": fazendo}
+
+    def reiniciar_netbook(self) -> Dict[str, Any]:
+        """Reinicia o computador da criança."""
+        return self._pedir_ao_sistema(["reboot"], "O computador está reiniciando.")
 
     def desligar_netbook(self) -> Dict[str, Any]:
-        """Desliga o netbook com segurança."""
-        if "linux" not in SISTEMA:
-            return {"sucesso": True, "mensagem": "[Simulado] Desligamento agendado."}
-        try:
-            subprocess.Popen(["sudo", "shutdown", "-h", "now"])
-            return {"sucesso": True, "mensagem": "Desligando o computador..."}
-        except Exception as e:
-            return {"sucesso": False, "erro": str(e)}
+        """Desliga o computador da criança."""
+        return self._pedir_ao_sistema(["shutdown", "-h", "now"], "O computador está desligando.")
 
 
 hardware_mgr = HardwareManager()

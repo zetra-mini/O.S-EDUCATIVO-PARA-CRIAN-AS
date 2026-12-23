@@ -153,10 +153,11 @@ def verificar_versoes() -> bool:
     pais_sw_arq = RAIZ / "static" / "pais-sw.js"
     if pais_sw_arq.exists() and f"jarvis-pais-pwa-v{versao}'" not in pais_sw_arq.read_text(encoding="utf-8"):
         problemas.append("static/pais-sw.js (PAIS_CACHE)")
-    hud = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
-    velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', hud) if v != versao})
-    if velhos:
-        problemas.append(f"templates/hud_jarvis.html (?v={', '.join(velhos)})")
+    for nome in ("hud_jarvis.html", "painel_pais.html"):
+        pagina = (RAIZ / "templates" / nome).read_text(encoding="utf-8")
+        velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', pagina) if v != versao})
+        if velhos:
+            problemas.append(f"templates/{nome} (?v={', '.join(velhos)})")
     gradle = (ANDROID / "app" / "build.gradle").read_text(encoding="utf-8")
     m = re.search(r"versionCode\s+(\d+)", gradle)
     if not m or int(m.group(1)) != codigo_da_versao(versao):
@@ -232,10 +233,11 @@ def cmd_versao(args: list[str]) -> int:
         pais_sw_arq.write_text(psw, encoding="utf-8")
         ok("static/pais-sw.js (PWA universal dos pais)")
 
-    hud_arq = RAIZ / "templates" / "hud_jarvis.html"
-    hud, n = re.subn(r'(/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', hud_arq.read_text(encoding="utf-8"))
-    hud_arq.write_text(hud, encoding="utf-8")
-    ok(f"templates/hud_jarvis.html ({n} links)")
+    for nome in ("hud_jarvis.html", "painel_pais.html"):
+        arq = RAIZ / "templates" / nome
+        pagina, n = re.subn(r'(/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', arq.read_text(encoding="utf-8"))
+        arq.write_text(pagina, encoding="utf-8")
+        ok(f"templates/{nome} ({n} links)")
 
     gradle_arq = ANDROID / "app" / "build.gradle"
     gradle = re.sub(r"versionCode\s+\d+", f"versionCode {codigo_da_versao(nova)}", gradle_arq.read_text(encoding="utf-8"), count=1)

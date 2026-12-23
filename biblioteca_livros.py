@@ -809,7 +809,7 @@ class DynamicLibraryManager:
                 "p4": ("FLOR", f"Plim! Brotou uma FLOR linda e perfumada, coroando a paciência de herói!", "cheer"),
             },
             "disciplina": {
-                "title": f"{child_name} e a Rotina da criança",
+                "title": f"{child_name} e o Dia de Campeão",
                 "emoji": "🏆",
                 "color": "#dc2626",
                 "category": "Disciplina & Hábitos",

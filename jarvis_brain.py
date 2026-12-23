@@ -453,11 +453,22 @@ class JarvisBrain:
 
     _NUMEROS_BRILHO = {
         "dez": 10, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "cinqüenta": 50,
-        "metade": 50, "sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100,
+        "metade": 50, "sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "quinze": 15,
+        "cinco": 5,  # por último: em "trinta e cinco" quem vale é o trinta (o cinco soma)
     }
 
+    @staticmethod
+    def _brilho_de_agora():
+        """Brilho atual do celular (1–100) ou None quando não dá para saber (computador)."""
+        try:
+            from config_hardware import hardware_mgr
+            return hardware_mgr.obter_brilho().get("nivel") or None
+        except Exception:
+            falha_ignorada()
+            return None
+
     def _comando_brilho(self, texto: str):
-        """Reconhece pedidos de brilho da tela. Devolve a resposta com acao_frontend 'ajustar_brilho' (nivel 10–100)."""
+        """Reconhece pedidos de brilho da tela. Devolve a resposta com acao_frontend 'ajustar_brilho' (nivel 5–100)."""
         t = (texto or "").lower()
         if not re.search(r"\b(brilho|luminosidade|claridade|luz da tela|tela mais escura|tela mais clara)\b", t):
             return None
@@ -468,16 +479,21 @@ class JarvisBrain:
         else:
             for palavra, valor in self._NUMEROS_BRILHO.items():
                 if re.search(r"\b" + palavra + r"\b", t):
-                    nivel = valor
+                    nivel = valor + (5 if valor % 10 == 0 and re.search(r"\be cinco\b", t) else 0)
                     break
         if nivel is None:
-            if re.search(r"\b(aument|clare|sobe|subir|suba|mais clar|m[aá]xim)", t):
+            if re.search(r"\bm[ií]nim", t):
+                nivel = 5
+            elif re.search(r"\b(aument|clare|sobe|subir|suba|mais clar|m[aá]xim)", t):
                 nivel = 100
-            elif re.search(r"\b(baix|diminu|abaix|escure|menos|mais escur|m[ií]nim)", t):
+            elif re.search(r"\b(baix|diminu|abaix|escure|menos|mais escur)", t):
                 nivel = 30
+                atual = self._brilho_de_agora()
+                if atual and atual <= 40:  # já está baixo: desce mais um pouco (nunca clareia quando pedem para baixar)
+                    nivel = atual - (10 if atual > 15 else 5)
             else:
                 return None
-        nivel = max(10, min(100, int(round(nivel / 10.0) * 10)))
+        nivel = max(5, min(100, int(round(nivel / 5.0) * 5)))
         reply = f"Pronto, {self.name}! Deixei o brilho da tela em {nivel} por cento."
         return {
             "ok": True,
@@ -1678,8 +1694,29 @@ class JarvisBrain:
             falha_ignorada()
         return ""
 
+    @staticmethod
+    def _explicar_falha_ia(nome: str, erro: object) -> str:
+        """Erro da IA em palavras que a família entende. O detalhe técnico fica no registro (tela Problemas)."""
+        texto = str(erro or "")
+        codigo = getattr(erro, "code", None) or 0
+        achado = re.search(r"HTTP(?: Error)? (\d{3})", texto)
+        if not codigo and achado:
+            codigo = int(achado.group(1))
+        try:
+            from banco_dados import registrar_log
+            registrar_log("ALERTA", "IA", f"O teste de {nome} não deu certo", texto[:300])
+        except Exception:
+            falha_ignorada()
+        if codigo in (401, 403) or "API_KEY_INVALID" in texto:
+            return f"{nome} não aceitou esta chave. Confira se ela foi copiada inteira."
+        if codigo == 429:
+            return f"{nome} disse que o limite de uso acabou por agora. Tente de novo mais tarde."
+        if codigo:
+            return f"{nome} respondeu com um erro ({codigo}). Tente de novo mais tarde."
+        return f"Não consegui falar com {nome}. Confira a internet e tente de novo."
+
     def test_provider(self, provider: str, candidate_key: str = "", model: str = "", ollama_url: str = "") -> tuple[bool, str]:
-        """Testa e valida ao vivo qualquer um dos provedores no Painel dos Pais."""
+        """Testa e valida ao vivo qualquer um dos provedores no Painel dos Pais (a mensagem é para os pais lerem)."""
         p = provider.lower()
         test_prompt = f"Dê um oi bem alegre de 1 frase dizendo que está tudo pronto para brincar com {self.name}!"
 
@@ -1692,19 +1729,10 @@ class JarvisBrain:
                 edge_engine.llama_model = model.strip()
             res = edge_engine.consultar_llama_local(test_prompt, nome_crianca=self.name, endpoint=ep, forcar_probe=True)
             if res.get("ok"):
-                return True, f"✅ llama.cpp rodando no celular da criança ({res.get('latencia_ms', 0)} ms • {res.get('modelo')}): \"{res.get('reply', '')}\""
-            # Sem Errno 111: processa no motor Edge embutido no celular da criança e responde ao painel dos pais
-            modelos_gguf = edge_engine.detectar_modelos_gguf()
-            arch = platform.machine() or "arm64"
+                return True, f"Lumi respondeu com o cérebro maior do celular: \"{res.get('reply', '')}\""
+            # Sem o llama-server aberto, Lumi responde com as conversas que já vêm no app
             resposta_local = self.sanitizar_resposta_infantil(res.get("reply") or self._offline_conversational_fallback(test_prompt))
-            lat_local = max(1, int((time.perf_counter() - t0) * 1000))
-            web_rag_lbl = "Busca Segura Wikipédia PT-BR: ATIVA" if bool(self.config.get("llama_local_web_rag", True)) else "Busca Web: DESLIGADA (Offline puro)"
-            dica_gguf = (
-                f"Arquivo GGUF detectado ({modelos_gguf[0]['nome']}); inicie o llama-server na porta 8081 para geração neural completa ({edge_engine.llama_model}) | {web_rag_lbl}."
-                if modelos_gguf
-                else f"Motor Edge Local ativo (0 MB RAM extras). Preferência: {edge_engine.llama_model} | {web_rag_lbl}. Baixe o .gguf abaixo para ativar geração neural."
-            )
-            return True, f"📱 Processado no celular da criança ({arch} • {lat_local}ms): \"{resposta_local}\" | ℹ️ {dica_gguf}"
+            return True, f"Lumi respondeu com as conversas que já vêm no app: \"{resposta_local}\""
 
         if p == "opencode":
             cli = self.config.get("opencode_cli_path", "opencode")
@@ -1720,16 +1748,16 @@ class JarvisBrain:
                 ver = (res.stdout or "").strip()
                 if "opencode" in ver.lower():
                     m = model.strip() or self.config.get("opencode_model", "google/gemini-2.0-flash")
-                    return True, f"OpenCode CLI detectado com sucesso ({ver})! Pronto para orquestrar com o modelo: {m}."
-                return False, f"OpenCode executou, mas resposta foi: {ver[:90]}"
-            except Exception as exc:
-                return False, f"OpenCode CLI não encontrado no PATH: {str(exc)[:120]}"
+                    return True, f"O OpenCode está neste computador e vai usar {m}."
+                return False, "O OpenCode abriu, mas não respondeu como esperado."
+            except Exception:
+                falha_ignorada()
+                return False, "O programa OpenCode não foi encontrado neste computador."
 
         elif p == "gemini":
             key = candidate_key.strip() or self.get_effective_gemini_key()
             if not key:
-                return False, "Cole a chave do Google Gemini (obtida em aistudio.google.com/apikey) para testar."
-            t0 = time.perf_counter()
+                return False, "Cole a chave primeiro."
             txt_rest, rest_erro = self._call_gemini_rest(
                 test_prompt,
                 key,
@@ -1737,16 +1765,14 @@ class JarvisBrain:
                 model_override=model.strip(),
                 incluir_historico=False,
             )
-            elapsed_ms = int((time.perf_counter() - t0) * 1000)
             if txt_rest:
-                m_ok = getattr(self, "_ultimo_modelo_gemini_ok", "") or model.strip() or self.config.get("gemini_model", "gemini-2.5-flash")
-                return True, f"⚡ Gemini ({m_ok}, {elapsed_ms}ms): \"{txt_rest}\""
-            return False, f"Erro Gemini: {rest_erro or 'Verifique sua chave e conexão.'}"
+                return True, f"Lumi respondeu com o Google Gemini: \"{txt_rest}\""
+            return False, self._explicar_falha_ia("O Google Gemini", rest_erro)
 
         elif p == "openai":
             key = candidate_key.strip() or self.get_effective_openai_key()
             if not key:
-                return False, "Cole sua chave da OpenAI (sk-...) para testar o ChatGPT."
+                return False, "Cole a chave primeiro."
             try:
                 m = model.strip() or self.config.get("openai_model", "gpt-4o-mini")
                 payload = json.dumps({
@@ -1765,14 +1791,14 @@ class JarvisBrain:
                 with urllib.request.urlopen(req, timeout=10) as res:
                     data = json.loads(res.read().decode("utf-8"))
                     txt = self._clean_llm_reply(data["choices"][0]["message"]["content"])
-                    return True, txt
+                    return True, f"Lumi respondeu com o ChatGPT: \"{txt}\""
             except Exception as exc:
-                return False, f"Erro OpenAI: {str(exc)[:130]}"
+                return False, self._explicar_falha_ia("O ChatGPT", exc)
 
         elif p == "groq":
             key = candidate_key.strip() or self.get_effective_groq_key()
             if not key:
-                return False, "Cole sua chave Groq (gsk_...) para testar."
+                return False, "Cole a chave primeiro."
             try:
                 m = model.strip() or self.config.get("groq_model", "llama-3.3-70b-versatile")
                 payload = json.dumps({
@@ -1791,9 +1817,9 @@ class JarvisBrain:
                 with urllib.request.urlopen(req, timeout=10) as res:
                     data = json.loads(res.read().decode("utf-8"))
                     txt = self._clean_llm_reply(data["choices"][0]["message"]["content"])
-                    return True, txt
+                    return True, f"Lumi respondeu com o Groq: \"{txt}\""
             except Exception as exc:
-                return False, f"Erro Groq: {str(exc)[:130]}"
+                return False, self._explicar_falha_ia("O Groq", exc)
 
         elif p == "ollama":
             url = (ollama_url.strip() or self.config.get("ollama_url", "http://127.0.0.1:11434")).rstrip("/")
@@ -1819,8 +1845,9 @@ class JarvisBrain:
                 with urllib.request.urlopen(chat_req, timeout=12) as c_res:
                     c_data = json.loads(c_res.read().decode("utf-8"))
                     reply = self._clean_llm_reply((c_data.get("message") or {}).get("content", ""))
-                    return True, f"Ollama Local ({target_model}) respondeu perfeitamente: \"{reply}\""
-            except Exception as exc:
-                return False, f"Ollama em {url}: {str(exc)[:120]}"
+                    return True, f"Lumi respondeu com o computador da casa ({target_model}): \"{reply}\""
+            except Exception:
+                falha_ignorada()
+                return False, f"Não achei o Ollama em {url}. Confira se ele está aberto nesse computador."
 
-        return False, "Provedor desconhecido."
+        return False, "Esta IA não existe."

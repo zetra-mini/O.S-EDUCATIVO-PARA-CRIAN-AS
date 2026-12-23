@@ -8,6 +8,8 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
@@ -63,7 +65,18 @@ public class CinemaService extends Service {
     private static volatile String eventoPendente = null;
     private static volatile String modoAtual = MODO_CINEMA;
     private static volatile String pacoteAtual = "";
+    // Para a Linha do tempo dos pais: o que estava tocando e por que o Lumi voltou para a frente
+    private static volatile String nomeAtual = "";
+    private static volatile String servidorAtual = "http://127.0.0.1:8000";
+    private static volatile int restanteAtual = 0;
+    private static volatile boolean saidaAnotada = false;
+    private static volatile String motivoVolta = "";
+    private static volatile long motivoVoltaMs = 0L;
+    private static final long MOTIVO_VALE_MS = 60000L;
+    public static final String MOTIVO_CHAMADA = "lumi:chamada";
     private boolean soAcabouEsteApp = false;
+    private String motivoFim = "";
+    private boolean horarioFechado = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
@@ -90,6 +103,97 @@ public class CinemaService extends Service {
 
     public static String getPacoteAtual() {
         return pacoteAtual;
+    }
+
+    /** A trava vai puxar o Lumi para a frente: guarda o que apareceu na tela. */
+    public static void anotarMotivoDaVolta(String pacoteQueApareceu) {
+        motivoVolta = pacoteQueApareceu == null ? "" : pacoteQueApareceu;
+        motivoVoltaMs = SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * A criança voltou para o Lumi com tempo sobrando: escreve na Linha do tempo do Painel o que aconteceu.
+     * Sem isso os pais só veem "o app fechou sozinho" e ninguém sabe por quê.
+     */
+    public static void registrarSaidaAntesDoFim(Context ctx) {
+        if (ctx == null || !contando || saidaAnotada) return;
+        saidaAnotada = true;
+        String pkg = (SystemClock.elapsedRealtime() - motivoVoltaMs) < MOTIVO_VALE_MS ? motivoVolta : "";
+        motivoVolta = "";
+        String porque;
+        if (pkg.isEmpty()) {
+            porque = Idioma.t(ctx, "Voltaram para o Lumi (botão voltar ou um aviso do Lumi).",
+                    "Back to Lumi (back button or a Lumi notice).",
+                    "Volvieron a Lumi (botón atrás o un aviso de Lumi).");
+        } else if (MOTIVO_CHAMADA.equals(pkg)) {
+            porque = Idioma.t(ctx, "Chegou uma chamada da família.", "A family call came in.",
+                    "Llegó una llamada de la familia.");
+        } else if (ehTelaInicial(ctx, pkg)) {
+            porque = Idioma.t(ctx, "Apareceu a tela inicial do celular (botão ou gesto de início).",
+                    "The phone home screen showed up (home button or gesture).",
+                    "Apareció la pantalla de inicio del teléfono (botón o gesto).");
+        } else if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) {
+            String app = nomeDoApp(ctx, pkg);
+            porque = Idioma.t(ctx, "O celular tentou abrir " + app + ", que pede o PIN.",
+                    "The phone tried to open " + app + ", which asks for the PIN.",
+                    "El teléfono intentó abrir " + app + ", que pide el PIN.");
+        } else {
+            String app = nomeDoApp(ctx, pkg);
+            porque = Idioma.t(ctx, app + " apareceu por cima e o Lumi voltou.",
+                    app + " showed up on top and Lumi came back.",
+                    app + " apareció encima y Lumi volvió.");
+        }
+        int min = (restanteAtual + 59) / 60;
+        String titulo = Idioma.t(ctx, nomeAtual + " fechou com " + min + " min sobrando",
+                nomeAtual + " closed with " + min + " min left", nomeAtual + " se cerró con " + min + " min");
+        enviarParaLinhaDoTempo(ctx.getApplicationContext(), servidorAtual, titulo, porque);
+    }
+
+    private static boolean ehTelaInicial(Context ctx, String pkg) {
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (ResolveInfo ri : ctx.getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (ri.activityInfo != null && pkg.equals(ri.activityInfo.packageName)) return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private static String nomeDoApp(Context ctx, String pkg) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;
+        }
+    }
+
+    private static void enviarParaLinhaDoTempo(Context ctx, String servidor, String titulo, String descricao) {
+        new Thread(() -> {
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL(servidor + "/api/atividades/registrar").openConnection();
+                LumiSegredoLocal.aplicar(con, ctx);
+                con.setRequestMethod("POST");
+                con.setConnectTimeout(2500);
+                con.setReadTimeout(2500);
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                JSONObject p = new JSONObject();
+                p.put("tipo", "desenho");
+                p.put("titulo", titulo);
+                p.put("descricao", descricao);
+                p.put("icone", "🎬");
+                try (OutputStream os = con.getOutputStream()) {
+                    os.write(p.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                con.getResponseCode();
+            } catch (Exception ignored) {
+            } finally {
+                if (con != null) con.disconnect();
+            }
+        }).start();
     }
 
     /** Devolve o evento pendente uma única vez quando o tempo acabou enquanto a criança estava fora. */
@@ -198,6 +302,14 @@ public class CinemaService extends Service {
             return START_NOT_STICKY;
         }
         contando = true;
+        nomeAtual = nome;
+        servidorAtual = servidor;
+        restanteAtual = restante;
+        saidaAnotada = false;
+        motivoVolta = "";
+        motivoFim = "";
+        horarioFechado = false;
+        BrilhoTela.seguirNoApp(this); // a Netflix usa um brilho só dela: aqui ele passa a seguir o do celular
         acabou = false;
         soAcabouEsteApp = false;
         avisouDoisMinutos = restante <= 120;
@@ -232,10 +344,15 @@ public class CinemaService extends Service {
             restante = r.optBoolean("allowed", true) ? Math.max(0, r.optInt("remaining_sec", restante - passou)) : 0;
             // "servico_esgotado": acabou só a parte deste app (Painel > Cinema > Dividir/Alternar)
             soAcabouEsteApp = "servico_esgotado".equals(r.optString("reason", ""));
+            motivoFim = r.optString("reason", "");
+            horarioFechado = "outside_schedule".equals(motivoFim) || r.optBoolean("horario_fechado", false);
         } else {
             soAcabouEsteApp = false;
+            motivoFim = "";
+            horarioFechado = false;
             restante = Math.max(0, restante - passou);   // sem servidor: conta aqui mesmo
         }
+        restanteAtual = restante;
         if (restante <= 0) {
             terminar();
             return;
@@ -287,15 +404,38 @@ public class CinemaService extends Service {
             handler.postDelayed(() -> encerrarAppEmSegundoPlano(getApplicationContext(), pkgParaFechar), 1200L);
         }
         notificarFimAosPais();
+        enviarParaLinhaDoTempo(getApplicationContext(), servidor,
+                Idioma.t(this, "Acabou: " + nome, "Finished: " + nome, "Terminó: " + nome), porqueAcabou());
         // espera a voz terminar antes de desligar o serviço
         handler.postDelayed(this::stopSelf, 4500L);
     }
 
+    /** Por que acabou, em palavras para os pais (o relógio, os minutos, um livro...). */
+    private String porqueAcabou() {
+        if (horarioFechado) {
+            return Idioma.t(this, "Acabou o horário combinado no Painel.", "The scheduled time window closed.",
+                    "Se acabó el horario acordado.");
+        }
+        if ("need_book".equals(motivoFim)) {
+            return Idioma.t(this, "Acabaram os minutos. Para ver mais, falta ler um livrinho.",
+                    "Minutes are over. Reading a little book unlocks more.",
+                    "Se acabaron los minutos. Para ver más, falta leer un librito.");
+        }
+        if ("blocked".equals(motivoFim)) {
+            return Idioma.t(this, "Os pais travaram hoje.", "Parents locked it for today.", "Los padres lo bloquearon hoy.");
+        }
+        if ("servico_esgotado".equals(motivoFim)) {
+            return Idioma.t(this, "Acabou a parte deste app (divisão entre YouTube Kids e Netflix).",
+                    "This app's share is over (YouTube Kids / Netflix split).",
+                    "Terminó la parte de esta app (reparto entre YouTube Kids y Netflix).");
+        }
+        return Idioma.t(this, "Acabaram os minutos combinados.", "The agreed minutes are over.",
+                "Se acabaron los minutos acordados.");
+    }
+
     private void notificarFimAosPais() {
         final String tituloEv = MODO_APP.equals(modo) ? ("⏰ Tempo esgotado: " + nome) : "⏰ Tempo do desenho acabou!";
-        final String msgEv = MODO_APP.equals(modo)
-                ? ("O limite diário do app " + nome + " terminou e o Jarvis voltou para a frente.")
-                : ("O tempo combinado do desenho (" + nome + ") terminou.");
+        final String msgEv = nome + ": " + porqueAcabou();
         rede.execute(() -> {
             HttpURLConnection con = null;
             try {
@@ -475,6 +615,7 @@ public class CinemaService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        BrilhoTela.soltarDoApp();
         if (contando) {
             // A criança voltou antes do fim: desconta os últimos segundos assistidos.
             contando = false;

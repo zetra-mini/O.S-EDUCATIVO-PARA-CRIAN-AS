@@ -71,7 +71,7 @@ _COMANDOS = {
            ("dinosaur", "dinossauro"), ("dinosaurs", "dinossauros"), ("weather", "clima"), ("coins", "moedas"),
            ("what time", "que horas"), ("planets", "planetas"), ("animals", "bichos"), ("numbers", "números"),
            ("letters", "letras"), ("chess", "xadrez"), ("percent", "por cento"), ("lower", "baixar"), ("raise", "aumentar"),
-           ("ten", "dez"), ("thirty", "trinta"), ("forty", "quarenta"), ("fifty", "cinquenta"), ("twenty", "vinte"), ("half", "metade")],
+           ("five", "cinco"), ("minimum", "mínimo"), ("ten", "dez"), ("thirty", "trinta"), ("forty", "quarenta"), ("fifty", "cinquenta"), ("twenty", "vinte"), ("half", "metade")],
     "es": [("brillo", "brilho"), ("abrir", "abrir"), ("jugar", "brincar"), ("juegos", "jogos"), ("juego", "jogo"),
            ("cuento", "história"), ("cuentos", "histórias"), ("libro", "livro"), ("leer", "ler"), ("música", "música"),
            ("pintar", "pintar"), ("dibujos", "desenhos"), ("dibujo", "desenho"), ("dinosaurio", "dinossauro"),

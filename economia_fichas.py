@@ -61,6 +61,7 @@ class TokenEconomyManager:
             "ROTINA": 4,
             "PET": 3,
             "JOGO": 8,
+            "RECADO": 5,
         }
         if cat in limites and not self.pode_creditar_categoria(cat, limites[cat]):
             return self.obter_status_pote()

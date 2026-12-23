@@ -311,7 +311,8 @@
     const palco = document.getElementById('pou-room-stage');
     if (!topo || !palco || document.getElementById('kid-care')) return;
 
-    // Topo: 🪙 moedas (do HUD) · 🔋 bateria de Lumi · 📋 missões com selo de quantas faltam
+    // Topo: 🪙 moedas (ou 💌 recados no mesmo canto, com a família ligada pelos pais: kid_familia.js) ·
+    // 🔋 bateria de Lumi · 📋 missões com selo de quantas faltam.
     topo.classList.add('kid-topo');
     topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar de Lumi', onclick: () => abrirCuidar() },
       '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span><span id="kid-bateria-pct"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
