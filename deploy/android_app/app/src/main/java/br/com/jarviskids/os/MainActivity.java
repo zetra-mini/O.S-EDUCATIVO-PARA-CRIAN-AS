@@ -704,7 +704,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams params) {
                 String url = view != null ? view.getUrl() : null;
-                if (url == null || !url.contains("/pais")) {
+                if (url == null || !(url.contains("/pais") || url.contains("/admin"))) {
                     return false;
                 }
                 if (callbackArquivo != null) callbackArquivo.onReceiveValue(null);

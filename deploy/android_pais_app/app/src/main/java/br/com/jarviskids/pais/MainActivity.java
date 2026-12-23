@@ -504,6 +504,37 @@ public class MainActivity extends Activity {
     }
 
     private class PaisJsBridge {
+        /** Salva o backup na pasta Downloads. Devolve onde ficou, ou um texto que começa com "erro". */
+        @JavascriptInterface
+        public String salvarArquivoDownloads(String nome, String conteudo) {
+            String seguro = (nome == null ? "lumi-backup.json" : nome).replaceAll("[^A-Za-z0-9._-]", "_");
+            byte[] bytes = (conteudo == null ? "" : conteudo).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, seguro);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                    Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (uri == null) return "erro: não foi possível criar o arquivo";
+                    try (java.io.OutputStream os = getContentResolver().openOutputStream(uri)) {
+                        if (os == null) return "erro: não foi possível gravar";
+                        os.write(bytes);
+                    }
+                    return "Downloads/" + seguro;
+                }
+                java.io.File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                if (dir == null) return "erro: armazenamento indisponível";
+                java.io.File f = new java.io.File(dir, seguro);
+                try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) {
+                    os.write(bytes);
+                }
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                return "erro: " + e.getMessage();
+            }
+        }
+
         /** Código Pais PRO vindo do site (lumipais://licenca). Devolve uma vez e apaga. */
         @JavascriptInterface
         public String consumirLicencaPendente() {

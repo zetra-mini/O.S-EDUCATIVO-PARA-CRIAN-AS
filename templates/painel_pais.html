@@ -2120,6 +2120,7 @@
         window.parent.closeModal();
         return;
       }
+      try { sessionStorage.removeItem('jarvis_parental_unlocked'); } catch (e) {}
       if (window.location.protocol === 'file:') {
         window.location.href = 'hud_jarvis.html';
       } else {
@@ -2277,6 +2278,56 @@
       const ok = st && /^✅/.test(st.textContent || '');
       showToast(ok ? '🎉 Licença Pais PRO ativada automaticamente!' : '⚠️ Não deu para ativar o código. Veja em Plano Pais PRO.');
     }
+
+    // ---- O PIN vale só enquanto os pais estão no painel ----
+    // Saiu do app/painel, voltou para a tela da criança ou ficou 5 min parado: pede o PIN de novo.
+    const PIN_FORA_MS = 3000;
+    const PIN_PARADO_MS = 5 * 60 * 1000;
+    let _painelOcultoEm = 0;
+    let _painelUltimoToque = Date.now();
+    let _escolhendoArquivo = false;
+
+    function painelDentroDeOutraTela() {
+      return !!(window.parent && window.parent !== window);
+    }
+
+    function retravarPainel() {
+      if (painelDentroDeOutraTela()) return;
+      if (sessionStorage.getItem('jarvis_parental_unlocked') !== 'true') return;
+      sessionStorage.removeItem('jarvis_parental_unlocked');
+      const input = document.getElementById('gate-pin-input');
+      if (input) input.value = '';
+      checkParentalGate();
+    }
+
+    // Chegou agora no painel: só vale o PIN digitado na tela anterior há poucos segundos, ou um recarregar
+    (function conferirLiberacaoAoAbrir() {
+      if (painelDentroDeOutraTela()) return;
+      let tipo = '';
+      try { tipo = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+      const desde = Number(sessionStorage.getItem('jarvis_parental_liberado_em') || 0);
+      sessionStorage.removeItem('jarvis_parental_liberado_em');
+      const acabouDeDigitar = desde > 0 && Math.abs(Date.now() - desde) < 15000;
+      if (tipo !== 'reload' && !acabouDeDigitar) sessionStorage.removeItem('jarvis_parental_unlocked');
+    })();
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.matches && e.target.matches('input[type="file"]')) _escolhendoArquivo = true;
+    }, true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { _painelOcultoEm = Date.now(); return; }
+      const fora = _painelOcultoEm ? Date.now() - _painelOcultoEm : 0;
+      _painelOcultoEm = 0;
+      _painelUltimoToque = Date.now();
+      if (_escolhendoArquivo) { _escolhendoArquivo = false; return; } // voltou do seletor de foto/backup
+      if (fora > PIN_FORA_MS) retravarPainel();
+    });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) retravarPainel(); });
+    ['pointerdown', 'keydown', 'scroll'].forEach(ev =>
+      window.addEventListener(ev, () => { _painelUltimoToque = Date.now(); }, { passive: true, capture: true }));
+    setInterval(() => {
+      if (!document.hidden && Date.now() - _painelUltimoToque > PIN_PARADO_MS) retravarPainel();
+    }, 15000);
 
     function checkParentalGate() {
       const unlocked = sessionStorage.getItem('jarvis_parental_unlocked');
@@ -3888,8 +3939,13 @@
         const d = await r.json();
         if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
         const texto = JSON.stringify(d.backup);
-        if (window.AndroidOS && typeof window.AndroidOS.salvarArquivoDownloads === 'function') {
-          const onde = window.AndroidOS.salvarArquivoDownloads(d.nome_arquivo, texto);
+        const ponte = [window.AndroidOS, window.JarvisPaisBridge].find(p => p && typeof p.salvarArquivoDownloads === 'function');
+        if (!ponte && window.JarvisPaisBridge) {
+          // Lumi Pais antigo não consegue gravar arquivos: não fingir que salvou
+          throw new Error('Atualize o app Lumi Pais ou exporte pelo navegador do computador.');
+        }
+        if (ponte) {
+          const onde = ponte.salvarArquivoDownloads(d.nome_arquivo, texto);
           if (String(onde).startsWith('erro')) throw new Error(onde);
           _statusBackup('✅ Backup salvo em ' + onde, '#4ade80');
         } else {
