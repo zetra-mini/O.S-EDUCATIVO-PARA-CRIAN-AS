@@ -13,6 +13,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
@@ -32,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,11 +57,14 @@ public class AppLockMonitorService extends Service {
     private static final long POLL_MS_ATIVO = 900L;
     private static final long POLL_MS_JARVIS = 2200L;
     // Com o serviço de Acessibilidade ligado, ele avisa NA HORA quando outro app abre (verificarEmBreve).
-    // Então a conferência periódica vira só uma rede de segurança: muito menos bateria.
-    private static final long POLL_MS_ATIVO_ACESSIBILIDADE = 4000L;
+    // A conferência periódica é a rede de segurança para o que ele não vê: o tempo que acaba com o app
+    // aberto, um aviso perdido, a volta pelos "apps abertos"
+    private static final long POLL_MS_ATIVO_ACESSIBILIDADE = 2000L;
     private static final long POLL_MS_JARVIS_ACESSIBILIDADE = 8000L;
     // Com desenho ou app liberado em andamento, confere de novo antes de tirar a criança de lá
     private static final long CONFIRMA_SESSAO_MS = 500L;
+    // Com a Acessibilidade ligada é ela quem age primeiro; o monitor só age se a tela proibida continuar lá
+    private static final long CONFIRMA_COM_SERVICO_MS = 1500L;
 
     public static final Set<String> PACOTES_BLOQUEADOS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
             // Configurações do Android e gerenciadores de sistema OEM
@@ -127,13 +133,29 @@ public class AppLockMonitorService extends Service {
             "com.motorola.gamemode"
     )));
 
+    /** Telas das Configurações que moram em outro app: continuar nelas não é "sair" depois do PIN. */
+    private static final Set<String> PARTES_DAS_CONFIGURACOES = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            "com.android.updater",
+            "com.miui.powerkeeper",
+            "com.xiaomi.account"
+    )));
+
     private static volatile boolean rodando = false;
     private static volatile AppLockMonitorService instanciaAtiva = null;
     private static volatile long liberadoAteElapsedMs = 0L;
     private static volatile boolean usouAppProtegidoNaLiberacao = false;
     private static volatile long liberadoDesdeElapsedMs = 0L;
-    // Tempo para a tela do PIN fechar e as Configurações voltarem para a frente
+    // Liberação dada pela tela do PIN: vale só enquanto os pais estiverem nas Configurações/loja
+    private static volatile boolean liberadoPorPin = false;
+    private static volatile boolean viuAreaProtegidaAposPin = false;
+    private static final long CARENCIA_PIN_MS = 2000L;
+    // Tempo para os pais chegarem às Configurações na liberação por minutos (Painel ou link para fora)
     private static final long CARENCIA_LIBERACAO_MS = 4000L;
+    // "Pausar Modo Empresarial" no menu dos pais: vale até voltarem para o Lumi ou apagarem a tela
+    private static volatile boolean pausaDosPais = false;
+    private static volatile boolean saiuDoLumiNaPausa = false;
+    private static volatile Set<String> telasIniciais = Collections.emptySet();
+    private static volatile long telasIniciaisLidasMs = 0L;
     private static volatile long ultimoBloqueioElapsedMs = 0L;
     private static volatile long ultimoAlertaRedeElapsedMs = 0L;
     private static volatile long ultimaChecagemTarefaMs = 0L;
@@ -145,7 +167,10 @@ public class AppLockMonitorService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
     private String ultimoPacoteDetectado = "";
+    private String ultimaClasseDetectada = "";
+    private long ultimaConsultaMs = 0L;
     private String pacoteSuspeito = "";
+    private long suspeitoDesdeMs = 0L;
     private volatile boolean telaLigada = true;
     private boolean screenReceiverRegistrado = false;
 
@@ -155,10 +180,11 @@ public class AppLockMonitorService extends Service {
             if (intent == null) return;
             String acao = intent.getAction();
             if (Intent.ACTION_SCREEN_OFF.equals(acao)) {
-                // Tela apagada: zera polling para economizar bateria e retrava Configurações
+                // Tela apagada: zera polling para economizar bateria, retrava Configurações e encerra a pausa
                 telaLigada = false;
                 handler.removeCallbacksAndMessages(null);
                 travarAgora();
+                encerrarPausa();
             } else if (Intent.ACTION_SCREEN_ON.equals(acao)) {
                 telaLigada = true;
                 if (rodando) {
@@ -283,12 +309,89 @@ public class AppLockMonitorService extends Service {
         return pkg != null && PACOTES_SISTEMA_ESSENCIAIS.contains(pkg);
     }
 
+    /** Teclado, barras e telas do próprio Android não contam como "outro app". Regra dos dois serviços. */
+    static boolean ehSistemaOuTeclado(Context ctx, String pkg) {
+        if (pkg == null || pkg.isEmpty()) return true;
+        if ("android".equals(pkg) || pkg.startsWith("com.android.systemui")) return true;
+        if (ehPacoteSistemaEssencial(pkg)) return true;
+        String l = pkg.toLowerCase(Locale.ROOT);
+        if (l.contains("inputmethod") || l.contains("keyboard") || l.contains("honeyboard")) return true;
+        try {
+            String ime = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+            if (ime != null && ime.startsWith(pkg + "/")) return true;
+        } catch (Exception ignored) {
+        }
+        // Telas do Google usadas por dentro dos apps liberados (conta, Chromecast, compras do app)
+        return "com.google.android.gms".equals(pkg) || "com.google.android.gsf".equals(pkg);
+    }
+
+    /** Tela inicial do celular (é ela também que desenha os "apps abertos" no Android 10+). */
+    static boolean ehTelaInicial(Context ctx, String pkg) {
+        if (pkg == null || pkg.isEmpty() || pkg.equals(ctx.getPackageName())) return false;
+        long agora = SystemClock.elapsedRealtime();
+        if (telasIniciais.isEmpty() || agora - telasIniciaisLidasMs > 60000L) {
+            try {
+                Intent home = new Intent(Intent.ACTION_MAIN);
+                home.addCategory(Intent.CATEGORY_HOME);
+                Set<String> novas = new HashSet<String>();
+                for (ResolveInfo ri : ctx.getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)) {
+                    if (ri.activityInfo != null && ri.activityInfo.packageName != null) novas.add(ri.activityInfo.packageName);
+                }
+                novas.remove(ctx.getPackageName());
+                // Settings "FallbackHome" aparece só no boot; não é tela inicial de verdade
+                novas.remove("com.android.settings");
+                telasIniciais = novas;
+                telasIniciaisLidasMs = agora;
+            } catch (Exception ignored) {
+            }
+        }
+        return telasIniciais.contains(pkg);
+    }
+
+    /** Aparece na lista de apps do celular? (Telas internas das Configurações não têm ícone.) */
+    private static boolean temIcone(Context ctx, String pkg) {
+        try {
+            return ctx.getPackageManager().getLaunchIntentForPackage(pkg) != null;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    public static void pausarPelosPais() {
+        pausaDosPais = true;
+        saiuDoLumiNaPausa = false;
+    }
+
+    public static boolean pausadoPelosPais() {
+        return pausaDosPais;
+    }
+
+    public static void encerrarPausa() {
+        pausaDosPais = false;
+        saiuDoLumiNaPausa = false;
+    }
+
+    /** O Lumi saiu da tela (MainActivity.onStop). */
+    public static void aoSairDoLumi() {
+        if (pausaDosPais) saiuDoLumiNaPausa = true;
+    }
+
+    /** O Lumi voltou para a tela (MainActivity.onResume): se os pais tinham saído, a pausa termina. */
+    public static void aoVoltarAoLumi() {
+        if (saiuDoLumiNaPausa) encerrarPausa();
+    }
+
     public static boolean temSessaoLivreAtiva() {
         return !pacoteSessaoLivre.isEmpty();
     }
 
     public static boolean isLiberadoTemporariamente() {
         return SystemClock.elapsedRealtime() < liberadoAteElapsedMs;
+    }
+
+    /** A tela do PIN saiu da frente: a próxima tela protegida pede o PIN de novo na hora. */
+    public static void pinSaiuDaTela() {
+        ultimoBloqueioElapsedMs = 0L;
     }
 
     public static void verificarEmBreve(long atrasoMs) {
@@ -309,6 +412,15 @@ public class AppLockMonitorService extends Service {
         liberadoDesdeElapsedMs = SystemClock.elapsedRealtime();
         liberadoAteElapsedMs = liberadoDesdeElapsedMs + Math.max(10000L, duracaoMs);
         usouAppProtegidoNaLiberacao = false;
+        liberadoPorPin = false;
+        viuAreaProtegidaAposPin = false;
+    }
+
+    /** PIN certo na tela do PIN: vale só enquanto os pais estiverem nas Configurações/loja (no máximo duracaoMs). */
+    public static void liberarComPin(long duracaoMs) {
+        liberarTemporariamente(duracaoMs);
+        liberadoPorPin = true;
+        marcarUsoEmManutencao();
     }
 
     public static void marcarUsoEmManutencao() {
@@ -318,6 +430,7 @@ public class AppLockMonitorService extends Service {
     public static void travarAgora() {
         liberadoAteElapsedMs = 0L;
         usouAppProtegidoNaLiberacao = false;
+        liberadoPorPin = false;
     }
 
     /** Retrava imediatamente assim que os pais saem das Configurações/APKPure e voltam ao JARVIS. */
@@ -333,17 +446,11 @@ public class AppLockMonitorService extends Service {
      * por cima, enquanto este serviço, sozinho, precisa de "Acesso de uso" e (Android 10+) de "Sobrepor apps"
      * — e no Android 15 nem isso basta. Sem isso, as Configurações abriam sem pedir o PIN.
      */
-    public static void acessibilidadeViuTela(Context ctx, String pkg, boolean voltouAoLumiOuInicio) {
+    public static void acessibilidadeViuTela(Context ctx, String pkg, String classe) {
         if (ctx == null || pkg == null || pkg.isEmpty() || !isAtivo(ctx)) return;
         long agora = SystemClock.elapsedRealtime();
         if (agora < liberadoAteElapsedMs) {
-            // PIN já digitado: os pais estão usando as Configurações; saiu delas, trava de novo
-            if (PACOTES_BLOQUEADOS.contains(pkg)) {
-                usouAppProtegidoNaLiberacao = true;
-            } else if (usouAppProtegidoNaLiberacao && voltouAoLumiOuInicio
-                    && (agora - liberadoDesdeElapsedMs) > CARENCIA_LIBERACAO_MS) {
-                travarAgora();
-            }
+            observarDuranteLiberacao(ctx, pkg, classe);
             return;
         }
         if (!PACOTES_BLOQUEADOS.contains(pkg) || PinLockActivity.isVisivel()) return;
@@ -357,8 +464,33 @@ public class AppLockMonitorService extends Service {
             ctx.startActivity(i);
         } catch (Exception ignored) {
         }
+        LumiKioskAccessibilityService.conferirTelaDoPin();
         AppLockMonitorService inst = instanciaAtiva;
         if (inst != null && rodando) inst.notificarTentativaAosPais(pkg);
+    }
+
+    /**
+     * Com a trava liberada: os pais saíram da área liberada? Então o PIN volta a valer. Regra dos dois serviços.
+     * Depois do PIN, sair é ir para o Lumi, a tela inicial, os apps abertos ou qualquer outro app com ícone.
+     */
+    private static void observarDuranteLiberacao(Context ctx, String pkg, String classe) {
+        if (pkg == null || pkg.isEmpty() || ehSistemaOuTeclado(ctx, pkg)) return;
+        boolean noLumi = pkg.equals(ctx.getPackageName());
+        if (noLumi && classe != null && classe.endsWith("PinLockActivity")) return;
+        if (PACOTES_BLOQUEADOS.contains(pkg) || PARTES_DAS_CONFIGURACOES.contains(pkg)) {
+            usouAppProtegidoNaLiberacao = true;
+            viuAreaProtegidaAposPin = true;
+            return;
+        }
+        long passou = SystemClock.elapsedRealtime() - liberadoDesdeElapsedMs;
+        boolean lumiOuInicio = noLumi || ehTelaInicial(ctx, pkg);
+        if (liberadoPorPin) {
+            if ((lumiOuInicio || temIcone(ctx, pkg)) && (viuAreaProtegidaAposPin || passou > CARENCIA_PIN_MS)) {
+                travarAgora();
+            }
+        } else if (usouAppProtegidoNaLiberacao && lumiOuInicio && passou > CARENCIA_LIBERACAO_MS) {
+            travarAgora();
+        }
     }
 
     /**
@@ -456,10 +588,15 @@ public class AppLockMonitorService extends Service {
                 return;
             }
             long agora = SystemClock.elapsedRealtime();
-            String pkgAtual = obterPacotePrimeiroPlano();
-            if (pkgAtual != null && !pkgAtual.isEmpty()) {
-                ultimoPacoteDetectado = pkgAtual;
-                BrilhoTela.appNaFrente(this, pkgAtual);
+            // Olha desde a última conferência: nenhuma troca de tela passa entre uma conferência e outra
+            long janela = ultimaConsultaMs == 0L ? 10000L
+                    : Math.min(600000L, Math.max(5000L, agora - ultimaConsultaMs + 2000L));
+            String[] tela = ultimaTela(this, janela);
+            ultimaConsultaMs = agora;
+            if (tela != null) {
+                ultimoPacoteDetectado = tela[0];
+                ultimaClasseDetectada = tela[1];
+                BrilhoTela.appNaFrente(this, tela[0]);
             }
             boolean noJarvis = getPackageName().equals(ultimoPacoteDetectado);
             if (noJarvis) pacoteSuspeito = "";
@@ -474,18 +611,12 @@ public class AppLockMonitorService extends Service {
             }
 
             if (agora < liberadoAteElapsedMs) {
-                if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)) {
-                    usouAppProtegidoNaLiberacao = true;
-                } else if (usouAppProtegidoNaLiberacao
-                        && !ultimoPacoteDetectado.isEmpty()
-                        && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)
-                        && (agora - liberadoDesdeElapsedMs) > CARENCIA_LIBERACAO_MS) {
-                    // Pais saíram das Configurações/loja (para o Lumi, a tela inicial ou outro app): PIN de novo!
-                    // Antes só travava ao voltar para o Lumi; pela tela inicial ficavam 5 minutos sem PIN.
-                    travarAgora();
+                observarDuranteLiberacao(this, ultimoPacoteDetectado, ultimaClasseDetectada);
+                if (agora < liberadoAteElapsedMs) {
+                    handler.postDelayed(this::verificarPrimeiroPlano, liberadoPorPin ? POLL_MS_ATIVO : POLL_MS_JARVIS);
+                    return;
                 }
-                handler.postDelayed(this::verificarPrimeiroPlano, POLL_MS_JARVIS);
-                return;
+                // saiu da área liberada: segue a conferência normal agora mesmo
             }
 
             if (PACOTES_BLOQUEADOS.contains(ultimoPacoteDetectado)
@@ -494,27 +625,29 @@ public class AppLockMonitorService extends Service {
                 ultimoBloqueioElapsedMs = agora;
                 CinemaService.anotarMotivoDaVolta(ultimoPacoteDetectado);
                 abrirTelaPin(ultimoPacoteDetectado);
+                LumiKioskAccessibilityService.conferirTelaDoPin();
                 notificarTentativaAosPais(ultimoPacoteDetectado);
             } else if (!noJarvis
-                    && !LumiKioskAccessibilityService.isConectado()
                     && !ultimoPacoteDetectado.isEmpty()
                     && !PinLockActivity.isVisivel()
                     && !MainActivity.isKioskPausado()
                     && isModoKioskAtivo(this)
-                    && !PACOTES_SISTEMA_ESSENCIAIS.contains(ultimoPacoteDetectado)) {
+                    && !ehSistemaOuTeclado(this, ultimoPacoteDetectado)) {
                 // No modo Kiosk, só permite sair se for o app/desenho liberado agora (cronômetro ou sempre liberado)
                 if (!pacotePermitidoAgora(ultimoPacoteDetectado)) {
-                    if ((agora - ultimoBloqueioElapsedMs) > 650L) {
-                        boolean emSessao = CinemaService.isContando() || !pacoteSessaoLivre.isEmpty();
-                        if (emSessao && !ultimoPacoteDetectado.equals(pacoteSuspeito)) {
-                            // Uma tela que pisca por cima e some sozinha não encerra o desenho: confere já de novo
-                            pacoteSuspeito = ultimoPacoteDetectado;
-                            proximoIntervalo = CONFIRMA_SESSAO_MS;
-                        } else {
-                            pacoteSuspeito = "";
-                            ultimoBloqueioElapsedMs = agora;
-                            trazerLumiParaFrente(ultimoPacoteDetectado);
-                        }
+                    boolean emSessao = CinemaService.isContando() || !pacoteSessaoLivre.isEmpty();
+                    // Uma tela que pisca e some sozinha não encerra o desenho; e a Acessibilidade age primeiro
+                    long confirma = acess ? CONFIRMA_COM_SERVICO_MS : (emSessao ? CONFIRMA_SESSAO_MS : 0L);
+                    if (confirma > 0L && !ultimoPacoteDetectado.equals(pacoteSuspeito)) {
+                        pacoteSuspeito = ultimoPacoteDetectado;
+                        suspeitoDesdeMs = agora;
+                        proximoIntervalo = confirma;
+                    } else if (confirma > 0L && agora - suspeitoDesdeMs < confirma) {
+                        proximoIntervalo = confirma - (agora - suspeitoDesdeMs);
+                    } else if ((agora - ultimoBloqueioElapsedMs) > 650L) {
+                        pacoteSuspeito = "";
+                        ultimoBloqueioElapsedMs = agora;
+                        trazerLumiParaFrente(ultimoPacoteDetectado);
                     }
                 } else {
                     pacoteSuspeito = "";
@@ -587,35 +720,42 @@ public class AppLockMonitorService extends Service {
                     | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(voltar);
             if (pacoteBloqueado != null && !pacoteBloqueado.isEmpty()
-                    && !"com.android.systemui".equals(pacoteBloqueado)) {
+                    && !ehTelaInicial(this, pacoteBloqueado)) {
                 CinemaService.encerrarAppEmSegundoPlano(this, pacoteBloqueado);
             }
         } catch (Exception ignored) {
         }
+        LumiKioskAccessibilityService.conferirSaida();
     }
 
-    private String obterPacotePrimeiroPlano() {
+    /** Pacote da tela de verdade que veio para a frente agora há pouco ("" se nenhuma ou sem "Acesso ao uso"). */
+    static String appQueAcabouDeAbrir(Context ctx) {
+        String[] tela = ultimaTela(ctx, 5000L);
+        return tela == null ? "" : tela[0];
+    }
+
+    /** Última tela de verdade que veio para a frente na janela: {pacote, classe}; null se nenhuma. */
+    private static String[] ultimaTela(Context ctx, long janelaMs) {
         try {
-            UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
-            if (usm == null) return "";
+            UsageStatsManager usm = (UsageStatsManager) ctx.getSystemService(Context.USAGE_STATS_SERVICE);
+            if (usm == null) return null;
             long fim = System.currentTimeMillis();
-            long ini = fim - 5000L;
-            UsageEvents events = usm.queryEvents(ini, fim);
-            if (events == null) return "";
+            UsageEvents events = usm.queryEvents(fim - janelaMs, fim);
+            if (events == null) return null;
             UsageEvents.Event ev = new UsageEvents.Event();
-            String ultimo = "";
+            String[] ultima = null;
             while (events.hasNextEvent()) {
                 events.getNextEvent(ev);
                 int tipo = ev.getEventType();
                 if (tipo == UsageEvents.Event.MOVE_TO_FOREGROUND || tipo == 1) {
                     if (ev.getPackageName() != null) {
-                        ultimo = ev.getPackageName();
+                        ultima = new String[]{ev.getPackageName(), ev.getClassName() == null ? "" : ev.getClassName()};
                     }
                 }
             }
-            return ultimo;
+            return ultima;
         } catch (Exception e) {
-            return "";
+            return null;
         }
     }
 

@@ -31,11 +31,13 @@ def test_servico_fecha_recentes_sem_atrapalhar_app_liberado():
     assert "CARENCIA_ABERTURA_MS" in s  # cronômetro do desenho começa logo depois de abrir
 
 
-def test_monitor_usa_a_mesma_regra_e_cede_ao_servico():
+def test_monitor_usa_a_mesma_regra_e_da_a_vez_ao_servico():
     s = _ler(JAVA / "AppLockMonitorService.java")
     assert "public static boolean pacotePermitidoAgora(String pkg)" in s
     assert "!pacotePermitidoAgora(ultimoPacoteDetectado)" in s
-    assert "!LumiKioskAccessibilityService.isConectado()" in s
+    # com a Acessibilidade ligada o monitor espera a vez dela, mas não se cala: quando ele ficava mudo,
+    # o tempo acabava com o vídeo aberto e a criança continuava assistindo (tests/test_trava_simulada.py)
+    assert "acess ? CONFIRMA_COM_SERVICO_MS" in s
 
 
 def test_painel_tem_botao_e_ponte_existe():
