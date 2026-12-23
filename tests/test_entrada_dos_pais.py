@@ -124,7 +124,7 @@ def test_avisos_abrem_com_a_senha_que_o_aparelho_mandou(casa):
 
 def test_resumo_do_whatsapp_usa_o_que_foi_guardado(casa):
     res = pa.montar_resumo_whatsapp(
-        nome_crianca="Kaleo", estrelas=30, livros_lidos=2, minutos_desenho_restantes=10, periodo="diario",
+        nome_crianca="Bia", estrelas=30, livros_lidos=2, minutos_desenho_restantes=10, periodo="diario",
         missoes=[{"titulo": "Escovar os dentes", "cumprida": 1},
                  {"titulo": "Guardar os brinquedos", "cumprida": 0, "aguardando_aprovacao": 1},
                  {"titulo": "Regar a planta", "cumprida": 0}],

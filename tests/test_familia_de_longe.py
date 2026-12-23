@@ -102,7 +102,7 @@ def test_de_fabrica_tudo_desligado_ate_os_pais_ligarem(fam):
     assert fam.estado_para_parente(p["id"], chamada["id"])["motivo"] == "pais_desligaram"
     assert fam.chamadas_ligadas() is False
     assert fam.enviar_recado(p, "texto", texto="oi")["ok"] is False
-    assert fam.resposta_da_crianca(p["id"], WEBM, remetente="Kaleo")["ok"] is False
+    assert fam.resposta_da_crianca(p["id"], WEBM, remetente="Bia")["ok"] is False
     tela = fam.recados_para_crianca()
     assert tela["ligado"] is False and all(not x["parente_id"] for x in tela["pessoas"])
 
@@ -154,7 +154,7 @@ def test_recados_chegam_direto_e_crianca_responde(fam):
     assert [x["tipo"] for x in pessoa["recados"]] == ["texto", "foto", "audio"]
     assert pessoa["recados"][0]["texto"] == "Oi meu amor"
     # resposta da criança (áudio) aparece na conversa do parente e não vira "recado novo" para a criança
-    assert fam.resposta_da_crianca(p["id"], WEBM, remetente="Kaleo")["ok"]
+    assert fam.resposta_da_crianca(p["id"], WEBM, remetente="Bia")["ok"]
     conversa = fam.conversa(p["id"])
     assert conversa[-1]["direcao"] == "da_crianca"
     assert next(x for x in fam.recados_para_crianca()["pessoas"] if x["parente_id"] == p["id"])["novos"] == 3
