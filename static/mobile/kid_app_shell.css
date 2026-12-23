@@ -149,16 +149,18 @@ html.kid-app #kid-bateria.media #kid-bateria-fill { background: linear-gradient(
 html.kid-app #kid-bateria.baixa #kid-bateria-fill { background: linear-gradient(90deg, #dc2626, #f87171); animation: kidPisca 1s ease-in-out infinite; }
 html.kid-app .kid-bateria-ponta { display: block; width: 7px; height: 16px; margin-left: 2px; border-radius: 0 4px 4px 0; background: #e2e8f0; }
 html.kid-app .kid-bateria-raio { position: absolute; left: 50%; top: 50%; transform: translate(-60%, -50%); font-size: 1.3rem; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
-/* Bateria do celular: número no meio; o raio só aparece quando está carregando */
+/* Bateria do celular: número no meio; carregando, o raio fica DENTRO da bateria, à esquerda do número */
 html.kid-app #kid-bateria-pct {
   position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
   font-size: 1rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
 }
 html.kid-app #kid-bateria.do-aparelho .kid-bateria-raio { display: none; }
 html.kid-app #kid-bateria.do-aparelho.carregando .kid-bateria-raio {
-  display: block; left: auto; right: -6px; top: -4px; transform: none; font-size: 1.1rem;
+  display: block; left: 12px; right: auto; top: 50%; transform: translateY(-50%);
+  width: 20px; text-align: center; overflow: hidden; font-size: 0.95rem;
   animation: kidPisca 1.4s ease-in-out infinite;
 }
+html.kid-app #kid-bateria.do-aparelho.carregando #kid-bateria-pct { left: 24px; right: 3px; }
 html.kid-app #kid-bateria.carregando #kid-bateria-fill { animation: none; }
 @keyframes kidPisca { 50% { opacity: 0.45; } }
 
