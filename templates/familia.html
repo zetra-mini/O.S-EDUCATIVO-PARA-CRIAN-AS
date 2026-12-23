@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#831843">
+<meta name="robots" content="noindex, nofollow">
+<title>Recados para a família · Lumi Kids</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #1e0b1a; color: #fdf2f8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; font-size: 18px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 1.45rem; margin: 6px 0 4px; }
+  .sub { color: #f9a8d4; margin: 0 0 14px; font-size: 1rem; }
+  .card { background: #2a1024; border: 1px solid #6b2150; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  label { display: block; font-weight: 800; margin: 10px 0 6px; }
+  input[type=text], textarea { width: 100%; font-family: inherit; font-size: 1.1rem; padding: 12px; border-radius: 12px; border: 2px solid #9d174d; background: #12060f; color: #fff; }
+  textarea { resize: vertical; min-height: 70px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 900; color: #fff; background: #be185d; }
+  button:disabled { opacity: .5; cursor: default; }
+  .verde { background: #15803d; } .azul { background: #1d4ed8; } .roxo { background: #7e22ce; } .cinza { background: #475569; } .vermelho { background: #b91c1c; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .grade button { background: #3b1230; border: 2px solid #6b2150; text-align: left; padding: 10px 12px; }
+  .grade button.sel { border-color: #f9a8d4; background: #9d174d; }
+  .linha { display: flex; gap: 8px; flex-wrap: wrap; }
+  .linha > button { flex: 1 1 150px; }
+  .erro { color: #fecaca; background: #450a0a; border-radius: 10px; padding: 10px; margin-top: 10px; display: none; font-weight: 700; }
+  .ok { color: #bbf7d0; background: #052e16; border-radius: 10px; padding: 10px; margin-top: 10px; display: none; font-weight: 700; }
+  #conversa { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; padding: 4px; }
+  .bolha { max-width: 88%; padding: 10px 12px; border-radius: 16px; background: #831843; align-self: flex-end; }
+  .bolha.dele { align-self: flex-start; background: #1e3a8a; }
+  .bolha .meta { font-size: .78rem; color: #fbcfe8; margin-top: 6px; }
+  .bolha.dele .meta { color: #bfdbfe; }
+  .bolha img, .bolha video { max-width: 100%; border-radius: 10px; display: block; }
+  .bolha audio { width: 260px; max-width: 100%; }
+  .vazio { color: #f9a8d4; text-align: center; padding: 18px 6px; }
+  #gravador { display: none; text-align: center; }
+  #gravador video { width: 100%; max-height: 45vh; background: #000; border-radius: 12px; }
+  .tempo { font-size: 1.6rem; font-weight: 900; margin: 8px 0; }
+  .progresso { height: 10px; background: #3b1230; border-radius: 10px; overflow: hidden; margin-top: 8px; display: none; }
+  .progresso > div { height: 100%; width: 0; background: #f472b6; }
+  #tela-chamada { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #0b0710; display: none; flex-direction: column; z-index: 10; }
+  #video-dele { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+  #video-meu { position: absolute; width: 28%; max-width: 160px; right: 12px; top: 12px; border-radius: 12px; border: 2px solid #f9a8d4; background: #000; }
+  #chamada-status { text-align: center; font-size: 1.3rem; font-weight: 900; padding: 14px; }
+  #chamada-botoes { display: flex; gap: 10px; justify-content: center; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); }
+  #chamada-botoes button { min-width: 120px; }
+  .aviso { font-size: .9rem; color: #fbcfe8; }
+  .escondido { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ENTRAR: chave + perfil -->
+  <section id="tela-entrar" class="escondido">
+    <h1>💌 Recados para a família</h1>
+    <p class="sub">Entre com a chave que os pais mandaram. Só na primeira vez.</p>
+    <div class="card">
+      <label for="chave">Chave de acesso</label>
+      <input type="text" id="chave" autocomplete="off" autocapitalize="characters" placeholder="Ex.: ABCD-2345" maxlength="12">
+      <label for="nome">Seu nome</label>
+      <input type="text" id="nome" autocomplete="given-name" placeholder="Ex.: Maria" maxlength="40">
+      <label>Quem você é da criança?</label>
+      <div class="grade" id="parentescos"></div>
+      <div style="margin-top:14px;"><button type="button" id="btn-entrar" class="verde" style="width:100%;">Entrar</button></div>
+      <div class="erro" id="erro-entrar"></div>
+    </div>
+  </section>
+
+  <!-- PRINCIPAL -->
+  <section id="tela-principal" class="escondido">
+    <h1 id="ola">💌 Oi!</h1>
+    <p class="sub" id="para-quem"></p>
+
+    <div class="card" id="card-ligar">
+      <div class="linha">
+        <button type="button" class="verde" id="btn-ligar-voz">📞 Ligar</button>
+        <button type="button" class="azul" id="btn-ligar-video">🎥 Chamada de vídeo</button>
+      </div>
+      <div class="aviso" id="aviso-chamadas" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div id="conversa"><div class="vazio">Carregando...</div></div>
+    </div>
+
+    <div class="card">
+      <label for="texto">Escrever um recado</label>
+      <textarea id="texto" maxlength="1000" placeholder="Ex.: Oi, meu amor! A vovó está com saudade!"></textarea>
+      <div style="margin-top:8px;"><button type="button" id="btn-enviar-texto" style="width:100%;">✉️ Enviar recado</button></div>
+      <div class="linha" style="margin-top:10px;">
+        <button type="button" class="roxo" id="btn-gravar-audio">🎤 Gravar áudio</button>
+        <button type="button" class="azul" id="btn-gravar-video">🎥 Gravar vídeo</button>
+        <button type="button" class="cinza" id="btn-galeria">📷 Foto ou vídeo do celular</button>
+      </div>
+      <input type="file" id="arquivo" accept="image/*,video/*" class="escondido">
+
+      <div id="gravador" class="card" style="margin-top:12px; background:#12060f;">
+        <video id="previa" playsinline muted></video>
+        <audio id="previa-audio" controls class="escondido" style="width:100%;"></audio>
+        <div class="tempo" id="grav-tempo">0:00</div>
+        <div class="linha">
+          <button type="button" class="vermelho" id="btn-parar">⏹️ Parar</button>
+          <button type="button" class="verde escondido" id="btn-enviar-gravacao">✅ Enviar</button>
+          <button type="button" class="cinza escondido" id="btn-descartar">🗑️ Gravar de novo</button>
+        </div>
+      </div>
+      <div class="progresso" id="progresso"><div></div></div>
+      <div class="ok" id="ok-envio"></div>
+      <div class="erro" id="erro-envio"></div>
+    </div>
+
+    <p class="aviso" style="text-align:center;">
+      <button type="button" class="cinza" id="btn-sair" style="padding:8px 14px; font-size:.9rem;">Sair deste aparelho</button>
+    </p>
+  </section>
+</div>
+
+<!-- CHAMADA -->
+<div id="tela-chamada">
+  <div id="chamada-status">Chamando...</div>
+  <video id="video-dele" playsinline autoplay></video>
+  <video id="video-meu" playsinline autoplay muted></video>
+  <audio id="audio-dele" autoplay></audio>
+  <div id="chamada-botoes">
+    <button type="button" class="cinza" id="btn-mudo">🔇 Mudo</button>
+    <button type="button" class="vermelho" id="btn-desligar">📴 Desligar</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const H = { 'X-Lumi-Familia': '1' };
+  const MAX_BYTES = 28 * 1024 * 1024;
+  const MAX_SEG = 60;
+  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+  let eu = null, crianca = 'a criança', parentescoEscolhido = '';
+
+  function mostrar(id) {
+    ['tela-entrar', 'tela-principal'].forEach(t => $(t).classList.toggle('escondido', t !== id));
+  }
+  function msg(el, texto) { const e = $(el); e.textContent = texto || ''; e.style.display = texto ? 'block' : 'none'; }
+  function quando(s) {
+    if (!s) return '';
+    const d = new Date(String(s).replace(' ', 'T') + 'Z');
+    return isNaN(d) ? s : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ---------------------------------------------------------------- entrar
+  async function iniciar() {
+    let d = null;
+    try { d = await (await fetch('/api/familia/p/eu', { credentials: 'same-origin' })).json(); } catch (e) {}
+    if (!d) { document.body.innerHTML = '<p class="wrap">Sem conexão com o Lumi. Tente de novo daqui a pouco.</p>'; return; }
+    const grade = $('parentescos');
+    grade.innerHTML = '';
+    (d.parentescos || []).forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${p.emoji} ${p.rotulo}`;
+      b.onclick = () => { parentescoEscolhido = p.id; grade.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); };
+      grade.appendChild(b);
+    });
+    if (d.logado) { entrouCom(d); return; }
+    const m = /chave=([A-Za-z0-9-]+)/.exec(location.hash || '');
+    if (m) $('chave').value = m[1].toUpperCase();
+    mostrar('tela-entrar');
+  }
+
+  $('btn-entrar').onclick = async () => {
+    msg('erro-entrar', '');
+    const corpo = { chave: $('chave').value, nome: $('nome').value, parentesco: parentescoEscolhido };
+    $('btn-entrar').disabled = true;
+    try {
+      const r = await fetch('/api/familia/p/entrar', { method: 'POST', credentials: 'same-origin',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify(corpo) });
+      const d = await r.json();
+      if (!r.ok || !d.ok) { msg('erro-entrar', d.erro || 'Não deu certo.'); return; }
+      history.replaceState(null, '', location.pathname);
+      const eu2 = await (await fetch('/api/familia/p/eu', { credentials: 'same-origin' })).json();
+      entrouCom(eu2);
+    } catch (e) { msg('erro-entrar', 'Sem conexão com o Lumi. Tente de novo.'); }
+    finally { $('btn-entrar').disabled = false; }
+  };
+
+  function entrouCom(d) {
+    eu = d.perfil; crianca = d.crianca || crianca;
+    $('ola').textContent = `${eu.emoji} Oi, ${eu.nome_exibicao}!`;
+    $('para-quem').textContent = `Seus recados vão direto para ${crianca}.`;
+    const pode = !!d.chamadas_ligadas;
+    $('btn-ligar-voz').disabled = $('btn-ligar-video').disabled = !pode;
+    $('aviso-chamadas').textContent = pode
+      ? `${crianca} atende no celular dele(a). Se não atender, mande um recado!`
+      : 'Os pais desligaram as chamadas por agora. Os recados continuam chegando.';
+    mostrar('tela-principal');
+    carregarConversa();
+  }
+
+  $('btn-sair').onclick = async () => {
+    if (!confirm('Sair deste aparelho? Para voltar vai precisar da chave de novo.')) return;
+    await fetch('/api/familia/p/sair', { method: 'POST', credentials: 'same-origin', headers: H }).catch(() => {});
+    location.reload();
+  };
+
+  // ---------------------------------------------------------------- conversa
+  function elMidia(r) {
+    if (!r.midia) return null;
+    let e;
+    if (r.tipo === 'foto') { e = document.createElement('img'); e.alt = 'Foto'; e.loading = 'lazy'; }
+    else if (r.tipo === 'video') { e = document.createElement('video'); e.controls = true; e.playsInline = true; e.preload = 'metadata'; }
+    else { e = document.createElement('audio'); e.controls = true; e.preload = 'metadata'; }
+    e.src = r.midia;
+    return e;
+  }
+
+  async function carregarConversa() {
+    let d;
+    try {
+      const r = await fetch('/api/familia/p/conversa', { credentials: 'same-origin' });
+      d = await r.json();
+      if (r.status === 401) { location.reload(); return; }
+    } catch (e) { return; }
+    const box = $('conversa');
+    const lista = d.recados || [];
+    const noFim = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = '';
+    if (!lista.length) {
+      const v = document.createElement('div'); v.className = 'vazio';
+      v.textContent = `Mande o primeiro recado para ${crianca}!`; box.appendChild(v); return;
+    }
+    lista.forEach(r => {
+      const b = document.createElement('div');
+      const dele = r.direcao === 'da_crianca';
+      b.className = 'bolha' + (dele ? ' dele' : '');
+      if (dele) { const t = document.createElement('div'); t.style.fontWeight = '900'; t.textContent = `🎤 ${crianca} respondeu:`; b.appendChild(t); }
+      const m = elMidia(r); if (m) b.appendChild(m);
+      if (r.texto) { const t = document.createElement('div'); t.style.whiteSpace = 'pre-wrap'; t.textContent = r.texto; b.appendChild(t); }
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = quando(r.enviado_em) + (dele ? '' : (r.visto ? ` · ✓✓ ${crianca} viu` : ' · ✓ enviado'));
+      b.appendChild(meta);
+      box.appendChild(b);
+    });
+    if (noFim || !box.dataset.iniciado) { box.scrollTop = box.scrollHeight; box.dataset.iniciado = '1'; }
+  }
+  setInterval(() => { if (eu && !document.hidden && !emChamada) carregarConversa(); }, 15000);
+
+  // ---------------------------------------------------------------- enviar
+  function enviarArquivo(tipo, blob, legenda) {
+    return new Promise(resolve => {
+      msg('erro-envio', ''); msg('ok-envio', '');
+      if (blob.size > MAX_BYTES) { msg('erro-envio', 'Arquivo grande demais (máximo 28 MB). Grave um vídeo mais curto, de até 1 minuto.'); resolve(false); return; }
+      const xhr = new XMLHttpRequest();
+      const barra = $('progresso'), dentro = barra.firstElementChild;
+      barra.style.display = 'block'; dentro.style.width = '0';
+      xhr.open('POST', `/api/familia/p/recado?tipo=${encodeURIComponent(tipo)}&texto=${encodeURIComponent(legenda || '')}`);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('X-Lumi-Familia', '1');
+      xhr.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+      xhr.upload.onprogress = e => { if (e.lengthComputable) dentro.style.width = Math.round(100 * e.loaded / e.total) + '%'; };
+      xhr.onload = () => {
+        barra.style.display = 'none';
+        let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status === 200 && d.ok) { msg('ok-envio', `Enviado para ${crianca}! 💌`); carregarConversa(); resolve(true); }
+        else { msg('erro-envio', d.erro || 'Não deu para enviar. Tente de novo.'); resolve(false); }
+      };
+      xhr.onerror = () => { barra.style.display = 'none'; msg('erro-envio', 'A internet caiu no meio do envio. Tente de novo.'); resolve(false); };
+      xhr.send(blob);
+    });
+  }
+
+  $('btn-enviar-texto').onclick = async () => {
+    const texto = $('texto').value.trim();
+    msg('erro-envio', ''); msg('ok-envio', '');
+    if (!texto) { msg('erro-envio', 'Escreva o recado.'); return; }
+    $('btn-enviar-texto').disabled = true;
+    try {
+      const r = await fetch('/api/familia/p/recado?tipo=texto', { method: 'POST', credentials: 'same-origin',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ texto }) });
+      const d = await r.json();
+      if (r.ok && d.ok) { $('texto').value = ''; msg('ok-envio', `Enviado para ${crianca}! 💌`); carregarConversa(); }
+      else msg('erro-envio', d.erro || 'Não deu para enviar.');
+    } catch (e) { msg('erro-envio', 'Sem conexão com o Lumi.'); }
+    finally { $('btn-enviar-texto').disabled = false; }
+  };
+
+  // Foto: diminui para no máximo 1600 px em JPEG (fotos de iPhone em HEIC também viram JPEG aqui)
+  function fotoEmJpeg(arquivo) {
+    return new Promise((ok, falhou) => {
+      const img = new Image();
+      const url = URL.createObjectURL(arquivo);
+      img.onload = () => {
+        const esc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : falhou(), 'image/jpeg', 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); falhou(); };
+      img.src = url;
+    });
+  }
+
+  $('btn-galeria').onclick = () => $('arquivo').click();
+  $('arquivo').onchange = async () => {
+    const f = $('arquivo').files[0];
+    $('arquivo').value = '';
+    if (!f) return;
+    const legenda = $('texto').value.trim();
+    if ((f.type || '').startsWith('image/')) {
+      let jpg;
+      try { jpg = await fotoEmJpeg(f); } catch (e) { msg('erro-envio', 'Não consegui abrir essa foto. Tente outra.'); return; }
+      if (await enviarArquivo('foto', jpg, legenda)) $('texto').value = '';
+    } else if ((f.type || '').startsWith('video/')) {
+      if (await enviarArquivo('video', f, legenda)) $('texto').value = '';
+    } else msg('erro-envio', 'Escolha uma foto ou um vídeo.');
+  };
+
+  // ---------------------------------------------------------------- gravar áudio / vídeo
+  let gravacao = null;
+  function tipoSuportado(lista) {
+    if (!window.MediaRecorder) return null;
+    for (const t of lista) { if (!t || MediaRecorder.isTypeSupported(t)) return t; }
+    return '';
+  }
+  async function comecarGravacao(video) {
+    msg('erro-envio', ''); msg('ok-envio', '');
+    if (!window.MediaRecorder || !navigator.mediaDevices) { msg('erro-envio', 'Este navegador não grava. Use "Foto ou vídeo do celular" ou abra o link no Chrome/Safari.'); return; }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true,
+        video: video ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false });
+    } catch (e) { msg('erro-envio', video ? 'Precisa deixar usar a câmera e o microfone.' : 'Precisa deixar usar o microfone.'); return; }
+    const mime = video ? tipoSuportado(['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4', ''])
+                       : tipoSuportado(['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', '']);
+    const rec = new MediaRecorder(stream, Object.assign(mime ? { mimeType: mime } : {},
+      video ? { videoBitsPerSecond: 700000, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 }));
+    const partes = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+    gravacao = { stream, rec, partes, video, blob: null, inicio: Date.now(), timer: null };
+    const prev = $('previa');
+    prev.classList.toggle('escondido', !video); $('previa-audio').classList.add('escondido');
+    if (video) { prev.srcObject = stream; prev.muted = true; prev.controls = false; prev.play().catch(() => {}); }
+    $('gravador').style.display = 'block';
+    $('btn-parar').classList.remove('escondido'); $('btn-enviar-gravacao').classList.add('escondido'); $('btn-descartar').classList.add('escondido');
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(gravacao.timer);
+      gravacao.blob = new Blob(partes, { type: rec.mimeType || mime || (video ? 'video/webm' : 'audio/webm') });
+      const url = URL.createObjectURL(gravacao.blob);
+      if (video) { prev.srcObject = null; prev.src = url; prev.muted = false; prev.controls = true; }
+      else { const a = $('previa-audio'); a.src = url; a.classList.remove('escondido'); }
+      $('btn-parar').classList.add('escondido'); $('btn-enviar-gravacao').classList.remove('escondido'); $('btn-descartar').classList.remove('escondido');
+    };
+    rec.start(1000);
+    gravacao.timer = setInterval(() => {
+      const s = Math.floor((Date.now() - gravacao.inicio) / 1000);
+      $('grav-tempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 1:00`;
+      if (s >= MAX_SEG && rec.state === 'recording') rec.stop();
+    }, 250);
+  }
+  function fecharGravador() {
+    if (gravacao) {
+      clearInterval(gravacao.timer);
+      if (gravacao.rec.state === 'recording') { gravacao.rec.onstop = null; gravacao.rec.stop(); }
+      gravacao.stream.getTracks().forEach(t => t.stop());
+    }
+    gravacao = null;
+    $('previa').srcObject = null; $('previa').removeAttribute('src');
+    $('gravador').style.display = 'none'; $('grav-tempo').textContent = '0:00';
+  }
+  $('btn-gravar-audio').onclick = () => { fecharGravador(); comecarGravacao(false); };
+  $('btn-gravar-video').onclick = () => { fecharGravador(); comecarGravacao(true); };
+  $('btn-parar').onclick = () => { if (gravacao && gravacao.rec.state === 'recording') gravacao.rec.stop(); };
+  $('btn-descartar').onclick = () => { const v = gravacao && gravacao.video; fecharGravador(); comecarGravacao(!!v); };
+  $('btn-enviar-gravacao').onclick = async () => {
+    if (!gravacao || !gravacao.blob) return;
+    $('btn-enviar-gravacao').disabled = true;
+    const ok = await enviarArquivo(gravacao.video ? 'video' : 'audio', gravacao.blob, $('texto').value.trim());
+    $('btn-enviar-gravacao').disabled = false;
+    if (ok) { $('texto').value = ''; fecharGravador(); }
+  };
+
+  // ---------------------------------------------------------------- chamada (só o parente liga)
+  let emChamada = null;
+  function statusChamada(t) { $('chamada-status').textContent = t; }
+
+  function esperarCandidatos(pc) {
+    return new Promise(ok => {
+      if (pc.iceGatheringState === 'complete') { ok(); return; }
+      const fim = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', fim); ok(); } };
+      pc.addEventListener('icegatheringstatechange', fim);
+      setTimeout(ok, 4000);
+    });
+  }
+
+  async function ligar(tipo) {
+    if (emChamada) return;
+    if (!window.RTCPeerConnection || !navigator.mediaDevices) { alert('Este navegador não faz chamadas. Abra o link no Chrome (Android) ou Safari (iPhone).'); return; }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true,
+        video: tipo === 'video' ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false });
+    } catch (e) { alert(tipo === 'video' ? 'Precisa deixar usar a câmera e o microfone para a chamada.' : 'Precisa deixar usar o microfone para a chamada.'); return; }
+    const pc = new RTCPeerConnection({ iceServers: ICE });
+    emChamada = { pc, stream, tipo, id: null, timer: null, conectou: false, inicio: 0, relogio: null };
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    if (tipo !== 'video') pc.addTransceiver('video', { direction: 'inactive' });
+    pc.ontrack = e => {
+      const s = e.streams[0];
+      if (tipo === 'video') { $('video-dele').srcObject = s; } else { $('audio-dele').srcObject = s; }
+    };
+    pc.onconnectionstatechange = () => {
+      if (!emChamada) return;
+      if (pc.connectionState === 'connected' && !emChamada.conectou) {
+        emChamada.conectou = true; emChamada.inicio = Date.now();
+        emChamada.relogio = setInterval(() => {
+          const s = Math.floor((Date.now() - emChamada.inicio) / 1000);
+          statusChamada(`Em chamada com ${crianca} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+        }, 1000);
+      }
+      if (pc.connectionState === 'failed') encerrar(`A chamada não conseguiu conectar pela internet entre os dois celulares. Tentem de novo com os dois no Wi-Fi, ou mandem um recado.`);
+    };
+    $('video-meu').classList.toggle('escondido', tipo !== 'video');
+    $('video-dele').classList.toggle('escondido', tipo !== 'video');
+    $('video-meu').srcObject = tipo === 'video' ? stream : null;
+    $('tela-chamada').style.display = 'flex';
+    statusChamada('Preparando a chamada...');
+    try {
+      await pc.setLocalDescription(await pc.createOffer());
+      await esperarCandidatos(pc);
+      const r = await fetch('/api/familia/p/ligar', { method: 'POST', credentials: 'same-origin',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, H),
+        body: JSON.stringify({ tipo, oferta: pc.localDescription.sdp }) });
+      const d = await r.json();
+      if (!r.ok || !d.ok) { encerrar(d.erro || 'Não deu para ligar agora.'); return; }
+      emChamada.id = d.id;
+      statusChamada(`Chamando ${crianca}... 📳`);
+      acompanhar();
+    } catch (e) { encerrar('Não deu para ligar agora. Tente de novo.'); }
+  }
+
+  async function acompanhar() {
+    if (!emChamada || !emChamada.id) return;
+    let d = null;
+    try { d = await (await fetch(`/api/familia/p/chamada/${encodeURIComponent(emChamada.id)}`, { credentials: 'same-origin' })).json(); } catch (e) {}
+    if (!emChamada) return;
+    if (d && d.estado === 'em_andamento' && d.resposta && !emChamada.temResposta) {
+      emChamada.temResposta = true;
+      statusChamada('Conectando...');
+      try { await emChamada.pc.setRemoteDescription({ type: 'answer', sdp: d.resposta }); }
+      catch (e) { encerrar('A chamada não conseguiu conectar. Tente de novo.'); return; }
+      setTimeout(() => {
+        if (emChamada && !emChamada.conectou) encerrar('A chamada não conseguiu conectar pela internet entre os dois celulares. Tentem de novo com os dois no Wi-Fi, ou mandem um recado.');
+      }, 25000);
+    }
+    if (d && d.estado === 'encerrada') {
+      const motivos = { sem_resposta: `${crianca} não atendeu. Que tal mandar um recado?`, recusada: `${crianca} não pode atender agora. Mande um recado!`,
+        desligou_crianca: 'A chamada terminou. Tchau! 👋', pais_desligaram: 'Os pais desligaram as chamadas por agora.',
+        caiu_crianca: 'A ligação caiu.', caiu_parente: 'A ligação caiu.' };
+      encerrar(motivos[d.motivo] || 'A chamada terminou.');
+      return;
+    }
+    emChamada.timer = setTimeout(acompanhar, emChamada.temResposta ? 3000 : 1200);
+  }
+
+  function encerrar(texto) {
+    const c = emChamada;
+    emChamada = null;
+    if (c) {
+      clearTimeout(c.timer); clearInterval(c.relogio);
+      try { c.pc.close(); } catch (e) {}
+      c.stream.getTracks().forEach(t => t.stop());
+      if (c.id) fetch(`/api/familia/p/chamada/${encodeURIComponent(c.id)}/desligar`, { method: 'POST', credentials: 'same-origin', headers: H }).catch(() => {});
+    }
+    $('video-dele').srcObject = null; $('video-meu').srcObject = null; $('audio-dele').srcObject = null;
+    statusChamada(texto || 'A chamada terminou.');
+    setTimeout(() => { if (!emChamada) $('tela-chamada').style.display = 'none'; }, texto ? 3500 : 300);
+  }
+
+  $('btn-ligar-voz').onclick = () => ligar('voz');
+  $('btn-ligar-video').onclick = () => ligar('video');
+  $('btn-desligar').onclick = () => encerrar('Você desligou.');
+  $('btn-mudo').onclick = () => {
+    if (!emChamada) return;
+    const a = emChamada.stream.getAudioTracks()[0];
+    if (!a) return;
+    a.enabled = !a.enabled;
+    $('btn-mudo').textContent = a.enabled ? '🔇 Mudo' : '🎙️ Voltar a falar';
+  };
+  window.addEventListener('pagehide', () => { if (emChamada) encerrar(); });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

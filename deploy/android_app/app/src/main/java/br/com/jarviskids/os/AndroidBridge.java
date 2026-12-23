@@ -179,6 +179,12 @@ public class AndroidBridge implements SensorEventListener {
         sincronizarCatalogoAppsComServidor(true);
     }
 
+    /** A tela da chamada da família abriu (atendeu) ou a chamada acabou: o toque da notificação para. */
+    @JavascriptInterface
+    public void chamadaDaFamiliaAtendidaOuAcabou() {
+        LumiServidorService.chamadaAtendidaOuAcabou(activity.getApplicationContext());
+    }
+
     /**
      * Salva um arquivo do Painel dos Pais (ex.: backup) na pasta Downloads do celular.
      * Retorna onde ficou, ou começa com "erro:".

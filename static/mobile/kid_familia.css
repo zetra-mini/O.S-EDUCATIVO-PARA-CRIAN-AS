@@ -1,0 +1,103 @@
+/* Família de longe na tela da criança (kid_familia.js). Camadas (z-index) ficam no camadas.css. */
+
+/* Botão 💌 no topo (ao lado das missões) */
+html.kid-app #kid-familia-btn {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 54px; height: 54px; border-radius: 18px; padding: 0; margin-left: 8px;
+  background: #fce7f3; box-shadow: 0 4px 0 #db2777;
+}
+html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #db2777; }
+.kid-familia-ic { font-size: 1.9rem; line-height: 1; }
+
+/* Página "Família" */
+#kid-familia {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+  display: none; flex-direction: column; background: #1e0b1a; color: #fff;
+  font-family: var(--kid-fonte, system-ui, sans-serif);
+}
+#kid-familia.aberta { display: flex; }
+#kid-familia .kf-topo {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + var(--kid-safe-t, 0px)) 12px 10px; background: #9d174d;
+}
+#kid-familia .kf-topo button {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer;
+  width: 56px; height: 56px; border-radius: 16px; font-size: 1.7rem; background: rgba(255, 255, 255, 0.18); color: #fff;
+}
+#kid-familia .kf-titulo { flex: 1; font-size: 1.5rem; font-weight: 900; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kid-familia .kf-corpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 12px 28px; }
+#kid-familia .kf-vazio { text-align: center; font-size: 1.3rem; font-weight: 800; color: #f9a8d4; padding: 40px 10px; }
+#kid-familia .kf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+#kid-familia .kf-pessoa {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px;
+  border-radius: 22px; background: #3b1230; color: #fff; box-shadow: 0 5px 0 #6b2150;
+}
+#kid-familia .kf-pessoa.tem-novo { background: #be185d; box-shadow: 0 5px 0 #831843; }
+#kid-familia .kf-emoji { font-size: 3.4rem; line-height: 1; }
+#kid-familia .kf-nome { font-size: 1.2rem; font-weight: 900; text-align: center; }
+#kid-familia .kf-novos {
+  position: absolute; top: 6px; right: 8px; min-width: 30px; height: 30px; line-height: 30px; border-radius: 15px;
+  background: #facc15; color: #422006; font-weight: 900; font-size: 1.05rem; text-align: center; padding: 0 6px;
+}
+#kid-familia .kf-responder {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; width: 100%;
+  margin-bottom: 14px; padding: 18px 12px; border-radius: 20px; font-size: 1.25rem; font-weight: 900;
+  background: #7e22ce; color: #fff; box-shadow: 0 5px 0 #581c87;
+}
+#kid-familia .kf-responder.kf-gravando { background: #dc2626; box-shadow: 0 5px 0 #7f1d1d; }
+#kid-familia .kf-recado {
+  position: relative; background: #2a1024; border: 2px solid #6b2150; border-radius: 20px;
+  padding: 14px; margin-bottom: 12px;
+}
+#kid-familia .kf-recado.novo { border-color: #facc15; }
+#kid-familia .kf-recado.meu { background: #172554; border-color: #1d4ed8; }
+#kid-familia .kf-de { font-weight: 900; color: #bfdbfe; margin-bottom: 6px; }
+#kid-familia .kf-texto { font-size: 1.35rem; font-weight: 800; line-height: 1.35; padding-right: 60px; white-space: pre-wrap; word-break: break-word; }
+#kid-familia .kf-ler {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: absolute; right: 10px; bottom: 10px;
+  width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; background: #be185d; color: #fff;
+}
+#kid-familia .kf-ouvir {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; width: 100%;
+  padding: 18px 10px; border-radius: 18px; font-size: 1.35rem; font-weight: 900; background: #0284c7; color: #fff; box-shadow: 0 5px 0 #075985;
+}
+#kid-familia .kf-foto, #kid-familia .kf-video { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 14px; background: #000; }
+#kid-familia .kf-foto + .kf-texto, #kid-familia .kf-video + .kf-texto { margin-top: 10px; }
+
+/* Chamada chegando / em chamada (só recebe) */
+#lumi-chamada {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #be185d 0%, #3b0a2a 70%); color: #fff;
+  font-family: var(--kid-fonte, system-ui, sans-serif);
+}
+#lumi-chamada.aberta { display: flex; }
+#lumi-chamada .lc-dele, #lumi-chamada .lc-meu { display: none; }
+#lumi-chamada.video.em-chamada .lc-dele, #lumi-chamada.video.conectando .lc-dele {
+  display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; background: #000;
+}
+#lumi-chamada.video .lc-meu {
+  display: block; position: absolute; right: 12px; top: calc(12px + var(--kid-safe-t, 0px)); width: 30%; max-width: 170px;
+  border-radius: 16px; border: 3px solid #fff; background: #000;
+}
+#lumi-chamada .lc-quem { position: relative; text-align: center; padding: 20px; }
+#lumi-chamada.video.em-chamada .lc-quem { position: absolute; left: 0; right: 0; top: calc(10px + var(--kid-safe-t, 0px)); padding: 6px; }
+#lumi-chamada.video.em-chamada .lc-emoji, #lumi-chamada.video.em-chamada .lc-nome { display: none; }
+#lumi-chamada .lc-emoji { font-size: 7rem; line-height: 1.1; }
+#lumi-chamada.tocando .lc-emoji { animation: lc-balanca 0.9s ease-in-out infinite; }
+#lumi-chamada .lc-nome { font-size: 2.1rem; font-weight: 900; margin-top: 8px; }
+#lumi-chamada .lc-status { font-size: 1.4rem; font-weight: 800; margin-top: 8px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+#lumi-chamada .lc-botoes {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 18px;
+  padding: 18px 16px calc(26px + env(safe-area-inset-bottom, 0px));
+}
+#lumi-chamada .lc-botoes button {
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer;
+  flex: 0 1 220px; min-height: 92px; border-radius: 46px; font-size: 1.55rem; font-weight: 900; color: #fff;
+}
+#lumi-chamada .lc-sim { background: #16a34a; box-shadow: 0 6px 0 #14532d; animation: lc-pulsa 1.2s ease-in-out infinite; }
+#lumi-chamada .lc-nao { background: #dc2626; box-shadow: 0 6px 0 #7f1d1d; }
+@keyframes lc-balanca { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes lc-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }

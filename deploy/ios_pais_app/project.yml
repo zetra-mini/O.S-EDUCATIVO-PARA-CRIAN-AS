@@ -16,7 +16,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.pais
         PRODUCT_NAME: "JARVIS Pais"
-        MARKETING_VERSION: "6.16.2"
-        CURRENT_PROJECT_VERSION: "61602"
+        MARKETING_VERSION: "6.17.0"
+        CURRENT_PROJECT_VERSION: "61700"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"

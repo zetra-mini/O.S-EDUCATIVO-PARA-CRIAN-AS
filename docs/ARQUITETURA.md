@@ -53,6 +53,8 @@ Hoje cada assunto tem **um** dono:
 | Configurações dos pais | whitelist em `run_server.py` (`/api/config`) + validação logo abaixo | aceitar campo sem validar |
 | Versão | `python3 construir.py versao X.Y.Z` | trocar `?v=` à mão |
 | Textos nativos Android | `Idioma.t(ctx, pt, en, es)` (`Idioma.java` nos dois apps) | texto fixo só em português |
+| Família de longe (parentes, recados, chamadas) | `familia_recados.py` (`PARENTESCOS`, `FamiliaDeLonge`); recados na tabela `mensagens_familia` | outra lista de parentescos ou outra tabela de recados; a criança nunca liga (só os parentes) |
+| Lumi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
 
 ---
 

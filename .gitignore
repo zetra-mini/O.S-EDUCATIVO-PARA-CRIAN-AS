@@ -46,3 +46,6 @@ backups/
 
 # gerado no build a partir de templates/painel_pais.html (uma cópia só no repositório)
 deploy/android_app/app/src/main/assets/painel_pais.html
+# Família de longe: chave e fotos/áudios/vídeos dos parentes (dados da família, nunca no Git)
+familia.json
+familia_midia/

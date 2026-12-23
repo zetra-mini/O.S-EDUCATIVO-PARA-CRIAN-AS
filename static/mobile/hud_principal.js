@@ -16479,11 +16479,11 @@
           const autor = (msg.remetente || 'PAPAI').toUpperCase();
           const tipo = msg.tipo || 'texto';
           if (tipo === 'video') {
-            btn.innerHTML = `🎥 VÍDEO DO ${autor}!`;
+            btn.innerHTML = `🎥 VÍDEO DE ${autor}!`;
           } else if (tipo === 'audio') {
-            btn.innerHTML = `🎤 ÁUDIO DO ${autor}!`;
+            btn.innerHTML = `🎤 ÁUDIO DE ${autor}!`;
           } else {
-            btn.innerHTML = `💌 RECADO DO ${autor}!`;
+            btn.innerHTML = tipo === 'foto' ? `📷 FOTO DE ${autor}!` : `💌 RECADO DE ${autor}!`;
           }
 
           if (idMudou && ultimaMsgNotificadaId !== msg.id) {
@@ -16491,13 +16491,14 @@
             playTone(659, 150);
             const quem = msg.remetente || 'papai';
             const nomeC = nomeDaCrianca();
-            const fala = tipo === 'video' ? `${nomeC}! O ${quem} enviou um vídeo com muito carinho para você assistir!`
-              : tipo === 'audio' ? `${nomeC}! O ${quem} gravou uma mensagem de voz para você ouvir!`
-              : `${nomeC}! Tem uma cartinha especial do ${quem} esperando por você!`;
+            const fala = tipo === 'video' ? `${nomeC}! ${quem} enviou um vídeo com muito carinho para você assistir!`
+              : tipo === 'audio' ? `${nomeC}! ${quem} gravou uma mensagem de voz para você ouvir!`
+              : tipo === 'foto' ? `${nomeC}! ${quem} mandou uma foto para você!`
+              : `${nomeC}! Tem uma cartinha especial de ${quem} esperando por você!`;
             // Aparece por cima de qualquer jogo/tela (o botão do recado fica escondido atrás dos jogos)
             mostrarPopUpSobrepostoJarvis({
               id: Date.now(), tipo: 'recado', cor: '#f472b6',
-              titulo: tipo === 'video' ? `🎥 Vídeo do ${quem}!` : tipo === 'audio' ? `🎤 Áudio do ${quem}!` : `💌 Recado do ${quem}!`,
+              titulo: tipo === 'video' ? `🎥 Vídeo de ${quem}!` : tipo === 'audio' ? `🎤 Áudio de ${quem}!` : tipo === 'foto' ? `📷 Foto de ${quem}!` : `💌 Recado de ${quem}!`,
               mensagem: fala
             });
           }
@@ -16510,6 +16511,12 @@
     async function abrirMensagemPais() {
       if (!msgSecretaAtualId) return;
       playTone(659, 100);
+      // Recados (dos pais e dos parentes) abrem na página "Família", que mostra texto, áudio, vídeo e foto
+      // com segurança (sem HTML de quem mandou) e deixa a criança responder com um áudio.
+      if (window.KidFamilia && typeof window.KidFamilia.abrirRecado === 'function') {
+        window.KidFamilia.abrirRecado(msgSecretaAtualId);
+        return;
+      }
       try {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       } catch (e) {}

@@ -926,6 +926,43 @@
       </div>
     </div>
 
+    <!-- FAMÍLIA DE LONGE: parentes mandam recados e ligam (familia_recados.py) -->
+    <div data-ajuda="familia" class="card" id="card-familia" style="border: 2px solid #db2777;">
+      <div class="card-title">👪 Família de longe: recados e chamadas</div>
+      <div style="font-size:0.88rem; color:#cbd5e1; line-height:1.45;">
+        Os parentes (vovó, tios, primos...) abrem um link, entram com a chave e criam um perfil com o nome e o parentesco.
+        Eles mandam <b>texto, áudio, vídeo e foto</b>, que chegam direto para a criança, e podem fazer <b>chamada de voz ou de vídeo</b>.
+        Só os parentes ligam: o celular da criança só toca e atende.
+      </div>
+      <div id="fam-sem-dominio" style="display:none; margin-top:10px; background:#422006; border:1px solid #f59e0b; color:#fde68a; border-radius:10px; padding:10px; font-size:0.86rem; font-weight:700;">
+        Para os parentes de outra cidade entrarem, ligue antes o <b>Domínio próprio</b> (em 📡 Acesso de outro aparelho). Sem ele, o link só abre no Wi-Fi de casa.
+      </div>
+      <div style="margin-top:10px; display:grid; gap:8px;">
+        <div style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:10px;">
+          <div style="font-size:0.78rem; color:#94a3b8; font-weight:800;">LINK DA FAMÍLIA</div>
+          <div id="fam-link" style="font-weight:900; color:#f9a8d4; word-break:break-all;">—</div>
+          <div style="font-size:0.78rem; color:#94a3b8; font-weight:800; margin-top:8px;">CHAVE DE ACESSO</div>
+          <div id="fam-chave" style="font-size:1.6rem; font-weight:900; letter-spacing:3px; color:#fde68a;">—</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="fam-btn-convite" onclick="copiarConviteFamilia()">📋 Copiar convite</button>
+            <button type="button" class="btn btn-success" id="fam-btn-whats" onclick="mandarConviteWhatsApp()">💬 Mandar no WhatsApp</button>
+            <button type="button" class="btn" onclick="trocarChaveFamilia('nova')">🔑 Nova chave</button>
+            <button type="button" class="btn" style="background:#450a0a; border:1px solid #ef4444; color:#fecaca;" onclick="trocarChaveFamilia('desligar')">⛔ Fechar entrada</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-top:6px;">Nova chave: quem já entrou continua; a chave antiga para de funcionar para gente nova.</div>
+        </div>
+        <label style="display:flex; align-items:center; gap:10px; font-weight:800; color:#e2e8f0; background:#0b1220; border:1px solid #334155; border-radius:10px; padding:10px; cursor:pointer;">
+          <input type="checkbox" id="fam-chamadas" onchange="definirChamadasFamilia(this.checked)" style="width:22px; height:22px;">
+          📞 Parentes podem ligar (voz e vídeo)
+        </label>
+        <div id="fam-chamada-agora" style="display:none; background:#052e16; border:1px solid #22c55e; color:#bbf7d0; border-radius:10px; padding:10px; font-weight:800;"></div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:800; color:#94a3b8; margin-bottom:6px;">Quem já entrou:</div>
+          <div id="fam-parentes" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- STATUS EM TEMPO REAL DAS AÇÕES & CONFIRMAÇÕES DO NETBOOK -->
     <div id="box-confirmacoes-tempo-real" style="display:flex; flex-direction:column; gap:8px;">
       <!-- CARD DE ALARME DE ROTINA CUMPRIDO -->
@@ -5540,7 +5577,7 @@
           return;
         }
         box.innerHTML = list.map(m => {
-          const autor = m.remetente || m.autor || 'Papai';
+          const autor = m.direcao === 'da_crianca' ? `${m.remetente || 'A criança'} respondeu` : (m.remetente || m.autor || 'Papai');
           const tipo = m.tipo || 'texto';
           const status = m.status || 'ENVIADA';
           let statusBadge = '<span style="background:#854d0e; color:#fef08a; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">🟡 ENVIADA</span>';
@@ -5554,13 +5591,17 @@
           let tipoBadge = '✍️ Texto';
           if (tipo === 'audio') tipoBadge = '🎤 Áudio de Voz';
           else if (tipo === 'video') tipoBadge = '🎥 Vídeo Gravado';
+          else if (tipo === 'foto') tipoBadge = '📷 Foto';
 
           let midiaPlayer = '';
-          const mediaSrc = String(m.caminho_midia || '').startsWith('/static/') ? escHtml(m.caminho_midia) : '';
+          const caminhoMidia = String(m.caminho_midia || '');
+          const mediaSrc = (caminhoMidia.startsWith('/static/') || caminhoMidia.startsWith('/familia/midia/')) ? escHtml(caminhoMidia) : '';
           if (tipo === 'audio' && mediaSrc) {
             midiaPlayer = `<audio controls src="${mediaSrc}" style="width:100%; height:32px; margin-top:6px;"></audio>`;
           } else if (tipo === 'video' && mediaSrc) {
             midiaPlayer = `<div style="margin-top:6px;"><video controls playsinline src="${mediaSrc}" style="max-height:130px; border-radius:8px; border:1px solid #38bdf8; background:#000;"></video></div>`;
+          } else if (tipo === 'foto' && mediaSrc) {
+            midiaPlayer = `<div style="margin-top:6px;"><img alt="" src="${mediaSrc}" style="max-height:130px; max-width:100%; border-radius:8px; border:1px solid #38bdf8;"></div>`;
           }
 
           return `
@@ -6772,15 +6813,86 @@
       } catch (e) {}
     }
 
+
+    // ===== FAMÍLIA DE LONGE (familia_recados.py) =====
+    let familiaDados = null;
+    function conviteFamiliaTexto() {
+      if (!familiaDados || !familiaDados.link || !familiaDados.chave) return '';
+      const nome = (window.nomeDaCrianca ? nomeDaCrianca() : '') || 'a criança';
+      return `Oi! Para mandar recados (texto, áudio, vídeo e foto) e ligar para ${nome}, abra ${familiaDados.link} e use a chave ${familiaDados.chave}. Na primeira vez, coloque seu nome e quem você é dele(a).`;
+    }
+    function renderFamiliaAdmin(d) {
+      familiaDados = d;
+      const link = document.getElementById('fam-link');
+      if (!link) return;
+      link.textContent = d.link || 'Ligue o Domínio próprio para ter o link de fora de casa';
+      document.getElementById('fam-sem-dominio').style.display = d.link ? 'none' : 'block';
+      document.getElementById('fam-chave').textContent = d.chave || 'Entrada fechada';
+      const pode = !!(d.link && d.chave);
+      document.getElementById('fam-btn-convite').disabled = !pode;
+      document.getElementById('fam-btn-whats').disabled = !pode;
+      document.getElementById('fam-chamadas').checked = !!d.chamadas_ligadas;
+      const agora = document.getElementById('fam-chamada-agora');
+      if (d.chamada_agora) {
+        agora.style.display = 'block';
+        agora.textContent = `📞 ${d.chamada_agora.nome}: ${d.chamada_agora.estado === 'tocando' ? 'tocando agora' : 'em chamada agora'} (${d.chamada_agora.tipo === 'video' ? 'vídeo' : 'voz'})`;
+      } else agora.style.display = 'none';
+      const box = document.getElementById('fam-parentes');
+      const lista = d.parentes || [];
+      box.innerHTML = lista.length ? lista.map(p => `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#0b1220; border:1px solid ${p.bloqueado ? '#7f1d1d' : '#334155'}; border-radius:10px; padding:8px 10px;">
+          <span style="font-size:1.5rem;">${escHtml(p.emoji)}</span>
+          <div style="flex:1 1 140px; min-width:0;">
+            <div style="font-weight:900; color:${p.bloqueado ? '#fca5a5' : '#f8fafc'};">${escHtml(p.nome_exibicao)}${p.bloqueado ? ' (bloqueado)' : ''}</div>
+            <div style="font-size:0.75rem; color:#94a3b8;">${escHtml(p.parentesco_rotulo)} · último acesso ${escHtml(p.ultimo_acesso || '—')}</div>
+          </div>
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.8rem;" onclick="acaoParenteFamilia(${Number(p.id)}, '${p.bloqueado ? 'desbloquear' : 'bloquear'}')">${p.bloqueado ? '✅ Desbloquear' : '🚫 Bloquear'}</button>
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.8rem; background:#450a0a; border:1px solid #ef4444; color:#fecaca;" onclick="acaoParenteFamilia(${Number(p.id)}, 'apagar')">🗑️ Apagar</button>
+        </div>`).join('') : '<div style="font-size:0.85rem; color:#64748b;">Ninguém entrou ainda. Mande o convite para a família.</div>';
+    }
+    async function carregarFamiliaAdmin() {
+      try {
+        const r = await fetch('/api/admin/familia');
+        if (r.ok) renderFamiliaAdmin(await r.json());
+      } catch (e) {}
+    }
+    async function postFamiliaAdmin(url, corpo) {
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+        const d = await r.json();
+        if (r.ok && d.ok !== false) renderFamiliaAdmin(d); else showToast(d.erro || 'Não deu certo. Tente de novo.');
+      } catch (e) { showToast('Sem conexão com o Lumi.'); }
+    }
+    function trocarChaveFamilia(acao) {
+      if (acao === 'desligar' && !confirm('Fechar a entrada? Ninguém novo consegue entrar até você gerar uma chave nova. Quem já entrou continua.')) return;
+      if (acao === 'nova' && familiaDados && familiaDados.chave && !confirm('Gerar uma chave nova? A chave antiga para de funcionar para quem ainda não entrou.')) return;
+      postFamiliaAdmin('/api/admin/familia/chave', { acao });
+    }
+    function definirChamadasFamilia(ligadas) { postFamiliaAdmin('/api/admin/familia/chamadas', { ligadas }); }
+    function acaoParenteFamilia(id, acao) {
+      if (acao === 'apagar' && !confirm('Apagar este parente e todos os recados dele?')) return;
+      postFamiliaAdmin('/api/admin/familia/parente', { id, acao });
+    }
+    async function copiarConviteFamilia() {
+      const t = conviteFamiliaTexto();
+      if (!t) return;
+      try { await navigator.clipboard.writeText(t); showToast('Convite copiado. Cole no grupo da família.'); }
+      catch (e) { prompt('Copie o convite:', t); }
+    }
+    function mandarConviteWhatsApp() {
+      const t = conviteFamiliaTexto();
+      if (t) window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+    }
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
     carregarEstadoGeral(true);
     carregarRecados();
+    carregarFamiliaAdmin();
     carregarLinhaTempoAdmin();
     setInterval(() => { if (!document.hidden) carregarEstadoGeral(false); }, 12000);
     setInterval(() => {
       if (document.hidden) return;
       const stPane = document.getElementById('pane-status');
-      if (stPane && stPane.classList.contains('active')) carregarRecados();
+      if (stPane && stPane.classList.contains('active')) { carregarRecados(); carregarFamiliaAdmin(); }
     }, 15000);
   </script>
   <!-- ===== Painel organizado: guia de cada tela, ℹ️ em cada cartão e cartões recolhíveis ===== -->
@@ -6834,6 +6946,7 @@
     var CARTOES = {
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
       acoes: { t: '⚡ Ações rápidas', usar: ['+15 min: dá mais tempo de desenho agora.', 'Acabar o desenho: zera os minutos de desenho de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      familia: { t: '👪 Família de longe', recolher: true, usar: ['Ligue o Domínio próprio (para funcionar fora de casa).', 'Toque em Mandar no WhatsApp ou Copiar convite e mande para a família.', 'Cada parente entra com a chave e coloca o nome e o parentesco.'], funciona: 'Os recados chegam direto para a criança, que pode responder com um áudio. Só os parentes ligam; a criança só atende. Você pode bloquear alguém, trocar a chave ou desligar as chamadas quando quiser.' },
       recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'O recado aparece como um envelope brilhante no app e Lumi avisa a criança. Abaixo você vê se ela já abriu.' },
       chamar: { t: '⏰ Chamar para uma rotina', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, almoço, dormir).', 'Ou escreva um recado e toque em Soar.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Lumi chama em voz alta.' },
       linha: { t: '🕒 O que a criança fez hoje', recolher: true, usar: ['Toque em Atualizar para ver o mais recente.'], funciona: 'Lista o que aconteceu hoje: missões feitas, compras, livros e desenhos.' },

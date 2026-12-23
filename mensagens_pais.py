@@ -229,7 +229,7 @@ class FamilyMessagesManager:
             """
             SELECT id, remetente, tipo, conteudo_texto, caminho_midia, status, data_envio
             FROM mensagens_familia
-            WHERE status IN ('ENVIADA', 'RECEBIDA')
+            WHERE status IN ('ENVIADA', 'RECEBIDA') AND COALESCE(direcao, 'para_crianca') = 'para_crianca'
             ORDER BY id DESC LIMIT 1;
             """
         )
@@ -262,7 +262,8 @@ class FamilyMessagesManager:
         lim_seguro = max(1, min(int(limite or 15), 100))
         linhas = self.db.consultar_todos(
             """
-            SELECT id, remetente, tipo, conteudo_texto, caminho_midia, status, data_envio, data_abertura
+            SELECT id, remetente, tipo, conteudo_texto, caminho_midia, status, data_envio, data_abertura,
+                   parente_id, direcao
             FROM mensagens_familia
             ORDER BY id DESC LIMIT ?;
             """,
