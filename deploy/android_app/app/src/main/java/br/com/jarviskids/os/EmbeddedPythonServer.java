@@ -61,6 +61,12 @@ public final class EmbeddedPythonServer {
                     Python py = Python.getInstance();
                     // Segredo local: o servidor só aceita como "pais" quem traz este valor (veja LumiSegredoLocal)
                     py.getModule("os").get("environ").callAttr("__setitem__", "LUMI_LOCAL_SECRET", LumiSegredoLocal.obter(appCtx));
+                    // Programa do túnel da Cloudflare que o APK traz (lib/arm64-v8a/libcloudflared.so).
+                    // Só a pasta de bibliotecas do app pode ser executada no Android 10+.
+                    File cloudflared = new File(appCtx.getApplicationInfo().nativeLibraryDir, "libcloudflared.so");
+                    if (cloudflared.isFile()) {
+                        py.getModule("os").get("environ").callAttr("__setitem__", "LUMI_CLOUDFLARED", cloudflared.getAbsolutePath());
+                    }
                     PyObject bootstrap = py.getModule("android_bootstrap");
                     PyObject result = bootstrap.callAttr("iniciar_servidor_embutido", dataDir, 8000);
                     if (result != null) {

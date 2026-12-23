@@ -15,7 +15,7 @@ android {
         applicationId "br.com.lumikids.kids"
         minSdk 24
         targetSdk 36
-        versionCode 61503
+        versionCode 61600
         versionName resolvedVersionName
 
         ndk {
@@ -48,6 +48,14 @@ android {
             if (chave && file(chave).exists()) {
                 signingConfig signingConfigs.play
             }
+        }
+    }
+
+    // O cloudflared (libcloudflared.so) precisa sair do APK para a pasta de bibliotecas do app,
+    // que é a única que o Android 10+ deixa executar.
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
         }
     }
 

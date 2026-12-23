@@ -14,6 +14,7 @@ import hashlib
 import collections
 import gzip
 import hmac
+import ipaddress
 import json
 import os
 import platform
@@ -121,6 +122,7 @@ from jarvis_pet_status import pet_mgr
 from mensagens_pais import messages_mgr
 from rotinas_companheiro import routines_mgr
 from voz_jarvis import VOICE_PROFILES, neural_tts
+import config_nuvem  # noqa: E402
 from config_nuvem import tunnel_mgr
 from config_hardware import hardware_mgr
 from escuta_jarvis import obter_audio_tts_em_cache
@@ -246,7 +248,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         try:
             st = tunnel_mgr.state or {}
             if st.get("ativo"):
-                url_remota = st.get("quick_url") or (f"https://{st['dominio']}" if st.get("dominio") else "")
+                url_remota = tunnel_mgr.url_publica()
         except Exception:
             url_remota = ""
     pin_atual = str(brain.config.get("parental_pin", "")).strip()
@@ -498,6 +500,22 @@ def _possui_headers_proxy_remoto(request: Request) -> bool:
     )
 
 
+def _vem_direto_da_internet(request: Request) -> bool:
+    """Chegou de um IP público sem túnel (porta aberta no roteador). Rede de casa e o próprio aparelho: False."""
+    ip = getattr(request, "client_addr", None)
+    if isinstance(ip, (list, tuple)):
+        ip = ip[0] if ip else ""
+    try:
+        return ipaddress.ip_address(str(ip or "").split("%")[0]).is_global
+    except ValueError:
+        return False
+
+
+def _veio_de_fora_de_casa(request: Request) -> bool:
+    """Pelo túnel (cabeçalhos do proxy) ou direto da internet pelo IP: vale a regra de 'fora de casa'."""
+    return _possui_headers_proxy_remoto(request) or _vem_direto_da_internet(request)
+
+
 # ------------------------------------------------------------------------------
 # Acesso de fora de casa (túnel/link https): é o caminho do app dos pais.
 # Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho
@@ -519,7 +537,9 @@ def _proteger_acesso_pelo_tunel(request: Request):
     caminho = request.path or ""
     if not (caminho.startswith("/api/") or caminho == "/volume") or caminho in ROTAS_ENTRADA_PAIS:
         return None
-    if not _possui_headers_proxy_remoto(request):
+    # Antes só valia para o túnel: quem abria uma porta no roteador e entrava pelo IP público
+    # era tratado como se estivesse no Wi-Fi de casa e mudava tudo sem PIN.
+    if not _veio_de_fora_de_casa(request):
         return None
     if esta_autenticado_admin(request):
         return None
@@ -568,7 +588,7 @@ def _requisicao_local_confiavel(request: Request) -> bool:
     onde não há segredo, o acesso físico no próprio aparelho continua liberado como antes.
     """
     try:
-        if _possui_headers_proxy_remoto(request):
+        if _veio_de_fora_de_casa(request):
             return False
         ip = request.client_addr
         if isinstance(ip, (list, tuple)):
@@ -3151,9 +3171,34 @@ def api_nuvem_configurar(request: Request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
     dominio = str(data.get("dominio", "")).strip()
-    porta_local = int(data.get("porta_local", 8000))
-    res = tunnel_mgr.configurar_tunnel(dominio, porta_local=porta_local)
+    token_api = str(data.get("token_api", "") or data.get("token", "")).strip()  # usado uma vez; não é salvo
+    porta_local = int(os.environ.get("JARVIS_PORT", "8000") or 8000)
+    res = tunnel_mgr.configurar_dominio(dominio, token_api, porta_local=porta_local)
     return json_response(res)
+
+
+@app.route("/api/admin/nuvem/testar", methods=["POST"])
+def api_nuvem_testar(request: Request):
+    """Abre o endereço público de verdade e confere se quem respondeu foi este aparelho."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response(tunnel_mgr.testar_endereco())
+
+
+@app.route("/api/nuvem/eco", methods=["GET"])
+def api_nuvem_eco(request: Request):
+    """Responde o código deste aparelho: é assim que o teste do endereço sabe que chegou aqui."""
+    return json_response({"eco": config_nuvem.ECO})
+
+
+@app.route("/interno/cloudflared/tunnel", methods=["POST"])
+def interno_cloudflared_link_gratis(request: Request):
+    """Ponte só para o cloudflared do próprio aparelho (no Android ele não acha o DNS sozinho)."""
+    ip = request.client_addr[0] if isinstance(request.client_addr, (list, tuple)) and request.client_addr else request.client_addr
+    if str(ip or "") not in ("127.0.0.1", "::1") or _veio_de_fora_de_casa(request):
+        return json_response({"success": False}, status_code=403)
+    status, corpo = config_nuvem.repassar_pedido_link_gratis(request.body or b"", request.headers.get("User-Agent", ""))
+    return Response(body=corpo, status_code=status, headers={"Content-Type": "application/json"})
 
 
 @app.route("/api/admin/nuvem/iniciar_rapido", methods=["POST"])
@@ -3965,5 +4010,6 @@ if __name__ == "__main__":
         else:
             print("[!] Porcupine não iniciado (usando escuta nativa no navegador)")
 
+    tunnel_mgr.religar_se_estava_ligado()  # domínio próprio que os pais deixaram ligado
     gc.collect()
     app.run(host="0.0.0.0", port=porta, debug=False)
