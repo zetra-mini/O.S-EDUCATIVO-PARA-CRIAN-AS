@@ -48,3 +48,25 @@ def test_de_fora_de_casa_abre_o_painel_dos_pais_e_nao_a_tela_da_crianca():
     for ip in ("127.0.0.1", "192.168.0.15"):
         r = rs.index(_Req(ip, metodo="GET", caminho="/"))
         assert r.status_code == 200 and "html" in str(r.headers.get("Content-Type"))
+
+
+def test_de_fora_sem_pin_nao_ve_nem_le_nada_da_crianca(monkeypatch):
+    monkeypatch.setattr(rs, "esta_autenticado_admin", lambda req: False)
+    tunel = {"CF-Connecting-IP": "200.1.2.3"}
+    for caminho in ("/api/state", "/api/estatisticas/fala", "/api/sync/info", "/api/mensagens/historico"):
+        r = rs._de_fora_de_casa_so_com_pin(_Req("127.0.0.1", metodo="GET", caminho=caminho, headers=tunel))
+        assert r is not None and r.status_code == 401, caminho
+    for caminho in ("/engenharia", "/static/uploads_recados/recado.webm", "/static/sounds/cache_tts/oi.mp3"):
+        r = rs._de_fora_de_casa_so_com_pin(_Req("200.150.10.20", metodo="GET", caminho=caminho))
+        assert r is not None and r.status_code == 302 and r.headers["Location"] == "/pais", caminho
+    # só o necessário para a tela do PIN aparecer e funcionar
+    for caminho, metodo in (("/pais", "GET"), ("/static/css/mobile_kids_4anos.css", "GET"),
+                            ("/api/admin/pin/verificar", "POST"), ("/pais/sw.js", "GET")):
+        assert rs._de_fora_de_casa_so_com_pin(_Req("200.150.10.20", metodo=metodo, caminho=caminho)) is None, caminho
+
+
+def test_de_fora_com_pin_e_em_casa_continua_tudo(monkeypatch):
+    assert rs._de_fora_de_casa_so_com_pin(_Req("192.168.0.15", metodo="GET", caminho="/api/state")) is None
+    assert rs._de_fora_de_casa_so_com_pin(_Req("127.0.0.1", metodo="GET", caminho="/api/state")) is None
+    monkeypatch.setattr(rs, "esta_autenticado_admin", lambda req: True)
+    assert rs._de_fora_de_casa_so_com_pin(_Req("200.150.10.20", metodo="GET", caminho="/api/state")) is None

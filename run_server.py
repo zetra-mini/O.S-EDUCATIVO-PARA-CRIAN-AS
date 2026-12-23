@@ -530,6 +530,36 @@ ROTAS_ENTRADA_PAIS = frozenset({
 })
 
 
+# De fora de casa, sem o PIN, só passa o necessário para a tela do PIN aparecer e funcionar.
+LIVRE_DE_FORA_SEM_PIN = frozenset({
+    "/pais", "/admin", "/pais/sw.js", "/pais/manifest.json", "/favicon.ico",
+    "/privacidade", "/api/nuvem/eco",
+}) | ROTAS_ENTRADA_PAIS
+# Arquivos com coisas da criança (recados gravados, falas com o nome dela) nunca passam sem o PIN.
+STATIC_PRIVADOS = ("/static/uploads_recados/", "/static/sounds/cache_tts/")
+
+
+@app.before_request
+def _de_fora_de_casa_so_com_pin(request: Request):
+    """
+    O Lumi da criança é só dela, no aparelho dela. Quem chega pela internet (domínio/túnel ou IP público)
+    não vê nem lê nada (tela, estado, estatísticas, recados) sem o PIN dos pais.
+    """
+    if not _veio_de_fora_de_casa(request):
+        return None
+    caminho = request.path or "/"
+    if caminho in LIVRE_DE_FORA_SEM_PIN or caminho.startswith("/privacidade/"):
+        return None
+    if caminho.startswith("/static/") and not caminho.startswith(STATIC_PRIVADOS):
+        return None
+    if esta_autenticado_admin(request):
+        return None
+    if caminho.startswith("/api/") or request.method != "GET":
+        msg = "Pelo link de fora de casa, só os pais com o PIN (no app dos pais ou no Painel) podem ver ou mudar alguma coisa."
+        return json_response({"ok": False, "sucesso": False, "erro": msg, "mensagem": msg}, status_code=401)
+    return Response.redirect("/pais", status_code=302)
+
+
 @app.before_request
 def _proteger_acesso_pelo_tunel(request: Request):
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
