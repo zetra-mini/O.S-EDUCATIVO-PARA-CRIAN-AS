@@ -36,3 +36,15 @@ def test_mudanca_pela_porta_aberta_sem_pin_e_bloqueada(monkeypatch):
 
 def test_ip_publico_nunca_e_o_proprio_aparelho():
     assert not rs._requisicao_local_confiavel(_Req("200.150.10.20"))
+
+
+def test_de_fora_de_casa_abre_o_painel_dos_pais_e_nao_a_tela_da_crianca():
+    for req in (_Req("200.150.10.20", metodo="GET", caminho="/"),
+                _Req("127.0.0.1", metodo="GET", caminho="/", headers={"CF-Connecting-IP": "200.1.2.3"})):
+        for rota in (rs.index, rs.mobile_home):
+            r = rota(req)
+            assert r.status_code == 302 and r.headers["Location"] == "/pais"
+    # no próprio aparelho e no Wi-Fi de casa continua a tela da criança
+    for ip in ("127.0.0.1", "192.168.0.15"):
+        r = rs.index(_Req(ip, metodo="GET", caminho="/"))
+        assert r.status_code == 200 and "html" in str(r.headers.get("Content-Type"))

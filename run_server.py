@@ -666,9 +666,19 @@ def esta_autenticado_admin(request: Request) -> bool:
     return False
 
 
+def _ir_para_o_painel_se_de_fora(request: Request):
+    """De fora de casa (túnel/domínio ou IP público) quem chega são os pais: abre o Painel, não a tela da criança."""
+    if _veio_de_fora_de_casa(request):
+        return Response.redirect("/pais", status_code=302)
+    return None
+
+
 @app.route("/")
 def index(request: Request):
     """Serve a interface principal de Lumi EXCLUSIVAMENTE em modo Kiosk."""
+    desvio = _ir_para_o_painel_se_de_fora(request)
+    if desvio:
+        return desvio
     conteudo = obter_template_cache("hud_jarvis.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
@@ -685,6 +695,9 @@ def index(request: Request):
 @app.route("/mobile/")
 def mobile_home(request: Request):
     """Serve a interface mobile infantil limpa e modular (100dvh, zero sobreposição)."""
+    desvio = _ir_para_o_painel_se_de_fora(request)
+    if desvio:
+        return desvio
     conteudo = obter_template_cache("mobile/index.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
