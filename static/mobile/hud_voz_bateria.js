@@ -927,7 +927,14 @@
       else if (/(^|\s)(jogos|jogo|jogar|brincar|brincadeira|brincadeiras|atividades)($|\s)/i.test(cleanSpoken) || 
                /todos os jogos|menu de jogos|lista de jogos|ver jogos|abrir jogos/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = 'Abrindo a lista com todos os jogos educativos da superestrela!';
+        // "abre o jogo do Mario": um jogo que Lumi não tem. Diz a verdade e mostra os que existem.
+        // (nenhum jogo conhecido casou acima; sobrou um nome depois de "jogo"/"jogar")
+        const restoDoPedido = (cleanSpoken.match(/\b(?:jogo|jogar)\b(.*)$/i) || ['', ''])[1];
+        const pediuJogoQueNaoTem = !/todos os jogos|menu de jogos|lista de jogos/i.test(cleanSpoken)
+          && restoDoPedido.split(/[^a-z0-9]+/).some(w => w && !PALAVRAS_DE_PEDIDO_GERAL.has(w));
+        replyLocal = pediuJogoQueNaoTem
+          ? `Esse jogo eu ainda não tenho, ${nomeDaCrianca()}! Olha os jogos que eu tenho!`
+          : 'Abrindo a lista com todos os jogos!';
         acaoLocal = () => { closeModal(false); openGamesMenuModal(1); };
       }
       } // Fim de if (!isPerguntaIa || isComandoUtilidade)
@@ -936,6 +943,9 @@
         // EXECUÇÃO ULTRA-RÁPIDA (0ms): ABRE O JOGO INSTANTANEAMENTE!
         if (typeof acaoLocal === 'function') {
           try { acaoLocal(); } catch (e) { console.warn('Erro ao acionar jogo local:', e); }
+          // No celular o jogo pode não abrir (ex.: só para crianças maiores): fala o motivo, não "abrindo"
+          const recusa = jogoRecusadoAgora();
+          if (recusa) replyLocal = recusa;
         }
         setVoiceVisualState('speaking');
         const speakWaves = document.getElementById('robot-speaking-waves');
@@ -964,7 +974,7 @@
           executarAcaoFrontendImediata(data.acao_frontend, data.dados || {});
         }
 
-        const replyText = data.resposta_voz || data.reply || "Sim, " + nomeDaCrianca() + "!";
+        const replyText = jogoRecusadoAgora() || data.resposta_voz || data.reply || "Sim, " + nomeDaCrianca() + "!";
 
         // ESTADO: FALANDO!
         setVoiceVisualState('speaking');
@@ -1002,6 +1012,20 @@
       if (rem > 0) assistirCinema(servico, rem, Math.max(rem, perm.total_sec || 0, 1));
     }
 
+    // O app do celular (kid_app_shell.js) avisa quando um jogo pedido não abriu e por quê
+    // Palavras que não são nome de jogo ("quero jogar um pouco com você agora")
+    const PALAVRAS_DE_PEDIDO_GERAL = new Set(('o a os as do da de dos das um uma uns umas e com comigo contigo voce ' +
+      'agora ja alguma algum alguns coisa coisinha pouco pouquinho mais novo nova lumi jarvis ai la aqui junto juntos ' +
+      'jogo jogos jogar jogada brincar brincadeira por favor pfv ta bom legal hoje entao vamos quero queria pode ' +
+      'posso me no na nos nas em outro outra qualquer divertido legalzinho').split(' '));
+
+    function jogoRecusadoAgora() {
+      try {
+        const shell = window.KidAppShell;
+        return (shell && typeof shell.consumirRecusa === 'function') ? (shell.consumirRecusa() || '') : '';
+      } catch (e) { return ''; }
+    }
+
     function executarAcaoFrontendImediata(acao, dados = {}) {
       if (!acao || acao === 'nenhuma') return;
       try {
@@ -1034,7 +1058,10 @@
         else if (acao === 'abrir_diccao') openSpeechTrainingGame();
         else if (acao === 'sortear_palavra_diccao') {
           openSpeechTrainingGame();
-          setTimeout(() => sortearNovaPalavraMagicaJarvis(), 200);
+          // No celular abre o "Falar Bem" de 4 anos; o sorteio antigo redesenharia a tela do PC por cima
+          if (!document.documentElement.classList.contains('kid-app')) {
+            setTimeout(() => sortearNovaPalavraMagicaJarvis(), 200);
+          }
         }
         else if (acao === 'abrir_sistema_solar') openSolarSystemGame();
         else if (acao === 'abrir_reino_animal') openAnimalSoundsGame();

@@ -324,6 +324,53 @@ public class AppLockMonitorService extends Service {
         }
     }
 
+    /**
+     * O serviço de Acessibilidade viu uma tela nova NA HORA em que ela abriu.
+     * Configurações/lojas pedem o PIN daqui mesmo: o Android deixa a Acessibilidade abrir a tela do PIN
+     * por cima, enquanto este serviço, sozinho, precisa de "Acesso de uso" e (Android 10+) de "Sobrepor apps"
+     * — e no Android 15 nem isso basta. Sem isso, as Configurações abriam sem pedir o PIN.
+     */
+    public static void acessibilidadeViuTela(Context ctx, String pkg, boolean voltouAoLumiOuInicio) {
+        if (ctx == null || pkg == null || pkg.isEmpty() || !isAtivo(ctx)) return;
+        long agora = SystemClock.elapsedRealtime();
+        if (agora < liberadoAteElapsedMs) {
+            // PIN já digitado: os pais estão usando as Configurações; saiu delas, trava de novo
+            if (PACOTES_BLOQUEADOS.contains(pkg)) {
+                usouAppProtegidoNaLiberacao = true;
+            } else if (usouAppProtegidoNaLiberacao && voltouAoLumiOuInicio
+                    && (agora - liberadoDesdeElapsedMs) > CARENCIA_LIBERACAO_MS) {
+                travarAgora();
+            }
+            return;
+        }
+        if (!PACOTES_BLOQUEADOS.contains(pkg) || PinLockActivity.isVisivel()) return;
+        if ((agora - ultimoBloqueioElapsedMs) < 1200L) return;
+        ultimoBloqueioElapsedMs = agora;
+        try {
+            Intent i = new Intent(ctx, PinLockActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            i.putExtra(PinLockActivity.EXTRA_PACOTE, pkg);
+            ctx.startActivity(i);
+        } catch (Exception ignored) {
+        }
+        AppLockMonitorService inst = instanciaAtiva;
+        if (inst != null && rodando) inst.notificarTentativaAosPais(pkg);
+    }
+
+    /**
+     * Verdade sobre a trava (para o Painel não dizer "ativa" quando o PIN não vai aparecer).
+     * Com a Acessibilidade ligada sempre funciona; sem ela, depende das permissões e da versão do Android.
+     */
+    public static boolean protegeDeVerdade(Context ctx) {
+        if (ctx == null || !isAtivo(ctx)) return false;
+        if (LumiKioskAccessibilityService.isConectado()) return true;
+        if (!temPermissaoUso(ctx)) return false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true;
+        // Android 10 a 14: abrir a tela do PIN em segundo plano exige "Sobrepor apps".
+        // Android 15+: só "Sobrepor apps" não basta mais; precisa da Acessibilidade.
+        return temPermissaoSobrepor(ctx) && Build.VERSION.SDK_INT < 35;
+    }
+
     public static int tempoRestanteLiberacaoSeg() {
         long rem = liberadoAteElapsedMs - SystemClock.elapsedRealtime();
         return rem > 0 ? (int) (rem / 1000L) : 0;
