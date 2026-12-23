@@ -250,6 +250,8 @@ MAO_FALSA = """(levantados) => { const lm = []; const P = (x, y) => lm.push({x, 
 
 
 def test_09_continhas_toque_e_dedos_na_camera(servidor, navegador):
+    # Continhas é "para crianças maiores": no celular só abre com os pais liberando (nem pela voz fura)
+    _api(servidor, "/api/config", {"jogos_avancados": True})
     pg = _pagina(navegador, servidor + "/")
     # o alarme do teste 08 ainda pode estar valendo no servidor: aqui só interessa a Continhas
     pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
@@ -274,6 +276,32 @@ def test_09_continhas_toque_e_dedos_na_camera(servidor, navegador):
     pg.evaluate("closeModal(false)")
     pg.wait_for_timeout(300)
     assert pg.evaluate("!LumiLeitorDedos.ativo()"), "a câmera tem que desligar ao sair"
+    assert pg.erros == []
+    pg.close()
+    _api(servidor, "/api/config", {"jogos_avancados": False})
+
+
+def test_09b_celular_jogo_que_nao_existe_nunca_abre_tela_do_pc(servidor, navegador):
+    """Pedir por voz um jogo que não existe (ou um 'para maiores') não abre a tela de jogos do PC."""
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+    pg.evaluate("window.__falas = []; window.speak = (t, o) => { window.__falas.push(t); if (o && o.onEnd) setTimeout(o.onEnd, 5); }")
+    for frase, espera in (("abre o jogo do mario", "ainda não tenho"),
+                          ("jogar arkanoid", "crianças maiores"),
+                          ("abrir jogos", "")):
+        pg.evaluate("window.__falas = []; try { closeModal(false); } catch (e) {}")
+        pg.evaluate(f"(async () => {{ voiceState = 'listening'; pushTranscript = {json.dumps(frase)}; await finishVoiceListeningAndProcess(); }})()")
+        pg.wait_for_timeout(700)
+        titulo = pg.evaluate("document.getElementById('activity-modal').classList.contains('open') ? document.getElementById('modal-title').textContent : ''")
+        assert "JOGOS, ESTUDOS" not in titulo, f"{frase}: abriu a tela do PC"
+        falas = pg.evaluate("window.__falas.join(' | ')")
+        assert "Abrindo o Reator" not in falas, falas
+        if espera:
+            assert espera in falas, f"{frase}: {falas}"
+    # o menu antigo de jogos chamado direto também vira a página Jogos do celular
+    pg.evaluate("try { closeModal(false); } catch (e) {} openGamesMenuModal(1)")
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("document.getElementById('kid-page-jogos').getAttribute('aria-hidden') === 'false'")
     assert pg.erros == []
     pg.close()
 

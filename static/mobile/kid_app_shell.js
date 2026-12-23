@@ -667,7 +667,7 @@
     const f = function (id) {
       // Jogos de criança maior ficam bloqueados até os pais liberarem
       if (AVANCADOS.includes(id) && !avancadosLiberados()) {
-        falar('Esse jogo é para crianças maiores. Vamos brincar de outra coisa?');
+        recusar(FALA_PARA_MAIORES);
         return;
       }
       for (const cat of CATEGORIAS) {
@@ -709,6 +709,84 @@
           if (it) return abrirItem(cat, it);
         }
         window.KidGames.abrir(kidId);
+      };
+      novo.__kid = true;
+      window[fn] = novo;
+    });
+    substituirTelasDoPc();
+  }
+
+  // A voz, a gaveta e os botões antigos chamam as funções da versão de PC direto.
+  // No celular NENHUMA delas pode abrir a tela grande do PC: todas passam pelo menu de 4 anos.
+  // valor = id do item no menu (CATEGORIAS); null = não existe no celular (mostra os jogos).
+  const TELAS_DO_PC = {
+    openGamesMenuModal: null,
+    toggleActivityDrawer: null,
+    openTechAcademy: null, // treino de mouse e teclado: só faz sentido no computador
+    openLiteracyAcademy: 'kid_letras',
+    openFingerCounting: 'kid_contar',
+    openLanguagesAcademy: 'idiomas',
+    openHealthyFoodGame: 'prato',
+    openStarkPaint: 'pintura',
+    openMusicComposer: 'musica',
+    openDatasComemorativasModal: 'datas',
+    abrirModalSemaforo: 'semaforo',
+    openEmotionsCenter: 'emocoes',
+    abrirBauMemoriaModal: 'leitner',
+    abrirFormasCoresModal: 'kid_formas',
+    openSpeechTrainingGame: 'diccao',
+    openSolarSystemGame: 'solar',
+    openAnimalSoundsGame: 'kid_bichos',
+    openDetectiveErrorsGame: 'detetive',
+    openScienceLabGame: 'ciencias',
+    abrirQuartoEngenhariaModal: 'engenharia',
+    openMathMasterGame: 'matematica',
+    openPlanetRecyclingGame: 'reciclagem',
+    openGalacticDefenderGame: 'defensor_galactico',
+    openArkanoidStarkGame: 'reator_arkanoid',
+    openJetpackStarkGame: 'jetpack_repulsor',
+    openNeonSnakeStarkGame: 'circuito_neon'
+  };
+  const FALA_PARA_MAIORES = 'Esse jogo é para crianças maiores. Vamos brincar de outra coisa?';
+  let ultimaRecusa = null; // a voz pergunta logo depois se o jogo pedido foi recusado
+  function recusar(fala) {
+    ultimaRecusa = { fala, em: Date.now() };
+    falar(fala);
+  }
+  // Usado pela voz (hud_voz_bateria.js): se o jogo pedido não abriu, Lumi fala o motivo verdadeiro
+  function consumirRecusa() {
+    const r = ultimaRecusa;
+    ultimaRecusa = null;
+    return r && Date.now() - r.em < 1500 ? r.fala : '';
+  }
+  function acharNoMenu(id) {
+    for (const cat of CATEGORIAS) {
+      const it = cat.itens.find(i => i.id === id);
+      if (it) return { cat, it };
+    }
+    return null;
+  }
+  function substituirTelasDoPc() {
+    Object.keys(TELAS_DO_PC).forEach(fn => {
+      const original = window[fn];
+      if (typeof original !== 'function' || original.__kid) return;
+      const menuId = TELAS_DO_PC[fn];
+      const novo = function () {
+        const achado = menuId ? acharNoMenu(menuId) : null;
+        if (!achado) {
+          // Não existe no celular: mostra os jogos de verdade (nunca a tela do PC)
+          try { chamar('closeModal', false); } catch (e) {}
+          if (pilha[pilha.length - 1] !== 'jogos') abrirJogos();
+          if (fn === 'openTechAcademy') recusar('Esse treino é do computador. Olha os jogos que eu tenho!');
+          return;
+        }
+        const { cat, it } = achado;
+        if (it.avancado && !avancadosLiberados()) { recusar(FALA_PARA_MAIORES); return; }
+        if (it.kid && window.KidGames && window.KidGames.existe(it.kid)) return abrirItem(cat, it);
+        definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`;
+        const r = original.apply(this, arguments);
+        aplicarTituloFixo();
+        return r;
       };
       novo.__kid = true;
       window[fn] = novo;
@@ -974,5 +1052,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, consumirRecusa, CATEGORIAS };
 })();

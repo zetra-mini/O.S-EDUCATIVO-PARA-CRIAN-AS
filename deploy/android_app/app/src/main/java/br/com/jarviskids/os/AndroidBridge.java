@@ -991,6 +991,8 @@ public class AndroidBridge implements SensorEventListener {
             obj.put("permissao_sobrepor", AppLockMonitorService.temPermissaoSobrepor(activity));
             obj.put("trava_recentes", LumiKioskAccessibilityService.isHabilitado(activity));
             obj.put("trava_recentes_conectada", LumiKioskAccessibilityService.isConectado());
+            obj.put("protege", AppLockMonitorService.protegeDeVerdade(activity));
+            obj.put("sdk", android.os.Build.VERSION.SDK_INT);
             obj.put("manutencao_seg", manutSeg);
             obj.put("manutencao_restante_seg", manutSeg);
         } catch (Exception ignored) {

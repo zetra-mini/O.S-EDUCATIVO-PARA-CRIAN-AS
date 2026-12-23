@@ -31,8 +31,10 @@ import java.util.Set;
  *  - Tela inicial do celular (Home) -> volta para o Lumi.
  *  - App que não está liberado agora -> volta para o Lumi e fecha o app.
  *
+ * Configurações/lojas: abre a tela de PIN dos pais na hora (AppLockMonitorService.acessibilidadeViuTela),
+ * com ou sem o modo Kiosk.
+ *
  * Não age quando o Kiosk está pausado pelos pais, na manutenção de 5 min, na tela de PIN,
- * nas Configurações/lojas (essas ficam com a tela de PIN do AppLockMonitorService),
  * na barra de notificações/Wi-Fi nem no teclado.
  */
 public class LumiKioskAccessibilityService extends AccessibilityService {
@@ -115,7 +117,10 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         // Só a tela principal do Lumi conta (avisos flutuantes do Lumi aparecem por cima do app liberado)
         if (pkg.equals(getPackageName()) && cls.endsWith(".MainActivity")) AppLockMonitorService.voltouAoLumi();
 
-        // Configurações / lojas: o monitor confere na hora (mesmo fora do modo kiosk), sem esperar a próxima rodada
+        // Configurações / lojas: pede o PIN NA HORA (mesmo fora do modo kiosk). A Acessibilidade consegue abrir
+        // a tela do PIN por cima em qualquer Android; o monitor sozinho depende de permissões que podem faltar.
+        boolean voltouAoLumiOuInicio = (pkg.equals(getPackageName()) && cls.endsWith(".MainActivity")) || ehLauncher(pkg);
+        AppLockMonitorService.acessibilidadeViuTela(this, pkg, voltouAoLumiOuInicio);
         if (AppLockMonitorService.PACOTES_BLOQUEADOS.contains(pkg)) AppLockMonitorService.verificarEmBreve(120L);
 
         if (!kioskAtivo()) return;

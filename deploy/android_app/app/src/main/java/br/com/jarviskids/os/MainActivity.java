@@ -1144,12 +1144,8 @@ public class MainActivity extends Activity {
     }
 
     private void solicitarPinEAbriMenuPais() {
-        String currentUrl = prefs.getString(KEY_SERVER_URL, "");
-        if (currentUrl == null || currentUrl.startsWith("file:") || currentUrl.trim().isEmpty()) {
-            exibirMenuModo();
-            return;
-        }
-
+        // O PIN é pedido SEMPRE. Antes, sem endereço de servidor (ou no painel offline) o menu dos pais
+        // abria direto, com "Pausar/Remover Modo Empresarial" ao alcance da criança.
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🔐 Área Restrita dos Pais");
         builder.setMessage("Digite o PIN de segurança para acessar as configurações do Modo Empresarial:");
@@ -1170,13 +1166,12 @@ public class MainActivity extends Activity {
     }
 
     private void validarPinNoServidor(final String pin) {
-        final String baseUrl = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL));
-        if (baseUrl.isEmpty()) {
-            exibirMenuModo();
-            return;
-        }
+        String salvo = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL));
+        // Painel offline / sem endereço: confere no servidor embutido deste celular
+        final String baseUrl = salvo.isEmpty() ? extrairBaseUrl(DEFAULT_LOCAL_URL) : salvo;
         new Thread(() -> {
             boolean autorizado = false;
+            boolean semServidor = false;
             String erroMsg = "PIN incorreto!";
             try {
                 URL endpoint = new URL(baseUrl + "/api/admin/pin/verificar");
@@ -1209,19 +1204,45 @@ public class MainActivity extends Activity {
                 }
                 conn.disconnect();
             } catch (Exception e) {
+                semServidor = true;
                 erroMsg = "Servidor inacessível para validar o PIN.";
             }
 
             final boolean okFinal = autorizado;
+            final boolean semServidorFinal = semServidor;
             final String msgFinal = erroMsg;
             runOnUiThread(() -> {
                 if (okFinal) {
                     exibirMenuModo();
+                } else if (semServidorFinal) {
+                    // Sem servidor não dá para conferir o PIN: só as opções que não tiram a proteção
+                    exibirMenuSemServidor(baseUrl.contains("127.0.0.1") || baseUrl.contains("localhost"));
                 } else {
                     Toast.makeText(MainActivity.this, "❌ " + msgFinal, Toast.LENGTH_SHORT).show();
                 }
             });
         }).start();
+    }
+
+    /** O PIN não pôde ser conferido (servidor fora do ar): só religar o servidor ou recarregar. */
+    private void exibirMenuSemServidor(boolean servidorDesteCelular) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        builder.setTitle(Idioma.t(this, "⚠️ Não deu para conferir o PIN", "⚠️ Could not check the PIN", "⚠️ No se pudo verificar el PIN"));
+        builder.setMessage(Idioma.t(this,
+                "O servidor do Lumi não respondeu. Religue o servidor e tente de novo para abrir o menu dos pais.",
+                "Lumi's server did not answer. Restart it and try again to open the parents' menu.",
+                "El servidor de Lumi no respondió. Reinícialo e inténtalo de nuevo para abrir el menú de los padres."));
+        if (servidorDesteCelular) {
+            builder.setPositiveButton(Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor"), (d, w) -> {
+                kioskPausado = false;
+                conectarServidorEmbutido(DEFAULT_LOCAL_URL);
+            });
+        }
+        builder.setNeutralButton(Idioma.t(this, "↻ Recarregar", "↻ Reload", "↻ Recargar"), (d, w) -> {
+            if (webView != null) webView.reload();
+        });
+        builder.setNegativeButton(Idioma.t(this, "Fechar", "Close", "Cerrar"), null);
+        builder.show();
     }
 
     private void exibirDialogoPrimeiroAcesso() {
