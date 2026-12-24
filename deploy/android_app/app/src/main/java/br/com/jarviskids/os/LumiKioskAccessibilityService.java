@@ -81,10 +81,13 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
     private final Runnable confereSaida = () -> {
         if (!kioskAtivo() || MainActivity.isEmPrimeiroPlano()) return;
         String pkg = pacoteAtual;
-        // Na tela inicial não há o que fazer (mandar de novo para ela só piscaria a tela)
-        if (pkg.equals(getPackageName()) || AppLockMonitorService.ehTelaInicial(this, pkg)
-                || AppLockMonitorService.ehSistemaOuTeclado(this, pkg)
+        if (pkg.equals(getPackageName()) || AppLockMonitorService.ehSistemaOuTeclado(this, pkg)
                 || AppLockMonitorService.pacotePermitidoAgora(pkg)) return;
+        if (AppLockMonitorService.ehTelaInicial(this, pkg)) {
+            // Parou na tela inicial e o Lumi não veio: pede de novo, conferindo (mandar Início de novo só piscaria)
+            VoltaAoLumi.garantir(this);
+            return;
+        }
         performGlobalAction(GLOBAL_ACTION_HOME);
     };
 
@@ -96,6 +99,18 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
 
     public static boolean isConectado() {
         return conectado;
+    }
+
+    /** Botão Início do Android apertado pelo próprio Lumi (o Android sempre obedece). */
+    static boolean irParaInicio() {
+        LumiKioskAccessibilityService s = instancia;
+        return s != null && s.performGlobalAction(GLOBAL_ACTION_HOME);
+    }
+
+    /** Pacote da tela que está na frente ("" sem este serviço). */
+    static String pacoteNaFrente() {
+        LumiKioskAccessibilityService s = instancia;
+        return s == null ? "" : s.pacoteAtual;
     }
 
     /** Chamado depois de pedir para o Lumi voltar (por aqui, pelo monitor ou quando o tempo acaba). */
@@ -280,7 +295,9 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         String c = cls.toLowerCase(Locale.ROOT);
         if (c.contains("recents") || c.contains("recenttask") || c.contains("overview")) return true;
         // Android 10+ (Quickstep): Recentes é desenhado pela própria tela inicial do celular
-        return AppLockMonitorService.ehTelaInicial(this, pkg) && !getPackageName().equals(pacoteAnterior)
+        // Vindo do Lumi também: "voltar" não faz nada na tela inicial, mas fecha os apps abertos num celular
+        // que não deixa o Lumi se abrir sozinho
+        return AppLockMonitorService.ehTelaInicial(this, pkg)
                 && !pacoteAnterior.isEmpty() && !AppLockMonitorService.ehTelaInicial(this, pacoteAnterior)
                 && !AppLockMonitorService.ehSistemaOuTeclado(this, pacoteAnterior);
     }
@@ -318,6 +335,8 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         }
         ultimaAcaoMs = agora;
         CinemaService.anotarMotivoDaVolta(pacoteAtual);
+        // Com o Lumi como tela inicial, o botão Início leva a ele mesmo em celular que barra o resto
+        if (VoltaAoLumi.lumiEhTelaInicial(this)) performGlobalAction(GLOBAL_ACTION_HOME);
         try {
             Intent voltar = new Intent(this, MainActivity.class);
             voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

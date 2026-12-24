@@ -14,12 +14,14 @@ import android.content.pm.PackageManager;
 public class Context {
     public static final int MODE_PRIVATE = 0;
     public static final String APP_OPS_SERVICE = "appops", NOTIFICATION_SERVICE = "notification",
-            POWER_SERVICE = "power", USAGE_STATS_SERVICE = "usagestats", ACTIVITY_SERVICE = "activity";
+            POWER_SERVICE = "power", USAGE_STATS_SERVICE = "usagestats", ACTIVITY_SERVICE = "activity",
+            AUDIO_SERVICE = "audio";
     public String getPackageName() { return sim.Mundo.LUMI; }
     public PackageManager getPackageManager() { return sim.Mundo.PM; }
     public SharedPreferences getSharedPreferences(String nome, int modo) { return sim.Mundo.PREFS; }
     public Object getSystemService(String nome) { return sim.Mundo.servicoDoSistema(nome); }
     public void startActivity(Intent i) { sim.Mundo.startActivity(i); }
+    public void sendBroadcast(Intent i) { }
     public ContentResolver getContentResolver() { return new ContentResolver(); }
     public Context getApplicationContext() { return this; }
     public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { sim.Mundo.receptores.add(r); return null; }
@@ -75,11 +77,14 @@ public class ComponentName {
 //== android/content/Intent.java
 package android.content;
 public class Intent {
+    public static final String ACTION_CLOSE_SYSTEM_DIALOGS = "android.intent.action.CLOSE_SYSTEM_DIALOGS";
     public static final String ACTION_MAIN = "android.intent.action.MAIN", CATEGORY_HOME = "android.intent.category.HOME",
             ACTION_SCREEN_OFF = "android.intent.action.SCREEN_OFF", ACTION_SCREEN_ON = "android.intent.action.SCREEN_ON";
     public static final int FLAG_ACTIVITY_NEW_TASK = 1, FLAG_ACTIVITY_REORDER_TO_FRONT = 2,
             FLAG_ACTIVITY_SINGLE_TOP = 4, FLAG_ACTIVITY_CLEAR_TOP = 8;
     public Class<?> alvo;
+    public String alvoPacote, alvoClasse;
+    public Intent setClassName(String p, String c) { alvoPacote = p; alvoClasse = c; return this; }
     private String acao;
     public Intent() { }
     public Intent(String acao) { this.acao = acao; }
@@ -93,7 +98,7 @@ public class Intent {
 
 //== android/content/pm/ActivityInfo.java
 package android.content.pm;
-public class ActivityInfo { public String packageName; }
+public class ActivityInfo { public String packageName; public String name; }
 
 //== android/content/pm/ResolveInfo.java
 package android.content.pm;
@@ -123,10 +128,17 @@ public class PackageManager {
         return new Object();
     }
     public Intent getLaunchIntentForPackage(String p) { return sim.Mundo.temIcone(p) ? new Intent() : null; }
+    public ResolveInfo resolveActivity(Intent i, int f) {
+        ResolveInfo r = new ResolveInfo();
+        r.activityInfo = new ActivityInfo();
+        r.activityInfo.packageName = sim.Mundo.lumiTelaInicial ? sim.Mundo.LUMI : sim.Mundo.INICIO;
+        return r;
+    }
     public List<ResolveInfo> queryIntentActivities(Intent i, int f) {
         ResolveInfo r = new ResolveInfo();
         r.activityInfo = new ActivityInfo();
         r.activityInfo.packageName = sim.Mundo.INICIO;
+        r.activityInfo.name = sim.Mundo.INICIO_TELA;
         List<ResolveInfo> l = new ArrayList<>();
         l.add(r);
         return l;
@@ -240,6 +252,19 @@ public abstract class AccessibilityService extends Service {
     public final void ligadoPeloSistema() { onServiceConnected(); }
 }
 
+//== android/media/AudioManager.java
+package android.media;
+public class AudioManager {
+    public static final int MODE_NORMAL = 0, MODE_RINGTONE = 1, MODE_IN_CALL = 2;
+    public int getMode() { return sim.Mundo.modoDoAudio; }
+}
+
+//== android/app/ActivityManager.java
+package android.app;
+public class ActivityManager {
+    public void moveTaskToFront(int tarefa, int flags) { sim.Mundo.trazerTarefaDoLumi(); }
+}
+
 //== android/app/AppOpsManager.java
 package android.app;
 public class AppOpsManager {
@@ -337,6 +362,16 @@ public class MainActivity {
     public static boolean emPrimeiroPlano = true;
     private static boolean pausaSemRetorno; // versões antigas: a pausa ficava até "Reativar"
     public static boolean isEmPrimeiroPlano() { return emPrimeiroPlano; }
+    static int idDaTarefa() { return 7; }
+    /** onUserLeaveHint: a criança saiu do Lumi (início, minimizar, um aviso...). */
+    public static void usuarioSaiu() {
+        boolean restrito = !isKioskPausado() && !CinemaService.contando && !AppLockMonitorService.isLiberadoTemporariamente()
+                && !AppLockMonitorService.temSessaoLivreAtiva() && !PinLockActivity.visivel;
+        if (!restrito) return;
+        sim.Mundo.tentar("br.com.jarviskids.os.VoltaAoLumi", "criancaSaiu",
+                new Class<?>[]{android.content.Context.class}, new android.content.Context());
+        AppLockMonitorService.verificarEmBreve(250L);
+    }
     public static boolean isKioskPausado() {
         Object r = sim.Mundo.tentar(TRAVA, "pausadoPelosPais");
         return r != null ? (Boolean) r : pausaSemRetorno;
@@ -383,6 +418,7 @@ public class CinemaService {
         contando = false;
         sim.Mundo.startActivity(new Intent((Context) null, MainActivity.class));
         sim.Mundo.tentar("br.com.jarviskids.os.LumiKioskAccessibilityService", "conferirSaida");
+        sim.Mundo.tentar("br.com.jarviskids.os.VoltaAoLumi", "garantir", new Class<?>[]{Context.class}, new Context());
     }
 }
 
@@ -478,6 +514,9 @@ public class Mundo {
     public static long agora = 1_000_000L;
     public static boolean telaLigada = true;
     public static boolean celularBarraAbertura; // MIUI sem "abrir janelas em segundo plano"
+    public static boolean lumiTelaInicial;      // os pais escolheram o Lumi como tela inicial
+    public static boolean androidSegura5s;      // depois do botão Início, o Android segura aberturas por 5 s
+    private static long inicioApertadoEm = -100_000L;
     public static boolean acessoAoUso = true;
     public static boolean acessibilidade = true;
 
@@ -539,12 +578,21 @@ public class Mundo {
         PinLockActivity.visivel = PIN_TELA.equals(tela);
         if (pinSaiu) tentar("br.com.jarviskids.os.AppLockMonitorService", "pinSaiuDaTela"); // o onStop da tela
         telas.add(new String[]{pacote, tela, String.valueOf(agora)});
+        // O Android avisa a tela do Lumi que a criança saiu (menos pelo botão de apps abertos)
+        if (eraLumi && !ehLumi && !APPS_ABERTOS_TELA.equals(tela)) MainActivity.usuarioSaiu();
         if (eraLumi && !ehLumi) MainActivity.sistemaEscondeu();
         if (!eraLumi && ehLumi) MainActivity.sistemaMostrou();
         aviso(pacote, telaNoAviso);
     }
 
-    public static void botaoInicio() { abrir(INICIO, INICIO_TELA); }
+    public static void botaoInicio() {
+        if (lumiTelaInicial) {
+            abrir(LUMI, LUMI_TELA);
+            return;
+        }
+        inicioApertadoEm = agora;
+        abrir(INICIO, INICIO_TELA);
+    }
     public static void botaoAppsAbertos() { abrir(INICIO, APPS_ABERTOS_TELA); }
     /** Janela por cima (barra lateral, balão): só a Acessibilidade fica sabendo. */
     public static void janela(String pacote, String classe) { aviso(pacote, classe); }
@@ -581,10 +629,23 @@ public class Mundo {
 
     // ---------------- o que o app pede ao Android ----------------
     public static void startActivity(Intent i) {
+        if (i.alvoPacote != null) { // abrir a tela inicial de sempre do celular
+            String p = i.alvoPacote, t = i.alvoClasse;
+            agendar(null, 150, () -> abrir(p, t));
+            return;
+        }
         if (i.alvo == null) return;
         if (celularBarraAbertura && !LUMI.equals(frente)) return;
         String tela = i.alvo.getName();
-        agendar(null, 150, () -> abrir(LUMI, tela));
+        long espera = androidSegura5s ? Math.max(150, inicioApertadoEm + 5000 - agora) : 150;
+        agendar(null, espera, () -> abrir(LUMI, tela));
+    }
+
+    /** ActivityManager.moveTaskToFront: o Android ignora nos mesmos casos em que ignora abrir uma tela. */
+    public static void trazerTarefaDoLumi() {
+        if (celularBarraAbertura && !LUMI.equals(frente)) return;
+        if (androidSegura5s && agora - inicioApertadoEm < 5000) return;
+        agendar(null, 150, () -> abrir(LUMI, LUMI_TELA));
     }
 
     public static boolean acaoGlobal(int acao) {
@@ -597,7 +658,11 @@ public class Mundo {
         return true;
     }
 
+    public static int modoDoAudio; // 1 = tocando uma ligação (AudioManager.MODE_RINGTONE)
+
     public static Object servicoDoSistema(String nome) {
+        if (Context.ACTIVITY_SERVICE.equals(nome)) return new android.app.ActivityManager();
+        if (Context.AUDIO_SERVICE.equals(nome)) return new android.media.AudioManager();
         if (Context.APP_OPS_SERVICE.equals(nome)) return new AppOpsManager();
         if (Context.POWER_SERVICE.equals(nome)) return new PowerManager();
         if (Context.USAGE_STATS_SERVICE.equals(nome)) return new UsageStatsManager();
@@ -724,11 +789,16 @@ public class Cenarios {
     static void rodar(String cenario) {
         if (cenario.startsWith("so_acessibilidade:")) acessoAoUso = false;
         if (cenario.startsWith("so_acesso_ao_uso:")) acessibilidade = false;
+        if (cenario.startsWith("sem_vigias:")) acessoAoUso = acessibilidade = false;
         String caso = cenario.substring(cenario.indexOf(':') + 1);
+        if (caso.endsWith("_lumi_inicio")) lumiTelaInicial = true;
+        caso = caso.replace("_lumi_inicio", "");
         if (caso.endsWith("_celular_barra")) celularBarraAbertura = true;
+        caso = caso.replace("_celular_barra", "");
+        androidSegura5s = caso.equals("minimizar_volta_para_o_lumi");
         ligar();
         avancar(3000);
-        switch (caso.replace("_celular_barra", "")) {
+        switch (caso) {
             case "tempo_acaba_dentro_do_app":
                 desenho();
                 CinemaService.tempoAcabou();
@@ -829,6 +899,53 @@ public class Cenarios {
                 avancar(100);
                 abrir(JOGO, JOGO_TELA);
                 naoConsegueUsar(JOGO);
+                break;
+            case "ligacao_nao_e_coberta":
+                modoDoAudio = 1;
+                abrir("com.android.incallui", "com.android.incallui.InCallActivity");
+                avancar(10000);
+                exigir("com.android.incallui".equals(frente), "o Lumi passou por cima da ligação");
+                break;
+            case "minimizar_volta_para_o_lumi":
+                botaoInicio();
+                avancar(9500);
+                exigir(LUMI.equals(frente), "o botão de minimizar deixou a criança fora do Lumi");
+                break;
+            case "tempo_acaba_volta_para_o_lumi":
+                desenho();
+                CinemaService.tempoAcabou();
+                avancar(10000);
+                exigir(LUMI.equals(frente), "o tempo acabou e o celular não voltou para o Lumi");
+                break;
+            case "apps_abertos_a_partir_do_lumi":
+                // MIUI: a tela de apps abertos se apresenta com um nome genérico
+                abrir(LUMI, LUMI_TELA); // o serviço já viu o Lumi na tela
+                avancar(500);
+                abrir(INICIO, APPS_ABERTOS_TELA, "android.widget.FrameLayout");
+                avancar(3000);
+                exigir(LUMI.equals(frente), "ficou nos apps abertos");
+                break;
+            case "o_que_o_lumi_abre_fica_aberto":
+                tentar("br.com.jarviskids.os.VoltaAoLumi", "abriuDeProposito");
+                abrir(AJUSTES, AJUSTES_TELA);
+                avancar(1500);
+                exigir(PIN_TELA.equals(frenteTela), "não pediu o PIN");
+                paisDigitamOPin();
+                avancar(10000);
+                exigir(AJUSTES.equals(frente), "o Lumi fechou o que os pais abriram");
+                break;
+            case "configuracoes_pela_barra_de_avisos":
+                abrir(AJUSTES, AJUSTES_TELA);
+                avancar(10000);
+                exigir(PIN_TELA.equals(frenteTela), "o Lumi passou por cima da tela do PIN");
+                break;
+            case "desenho_nao_e_cortado":
+                tentar("br.com.jarviskids.os.VoltaAoLumi", "abriuDeProposito"); // o Lumi abriu o vídeo
+                CinemaService.contando = true;
+                CinemaService.pacote = KIDS;
+                abrir(KIDS, KIDS_TELA);
+                avancar(12000);
+                exigir(KIDS.equals(frente) && CinemaService.contando, "o desenho foi cortado");
                 break;
             default:
                 throw new IllegalArgumentException(cenario);

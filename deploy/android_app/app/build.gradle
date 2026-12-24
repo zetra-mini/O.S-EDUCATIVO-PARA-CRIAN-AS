@@ -15,7 +15,7 @@ android {
         applicationId "br.com.lumikids.kids"
         minSdk 24
         targetSdk 36
-        versionCode 61802
+        versionCode 61803
         versionName resolvedVersionName
 
         ndk {

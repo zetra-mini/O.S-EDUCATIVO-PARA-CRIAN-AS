@@ -6674,6 +6674,8 @@
           const p2 = (appState && appState.media_permission) || {};
           if (subEl && p2.reason === 'need_book' && p2.proxima_sessao_minutos)
             subEl.textContent = `Leia uma historinha para ganhar mais ${p2.proxima_sessao_minutos} minutos de desenho!`;
+          else if (subEl && p2.allowed) // leu enquanto ainda tinha tempo: não é "amanhã tem mais"
+            subEl.textContent = 'Seu livrinho vale mais um pouquinho de desenho depois!';
         }).catch(() => {});
       } catch (e) {}
       playTone(330, 250);
@@ -7036,8 +7038,33 @@
 
     // Chamado pelo Android quando a criança volta para Lumi:
     // 'voltou' (antes do fim), 'fim' (o tempo acabou) ou 'erro' (o app não abriu)
+    // "Acabar o desenho" no Painel dos Pais: fecha o que for de desenho e volta para a tela inicial.
+    // saiuDeUmApp: a criança estava num vídeo/app fora do Lumi (o Android já falou que acabou)
+    let ultimoEncerramentoMs = 0;
+    function desenhoEncerradoPelosPais(saiuDeUmApp) {
+      const agora = Date.now();
+      if (!saiuDeUmApp && agora - ultimoEncerramentoMs < 3000) return;
+      const noDesenho = saiuDeUmApp || cinemaActiveSession || cinemaNativoAtivo || isCinemaModalAberto() || shieldCinemaAberto();
+      if (!noDesenho) return;
+      ultimoEncerramentoMs = agora;
+      const foraDoLumi = saiuDeUmApp || cinemaNativoAtivo; // lá quem fala que acabou é o Android
+      pararContagemCinema();
+      cinemaNativoAtivo = false;
+      fecharJanelaEProcessoVideo();
+      if (shieldCinemaAberto()) fecharShieldCinema();
+      closeModal(false);
+      if (window.KidAppShell) window.KidAppShell.voltarAoInicio();
+      showHudToast('🚫 O desenho acabou por hoje!');
+      if (!foraDoLumi) speak(`O desenho acabou por hoje, ${cinemaNomeCrianca()}! Vamos brincar de outra coisa?`);
+    }
+    window.desenhoEncerradoPelosPais = desenhoEncerradoPelosPais;
+
     window.onCinemaVoltou = function (evento) {
       cinemaNativoAtivo = false;
+      if (evento === 'encerrado') {
+        desenhoEncerradoPelosPais(true);
+        return;
+      }
       if (evento === 'fim') {
         triggerCinemaLockdown({ falarDepoisMs: 2600 });
         return;
@@ -16795,6 +16822,16 @@
           try { localStorage.setItem('lumi_ultimo_alerta_overlay', String(data.alerta_overlay.id)); } catch (e) {}
           if (idadeSeg < 90) {
             mostrarPopUpSobrepostoJarvis(data.alerta_overlay);
+          }
+        }
+
+        // 1.25 "ACABAR O DESENHO" DOS PAIS (no celular o Android avisa na hora; aqui vale para todos)
+        if (typeof data.desenho_encerrado_seq === 'number') {
+          if (window._ultimoDesenhoEncerradoSeq === undefined) {
+            window._ultimoDesenhoEncerradoSeq = data.desenho_encerrado_seq;
+          } else if (data.desenho_encerrado_seq > window._ultimoDesenhoEncerradoSeq) {
+            window._ultimoDesenhoEncerradoSeq = data.desenho_encerrado_seq;
+            window.desenhoEncerradoPelosPais(false);
           }
         }
 

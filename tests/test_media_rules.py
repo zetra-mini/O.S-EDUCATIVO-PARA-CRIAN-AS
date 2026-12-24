@@ -27,12 +27,15 @@ class TestMediaRules(unittest.TestCase):
         self.assertGreaterEqual(self.mgr.get_books_read_today(), 1)
 
     def test_bonus_minutes_and_revoke(self):
+        antes = self.mgr._load_usage()
+        self.addCleanup(self.mgr._save_usage, antes)  # não deixa o desenho "encerrado" para os outros testes
         # Concede bônus de 15 minutos
         self.mgr.grant_bonus_minutes(15)
         # Zera tempo de cinema
         self.mgr.revoke_all_media_time()
         perm = self.mgr.check_permission()
-        self.assertEqual(perm.get("remaining_seconds", 0), 0)
+        self.assertFalse(perm["allowed"], perm)
+        self.assertEqual(perm.get("remaining_sec", 0), 0)
 
 if __name__ == '__main__':
     unittest.main()

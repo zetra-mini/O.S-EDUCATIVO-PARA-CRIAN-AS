@@ -187,6 +187,10 @@
       appState.books = data.books;
       appState.books_read_today = data.books_read_today;
       appState.media_permission = data.media_permission;
+      // Ponto de partida do "Acabar o desenho": um toque dos pais logo depois de abrir o app também vale
+      if (window._ultimoDesenhoEncerradoSeq === undefined && typeof data.desenho_encerrado_seq === 'number') {
+        window._ultimoDesenhoEncerradoSeq = data.desenho_encerrado_seq;
+      }
 
       const bBadge = document.getElementById('books-badge');
       if (bBadge) bBadge.textContent = `📖 ${data.books_read_today}`;

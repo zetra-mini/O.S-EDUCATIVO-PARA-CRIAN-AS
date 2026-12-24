@@ -469,8 +469,11 @@ def test_persistencia_voz_neural_e_fallback_genero():
     main_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "MainActivity.java")
     assert "speakNativeWithProfile" in main_java
     assert "aplicarPerfilVozNativaAndroid" in main_java
-    assert "reafirmarFocoKiosk" in main_java
-    assert "onUserLeaveHint" in main_java
+    # sair pelo botão Início tem que CHAMAR a volta (a função antiga, reafirmarFocoKiosk, existia sem ninguém chamar)
+    saiu = main_java[main_java.index("protected void onUserLeaveHint()"):]
+    assert "VoltaAoLumi.criancaSaiu(this)" in saiu[:saiu.index("\n    }")]
+    volta_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "VoltaAoLumi.java")
+    assert "moveTaskToFront" in volta_java and "ACTION_CLOSE_SYSTEM_DIALOGS" in volta_java
 
     lock_java = _ler("deploy", "android_app", "app", "src", "main", "java", "br", "com", "jarviskids", "os", "AppLockMonitorService.java")
     assert "trazerLumiParaFrente" in lock_java

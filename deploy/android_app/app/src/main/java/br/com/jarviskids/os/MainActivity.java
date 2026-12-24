@@ -104,9 +104,29 @@ public class MainActivity extends Activity {
     private int secretTapCount = 0;
     private long firstSecretTapMs = 0L;
 
+    /** A tela principal viva (para o Lumi voltar e para os pais encerrarem o desenho na hora). */
+    private static volatile MainActivity atual;
+    private static volatile int idDaTarefa = -1;
+
+    static int idDaTarefa() {
+        return idDaTarefa;
+    }
+
+    /** "Acabar o desenho" sem cronômetro rodando: a tela aberta fecha na hora o que for de desenho. */
+    static void avisarDesenhoEncerrado() {
+        final MainActivity tela = atual;
+        if (tela == null) return;
+        tela.runOnUiThread(() -> {
+            if (tela.webView != null) tela.webView.evaluateJavascript(
+                    "window.desenhoEncerradoPelosPais && window.desenhoEncerradoPelosPais(false)", null);
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        atual = this;
+        idDaTarefa = getTaskId();
 
         // Economia extrema de bateria: NÃO manter a tela acesa indefinidamente (FLAG_KEEP_SCREEN_ON removida)
         // Celulares com câmera no topo (entalhe): por padrão o Android deixa uma faixa preta
@@ -179,39 +199,23 @@ public class MainActivity extends Activity {
                 && !PinLockActivity.isVisivel();
     }
 
-    private void reafirmarFocoKiosk() {
-        if (!isKioskRestritoAtivo() || !isTelaLigada()) return;
-        try {
-            // Em Android <= 11 / MIUI, fecha imediatamente a tela de Recentes e a barra de notificações
-            sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
-        } catch (Exception ignored) {
-        }
-        try {
-            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-            if (am != null) {
-                am.moveTaskToFront(getTaskId(), ActivityManager.MOVE_TASK_NO_USER_ACTION);
-            }
-        } catch (Exception ignored) {
-        }
-        try {
-            Intent voltar = new Intent(this, MainActivity.class);
-            voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(voltar);
-        } catch (Exception ignored) {
-        }
-        hideSystemUI();
-    }
-
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (isKioskRestritoAtivo() && isTelaLigada()) {
-            // Não puxa cegamente de volta para permitir que Configurações abra o modal de PIN dos pais;
-            // dispara verificação rápida (250ms): Configurações -> pede PIN; qualquer outro app não liberado -> volta ao Lumi!
+            // Botão Início/minimizar: o Lumi volta. A conferência espera um instante e deixa em paz as
+            // Configurações (a tela do PIN cuida delas) e o que o próprio Lumi abriu de propósito
+            VoltaAoLumi.criancaSaiu(this);
             AppLockMonitorService.verificarEmBreve(250L);
         }
+    }
+
+    /** Tudo o que o Lumi abre de propósito passa por aqui: sair para isso não é a criança fugindo. */
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+        ComponentName alvo = intent == null ? null : intent.getComponent();
+        if (alvo == null || !MainActivity.class.getName().equals(alvo.getClassName())) VoltaAoLumi.abriuDeProposito();
+        super.startActivityForResult(intent, requestCode, options);
     }
 
     @Override
@@ -276,6 +280,7 @@ public class MainActivity extends Activity {
         BrilhoTela.telaAbriu(this);
         AppLockMonitorService.resetarSeRetornouDeManutencao(); // voltou ao Lumi: o PIN volta a valer
         AppLockMonitorService.aoVoltarAoLumi(); // antes de reativar a trava: a pausa dos pais acaba aqui
+        AppLockMonitorService.voltouAoLumi(); // o app "sempre liberado" acabou: a trava volta a valer
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.garantirEstado(getApplicationContext());
         tratarRetornoDoCinema();
@@ -571,7 +576,8 @@ public class MainActivity extends Activity {
                 stopLockTask();
             }
             Toast.makeText(this, "Pausado até voltarem para o Lumi ou apagarem a tela.", Toast.LENGTH_LONG).show();
-            moveTaskToBack(true);
+            // Com o Lumi como tela inicial, "minimizar" não leva a lugar nenhum: abre a tela de sempre do celular
+            if (!VoltaAoLumi.lumiEhTelaInicial(this) || !VoltaAoLumi.abrirTelaInicialDoCelular(this)) moveTaskToBack(true);
         } catch (Exception ignored) {
         }
     }
@@ -826,6 +832,7 @@ public class MainActivity extends Activity {
                         }
                         if (!needed.isEmpty()) {
                             pendingPermissionRequest = request;
+                            VoltaAoLumi.abriuDeProposito();
                             requestPermissions(needed.toArray(new String[0]), PERMISSION_REQUEST_CODE);
                             return;
                         }
@@ -1079,6 +1086,7 @@ public class MainActivity extends Activity {
                     && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 pendingNativeSpeechAfterPermission = true;
                 enviarEventoFalaWebView("if(window.__onAndroidSpeechPermissionPending)window.__onAndroidSpeechPermissionPending();");
+                VoltaAoLumi.abriuDeProposito();
                 requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_SPEECH_CODE);
                 return;
             }
@@ -1490,6 +1498,7 @@ public class MainActivity extends Activity {
                 reqs.add(Manifest.permission.RECORD_AUDIO);
             }
             if (!reqs.isEmpty()) {
+                VoltaAoLumi.abriuDeProposito();
                 requestPermissions(reqs.toArray(new String[0]), PERMISSION_REQUEST_CODE);
             }
         }
@@ -1633,6 +1642,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (atual == this) atual = null;
         try {
             if (nativeTts != null) {
                 nativeTts.stop();

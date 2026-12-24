@@ -140,6 +140,9 @@ apps_mgr = AndroidAppsManager(brain, media_mgr, database=db)
 # Tempo de tela vendido na Loja do Filho: minutos extras nos Desenhos ou num app liberado
 def _tempo_tela_pode(alvo: str, minutos: int):
     if alvo == "desenhos":
+        # Os pais acabaram o desenho por hoje: moeda não reabre (e não é cobrada)
+        if media_mgr._load_usage().get("encerrado_pelos_pais"):
+            return False, "O desenho de hoje já acabou. Amanhã tem mais!"
         atual = int(media_mgr._load_usage().get("bonus_minutes", 0) or 0)
         if atual + minutos > 45:
             return False, "Hoje já tem bastante tempo extra de Desenhos. Amanhã tem mais!"
@@ -321,6 +324,7 @@ REMOTE_STATE = {
     "ultimo_recado_visto": None,
     "alerta_overlay": None,
     "trava_reset_seq": 0,
+    "desenho_encerrado_seq": 0,
 }
 
 
@@ -336,6 +340,36 @@ def _disparar_alerta_overlay(titulo: str, mensagem: str, cor: str = "#00e5ff", t
     }
     REMOTE_STATE["alerta_overlay"] = alerta
     return alerta
+
+
+def _encerrar_desenho_no_aparelho() -> None:
+    """"Acabar o desenho": a tela da criança volta ao início e, no celular, o vídeo fecha na mesma hora."""
+    # Pela hora atual (e não 1, 2, 3...): continua subindo mesmo se o servidor reiniciar
+    REMOTE_STATE["desenho_encerrado_seq"] = max(int(time.time()), int(REMOTE_STATE.get("desenho_encerrado_seq", 0)) + 1)
+    try:
+        from java import jclass  # type: ignore  # Chaquopy: só existe dentro do app Android
+    except ImportError:
+        return
+    try:
+        jclass("br.com.jarviskids.os.CinemaService").encerrarPelosPais()
+    except Exception:
+        falha_ignorada()
+
+
+def _trava_no_aparelho(ligar: Optional[bool] = None) -> Optional[Dict[str, Any]]:
+    """No celular da criança: como está a trava do Android (com `ligar`, liga ou desliga antes). Fora do app, None."""
+    try:
+        from java import jclass  # type: ignore  # Chaquopy
+    except ImportError:
+        return None
+    try:
+        ponte = jclass("br.com.jarviskids.os.AndroidBridge")
+        texto = ponte.statusTravaParaOPainel() if ligar is None else ponte.definirTravaPeloPainel(ligar)
+        dados = json.loads(str(texto))
+    except Exception:
+        falha_ignorada()
+        return None
+    return dados if isinstance(dados, dict) and "ativa" in dados else None
 
 
 def get_local_ip() -> str:
@@ -1177,6 +1211,7 @@ def api_state(request: Request):
             "alarme": REMOTE_STATE.get("alarme"),
             "alerta_overlay": REMOTE_STATE.get("alerta_overlay"),
             "trava_reset_seq": int(REMOTE_STATE.get("trava_reset_seq", 0)),
+            "desenho_encerrado_seq": int(REMOTE_STATE.get("desenho_encerrado_seq", 0)),
             "ultimo_alarme_concluido": REMOTE_STATE.get("ultimo_alarme_concluido"),
             "ultimo_recado_visto": REMOTE_STATE.get("ultimo_recado_visto"),
             "bateria": bat,
@@ -1999,6 +2034,29 @@ def api_admin_sos(request: Request):
     acao = data.get("acao", "ajuda_brinquedos")
     REMOTE_STATE["sos_action"] = acao
     return json_response({"sucesso": True, "acao_ativada": acao})
+
+
+@app.route("/api/admin/trava/status", methods=["GET"])
+def api_admin_trava_status(request: Request):
+    """O app dos pais (longe do celular da criança) mostra como está a trava nele."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response({"ok": True, "status": _trava_no_aparelho()})
+
+
+@app.route("/api/admin/trava/definir", methods=["POST"])
+def api_admin_trava_definir(request: Request):
+    """Liga ou desliga, pelo app dos pais, a trava de Configurações e lojas no celular da criança."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ligar = (request.json or {}).get("ativo")
+    if not isinstance(ligar, bool):
+        return json_response({"ok": False, "erro": "Diga se é para ligar ou desligar."}, status_code=400)
+    status = _trava_no_aparelho(ligar)
+    if status is None or bool(status.get("ativa")) != ligar:  # nada falso: só confirma o que o celular confirmou
+        erro = "Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo."
+        return json_response({"ok": False, "erro": erro}, status_code=503)
+    return json_response({"ok": True, "status": status})
 
 
 @app.route("/api/admin/sistema/atualizar", methods=["POST"])
@@ -2932,12 +2990,14 @@ def api_media_tick(request: Request):
         secs = max(0, min(120, int(data.get("seconds", 5))))
     except (TypeError, ValueError):
         secs = 0
+    media_mgr.desenho_no_ar(True)  # antes de descontar: um pedido ao mesmo tempo não libera nada
     if secs:
         media_mgr.add_watched_seconds(secs)
         media_mgr.registrar_uso_servico(secs)
     # dividir/alternar YouTube e Netflix: o cronômetro vê só o tempo do app em uso
     perm = media_mgr.aplicar_divisao(media_mgr.check_permission())
     is_allowed = perm.get("allowed", False)
+    media_mgr.desenho_no_ar(is_allowed)
     rem = perm.get("remaining_sec", 0) if is_allowed else 0
     return json_response({
         "ok": True,
@@ -2946,7 +3006,8 @@ def api_media_tick(request: Request):
         "total_sec": perm.get("total_sec", 0),
         "reason": perm.get("reason", ""),
         "message": perm.get("message", ""),
-        "horario_fechado": bool(perm.get("horario_fechado"))
+        "horario_fechado": bool(perm.get("horario_fechado")),
+        "encerrado_pelos_pais": bool(perm.get("encerrado_pelos_pais"))
     })
 
 
@@ -3026,6 +3087,7 @@ def api_admin_media_zerar(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     res = media_mgr.revoke_all_media_time()
+    _encerrar_desenho_no_aparelho()
     return json_response(res)
 
 

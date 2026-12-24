@@ -58,7 +58,11 @@ public class CinemaService extends Service {
     private static final String CANAL_FIM = "jarvis_hora_do_desenho_fim";
     private static final int NOTIF_CONTANDO = 4201;
     private static final int NOTIF_ACABOU = 4202;
-    private static final long INTERVALO_MS = 15000L;
+    // Confere o tempo de 5 em 5 s (é o próprio celular que responde): o desenho não passa muito do combinado
+    private static final long INTERVALO_MS = 5000L;
+    /** Os pais tocaram em "Acabar o desenho" no Painel. */
+    private static final String MOTIVO_PAIS = "encerrado_pelos_pais";
+    private static volatile CinemaService instancia;
 
     private static volatile boolean contando = false;
     private static volatile String eventoPendente = null;
@@ -184,6 +188,31 @@ public class CinemaService extends Service {
         }).start();
     }
 
+    /**
+     * "Acabar o desenho" no Painel dos Pais (chamado pelo servidor que roda dentro do app): fecha o que estiver
+     * tocando e volta para o Lumi na hora, sem esperar o próximo aviso do cronômetro.
+     */
+    public static void encerrarPelosPais() {
+        final Context ctx = LumiServidorService.contexto();
+        if (ctx == null) return;
+        new Handler(Looper.getMainLooper()).post(() -> {
+            boolean appLivre = AppLockMonitorService.temSessaoLivre();
+            AppLockMonitorService.encerrarSessoesPelosPais();
+            CinemaService s = instancia;
+            if (s != null && contando) {
+                s.motivoFim = MOTIVO_PAIS;
+                s.soAcabouEsteApp = false;
+                s.restante = 0;
+                restanteAtual = 0;
+                s.terminar();
+            } else {
+                if (appLivre) GuardaMiniPlayer.pausarAgora(ctx);
+                MainActivity.avisarDesenhoEncerrado();
+                VoltaAoLumi.garantir(ctx);
+            }
+        });
+    }
+
     /** Devolve o evento pendente uma única vez quando o tempo acabou enquanto a criança estava fora. */
     public static String consumirEvento() {
         String e = eventoPendente;
@@ -253,6 +282,12 @@ public class CinemaService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        instancia = this;
     }
 
     @Override
@@ -332,7 +367,7 @@ public class CinemaService extends Service {
             restante = r.optBoolean("allowed", true) ? Math.max(0, r.optInt("remaining_sec", restante - passou)) : 0;
             // "servico_esgotado": acabou só a parte deste app (Painel > Cinema > Dividir/Alternar)
             soAcabouEsteApp = "servico_esgotado".equals(r.optString("reason", ""));
-            motivoFim = r.optString("reason", "");
+            motivoFim = r.optBoolean("encerrado_pelos_pais", false) ? MOTIVO_PAIS : r.optString("reason", "");
             horarioFechado = "outside_schedule".equals(motivoFim) || r.optBoolean("horario_fechado", false);
         } else {
             soAcabouEsteApp = false;
@@ -364,9 +399,14 @@ public class CinemaService extends Service {
         acabou = true;
         // Para o vídeo na hora, inclusive o mini reprodutor da Netflix (que o Android não deixa fechar)
         GuardaMiniPlayer.pausarAgora(this);
-        final String evFim = MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim";
+        final boolean pelosPais = MOTIVO_PAIS.equals(motivoFim);
+        // "encerrado": os pais mandaram parar, o Lumi volta direto para a tela inicial (sem estrela nem "parabéns")
+        final String evFim = pelosPais ? "encerrado" : (MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim");
         eventoPendente = evFim;
-        if (MODO_APP.equals(modo)) {
+        if (pelosPais) {
+            falar(Idioma.t(this, "O desenho acabou por hoje! Vamos voltar para o Lumi.",
+                    "Cartoon time is over for today! Let's go back to Lumi.", "¡Se acabaron los dibujos por hoy! Volvamos a Lumi."));
+        } else if (MODO_APP.equals(modo)) {
             falar(Idioma.t(this, "O tempo no " + nome + " acabou! Vamos voltar para o Lumi.",
                     "Time's up on " + nome + "! Let's go back to Lumi.", "¡Se acabó el tiempo en " + nome + "! Volvamos a Lumi."));
         } else if (soAcabouEsteApp) {
@@ -376,7 +416,7 @@ public class CinemaService extends Service {
             falar(Idioma.t(this, "O desenho acabou! Vamos voltar para o Lumi.",
                     "Cartoon time is over! Let's go back to Lumi.", "¡Se acabaron los dibujos! Volvamos a Lumi."));
         }
-        final String tituloFim = MODO_APP.equals(modo)
+        final String tituloFim = MODO_APP.equals(modo) && !pelosPais
                 ? Idioma.t(this, "⏰ Tempo acabou: " + nome, "⏰ Time's up: " + nome, "⏰ Se acabó el tiempo: " + nome)
                 : (soAcabouEsteApp
                         ? Idioma.t(this, "⏰ Acabou a parte: " + nome, "⏰ " + nome + " time is over!", "⏰ Se acabó la parte: " + nome)
@@ -389,11 +429,12 @@ public class CinemaService extends Service {
         trazerJarvisParaFrente(evFim);
         // Se o Android não deixar o Lumi voltar, o app do vídeo sai da frente do mesmo jeito
         LumiKioskAccessibilityService.conferirSaida();
+        VoltaAoLumi.garantir(this); // e confere que o Lumi voltou mesmo, tentando de novo
         final String pkgParaFechar = pacote;
         if (pkgParaFechar != null && !pkgParaFechar.isEmpty()) {
             handler.postDelayed(() -> encerrarAppEmSegundoPlano(getApplicationContext(), pkgParaFechar), 1200L);
         }
-        notificarFimAosPais();
+        if (!pelosPais) notificarFimAosPais(); // quem acabou agora foi o próprio pai/mãe
         enviarParaLinhaDoTempo(getApplicationContext(), servidor,
                 Idioma.t(this, "Acabou: " + nome, "Finished: " + nome, "Terminó: " + nome), porqueAcabou());
         // espera a voz terminar antes de desligar o serviço
@@ -402,6 +443,10 @@ public class CinemaService extends Service {
 
     /** Por que acabou, em palavras para os pais (o relógio, os minutos, um livro...). */
     private String porqueAcabou() {
+        if (MOTIVO_PAIS.equals(motivoFim)) {
+            return Idioma.t(this, "Vocês tocaram em \"Acabar o desenho\" no Painel.",
+                    "Cartoons were stopped from the Panel.", "Cerraron los dibujos desde el Panel.");
+        }
         if (horarioFechado) {
             return Idioma.t(this, "Acabou o horário combinado no Painel.", "The scheduled time window closed.",
                     "Se acabó el horario acordado.");
@@ -604,6 +649,7 @@ public class CinemaService extends Service {
 
     @Override
     public void onDestroy() {
+        if (instancia == this) instancia = null;
         handler.removeCallbacksAndMessages(null);
         BrilhoTela.soltarDoApp();
         if (contando) {
