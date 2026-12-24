@@ -402,7 +402,7 @@ public class AppLockMonitorService extends Service {
         }
     }
 
-    private static boolean isModoKioskAtivo(Context ctx) {
+    static boolean isModoKioskAtivo(Context ctx) {
         if (ctx == null) return false;
         SharedPreferences prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         return "kiosk".equals(prefs.getString("app_mode", "kiosk"));
@@ -726,6 +726,19 @@ public class AppLockMonitorService extends Service {
         } catch (Exception ignored) {
         }
         LumiKioskAccessibilityService.conferirSaida();
+    }
+
+    /** Último app que veio para a frente no último minuto ("" se nenhum ou sem "Acesso ao uso"). */
+    static String ultimoAppNaFrente(Context ctx) {
+        String[] tela = ultimaTela(ctx, 60000L);
+        return tela == null ? "" : tela[0];
+    }
+
+    /** "Acabar o desenho" dos pais: fecha também o app "sempre liberado", a pausa e a liberação por PIN. */
+    static void encerrarSessoesPelosPais() {
+        pacoteSessaoLivre = "";
+        encerrarPausa();
+        travarAgora();
     }
 
     /** Pacote da tela de verdade que veio para a frente agora há pouco ("" se nenhuma ou sem "Acesso ao uso"). */

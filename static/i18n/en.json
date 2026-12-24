@@ -1177,6 +1177,26 @@
   "⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.": "⚠️ Step 3 is on, but Android stopped the service. In Accessibility, turn Lumi Kids off and on again.",
   "Falta o passo 3": "Step 3 is missing",
   "✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.": "✅ Protection on: Settings, stores and installer ask for your PIN every time.",
-  "Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.": "Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step 3, without time or permission the child can't use any other app, not even from the recent apps button."
+  "Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.": "Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step 3, without time or permission the child can't use any other app, not even from the recent apps button.",
+  "Para o celular voltar sempre ao Lumi": "So the phone always returns to Lumi",
+  "Lumi como tela inicial": "Lumi as the home screen",
+  "Botão de minimizar e fim do desenho voltam direto para o Lumi.": "The home button and the end of cartoons go straight back to Lumi.",
+  "Abrir janelas em segundo plano": "Open windows in the background",
+  "Xiaomi e Redmi: nas Outras permissões do Lumi Kids.": "Xiaomi and Redmi: under Other permissions for Lumi Kids.",
+  "Toque no passo {n0} e escolha Lumi Kids. Liberar por {n1} minutos continua levando à tela de sempre do celular.": "Tap step {n0} and choose Lumi Kids. Unlock for {n1} minutes still takes you to the phone's usual home screen.",
+  "Conferir": "Check",
+  "⚠️ O PIN está ativo, mas o celular pode não voltar para o Lumi quando o desenho acabar. Faça os passos {n0} e {n1}.": "⚠️ The PIN is on, but the phone may not return to Lumi when cartoons end. Do steps {n0} and {n1}.",
+  "Falta o passo {n0}": "Step {n0} is missing",
+  "✅ O PIN está ativo. Faça o passo {n0} para o botão de minimizar e o fim do desenho voltarem na hora para o Lumi.": "✅ The PIN is on. Do step {n0} so the home button and the end of cartoons go back to Lumi right away.",
+  "Escolha \"Lumi Kids\" como tela inicial e volte.": "Choose \"Lumi Kids\" as the home screen and come back.",
+  "Ligue \"Abrir janelas pop-up em segundo plano\" e volte.": "Turn on \"Open pop-up windows in the background\" and come back.",
+  "O vídeo fecha na hora, o celular volta para o Lumi e o tempo de hoje zera. Se mudar de ideia, dê mais {n0} minutos.": "The video closes right away, the phone goes back to Lumi and today's time is cleared. If you change your mind, give {n0} more minutes.",
+  "Acabar o desenho: fecha o vídeo, volta para o Lumi e zera o tempo de hoje.": "End cartoons: closes the video, returns to Lumi and clears today's time.",
+  "Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo {n0}, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo {n1}, o botão de minimizar volta na hora para o Lumi.": "Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step {n0}, without time or permission the child can't use any other app, not even from the recent apps button. With step {n1}, the home button goes back to Lumi right away.",
+  "🚫 O desenho acabou por hoje!": "🚫 Cartoons are over for today!",
+  "O desenho acabou por hoje, {nome}! Vamos brincar de outra coisa?": "Cartoons are over for today, {nome}! Shall we play something else?",
+  "Seu livrinho vale mais um pouquinho de desenho depois!": "Your little book is worth a bit more cartoon time later!",
+  "{nome}, o desenho de hoje já acabou! Vamos fazer outra coisa?": "{nome}, today's cartoons are over! Shall we do something else?",
+  "O desenho de hoje já acabou. Amanhã tem mais!": "Today's cartoons are over. There's more tomorrow!"
  }
 }

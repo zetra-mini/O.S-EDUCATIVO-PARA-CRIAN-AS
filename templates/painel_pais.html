@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.2" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.3" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -1472,6 +1472,18 @@
         <div class="pp-dica" id="adm-trava-config-dica-restrita" style="display:none;">Se aparecer "Configuração restrita": nas Configurações, abra Apps, Lumi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.</div>
         <div class="pp-dica" id="adm-trava-config-dica-xiaomi" style="display:none;">Celular Xiaomi ou Redmi: em Apps, Lumi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.</div>
         <button type="button" class="btn" id="btn-trava-manutencao" onclick="liberarManutencaoTravaConfig()">🔓 Liberar por 5 minutos</button>
+      </div>
+      <div id="adm-volta-lumi" class="pp-pilha" style="display:none;">
+        <div class="pp-sec">Para o celular voltar sempre ao Lumi</div>
+        <div class="pp-itens">
+          <button type="button" class="pp-item pp-toque" id="btn-trava-tela-inicial" onclick="pedirTelaInicialTravaConfig()">
+            <div class="pp-item-ico">4️⃣</div><div class="pp-item-txt"><b>Lumi como tela inicial</b><span>Botão de minimizar e fim do desenho voltam direto para o Lumi.</span></div><span class="pp-selo aviso">Falta</span>
+          </button>
+          <button type="button" class="pp-item pp-toque" id="btn-trava-popup-fundo" onclick="pedirPopupFundoTravaConfig()" style="display:none;">
+            <div class="pp-item-ico">5️⃣</div><div class="pp-item-txt"><b>Abrir janelas em segundo plano</b><span>Xiaomi e Redmi: nas Outras permissões do Lumi Kids.</span></div><span class="pp-selo aviso">Falta</span>
+          </button>
+        </div>
+        <div class="pp-dica">Toque no passo 4 e escolha Lumi Kids. Liberar por 5 minutos continua levando à tela de sempre do celular.</div>
       </div>
       <button type="button" class="btn" id="btn-trava-reset-remoto" onclick="resetarTravaConfigRemoto()">🔒 Voltar a pedir o PIN agora</button>
     </div>
@@ -3601,7 +3613,19 @@
       passo('btn-trava-recentes', travaRec);
       mostrarEl('btn-trava-recentes', 'trava_recentes' in st);
       mostrarEl('adm-trava-config-dica-restrita', 'trava_recentes' in st && !travaRec && Number(st.sdk) >= 33);
-      mostrarEl('adm-trava-config-dica-xiaomi', /xiaomi|redmi|poco/i.test(st.marca || '') && !(travaRec && st.trava_recentes_conectada));
+      const xiaomi = /xiaomi|redmi|poco/i.test(st.marca || '');
+      mostrarEl('adm-trava-config-dica-xiaomi', xiaomi && !(travaRec && st.trava_recentes_conectada));
+      // Passos para o celular voltar ao Lumi (versões novas do app)
+      const temVolta = 'tela_inicial' in st;
+      const faltaPopup = xiaomi && st.popup_fundo === false;
+      mostrarEl('adm-volta-lumi', temVolta);
+      if (temVolta) {
+        passo('btn-trava-tela-inicial', !!st.tela_inicial);
+        mostrarEl('btn-trava-popup-fundo', xiaomi);
+        passo('btn-trava-popup-fundo', st.popup_fundo === true);
+        // Quando o Android não conta se está liberado, não afirmar que falta
+        if (st.popup_fundo === null) document.querySelector('#btn-trava-popup-fundo .pp-selo').textContent = 'Conferir';
+      }
       document.getElementById('btn-trava-manutencao').textContent = livre > 0 ? '🔒 Travar agora' : '🔓 Liberar por 5 minutos';
       const aviso = document.getElementById('adm-trava-config-status');
       const dizer = (cor, texto, resumo) => {
@@ -3624,6 +3648,11 @@
         dizer('ruim', '⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.', 'Falta o passo 3');
       } else if ((permUso || st.protege) && travaRec && !st.trava_recentes_conectada) {
         dizer('ruim', '⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.', 'Falta o passo 3');
+      } else if ((permUso || st.protege) && temVolta && !st.tela_inicial && faltaPopup) {
+        // Nada falso: sem isto o celular MIUI não deixa o Lumi voltar sozinho
+        dizer('ruim', '⚠️ O PIN está ativo, mas o celular pode não voltar para o Lumi quando o desenho acabar. Faça os passos 4 e 5.', 'Falta o passo 4');
+      } else if ((permUso || st.protege) && temVolta && !st.tela_inicial) {
+        dizer('atencao', '✅ O PIN está ativo. Faça o passo 4 para o botão de minimizar e o fim do desenho voltarem na hora para o Lumi.', 'Falta o passo 4');
       } else if (permUso || st.protege) {
         dizer('bom', '✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.', 'Ligada');
       } else {
@@ -4085,6 +4114,22 @@
         } catch (e) {}
       });
       fundo.querySelector('[data-acao="sim"]').focus();
+    }
+
+    function pedirTelaInicialTravaConfig() {
+      if (!window.AndroidOS || typeof window.AndroidOS.pedirTelaInicial !== 'function') return;
+      try {
+        window.AndroidOS.pedirTelaInicial();
+        showToast('Escolha "Lumi Kids" como tela inicial e volte.');
+      } catch (e) {}
+    }
+
+    function pedirPopupFundoTravaConfig() {
+      if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoPopupFundo !== 'function') return;
+      try {
+        window.AndroidOS.pedirPermissaoPopupFundo();
+        showToast('Ligue "Abrir janelas pop-up em segundo plano" e volte.');
+      } catch (e) {}
     }
 
     function pedirPermissaoSobreporTravaConfig() {
@@ -4853,7 +4898,7 @@
     }
 
     async function zerarTempoCinema() {
-      if (!await perguntarPais({ titulo: 'Acabar o desenho de hoje?', texto: 'O tempo que sobrou é zerado agora. Se mudar de ideia, dê mais 15 minutos.', sim: 'Acabar agora', perigo: true })) return;
+      if (!await perguntarPais({ titulo: 'Acabar o desenho de hoje?', texto: 'O vídeo fecha na hora, o celular volta para o Lumi e o tempo de hoje zera. Se mudar de ideia, dê mais 15 minutos.', sim: 'Acabar agora', perigo: true })) return;
       try {
         const res = await fetch('/api/admin/media/zerar', { method: 'POST' });
         const d = await res.json().catch(() => ({}));
@@ -6594,7 +6639,7 @@
     };
     var CARTOES = {
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
-      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min de desenho: dá mais tempo agora.', 'Acabar o desenho: zera os minutos de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min de desenho: dá mais tempo agora.', 'Acabar o desenho: fecha o vídeo, volta para o Lumi e zera o tempo de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
       familia: { t: '👪 Família de longe', recolher: true, usar: ['Vem tudo desligado. Ligue 💌 Recados da família se quiser que os parentes mandem recados.', 'Ligue o Domínio próprio (para funcionar fora de casa) e mande o convite pelo WhatsApp.', 'Cada parente entra com a chave e coloca o nome e o parentesco.', 'Se quiser chamadas, ligue 📞 Chamadas no celular da criança: ali mesmo vocês liberam a câmera e o microfone.'], funciona: 'Os recados chegam direto para a criança, que pode responder com um áudio. Só os parentes ligam; a criança só atende e nunca vê pergunta de câmera ou microfone. Desligou os recados: ninguém de fora manda mais nada e as moedas voltam para o lugar do botão 💌.' },
       recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'Aparece um 💌 na tela da criança e Lumi avisa. Embaixo você vê se ela já abriu.' },
       chamar: { t: '⏰ Chamar a criança', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, comer, dormir).', 'Ou escreva do seu jeito e toque em Chamar agora.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Lumi chama em voz alta.' },
@@ -6613,7 +6658,7 @@
       apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Lumi avisa, e no fim volta para Lumi.' },
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
-      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ligue a opção e faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.' },
+      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ligue a opção e faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Lumi.' },
       jogos: { t: '🎮 Jogos', usar: ['Ligue quando a criança crescer.'], funciona: 'Libera Xadrez, Continhas, Naves, Blocos e Voar no app da criança.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Lumi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
@@ -6723,6 +6768,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.18.2"></script>
+  <script src="/static/mobile/painel_app.js?v=6.18.3"></script>
 </body>
 </html>

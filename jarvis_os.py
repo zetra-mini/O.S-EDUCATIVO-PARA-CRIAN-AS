@@ -926,7 +926,7 @@ class JarvisKidsOS:
         ).grid(row=9, column=0, columnspan=2, sticky="w", pady=4)
 
         def grant_now():
-            self.media_mgr.grant_bonus_minutes(15)
+            self.media_mgr.grant_bonus_minutes(15, liberar_agora=True)
             messagebox.showinfo(
                 "Sessão Liberada",
                 "Foram liberados +15 minutos imediatos de Cinema para hoje (mesmo fora do horário padrão)!",

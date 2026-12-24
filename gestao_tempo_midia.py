@@ -6,6 +6,7 @@ import platform
 import shutil
 import subprocess
 import tempfile
+import time
 try:
     import tkinter as tk
 except Exception:
@@ -59,6 +60,7 @@ class MediaTimeManager:
         self.browser_proc = None
         self.session_active = False
         self.warned_two_min = False
+        self._no_ar_ate = 0.0  # ver desenho_no_ar()
         try:
             self.db.executar_escrita(
                 "ALTER TABLE uso_tempo_midia ADD COLUMN ciclos_liberados INTEGER NOT NULL DEFAULT 0;"
@@ -70,7 +72,8 @@ class MediaTimeManager:
                 "CREATE TABLE IF NOT EXISTS divisao_cinema (data_iso TEXT PRIMARY KEY, estado_json TEXT NOT NULL DEFAULT '{}');")
         except Exception:
             falha_ignorada()
-        for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao"):
+        for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao",
+                       "encerrado_pelos_pais"):
             try:
                 self.db.executar_escrita(f"ALTER TABLE uso_tempo_midia ADD COLUMN {coluna} INTEGER NOT NULL DEFAULT 0;")
             except Exception:
@@ -85,7 +88,8 @@ class MediaTimeManager:
             row = self.db.consultar_um(
                 "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados, "
                 "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg, COALESCE(sessoes_leitura, 0) AS sessoes_leitura, "
-                "COALESCE(leitura_ate_seg, 0) AS leitura_ate_seg, COALESCE(livros_desde_liberacao, 0) AS livros_desde_liberacao "
+                "COALESCE(leitura_ate_seg, 0) AS leitura_ate_seg, COALESCE(livros_desde_liberacao, 0) AS livros_desde_liberacao, "
+                "COALESCE(encerrado_pelos_pais, 0) AS encerrado_pelos_pais "
                 "FROM uso_tempo_midia WHERE data_iso = ?;",
                 (today,),
             )
@@ -112,6 +116,7 @@ class MediaTimeManager:
                 "sessoes_leitura": int((row.get("sessoes_leitura") if hasattr(row, "get") else 0) or 0),
                 "leitura_ate_seg": int((row.get("leitura_ate_seg") if hasattr(row, "get") else 0) or 0),
                 "livros_desde_liberacao": int((row.get("livros_desde_liberacao") if hasattr(row, "get") else 0) or 0),
+                "encerrado_pelos_pais": int((row.get("encerrado_pelos_pais") if hasattr(row, "get") else 0) or 0),
             }
 
         # Inicializa o dia no SQLite
@@ -123,7 +128,8 @@ class MediaTimeManager:
             (today,),
         )
         return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0,
-                "pais_liberado_ate_seg": 0, "sessoes_leitura": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0}
+                "pais_liberado_ate_seg": 0, "sessoes_leitura": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0,
+                "encerrado_pelos_pais": 0}
 
     def _save_usage(self, data: dict):
         today = self._today_key()
@@ -140,8 +146,9 @@ class MediaTimeManager:
             self.db.executar_escrita(
                 """
                 INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados,
-                                             pais_liberado_ate_seg, sessoes_leitura, leitura_ate_seg, livros_desde_liberacao, atualizado_em)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                                             pais_liberado_ate_seg, sessoes_leitura, leitura_ate_seg, livros_desde_liberacao,
+                                             encerrado_pelos_pais, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(data_iso) DO UPDATE SET
                     segundos_assistidos = excluded.segundos_assistidos,
                     livros_lidos = excluded.livros_lidos,
@@ -152,10 +159,12 @@ class MediaTimeManager:
                     sessoes_leitura = excluded.sessoes_leitura,
                     leitura_ate_seg = excluded.leitura_ate_seg,
                     livros_desde_liberacao = excluded.livros_desde_liberacao,
+                    encerrado_pelos_pais = excluded.encerrado_pelos_pais,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
                 base + (max(0, int(data.get("pais_liberado_ate_seg", 0))), max(0, int(data.get("sessoes_leitura", 0))),
-                        max(0, int(data.get("leitura_ate_seg", 0))), max(0, int(data.get("livros_desde_liberacao", 0)))),
+                        max(0, int(data.get("leitura_ate_seg", 0))), max(0, int(data.get("livros_desde_liberacao", 0))),
+                        1 if data.get("encerrado_pelos_pais") else 0),
             )
             return
         except Exception:
@@ -475,20 +484,26 @@ class MediaTimeManager:
             # marca até quantos segundos assistidos o tempo dos pais vale sem exigir livro
             inicio = max(int(data.get("pais_liberado_ate_seg", 0)), assistido)
             data["pais_liberado_ate_seg"] = inicio + ganho * 60
+        if liberar_agora:
+            data["encerrado_pelos_pais"] = 0
         self._save_usage(data)
         return novo_bonus
 
     def revoke_all_media_time(self) -> dict:
         """
-        Remove imediatamente todo o tempo liberado de cinema (Ação Rápida dos Pais).
-        Trava o acesso ao YouTube Kids / Netflix e encerra processos de vídeo se houver.
+        "Acabar o desenho" dos pais: encerra por hoje. Nem o tempo do dia, nem o "+15 min" de antes, nem
+        o que a criança ganhou lendo (ou um livro já lido) reabrem o desenho. Só um novo "+15 min" dos pais.
         """
         data = self._load_usage()
         data["bonus_minutes"] = 0
         cfg = self.brain.config
         daily_limit_min = int(cfg.get("media_daily_minutes", 25))
-        # Define os segundos assistidos como iguais ao limite diário para zerar os minutos restantes
-        data["seconds_watched"] = daily_limit_min * 60
+        # Nunca diminui o que já foi assistido
+        data["seconds_watched"] = max(int(data.get("seconds_watched", 0)), daily_limit_min * 60)
+        data["pais_liberado_ate_seg"] = 0
+        data["leitura_ate_seg"] = 0
+        data["livros_desde_liberacao"] = 0
+        data["encerrado_pelos_pais"] = 1
         self._save_usage(data)
 
         # Encerra processo do navegador de mídia se estiver aberto
@@ -508,7 +523,9 @@ class MediaTimeManager:
         }
 
     def check_permission(self) -> dict:
-        """Retorna se o Cinema está liberado agora, quantos segundos restam ou o motivo pedagógico."""
+        """
+        Retorna se o Cinema está liberado agora, quantos segundos restam ou o motivo pedagógico.
+        """
         cfg = self.brain.config
         start_str = cfg.get("media_start_time", "16:00")
         end_str = cfg.get("media_end_time", "17:00")
@@ -519,6 +536,14 @@ class MediaTimeManager:
         bonus_min = int(usage.get("bonus_minutes", 0))
         books_read = int(usage.get("books_read", 0))
         watched_sec = int(usage.get("seconds_watched", 0))
+
+        if usage.get("encerrado_pelos_pais"):
+            return {
+                "allowed": False,
+                "reason": "time_up",
+                "encerrado_pelos_pais": True,
+                "message": f"{self.brain.name}, o desenho de hoje já acabou! Vamos fazer outra coisa?",
+            }
 
         # Tempo dado agora pelos pais ("+15 min"): vale na hora, mesmo sem ler o livro
         pais_ate = int(usage.get("pais_liberado_ate_seg", 0))
@@ -574,6 +599,14 @@ class MediaTimeManager:
             pedidos = self._livros_para_proxima(usage)
             ja = int(usage.get("livros_desde_liberacao", 0))
             if ja >= pedidos:
+                if time.monotonic() < self._no_ar_ate:  # vídeo passando: a leitura vale na próxima vez
+                    return {
+                        "allowed": False,
+                        "reason": "time_up",
+                        "leitura_guardada": True,
+                        "horario_fechado": not in_window,
+                        "message": f"{self.brain.name}, o tempo do desenho acabou!",
+                    }
                 # já leu o que precisava (ex.: leu enquanto ainda tinha tempo): libera agora
                 self._conceder_leitura(usage)
                 return self.check_permission()
@@ -617,8 +650,9 @@ class MediaTimeManager:
                 ),
             }
 
-        if liberado_pelos_pais and remaining_sec <= 0:
-            remaining_sec = pais_ate - watched_sec
+        if liberado_pelos_pais:
+            # "+15 min" são 15 minutos a partir de agora, mesmo se a criança já tinha passado do tempo do dia
+            remaining_sec = max(remaining_sec, pais_ate - watched_sec)
         if falta_ler and liberado_pelos_pais:
             # sem o livro lido, só vale o tempo que os pais acabaram de dar
             remaining_sec = min(remaining_sec, pais_ate - watched_sec)
@@ -632,6 +666,14 @@ class MediaTimeManager:
             "schedule": f"{start_str} às {end_str}",
             "liberado_pelos_pais": liberado_pelos_pais,
         }
+
+    def desenho_no_ar(self, no_ar: bool) -> None:
+        """
+        O cronômetro diz se o vídeo continua. Enquanto continua, o livro já lido não emenda outra sessão sozinho,
+        nem pela tela da criança nem pelo Painel (que perguntam o tempo a cada poucos segundos). O desenho acaba,
+        a criança volta para o Lumi e a leitura vale na próxima vez.
+        """
+        self._no_ar_ate = time.monotonic() + 20 if no_ar else 0.0
 
     def add_watched_seconds(self, seconds: int) -> int:
         usage = self._load_usage()

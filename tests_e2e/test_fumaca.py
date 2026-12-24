@@ -588,3 +588,19 @@ def test_17_olhos_da_lumi_viram_para_o_toque(servidor, navegador):
     assert pg.evaluate(olhar) == [[1, 1], [1, 1]]
     assert pg.erros == [], pg.erros[:5]
     pg.close()
+
+
+def test_18_acabar_o_desenho_fecha_a_tela_e_volta_ao_inicio(servidor, navegador):
+    """Os pais tocam em "Acabar o desenho": a tela do desenho fecha sozinha e a criança volta ao início."""
+    _api(servidor, "/api/media/bonus", {"minutes": 15})
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+    pg.evaluate("openCinemaStark()")
+    pg.wait_for_selector("#cinema-kid", timeout=10000)
+    _api(servidor, "/api/admin/media/zerar", {})
+    pg.wait_for_function("!document.getElementById('activity-modal').classList.contains('open')", timeout=16000)
+    assert pg.evaluate("shieldCinemaAberto()") is False
+    assert pg.evaluate("!document.querySelector('.kid-page.open')")
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()
+    _api(servidor, "/api/media/bonus", {"minutes": 15})  # não deixa o desenho encerrado para outros testes

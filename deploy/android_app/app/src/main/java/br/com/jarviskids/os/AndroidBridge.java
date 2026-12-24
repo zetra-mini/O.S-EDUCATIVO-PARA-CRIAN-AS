@@ -334,7 +334,7 @@ public class AndroidBridge implements SensorEventListener {
         activity.runOnUiThread(() -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                     && activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2001);
+                pedir(new String[]{Manifest.permission.RECORD_AUDIO}, 2001);
                 return;
             }
             try {
@@ -491,7 +491,7 @@ public class AndroidBridge implements SensorEventListener {
     public boolean solicitarPermissaoAudio() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                 && activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            activity.runOnUiThread(() -> activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2001));
+            activity.runOnUiThread(() -> pedir(new String[]{Manifest.permission.RECORD_AUDIO}, 2001));
             return false;
         }
         return true;
@@ -501,7 +501,7 @@ public class AndroidBridge implements SensorEventListener {
     public boolean solicitarPermissaoCamera() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                 && activity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            activity.runOnUiThread(() -> activity.requestPermissions(new String[]{Manifest.permission.CAMERA}, 2002));
+            activity.runOnUiThread(() -> pedir(new String[]{Manifest.permission.CAMERA}, 2002));
             return false;
         }
         return true;
@@ -1054,11 +1054,56 @@ public class AndroidBridge implements SensorEventListener {
             obj.put("protege", AppLockMonitorService.protegeDeVerdade(activity));
             obj.put("sdk", android.os.Build.VERSION.SDK_INT);
             obj.put("marca", android.os.Build.MANUFACTURER);
+            obj.put("tela_inicial", VoltaAoLumi.lumiEhTelaInicial(activity));
+            Boolean popup = miuiAbreEmSegundoPlano();
+            obj.put("popup_fundo", popup == null ? JSONObject.NULL : popup);
             obj.put("manutencao_seg", manutSeg);
             obj.put("manutencao_restante_seg", manutSeg);
         } catch (Exception ignored) {
         }
         return obj.toString();
+    }
+
+    /** Celulares Xiaomi/Redmi/POCO têm uma permissão própria para abrir telas em segundo plano. */
+    private Boolean miuiAbreEmSegundoPlano() {
+        try {
+            Object ops = activity.getSystemService(Context.APP_OPS_SERVICE);
+            if (ops == null) return null;
+            java.lang.reflect.Method m = ops.getClass().getMethod("checkOpNoThrow", int.class, int.class, String.class);
+            Object r = m.invoke(ops, 10021, android.os.Process.myUid(), activity.getPackageName());
+            return r instanceof Integer && (Integer) r == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Exception semEssaPermissao) {
+            return null; // não é MIUI (ou o Android não deixa conferir)
+        }
+    }
+
+    /** Abre onde se escolhe qual app é a tela inicial do celular. */
+    @JavascriptInterface
+    public void pedirTelaInicial() {
+        activity.runOnUiThread(() -> {
+            try {
+                activity.startActivity(new Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                abrirTelaConfig(Build.VERSION.SDK_INT >= 24 ? Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS : Settings.ACTION_SETTINGS);
+            }
+        });
+    }
+
+    /** MIUI: a tela "Outras permissões" do Lumi, onde fica "Abrir janelas pop-up em segundo plano". */
+    @JavascriptInterface
+    public void pedirPermissaoPopupFundo() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent i = new Intent("miui.intent.action.APP_PERM_EDITOR");
+                i.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
+                i.putExtra("extra_pkgname", activity.getPackageName());
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(i);
+            } catch (Exception e) {
+                activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + activity.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
+        });
     }
 
     @JavascriptInterface
@@ -1086,6 +1131,13 @@ public class AndroidBridge implements SensorEventListener {
     @JavascriptInterface
     public void pedirPermissaoAcessibilidade() {
         activity.runOnUiThread(() -> abrirTelaConfig(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+    }
+
+    /** Pede permissão sem a trava achar que a criança saiu do Lumi. */
+    private void pedir(String[] permissoes, int codigo) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        VoltaAoLumi.abriuDeProposito();
+        activity.requestPermissions(permissoes, codigo);
     }
 
     private void abrirTelaConfig(String acao) {
@@ -1128,6 +1180,10 @@ public class AndroidBridge implements SensorEventListener {
             AppLockMonitorService.travarAgora();
         } else {
             AppLockMonitorService.liberarTemporariamente(m * 60L * 1000L);
+            // Com o Lumi como tela inicial, o botão Início não sai dele: abre a tela de sempre do celular
+            if (VoltaAoLumi.lumiEhTelaInicial(activity)) {
+                activity.runOnUiThread(() -> VoltaAoLumi.abrirTelaInicialDoCelular(activity));
+            }
         }
     }
 
@@ -1221,7 +1277,7 @@ public class AndroidBridge implements SensorEventListener {
     public void pedirPermissaoNotificacoes() {
         if (Build.VERSION.SDK_INT >= 33
                 && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            activity.runOnUiThread(() -> activity.requestPermissions(
+            activity.runOnUiThread(() -> pedir(
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2003));
         }
     }

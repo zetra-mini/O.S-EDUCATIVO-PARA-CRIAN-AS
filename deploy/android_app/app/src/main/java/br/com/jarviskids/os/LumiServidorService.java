@@ -44,6 +44,11 @@ public class LumiServidorService extends Service {
 
     private static volatile Context contextoApp;
 
+    /** Para o servidor (que roda dentro do app) falar com as outras partes do Android. */
+    static Context contexto() {
+        return contextoApp;
+    }
+
     private final ExecutorService rede = Executors.newSingleThreadExecutor();
     private BroadcastReceiver bateria;
     private boolean avisou20 = false;
