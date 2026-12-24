@@ -356,6 +356,22 @@ def _encerrar_desenho_no_aparelho() -> None:
         falha_ignorada()
 
 
+def _trava_no_aparelho(ligar: Optional[bool] = None) -> Optional[Dict[str, Any]]:
+    """No celular da criança: como está a trava do Android (com `ligar`, liga ou desliga antes). Fora do app, None."""
+    try:
+        from java import jclass  # type: ignore  # Chaquopy
+    except ImportError:
+        return None
+    try:
+        ponte = jclass("br.com.jarviskids.os.AndroidBridge")
+        texto = ponte.statusTravaParaOPainel() if ligar is None else ponte.definirTravaPeloPainel(ligar)
+        dados = json.loads(str(texto))
+    except Exception:
+        falha_ignorada()
+        return None
+    return dados if isinstance(dados, dict) and "ativa" in dados else None
+
+
 def get_local_ip() -> str:
     """Detecta o IP local do netbook na rede Wi-Fi/LAN."""
     try:
@@ -2018,6 +2034,29 @@ def api_admin_sos(request: Request):
     acao = data.get("acao", "ajuda_brinquedos")
     REMOTE_STATE["sos_action"] = acao
     return json_response({"sucesso": True, "acao_ativada": acao})
+
+
+@app.route("/api/admin/trava/status", methods=["GET"])
+def api_admin_trava_status(request: Request):
+    """O app dos pais (longe do celular da criança) mostra como está a trava nele."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    return json_response({"ok": True, "status": _trava_no_aparelho()})
+
+
+@app.route("/api/admin/trava/definir", methods=["POST"])
+def api_admin_trava_definir(request: Request):
+    """Liga ou desliga, pelo app dos pais, a trava de Configurações e lojas no celular da criança."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ligar = (request.json or {}).get("ativo")
+    if not isinstance(ligar, bool):
+        return json_response({"ok": False, "erro": "Diga se é para ligar ou desligar."}, status_code=400)
+    status = _trava_no_aparelho(ligar)
+    if status is None or bool(status.get("ativa")) != ligar:  # nada falso: só confirma o que o celular confirmou
+        erro = "Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo."
+        return json_response({"ok": False, "erro": erro}, status_code=503)
+    return json_response({"ok": True, "status": status})
 
 
 @app.route("/api/admin/sistema/atualizar", methods=["POST"])

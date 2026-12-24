@@ -1197,6 +1197,20 @@
   "O desenho acabou por hoje, {nome}! Vamos brincar de outra coisa?": "¡Los dibujos se acabaron por hoy, {nome}! ¿Jugamos a otra cosa?",
   "Seu livrinho vale mais um pouquinho de desenho depois!": "¡Tu librito vale un poquito más de dibujos después!",
   "{nome}, o desenho de hoje já acabou! Vamos fazer outra coisa?": "{nome}, ¡los dibujos de hoy se acabaron! ¿Hacemos otra cosa?",
-  "O desenho de hoje já acabou. Amanhã tem mais!": "Los dibujos de hoy se acabaron. ¡Mañana hay más!"
+  "O desenho de hoje já acabou. Amanhã tem mais!": "Los dibujos de hoy se acabaron. ¡Mañana hay más!",
+  "Faça este passo no celular da criança.": "Haga este paso en el teléfono del niño.",
+  "Você está vendo o celular da criança de longe. Dá para ligar e desligar daqui. Para fazer um passo que falta, abra o Painel nele.": "Está viendo el teléfono del niño a distancia. Puede activar y desactivar desde aquí. Para hacer un paso que falta, abra el Panel en él.",
+  "⚠️ A trava está ligada, mas parou no celular da criança. Desligue e ligue de novo.": "⚠️ El bloqueo está activado, pero se detuvo en el teléfono del niño. Desactívelo y vuelva a activarlo.",
+  "Trava parada": "Bloqueo detenido",
+  "Desligar a trava?": "¿Desactivar el bloqueo?",
+  "A criança vai conseguir abrir as Configurações e as lojas sem o PIN.": "El niño podrá abrir Ajustes y las tiendas sin el PIN.",
+  "🔐 Trava ligada.": "🔐 Bloqueo activado.",
+  "Trava desligada.": "Bloqueo desactivado.",
+  "Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo.": "No pude comunicarme con el teléfono del niño. Abra Lumi en él e inténtelo de nuevo.",
+  "Diga se é para ligar ou desligar.": "Indique si hay que activarlo o desactivarlo.",
+  "Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.": "Déjelo siempre activado. También puede activarlo y desactivarlo desde la app de padres.",
+  "No celular da criança, faça os passos que estiverem com \"Falta\".": "En el teléfono del niño, haga los pasos marcados como \"Falta\".",
+  "Precisa mexer no celular? Nele, toque em Liberar por {n0} minutos.": "¿Necesita usar el teléfono? En él, toque Liberar por {n0} minutos.",
+  "A criança vai conseguir abrir as Configurações e as lojas sem o PIN, e usar outros apps mesmo sem tempo.": "El niño podrá abrir Ajustes y las tiendas sin el PIN, y usar otras apps aunque no le quede tiempo."
  }
 }

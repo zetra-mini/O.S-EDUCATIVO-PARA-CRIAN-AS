@@ -604,3 +604,56 @@ def test_18_acabar_o_desenho_fecha_a_tela_e_volta_ao_inicio(servidor, navegador)
     assert pg.erros == [], pg.erros[:5]
     pg.close()
     _api(servidor, "/api/media/bonus", {"minutes": 15})  # não deixa o desenho encerrado para outros testes
+
+
+@pytest.mark.parametrize("app_android_dos_pais", [False, True], ids=["iphone", "app_dos_pais_android"])
+def test_19_painel_de_longe_mostra_os_passos_da_crianca(servidor, navegador, app_android_dos_pais):
+    """No app dos pais (Android ou iPhone): vê como está a trava no celular da criança e liga ou desliga."""
+    estado = {"ativa": True, "permissao_uso": True, "permissao_sobrepor": True, "trava_recentes": True,
+              "trava_recentes_conectada": True, "protege": True, "sdk": 30, "marca": "Xiaomi",
+              "tela_inicial": False, "popup_fundo": False, "manutencao_restante_seg": 0}
+    pg = navegador.new_page(viewport={"width": 390, "height": 844})
+    erros = []
+    pg.on("pageerror", lambda e: erros.append(str(e)))
+    if app_android_dos_pais:  # o app Lumi Pais do Android se apresenta assim, e não tem o AndroidOS da criança
+        pg.add_init_script("window.JarvisPaisBridge = { onLoginSucesso() {}, falarTexto() {} };")
+    pedidos = []
+
+    def definir(rota):
+        estado["ativa"] = rota.request.post_data_json["ativo"]
+        pedidos.append(estado["ativa"])
+        rota.fulfill(json={"ok": True, "status": estado})
+
+    pg.route("**/api/admin/trava/status", lambda rota: rota.fulfill(json={"ok": True, "status": estado}))
+    pg.route("**/api/admin/trava/definir", definir)
+    pg.goto(servidor + "/pais")
+    pg.wait_for_timeout(2000)
+    _entrar_painel(pg)
+    pg.evaluate("selectMobileAdminTab('midia')")
+    pg.click("text=Travar Configurações e lojas >> visible=true")
+    pg.wait_for_selector("#btn-trava-tela-inicial", state="visible", timeout=8000)
+    assert pg.evaluate("[...document.querySelectorAll('#adm-trava-config-card .pp-selo')].map(e => e.textContent)") == [
+        "Liberado", "Liberado", "Liberado", "Falta", "Falta"]
+    assert pg.is_visible("#adm-trava-de-longe")
+    assert pg.is_visible("#adm-trava-config-chk") and pg.is_checked("#adm-trava-config-chk")
+    assert not pg.is_visible("#btn-trava-manutencao")
+    assert not pg.is_visible("#adm-volta-lumi-dica")
+    pg.click("#btn-trava-tela-inicial")
+    pg.wait_for_selector("text=Faça este passo no celular da criança. >> visible=true", timeout=4000)
+    # desligar pergunta antes; quem desiste não muda nada
+    pg.click("#adm-trava-config-chk")
+    pg.click(".pp-folha button:has-text('Cancelar')")
+    pg.wait_for_timeout(400)
+    assert pedidos == [] and pg.is_checked("#adm-trava-config-chk")
+    pg.click("#adm-trava-config-chk")
+    pg.click(".pp-folha button:has-text('Desligar')")
+    pg.wait_for_selector("text=Desligada: a criança consegue abrir >> visible=true", timeout=4000)
+    assert pedidos == [False] and not pg.is_checked("#adm-trava-config-chk")
+    estado["rodando"] = False  # o vigia leva um instante para subir depois de ligado
+    pg.click("#adm-trava-config-chk")  # ligar de novo não pergunta nada
+    pg.wait_for_selector("text=O PIN está ativo >> visible=true", timeout=4000)
+    assert pedidos == [False, True] and pg.is_checked("#adm-trava-config-chk")
+    assert not pg.is_visible("text=parou no celular da criança")  # sem alarme falso
+    pg.wait_for_selector("text=parou no celular da criança >> visible=true", timeout=8000)  # não subiu: aí avisa
+    assert erros == [], erros[:5]
+    pg.close()

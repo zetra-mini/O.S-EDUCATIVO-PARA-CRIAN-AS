@@ -1197,6 +1197,20 @@
   "O desenho acabou por hoje, {nome}! Vamos brincar de outra coisa?": "Cartoons are over for today, {nome}! Shall we play something else?",
   "Seu livrinho vale mais um pouquinho de desenho depois!": "Your little book is worth a bit more cartoon time later!",
   "{nome}, o desenho de hoje já acabou! Vamos fazer outra coisa?": "{nome}, today's cartoons are over! Shall we do something else?",
-  "O desenho de hoje já acabou. Amanhã tem mais!": "Today's cartoons are over. There's more tomorrow!"
+  "O desenho de hoje já acabou. Amanhã tem mais!": "Today's cartoons are over. There's more tomorrow!",
+  "Faça este passo no celular da criança.": "Do this step on the child's phone.",
+  "Você está vendo o celular da criança de longe. Dá para ligar e desligar daqui. Para fazer um passo que falta, abra o Painel nele.": "You're seeing the child's phone from afar. You can turn it on and off from here. To do a missing step, open the Panel on it.",
+  "⚠️ A trava está ligada, mas parou no celular da criança. Desligue e ligue de novo.": "⚠️ The lock is on, but it stopped on the child's phone. Turn it off and on again.",
+  "Trava parada": "Lock stopped",
+  "Desligar a trava?": "Turn the lock off?",
+  "A criança vai conseguir abrir as Configurações e as lojas sem o PIN.": "The child will be able to open Settings and the stores without the PIN.",
+  "🔐 Trava ligada.": "🔐 Lock on.",
+  "Trava desligada.": "Lock off.",
+  "Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo.": "I couldn't reach the child's phone. Open Lumi on it and try again.",
+  "Diga se é para ligar ou desligar.": "Say whether to turn it on or off.",
+  "Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.": "Keep it always on. You can also turn it on and off from the parents' app.",
+  "No celular da criança, faça os passos que estiverem com \"Falta\".": "On the child's phone, do the steps marked \"Missing\".",
+  "Precisa mexer no celular? Nele, toque em Liberar por {n0} minutos.": "Need to use the phone? On it, tap Unlock for {n0} minutes.",
+  "A criança vai conseguir abrir as Configurações e as lojas sem o PIN, e usar outros apps mesmo sem tempo.": "The child will be able to open Settings and the stores without the PIN, and use other apps even with no time left."
  }
 }

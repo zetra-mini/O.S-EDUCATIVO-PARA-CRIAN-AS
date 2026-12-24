@@ -137,7 +137,8 @@ class TestPeloServidor(unittest.TestCase):
                                      "media_start_time": "00:00", "media_end_time": "23:59",
                                      "leitura_libera_sessao": True})
         uso = {**self.antes, "bonus_minutes": 0, "books_read": 2, "seconds_watched": 0, "pais_liberado_ate_seg": 0,
-               "leitura_ate_seg": 0, "livros_desde_liberacao": 3, "sessoes_leitura": 0, "encerrado_pelos_pais": 0}
+               "leitura_ate_seg": 0, "livros_desde_liberacao": 3, "sessoes_leitura": 0, "encerrado_pelos_pais": 0,
+               "cycles_unlocked": 0}  # não herda o que outros testes deixaram hoje
         mm._save_usage(uso)
         self.assertTrue(self._pedir("post", "/api/media/tick", seconds=5)["allowed"])
         mm._save_usage({**uso, "seconds_watched": 25 * 60})

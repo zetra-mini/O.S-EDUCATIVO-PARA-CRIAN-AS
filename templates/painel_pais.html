@@ -1450,6 +1450,7 @@
       <div class="card-title">🔐 Travar Configurações e lojas</div>
       <div class="pp-dica">Para abrir as Configurações do celular, a loja de apps ou instalar algo novo, o celular pede o PIN de vocês.</div>
       <div id="adm-trava-config-status" class="pp-aviso">Para ligar, abra este painel no celular da criança.</div>
+      <div class="pp-dica" id="adm-trava-de-longe" style="display:none;">Você está vendo o celular da criança de longe. Dá para ligar e desligar daqui. Para fazer um passo que falta, abra o Painel nele.</div>
       <div id="adm-trava-config-toggle-wrap" class="pp-chaves" style="display:none;">
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>Pedir o PIN dos pais</b></span>
@@ -1483,7 +1484,7 @@
             <div class="pp-item-ico">5️⃣</div><div class="pp-item-txt"><b>Abrir janelas em segundo plano</b><span>Xiaomi e Redmi: nas Outras permissões do Lumi Kids.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
         </div>
-        <div class="pp-dica">Toque no passo 4 e escolha Lumi Kids. Liberar por 5 minutos continua levando à tela de sempre do celular.</div>
+        <div class="pp-dica" id="adm-volta-lumi-dica">Toque no passo 4 e escolha Lumi Kids. Liberar por 5 minutos continua levando à tela de sempre do celular.</div>
       </div>
       <button type="button" class="btn" id="btn-trava-reset-remoto" onclick="resetarTravaConfigRemoto()">🔒 Voltar a pedir o PIN agora</button>
     </div>
@@ -3594,13 +3595,30 @@
     // ---- Trava: PIN para abrir as Configurações, as lojas e o instalador (AppLockMonitorService) ----
     function atualizarCardTravaConfigAndroid() {
       const os = window.AndroidOS;
-      if (!os || typeof os.getStatusTravaConfig !== 'function') return;
-      let st = {};
-      try { st = JSON.parse(os.getStatusTravaConfig() || '{}'); } catch (e) {}
+      if (os && typeof os.getStatusTravaConfig === 'function') {
+        let st = {};
+        try { st = JSON.parse(os.getStatusTravaConfig() || '{}'); } catch (e) {}
+        pintarCardTravaConfig(st, false);
+        return;
+      }
+      // Painel aberto de longe (iPhone, outro aparelho): o celular da criança conta o que já está liberado nele
+      fetch('/api/admin/trava/status')
+        .then(r => r.json())
+        .then(d => { if (d && d.ok && d.status) pintarCardTravaConfig(d.status, true); })
+        .catch(() => {});
+    }
+
+    let _travaSemPasso3 = true; // muda o que se avisa antes de desligar
+    let _travaMexidaEm = 0; // logo depois de ligar o vigia ainda está subindo: não é "parou"
+    // deLonge: dá para ligar e desligar; os passos e o "liberar por 5 minutos" são no próprio celular da criança
+    function pintarCardTravaConfig(st, deLonge) {
       const permUso = !!st.permissao_uso;
       const travaRec = !!st.trava_recentes;
+      _travaSemPasso3 = !(travaRec && st.trava_recentes_conectada);
       const livre = Number(st.manutencao_restante_seg) || 0;
       mostrarEl('adm-trava-config-toggle-wrap', true);
+      mostrarEl('adm-trava-de-longe', deLonge);
+      mostrarEl('btn-trava-manutencao', !deLonge);
       mostrarEl('adm-trava-config-btns', st.ativa !== false);
       document.getElementById('adm-trava-config-chk').checked = st.ativa !== false;
       const passo = (id, ok) => {
@@ -3619,6 +3637,7 @@
       const temVolta = 'tela_inicial' in st;
       const faltaPopup = xiaomi && st.popup_fundo === false;
       mostrarEl('adm-volta-lumi', temVolta);
+      mostrarEl('adm-volta-lumi-dica', !deLonge); // fala de botões que só funcionam no celular da criança
       if (temVolta) {
         passo('btn-trava-tela-inicial', !!st.tela_inicial);
         mostrarEl('btn-trava-popup-fundo', xiaomi);
@@ -3643,6 +3662,8 @@
           : !permUso ? 'Faça o passo 3, que funciona em qualquer celular. Ou os passos 1 e 2.'
           : (Number(st.sdk) || 0) >= 35 ? 'Neste Android é preciso fazer o passo 3.' : 'Faça o passo 2 ou o passo 3.';
         dizer('ruim', '⚠️ As Configurações ainda abrem SEM pedir o PIN. ' + falta, 'Falta liberar no Android');
+      } else if (permUso && st.rodando === false && Date.now() - _travaMexidaEm > 3000) {
+        dizer('ruim', '⚠️ A trava está ligada, mas parou no celular da criança. Desligue e ligue de novo.', 'Trava parada');
       } else if ((permUso || st.protege) && 'trava_recentes' in st && !travaRec) {
         // Nada falso: sem o passo 3 o botão de telas abertas continua solto
         dizer('ruim', '⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.', 'Falta o passo 3');
@@ -3660,16 +3681,53 @@
       }
     }
 
-    function alternarTravaConfigAndroid(ativo) {
-      if (!window.AndroidOS || typeof window.AndroidOS.definirTravaConfig !== 'function') return;
+    async function alternarTravaConfigAndroid(ativo) {
+      const chave = document.getElementById('adm-trava-config-chk');
+      // Ela deve ficar sempre ligada: desligar pede confirmação
+      const solta = _travaSemPasso3 ? 'A criança vai conseguir abrir as Configurações e as lojas sem o PIN, e usar outros apps mesmo sem tempo.'
+        : 'A criança vai conseguir abrir as Configurações e as lojas sem o PIN.';
+      if (!ativo && !(await perguntarPais({ titulo: 'Desligar a trava?', texto: solta, sim: 'Desligar', perigo: true }))) {
+        chave.checked = true;
+        return;
+      }
+      const recado = ativo ? '🔐 Trava ligada.' : 'Trava desligada.';
+      const conferirDeNovo = () => setTimeout(atualizarCardTravaConfigAndroid, 3500); // já com o vigia de pé (ou não)
+      _travaMexidaEm = Date.now();
+      if (window.AndroidOS) {
+        try {
+          window.AndroidOS.definirTravaConfig(!!ativo);
+          atualizarCardTravaConfigAndroid();
+          conferirDeNovo();
+          showToast(recado);
+        } catch (e) {}
+        return;
+      }
+      // Pelo app dos pais: quem liga ou desliga é o celular da criança
+      let erro = 'Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo.';
       try {
-        window.AndroidOS.definirTravaConfig(!!ativo);
-        atualizarCardTravaConfigAndroid();
-        showToast(ativo ? '🔐 Trava ligada.' : 'Trava desligada.');
+        const d = await (await fetch('/api/admin/trava/definir', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo: !!ativo })
+        })).json();
+        if (d.ok) {
+          pintarCardTravaConfig(d.status, true);
+          showToast(recado);
+          conferirDeNovo();
+          return;
+        }
+        erro = d.erro || erro;
       } catch (e) {}
+      chave.checked = !ativo;
+      showToast(erro);
+    }
+
+    function soNoCelularDaCrianca() {
+      if (window.AndroidOS) return false;
+      showToast('Faça este passo no celular da criança.');
+      return true;
     }
 
     function pedirPermissaoUsoTravaConfig() {
+      if (soNoCelularDaCrianca()) return;
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessoUso !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoAcessoUso();
@@ -4083,6 +4141,7 @@
 
     // Aviso em destaque exigido pela Google Play antes de pedir o serviço de Acessibilidade
     function pedirTravaRecentesAndroid() {
+      if (soNoCelularDaCrianca()) return;
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessibilidade !== 'function') return;
       const antigo = document.getElementById('pp-aviso-acess');
       if (antigo) antigo.remove();
@@ -4117,6 +4176,7 @@
     }
 
     function pedirTelaInicialTravaConfig() {
+      if (soNoCelularDaCrianca()) return;
       if (!window.AndroidOS || typeof window.AndroidOS.pedirTelaInicial !== 'function') return;
       try {
         window.AndroidOS.pedirTelaInicial();
@@ -4125,6 +4185,7 @@
     }
 
     function pedirPopupFundoTravaConfig() {
+      if (soNoCelularDaCrianca()) return;
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoPopupFundo !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoPopupFundo();
@@ -4133,6 +4194,7 @@
     }
 
     function pedirPermissaoSobreporTravaConfig() {
+      if (soNoCelularDaCrianca()) return;
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoSobrepor !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoSobrepor();
@@ -4639,6 +4701,7 @@
     }
     window.PainelAoAbrir = {
       desenhos: voltarAoQueVale, perfil: voltarAoQueVale, cidade: voltarAoQueVale,
+      trava: () => atualizarCardTravaConfigAndroid(),
       ia_denuncia: carregarRespostasIaAdmin, wifi: () => escanearWifiAdmin()
     };
 
@@ -6658,7 +6721,7 @@
       apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Lumi avisa, e no fim volta para Lumi.' },
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
-      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Abra este painel no celular da criança.', 'Ligue a opção e faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Lumi.' },
+      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Lumi.' },
       jogos: { t: '🎮 Jogos', usar: ['Ligue quando a criança crescer.'], funciona: 'Libera Xadrez, Continhas, Naves, Blocos e Voar no app da criança.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Lumi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },

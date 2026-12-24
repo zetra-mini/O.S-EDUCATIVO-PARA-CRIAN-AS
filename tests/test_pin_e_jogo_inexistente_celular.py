@@ -28,7 +28,7 @@ def test_acessibilidade_pede_o_pin_nas_configuracoes():
 
 def test_painel_nao_diz_protecao_ativa_quando_o_pin_nao_aparece():
     bridge = ler(OS / "AndroidBridge.java")
-    assert 'obj.put("protege", AppLockMonitorService.protegeDeVerdade(activity));' in bridge
+    assert 'obj.put("protege", AppLockMonitorService.protegeDeVerdade(ctx));' in bridge
     painel = ler(RAIZ / "templates/painel_pais.html")
     bloco = painel.split("function atualizarCardTravaConfigAndroid()", 1)[1].split("function alternarTravaConfigAndroid", 1)[0]
     assert bloco.index("('protege' in st) && !st.protege") < bloco.index("Proteção ativa")
