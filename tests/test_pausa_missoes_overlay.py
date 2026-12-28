@@ -115,3 +115,44 @@ def test_ativacao_2fa_e_bloqueio_chora_e_grita():
 
     voz = (RAIZ / "static/mobile/hud_voz_bateria.js").read_text(encoding="utf-8")
     assert r"\b(que horas|horas sao|que hora e|" in voz
+
+
+def test_turnstile_e_avisos_funcionam_de_fora():
+    import asyncio
+    import run_server
+    import seguranca_aes
+    from microdot.test_client import TestClient
+
+    client = TestClient(run_server.app)
+    ant_site = run_server.brain.config.get("turnstile_site_key", "")
+    ant_sec = run_server.brain.config.get("turnstile_secret_key", "")
+    ant_2fa = run_server.brain.config.get("totp_ativo", False)
+    ant_tsec = run_server.brain.config.get("totp_segredo", "")
+    ant_pin = run_server.brain.config.get("parental_pin", "")
+    try:
+        run_server.brain.config["parental_pin"] = "4321"
+        run_server.brain.config["turnstile_site_key"] = "0xTESTESITE"
+        run_server.brain.config["turnstile_secret_key"] = "0xTESTESECRET"
+        run_server.brain.config["totp_ativo"] = True
+        run_server.brain.config["totp_segredo"] = seguranca_aes.gerar_segredo_totp()
+
+        hdr_fora = {"Host": "lumi.trycloudflare.com", "CF-Connecting-IP": "203.0.113.9"}
+        # 1. /api/sync/info de fora deve devolver turnstile_site_key e totp_ativo para desenhar a caixinha
+        r_info = asyncio.run(client.get("/api/sync/info", headers=hdr_fora))
+        assert r_info.json.get("de_fora") is True
+        assert r_info.json.get("turnstile_site_key") == "0xTESTESITE"
+        assert r_info.json.get("totp_ativo") is True
+
+        # 2. Apps dos pais (Android/iPhone/PC) continuam recebendo avisos via X-Admin-Pin mesmo com 2FA+Turnstile
+        r_ev = asyncio.run(client.get("/api/admin/eventos", headers={**hdr_fora, "X-Admin-Pin": "4321"}))
+        assert r_ev.status_code == 200
+
+        # 3. Mas alterar/desligar 2FA continua bloqueado sem o codigo 2FA + Turnstile
+        r_des = asyncio.run(client.post("/api/admin/seguranca/2fa/desativar", body="{}", headers={**hdr_fora, "X-Admin-Pin": "4321", "Content-Type": "application/json"}))
+        assert r_des.status_code == 401
+    finally:
+        run_server.brain.config["turnstile_site_key"] = ant_site
+        run_server.brain.config["turnstile_secret_key"] = ant_sec
+        run_server.brain.config["totp_ativo"] = ant_2fa
+        run_server.brain.config["totp_segredo"] = ant_tsec
+        run_server.brain.config["parental_pin"] = ant_pin

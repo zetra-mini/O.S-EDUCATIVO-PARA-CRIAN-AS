@@ -656,8 +656,16 @@ def _de_fora_de_casa_so_com_pin(request: Request):
     if caminho.startswith("/api/") or request.method != "GET":
         msg = "Pelo link de fora de casa, só os pais com o PIN (no app dos pais ou no Painel) podem ver ou mudar alguma coisa."
         # a tela de entrada só precisa saber se o que se digita é o PIN (números) ou uma senha
-        return json_response({"ok": False, "sucesso": False, "de_fora": True, "erro": msg, "mensagem": msg,
-                              "pede_senha": bool(str(brain.config.get("sync_password", "")).strip())}, status_code=401)
+        return json_response({
+            "ok": False,
+            "sucesso": False,
+            "de_fora": True,
+            "erro": msg,
+            "mensagem": msg,
+            "pede_senha": bool(str(brain.config.get("sync_password", "")).strip()),
+            "totp_ativo": bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo")),
+            "turnstile_site_key": _obter_turnstile_site_key() if _obter_turnstile_secret_key() else "",
+        }, status_code=401)
     return Response.redirect("/pais", status_code=302)
 
 
@@ -831,14 +839,18 @@ def esta_autenticado_admin(request: Request) -> bool:
     if not _verificar_rate_limit_admin(request):
         return False
 
-    # Se 2FA (TOTP) está ativo, cabeçalhos diretos na rede (X-Admin-Pin / Bearer) não burlam o 2FA.
-    # Se Turnstile está ativo e veio de fora, só cookie de sessão emitido no login completo vale.
+    # Se 2FA (TOTP) está ativo, cabeçalhos diretos na rede (X-Admin-Pin / Bearer) não burlam o 2FA
+    # para alterar configurações ou desligar segurança; mas leitura de avisos/eventos dos apps dos pais
+    # (Android/iPhone/PC) continua funcionando com o PIN/senha de rede.
+    eh_leitura_avisos = (getattr(request, "method", "") == "GET") and (
+        (getattr(request, "path", "") or "") in ("/api/admin/eventos", "/api/admin/notificacoes", "/api/admin/status", "/api/sync/info")
+    )
     totp_ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
-    if totp_ativo and not _is_loopback_request(request):
+    if totp_ativo and not _is_loopback_request(request) and not eh_leitura_avisos:
         cod_h = str(request.headers.get("X-Lumi-2FA") or "").strip()
         if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_h):
             return False
-    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key():
+    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key() and not eh_leitura_avisos:
         return False
 
     x_pin = (
