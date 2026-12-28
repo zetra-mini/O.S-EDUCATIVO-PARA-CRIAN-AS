@@ -225,6 +225,7 @@ public class CinemaService extends Service {
     }
 
     public static void iniciar(Context ctx, String pacote, String nome, int segundos, String servidor) {
+        AppLockMonitorService.marcarAberturaAutorizada();
         GuardaMiniPlayer.liberar(ctx); // nova sessão: o vídeo pode tocar
         Intent i = new Intent(ctx, CinemaService.class);
         i.putExtra(EXTRA_MODO, MODO_CINEMA);
@@ -255,6 +256,7 @@ public class CinemaService extends Service {
     }
 
     public static void iniciarApp(Context ctx, String pacote, String nome, int segundos, String servidor) {
+        AppLockMonitorService.marcarAberturaAutorizada();
         GuardaMiniPlayer.liberar(ctx);
         Intent i = new Intent(ctx, CinemaService.class);
         i.putExtra(EXTRA_MODO, MODO_APP);

@@ -265,6 +265,7 @@ public class MainActivity extends Activity {
         try {
             OverlayAlertaHelper.fecharAtual();
             OverlayAlertaHelper.fecharBloqueioApp();
+            OverlayAlertaHelper.fecharPausaTela();
         } catch (Exception ignored) {
         }
         hideSystemUI();

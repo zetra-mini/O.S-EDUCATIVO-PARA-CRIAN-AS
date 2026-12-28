@@ -831,6 +831,16 @@ def esta_autenticado_admin(request: Request) -> bool:
     if not _verificar_rate_limit_admin(request):
         return False
 
+    # Se 2FA (TOTP) está ativo, cabeçalhos diretos na rede (X-Admin-Pin / Bearer) não burlam o 2FA.
+    # Se Turnstile está ativo e veio de fora, só cookie de sessão emitido no login completo vale.
+    totp_ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
+    if totp_ativo and not _is_loopback_request(request):
+        cod_h = str(request.headers.get("X-Lumi-2FA") or "").strip()
+        if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_h):
+            return False
+    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key():
+        return False
+
     x_pin = (
         request.headers.get("X-Sync-Password")
         or request.headers.get("X-Admin-Pin")
@@ -3287,12 +3297,45 @@ def _is_loopback_request(request: Request) -> bool:
     return _requisicao_local_confiavel(request)
 
 
+def _verificar_turnstile_na_entrada(request: Request, data: Dict[str, Any], de_fora: bool) -> Optional[Response]:
+    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key():
+        tok_ts = str(data.get("turnstile_token") or request.headers.get("X-Turnstile-Token") or "").strip()
+        if not _verificar_turnstile_remoto(tok_ts, _obter_ip_cliente(request)):
+            return json_response(
+                {"ok": False, "precisa_turnstile": True, "erro": "Confirme a verificação de segurança (Não sou robô)."},
+                status_code=403,
+            )
+    return None
+
+
+def _verificar_2fa_na_entrada(request: Request, data: Dict[str, Any]) -> Optional[Response]:
+    # 2FA aplica-se a acessos de outros aparelhos/rede; no próprio aparelho da criança, o PIN local continua abrindo.
+    if _is_loopback_request(request):
+        return None
+    if not bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo")):
+        return None
+    cod_2fa = str(data.get("totp_code") or request.headers.get("X-Lumi-2FA") or "").strip()
+    if not cod_2fa:
+        return json_response(
+            {"ok": False, "precisa_2fa": True, "erro": "Digite o código de 6 dígitos do seu autenticador (2FA)."},
+            status_code=401,
+        )
+    if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_2fa):
+        _registrar_falha_admin(request, "2fa:" + cod_2fa)
+        return json_response(
+            {"ok": False, "precisa_2fa": True, "erro": "Código 2FA inválido ou expirado."},
+            status_code=401,
+        )
+    return None
+
+
 @app.route("/api/sync/info", methods=["GET"])
 def api_sync_info(request: Request):
     """Informações seguras de pareamento (IP LAN, parâmetros AES-256-GCM/PBKDF2; oculta dados privados sem auth na rede)."""
     autorizado = _is_loopback_request(request) or esta_autenticado_admin(request)
     info = _montar_sync_info(incluir_privados=autorizado)
     info["acesso_via_rede"] = not _is_loopback_request(request)
+    info["de_fora"] = _veio_de_fora_de_casa(request)
     info["autenticado"] = bool(autorizado)
     return json_response({"ok": True, **info})
 
@@ -3304,12 +3347,16 @@ def api_sync_parear(request: Request):
     Valida a senha de sincronização da rede sem trafegá-la em texto aberto no Wi-Fi,
     emite cookie de sessão AES-256-GCM e devolve estado de sincronização cifrado.
     """
-    if _veio_de_fora_de_casa(request) and _fechado_para_fora():
+    de_fora = _veio_de_fora_de_casa(request)
+    if de_fora and _fechado_para_fora():
         return json_response({"ok": False, "criar_pin": True, "erro": TEXTO_CRIAR_PIN}, status_code=403)
     if not _verificar_rate_limit_admin(request):
         return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
+    err_ts = _verificar_turnstile_na_entrada(request, data, de_fora)
+    if err_ts is not None:
+        return err_ts
     envelope = data.get("envelope")
     senha_efetiva = _obter_senha_sync_efetiva()
     salt_atual = _obter_sync_salt()
@@ -3329,6 +3376,10 @@ def api_sync_parear(request: Request):
                 return json_response({"ok": False, "erro": TEXTO_RELOGIO}, status_code=401)
         except (TypeError, ValueError):
             pass
+
+    err_2fa = _verificar_2fa_na_entrada(request, data)
+    if err_2fa is not None:
+        return err_2fa
 
     try:
         pendentes = len(token_mgr.listar_resgates_familia(status="PENDENTE") or [])
@@ -3642,13 +3693,9 @@ def api_pin_verificar(request: Request):
         return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
-    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key():
-        tok_ts = str(data.get("turnstile_token") or request.headers.get("X-Turnstile-Token") or "").strip()
-        if not _verificar_turnstile_remoto(tok_ts, _obter_ip_cliente(request)):
-            return json_response(
-                {"ok": False, "precisa_turnstile": True, "erro": "Confirme a verificação de segurança (Não sou robô)."},
-                status_code=403,
-            )
+    err_ts = _verificar_turnstile_na_entrada(request, data, de_fora)
+    if err_ts is not None:
+        return err_ts
     eh_rede = not _is_loopback_request(request)
     tentativa = ""
     usou_envelope_aes = False
@@ -3679,20 +3726,9 @@ def api_pin_verificar(request: Request):
         veredito = _validar_senha_rede_segura(tentativa, eh_rede=eh_rede, de_fora=de_fora)
 
     if veredito["ok"]:
-        totp_ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
-        if totp_ativo:
-            cod_2fa = str(data.get("totp_code") or request.headers.get("X-Lumi-2FA") or "").strip()
-            if not cod_2fa:
-                return json_response(
-                    {"ok": False, "precisa_2fa": True, "erro": "Digite o código de 6 dígitos do seu autenticador (2FA)."},
-                    status_code=401,
-                )
-            if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_2fa):
-                _registrar_falha_admin(request, "2fa:" + cod_2fa)
-                return json_response(
-                    {"ok": False, "precisa_2fa": True, "erro": "Código 2FA inválido ou expirado."},
-                    status_code=401,
-                )
+        err_2fa = _verificar_2fa_na_entrada(request, data)
+        if err_2fa is not None:
+            return err_2fa
         payload_ok: Dict[str, Any] = {
             "ok": True,
             "criptografado": usou_envelope_aes,
@@ -3853,10 +3889,16 @@ def api_admin_login(request: Request):
         return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
+    err_ts = _verificar_turnstile_na_entrada(request, data, de_fora)
+    if err_ts is not None:
+        return err_ts
     tentativa = str(data.get("pin", "")).strip()
     veredito = _validar_senha_rede_segura(tentativa, eh_rede=not _is_loopback_request(request), de_fora=de_fora)
 
     if veredito["ok"]:
+        err_2fa = _verificar_2fa_na_entrada(request, data)
+        if err_2fa is not None:
+            return err_2fa
         resp = Response(
             body=json.dumps({"ok": True, "mensagem": "Autenticado com sucesso!"}, ensure_ascii=False),
             status_code=200,

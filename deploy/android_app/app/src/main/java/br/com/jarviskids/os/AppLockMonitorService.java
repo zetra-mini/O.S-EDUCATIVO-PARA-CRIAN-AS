@@ -162,6 +162,7 @@ public class AppLockMonitorService extends Service {
     // App "sempre liberado" pelos pais: fica permitido (sem cronômetro) até a criança voltar para Lumi.
     private static volatile String pacoteSessaoLivre = "";
     private static volatile long sessaoLivreDesdeMs = 0L;
+    private static volatile long abrindoAppAutorizadoAteMs = 0L;
     private static final long SESSAO_LIVRE_CARENCIA_MS = 6000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -245,7 +246,18 @@ public class AppLockMonitorService extends Service {
     public static void liberarSessaoApp(String pacote) {
         pacoteSessaoLivre = pacote == null ? "" : pacote.trim();
         sessaoLivreDesdeMs = SystemClock.elapsedRealtime();
-        if (!pacoteSessaoLivre.isEmpty()) GuardaMiniPlayer.liberar(null); // app liberado pode tocar som
+        if (!pacoteSessaoLivre.isEmpty()) {
+            marcarAberturaAutorizada();
+            GuardaMiniPlayer.liberar(null); // app liberado pode tocar som
+        }
+    }
+
+    public static void marcarAberturaAutorizada() {
+        abrindoAppAutorizadoAteMs = SystemClock.elapsedRealtime() + 2500L;
+    }
+
+    public static boolean isAbrindoAppAutorizado() {
+        return SystemClock.elapsedRealtime() < abrindoAppAutorizadoAteMs;
     }
 
     public static boolean temSessaoLivre() {
@@ -685,10 +697,12 @@ public class AppLockMonitorService extends Service {
                 JSONObject j = new JSONObject(baos.toString("UTF-8"));
                 boolean telaPausada = j.optBoolean("tela_pausada", false);
                 if (telaPausada) {
-                    String msgPausa = j.optString("mensagem_pausa", "");
-                    OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(AppLockMonitorService.this, msgPausa);
-                    if (!noJarvis && !PinLockActivity.isVisivel()) {
+                    if (!noJarvis && !MainActivity.isEmPrimeiroPlano() && !PinLockActivity.isVisivel()) {
+                        String msgPausa = j.optString("mensagem_pausa", "");
+                        OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(AppLockMonitorService.this, msgPausa);
                         trazerLumiParaFrente(ultimoPacoteDetectado);
+                    } else {
+                        OverlayAlertaHelper.fecharPausaTela();
                     }
                 } else {
                     OverlayAlertaHelper.fecharPausaTela();

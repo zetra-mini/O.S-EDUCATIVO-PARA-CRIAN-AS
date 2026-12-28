@@ -58,6 +58,11 @@ def test_totp_2fa_offline_e_uri():
 
     seg = gerar_segredo_totp()
     assert len(seg) >= 16
+    # Deve funcionar usando time.time() real (sem timestamp explicito)
+    cod_agora = gerar_codigo_totp(seg)
+    assert len(cod_agora) == 6 and cod_agora.isdigit()
+    assert verificar_codigo_totp(seg, cod_agora, janela=1)
+
     cod = gerar_codigo_totp(seg, timestamp=1_700_000_000)
     assert len(cod) == 6 and cod.isdigit()
     assert verificar_codigo_totp(seg, cod, janela=1, timestamp=1_700_000_000)
@@ -71,6 +76,42 @@ def test_painel_tem_2fa_e_turnstile():
     assert "gate-2fa-input" in painel
     assert "gate-turnstile-wrap" in painel
     assert "adm-2fa-card" in painel
+    assert "_syncMetaRede = info;" in painel
     srv = (RAIZ / "run_server.py").read_text(encoding="utf-8")
     assert "/api/admin/seguranca/2fa/ativar" in srv
     assert "challenges.cloudflare.com/turnstile/v0/siteverify" in srv
+    assert "_verificar_2fa_na_entrada" in srv
+    assert "_verificar_turnstile_na_entrada" in srv
+
+
+def test_ativacao_2fa_e_bloqueio_chora_e_grita():
+    import asyncio
+    import json
+    import run_server
+    import seguranca_aes
+    from microdot.test_client import TestClient
+
+    client = TestClient(run_server.app)
+    r1 = asyncio.run(client.get("/api/admin/seguranca/2fa?gerar=1"))
+    assert r1.status_code == 200 and r1.json["segredo_temporario"]
+    seg = r1.json["segredo_temporario"]
+    cod = seguranca_aes.gerar_codigo_totp(seg)
+    r2 = asyncio.run(
+        client.post(
+            "/api/admin/seguranca/2fa/ativar",
+            body=json.dumps({"segredo": seg, "codigo": cod}),
+            headers={"Content-Type": "application/json"},
+        )
+    )
+    assert r2.status_code == 200 and r2.json["totp_ativo"] is True
+    # Limpa estado para nao afetar outros testes
+    asyncio.run(
+        client.post(
+            "/api/admin/seguranca/2fa/desativar",
+            body="{}",
+            headers={"Content-Type": "application/json"},
+        )
+    )
+
+    voz = (RAIZ / "static/mobile/hud_voz_bateria.js").read_text(encoding="utf-8")
+    assert r"\b(que horas|horas sao|que hora e|" in voz

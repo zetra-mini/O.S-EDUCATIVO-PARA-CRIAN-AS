@@ -770,7 +770,7 @@
         acaoLocal = () => { closeModal(false); openSolarSystemGame(); };
       }
       // 6b. HORA EXATA DO RELÓGIO (responde exatamente a hora atual sem abrir jogo)
-      else if (/que horas|horas sao|hora e|hora exata|horas agora|horario agora|me diz a hora|qual a hora/i.test(cleanSpoken)) {
+      else if (/\b(que horas|horas sao|que hora e|hora exata|horas agora|horario agora|me diz a hora|qual a hora)\b/i.test(cleanSpoken)) {
         matchedLocal = true;
         const agora = new Date();
         const h = agora.getHours();

@@ -235,7 +235,9 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
 
         // Só dá carência de abertura quando realmente existe um desenho ou app liberado em andamento.
         // Sem tempo de tela (ou sem app liberado), puxa de volta na hora mesmo se veio de Recentes!
-        boolean emSessao = CinemaService.isContando() || AppLockMonitorService.temSessaoLivre();
+        boolean emSessao = CinemaService.isContando()
+                || AppLockMonitorService.temSessaoLivre()
+                || AppLockMonitorService.isAbrindoAppAutorizado();
         if (!reconferencia && emSessao) {
             final String alvo = pkg;
             handler.postDelayed(() -> {

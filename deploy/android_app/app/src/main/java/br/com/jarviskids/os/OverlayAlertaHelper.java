@@ -444,11 +444,11 @@ public final class OverlayAlertaHelper {
         if (ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
         final String msg = (nomeApp != null && !nomeApp.isEmpty())
-                ? ("O tempo de tela acabou ou " + nomeApp + " não está liberado agora.")
-                : "O tempo de tela acabou! Volte para o Lumi.";
+                ? (nomeApp + " não está liberado agora. Volte para o Lumi!")
+                : "Este aplicativo não está liberado agora. Volte para o Lumi!";
         MAIN.post(() -> {
             if (viewBloqueioAtiva != null || !podeDesenharOverlay(appCtx)) return;
-            View v = criarCortinaTelaCheia(appCtx, "⏰", "Tempo Encerrado", msg, "#38BDF8", true);
+            View v = criarCortinaTelaCheia(appCtx, "🔒", "App Bloqueado", msg, "#38BDF8", true);
             if (v != null) {
                 viewBloqueioAtiva = v;
                 wmBloqueioAtivo = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
@@ -520,7 +520,11 @@ public final class OverlayAlertaHelper {
             btn.setBackground(bgBtn);
             btn.setPadding(Math.round(24 * d), Math.round(14 * d), Math.round(24 * d), Math.round(14 * d));
             btn.setOnClickListener(v -> {
-                if (fecharAoClicar) fecharBloqueioApp();
+                if (fecharAoClicar) {
+                    fecharBloqueioApp();
+                } else {
+                    fecharPausaTela();
+                }
                 try {
                     Intent abrir = new Intent(appCtx, MainActivity.class);
                     abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

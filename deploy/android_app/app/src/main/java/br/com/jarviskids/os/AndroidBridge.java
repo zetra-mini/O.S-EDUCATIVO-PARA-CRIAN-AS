@@ -1135,7 +1135,9 @@ public class AndroidBridge implements SensorEventListener {
         Context ctx = LumiServidorService.contexto();
         if (ctx == null) return;
         if (pausar) {
-            OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(ctx, msg);
+            if (!MainActivity.isEmPrimeiroPlano()) {
+                OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(ctx, msg);
+            }
             VoltaAoLumi.garantir(ctx);
         } else {
             OverlayAlertaHelper.fecharPausaTela();
