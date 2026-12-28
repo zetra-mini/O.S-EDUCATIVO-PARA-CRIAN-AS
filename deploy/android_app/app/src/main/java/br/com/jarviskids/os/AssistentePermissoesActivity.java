@@ -28,6 +28,8 @@ import android.widget.Toast;
  */
 public class AssistentePermissoesActivity extends Activity {
 
+    private static final String PREF_NAME = "JarvisKidsPrefs";
+    private static final String KEY_PULADO = "assistente_permissoes_pulado";
     private static final int REQ_MIDIA = 9401;
 
     private TextView tvResumo;
@@ -50,6 +52,15 @@ public class AssistentePermissoesActivity extends Activity {
         boolean acess = LumiKioskAccessibilityService.isHabilitado(ctx)
                 || LumiKioskAccessibilityService.isConectado();
         return uso && sobrepor && acess;
+    }
+
+    public static boolean deveMostrarNaInicializacao(Context ctx) {
+        if (ctx == null || todasObrigatoriasAtivas(ctx)) return false;
+        try {
+            return !ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PULADO, false);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static boolean temMicrofoneECamera(Context ctx) {
@@ -82,7 +93,7 @@ public class AssistentePermissoesActivity extends Activity {
         if (todasObrigatoriasAtivas(this)) {
             concluir();
         } else {
-            Toast.makeText(this, "Ative os 3 passos obrigatórios acima para proteger o aparelho.", Toast.LENGTH_SHORT).show();
+            pularConfiguracao();
         }
     }
 
@@ -165,6 +176,24 @@ public class AssistentePermissoesActivity extends Activity {
         btnConcluir.setPadding(pad, Math.round(14 * d), pad, Math.round(14 * d));
         btnConcluir.setOnClickListener(v -> concluir());
         root.addView(btnConcluir);
+
+        Button btnPular = new Button(this);
+        btnPular.setText("⏭️ Pular e configurar depois");
+        btnPular.setTextColor(Color.parseColor("#CBD5E1"));
+        btnPular.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        btnPular.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable bgPular = new GradientDrawable();
+        bgPular.setCornerRadius(12 * d);
+        bgPular.setColor(Color.parseColor("#0F172A"));
+        bgPular.setStroke(Math.round(1.5f * d), Color.parseColor("#334155"));
+        btnPular.setBackground(bgPular);
+        LinearLayout.LayoutParams lpPular = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpPular.topMargin = Math.round(10 * d);
+        btnPular.setLayoutParams(lpPular);
+        btnPular.setPadding(pad, Math.round(12 * d), pad, Math.round(12 * d));
+        btnPular.setOnClickListener(v -> pularConfiguracao());
+        root.addView(btnPular);
 
         setContentView(scroll);
     }
@@ -316,8 +345,27 @@ public class AssistentePermissoesActivity extends Activity {
         }
     }
 
+    private void pularConfiguracao() {
+        try {
+            getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_PULADO, true)
+                    .apply();
+        } catch (Exception ignored) {
+        }
+        Toast.makeText(this, "Você pode ativar a proteção depois no Painel dos Pais.", Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
     private void concluir() {
         if (!todasObrigatoriasAtivas(this)) return;
+        try {
+            getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_PULADO, false)
+                    .apply();
+        } catch (Exception ignored) {
+        }
         AppLockMonitorService.travarAgora();
         AppLockMonitorService.garantirEstado(getApplicationContext());
         finish();

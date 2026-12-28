@@ -286,7 +286,7 @@ public class MainActivity extends Activity {
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.garantirEstado(getApplicationContext());
         if (isModoKiosk() && !kioskPausado && !AppLockMonitorService.isLiberadoTemporariamente()
-                && !AssistentePermissoesActivity.todasObrigatoriasAtivas(this)) {
+                && AssistentePermissoesActivity.deveMostrarNaInicializacao(this)) {
             startActivity(new Intent(this, AssistentePermissoesActivity.class));
             return;
         }

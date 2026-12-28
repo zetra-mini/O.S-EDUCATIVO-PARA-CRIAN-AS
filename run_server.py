@@ -3530,6 +3530,7 @@ def api_admin_eventos(request: Request):
         "pendentes_loja": pendentes,
         "resgates_pendentes": pendentes,
         "nome_crianca": brain.name,
+        "trava_android": _trava_no_aparelho(),
     }
     quer_cripto = (
         str(request.args.get("cripto", "")).strip().lower() in ("1", "true", "aes", "aes256")
