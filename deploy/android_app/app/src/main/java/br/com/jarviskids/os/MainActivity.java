@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
         AppLockMonitorService.voltouAoLumi(); // o app "sempre liberado" acabou: a trava volta a valer
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.garantirEstado(getApplicationContext());
-        if (isModoKiosk() && !kioskPausado && !AppLockMonitorService.isLiberadoTemporariamente()
+        if (isModoKiosk() && !isKioskPausado() && !AppLockMonitorService.isLiberadoTemporariamente()
                 && AssistentePermissoesActivity.deveMostrarNaInicializacao(this)) {
             startActivity(new Intent(this, AssistentePermissoesActivity.class));
             return;
