@@ -36,7 +36,10 @@ from seguranca_aes import (
     descriptografar_envelope_rede_aes256,
     descriptografar_json_aes256,
     gerar_salt_sync_b64,
+    gerar_segredo_totp,
+    gerar_uri_totp,
     status_criptografia_aes256,
+    verificar_codigo_totp,
 )
 
 # Assegura suporte a UTF-8 em terminais Windows/Linux
@@ -293,7 +296,40 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         "requer_senha_rede": _exige_senha_rede(),
         "tem_senha_rede_exclusiva": _tem_senha_rede_exclusiva(),
         "tem_pin_padrao": (not _tem_senha_rede_exclusiva()) and (pin_atual in ("", "1234")),
+        "totp_ativo": bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo")),
+        "turnstile_site_key": _obter_turnstile_site_key() if _obter_turnstile_secret_key() else "",
     }
+
+
+def _obter_turnstile_site_key() -> str:
+    return str(os.environ.get("LUMI_TURNSTILE_SITE_KEY") or brain.config.get("turnstile_site_key") or "").strip()
+
+
+def _obter_turnstile_secret_key() -> str:
+    return str(os.environ.get("LUMI_TURNSTILE_SECRET_KEY") or brain.config.get("turnstile_secret_key") or "").strip()
+
+
+def _verificar_turnstile_remoto(token: str, ip_cliente: str = "") -> bool:
+    secret = _obter_turnstile_secret_key()
+    if not secret or not _obter_turnstile_site_key():
+        return True
+    tok = str(token or "").strip()
+    if not tok:
+        return False
+    try:
+        import urllib.request
+        payload = urllib.parse.urlencode({"secret": secret, "response": tok, "remoteip": ip_cliente or ""}).encode("utf-8")
+        req = urllib.request.Request(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data=payload,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8) as r:
+            res = json.loads(r.read().decode("utf-8"))
+        return bool(res.get("success"))
+    except Exception:
+        return False
 
 
 lan_discovery = LanDiscoveryResponder(lambda: _montar_sync_info(incluir_privados=not _tem_senha_rede_exclusiva()))
@@ -3606,6 +3642,13 @@ def api_pin_verificar(request: Request):
         return _resposta_muitas_tentativas(request)
 
     data = request.json or {}
+    if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key():
+        tok_ts = str(data.get("turnstile_token") or request.headers.get("X-Turnstile-Token") or "").strip()
+        if not _verificar_turnstile_remoto(tok_ts, _obter_ip_cliente(request)):
+            return json_response(
+                {"ok": False, "precisa_turnstile": True, "erro": "Confirme a verificação de segurança (Não sou robô)."},
+                status_code=403,
+            )
     eh_rede = not _is_loopback_request(request)
     tentativa = ""
     usou_envelope_aes = False
@@ -3636,6 +3679,20 @@ def api_pin_verificar(request: Request):
         veredito = _validar_senha_rede_segura(tentativa, eh_rede=eh_rede, de_fora=de_fora)
 
     if veredito["ok"]:
+        totp_ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
+        if totp_ativo:
+            cod_2fa = str(data.get("totp_code") or request.headers.get("X-Lumi-2FA") or "").strip()
+            if not cod_2fa:
+                return json_response(
+                    {"ok": False, "precisa_2fa": True, "erro": "Digite o código de 6 dígitos do seu autenticador (2FA)."},
+                    status_code=401,
+                )
+            if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_2fa):
+                _registrar_falha_admin(request, "2fa:" + cod_2fa)
+                return json_response(
+                    {"ok": False, "precisa_2fa": True, "erro": "Código 2FA inválido ou expirado."},
+                    status_code=401,
+                )
         payload_ok: Dict[str, Any] = {
             "ok": True,
             "criptografado": usou_envelope_aes,
@@ -3662,6 +3719,76 @@ def api_pin_verificar(request: Request):
     else:
         msg_erro = "PIN incorreto!" if veredito["modo"] == "pin_exclusivo" else "Resposta incorreta. Tente novamente!"
     return json_response({"ok": False, "erro": msg_erro}, status_code=401)
+
+
+@app.route("/api/admin/seguranca/2fa", methods=["GET"])
+def api_admin_2fa_status(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
+    segredo_novo = ""
+    uri = ""
+    qr_svg = ""
+    if not ativo and request.args.get("gerar") == "1":
+        segredo_novo = gerar_segredo_totp()
+        uri = gerar_uri_totp(segredo_novo, conta=brain.name or "Pais", emissor="Lumi Kids")
+        try:
+            import pais_universal
+            qr_svg = pais_universal.gerar_qr_svg(uri)
+        except Exception:
+            qr_svg = ""
+    return json_response({
+        "ok": True,
+        "totp_ativo": ativo,
+        "segredo_temporario": segredo_novo,
+        "otpauth_uri": uri,
+        "qr_svg": qr_svg,
+        "turnstile_site_key": _obter_turnstile_site_key(),
+        "turnstile_ativo": bool(_obter_turnstile_site_key() and _obter_turnstile_secret_key()),
+    })
+
+
+@app.route("/api/admin/seguranca/2fa/ativar", methods=["POST"])
+def api_admin_2fa_ativar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    segredo = str(data.get("segredo") or "").strip().upper()
+    codigo = str(data.get("codigo") or "").strip()
+    if not segredo or not verificar_codigo_totp(segredo, codigo):
+        return json_response({"ok": False, "erro": "Código de 6 dígitos inválido. Confira o relógio do celular e tente de novo."}, status_code=400)
+    brain.config["totp_segredo"] = segredo
+    brain.config["totp_ativo"] = True
+    brain.save_config()
+    return json_response({"ok": True, "totp_ativo": True, "mensagem": "2FA ativado com sucesso!"})
+
+
+@app.route("/api/admin/seguranca/2fa/desativar", methods=["POST"])
+def api_admin_2fa_desativar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    brain.config["totp_ativo"] = False
+    brain.config["totp_segredo"] = ""
+    brain.save_config()
+    return json_response({"ok": True, "totp_ativo": False, "mensagem": "2FA desativado."})
+
+
+@app.route("/api/admin/seguranca/turnstile", methods=["POST"])
+def api_admin_turnstile_salvar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    data = request.json or {}
+    site_k = str(data.get("site_key") or "").strip()[:120]
+    secret_k = str(data.get("secret_key") or "").strip()[:160]
+    brain.config["turnstile_site_key"] = site_k
+    if secret_k or not site_k:
+        brain.config["turnstile_secret_key"] = secret_k
+    brain.save_config()
+    return json_response({
+        "ok": True,
+        "turnstile_ativo": bool(_obter_turnstile_site_key() and _obter_turnstile_secret_key()),
+        "mensagem": "Cloudflare Turnstile salvo!" if site_k else "Cloudflare Turnstile removido.",
+    })
 
 
 @app.route("/api/admin/pin/definir", methods=["POST"])

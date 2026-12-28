@@ -409,3 +409,53 @@ def descriptografar_envelope_rede_aes256(
         return obj if isinstance(obj, dict) else None
     except Exception:
         return None
+
+
+# ==============================================================================
+# Autenticação de Dois Fatores (2FA TOTP - RFC 6238, 100% offline/padrão Python)
+# ==============================================================================
+
+def gerar_segredo_totp() -> str:
+    """Gera segredo Base32 de 160 bits compatível com Google Authenticator / Apple Senhas."""
+    return base64.b32encode(secrets.token_bytes(20)).decode("ascii").rstrip("=")
+
+
+def gerar_codigo_totp(segredo: str, timestamp: Optional[float] = None, passo: int = 30) -> str:
+    """Calcula código TOTP de 6 dígitos (HMAC-SHA1) para o instante informado."""
+    limpo = "".join(str(segredo or "").strip().upper().split())
+    if not limpo:
+        return ""
+    pad = (8 - len(limpo) % 8) % 8
+    chave = base64.b32decode(limpo + ("=" * pad), casefold=True)
+    ts = time.time() if timestamp is None else float(timestamp)
+    contador = int(ts // passo)
+    msg = contador.to_bytes(8, "big")
+    digest = hmac.new(chave, msg, hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    binario = ((digest[offset] & 0x7F) << 24) | ((digest[offset + 1] & 0xFF) << 16) | ((digest[offset + 2] & 0xFF) << 8) | (digest[offset + 3] & 0xFF)
+    return f"{binario % 1_000_000:06d}"
+
+
+def verificar_codigo_totp(segredo: str, codigo: str, janela: int = 1, timestamp: Optional[float] = None) -> bool:
+    """Valida código TOTP de 6 dígitos aceitando ±janela passos de 30s (tolerância de relógio)."""
+    cod_limpo = "".join(c for c in str(codigo or "") if c.isdigit())
+    if len(cod_limpo) != 6 or not segredo:
+        return False
+    ts = time.time() if timestamp is None else float(timestamp)
+    for desloc in range(-abs(janela), abs(janela) + 1):
+        try:
+            esperado = gerar_codigo_totp(segredo, timestamp=ts + (desloc * 30))
+            if esperado and hmac.compare_digest(cod_limpo, esperado):
+                return True
+        except Exception:
+            return False
+    return False
+
+
+def gerar_uri_totp(segredo: str, conta: str = "Pais", emissor: str = "Lumi Kids") -> str:
+    """Monta URI otpauth://totp/... para leitura por QR Code ou adição manual no autenticador."""
+    import urllib.parse
+    label = urllib.parse.quote(f"{emissor}:{conta}")
+    iss = urllib.parse.quote(emissor)
+    sec = "".join(str(segredo or "").strip().upper().split())
+    return f"otpauth://totp/{label}?secret={sec}&issuer={iss}&digits=6&period=30"

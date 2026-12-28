@@ -35,6 +35,8 @@ CAMPOS_SENSIVEIS_CONFIG = (
     "picovoice_access_key",
     "parental_pin",
     "sync_password",
+    "totp_segredo",
+    "turnstile_secret_key",
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +98,10 @@ DEFAULT_CONFIG = {
     "sync_password": "",
     "sync_salt": "",
     "require_network_password": True,
+    "totp_ativo": False,
+    "totp_segredo": "",
+    "turnstile_site_key": "",
+    "turnstile_secret_key": "",
 }
 
 

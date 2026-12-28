@@ -51,3 +51,26 @@ def test_missoes_iniciais_nao_voltam_apos_excluidas_no_reinicio(tmp_path):
     DatabaseManager(db_path=str(db_file))
     with sqlite3.connect(str(db_file)) as c:
         assert c.execute("SELECT COUNT(*) FROM missoes_rotina;").fetchone()[0] == 0
+
+
+def test_totp_2fa_offline_e_uri():
+    from seguranca_aes import gerar_codigo_totp, gerar_segredo_totp, gerar_uri_totp, verificar_codigo_totp
+
+    seg = gerar_segredo_totp()
+    assert len(seg) >= 16
+    cod = gerar_codigo_totp(seg, timestamp=1_700_000_000)
+    assert len(cod) == 6 and cod.isdigit()
+    assert verificar_codigo_totp(seg, cod, janela=1, timestamp=1_700_000_000)
+    assert not verificar_codigo_totp(seg, "000000" if cod != "000000" else "111111", janela=0, timestamp=1_700_000_000)
+    uri = gerar_uri_totp(seg, conta="Pais", emissor="Lumi Kids")
+    assert uri.startswith("otpauth://totp/") and f"secret={seg}" in uri
+
+
+def test_painel_tem_2fa_e_turnstile():
+    painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert "gate-2fa-input" in painel
+    assert "gate-turnstile-wrap" in painel
+    assert "adm-2fa-card" in painel
+    srv = (RAIZ / "run_server.py").read_text(encoding="utf-8")
+    assert "/api/admin/seguranca/2fa/ativar" in srv
+    assert "challenges.cloudflare.com/turnstile/v0/siteverify" in srv
