@@ -85,6 +85,18 @@ def test_painel_tem_2fa_e_turnstile():
     assert "_verificar_turnstile_na_entrada" in srv
 
 
+def test_assistente_permissoes_obrigatorio_existe_e_esta_ligado():
+    ass = (OS / "AssistentePermissoesActivity.java").read_text(encoding="utf-8")
+    assert "todasObrigatoriasAtivas" in ass
+    assert "ACTION_USAGE_ACCESS_SETTINGS" in ass
+    assert "ACTION_MANAGE_OVERLAY_PERMISSION" in ass
+    assert "ACTION_ACCESSIBILITY_SETTINGS" in ass
+    manifest = (RAIZ / "deploy/android_app/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+    assert "AssistentePermissoesActivity" in manifest
+    main = (OS / "MainActivity.java").read_text(encoding="utf-8")
+    assert "AssistentePermissoesActivity.todasObrigatoriasAtivas" in main
+
+
 def test_ativacao_2fa_e_bloqueio_chora_e_grita():
     import asyncio
     import json

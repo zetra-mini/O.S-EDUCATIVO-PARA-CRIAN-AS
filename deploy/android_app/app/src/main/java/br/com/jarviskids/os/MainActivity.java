@@ -285,6 +285,11 @@ public class MainActivity extends Activity {
         AppLockMonitorService.voltouAoLumi(); // o app "sempre liberado" acabou: a trava volta a valer
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.garantirEstado(getApplicationContext());
+        if (isModoKiosk() && !kioskPausado && !AppLockMonitorService.isLiberadoTemporariamente()
+                && !AssistentePermissoesActivity.todasObrigatoriasAtivas(this)) {
+            startActivity(new Intent(this, AssistentePermissoesActivity.class));
+            return;
+        }
         tratarRetornoDoCinema();
         if (servidorPronto && androidBridge != null) {
             androidBridge.sincronizarCatalogoAppsComServidor(false);
