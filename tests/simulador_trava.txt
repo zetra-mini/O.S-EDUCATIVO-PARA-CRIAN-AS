@@ -450,6 +450,10 @@ import android.content.Context;
 public class OverlayAlertaHelper {
     public static void fecharTarefaPersistente() { }
     public static void mostrarTarefaPersistente(Context c, String chave, String t, String d, boolean trava) { }
+    public static void mostrarPausaTelaAcimaDeTudo(Context c, String msg) { }
+    public static void fecharPausaTela() { }
+    public static void mostrarBloqueioAppAcimaDeTudo(Context c, String nomeApp) { }
+    public static void fecharBloqueioApp() { }
 }
 
 //== br/com/jarviskids/os/LumiSegredoLocal.java
