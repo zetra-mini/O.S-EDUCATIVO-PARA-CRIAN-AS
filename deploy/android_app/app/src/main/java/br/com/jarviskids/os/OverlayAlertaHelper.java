@@ -47,6 +47,12 @@ public final class OverlayAlertaHelper {
     private static String tarefaChaveAtiva = "";
     private static String tarefaChaveDispensada = "";
 
+    // Cortina em tela cheia acima de tudo quando os pais pausam a tela ou bloqueiam app sem tempo
+    private static View viewPausaAtiva = null;
+    private static WindowManager wmPausaAtivo = null;
+    private static View viewBloqueioAtiva = null;
+    private static WindowManager wmBloqueioAtivo = null;
+
     private OverlayAlertaHelper() {
     }
 
@@ -399,6 +405,164 @@ public final class OverlayAlertaHelper {
             fecharTarefaSincrono();
         } else {
             MAIN.post(OverlayAlertaHelper::fecharTarefaSincrono);
+        }
+    }
+
+    /**
+     * Cortina em tela cheia acima de qualquer app (YouTube Kids, Netflix, Recentes)
+     * quando os pais pausam a tela remotamente.
+     */
+    public static void mostrarPausaTelaAcimaDeTudo(Context ctx, String mensagem) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        final String msg = (mensagem != null && !mensagem.trim().isEmpty())
+                ? mensagem.trim()
+                : "Hora de descansar um pouquinho! Papai ou Mamãe pausou a tela agora.";
+        MAIN.post(() -> {
+            if (viewPausaAtiva != null || !podeDesenharOverlay(appCtx)) return;
+            View v = criarCortinaTelaCheia(appCtx, "⏸️", "Tela Pausada pelos Pais", msg, "#F59E0B", false);
+            if (v != null) {
+                viewPausaAtiva = v;
+                wmPausaAtivo = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
+            }
+        });
+    }
+
+    public static void fecharPausaTela() {
+        MAIN.post(() -> {
+            removerViewSegura(wmPausaAtivo, viewPausaAtiva);
+            viewPausaAtiva = null;
+            wmPausaAtivo = null;
+        });
+    }
+
+    /**
+     * Cortina em tela cheia quando a criança abre um app não autorizado ou tenta usar
+     * Recentes após o tempo de tela acabar. Garante bloqueio imediato mesmo se a MIUI atrasar o Lumi.
+     */
+    public static void mostrarBloqueioAppAcimaDeTudo(Context ctx, String nomeApp) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        final String msg = (nomeApp != null && !nomeApp.isEmpty())
+                ? ("O tempo de tela acabou ou " + nomeApp + " não está liberado agora.")
+                : "O tempo de tela acabou! Volte para o Lumi.";
+        MAIN.post(() -> {
+            if (viewBloqueioAtiva != null || !podeDesenharOverlay(appCtx)) return;
+            View v = criarCortinaTelaCheia(appCtx, "⏰", "Tempo Encerrado", msg, "#38BDF8", true);
+            if (v != null) {
+                viewBloqueioAtiva = v;
+                wmBloqueioAtivo = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
+            }
+        });
+    }
+
+    public static void fecharBloqueioApp() {
+        MAIN.post(() -> {
+            removerViewSegura(wmBloqueioAtivo, viewBloqueioAtiva);
+            viewBloqueioAtiva = null;
+            wmBloqueioAtivo = null;
+        });
+    }
+
+    private static View criarCortinaTelaCheia(
+            Context appCtx, String emoji, String titulo, String msg, String corHex, boolean fecharAoClicar) {
+        try {
+            WindowManager wm = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
+            if (wm == null) return null;
+            float d = appCtx.getResources().getDisplayMetrics().density;
+            int cor = parseCorSegura(corHex);
+
+            LinearLayout raiz = new LinearLayout(appCtx);
+            raiz.setOrientation(LinearLayout.VERTICAL);
+            raiz.setGravity(Gravity.CENTER);
+            raiz.setBackgroundColor(Color.parseColor("#F5050B18"));
+            int pad = Math.round(28 * d);
+            raiz.setPadding(pad, pad, pad, pad);
+
+            TextView tvEmoji = new TextView(appCtx);
+            tvEmoji.setText(emoji);
+            tvEmoji.setTextSize(TypedValue.COMPLEX_UNIT_SP, 54f);
+            tvEmoji.setGravity(Gravity.CENTER);
+            raiz.addView(tvEmoji);
+
+            TextView tvTit = new TextView(appCtx);
+            tvTit.setText(titulo);
+            tvTit.setTextColor(Color.WHITE);
+            tvTit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
+            tvTit.setTypeface(Typeface.DEFAULT_BOLD);
+            tvTit.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams lpTit = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpTit.topMargin = Math.round(12 * d);
+            tvTit.setLayoutParams(lpTit);
+            raiz.addView(tvTit);
+
+            TextView tvMsg = new TextView(appCtx);
+            tvMsg.setText(msg);
+            tvMsg.setTextColor(Color.parseColor("#CBD5E1"));
+            tvMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+            tvMsg.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams lpMsg = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpMsg.topMargin = Math.round(10 * d);
+            lpMsg.bottomMargin = Math.round(22 * d);
+            tvMsg.setLayoutParams(lpMsg);
+            raiz.addView(tvMsg);
+
+            Button btn = new Button(appCtx);
+            btn.setText("🤖 Voltar para o Lumi");
+            btn.setTextColor(Color.WHITE);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+            btn.setTypeface(Typeface.DEFAULT_BOLD);
+            GradientDrawable bgBtn = new GradientDrawable();
+            bgBtn.setColor(cor);
+            bgBtn.setCornerRadius(16 * d);
+            btn.setBackground(bgBtn);
+            btn.setPadding(Math.round(24 * d), Math.round(14 * d), Math.round(24 * d), Math.round(14 * d));
+            btn.setOnClickListener(v -> {
+                if (fecharAoClicar) fecharBloqueioApp();
+                try {
+                    Intent abrir = new Intent(appCtx, MainActivity.class);
+                    abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    appCtx.startActivity(abrir);
+                } catch (Exception ignored) {
+                }
+            });
+            raiz.addView(btn);
+
+            int tipoJanela = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    : WindowManager.LayoutParams.TYPE_PHONE;
+            @SuppressWarnings("deprecation")
+            int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                    | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    tipoJanela,
+                    flags,
+                    PixelFormat.TRANSLUCENT
+            );
+            wm.addView(raiz, lp);
+            return raiz;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void removerViewSegura(WindowManager wm, View v) {
+        if (wm == null || v == null) return;
+        try {
+            wm.removeViewImmediate(v);
+        } catch (Exception e1) {
+            try {
+                wm.removeView(v);
+            } catch (Exception ignored) {
+            }
         }
     }
 

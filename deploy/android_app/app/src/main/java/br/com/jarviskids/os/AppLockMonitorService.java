@@ -665,12 +665,12 @@ public class AppLockMonitorService extends Service {
      * Roda em background no máximo a cada 5s e apenas com a tela ligada (zero consumo em standby).
      */
     private void verificarTarefaSobreApps(final long agoraElapsed, final boolean noJarvis) {
-        if ((agoraElapsed - ultimaChecagemTarefaMs) < 5000L) return;
+        if ((agoraElapsed - ultimaChecagemTarefaMs) < 3000L) return;
         ultimaChecagemTarefaMs = agoraElapsed;
         rede.execute(() -> {
             HttpURLConnection conn = null;
             try {
-                URL url = new URL("http://127.0.0.1:5000/api/android/tarefa_ativa");
+                URL url = new URL("http://127.0.0.1:8000/api/android/tarefa_ativa");
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(1000);
@@ -683,6 +683,16 @@ public class AppLockMonitorService extends Service {
                 while ((n = is.read(buf)) > 0) baos.write(buf, 0, n);
                 is.close();
                 JSONObject j = new JSONObject(baos.toString("UTF-8"));
+                boolean telaPausada = j.optBoolean("tela_pausada", false);
+                if (telaPausada) {
+                    String msgPausa = j.optString("mensagem_pausa", "");
+                    OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(AppLockMonitorService.this, msgPausa);
+                    if (!noJarvis && !PinLockActivity.isVisivel()) {
+                        trazerLumiParaFrente(ultimoPacoteDetectado);
+                    }
+                } else {
+                    OverlayAlertaHelper.fecharPausaTela();
+                }
                 boolean ativa = j.optBoolean("ativa", false);
                 if (!ativa) {
                     OverlayAlertaHelper.fecharTarefaPersistente();
@@ -713,6 +723,7 @@ public class AppLockMonitorService extends Service {
 
     private void trazerLumiParaFrente(String pacoteBloqueado) {
         CinemaService.anotarMotivoDaVolta(pacoteBloqueado);
+        OverlayAlertaHelper.mostrarBloqueioAppAcimaDeTudo(this, nomeAmigavelPacote(pacoteBloqueado));
         try {
             Intent voltar = new Intent(this, MainActivity.class);
             voltar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

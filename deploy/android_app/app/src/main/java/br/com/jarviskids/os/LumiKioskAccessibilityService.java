@@ -233,16 +233,14 @@ public class LumiKioskAccessibilityService extends AccessibilityService {
         if (AppLockMonitorService.ehSistemaOuTeclado(this, pkg)) return;
         if (AppLockMonitorService.pacotePermitidoAgora(pkg)) return;
 
-        // Acabou de sair do Lumi para este app: o cronômetro do desenho/app pode estar
-        // começando agora (o serviço inicia uma fração de segundo depois). Confere de novo antes de agir.
-        // No meio de um desenho, também confere de novo: só volta se a outra tela continuar na frente.
-        boolean saindoDoLumi = eu.equals(pacoteAnterior);
+        // Só dá carência de abertura quando realmente existe um desenho ou app liberado em andamento.
+        // Sem tempo de tela (ou sem app liberado), puxa de volta na hora mesmo se veio de Recentes!
         boolean emSessao = CinemaService.isContando() || AppLockMonitorService.temSessaoLivre();
-        if (!reconferencia && (saindoDoLumi || emSessao)) {
+        if (!reconferencia && emSessao) {
             final String alvo = pkg;
             handler.postDelayed(() -> {
                 if (kioskAtivo() && alvo.equals(pacoteAtual)) avaliar(alvo, classeAtual, true);
-            }, saindoDoLumi ? CARENCIA_ABERTURA_MS : CONFIRMA_SESSAO_MS);
+            }, CONFIRMA_SESSAO_MS);
             return;
         }
         voltarAoLumi(pkg);

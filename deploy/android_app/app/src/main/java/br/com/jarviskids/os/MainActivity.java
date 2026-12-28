@@ -264,6 +264,7 @@ public class MainActivity extends Activity {
         // voltou para o Lumi: o aviso nativo (mostrado por cima de outro app) sai; o de dentro do app assume
         try {
             OverlayAlertaHelper.fecharAtual();
+            OverlayAlertaHelper.fecharBloqueioApp();
         } catch (Exception ignored) {
         }
         hideSystemUI();

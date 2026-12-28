@@ -3468,6 +3468,13 @@ def api_remote_pause(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     REMOTE_STATE["paused"] = True
+    try:
+        from java import jclass  # type: ignore
+        jclass("br.com.jarviskids.os.AndroidBridge").aplicarPausaTelaRemota(
+            True, str(REMOTE_STATE.get("pause_message") or "")
+        )
+    except Exception:
+        falha_ignorada()
     return json_response({"ok": True, "paused": True})
 
 
@@ -3477,6 +3484,11 @@ def api_remote_resume(request: Request):
         return json_response({"ok": False, "erro": "Acesso não autorizado pela rede."}, status_code=401)
     REMOTE_STATE["paused"] = False
     REMOTE_STATE["sos_action"] = None
+    try:
+        from java import jclass  # type: ignore
+        jclass("br.com.jarviskids.os.AndroidBridge").aplicarPausaTelaRemota(False, "")
+    except Exception:
+        falha_ignorada()
     return json_response({"ok": True, "paused": False})
 
 
@@ -4077,6 +4089,13 @@ def api_admin_missoes(request: Request):
                 cor="#38bdf8",
                 tipo="missao_nova",
             )
+        try:
+            from java import jclass  # type: ignore
+            jclass("br.com.jarviskids.os.AndroidBridge").exibirTarefaImediata(
+                str(novo_id), str(titulo), str(descricao or ""), bool(trava_tela)
+            )
+        except Exception:
+            falha_ignorada()
         return json_response({
             "ok": True,
             "id": novo_id,
@@ -4393,13 +4412,17 @@ def api_admin_adblock_status(request: Request):
 
 @app.route("/api/android/tarefa_ativa", methods=["GET"])
 def api_android_tarefa_ativa(request: Request):
-    """Endpoint ultraleve consultado pelo serviço Android para exibir tarefas acima de qualquer app aberto."""
+    """Endpoint ultraleve consultado pelo serviço Android para exibir tarefas e pausa acima de qualquer app aberto."""
+    pausada = bool(REMOTE_STATE.get("paused", False))
+    msg_pausa = str(REMOTE_STATE.get("pause_message") or "")
     bloq = obter_missao_bloqueante_hoje()
     if bloq:
         return json_response({
             "ok": True,
             "ativa": True,
             "trava_tela": True,
+            "tela_pausada": pausada,
+            "mensagem_pausa": msg_pausa,
             "id": str(bloq.get("id", "")),
             "titulo": str(bloq.get("titulo") or "Tarefa Obrigatória"),
             "descricao": str(bloq.get("descricao") or ""),
@@ -4412,12 +4435,20 @@ def api_android_tarefa_ativa(request: Request):
             "ok": True,
             "ativa": True,
             "trava_tela": False,
+            "tela_pausada": pausada,
+            "mensagem_pausa": msg_pausa,
             "id": str(m.get("id", "")),
             "titulo": str(m.get("titulo") or "Tarefa dos Pais"),
             "descricao": str(m.get("descricao") or ""),
             "icone": str(m.get("icone") or "🎯"),
         })
-    return json_response({"ok": True, "ativa": False, "trava_tela": False})
+    return json_response({
+        "ok": True,
+        "ativa": False,
+        "trava_tela": False,
+        "tela_pausada": pausada,
+        "mensagem_pausa": msg_pausa,
+    })
 
 
 # ==============================================================================

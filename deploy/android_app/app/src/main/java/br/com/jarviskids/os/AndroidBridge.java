@@ -1130,6 +1130,30 @@ public class AndroidBridge implements SensorEventListener {
         return AppLockMonitorService.isAtivo(activity);
     }
 
+    /** Chamado pelo servidor Python quando os pais pausam ou despausam a tela remotamente. */
+    public static void aplicarPausaTelaRemota(boolean pausar, String msg) {
+        Context ctx = LumiServidorService.contexto();
+        if (ctx == null) return;
+        if (pausar) {
+            OverlayAlertaHelper.mostrarPausaTelaAcimaDeTudo(ctx, msg);
+            VoltaAoLumi.garantir(ctx);
+        } else {
+            OverlayAlertaHelper.fecharPausaTela();
+        }
+    }
+
+    /** Chamado pelo servidor Python na hora em que os pais emitem uma missão, para aparecer acima de qualquer app. */
+    public static void exibirTarefaImediata(String id, String titulo, String desc, boolean travaTela) {
+        Context ctx = LumiServidorService.contexto();
+        if (ctx == null) return;
+        String chave = (id != null ? id : "") + ":" + (travaTela ? "1" : "0");
+        String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Tarefa dos Pais";
+        String msg = (desc != null && !desc.trim().isEmpty())
+                ? desc.trim()
+                : (travaTela ? "Conclua esta tarefa e peça para papai ou mamãe liberar!" : "Você tem uma tarefa esperando no Lumi!");
+        OverlayAlertaHelper.mostrarTarefaPersistente(ctx, chave, tit, msg, travaTela);
+    }
+
     /** Abre a tela do Android para permitir que o Lumi apareça por cima de outros apps. */
     @JavascriptInterface
     public void pedirPermissaoSobrepor() {
