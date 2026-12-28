@@ -804,18 +804,33 @@ class DatabaseManager:
             )
 
         # POPULAR MISSÕES DE ROTINA SE VAZIA
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sistema_estado (
+                chave TEXT PRIMARY KEY,
+                valor TEXT
+            );
+            """
+        )
+        cursor.execute("SELECT valor FROM sistema_estado WHERE chave = 'missoes_iniciais_semear';")
+        ja_semeou = cursor.fetchone()
         cursor.execute("SELECT COUNT(*) FROM missoes_rotina;")
-        if cursor.fetchone()[0] == 0:
-            missoes_iniciais = [
-                ("Escovar os Dentes", "Deixar os dentes limpinhos e sorriso brilhante de superestrela!", 2, "🪥", "Higiene"),
-                ("Guardar os Brinquedos", "Deixar o quarto organizado como um quartel-general!", 2, "🧸", "Organização"),
-                ("Beber Água Fresquinha", "Hidratação de superestrela para recarregar as forças!", 1, "💧", "Saúde"),
-                ("Comer Frutas ou Salada", "Alimentação forte com superpoderes e vitaminas!", 2, "🍎", "Saúde"),
-                ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível em Lumi!", 3, "📚", "Estudos"),
-            ]
-            cursor.executemany(
-                "INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria) VALUES (?, ?, ?, ?, ?);",
-                missoes_iniciais,
+        qtd_missoes = cursor.fetchone()[0]
+        if not ja_semeou:
+            if qtd_missoes == 0:
+                missoes_iniciais = [
+                    ("Escovar os Dentes", "Deixar os dentes limpinhos e sorriso brilhante de superestrela!", 2, "🪥", "Higiene"),
+                    ("Guardar os Brinquedos", "Deixar o quarto organizado como um quartel-general!", 2, "🧸", "Organização"),
+                    ("Beber Água Fresquinha", "Hidratação de superestrela para recarregar as forças!", 1, "💧", "Saúde"),
+                    ("Comer Frutas ou Salada", "Alimentação forte com superpoderes e vitaminas!", 2, "🍎", "Saúde"),
+                    ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível em Lumi!", 3, "📚", "Estudos"),
+                ]
+                cursor.executemany(
+                    "INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria) VALUES (?, ?, ?, ?, ?);",
+                    missoes_iniciais,
+                )
+            cursor.execute(
+                "INSERT OR REPLACE INTO sistema_estado (chave, valor) VALUES ('missoes_iniciais_semear', '1');"
             )
 
         conn.commit()

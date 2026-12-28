@@ -769,8 +769,17 @@
         replyLocal = 'Contagem regressiva do foguete! Abrindo o Sistema Solar e os planetas!';
         acaoLocal = () => { closeModal(false); openSolarSystemGame(); };
       }
+      // 6b. HORA EXATA DO RELÓGIO (responde exatamente a hora atual sem abrir jogo)
+      else if (/que horas|horas sao|hora e|hora exata|horas agora|horario agora|me diz a hora|qual a hora/i.test(cleanSpoken)) {
+        matchedLocal = true;
+        const agora = new Date();
+        const h = agora.getHours();
+        const m = agora.getMinutes();
+        const mTxt = m === 0 ? 'em ponto' : `e ${m} ${m === 1 ? 'minuto' : 'minutos'}`;
+        replyLocal = `Bip bip, ${nomeDaCrianca()}! Agora no relógio são exatamente ${h} ${h === 1 ? 'hora' : 'horas'} ${mTxt}!`;
+      }
       // 7. RELÓGIO MÁGICO DO TEMPO (DESAFIO 30S)
-      else if (/relogio|que horas|horas|minutos|desafio 30|desafio dos 30|tempo/i.test(cleanSpoken)) {
+      else if (/relogio|desafio 30|desafio dos 30|aprender as horas/i.test(cleanSpoken)) {
         matchedLocal = true;
         replyLocal = 'Abrindo o Relógio Mágico do Tempo! Vamos aprender as horas e o desafio do tempo!';
         acaoLocal = () => { closeModal(false); openMagicClockGame(); };

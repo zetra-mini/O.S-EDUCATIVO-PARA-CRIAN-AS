@@ -30,3 +30,24 @@ def test_acessibilidade_nao_atrasa_bloqueio_sem_sessao_ativa():
 def test_familia_html_conversa_nao_cresce_infinitamente():
     html = (RAIZ / "templates/familia.html").read_text(encoding="utf-8")
     assert "height: 240px; max-height: 36vh; overflow-y: auto;" in html
+
+
+def test_hora_exata_responde_antes_do_relogio_magico():
+    voz = (RAIZ / "static/mobile/hud_voz_bateria.js").read_text(encoding="utf-8")
+    assert voz.index("que horas|horas sao") < voz.index("openMagicClockGame()")
+
+
+def test_missoes_iniciais_nao_voltam_apos_excluidas_no_reinicio(tmp_path):
+    import sqlite3
+    from banco_dados import DatabaseManager
+
+    db_file = tmp_path / "teste_missoes.db"
+    mgr = DatabaseManager(db_path=str(db_file))
+    with sqlite3.connect(str(db_file)) as c:
+        assert c.execute("SELECT COUNT(*) FROM missoes_rotina;").fetchone()[0] == 5
+        c.execute("DELETE FROM missoes_rotina;")
+        c.commit()
+    # Simula reiniciar o app / desligar e ligar o celular
+    DatabaseManager(db_path=str(db_file))
+    with sqlite3.connect(str(db_file)) as c:
+        assert c.execute("SELECT COUNT(*) FROM missoes_rotina;").fetchone()[0] == 0
