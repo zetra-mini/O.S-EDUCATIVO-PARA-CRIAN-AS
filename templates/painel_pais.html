@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.8" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.18.9" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -2401,7 +2401,17 @@
     }, 15000);
 
     let _turnstileToken = '';
+    let _turnstileWidgetId = null;
     let _segredo2faTemp = '';
+
+    function _resetarTurnstile() {
+      _turnstileToken = '';
+      try {
+        if (window.turnstile && typeof window.turnstile.reset === 'function' && _turnstileWidgetId !== null) {
+          window.turnstile.reset(_turnstileWidgetId);
+        }
+      } catch (e) {}
+    }
 
     function _renderTurnstileSePreciso(meta) {
       try {
@@ -2414,7 +2424,7 @@
         const montar = () => {
           if (window.turnstile && typeof window.turnstile.render === 'function') {
             wrap.innerHTML = '';
-            window.turnstile.render(wrap, {
+            _turnstileWidgetId = window.turnstile.render(wrap, {
               sitekey: siteKey,
               theme: 'dark',
               callback: (tk) => { _turnstileToken = tk || ''; },
@@ -2595,12 +2605,14 @@
           carregarInfoSyncPais();
           carregarStatus2FAAdmin();
         } else if (data && data.precisa_2fa) {
+          _resetarTurnstile();
           const w2fa = document.getElementById('gate-2fa-wrap');
           const i2fa = document.getElementById('gate-2fa-input');
           if (w2fa) w2fa.style.display = 'block';
           erroNoPortao(data.erro || 'Digite o código de 6 dígitos (2FA).');
           if (i2fa) { i2fa.value = ''; i2fa.focus(); }
         } else {
+          _resetarTurnstile();
           if (data && data.precisa_turnstile) _renderTurnstileSePreciso(meta);
           sincronizarQuotaSessaoPainel('gate_attest_deny', 1);
           const dicaPadrao = (meta && meta.tem_pin_padrao) ? ' (Primeiro acesso: use 1234)' : '';
@@ -6984,6 +6996,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.18.8"></script>
+  <script src="/static/mobile/painel_app.js?v=6.18.9"></script>
 </body>
 </html>

@@ -77,6 +77,7 @@ def test_painel_tem_2fa_e_turnstile():
     assert "gate-turnstile-wrap" in painel
     assert "adm-2fa-card" in painel
     assert "_syncMetaRede = info;" in painel
+    assert "window.turnstile.reset(_turnstileWidgetId)" in painel
     srv = (RAIZ / "run_server.py").read_text(encoding="utf-8")
     assert "/api/admin/seguranca/2fa/ativar" in srv
     assert "challenges.cloudflare.com/turnstile/v0/siteverify" in srv
