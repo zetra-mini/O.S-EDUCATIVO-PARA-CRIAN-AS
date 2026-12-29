@@ -1,12 +1,13 @@
 import SwiftUI
 import WebKit
 
-/// Wrapper WKWebView para o Painel dos Pais com a mesma ponte de login usada no Android.
+/// Wrapper WKWebView para o Painel dos Pais com a mesma ponte de login usada no Android e tratamento de erros.
 struct ParentWebView: UIViewRepresentable {
     let url: URL
+    @Binding var erroConexao: String?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(erroConexao: $erroConexao)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -16,6 +17,7 @@ struct ParentWebView: UIViewRepresentable {
         cfg.userContentController.add(context.coordinator, name: "jarvisPais")
 
         let webView = WKWebView(frame: .zero, configuration: cfg)
+        webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 0.02, green: 0.05, blue: 0.12, alpha: 1.0)
         webView.load(URLRequest(url: url))
@@ -28,13 +30,37 @@ struct ParentWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+        @Binding var erroConexao: String?
+
+        init(erroConexao: Binding<String?>) {
+            _erroConexao = erroConexao
+        }
+
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "jarvisPais",
                   let body = message.body as? [String: Any],
                   (body["type"] as? String) == "login",
                   let pin = body["pin"] as? String else { return }
             ParentMonitorIOS.shared.ativarComPin(pin)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            DispatchQueue.main.async {
+                self.erroConexao = nil
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            DispatchQueue.main.async {
+                self.erroConexao = "Não foi possível alcançar o aparelho da criança (\(error.localizedDescription))."
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            DispatchQueue.main.async {
+                self.erroConexao = "Conexão interrompida (\(error.localizedDescription))."
+            }
         }
     }
 }
@@ -47,25 +73,39 @@ struct JarvisPaisApp: App {
     @State private var urlInput: String = ParentMonitorIOS.shared.activeUrl
     @State private var remotaInput: String = ParentMonitorIOS.shared.activeRemoteUrl
     @State private var mostrandoSeletor: Bool = ParentMonitorIOS.shared.activeUrl.isEmpty
+    @State private var modoDemoAtivo: Bool = false
+    @State private var mostrandoPrivacidade: Bool = false
+    @State private var confirmarReset: Bool = false
+    @State private var erroConexao: String? = nil
     @State private var buscando: Bool = false
     @State private var encontrados: [DispositivoJarvis] = []
+    @State private var demoTelaPausada: Bool = false
+    @State private var demoMinutos: Int = 15
 
     var body: some Scene {
         WindowGroup {
             VStack(spacing: 0) {
                 // Barra superior compacta dos pais
-                HStack {
+                HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("JARVIS Pais")
                             .font(.headline.bold())
                             .foregroundColor(Color(red: 0.22, green: 0.74, blue: 0.97))
-                        Text(urlAtiva.isEmpty ? "Selecione o aparelho da crianca" : urlAtiva)
+                        Text(modoDemoAtivo ? "Modo Demonstração (App Review)" : (urlAtiva.isEmpty ? "Selecione o aparelho da crianca" : urlAtiva))
                             .font(.caption2)
                             .foregroundColor(.gray)
                             .lineLimit(1)
                     }
                     Spacer()
+                    Button("🔒") {
+                        mostrandoPrivacidade = true
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .accessibilityLabel("Privacidade, Termos e Dados")
+
                     Button("Aparelhos") {
+                        modoDemoAtivo = false
                         mostrandoSeletor = true
                         escanearWifi()
                     }
@@ -76,11 +116,41 @@ struct JarvisPaisApp: App {
                 .padding(.vertical, 8)
                 .background(Color(red: 0.04, green: 0.07, blue: 0.15))
 
-                if mostrandoSeletor || urlAtiva.isEmpty {
+                if modoDemoAtivo {
+                    telaModoDemo
+                } else if mostrandoSeletor || urlAtiva.isEmpty {
                     telaSeletor
                 } else if let target = montarUrlPainel() {
-                    ParentWebView(url: target)
-                        .ignoresSafeArea(edges: .bottom)
+                    ZStack {
+                        ParentWebView(url: target, erroConexao: $erroConexao)
+                            .ignoresSafeArea(edges: .bottom)
+                        if let erro = erroConexao {
+                            VStack(spacing: 12) {
+                                Text("📡 Aparelho offline no momento")
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                Text(erro)
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                                    .multilineTextAlignment(.center)
+                                HStack(spacing: 12) {
+                                    Button("Escolher Aparelho") {
+                                        mostrandoSeletor = true
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Button("Modo Demonstração") {
+                                        modoDemoAtivo = true
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                            }
+                            .padding()
+                            .frame(maxWidth: 420)
+                            .background(Color(red: 0.05, green: 0.09, blue: 0.18).opacity(0.96))
+                            .cornerRadius(16)
+                            .padding()
+                        }
+                    }
                 }
             }
             .background(Color(red: 0.02, green: 0.05, blue: 0.12).ignoresSafeArea())
@@ -91,8 +161,20 @@ struct JarvisPaisApp: App {
             }
             .onChange(of: monitor.tabSolicitada) { novaTab in
                 if novaTab != nil {
+                    modoDemoAtivo = false
                     mostrandoSeletor = false
                 }
+            }
+            .sheet(isPresented: $mostrandoPrivacidade) {
+                telaPrivacidadeETermos
+            }
+            .alert("Apagar todos os dados?", isPresented: $confirmarReset) {
+                Button("Cancelar", role: .cancel) {}
+                Button("Apagar", role: .destructive) {
+                    apagarDadosLocais()
+                }
+            } message: {
+                Text("Isso remove o endereço do aparelho, PIN salvo, histórico de notificações e cache deste app.")
             }
         }
     }
@@ -163,9 +245,127 @@ struct JarvisPaisApp: App {
                 .padding()
                 .background(Color.white.opacity(0.05))
                 .cornerRadius(16)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("🧪 Avaliação sem Aparelho Conectado")
+                        .font(.headline)
+                        .foregroundColor(.cyan)
+                    Text("Não tem um dispositivo infantil na mesma rede agora? Teste os controles nativos e o fluxo do painel no modo demonstração.")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                    Button("Abrir Modo Demonstração") {
+                        modoDemoAtivo = true
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.cyan)
+                }
+                .padding()
+                .background(Color.white.opacity(0.05))
+                .cornerRadius(16)
             }
             .padding()
+            .frame(maxWidth: 600)
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    private var telaModoDemo: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("📊 Resumo de Hoje (Modo Demonstração)")
+                        .font(.headline)
+                        .foregroundColor(.cyan)
+                    HStack(spacing: 12) {
+                        statCard(titulo: "Livros Lidos", valor: "3")
+                        statCard(titulo: "Desenho Livre", valor: "\(demoMinutos) min")
+                        statCard(titulo: "Status Tela", valor: demoTelaPausada ? "Pausada" : "Ativa")
+                    }
+                }
+                .padding()
+                .background(Color.white.opacity(0.05))
+                .cornerRadius(16)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("⚡ Ações Rápidas dos Pais")
+                        .font(.headline)
+                        .foregroundColor(.cyan)
+                    Button("+15 min de desenho") {
+                        demoMinutos += 15
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                    Button(demoTelaPausada ? "▶️ Liberar tela da criança" : "⏸️ Pausar tela agora") {
+                        demoTelaPausada.toggle()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(demoTelaPausada ? .blue : .orange)
+                }
+                .padding()
+                .background(Color.white.opacity(0.05))
+                .cornerRadius(16)
+
+                Button("🔒 Privacidade, Termos e Apagar Dados") {
+                    mostrandoPrivacidade = true
+                }
+                .font(.footnote)
+                .foregroundColor(.cyan)
+            }
+            .padding()
+            .frame(maxWidth: 600)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func statCard(titulo: String, valor: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(valor)
+                .font(.headline.bold())
+                .foregroundColor(.white)
+            Text(titulo)
+                .font(.caption2)
+                .foregroundColor(.gray)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.06))
+        .cornerRadius(10)
+    }
+
+    private var telaPrivacidadeETermos: some View {
+        NavigationView {
+            List {
+                Section("Privacidade e Controle Parental") {
+                    Text("Sem anúncios, sem login social obrigatório e com criptografia AES-256-GCM na rede local.")
+                        .font(.footnote)
+                    Text("O envio de perguntas para IA em nuvem permanece desligado por padrão e só ocorre se os pais consentirem explicitamente.")
+                        .font(.footnote)
+                    Text("Versão gratuita e aberta — sem cobranças ou assinaturas dentro do app.")
+                        .font(.footnote)
+                }
+                Section("Documentos Legais") {
+                    if let privUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md") {
+                        Link("📄 Política de Privacidade (JARVIS Pais)", destination: privUrl)
+                    }
+                    if let termosUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md") {
+                        Link("📜 Termos de Uso", destination: termosUrl)
+                    }
+                }
+                Section("Seus Dados neste Aparelho") {
+                    Button("🗑️ Apagar Dados e Redefinir App", role: .destructive) {
+                        confirmarReset = true
+                    }
+                }
+            }
+            .navigationTitle("Privacidade e Termos")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fechar") { mostrandoPrivacidade = false }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
     }
 
     private func escanearWifi() {
@@ -183,13 +383,31 @@ struct JarvisPaisApp: App {
         let norm = LanDiscoveryIOS.normalizarBaseUrl(url)
         let normRem = LanDiscoveryIOS.normalizarBaseUrl(remota)
         guard !norm.isEmpty else { return }
+        erroConexao = nil
         urlAtiva = norm
         urlRemota = normRem
         urlInput = norm
         remotaInput = normRem
         monitor.activeUrl = norm
         monitor.activeRemoteUrl = normRem
+        modoDemoAtivo = false
         mostrandoSeletor = false
         monitor.iniciarPolling()
+    }
+
+    private func apagarDadosLocais() {
+        monitor.parar()
+        monitor.activeUrl = ""
+        monitor.activeRemoteUrl = ""
+        monitor.savedPin = ""
+        urlAtiva = ""
+        urlRemota = ""
+        urlInput = ""
+        remotaInput = ""
+        erroConexao = nil
+        modoDemoAtivo = false
+        mostrandoSeletor = true
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) {}
     }
 }

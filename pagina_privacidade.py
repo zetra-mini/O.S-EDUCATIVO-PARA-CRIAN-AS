@@ -11,10 +11,12 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ARQUIVOS = {
     "kids": os.path.join(BASE_DIR, "docs", "privacidade-lumi-kids.md"),
     "pais": os.path.join(BASE_DIR, "docs", "privacidade-lumi-pais.md"),
+    "termos": os.path.join(BASE_DIR, "docs", "termos-de-uso.md"),
 }
 LINK_PUBLICO = {
     "kids": "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md",
     "pais": "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md",
+    "termos": "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md",
 }
 
 
@@ -80,19 +82,20 @@ def markdown_simples(md: str) -> str:
 
 
 def pagina_html(qual: str = "kids") -> str:
-    qual = "pais" if qual == "pais" else "kids"
+    qual = qual if qual in ARQUIVOS else "kids"
+    titulo_pag = "Termos de Uso" if qual == "termos" else "Política de Privacidade"
     try:
         with open(ARQUIVOS[qual], encoding="utf-8") as f:
             corpo = markdown_simples(f.read())
     except OSError:
-        corpo = ("<h1>Política de Privacidade</h1><p>Leia a política completa em "
+        corpo = (f"<h1>{titulo_pag}</h1><p>Leia o documento completo em "
                  f"<a href='{LINK_PUBLICO[qual]}'>{LINK_PUBLICO[qual]}</a>.</p>")
     outro = "kids" if qual == "pais" else "pais"
     nome_outro = "Lumi Kids" if outro == "kids" else "Lumi Pais"
     return f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Política de Privacidade</title>
+<title>{titulo_pag}</title>
 <style>
 body {{ font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 18px; line-height: 1.55; }}
 main {{ max-width: 820px; margin: 0 auto; }}
@@ -104,5 +107,5 @@ th, td {{ border: 1px solid #334155; padding: 6px 8px; vertical-align: top; text
 </style></head><body><main>
 {corpo}
 <p class="rodape">Versão pública desta página: <a href="{LINK_PUBLICO[qual]}" target="_blank" rel="noopener">{LINK_PUBLICO[qual]}</a><br>
-Veja também a política do <a href="/privacidade/{outro}">{nome_outro}</a>.</p>
+Veja também a política do <a href="/privacidade/{outro}">{nome_outro}</a> e os <a href="/termos">Termos de Uso</a>.</p>
 </main></body></html>"""

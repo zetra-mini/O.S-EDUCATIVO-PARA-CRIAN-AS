@@ -630,7 +630,7 @@ ROTAS_ENTRADA_PAIS = frozenset({
 # De fora de casa, sem o PIN, só passa o necessário para a tela do PIN aparecer e funcionar.
 LIVRE_DE_FORA_SEM_PIN = frozenset({
     "/pais", "/admin", "/pais/sw.js", "/pais/manifest.json", "/favicon.ico",
-    "/privacidade", "/api/nuvem/eco", "/familia", "/familia/",
+    "/privacidade", "/termos", "/api/nuvem/eco", "/familia", "/familia/",
 }) | ROTAS_ENTRADA_PAIS
 # Página dos parentes: cada rota confere o acesso do parente (chave da família) ou o PIN dos pais.
 LIVRE_DE_FORA_PREFIXOS = ("/privacidade/", "/api/familia/p/", "/familia/midia/")
@@ -2939,6 +2939,14 @@ def pagina_privacidade_route(request: Request, qual: str = "kids"):
     """Política de privacidade dentro do app (sem precisar de internet)."""
     import pagina_privacidade
     return Response(body=pagina_privacidade.pagina_html(qual), status_code=200,
+                    headers={"Content-Type": "text/html; charset=utf-8"})
+
+
+@app.route("/termos")
+def pagina_termos_route(request: Request):
+    """Termos de uso dentro do app (sem precisar de internet)."""
+    import pagina_privacidade
+    return Response(body=pagina_privacidade.pagina_html("termos"), status_code=200,
                     headers={"Content-Type": "text/html; charset=utf-8"})
 
 

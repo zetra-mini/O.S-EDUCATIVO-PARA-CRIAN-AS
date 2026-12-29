@@ -199,3 +199,25 @@ def test_turnstile_e_avisos_funcionam_de_fora():
         run_server.brain.config["totp_ativo"] = ant_2fa
         run_server.brain.config["totp_segredo"] = ant_tsec
         run_server.brain.config["parental_pin"] = ant_pin
+
+
+def test_app_store_14_itens_prontos():
+    import pagina_privacidade
+
+    termos_html = pagina_privacidade.pagina_html("termos")
+    assert "Termos de Uso" in termos_html
+    assert "ia_nuvem_consentimento" in (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert "/termos" in (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert (RAIZ / "docs/APP_STORE_CHECKLIST.md").is_file()
+
+    for rel in ("deploy/ios_kids_app/Sources/LumiKidsApp.swift", "deploy/ios_pais_app/Sources/JarvisPaisApp.swift"):
+        swift = (RAIZ / rel).read_text(encoding="utf-8")
+        assert ".autocorrectionDisabled()" not in swift  # iOS 15 compatibility
+        assert "WKNavigationDelegate" in swift
+        assert "WKWebsiteDataStore.default().removeData" in swift
+        assert "Modo Demonstração" in swift
+        assert "termos-de-uso.md" in swift
+        assert "maxWidth:" in swift
+
+    mon = (RAIZ / "deploy/ios_pais_app/Sources/ParentMonitorIOS.swift").read_text(encoding="utf-8")
+    assert "import Combine" in mon
