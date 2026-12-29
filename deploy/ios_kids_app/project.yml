@@ -1,0 +1,22 @@
+name: LumiKids
+options:
+  bundleIdPrefix: br.com.jarviskids
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  LumiKids:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.os
+        PRODUCT_NAME: "Lumi Kids"
+        MARKETING_VERSION: "6.19.2"
+        CURRENT_PROJECT_VERSION: "61902"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"

@@ -317,3 +317,64 @@ jobs:
             pkg.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-ios-ipa:
+    name: Compilar IPAs iOS (Lumi Pais e Lumi Kids)
+    needs: build-packages
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determinar Versão iOS
+        run: |
+          if [ -n "${{ github.event.inputs.release_version }}" ]; then
+            RAW_VER="${{ github.event.inputs.release_version }}"
+          elif [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
+            RAW_VER="${GITHUB_REF_NAME#v}"
+          elif [ -f VERSION ]; then
+            RAW_VER=$(cat VERSION | tr -d '[:space:]')
+          else
+            RAW_VER="6.19.1"
+          fi
+          echo "VERSION=${RAW_VER}" >> $GITHUB_ENV
+          echo "TAG_NAME=v${RAW_VER}" >> $GITHUB_ENV
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Compilar Lumi Pais (.ipa) e Lumi Kids (.ipa)
+        run: |
+          set -euo pipefail
+          compilar_ipa() {
+            local pasta="$1"
+            local proj="$2"
+            local scheme="$3"
+            local out_ipa="$4"
+            echo "🍎 Compilando ${scheme}..."
+            pushd "${pasta}" >/dev/null
+            xcodegen generate
+            xcodebuild -project "${proj}" -scheme "${scheme}" -sdk iphoneos -configuration Release \
+              -derivedDataPath ./build_ipa \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            rm -rf Payload
+            mkdir -p Payload
+            cp -R "./build_ipa/Build/Products/Release-iphoneos/${scheme}.app" Payload/ 2>/dev/null || cp -R ./build_ipa/Build/Products/Release-iphoneos/*.app Payload/
+            zip -qr "${GITHUB_WORKSPACE}/${out_ipa}" Payload
+            rm -rf Payload ./build_ipa
+            popd >/dev/null
+            echo "✅ Gerado: ${out_ipa}"
+          }
+          compilar_ipa "deploy/ios_pais_app" "JarvisPais.xcodeproj" "JarvisPais" "lumi-pais-${VERSION}-ios.ipa"
+          compilar_ipa "deploy/ios_kids_app" "LumiKids.xcodeproj" "LumiKids" "lumi-kids-${VERSION}-ios.ipa"
+
+      - name: Anexar IPAs na GitHub Release Oficial
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "JARVIS Kids OS v${{ env.VERSION }}"
+          tag_name: ${{ env.TAG_NAME }}
+          files: |
+            lumi-pais-*-ios.ipa
+            lumi-kids-*-ios.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

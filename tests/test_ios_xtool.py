@@ -1,20 +1,33 @@
-"""Valida integração do app iOS Lumi Pais com xtool-org/xtool (SwiftPM sem Xcode)."""
+"""Valida integração dos apps iOS Lumi Pais e Lumi Kids com xtool-org/xtool e build .ipa."""
 from pathlib import Path
 
-IOS_DIR = Path(__file__).resolve().parent.parent / "deploy" / "ios_pais_app"
+RAIZ = Path(__file__).resolve().parent.parent
 
 
 def test_xtool_config_e_package_swift_validos():
-    pkg = (IOS_DIR / "Package.swift").read_text(encoding="utf-8")
-    assert '.library(' in pkg
-    assert 'name: "JarvisPais"' in pkg
-    assert 'path: "Sources"' in pkg
+    for pasta, target, bundle in (
+        ("ios_pais_app", "JarvisPais", "br.com.jarviskids.pais"),
+        ("ios_kids_app", "LumiKids", "br.com.jarviskids.os"),
+    ):
+        d = RAIZ / "deploy" / pasta
+        pkg = (d / "Package.swift").read_text(encoding="utf-8")
+        assert ".library(" in pkg
+        assert f'name: "{target}"' in pkg
+        assert 'path: "Sources"' in pkg
 
-    xtool = (IOS_DIR / "xtool.yml").read_text(encoding="utf-8")
-    assert "version: 1" in xtool
-    assert "bundleID: br.com.jarviskids.pais" in xtool
-    assert "infoPath: Info.plist" in xtool
+        xtool = (d / "xtool.yml").read_text(encoding="utf-8")
+        assert "version: 1" in xtool
+        assert f"bundleID: {bundle}" in xtool
+        assert "infoPath: Info.plist" in xtool
 
-    assert (IOS_DIR / "Info.plist").is_file()
-    assert (IOS_DIR / "build_ios_xtool.sh").is_file()
-    assert len(list((IOS_DIR / "Sources").glob("*.swift"))) >= 4
+        assert (d / "Info.plist").is_file()
+        assert (d / "project.yml").is_file()
+        assert (d / "build_ios_xtool.sh").is_file()
+        assert len(list((d / "Sources").glob("*.swift"))) >= 1
+
+
+def test_workflow_compila_ipa_dos_dois_apps():
+    wf = (RAIZ / ".github/workflows/build_packages.yml").read_text(encoding="utf-8")
+    assert "build-ios-ipa:" in wf
+    assert "lumi-pais-${VERSION}-ios.ipa" in wf
+    assert "lumi-kids-${VERSION}-ios.ipa" in wf

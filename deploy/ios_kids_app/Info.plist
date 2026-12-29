@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Lumi Kids</string>
+    <key>CFBundleIdentifier</key>
+    <string>br.com.jarviskids.os</string>
+    <key>CFBundleName</key>
+    <string>Lumi Kids</string>
+    <key>CFBundleShortVersionString</key>
+    <string>6.19.2</string>
+    <key>CFBundleVersion</key>
+    <string>61902</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>O Lumi usa o microfone para conversar por voz com a crianca e responder recados da familia.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>O Lumi usa a camera apenas durante chamadas de video com a familia.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>O Lumi Kids conecta-se ao servidor Lumi na sua rede Wi-Fi de casa.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string></string>
+    </dict>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+</dict>
+</plist>

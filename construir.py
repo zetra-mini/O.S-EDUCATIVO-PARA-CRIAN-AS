@@ -250,21 +250,22 @@ def cmd_versao(args: list[str]) -> int:
         gradle_pais_arq.write_text(gp, encoding="utf-8")
         ok(f"deploy/android_pais_app/app/build.gradle (versionCode {codigo_da_versao(nova)})")
 
-    ios_yml = RAIZ / "deploy" / "ios_pais_app" / "project.yml"
-    if ios_yml.exists():
-        txt = ios_yml.read_text(encoding="utf-8")
-        txt = re.sub(r'MARKETING_VERSION:\s*"[\d.]+"', f'MARKETING_VERSION: "{nova}"', txt, count=1)
-        txt = re.sub(r'CURRENT_PROJECT_VERSION:\s*"\d+"', f'CURRENT_PROJECT_VERSION: "{codigo_da_versao(nova)}"', txt, count=1)
-        ios_yml.write_text(txt, encoding="utf-8")
-        ok(f"deploy/ios_pais_app/project.yml ({nova})")
+    for pasta_ios in ("ios_pais_app", "ios_kids_app"):
+        ios_yml = RAIZ / "deploy" / pasta_ios / "project.yml"
+        if ios_yml.exists():
+            txt = ios_yml.read_text(encoding="utf-8")
+            txt = re.sub(r'MARKETING_VERSION:\s*"[\d.]+"', f'MARKETING_VERSION: "{nova}"', txt, count=1)
+            txt = re.sub(r'CURRENT_PROJECT_VERSION:\s*"\d+"', f'CURRENT_PROJECT_VERSION: "{codigo_da_versao(nova)}"', txt, count=1)
+            ios_yml.write_text(txt, encoding="utf-8")
+            ok(f"deploy/{pasta_ios}/project.yml ({nova})")
 
-    ios_plist = RAIZ / "deploy" / "ios_pais_app" / "Info.plist"
-    if ios_plist.exists():
-        txt = ios_plist.read_text(encoding="utf-8")
-        txt = re.sub(r"(<key>CFBundleShortVersionString</key>\s*<string>)[\d.]+(</string>)", rf"\g<1>{nova}\g<2>", txt, count=1)
-        txt = re.sub(r"(<key>CFBundleVersion</key>\s*<string>)\d+(</string>)", rf"\g<1>{codigo_da_versao(nova)}\g<2>", txt, count=1)
-        ios_plist.write_text(txt, encoding="utf-8")
-        ok(f"deploy/ios_pais_app/Info.plist ({nova})")
+        ios_plist = RAIZ / "deploy" / pasta_ios / "Info.plist"
+        if ios_plist.exists():
+            txt = ios_plist.read_text(encoding="utf-8")
+            txt = re.sub(r"(<key>CFBundleShortVersionString</key>\s*<string>)[\d.]+(</string>)", rf"\g<1>{nova}\g<2>", txt, count=1)
+            txt = re.sub(r"(<key>CFBundleVersion</key>\s*<string>)\d+(</string>)", rf"\g<1>{codigo_da_versao(nova)}\g<2>", txt, count=1)
+            ios_plist.write_text(txt, encoding="utf-8")
+            ok(f"deploy/{pasta_ios}/Info.plist ({nova})")
     return 0
 
 
