@@ -13,6 +13,7 @@ import json
 import math
 import os
 import platform
+from typing import Optional
 import re
 import threading
 import time
@@ -26,20 +27,82 @@ LLAMA_TEMPERATURE = 0.45
 LLAMA_TIMEOUT_SEC = 4
 LLAMA_DOWN_COOLDOWN_SEC = 30.0
 LLAMA_MODELOS_DISPONIVEIS = {
-    "qwen2.5-1.5b-instruct-q4_k_m.gguf": {
-        "nome": "Qwen 2.5 1.5B Instruct (Q4_K_M)",
-        "tamanho_mb": 1066,
-        "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "gemma-3-270m-it-Q4_K_M.gguf": {
+        "nome": "Gemma 3 270M Instruct (Google • Ultra-Leve)",
+        "tamanho_mb": 200,
+        "ram_min_mb": 0,
+        "perfil": "3-4 GB RAM",
+        "url": "https://huggingface.co/unsloth/gemma-3-270m-it-GGUF/resolve/main/gemma-3-270m-it-Q4_K_M.gguf",
+    },
+    "SmolLM2-360M-Instruct-Q4_K_M.gguf": {
+        "nome": "SmolLM2 360M Instruct (Ultra-Rápido)",
+        "tamanho_mb": 250,
+        "ram_min_mb": 0,
+        "perfil": "3-4 GB RAM",
+        "url": "https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf",
     },
     "qwen2.5-0.5b-instruct-q4_k_m.gguf": {
-        "nome": "Qwen 2.5 0.5B Instruct Ultra-Leve (Q4_K_M)",
+        "nome": "Qwen 2.5 0.5B Instruct (Leve & Rápido)",
         "tamanho_mb": 469,
+        "ram_min_mb": 0,
+        "perfil": "3-4 GB RAM",
         "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
     },
+    "Qwen3-0.6B-Q4_K_M.gguf": {
+        "nome": "Qwen 3 0.6B (Moderno para 4 GB RAM)",
+        "tamanho_mb": 490,
+        "ram_min_mb": 0,
+        "perfil": "4 GB RAM",
+        "url": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf",
+    },
     "Llama-3.2-1B-Instruct-Q4_K_M.gguf": {
-        "nome": "Llama 3.2 1B Instruct (Q4_K_M)",
+        "nome": "Llama 3.2 1B Instruct (Meta • Equilibrado)",
         "tamanho_mb": 770,
+        "ram_min_mb": 3400,
+        "perfil": "4 GB+ RAM",
         "url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    },
+    "gemma-3-1b-it-Q4_K_M.gguf": {
+        "nome": "Gemma 3 1B Instruct (Google • Ótimo PT-BR)",
+        "tamanho_mb": 806,
+        "ram_min_mb": 3400,
+        "perfil": "4 GB+ RAM",
+        "url": "https://huggingface.co/unsloth/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_K_M.gguf",
+    },
+    "qwen2.5-1.5b-instruct-q4_k_m.gguf": {
+        "nome": "Qwen 2.5 1.5B Instruct (Melhor Português)",
+        "tamanho_mb": 1066,
+        "ram_min_mb": 5000,
+        "perfil": "6 GB+ RAM",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    },
+    "SmolLM2-1.7B-Instruct-Q4_K_M.gguf": {
+        "nome": "SmolLM2 1.7B Instruct (Rápido 6 GB)",
+        "tamanho_mb": 1060,
+        "ram_min_mb": 5000,
+        "perfil": "6 GB+ RAM",
+        "url": "https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/resolve/main/SmolLM2-1.7B-Instruct-Q4_K_M.gguf",
+    },
+    "gemma-2-2b-it-Q4_K_M.gguf": {
+        "nome": "Gemma 2 2B Instruct (Google • Alta Qualidade)",
+        "tamanho_mb": 1630,
+        "ram_min_mb": 6800,
+        "perfil": "8 GB+ RAM",
+        "url": "https://huggingface.co/bartowski/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it-Q4_K_M.gguf",
+    },
+    "Llama-3.2-3B-Instruct-Q4_K_M.gguf": {
+        "nome": "Llama 3.2 3B Instruct (Meta • Avançado)",
+        "tamanho_mb": 2020,
+        "ram_min_mb": 6800,
+        "perfil": "8 GB+ RAM",
+        "url": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    },
+    "qwen2.5-3b-instruct-q4_k_m.gguf": {
+        "nome": "Qwen 2.5 3B Instruct (Máxima Qualidade)",
+        "tamanho_mb": 2100,
+        "ram_min_mb": 6800,
+        "perfil": "8 GB+ RAM",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
     },
 }
 LLAMA_SYSTEM_PROMPT_4ANOS = (
@@ -357,12 +420,16 @@ class EdgeAIEngine:
         cpus = os.cpu_count() or 4
         threads = max(2, min(4, cpus // 2 if cpus >= 4 else cpus))
         arch = platform.machine() or "arm64"
-        if ram_mb and ram_mb < 3600:
+        if ram_mb and ram_mb < 3400:
             rec_model = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
-        elif ram_mb and ram_mb < 5200:
-            rec_model = "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+        elif ram_mb and ram_mb < 5000:
+            rec_model = "gemma-3-1b-it-Q4_K_M.gguf"
+        elif ram_mb and ram_mb < 6800:
+            rec_model = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        elif ram_mb:
+            rec_model = "gemma-2-2b-it-Q4_K_M.gguf"
         else:
-            rec_model = "Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+            rec_model = "gemma-3-1b-it-Q4_K_M.gguf"
         ram_txt = f"{round(ram_mb / 1024.0, 1)} GB RAM" if ram_mb else "RAM adaptativa"
         return {
             "ram_total_mb": ram_mb,
@@ -371,6 +438,35 @@ class EdgeAIEngine:
             "modelo_recomendado": rec_model,
             "otimizado_para": f"{arch} ({ram_txt} • -c 512 -t {threads}) / Economia de Bateria",
         }
+
+    def listar_modelos_compativeis(self, ram_total_mb: Optional[int] = None) -> list:
+        """Retorna apenas os modelos .gguf que rodam sem travar na RAM do aparelho."""
+        hw = self._detectar_perfil_hardware()
+        ram_mb = hw["ram_total_mb"] if ram_total_mb is None else int(ram_total_mb or 0)
+        rec = hw["modelo_recomendado"]
+        if ram_total_mb is not None:
+            if ram_mb < 3400:
+                rec = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+            elif ram_mb < 5000:
+                rec = "gemma-3-1b-it-Q4_K_M.gguf"
+            elif ram_mb < 6800:
+                rec = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+            else:
+                rec = "gemma-2-2b-it-Q4_K_M.gguf"
+        limite_ram = ram_mb if ram_mb > 0 else 4096
+        saida = []
+        for arquivo, info in LLAMA_MODELOS_DISPONIVEIS.items():
+            if int(info.get("ram_min_mb", 0)) <= limite_ram:
+                saida.append({
+                    "id": arquivo,
+                    "nome": info["nome"],
+                    "tamanho_mb": info["tamanho_mb"],
+                    "ram_min_mb": info["ram_min_mb"],
+                    "perfil": info.get("perfil", ""),
+                    "recomendado": arquivo == rec,
+                })
+        saida.sort(key=lambda x: (not x["recomendado"], x["tamanho_mb"]))
+        return saida
 
     def obter_status(self):
         """Retorna informações de diagnóstico sobre o motor de IA de borda e llama.cpp local."""
@@ -401,6 +497,7 @@ class EdgeAIEngine:
             "ram_total_mb": hw["ram_total_mb"],
             "threads_recomendadas": hw["threads_recomendadas"],
             "modelo_recomendado": hw["modelo_recomendado"],
+            "modelos_compativeis": self.listar_modelos_compativeis(hw["ram_total_mb"]),
             "classes_suportadas": len(self.classes_desenho),
             "otimizado_para": hw["otimizado_para"],
         }

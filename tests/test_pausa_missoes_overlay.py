@@ -101,6 +101,32 @@ def test_assistente_permissoes_obrigatorio_existe_e_esta_ligado():
     assert "banner-permissoes-pendentes" in painel
 
 
+def test_catalogo_gemma_e_filtro_por_ram():
+    from ai_edge_engine import LLAMA_MODELOS_DISPONIVEIS, edge_engine
+
+    assert "gemma-3-1b-it-Q4_K_M.gguf" in LLAMA_MODELOS_DISPONIVEIS
+    assert "gemma-3-270m-it-Q4_K_M.gguf" in LLAMA_MODELOS_DISPONIVEIS
+    assert "gemma-2-2b-it-Q4_K_M.gguf" in LLAMA_MODELOS_DISPONIVEIS
+
+    # Celular 4 GB RAM (~3800 MB): nao exibe modelos pesados de 1.5B/2B/3B que travam a MIUI
+    m4 = {x["id"]: x for x in edge_engine.listar_modelos_compativeis(3800)}
+    assert "gemma-3-1b-it-Q4_K_M.gguf" in m4 and m4["gemma-3-1b-it-Q4_K_M.gguf"]["recomendado"] is True
+    assert "gemma-3-270m-it-Q4_K_M.gguf" in m4
+    assert "qwen2.5-0.5b-instruct-q4_k_m.gguf" in m4
+    assert "Llama-3.2-1B-Instruct-Q4_K_M.gguf" in m4
+    assert "gemma-2-2b-it-Q4_K_M.gguf" not in m4
+    assert "qwen2.5-3b-instruct-q4_k_m.gguf" not in m4
+
+    # Celular 6 GB RAM (~5600 MB): libera 1.5B mas ainda oculta 2B/3B
+    m6 = {x["id"] for x in edge_engine.listar_modelos_compativeis(5600)}
+    assert "qwen2.5-1.5b-instruct-q4_k_m.gguf" in m6
+    assert "gemma-2-2b-it-Q4_K_M.gguf" not in m6
+
+    # Celular 8 GB+ RAM (~7800 MB): libera todos os 11 modelos
+    m8 = edge_engine.listar_modelos_compativeis(7800)
+    assert len(m8) == len(LLAMA_MODELOS_DISPONIVEIS)
+
+
 def test_ativacao_2fa_e_bloqueio_chora_e_grita():
     import asyncio
     import json
