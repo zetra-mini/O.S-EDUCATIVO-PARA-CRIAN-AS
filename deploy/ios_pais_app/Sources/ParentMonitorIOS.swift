@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import UserNotifications
 
 /// Monitor nativo iOS que consulta /api/admin/eventos e dispara notificacoes locais

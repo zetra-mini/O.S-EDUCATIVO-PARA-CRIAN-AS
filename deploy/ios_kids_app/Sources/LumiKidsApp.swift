@@ -89,7 +89,7 @@ struct LumiKidsApp: App {
                 .padding(.horizontal)
             TextField("http://192.168.0.15:8000", text: $urlInput)
                 .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+                .disableAutocorrection(true)
                 .keyboardType(.URL)
                 .padding(12)
                 .background(Color(red: 0.06, green: 0.1, blue: 0.2))
