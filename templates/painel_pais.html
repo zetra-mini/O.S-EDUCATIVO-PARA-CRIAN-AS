@@ -16,6 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
+  <script src="/static/mobile/jogos_dados.js?v=6.21.1"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -567,6 +568,11 @@
     .pp-chave-txt span { display:block; color:var(--text-muted); font-size:0.82rem; line-height:1.4; margin-top:2px; }
     .pp-chave-txt span:empty { display:none; }
     .pp-chave.pp-apagada { opacity:0.55; }
+    .pp-jogos-grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin-bottom:6px; }
+    .pp-jogo { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; padding:10px 4px; border-radius:14px; border:2px solid #38bdf8; background:#0b2a44; color:#f1f5f9; font-family:inherit; font-size:0.78rem; font-weight:700; line-height:1.2; text-align:center; cursor:pointer; }
+    .pp-jogo-ico { font-size:1.6rem; line-height:1.2; }
+    .pp-jogo[aria-pressed="false"] { border-color:#1e293b; background:#071120; color:#64748b; }
+    .pp-jogo[aria-pressed="false"] .pp-jogo-ico { filter:grayscale(1); opacity:0.4; }
     input.pp-liga { -webkit-appearance:none; appearance:none; position:relative; flex:0 0 auto; width:52px; height:32px; min-height:0; margin:0; padding:0; border:none; border-radius:16px; background:#475569; cursor:pointer; transition:background 0.15s; }
     input.pp-liga::before { content:''; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform 0.15s; }
     input.pp-liga:checked { background:#10b981; }
@@ -616,6 +622,8 @@
     .pp-aviso.atencao { background:rgba(245,158,11,0.14); color:#fde68a; }
     .pp-aviso.bom { background:rgba(16,185,129,0.14); color:#bbf7d0; }
     .pp-aviso.ruim { background:rgba(239,68,68,0.14); color:#fecaca; }
+    .pp-fechavel { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .pp-fechavel .pp-fechar { background:rgba(255,255,255,0.12); }
     .pp-gravando { color:#fca5a5; font-weight:800; font-size:0.95rem; }
     details.pp-mais > summary { cursor:pointer; color:#7dd3fc; font-weight:800; font-size:0.92rem; padding:10px 0; }
     details.pp-mais > div, details.pp-mais > ol { margin-top:6px; }
@@ -672,7 +680,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.0" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.1" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -741,7 +749,7 @@
       <div id="notif-web-status" class="pp-dica">Compras na loja, recados, tentativas de abrir as Configurações e fim do tempo aparecem aqui.</div>
       <div class="pp-botoes">
         <button type="button" class="btn btn-primary btn-p" id="btn-ativar-notif-web" onclick="solicitarPermissaoNotifUniversal()">🔔 Receber avisos</button>
-        <button type="button" class="btn btn-p" onclick="marcarTodosAlertasLidosPais()">✔ Marcar como lidos</button>
+        <button type="button" class="btn btn-p" id="btn-limpar-alertas" onclick="limparAlertasPais()" style="display:none;">🗑️ Limpar avisos</button>
       </div>
       <div id="central-alertas-lista" class="pp-itens"><div class="pp-vazio">Nenhum alerta por enquanto.</div></div>
     </div>
@@ -825,10 +833,19 @@
   <!-- ABA 1: STATUS DO DIA & PRESENÇA PATERNA -->
   <!-- ========================================================================= -->
   <div class="tab-pane active" id="pane-status">
-    <!-- O que acabou de acontecer (some sozinho depois de uma hora) -->
+    <!-- Enquanto valer o 1234 de fábrica, avisa logo no Início -->
+    <div id="aviso-pin-inicio" class="pp-aviso atencao" style="display:none;">🔑 O PIN ainda é o de fábrica (1234), que qualquer pessoa conhece.
+      <div class="pp-botoes" style="margin-top:10px;"><button type="button" class="btn btn-warning" onclick="abrirCriarPin()">Criar o PIN de vocês</button></div>
+    </div>
+    <!-- Saiu versão nova: baixar no celular da criança -->
+    <div id="aviso-versao-nova" class="pp-aviso bom" style="display:none;">
+      <div class="pp-fechavel"><span>🆕 <span id="txt-versao-nova"></span></span><button type="button" class="pp-fechar" onclick="fecharVersaoNova()" aria-label="Fechar aviso">✕</button></div>
+      <div class="pp-botoes" id="linha-baixar-versao" style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="baixarVersaoNova()">⬇️ Baixar</button></div>
+    </div>
+    <!-- O que acabou de acontecer: fecha no ✕ e some sozinho depois de 15 minutos -->
     <div id="box-confirmacoes-tempo-real" class="pp-itens" style="display:none;">
-      <div id="status-alarme-concluido" class="pp-aviso bom" style="display:none;">✅ <span id="txt-alarme-desc"></span></div>
-      <div id="status-recado-assistido" class="pp-aviso" style="display:none;">💌 <span id="txt-recado-desc"></span></div>
+      <div id="status-alarme-concluido" class="pp-aviso bom pp-fechavel" style="display:none;"><span>✅ <span id="txt-alarme-desc"></span></span><button type="button" class="pp-fechar" onclick="fecharConfirmacao('alarme')" aria-label="Fechar aviso">✕</button></div>
+      <div id="status-recado-assistido" class="pp-aviso pp-fechavel" style="display:none;"><span>💌 <span id="txt-recado-desc"></span></span><button type="button" class="pp-fechar" onclick="fecharConfirmacao('recado')" aria-label="Fechar aviso">✕</button></div>
     </div>
 
     <div data-ajuda="resumo" class="card">
@@ -1503,14 +1520,16 @@
       <button type="button" class="btn" id="btn-trava-reset-remoto" onclick="resetarTravaConfigRemoto()">🔒 Voltar a pedir o PIN agora</button>
     </div>
 
-    <div data-ajuda="jogos" class="card pp-solto">
+    <div data-ajuda="jogos" class="card">
       <div class="card-title">🎮 Jogos</div>
       <div class="pp-chaves">
         <label class="pp-chave">
-          <span class="pp-chave-txt"><b>🎮 Jogos para crianças maiores</b><span>Xadrez, Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.</span></span>
-          <input type="checkbox" class="pp-liga" id="adm-jogos-avancados" onchange="salvarSoIsto({ jogos_avancados: this.checked }, this)" />
+          <span class="pp-chave-txt"><b>🎮 Jogos para crianças maiores</b><span>Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.</span></span>
+          <input type="checkbox" class="pp-liga" id="adm-jogos-avancados" onchange="salvarSoIsto({ jogos_avancados: this.checked }, this).then(pintarJogosDosPais)" />
         </label>
       </div>
+      <div class="pp-dica">Toquem num jogo para guardar ou devolver. Os apagados não aparecem para a criança.</div>
+      <div id="adm-jogos-lista"></div>
     </div>
   </div>
 
@@ -2615,6 +2634,7 @@
           recarregarEstatisticasFala();
           carregarInfoSyncPais();
           carregarStatus2FAAdmin();
+          conferirVersaoNova();
         } else if (data && data.precisa_2fa) {
           _resetarTurnstile();
           const w2fa = document.getElementById('gate-2fa-wrap');
@@ -2672,11 +2692,52 @@
         novo.value = '';
         repete.value = '';
         dizer('✅ ' + d.mensagem, '#6ee7b7');
+        conferirPinDeFabrica();
         carregarInfoSyncPais();
       } catch (e) {
         dizer('Sem conexão com o aparelho. O PIN não mudou.', '#fca5a5');
       }
     }
+    // Vale para o PIN em si (abre o Painel e as Configurações do celular), com ou sem senha de outros aparelhos
+    async function conferirPinDeFabrica() {
+      try {
+        const situacao = await (await fetch('/api/admin/pin/status')).json();
+        const fabrica = situacao.has_custom_pin === false;
+        mostrarEl('aviso-pin-inicio', fabrica);
+        mostrarEl('adm-pin-fabrica', fabrica);
+        if (window.PainelApp) window.PainelApp.resumo('pin', fabrica ? '⚠️ Ainda é o de fábrica (1234)' : 'Criado ✅');
+      } catch (e) {}
+    }
+    // ---- Versão nova (o servidor pergunta ao GitHub; só aparece quando existe mesmo) ----
+    let linkVersaoNova = '';
+    let _versaoAvisada = '';
+    let _versaoFechada = '';
+    function fecharVersaoNova() {
+      _versaoFechada = _versaoAvisada;
+      try { localStorage.setItem('nobi_versao_fechada', _versaoAvisada); } catch (e) {}
+      mostrarEl('aviso-versao-nova', false);
+    }
+    async function conferirVersaoNova() {
+      try {
+        const d = await (await fetch('/api/admin/atualizacao')).json();
+        let fechada = _versaoFechada;
+        try { fechada = fechada || localStorage.getItem('nobi_versao_fechada') || ''; } catch (e) {}
+        // Fechou no ✕: só volta a avisar quando sair outra versão
+        const tem = !!(d && d.ok && d.nova && d.nova !== fechada);
+        mostrarEl('aviso-versao-nova', tem);
+        if (!tem) return;
+        _versaoAvisada = d.nova;
+        const noCelularDaCrianca = !!(window.AndroidOS && window.AndroidOS.abrirForaDoLumi && !window.AndroidOS.ehNavegadorPc);
+        const deLonge = d.android && !noCelularDaCrianca;
+        linkVersaoNova = deLonge ? '' : d.url;
+        document.getElementById('txt-versao-nova').textContent = deLonge
+          ? `Saiu o Nobi ${d.nova}. Para instalar, abram este Painel no celular da criança.`
+          : `Saiu o Nobi ${d.nova}. Baixem e abram o arquivo para instalar por cima.`;
+        mostrarEl('linha-baixar-versao', !!linkVersaoNova);
+      } catch (e) {}
+    }
+    function baixarVersaoNova() { if (linkVersaoNova) abrirLink(linkVersaoNova); }
+
     function abrirCriarPin() {
       if (emTelaDeApp()) { window.PainelApp.abrirTela('pin'); return; }
       switchAdminTab('hardware');
@@ -2696,6 +2757,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       checkParentalGate();
       recarregarEstatisticasFala();
+      conferirPinDeFabrica();
+      conferirVersaoNova();
     });
 
     let currentAdminProvider = null;
@@ -2922,6 +2985,8 @@
 
         const chkAvancados = document.getElementById('adm-jogos-avancados');
         if (podeAtualizar(chkAvancados)) chkAvancados.checked = !!adminConfig.jogos_avancados;
+        jogosGuardadosPais = new Set(Array.isArray(adminConfig.jogos_ocultos) ? adminConfig.jogos_ocultos : []);
+        pintarJogosDosPais();
 
         if (window.PainelApp) {
           window.PainelApp.resumo('desenhos', `Das ${adminConfig.media_start_time || '16:00'} às ${adminConfig.media_end_time || '17:00'} · ${adminConfig.media_daily_minutes || 25} min por dia`);
@@ -2947,6 +3012,53 @@
       return { valor: '0 min', texto: porque[p.reason] || 'de desenho agora' };
     }
 
+    // ---- Quais jogos aparecem (lista única: static/mobile/jogos_dados.js) ----
+    let jogosGuardadosPais = new Set();
+    let filaJogos = Promise.resolve();
+    function pintarJogosDosPais() {
+      const caixa = document.getElementById('adm-jogos-lista');
+      if (!caixa) return;
+      const maiores = !!document.getElementById('adm-jogos-avancados')?.checked;
+      caixa.textContent = '';
+      let apagados = 0;
+      (window.NOBI_CATEGORIAS || []).forEach(cat => {
+        const itens = cat.itens.filter(i => !i.fixo && (!i.avancado || maiores));
+        if (!itens.length) return;
+        const titulo = document.createElement('div');
+        titulo.className = 'pp-sec';
+        titulo.textContent = `${cat.emoji} ${cat.nome}`;
+        const grade = document.createElement('div');
+        grade.className = 'pp-jogos-grade';
+        itens.forEach(it => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pp-jogo';
+          b.dataset.jogo = it.id;
+          const aparece = !jogosGuardadosPais.has(it.id);
+          if (!aparece) apagados++;
+          b.setAttribute('aria-pressed', aparece ? 'true' : 'false');
+          b.innerHTML = '<span class="pp-jogo-ico"></span><span></span>';
+          b.children[0].textContent = it.emoji;
+          b.children[1].textContent = it.nome;
+          b.addEventListener('click', () => alternarJogo(it.id));
+          grade.appendChild(b);
+        });
+        caixa.append(titulo, grade);
+      });
+      if (window.PainelApp) window.PainelApp.resumo('jogos', apagados ? plural(apagados, 'jogo guardado', 'jogos guardados') : 'Todos aparecem');
+    }
+    // Cada toque vale na hora; os envios vão em fila, sempre com a lista mais nova
+    function alternarJogo(id) {
+      if (jogosGuardadosPais.has(id)) jogosGuardadosPais.delete(id); else jogosGuardadosPais.add(id);
+      pintarJogosDosPais();
+      filaJogos = filaJogos.then(async () => {
+        if (!(await salvarSoIsto({ jogos_ocultos: [...jogosGuardadosPais] }))) {
+          jogosGuardadosPais = new Set(adminConfig.jogos_ocultos || []);
+          pintarJogosDosPais();
+        }
+      });
+    }
+
     function pintarAcao(id, ligada, icone, texto) {
       const b = document.getElementById(id);
       if (!b) return;
@@ -2955,11 +3067,29 @@
       b.children[1].textContent = texto;
     }
 
+    // Avisos do que acabou de acontecer: os pais fecham no ✕ (fica fechado) e, sem isso, somem sozinhos
+    const AVISO_DURA_SEG = 15 * 60;
+    const _avisosFechados = {};
+    let _confirmacoes = {};
+    let _dadosConfirmacoes = null;
+    function avisoFechadoEm(tipo) {
+      try { return _avisosFechados[tipo] || Number(localStorage.getItem('nobi_aviso_fechado_' + tipo)) || 0; } catch (e) { return _avisosFechados[tipo] || 0; }
+    }
+    function fecharConfirmacao(tipo) {
+      const x = _confirmacoes[tipo];
+      if (!x) return;
+      _avisosFechados[tipo] = x.timestamp;
+      try { localStorage.setItem('nobi_aviso_fechado_' + tipo, String(x.timestamp)); } catch (e) {}
+      mostrarConfirmacoes(_dadosConfirmacoes);
+    }
+
     function mostrarConfirmacoes(data) {
-      const recente = x => (x && Date.now() / 1000 - x.timestamp < 3600) ? x : null;
+      _dadosConfirmacoes = data;
+      const recente = (x, tipo) => (x && Date.now() / 1000 - x.timestamp < AVISO_DURA_SEG && x.timestamp > avisoFechadoEm(tipo)) ? x : null;
       const ganhou = n => (Number(n) > 0 ? ` e ganhou ${plural(n, 'moeda', 'moedas')}` : '');
-      const alarme = recente(data.ultimo_alarme_concluido);
-      const recado = recente(data.ultimo_recado_visto);
+      const alarme = recente(data.ultimo_alarme_concluido, 'alarme');
+      const recado = recente(data.ultimo_recado_visto, 'recado');
+      _confirmacoes = { alarme, recado };
       if (alarme) document.getElementById('txt-alarme-desc').textContent = `${aCrianca()} fez "${alarme.tipo}" às ${String(alarme.horario).slice(0, 5)}${ganhou(alarme.recompensa)}.`;
       if (recado) document.getElementById('txt-recado-desc').textContent = `${aCrianca()} abriu o recado às ${String(recado.horario).slice(0, 5)}${ganhou(recado.recompensa)}.`;
       mostrarEl('status-alarme-concluido', !!alarme);
@@ -4650,18 +4780,22 @@
       } catch (e) {}
     }
 
-    function renderizarCentralAlertasPais() {
+    function pintarSinoPais() {
       const badge = document.getElementById('alert-bell-badge');
-      const lista = document.getElementById('central-alertas-lista');
       const naoLidos = _alertasRecentes.filter((e) => !e.lido).length;
-      if (badge) {
-        if (naoLidos > 0) {
-          badge.textContent = naoLidos > 9 ? '9+' : String(naoLidos);
-          badge.style.display = 'inline-flex';
-        } else {
-          badge.style.display = 'none';
-        }
+      if (!badge) return;
+      if (naoLidos > 0) {
+        badge.textContent = naoLidos > 9 ? '9+' : String(naoLidos);
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
       }
+    }
+
+    function renderizarCentralAlertasPais() {
+      const lista = document.getElementById('central-alertas-lista');
+      pintarSinoPais();
+      mostrarEl('btn-limpar-alertas', _alertasRecentes.length > 0);
       if (!lista) return;
       if (!_alertasRecentes.length) {
         lista.innerHTML = '<div class="pp-vazio">Nenhum alerta por enquanto.</div>';
@@ -4683,29 +4817,51 @@
       if (existe) switchAdminTab(aba);
     }
 
-    function abrirCentralAlertasPais() {
+    async function abrirCentralAlertasPais() {
       atualizarStatusNotifWebUi();
       renderizarCentralAlertasPais();
       if (emTelaDeApp()) window.PainelApp.abrirAlertas();
       else document.getElementById('modal-central-alertas').classList.add('open');
-      consultarEventosUniversalPais(true);
+      await consultarEventosUniversalPais(true);
+      marcarAlertasVistosPais();
+    }
+
+    function alertasAbertosPais() {
+      return document.documentElement.classList.contains('pp-em-alertas')
+        || document.getElementById('modal-central-alertas').classList.contains('open');
     }
 
     function fecharCentralAlertasPais() {
       document.getElementById('modal-central-alertas').classList.remove('open');
     }
 
-    async function marcarTodosAlertasLidosPais() {
+    // Ver a lista já basta: a bolinha do sino some (os novos seguem destacados enquanto a tela está aberta)
+    async function marcarAlertasVistosPais() {
+      if (!_alertasRecentes.some((e) => !e.lido)) return;
       try {
-        await fetch('/api/admin/eventos/ler', {
+        const r = await fetch('/api/admin/eventos/ler', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ate_id: _ultimoEventoId || null })
         });
+        if (!r.ok) return;
         _alertasRecentes = _alertasRecentes.map((e) => Object.assign({}, e, { lido: true }));
-        renderizarCentralAlertasPais();
-        showToast('✔ Alertas marcados como lidos.');
+        pintarSinoPais();
       } catch (e) {}
+    }
+
+    async function limparAlertasPais() {
+      try {
+        const r = await fetch('/api/admin/eventos/limpar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ate_id: _ultimoEventoId || null })
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        _alertasRecentes = [];
+        renderizarCentralAlertasPais();
+        showToast('🗑️ Avisos limpos.');
+      } catch (e) { showToast('⚠️ Não consegui limpar. Confira a conexão.'); }
     }
 
     async function consultarEventosUniversalPais(carregarHistorico) {
@@ -4756,6 +4912,7 @@
           tocarSomAlertaPais();
           _alertasRecentes = _alertasRecentes.slice(0, 40);
           renderizarCentralAlertasPais();
+          if (alertasAbertosPais()) marcarAlertasVistosPais();
         }
       } catch (e) {}
     }
@@ -4792,10 +4949,8 @@
         document.getElementById('adm-sync-req-linha').classList.toggle('pp-apagada', !exclusiva);
         const deFabrica = !!info.tem_pin_padrao && !exclusiva;
         document.querySelectorAll('.pp-criar-pin').forEach(e => { e.style.display = deFabrica ? '' : 'none'; });
-        mostrarEl('adm-pin-fabrica', !!info.tem_pin_padrao);
         if (info.versao) document.getElementById('diag-versao').textContent = info.versao;
         if (window.PainelApp) {
-          window.PainelApp.resumo('pin', info.tem_pin_padrao ? '⚠️ Ainda é o de fábrica (1234)' : 'Criado ✅');
           window.PainelApp.resumo('senha_rede', exclusiva ? 'Criada ✅' : 'Usando o PIN dos pais');
         }
       } catch (e) {}
@@ -5603,7 +5758,11 @@
           : '<div class="pp-vazio">Nenhum recado ainda. Mande o primeiro!</div>');
         const ultimo = lista.find(m => m.direcao !== 'da_crianca');
         if (window.PainelApp && ultimo) {
-          window.PainelApp.resumo('recados', ultimo.status === 'ABERTA' ? `O último já foi visto (${horaDeCasa(ultimo.data_abertura)})` : 'O último ainda não foi aberto');
+          // "já foi visto" é novidade: depois de um tempo a linha volta ao texto normal
+          const abriu = dataDeCasa(ultimo.data_abertura);
+          const novidade = !!abriu && Date.now() - abriu.getTime() < AVISO_DURA_SEG * 1000;
+          window.PainelApp.resumo('recados', ultimo.status !== 'ABERTA' ? 'O último ainda não foi aberto'
+            : novidade ? `O último já foi visto (${horaDeCasa(ultimo.data_abertura)})` : '');
         }
       } catch (e) {}
     }
@@ -6938,7 +7097,7 @@
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
       trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Nobi.' },
-      jogos: { t: '🎮 Jogos', usar: ['Ligue quando a criança crescer.'], funciona: 'Libera Xadrez, Continhas, Naves, Blocos e Voar no app da criança.' },
+      jogos: { t: '🎮 Jogos', usar: ['Toquem num jogo para guardar ou devolver.', 'Ligue "crianças maiores" quando a criança crescer.'], funciona: 'Os jogos guardados somem do app da criança e a voz também não abre. Menos jogos de cada vez ajudam a escolher.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Nobi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📖 Todos os livros', usar: ['Veja o que a criança tem para ler.', 'Toque em uma história criada por vocês para apagar.'], funciona: 'São os livros que ela vê em Ler → Histórias.' },
@@ -7047,6 +7206,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.0"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.1"></script>
 </body>
 </html>

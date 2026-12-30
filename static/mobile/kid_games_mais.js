@@ -11,7 +11,7 @@
   if (!window.KidGames || !window.KidGames.motor) return;
   const K = window.KidGames;
   const M = K.motor;
-  const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar } = M;
+  const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar, paginar } = M;
 
   const opt = (id, nome, emoji, extra) => ({ id, nome, html: `<span class="kg-emoji">${emoji}</span><span class="kg-label">${nome}</span>`, ...(extra || {}) });
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -276,11 +276,11 @@
 
   // ♻️ Reciclar: primeiro Nobi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
   const LIXEIRAS = {
-    papel: { nome: 'Azul', cor: '#2563eb', o: 'papel', t: 'Papel', ic: '📰', ex: 'jornal, caderno velho e caixa de papelão', exc: 'jornal, caixa' },
-    plastico: { nome: 'Vermelha', cor: '#dc2626', o: 'plástico', t: 'Plástico', ic: '🧴', ex: 'garrafinha, copinho e potinho de plástico', exc: 'garrafinha, copo' },
-    metal: { nome: 'Amarela', cor: '#eab308', o: 'metal', t: 'Metal', ic: '🥫', ex: 'latinha de suco e lata de comida', exc: 'latinha' },
-    vidro: { nome: 'Verde', cor: '#16a34a', o: 'vidro', t: 'Vidro', ic: '🍾', ex: 'garrafa e pote de vidro', exc: 'garrafa, pote' },
-    organico: { nome: 'Marrom', cor: '#92400e', o: 'orgânico', t: 'Orgânico', ic: '🍌', ex: 'casca de fruta e resto de comida, que viram adubo para as plantas', exc: 'casca, comida' }
+    papel: { nome: 'Azul', cor: '#2563eb', o: 'papel', t: 'Papel', ic: '📰', ex: 'jornal, caderno velho e caixa de papelão', exc: '📰 📦' },
+    plastico: { nome: 'Vermelha', cor: '#dc2626', o: 'plástico', t: 'Plástico', ic: '🧴', ex: 'garrafinha, copinho e potinho de plástico', exc: '🧴 🥤' },
+    metal: { nome: 'Amarela', cor: '#eab308', o: 'metal', t: 'Metal', ic: '🥫', ex: 'latinha de suco e lata de comida', exc: '🥫' },
+    vidro: { nome: 'Verde', cor: '#16a34a', o: 'vidro', t: 'Vidro', ic: '🍾', ex: 'garrafa e pote de vidro', exc: '🍾 🥛' },
+    organico: { nome: 'Marrom', cor: '#92400e', o: 'orgânico', t: 'Orgânico', ic: '🍌', ex: 'casca de fruta e resto de comida, que viram adubo para as plantas', exc: '🍌 🍎' }
   };
   const ORDEM_LIXEIRAS = ['papel', 'plastico', 'metal', 'vidro', 'organico'];
   const falaLixeira = k => { const l = LIXEIRAS[k]; return `A lixeira ${l.nome.toLowerCase()} é do ${l.o}: ${l.ex}.`; };
@@ -519,16 +519,11 @@
 
     function telaLista() {
       sessao++; modo = 'livre'; musica = null;
-      root.innerHTML = `
-        <div class="kg-mus-lista">${MUSICAS.map(m => `
-          <button type="button" class="kg-mus-card" data-id="${m.id}"><span class="kg-emoji">${m.e}</span><span class="kg-label">${m.n}</span></button>`).join('')}
-          <button type="button" class="kg-mus-card kg-mus-livre" data-id="livre"><span class="kg-emoji">🎹</span><span class="kg-label">Tocar livre</span></button>
-        </div>`;
-      root.querySelectorAll('.kg-mus-card').forEach(b => b.addEventListener('click', () => {
-        tom(784, 60);
-        if (b.dataset.id === 'livre') { telaPiano(null); return; }
-        telaPiano(MUSICAS.find(m => m.id === b.dataset.id));
-      }));
+      root.innerHTML = '<div class="kg-mus-lista kg-pagina"></div><div class="kg-pager"></div>';
+      const livre = { id: 'livre', e: '🎹', n: 'Tocar livre' };
+      paginar(root.querySelector('.kg-mus-lista'), root.querySelector('.kg-pager'), [livre].concat(MUSICAS), 6,
+        m => `<button type="button" class="kg-mus-card${m.id === 'livre' ? ' kg-mus-livre' : ''}" data-id="${m.id}" aria-label="${m.n}"><span class="kg-emoji">${m.e}</span><span class="kg-label">${m.n}</span></button>`,
+        m => { tom(784, 60); telaPiano(m.id === 'livre' ? null : m); });
       falar('Escolha uma música para aprender a tocar!');
     }
 
@@ -996,7 +991,7 @@
         const nOutros = nivel >= 1 ? 3 : 2;
         return {
           fala: 'De quem é essa sombra?', elogio: escolher(['Isso! Achou a sombra!', 'Muito bem, detetive!']),
-          prompt: `<div class="kg-big-emoji kg-sombra">${c}</div>`, certa: c, cols: nOutros === 3 ? 2 : 3,
+          prompt: `<div class="kg-holofote"><div class="kg-big-emoji kg-sombra">${c}</div></div>`, certa: c, cols: nOutros === 3 ? 2 : 3,
           opcoes: embaralhar([c, ...sortear(banco, nOutros, [c])]).map(z => ({ id: z, nome: 'Figura', html: `<span class="kg-emoji">${z}</span>` })),
           aoAcertar: (root, dizer) => { const s = root.querySelector('.kg-sombra'); if (s) s.classList.add('revelada'); dizer('Isso! Achou a sombra!'); return 2000; }
         };

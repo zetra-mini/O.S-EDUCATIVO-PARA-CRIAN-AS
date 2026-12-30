@@ -200,6 +200,12 @@
 .kg-seq-q.cheia { border-style: solid; animation: kgBounce 0.6s ease; }
 .kg-sombra { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); transition: filter 0.5s; }
 .kg-sombra.revelada { filter: none; }
+/* A sombra é preta: sem um clarão atrás, ela sumia no fundo escuro */
+.kg-holofote {
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  width: 60vmin; height: 60vmin; width: min(88cqh, 88cqw); height: min(88cqh, 88cqw);
+  background: radial-gradient(circle, #fffbeb 0%, #fde68a 64%, rgba(253, 230, 138, 0) 72%);
+}
 .kg-cena {
   position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden; touch-action: none;
   background: linear-gradient(#7dd3fc 0%, #7dd3fc 62%, #4ade80 62%, #4ade80 100%); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
@@ -478,7 +484,7 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kb-sapo.kb-pula { animation: kbPula 0.35s ease; }
 @keyframes kbPula { 50% { transform: translate(-50%, -120%) scale(1.1); } }
 .kb-dado-area { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; }
-.kb-dado-btn { flex: 1 1 auto; }
+.kb-dado-btn { flex: 1 1 auto; background: #8b5cf6; box-shadow: 0 6px 0 #6d28d9; }
 .kb-dado-btn:disabled { opacity: 0.5; }
 .kb-dado { font-size: 2.2rem; display: inline-block; }
 .kb-dado.kb-gira { animation: kbGiraDado 0.5s ease; }
@@ -508,6 +514,7 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kb-vagao b { color: #fff; font-size: clamp(1.6rem, 7vmin, 2.4rem); font-weight: 900; }
 .kb-vagao.kb-falta { background: #fff; border-style: dashed; border-color: #f59e0b; animation: kbBrilha 1.2s ease infinite; }
 .kb-vagao.kb-falta b { color: #f59e0b; }
+.kb-opcoes { flex: 0 0 auto; grid-auto-rows: 96px; grid-auto-rows: clamp(84px, 14vh, 130px); }
 .kb-opcoes .kb-num { font-size: clamp(2.2rem, 10vmin, 3.2rem); font-weight: 900; }
 
 /* ⭐ Liga-Pontos */
@@ -543,7 +550,7 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-lix { border: 4px solid transparent; border-radius: 22px; background: rgba(255, 255, 255, 0.12); color: #fff; font-family: inherit; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; cursor: pointer; transition: transform 0.15s; }
 .kg-lix .kg-bin { width: clamp(58px, 17vmin, 96px); height: clamp(58px, 17vmin, 96px); font-size: clamp(2rem, 9vmin, 3.2rem); flex: 0 0 auto; }
 .kg-lix .kg-label { font-size: clamp(1rem, 4.4vmin, 1.4rem); line-height: 1.1; }
-.kg-lix .kg-lix-ex { font-size: clamp(0.7rem, 3vmin, 0.95rem); font-weight: 700; opacity: 0.85; line-height: 1.15; }
+.kg-lix .kg-lix-ex { font-size: clamp(1.3rem, 6vmin, 2rem); line-height: 1.15; }
 .kg-lix-grade { overflow: hidden; }
 .kg-lix.kg-lix-on { border-color: #fde047; background: rgba(253, 224, 71, 0.22); transform: scale(1.06); }
 .kg-lix-jogar { flex: 0 0 auto; }
@@ -571,3 +578,23 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .klg-desce-esq .klg-prato:first-child, .klg-desce-dir .klg-prato:last-child { transform: translateY(14px); }
 .klg-pistas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 2rem; margin-bottom: 6px; }
 .klg-pistas span { font-size: 1.05rem; font-weight: 900; color: #0f172a; background: #fde68a; border-radius: 999px; padding: 6px 12px; margin: 2px; }
+
+/* Páginas com setas (Música e Sons dos Bichos): 6 cartões grandes por tela, sem rolar */
+.kg-explore-grid.kg-pagina, .kg-mus-lista.kg-pagina {
+  overflow: hidden; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; padding-bottom: 6px;
+}
+@media (orientation: landscape) {
+  .kg-explore-grid.kg-pagina, .kg-mus-lista.kg-pagina { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+}
+.kg-mus-lista.kg-pagina .kg-mus-card { container-type: size; min-height: 0; justify-content: center; padding: 4px; }
+.kg-mus-lista.kg-pagina .kg-mus-card .kg-emoji { font-size: 3.4rem; font-size: min(52cqh, 60cqw); }
+.kg-mus-lista.kg-pagina .kg-mus-card .kg-label { font-size: 0.95rem; }
+.kg-pager { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.kg-pager[hidden] { display: none; }
+.kg-seta {
+  -webkit-appearance: none; appearance: none; width: 84px; height: 64px; border: none; border-radius: 20px; cursor: pointer;
+  background: #fff; font-size: 2rem; box-shadow: 0 5px 0 #94a3b8;
+}
+.kg-seta:disabled { opacity: 0.3; }
+.kg-pontos i { display: inline-block; width: 14px; height: 14px; margin: 0 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.kg-pontos i.on { background: #facc15; }

@@ -57,6 +57,15 @@ def test_eventos_pais_manager_ciclo_e_limite(tmp_path):
 
         mgr.marcar_lidos()
         assert all(ev["lido"] for ev in mgr.listar_desde(0))
+
+        # "Limpar avisos": somem da lista, a numeração não recomeça e nada volta depois
+        mgr.limpar(ate_id=id2)
+        assert mgr.listar_desde(0) == [] and mgr.listar_desde(id1) == []
+        assert mgr.ultimo_id() == id2
+        mgr.marcar_lidos()
+        assert mgr.listar_desde(0) == []
+        id3 = mgr.registrar("livro_lido", "📖 Historinha", "Leu uma historinha")
+        assert id3 > id2 and [e["id"] for e in mgr.listar_desde(id2)] == [id3]
     finally:
         conn = getattr(getattr(db_tmp, "_local", None), "conn", None)
         if conn is not None:

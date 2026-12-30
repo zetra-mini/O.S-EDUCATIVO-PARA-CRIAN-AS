@@ -3,7 +3,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 JS = (RAIZ / "static" / "mobile" / "kid_jogos_logica.js").read_text(encoding="utf-8")
-MENU = (RAIZ / "static" / "mobile" / "kid_app_shell.js").read_text(encoding="utf-8")
+MENU = (RAIZ / "static" / "mobile" / "jogos_dados.js").read_text(encoding="utf-8")
 HUD = (RAIZ / "templates" / "hud_jarvis.html").read_text(encoding="utf-8")
 
 JOGOS = ["matriz", "balanca", "setas", "turma", "detetive", "onde_mora"]

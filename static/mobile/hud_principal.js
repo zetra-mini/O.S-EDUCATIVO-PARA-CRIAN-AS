@@ -16776,7 +16776,7 @@
           // ex.: "jogos para crianças maiores" só mudava ao reabrir o app)
           const antes = appState.config || {};
           const mudou = k => JSON.stringify(antes[k]) !== JSON.stringify(data.config[k]);
-          const mudouAvancados = mudou('jogos_avancados');
+          const mudouJogos = mudou('jogos_avancados') || mudou('jogos_ocultos');
           const mudouIdioma = mudou('idioma');
           const mudouNome = mudou('child_name');
           appState.config = Object.assign({}, antes, data.config);
@@ -16784,7 +16784,7 @@
           try { cinemaServicosLiberados(); } catch (e) {}
           if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
           if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
-          if (mudouAvancados && window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
+          if (mudouJogos && window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
             window.KidAppShell.atualizarMenus();
           }
           if (data.config.voice_profile && data.config.voice_profile !== antes.voice_profile) {

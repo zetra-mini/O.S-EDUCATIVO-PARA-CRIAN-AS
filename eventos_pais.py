@@ -93,12 +93,13 @@ class EventosPaisManager:
     def listar_desde(self, desde_id: int = 0, limite: int = 30) -> List[Dict[str, Any]]:
         lim = max(1, min(100, int(limite or 30)))
         did = max(0, int(desde_id or 0))
+        # lido = 2: os pais limparam; não volta para a lista
         if did > 0:
             rows = self.db.consultar_todos(
                 """
                 SELECT id, tipo, titulo, mensagem, aba_destino, dados_json, lido, criado_em
                 FROM eventos_pais
-                WHERE id > ?
+                WHERE id > ? AND lido < 2
                 ORDER BY id ASC
                 LIMIT ?;
                 """,
@@ -111,6 +112,7 @@ class EventosPaisManager:
                         """
                         SELECT id, tipo, titulo, mensagem, aba_destino, dados_json, lido, criado_em
                         FROM eventos_pais
+                        WHERE lido < 2
                         ORDER BY id DESC
                         LIMIT ?;
                         """,
@@ -144,9 +146,17 @@ class EventosPaisManager:
 
     def marcar_lidos(self, ate_id: Optional[int] = None) -> bool:
         if ate_id is not None:
-            self.db.executar_escrita("UPDATE eventos_pais SET lido = 1 WHERE id <= ?;", (int(ate_id),))
+            self.db.executar_escrita("UPDATE eventos_pais SET lido = 1 WHERE id <= ? AND lido = 0;", (int(ate_id),))
         else:
             self.db.executar_escrita("UPDATE eventos_pais SET lido = 1 WHERE lido = 0;")
+        return True
+
+    def limpar(self, ate_id: Optional[int] = None) -> bool:
+        """Tira os avisos da lista do Painel. Não apaga a linha: a numeração precisa continuar para o app Nobi Pais."""
+        if ate_id is not None:
+            self.db.executar_escrita("UPDATE eventos_pais SET lido = 2 WHERE id <= ?;", (int(ate_id),))
+        else:
+            self.db.executar_escrita("UPDATE eventos_pais SET lido = 2;")
         return True
 
 

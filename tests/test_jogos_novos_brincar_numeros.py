@@ -13,12 +13,12 @@ def ler(*p):
         return f.read()
 
 
-SHELL = ler("static", "mobile", "kid_app_shell.js")
+MENU = ler("static", "mobile", "jogos_dados.js")
 NOVOS = ler("static", "mobile", "kid_brincar.js")
 
 
 def itens_da_secao(sec):
-    bloco = re.search(r"\{ id: '" + sec + r"'.*?itens: \[(.*?)\] \}", SHELL, re.S).group(1)
+    bloco = re.search(r"\{ id: '" + sec + r"'.*?itens: \[(.*?)\] \}", MENU, re.S).group(1)
     itens = re.findall(r"\{ id: '([a-z_0-9]+)'([^}]*)\}", bloco)
     return [i for i, resto in itens if "avancado: true" not in resto]
 
@@ -39,7 +39,7 @@ class TestPaginasCheias(unittest.TestCase):
                  "trilha_sapo", "lanche_bichos", "trenzinho", "liga_pontos", "memoria_numeros"]
         for j in novos:
             self.assertIn(f"K.registrar('{j}'", NOVOS, j)
-            self.assertIn(f"kid: '{j}'", SHELL, j)
+            self.assertIn(f"kid: '{j}'", MENU, j)
         hud = texto_hud()
         self.assertLess(hud.index("/static/mobile/kid_games_mais.js"), hud.index("/static/mobile/kid_brincar.js"))
         self.assertIn("/static/mobile/kid_brincar.js", ler("static", "sw.js"))
