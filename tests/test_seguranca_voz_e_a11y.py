@@ -74,3 +74,38 @@ def test_landing_perf_a11y_e_personas_mobile():
     assert {"pai_leigo_android", "crianca_4anos_android", "pais_mobile_web_pwa", "revisor_ios_appstore"}.issubset(ids)
     assert (RAIZ / "docs/MOBILE_AGENT_TESTERS.md").is_file()
     assert (RAIZ / "tests_e2e/test_mobile_a11y_perf.py").is_file()
+
+
+def test_20_topicos_ux_404_e_indicar():
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _checar():
+        client = TestClient(run_server.app)
+        r_404_html = await client.get("/pagina-que-nao-existe")
+        assert r_404_html.status_code == 404 and "404" in r_404_html.text and "Nobi" in r_404_html.text
+
+        r_404_api = await client.get("/api/rota-que-nao-existe")
+        assert r_404_api.status_code == 404 and r_404_api.json.get("ok") is False
+
+        r_ind = await client.get("/indicar")
+        assert r_ind.status_code == 200 and "Indique o Nobi Kids" in r_ind.text
+
+    asyncio.run(_checar())
+
+    painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    for token in (
+        "pp-skeleton",
+        "pp-ocupado",
+        "pp-carregando-global",
+        "pp-vazio-box",
+        "ppDebounce",
+        "ppValidarCampo",
+        "ppRenderizarTabela",
+        "abrirBuscaGlobalPais",
+        "adm-apps-filtro-regra",
+        "adm-apps-lote-barra",
+        "abrirIndicacaoPais",
+        "aplicarLoteAppsAdmin",
+    ):
+        assert token in painel, f"Falta {token} em painel_pais.html"

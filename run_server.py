@@ -639,7 +639,7 @@ ROTAS_ENTRADA_PAIS = frozenset({
 # De fora de casa, sem o PIN, só passa o necessário para a tela do PIN aparecer e funcionar.
 LIVRE_DE_FORA_SEM_PIN = frozenset({
     "/pais", "/admin", "/pais/sw.js", "/pais/manifest.json", "/favicon.ico",
-    "/privacidade", "/termos", "/api/nuvem/eco", "/familia", "/familia/",
+    "/privacidade", "/termos", "/indicar", "/api/nuvem/eco", "/familia", "/familia/",
 }) | ROTAS_ENTRADA_PAIS
 # Página dos parentes: cada rota confere o acesso do parente (chave da família) ou o PIN dos pais.
 LIVRE_DE_FORA_PREFIXOS = ("/privacidade/", "/api/familia/p/", "/familia/midia/")
@@ -2921,6 +2921,68 @@ def pagina_termos_route(request: Request):
     import pagina_privacidade
     return Response(body=pagina_privacidade.pagina_html("termos"), status_code=200,
                     headers={"Content-Type": "text/html; charset=utf-8"})
+
+
+@app.route("/indicar")
+def pagina_indicar_route(request: Request):
+    """Página de indicação para compartilhar o Nobi Kids com outras famílias."""
+    html_ind = """<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicar o Nobi Kids para Outras Famílias</title>
+<style>
+body { font-family: system-ui, sans-serif; background: #050914; color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+main { max-width: 520px; width:100%; background:#0f172a; border:1px solid #1e293b; border-radius:20px; padding:24px; text-align:center; }
+h1 { color:#38bdf8; font-size:1.5rem; margin:0 0 10px; }
+p { color:#cbd5e1; line-height:1.5; }
+.caixa { background:#1e293b; border-radius:12px; padding:14px; text-align:left; font-size:0.95rem; margin:16px 0; color:#f8fafc; }
+.botoes { display:flex; flex-direction:column; gap:10px; }
+a.btn, button.btn { display:block; padding:13px 16px; border-radius:12px; border:none; font-weight:700; font-size:1rem; text-decoration:none; cursor:pointer; }
+.btn-prim { background:#10b981; color:#052e16; }
+.btn-sec { background:#1e293b; color:#e2e8f0; }
+</style></head><body><main>
+<h1>💌 Indique o Nobi Kids</h1>
+<p>Ajude outros pais a trocar a briga pelo celular por leitura e missões divertidas — 100% gratuito e sem anúncios.</p>
+<div class="caixa" id="msg-ind">Oi! Estou usando o Nobi Kids aqui em casa: a criança lê uma historinha ou faz uma missão para ganhar tempo de desenho, tudo offline e sem anúncios. Baixe grátis em: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases</div>
+<div class="botoes">
+<a class="btn btn-prim" id="btn-wpp" target="_blank" rel="noopener" href="https://wa.me/?text=Oi!%20Estou%20usando%20o%20Nobi%20Kids%20aqui%20em%20casa:%20leitura%20antes%20do%20desenho%20e%20zero%20an%C3%BAncios.%20Veja%20em%20https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases">📲 Compartilhar no WhatsApp</a>
+<button type="button" class="btn btn-sec" onclick="navigator.clipboard?.writeText(document.getElementById('msg-ind').textContent).then(()=>this.textContent='✅ Convite copiado!')">📋 Copiar mensagem</button>
+<a class="btn btn-sec" href="/pais">⬅️ Voltar ao Painel dos Pais</a>
+</div>
+</main></body></html>"""
+    return Response(body=html_ind, status_code=200, headers={"Content-Type": "text/html; charset=utf-8"})
+
+
+@app.errorhandler(404)
+def pagina_nao_encontrada_404(request: Request):
+    """Página 404 amigável para o navegador e JSON limpo para chamadas de API."""
+    caminho = str(getattr(request, "path", "") or "")
+    if caminho.startswith("/api/"):
+        return json_response({"ok": False, "erro": "Rota não encontrada."}, status_code=404)
+    html_404 = """<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada — Nobi Kids</title>
+<style>
+body { font-family: system-ui, sans-serif; background: #050914; color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
+main { max-width: 460px; width:100%; background:#0f172a; border:1px solid #1e293b; border-radius:20px; padding:28px 22px; }
+h1 { font-size:3rem; margin:0; color:#38bdf8; }
+h2 { font-size:1.25rem; margin:8px 0 10px; }
+p { color:#94a3b8; line-height:1.5; margin-bottom:20px; }
+.botoes { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+a { padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none; }
+.prim { background:#38bdf8; color:#082f49; }
+.sec { background:#1e293b; color:#e2e8f0; }
+</style></head><body><main>
+<h1>404</h1>
+<h2>Ops! Este caminho não existe no Nobi</h2>
+<p>O endereço que você tentou abrir pode ter mudado ou foi digitado errado.</p>
+<div class="botoes">
+<a class="prim" href="/">🏠 Ir para o Início</a>
+<a class="sec" href="/pais">👨‍👩‍👧 Painel dos Pais</a>
+</div>
+</main></body></html>"""
+    return Response(body=html_404, status_code=404, headers={"Content-Type": "text/html; charset=utf-8"})
 
 
 @app.route("/api/admin/apagar_tudo", methods=["POST"])
