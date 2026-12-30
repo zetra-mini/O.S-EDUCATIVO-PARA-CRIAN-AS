@@ -86,9 +86,11 @@ DEFAULT_CONFIG = {
     "leitura_fora_do_horario": True,
     "leitura_livros_max": 3,
     "leitura_sessoes_max_dia": 3,
-    # Jogos que exigem reflexo rápido ou raciocínio avançado (Xadrez, Continhas, Naves, Blocos, Voar).
+    # Jogos que exigem reflexo rápido ou raciocínio avançado (Continhas, Naves, Blocos, Voar).
     # Desligado: a criança pequena não vê esses jogos no celular. Os pais podem ligar no painel.
     "jogos_avancados": False,
+    # Jogos que os pais guardaram (ids do menu em static/mobile/jogos_dados.js): não aparecem para a criança
+    "jogos_ocultos": [],
     # Aparência escolhida pelos pais (vale para menino e menina)
     "mascote": "robo",  # 'robo', 'gato', 'dino', 'unicornio'
     "tema_cor": "azul",  # 'azul', 'rosa', 'roxo', 'verde'

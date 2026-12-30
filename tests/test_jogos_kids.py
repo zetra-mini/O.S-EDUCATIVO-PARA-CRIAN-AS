@@ -46,10 +46,10 @@ class TestJogosClassicosKids(unittest.TestCase):
         self.assertEqual(posicoes, sorted(posicoes))
 
     def test_jogos_ligados_no_app(self):
-        shell = ler("static", "mobile", "kid_app_shell.js")
+        menu = ler("static", "mobile", "jogos_dados.js")
         for kid in ("historias", "higiene", "relogio", "dinos", "corrida"):
             self.assertIn(f"K.registrar('{kid}'", self.js)
-            self.assertIn(f"kid: '{kid}'", shell)
+            self.assertIn(f"kid: '{kid}'", menu)
 
     def test_historias_evita_clique_ao_arrastar_e_voltar_fecha_modal(self):
         shell = ler("static", "mobile", "kid_app_shell.js")
@@ -216,8 +216,8 @@ class TestMissoesNumerosLoja(unittest.TestCase):
         mais = ler("static", "mobile", "kid_games_mais.js")
         for jogo in ("balao_num", "cesta", "ordem"):
             self.assertIn(f"K.registrar('{jogo}'", mais)
-        shell = ler("static", "mobile", "kid_app_shell.js")
-        bloco = shell[shell.index("id: 'numeros', nome"):shell.index("id: 'descobrir'")]
+        menu = ler("static", "mobile", "jogos_dados.js")
+        bloco = menu[menu.index("id: 'numeros', nome"):menu.index("id: 'descobrir'")]
         for kid in ("contar", "balao_num", "cesta", "ordem", "xadrez"):
             self.assertIn(f"kid: '{kid}'", bloco)
         self.assertNotIn("kid: 'mais_menos'", bloco)

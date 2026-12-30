@@ -96,9 +96,13 @@ def _api(base, caminho, corpo):
         return json.loads(r.read().decode("utf-8") or "{}")
 
 
+PIN_DOS_PAIS = "4827"  # criado no primeiro uso (test_01); sozinho, um teste ainda encontra o de fábrica
+
+
 def _entrar_painel(pg):
     if pg.locator("#gate-pin-input").is_visible():
-        pg.fill("#gate-pin-input", "1234")
+        criado = pg.evaluate("fetch('/api/admin/pin/status').then(r => r.json()).then(d => d.has_custom_pin)")
+        pg.fill("#gate-pin-input", PIN_DOS_PAIS if criado else "1234")
         pg.click("#btn-gate-entrar")
         pg.wait_for_timeout(1800)
 
@@ -117,8 +121,25 @@ def test_01_primeiro_uso_boas_vindas(servidor, navegador):
     pg.click(".bv-seguir")
     pg.click('.bv-op[data-v="5"]')
     pg.click(".bv-seguir")
+
+    # os adultos criam o PIN: 1234 não serve e os dois precisam ser iguais
+    def digitar(numeros):
+        for d in numeros:
+            pg.click(f'.bv-tecla[data-t="{d}"]')
+        pg.wait_for_timeout(500)
+
+    digitar("1234")
+    assert "1234" in pg.inner_text(".bv-pin-aviso")
+    digitar(PIN_DOS_PAIS)
+    digitar("9999")
+    assert pg.inner_text(".bv-pin-aviso").strip(), "PINs diferentes precisam avisar"
+    digitar(PIN_DOS_PAIS)
+    digitar(PIN_DOS_PAIS)
     pg.wait_for_timeout(1500)
     assert not pg.is_visible("#lumi-boas-vindas")
+    status = json.loads(urllib.request.urlopen(servidor + "/api/admin/pin/status").read())
+    assert status["has_custom_pin"] is True
+    assert not any(c["name"] == "admin_token" for c in pg.context.cookies()), "o aparelho da criança não vira dos pais"
     cfg = json.loads(urllib.request.urlopen(servidor + "/api/state").read())["config"]
     assert (cfg["child_name"], cfg["child_age"], cfg["mascote"], cfg["tema_cor"], cfg["boas_vindas_ok"]) == ("Teste", 5, "gato", "rosa", True)
     assert pg.erros == []
@@ -721,3 +742,76 @@ def test_22_backup_exportar_e_importar_pelo_painel(servidor, navegador):
     pg.wait_for_selector("#adm-backup-status:has-text('Dados importados')", timeout=8000)
     assert pg.erros == [], pg.erros[:5]
     pg.close()
+
+
+JOGOS_DA_SECAO = """() => { const nomes = []; for (;;) {
+    nomes.push(...[...document.querySelectorAll('#kid-cat-list .kid-act-card')].map(b => b.getAttribute('aria-label')));
+    const mais = document.querySelector('.kid-pager-btn[aria-label="Mais jogos"]');
+    if (!mais || mais.disabled) return nomes; mais.click(); } }"""
+
+
+def test_23_pais_guardam_jogos_e_a_crianca_nao_ve(servidor, navegador):
+    _api(servidor, "/api/config", {"jogos_ocultos": []})
+    pp = _pagina(navegador, servidor + "/pais", largura=390, altura=844)
+    _entrar_painel(pp)
+    pp.evaluate("PainelApp.irParaAba('midia'); PainelApp.abrirTela('jogos')")
+    chip = '.pp-jogo[data-jogo="kid_trenzinho"]'
+    pp.wait_for_selector(chip, state="visible")
+    assert pp.get_attribute(chip, "aria-pressed") == "true"
+    pp.click(chip)
+    pp.wait_for_timeout(800)
+    assert pp.get_attribute(chip, "aria-pressed") == "false"
+    estado = json.loads(urllib.request.urlopen(servidor + "/api/state").read())["config"]
+    assert estado["jogos_ocultos"] == ["kid_trenzinho"]
+    assert pp.erros == [], pp.erros[:3]
+    pp.close()
+
+    # guarda uma seção inteira também: ela some do menu
+    descobrir = ["kid_bichos", "kid_bicho_som", "dinossauros", "solar", "clima", "reciclagem"]
+    _api(servidor, "/api/config", {"jogos_ocultos": ["kid_trenzinho"] + descobrir})
+    pg = _pagina(navegador, servidor + "/")
+    pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
+    pg.evaluate("window.__falas = []; window.speak = t => window.__falas.push(t)")
+    pg.click('.kid-tab[data-tab="jogos"]')
+    pg.wait_for_timeout(500)
+    assert not pg.is_visible('.kid-cat-tile[data-cat="descobrir"]')
+    pg.click('.kid-cat-tile[data-cat="numeros"]')
+    pg.wait_for_timeout(500)
+    nomes = pg.evaluate(JOGOS_DA_SECAO)
+    assert "Contar" in nomes and "Trenzinho" not in nomes, nomes
+    pg.evaluate("window.__falas = []; acionarJogoMenu('kid_trenzinho')")
+    pg.wait_for_timeout(500)
+    assert not pg.is_visible("#activity-modal.open")
+    assert any("guardado" in f for f in pg.evaluate("window.__falas")), pg.evaluate("window.__falas")
+    assert pg.erros == [], pg.erros[:3]
+    pg.close()
+    _api(servidor, "/api/config", {"jogos_ocultos": []})
+
+
+def test_24_avisos_do_painel_somem(servidor, navegador):
+    """Recado aberto: o aviso tem ✕ e não volta. Abrir os Alertas tira a bolinha; "Limpar avisos" esvazia."""
+    pp = _pagina(navegador, servidor + "/pais", largura=390, altura=844)
+    _entrar_painel(pp)
+    mid = _api(servidor, "/api/admin/mensagem/enviar", {"remetente": "Vovó", "tipo": "texto", "texto": "Oi!"})["id"]
+    _api(servidor, "/api/mensagens/marcar_aberta", {"id": mid})
+    pp.evaluate("carregarEstadoGeral(true)")
+    pp.wait_for_selector("#status-recado-assistido", state="visible")
+    pp.click("#status-recado-assistido .pp-fechar")
+    pp.evaluate("carregarEstadoGeral(true)")
+    pp.wait_for_timeout(800)
+    assert not pp.is_visible("#status-recado-assistido")
+
+    _api(servidor, "/api/eventos/registrar_local", {"tipo": "TESTE", "titulo": "Aviso de teste", "mensagem": "Só um teste"})
+    pp.evaluate("consultarEventosUniversalPais(true)")
+    pp.wait_for_selector("#alert-bell-badge", state="visible")
+    pp.click("#btn-central-alertas")
+    pp.wait_for_selector("#central-alertas-lista .pp-alerta", state="visible")
+    pp.wait_for_selector("#alert-bell-badge", state="hidden")
+    pp.click("#btn-limpar-alertas")
+    pp.wait_for_selector("#central-alertas-lista .pp-vazio", state="visible")
+    assert not pp.is_visible("#btn-limpar-alertas")
+    pp.evaluate("consultarEventosUniversalPais(true)")
+    pp.wait_for_timeout(800)
+    assert pp.locator("#central-alertas-lista .pp-alerta").count() == 0
+    assert pp.erros == [], pp.erros[:3]
+    pp.close()

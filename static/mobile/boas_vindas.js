@@ -1,6 +1,7 @@
 /**
  * TELA DE BOAS-VINDAS (primeiro uso do Nobi Kids)
- * Idioma -> personagem -> cor -> nome -> idade. Salva em /api/boas-vindas (fica no Painel dos Pais).
+ * Idioma -> personagem -> cor -> nome -> idade -> PIN dos adultos (só no próprio aparelho e enquanto
+ * vale o de fábrica). Salva em /api/boas-vindas (fica no Painel dos Pais).
  * Abre sozinha quando o servidor diz config.boas_vindas_ok === false (hud_principal.js > loadState).
  * Depois de feita, só os pais mudam essas escolhas (Painel > Criança e Nobi).
  */
@@ -21,7 +22,9 @@
     { c: 'roxo', cor: '#7c3aed', n: 'Roxo' }, { c: 'verde', cor: '#059669', n: 'Verde' }
   ];
 
-  var escolha = { idioma: 'pt', mascote: 'robo', tema_cor: 'azul', nome: '', idade: 0 };
+  var escolha = { idioma: 'pt', mascote: 'robo', tema_cor: 'azul', nome: '', idade: 0, pin: '' };
+  var pedirPin = false; // o servidor diz: é o aparelho da criança e o PIN ainda é o de fábrica
+  var pin = { primeiro: '', digitado: '', aviso: '' };
   var raiz = null;
   var aberto = false;
 
@@ -45,7 +48,7 @@
       '<div class="bv-caixa">' +
         '<div class="bv-topo">' +
           (podeVoltar ? '<button type="button" class="bv-voltar" aria-label="' + esc(T('Voltar')) + '">⬅</button>' : '<span></span>') +
-          '<div class="bv-pontos">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= passo ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+          '<div class="bv-pontos">' + passos().map(function (_, i) { return '<i class="' + (i < passo ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
           '<span></span>' +
         '</div>' +
         '<div class="bv-mascote">' + (MASCOTES.filter(function (m) { return m.c === escolha.mascote; })[0] || MASCOTES[0]).e + '</div>' +
@@ -53,7 +56,7 @@
         '<div class="bv-corpo">' + corpo + '</div>' +
       '</div>';
     var v = raiz.querySelector('.bv-voltar');
-    if (v) v.onclick = function () { bip(523); passos[passo - 2](); };
+    if (v) v.onclick = function () { bip(523); passos()[passo - 2](); };
   }
 
   function passoIdioma() {
@@ -118,15 +121,69 @@
     var idades = [2, 3, 4, 5, 6, 7, 8, 9, 10];
     tela(5, 'Quantos anos você tem?', '<div class="bv-grade bv-idades">' + idades.map(function (i) {
       return '<button type="button" class="bv-op bv-idade' + (escolha.idade === i ? ' sel' : '') + '" data-v="' + i + '"><span class="bv-num">' + i + '</span></button>';
-    }).join('') + '</div><button type="button" class="bv-seguir bv-fim">' + esc(T('Começar!')) + ' 🚀</button>', true);
+    }).join('') + '</div><button type="button" class="bv-seguir' + (pedirPin ? '' : ' bv-fim') + '">' +
+      esc(T(pedirPin ? 'Continuar' : 'Começar!')) + (pedirPin ? ' ➜' : ' 🚀') + '</button>', true);
     falar('Quantos anos você tem?');
     raiz.querySelectorAll('.bv-op').forEach(function (b) {
       b.onclick = function () { bip(659); escolha.idade = +b.getAttribute('data-v'); passoIdade(); };
     });
-    raiz.querySelector('.bv-seguir').onclick = concluir;
+    raiz.querySelector('.bv-seguir').onclick = pedirPin ? function () {
+      bip(784);
+      pin = { primeiro: '', digitado: '', aviso: '' };
+      falar('Agora é a vez dos adultos!');
+      passoPin();
+    } : concluir;
   }
 
-  var passos = [passoIdioma, passoMascote, passoCor, passoNome, passoIdade];
+  // Os adultos criam o PIN deles: digitam e repetem. Sem isto valeria o 1234, que todo mundo conhece.
+  function passoPin() {
+    tela(6, pin.primeiro ? 'Repitam o PIN' : 'Adultos: criem um PIN',
+      '<div class="bv-dica">' + esc(T('4 números que a criança não saiba. Anotem: é o que abre o Painel dos Pais.')) + '</div>' +
+      '<div class="bv-pin">' + [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < pin.digitado.length ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="bv-pin-aviso" role="alert">' + (pin.aviso ? esc(T(pin.aviso)) : '') + '</div>' +
+      '<div class="bv-teclas" data-no-i18n>' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(function (t) {
+        return t ? '<button type="button" class="bv-tecla" data-t="' + t + '">' + t + '</button>' : '<span></span>';
+      }).join('') + '</div>', true);
+    raiz.querySelector('.bv-caixa').classList.add('bv-do-pin');
+    raiz.querySelectorAll('.bv-tecla').forEach(function (b) {
+      b.onclick = function () { bip(587); teclaDoPin(b.getAttribute('data-t')); };
+    });
+  }
+
+  function teclaDoPin(t) {
+    if (pin.digitado.length >= 4) return;
+    pin.aviso = '';
+    if (t === '⌫') pin.digitado = pin.digitado.slice(0, -1);
+    else pin.digitado += t;
+    passoPin();
+    if (pin.digitado.length === 4) setTimeout(conferirPin, 250); // dá tempo de ver a 4ª bolinha
+  }
+
+  function conferirPin() {
+    if (!raiz || pin.digitado.length !== 4) return;
+    var feito = pin.digitado;
+    pin.digitado = '';
+    if (!pin.primeiro) {
+      if (feito === '1234') pin.aviso = '1234 todo mundo conhece. Escolham outro.';
+      else pin.primeiro = feito;
+      passoPin();
+      return;
+    }
+    if (feito !== pin.primeiro) {
+      pin.primeiro = '';
+      pin.aviso = 'Os números não foram iguais. Criem de novo.';
+      bip(330);
+      passoPin();
+      return;
+    }
+    escolha.pin = feito;
+    concluir();
+  }
+
+  function passos() {
+    var lista = [passoIdioma, passoMascote, passoCor, passoNome, passoIdade];
+    return pedirPin ? lista.concat(passoPin) : lista;
+  }
 
   function concluir() {
     var btn = raiz.querySelector('.bv-seguir');
@@ -135,7 +192,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nome: escolha.nome, idade: escolha.idade, idioma: escolha.idioma,
-        mascote: escolha.mascote, tema_cor: escolha.tema_cor })
+        mascote: escolha.mascote, tema_cor: escolha.tema_cor, pin: pedirPin ? escolha.pin : undefined })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok) throw new Error((d && d.erro) || 'erro');
       try { localStorage.setItem('child_name', escolha.nome); } catch (e) {}
@@ -147,6 +204,7 @@
     }).catch(function () {
       if (btn) btn.disabled = false;
       bip(330);
+      if (pedirPin && raiz) { pin = { primeiro: '', digitado: '', aviso: 'Não deu para salvar. Tentem de novo.' }; passoPin(); }
     });
   }
 
@@ -163,6 +221,7 @@
       escolha.mascote = cfg.mascote || escolha.mascote;
       escolha.tema_cor = cfg.tema_cor || escolha.tema_cor;
       escolha.idioma = (global.LumiIdioma && global.LumiIdioma.atual()) || 'pt';
+      pedirPin = !!cfg.pedir_pin;
     } catch (e) {}
     passoIdioma();
   }

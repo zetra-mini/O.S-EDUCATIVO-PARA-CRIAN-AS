@@ -16,10 +16,17 @@ name: Compilar Pacotes e Releases do Nobi Kids OS
 permissions:
   contents: write
 
+# Publicações em fila (uma de cada vez); em Pull Request, o push novo cancela o build antigo
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'publicar' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-packages:
     name: Compilar Pacotes (.deb, .tar.gz, .zip, .apk, .app, pkg)
     runs-on: ubuntu-latest
+    outputs:
+      publicar: ${{ steps.publicar.outputs.publicar }}
 
     steps:
       - name: Clonar Repositório
@@ -298,12 +305,21 @@ jobs:
             pkg
             pkg.sh
 
-      - name: Publicar GitHub Release Oficial (Tag v* ou Branch main)
+      # Uma versão publicada nunca é sobrescrita por outro commit
+      - name: Conferir se a versão ainda pode ser publicada
+        id: publicar
         if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/pode_publicar.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar GitHub Release Oficial (Tag v* ou Branch main)
+        if: steps.publicar.outputs.publicar == 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: "Nobi Kids OS v${{ env.VERSION }}"
           tag_name: ${{ env.TAG_NAME }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           make_latest: true
           files: |
@@ -370,11 +386,12 @@ jobs:
           compilar_ipa "deploy/ios_kids_app" "LumiKids.xcodeproj" "LumiKids" "lumi-kids-${VERSION}-ios.ipa"
 
       - name: Anexar IPAs na GitHub Release Oficial
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && needs.build-packages.outputs.publicar == 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: "Nobi Kids OS v${{ env.VERSION }}"
           tag_name: ${{ env.TAG_NAME }}
+          target_commitish: ${{ github.sha }}
           files: |
             lumi-pais-*-ios.ipa
             lumi-kids-*-ios.ipa

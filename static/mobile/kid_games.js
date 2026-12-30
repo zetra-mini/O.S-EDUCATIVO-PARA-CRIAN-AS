@@ -337,6 +337,27 @@
     });
   }
 
+  // Páginas com setas grandes, para quem ainda não lê: cartões grandes e nada de rolar a tela
+  function paginar(caixa, pager, itens, porPagina, htmlDe, aoTocar) {
+    const total = Math.max(1, Math.ceil(itens.length / porPagina));
+    let pagina = 0;
+    pager.innerHTML = '<button type="button" class="kg-seta" data-d="-1" aria-label="Página anterior">⬅️</button>' +
+      '<span class="kg-pontos"></span><button type="button" class="kg-seta" data-d="1" aria-label="Próxima página">➡️</button>';
+    const [antes, depois] = pager.querySelectorAll('.kg-seta');
+    function mostrar(n) {
+      pagina = Math.max(0, Math.min(total - 1, n));
+      const daqui = itens.slice(pagina * porPagina, (pagina + 1) * porPagina);
+      caixa.innerHTML = daqui.map(htmlDe).join('');
+      Array.from(caixa.children).forEach((el, i) => el.addEventListener('click', () => aoTocar(daqui[i], el)));
+      pager.querySelector('.kg-pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === pagina ? 'on' : ''}"></i>`).join('');
+      antes.disabled = pagina === 0;
+      depois.disabled = pagina === total - 1;
+      pager.hidden = total < 2;
+    }
+    [antes, depois].forEach(b => b.addEventListener('click', () => { tom(b === depois ? 784 : 523, 60); mostrar(pagina + Number(b.dataset.d)); }));
+    mostrar(0);
+  }
+
   // ======================================================================
   // OS JOGOS
   // ======================================================================
@@ -501,23 +522,22 @@
     chamar('pushModalScreen', '🦁 Sons dos Bichos', (body) => {
       body.innerHTML = `
         <div class="kg-root kg-explore" data-s="${minhaSessao}">
-          <div class="kg-explore-grid">
-            ${BICHOS.map(b => `<button type="button" class="kg-explore-card" data-id="${b.id}" aria-label="${b.nome}"><span class="kg-emoji">${b.emoji}</span><span class="kg-label">${b.nome}</span></button>`).join('')}
-          </div>
+          <div class="kg-explore-grid kg-pagina"></div>
+          <div class="kg-pager"></div>
         </div>`;
       falar('Toque num bichinho para ouvir o som dele!');
-      body.querySelectorAll('.kg-explore-card').forEach(card => card.addEventListener('click', () => {
-        const b = BICHOS.find(x => x.id === card.dataset.id);
-        if (!b) return;
-        body.querySelectorAll('.kg-explore-card.tocando').forEach(c => c.classList.remove('tocando'));
-        card.classList.add('tocando');
-        chamar('pararTodosAudiosESpeech');
-        tocarSom(somBicho(b.id), () => {
-          if (minhaSessao !== sessao) return;
-          card.classList.remove('tocando');
-          falar(`${b.art === 'a' ? 'A' : 'O'} ${b.nome.toLowerCase()}!`);
+      paginar(body.querySelector('.kg-explore-grid'), body.querySelector('.kg-pager'), BICHOS, 6,
+        b => `<button type="button" class="kg-explore-card" data-id="${b.id}" aria-label="${b.nome}"><span class="kg-emoji">${b.emoji}</span><span class="kg-label">${b.nome}</span></button>`,
+        (b, card) => {
+          body.querySelectorAll('.kg-explore-card.tocando').forEach(c => c.classList.remove('tocando'));
+          card.classList.add('tocando');
+          chamar('pararTodosAudiosESpeech');
+          tocarSom(somBicho(b.id), () => {
+            if (minhaSessao !== sessao) return;
+            card.classList.remove('tocando');
+            falar(`${b.art === 'a' ? 'A' : 'O'} ${b.nome.toLowerCase()}!`);
+          });
         });
-      }));
     }, true, () => { if (minhaSessao === sessao) { sessao++; pararSom(); } });
   };
 
@@ -551,6 +571,6 @@
       encerrar: s => { if (s === sessao) { sessao++; pararSom(); } }
     },
     motor: { lerFase, salvarFase, abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
-             recompensar, nomeCrianca, tocarSom, pararSom, chamar }
+             recompensar, nomeCrianca, tocarSom, pararSom, chamar, paginar }
   };
 })();

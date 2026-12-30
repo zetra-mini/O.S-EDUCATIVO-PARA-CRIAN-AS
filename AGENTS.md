@@ -11,5 +11,7 @@ Resumo obrigatório:
 4. **Rode os testes** antes de propor a mudança:
    - `python3 construir.py` (roda `tests/`)
    - `python -m pytest -q tests_e2e` (navegador; precisa de `playwright`)
-5. **Versão**: `python3 construir.py versao X.Y.Z` (nunca edite `?v=` à mão).
+5. **Versão**: `python3 construir.py versao X.Y.Z` (nunca edite `?v=` à mão). Versão publicada não é sobrescrita:
+   toda mudança que precisa chegar aos celulares vai para o `main` com número novo. Com um número já publicado,
+   o GitHub compila, avisa e **não publica** (`scripts/pode_publicar.py`).
 6. Responda e escreva textos para a família em **português do Brasil**.

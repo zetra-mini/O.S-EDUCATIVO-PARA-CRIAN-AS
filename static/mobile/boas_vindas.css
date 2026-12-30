@@ -41,3 +41,17 @@
 }
 #lumi-boas-vindas .bv-seguir:disabled { opacity: 0.6; }
 #lumi-boas-vindas .bv-fim { background: #16a34a; box-shadow: 0 6px 0 #166534; }
+
+/* PIN dos adultos: sem o bichinho grande, para o teclado caber em celular pequeno */
+#lumi-boas-vindas .bv-do-pin .bv-mascote { display: none; }
+#lumi-boas-vindas .bv-do-pin .bv-dica { max-width: 340px; }
+#lumi-boas-vindas .bv-pin { margin: 14px 0 4px; }
+#lumi-boas-vindas .bv-pin i { display: inline-block; width: 22px; height: 22px; margin: 0 8px; border-radius: 50%; border: 3px solid #fff; }
+#lumi-boas-vindas .bv-pin i.on { background: #facc15; border-color: #facc15; }
+#lumi-boas-vindas .bv-pin-aviso { min-height: 1.4em; margin: 4px 0; color: #fde68a; font-weight: 800; }
+#lumi-boas-vindas .bv-teclas { width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#lumi-boas-vindas .bv-tecla {
+  height: 64px; border: none; border-radius: 18px; background: #fff; color: #0f172a;
+  font-size: 1.8rem; font-weight: 900; box-shadow: 0 5px 0 #94a3b8; cursor: pointer;
+}
+#lumi-boas-vindas .bv-tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }

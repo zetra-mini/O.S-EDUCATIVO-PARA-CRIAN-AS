@@ -458,7 +458,6 @@ Como usar esta tela|How to use this screen|Cómo usar esta pantalla
 Instale como aplicativo: ganha um ícone na tela do celular e avisos.|Install it as an app: you get an icon on your phone and notifications.|Instálalo como aplicación: tendrás un icono en el teléfono y avisos.
 Compras na loja, recados, tentativas de abrir as Configurações e fim do tempo aparecem aqui.|Shop purchases, messages, attempts to open Settings and time running out show up here.|Las compras de la tienda, los mensajes, los intentos de abrir Ajustes y el fin del tiempo aparecen aquí.
 🔔 Receber avisos|🔔 Get notifications|🔔 Recibir avisos
-✔ Marcar como lidos|✔ Mark as read|✔ Marcar como leídos
 Nenhum alerta por enquanto.|No alerts for now.|Ningún aviso por ahora.
 📲 Instalar no celular|📲 Install on the phone|📲 Instalar en el teléfono
 No iPhone ou iPad (Safari)|On iPhone or iPad (Safari)|En iPhone o iPad (Safari)
@@ -720,7 +719,7 @@ Só abrem com o PIN de vocês|Only open with your PIN|Solo se abren con su PIN
 🎮 Jogos|🎮 Games|🎮 Juegos
 Como usar: 🎮 Jogos|How to use: 🎮 Games|Cómo usar: 🎮 Juegos
 🎮 Jogos para crianças maiores|🎮 Games for older children|🎮 Juegos para niños mayores
-Xadrez, Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.|Chess, Sums, Spaceships, Blocks and Fly. When off, they don't show up.|Ajedrez, Cuentitas, Naves, Bloques y Volar. Apagado, no aparecen.
+Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.|Sums, Spaceships, Blocks and Fly. When off, they don't show up.|Cuentitas, Naves, Bloques y Volar. Apagado, no aparecen.
 📚 Coleções da estante|📚 Shelf collections|📚 Colecciones del estante
 Como usar: 📚 Coleções da estante|How to use: 📚 Shelf collections|Cómo usar: 📚 Colecciones del estante
 Desligue as coleções que a criança não deve ver.|Turn off the collections the child shouldn't see.|Apaguen las colecciones que el niño no debe ver.
@@ -1077,3 +1076,32 @@ Acessibilidade|Accessibility|Accesibilidad
 Fechar aviso|Close notice|Cerrar aviso
 Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).|Current data on this device will be replaced by the file (a backup copy is saved).|Los datos actuales de este aparato se cambiarán por los del archivo (se guarda una copia).
 Recados que não vêm: {n0}. O que foi dito neles fica só no aparelho antigo.|Messages not included: {n0}. What was said in them stays only on the old device.|Mensajes que no vienen: {n0}. Lo que se dijo en ellos queda solo en el aparato anterior.
+# ---- PIN dos adultos no primeiro uso e aviso no Painel (6.21.1) ----
+Adultos: criem um PIN|Grown-ups: create a PIN|Adultos: creen un PIN
+Repitam o PIN|Type the PIN again|Repitan el PIN
+{n0} números que a criança não saiba. Anotem: é o que abre o Painel dos Pais.|{n0} numbers your child doesn't know. Write them down: they open the Parents' Panel.|{n0} números que el niño no sepa. Anótenlos: abren el Panel de Padres.
+{n0} todo mundo conhece. Escolham outro.|Everyone knows {n0}. Choose another one.|{n0} lo conoce todo el mundo. Elijan otro.
+Os números não foram iguais. Criem de novo.|The numbers didn't match. Start again.|Los números no coincidieron. Créenlo de nuevo.
+Não deu para salvar. Tentem de novo.|Couldn't save. Try again.|No se pudo guardar. Inténtenlo de nuevo.
+Agora é a vez dos adultos!|Now it's the grown-ups' turn!|¡Ahora es el turno de los adultos!
+🔑 O PIN ainda é o de fábrica ({n0}), que qualquer pessoa conhece.|🔑 The PIN is still the factory one ({n0}), which anyone knows.|🔑 El PIN sigue siendo el de fábrica ({n0}), que cualquiera conoce.
+Criar o PIN de vocês|Create your PIN|Crear su PIN
+# ---- Jogos que aparecem (Painel) e jogo guardado (6.21.1) ----
+Toquem num jogo para guardar ou devolver. Os apagados não aparecem para a criança.|Tap a game to put it away or bring it back. The faded ones don't show up for your child.|Toquen un juego para guardarlo o devolverlo. Los apagados no le aparecen al niño.
+Quais aparecem para a criança|Which ones your child sees|Cuáles ve el niño
+Todos aparecem|All showing|Aparecen todos
+{n0} jogo guardado|{n0} game put away|{n0} juego guardado
+{n0} jogos guardados|{n0} games put away|{n0} juegos guardados
+Toquem num jogo para guardar ou devolver.|Tap a game to put it away or bring it back.|Toquen un juego para guardarlo o devolverlo.
+Ligue "crianças maiores" quando a criança crescer.|Turn on "older children" when your child grows.|Activen "niños mayores" cuando el niño crezca.
+Os jogos guardados somem do app da criança e a voz também não abre. Menos jogos de cada vez ajudam a escolher.|Put-away games disappear from your child's app and voice won't open them either. Fewer games at a time make choosing easier.|Los juegos guardados desaparecen de la app del niño y la voz tampoco los abre. Menos juegos a la vez ayudan a elegir.
+Esse jogo está guardado agora. Vamos brincar de outro?|That game is put away for now. Shall we play another one?|Ese juego está guardado ahora. ¿Jugamos a otro?
+Onde Mora?|Where does it live?|¿Dónde vive?
+# ---- Versão nova no Painel (6.21.1) ----
+Saiu o Nobi {n0}. Para instalar, abram este Painel no celular da criança.|Nobi {n0} is out. To install it, open this Panel on your child's phone.|Salió Nobi {n0}. Para instalarlo, abran este Panel en el celular del niño.
+Saiu o Nobi {n0}. Baixem e abram o arquivo para instalar por cima.|Nobi {n0} is out. Download it and open the file to install over the old one.|Salió Nobi {n0}. Descárguenlo y abran el archivo para instalarlo encima.
+⬇️ Baixar|⬇️ Download|⬇️ Descargar
+# ---- Avisos que somem (6.21.1) ----
+🗑️ Limpar avisos|🗑️ Clear notices|🗑️ Borrar avisos
+🗑️ Avisos limpos.|🗑️ Notices cleared.|🗑️ Avisos borrados.
+⚠️ Não consegui limpar. Confira a conexão.|⚠️ Couldn't clear. Check the connection.|⚠️ No pude borrar. Revisen la conexión.

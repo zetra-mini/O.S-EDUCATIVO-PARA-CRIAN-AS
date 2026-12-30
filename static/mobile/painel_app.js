@@ -49,15 +49,15 @@
         { titulo: 'Regras', telas: [
           { t: 'desenhos', ico: '🎬', cor: 'azul', texto: 'Horário e minutos por dia' },
           { t: 'apps', ico: '📱', cor: 'verde', texto: 'Quais a criança pode usar' },
-          { t: 'brilho_celular', ico: '🔆', cor: 'ouro', texto: 'De 5% a 100%, no celular inteiro' }
+          { t: 'brilho_celular', ico: '🔆', cor: 'ouro', texto: 'De 5% a 100%, no celular inteiro' },
+          { t: 'jogos', ico: '🎮', cor: 'roxo', texto: 'Quais aparecem para a criança' }
         ] },
         { titulo: 'Proteção do celular', telas: [
           { t: 'trava', ico: '🔐', cor: 'vermelho', texto: 'Só abrem com o PIN de vocês' },
           { t: 'anuncios', ico: '🛡️', cor: 'roxo', texto: 'No celular inteiro, inclusive nos jogos' }
         ] }
       ],
-      editores: ['app_editor'],
-      fim: ['jogos']
+      editores: ['app_editor']
     },
     livros: {
       listas: [{ telas: [{ t: 'estante', ico: '📖', cor: 'azul', texto: 'Tudo o que ela tem para ler' }] }],
@@ -299,7 +299,8 @@
     ico.textContent = info.ico;
     if (info.cor) ico.classList.add(info.cor);
     b.querySelector('b').textContent = semEmoji((GUIA.CARTOES[info.t] || {}).t);
-    b.querySelector('.pp-linha-txt span').textContent = resumos[info.t] || info.texto || '';
+    b.dataset.texto = info.texto || '';
+    b.querySelector('.pp-linha-txt span').textContent = resumos[info.t] || b.dataset.texto;
     b.addEventListener('click', () => abrirTela(info.t));
     linhas[info.t] = b;
     return b;
@@ -365,7 +366,7 @@
   function resumo(chave, texto) {
     resumos[chave] = texto;
     const l = linhas[chave];
-    if (l) l.querySelector('.pp-linha-txt span').textContent = texto || '';
+    if (l) l.querySelector('.pp-linha-txt span').textContent = texto || l.dataset.texto || '';
   }
   // Bolinha com número na barra de baixo
   function conta(aba, quantos) {

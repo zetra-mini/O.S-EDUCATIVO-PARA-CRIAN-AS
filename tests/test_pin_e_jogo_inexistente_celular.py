@@ -49,8 +49,8 @@ def test_cinco_toques_sempre_pedem_o_pin():
 
 # ---------------- Jogo que não existe ----------------
 
-def _ids_do_menu(shell):
-    bloco = shell.split("const CATEGORIAS = [", 1)[1].split("const AVANCADOS", 1)[0]
+def _ids_do_menu():
+    bloco = ler(RAIZ / "static/mobile/jogos_dados.js").split("window.NOBI_CATEGORIAS = [", 1)[1]
     return set(re.findall(r"\{ id: '([a-z0-9_]+)'", bloco))
 
 
@@ -59,7 +59,7 @@ def test_funcoes_da_tela_do_pc_passam_pelo_menu_de_4_anos():
     bloco = shell.split("const TELAS_DO_PC = {", 1)[1].split("};", 1)[0]
     mapa = dict(re.findall(r"(\w+): (null|'[a-z0-9_]+')", bloco))
     assert mapa.get("openGamesMenuModal") == "null"  # menu do PC -> página Jogos do celular
-    ids = _ids_do_menu(shell)
+    ids = _ids_do_menu()
     for fn, alvo in mapa.items():
         if alvo != "null":
             assert alvo.strip("'") in ids, f"{fn} aponta para {alvo}, que não está no menu"

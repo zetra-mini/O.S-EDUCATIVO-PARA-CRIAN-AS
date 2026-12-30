@@ -423,7 +423,7 @@
               ${nums.map((x, i) => `<span class="kb-vagao${i === falta ? ' kb-falta' : ''}"><b>${i === falta ? '?' : x}</b></span>`).join('')}
             </div>
           </div>
-          <div class="kg-options kb-opcoes">${opcoes.map(x => `<button type="button" class="kg-option kb-num" data-n="${x}">${x}</button>`).join('')}</div>`;
+          <div class="kg-options kb-opcoes" style="--cols:${opcoes.length}">${opcoes.map(x => `<button type="button" class="kg-opt kb-num" data-n="${x}">${x}</button>`).join('')}</div>`;
         avancar(root, r, RODADAS);
         root.querySelectorAll('.kb-num').forEach(b => b.addEventListener('click', () => {
           const n = Number(b.dataset.n);

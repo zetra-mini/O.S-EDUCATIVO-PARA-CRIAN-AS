@@ -93,6 +93,7 @@ from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 import pedidos_desenho
 import denuncias_ia
 import backup_dados
+import versao_nova
 import planos_assinatura
 
 logger = logging.getLogger("lumi.servidor")
@@ -211,6 +212,13 @@ def _tem_senha_rede_exclusiva() -> bool:
 
 def _exige_senha_rede() -> bool:
     return bool(brain.config.get("require_network_password", True))
+
+
+def _ids_de_jogos(valor) -> list:
+    """Jogos guardados pelos pais: só ids no formato do menu, sem repetir."""
+    if not isinstance(valor, list):
+        return []
+    return list(dict.fromkeys(v for v in valor if isinstance(v, str) and re.fullmatch(r"[a-z0-9_]{1,40}", v)))[:100]
 
 
 def _pin_de_fabrica() -> bool:
@@ -1231,6 +1239,7 @@ def api_state(request: Request):
                 "leitura_hoje": media_mgr.resumo_leitura(),
                 "leitura_sessoes_max_dia": int(brain.config.get("leitura_sessoes_max_dia", 3) if brain.config.get("leitura_sessoes_max_dia") is not None else 3),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
+                "jogos_ocultos": _ids_de_jogos(brain.config.get("jogos_ocultos")),
                 "mascote": brain.config.get("mascote", "robo") if brain.config.get("mascote") in MASCOTES else "robo",
                 "tema_cor": brain.config.get("tema_cor", "azul") if brain.config.get("tema_cor") in TEMAS_COR else "azul",
                 "voice_enabled": brain.config.get("voice_enabled", True),
@@ -1247,6 +1256,9 @@ def api_state(request: Request):
                 "idioma": normalizar_idioma(brain.config.get("idioma", "pt")),
                 "child_age": int(brain.config.get("child_age") or 0),
                 "boas_vindas_ok": bool(brain.config.get("boas_vindas_ok", True)),
+                # Primeiro uso no próprio aparelho com o PIN de fábrica: a tela inicial pede para os adultos criarem um
+                "pedir_pin": (not brain.config.get("boas_vindas_ok", True)) and not tem_pin_exclusivo
+                             and _requisicao_local_confiavel(request),
             },
             "greeting": f"Olá, {brain.name}! Eu sou Nobi! Seu companheiro de aventuras está pronto para brincar!",
             "local_ip": local_ip,
@@ -2529,6 +2541,16 @@ def api_boas_vindas(request: Request):
         idade = max(0, min(12, int(data.get("idade") or 0)))
     except (TypeError, ValueError):
         idade = 0
+    pin_novo = str(data.get("pin") or "").strip()
+    if pin_novo:
+        if not re.fullmatch(r"[0-9]{4,8}", pin_novo) or pin_novo == "1234":
+            return json_response({"ok": False, "erro": "O PIN precisa ter de 4 a 8 números e não pode ser 1234."}, status_code=400)
+        # Só o próprio aparelho cria o PIN por aqui, e só enquanto vale o de fábrica: nunca troca um que já existe.
+        # Não entrega sessão de pais: este aparelho é o da criança.
+        if not _pin_de_fabrica() or not _requisicao_local_confiavel(request):
+            return json_response({"ok": False, "erro": "Crie o PIN pelo Painel dos Pais."}, status_code=403)
+        brain.config["parental_pin"] = pin_novo
+        sincronizar_quota_epoca("update_parental_pin", 3)
     brain.config["child_name"] = nome
     brain.config["child_age"] = idade
     brain.config["idioma"] = normalizar_idioma(data.get("idioma"))
@@ -2642,6 +2664,7 @@ def api_config(request: Request):
         "leitura_sessao_minutos",
         "leitura_sessoes_max_dia",
         "jogos_avancados",
+        "jogos_ocultos",
         "mascote",
         "tema_cor",
         "netflix_url",
@@ -2658,6 +2681,8 @@ def api_config(request: Request):
     ):
         if key in data:
             brain.config[key] = data[key]
+
+    brain.config["jogos_ocultos"] = _ids_de_jogos(brain.config.get("jogos_ocultos"))
 
     # Mascote e cor só aceitam as opções conhecidas
     if brain.config.get("mascote") not in MASCOTES:
@@ -2889,6 +2914,21 @@ def _versao_app() -> str:
             return f.read().strip()
     except Exception:
         return ""
+
+
+@app.route("/api/admin/atualizacao", methods=["GET"])
+def api_admin_atualizacao(request: Request):
+    """Painel dos Pais: há versão nova publicada? Só afirma quando sabe (com o APK pronto, no celular)."""
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    atual = _versao_app()
+    ultima = versao_nova.ultima_publicada()
+    if not ultima:
+        return json_response({"ok": False, "atual": atual})
+    android = os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1"
+    nova = versao_nova.mais_nova(ultima["versao"], atual) and bool(ultima["apk"] or not android)
+    return json_response({"ok": True, "atual": atual, "android": android, "nova": ultima["versao"] if nova else "",
+                          "url": (ultima["apk"] if android else versao_nova.PAGINA) if nova else ""})
 
 
 @app.route("/api/admin/backup/exportar", methods=["GET"])
@@ -3578,6 +3618,15 @@ def api_admin_eventos_ler(request: Request):
     data = request.json or {}
     ate_id = data.get("ate_id")
     eventos_mgr.marcar_lidos(ate_id=int(ate_id) if ate_id is not None else None)
+    return json_response({"ok": True})
+
+
+@app.route("/api/admin/eventos/limpar", methods=["POST"])
+def api_admin_eventos_limpar(request: Request):
+    if not esta_autenticado_admin(request):
+        return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
+    ate_id = (request.json or {}).get("ate_id")
+    eventos_mgr.limpar(ate_id=int(ate_id) if ate_id is not None else None)
     return json_response({"ok": True})
 
 
