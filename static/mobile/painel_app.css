@@ -483,8 +483,8 @@ html.pp-app .pp-lote-barra { bottom: calc(var(--pp-rodape) + 10px); }
 html.pp-app .pp-carregando-barra { top: calc(var(--pp-barra) + var(--pp-topo-seguro)); }
 html.pp-app.pp-rolou .pp-carregando-barra { top: calc(50px + var(--pp-topo-seguro)); }
 
-/* Aviso de instalar como aplicativo */
-html.pp-app .pwa-install-banner { flex-flow: row wrap; margin: 4px auto 12px auto; width: calc(100% - 32px); max-width: 688px; padding: 14px 16px; background: rgba(56, 189, 248, 0.14); border: none; border-radius: 20px; }
+/* Aviso de instalar como aplicativo (margin-top 0 evita colapsar com a margem do header ao encolher) */
+html.pp-app .pwa-install-banner { flex-flow: row wrap; margin: 0 auto 12px auto; width: calc(100% - 32px); max-width: 688px; padding: 14px 16px; background: rgba(56, 189, 248, 0.14); border: none; border-radius: 20px; }
 html.pp-app.pp-em-tela .pwa-install-banner, html.pp-app.pp-em-mais .pwa-install-banner, html.pp-app.pp-em-alertas .pwa-install-banner, html.pp-app.pp-fora-do-inicio .pwa-install-banner { display: none !important; }
 
 /* ===== Celular deitado: a barra de baixo vira uma coluna na esquerda ===== */
