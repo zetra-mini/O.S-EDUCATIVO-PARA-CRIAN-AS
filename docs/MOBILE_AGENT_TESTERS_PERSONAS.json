@@ -1,0 +1,55 @@
+[
+  {
+    "id": "pai_leigo_android",
+    "name": "Carlos (Pai de primeira viagem)",
+    "age": 34,
+    "platform": "android",
+    "device": "Android 14 Phone (360x800)",
+    "app_package": "br.com.nobikids.app",
+    "goal": "Concluir o assistente inicial de permissões (ou escolher Pular e configurar depois), abrir o Painel dos Pais e liberar +15 minutos de desenho.",
+    "traits": [
+      "Nunca ativou Serviço de Acessibilidade antes",
+      "Lê rápido e procura botões grandes e claros",
+      "Usa toque e botão Voltar quando fica em dúvida"
+    ]
+  },
+  {
+    "id": "crianca_4anos_android",
+    "name": "Pedro (Criança 4 anos)",
+    "age": 4,
+    "platform": "android",
+    "device": "Android Phone 4GB RAM",
+    "app_package": "br.com.nobikids.app",
+    "goal": "Tocar no microfone para falar com o Nobi, tentar abrir o YouTube Kids sem ter tempo liberado, ouvir uma historinha até o final sem pular páginas e tentar sair pelos botões recentes.",
+    "traits": [
+      "Ainda não sabe ler frases longas",
+      "Toca várias vezes seguido nos desenhos coloridos",
+      "Testa sair para configurações ou apps recentes quando bloqueado"
+    ]
+  },
+  {
+    "id": "pais_mobile_web_pwa",
+    "name": "Marina (Mãe no iPhone/PWA)",
+    "age": 31,
+    "platform": "web",
+    "device": "iPhone Safari / Mobile 390x844",
+    "goal": "Acessar o Painel dos Pais pelo celular, conferir livros lidos, pausar a tela da criança, alterar o modelo local de IA compatível com a RAM e verificar Política de Privacidade e Termos.",
+    "traits": [
+      "Usa apenas uma mão no celular",
+      "Espera layout sem rolagem lateral e retorno visual imediato"
+    ]
+  },
+  {
+    "id": "revisor_ios_appstore",
+    "name": "App Review Tester",
+    "age": 29,
+    "platform": "ios",
+    "device": "iPad & iPhone Simulator",
+    "app_package": "br.com.nobikids.pais",
+    "goal": "Testar o app sem dispositivo infantil físico usando o Modo Demonstração, checar responsividade no iPad, conferir Política de Privacidade, Termos de Uso e acionar Apagar Dados e Redefinir App.",
+    "traits": [
+      "Não configura rede local nem pareamento avançado",
+      "Valida App Review Guidelines (14 critérios)"
+    ]
+  }
+]

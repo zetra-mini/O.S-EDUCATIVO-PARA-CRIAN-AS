@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.8"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.9"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -679,7 +679,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.8" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.9" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -1967,18 +1967,18 @@
       <!-- Mantido oculto apenas para compatibilidade interna de pontes antigas -->
       <div style="display:none;" aria-hidden="true">
         <div id="adm-play-billing-box">
-          <button type="button" id="btn-play-vitalicio" onclick="assinarPlayBillingPais('lumi_pais_pro_vitalicio')"></button>
+          <button type="button" id="btn-play-vitalicio" aria-label="Plano Vitalício" onclick="assinarPlayBillingPais('lumi_pais_pro_vitalicio')"></button>
           <div id="adm-play-vitalicio-ok"></div>
           <div id="adm-play-assinaturas-titulo"></div>
           <div id="adm-play-assinaturas">
-            <button type="button" id="btn-play-mensal" onclick="assinarPlayBillingPais('lumi_pais_pro_mensal')"></button>
-            <button type="button" id="btn-play-anual" onclick="assinarPlayBillingPais('lumi_pais_pro_anual')"></button>
+            <button type="button" id="btn-play-mensal" aria-label="Plano Mensal" onclick="assinarPlayBillingPais('lumi_pais_pro_mensal')"></button>
+            <button type="button" id="btn-play-anual" aria-label="Plano Anual" onclick="assinarPlayBillingPais('lumi_pais_pro_anual')"></button>
           </div>
-          <button type="button" id="btn-play-gerenciar" onclick="gerenciarPlayBillingPais()"></button>
+          <button type="button" id="btn-play-gerenciar" aria-label="Gerenciar assinatura" onclick="gerenciarPlayBillingPais()"></button>
         </div>
-        <button type="button" id="btn-iniciar-trial-pro" onclick="iniciarTrialProAdmin()"></button>
-        <input type="text" id="adm-licenca-codigo" />
-        <button type="button" onclick="ativarLicencaProAdmin()"></button>
+        <button type="button" id="btn-iniciar-trial-pro" aria-label="Iniciar avaliação" onclick="iniciarTrialProAdmin()"></button>
+        <input type="text" id="adm-licenca-codigo" aria-label="Código da licença" />
+        <button type="button" aria-label="Ativar licença" onclick="ativarLicencaProAdmin()"></button>
       </div>
       <div class="pp-dica" id="adm-plano-status"></div>
     </div>
@@ -2095,7 +2095,7 @@
       return new Promise(responder => {
         const f = document.createElement('div');
         f.className = 'pp-folha';
-        f.innerHTML = '<div class="pp-folha-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="pp-botoes pp-coluna"><button type="button" class="btn"></button><button type="button" class="btn"></button></div></div>';
+        f.innerHTML = '<div class="pp-folha-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="pp-botoes pp-coluna"><button type="button" class="btn" aria-label="Confirmar"></button><button type="button" class="btn" aria-label="Cancelar"></button></div></div>';
         f.querySelector('h2').textContent = titulo;
         if (texto) f.querySelector('p').textContent = texto; else f.querySelector('p').remove();
         const botoes = f.querySelector('.pp-botoes');
@@ -5968,7 +5968,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.8") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.9") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6162,6 +6162,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.8"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.9"></script>
 </body>
 </html>

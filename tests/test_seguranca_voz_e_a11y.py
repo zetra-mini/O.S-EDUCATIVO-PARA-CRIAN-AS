@@ -1,0 +1,76 @@
+"""Testa as 5 melhorias aplicadas: segurança WebView/HTTP, VAD/voz infantil PT-BR, SEO/perf landing, a11y e personas."""
+import asyncio
+import json
+import re
+import struct
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+def test_seguranca_headers_limites_e_webview():
+    from microdot.test_client import TestClient
+    import run_server
+
+    async def _checar():
+        client = TestClient(run_server.app)
+        r = await client.get("/api/state")
+        hdrs = {k.lower(): v for k, v in r.headers.items()}
+        assert hdrs.get("x-content-type-options") == "nosniff"
+        assert "strict-origin" in (hdrs.get("referrer-policy") or "")
+
+        # Limite de logs protegido contra DoS por parâmetro abusivo (cap <= 500)
+        r_logs = await client.get("/api/admin/logs?limite=999999")
+        assert r_logs.status_code in (200, 401)
+        if r_logs.status_code == 200:
+            assert len(r_logs.json.get("logs", [])) <= 500
+
+    asyncio.run(_checar())
+
+    main_java = (
+        RAIZ / "deploy/android_app/app/src/main/java/br/com/jarviskids/os/MainActivity.java"
+    ).read_text(encoding="utf-8")
+    assert "setAllowContentAccess(false);" in main_java
+    assert "setAllowFileAccessFromFileURLs(false);" in main_java
+    assert "setAllowUniversalAccessFromFileURLs(false);" in main_java
+
+
+def test_vad_energia_e_limpeza_fala_infantil_ptbr():
+    import escuta_jarvis as ej
+
+    silencio = struct.pack("<8h", *([0] * 8))
+    fala = struct.pack("<8h", *([3000, -3000] * 4))
+    assert ej.avaliar_energia_pcm16(silencio)["tem_fala"] is False
+    assert ej.avaliar_energia_pcm16(fala)["tem_fala"] is True
+
+    # Filtra alucinações comuns do Whisper/ASR em silêncio
+    assert ej.normalizar_fala_infantil_ptbr("Obrigado por assistir.") == ""
+    assert ej.normalizar_fala_infantil_ptbr("Legendas por comunidade") == ""
+
+    # Normaliza pronúncias infantis de 'Nobi' e repetições
+    assert ej.normalizar_fala_infantil_ptbr("Oi nobe tudo bem") == "Oi Nobi tudo bem"
+    assert ej.normalizar_fala_infantil_ptbr("olá novi me conta uma história") == "olá Nobi me conta uma história"
+    assert ej.normalizar_fala_infantil_ptbr("Nobi Nobi o que é lua") == "Nobi o que é lua"
+
+
+def test_landing_perf_a11y_e_personas_mobile():
+    idx = (RAIZ / "deploy/site_oficial/index.html").read_text(encoding="utf-8")
+    assert 'rel="preload" as="style"' in idx
+    assert 'name="apple-mobile-web-app-title" content="Nobi Kids"' in idx
+    assert 'loading="lazy"' in idx
+
+    # Garante zero tag malformada e nenhum botão sem label acessível no painel
+    painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+    assert "<buttontype=" not in painel
+    for m in re.finditer(r"<button\b([^>]*)>(.*?)</button>", painel, re.S):
+        attrs, inner = m.group(1), m.group(2)
+        clean_inner = re.sub(r"<[^>]+>", "", inner).strip()
+        if not clean_inner:
+            assert "aria-label=" in attrs or "title=" in attrs
+
+    # Personas mobile-agent-testers válidas
+    personas = json.loads((RAIZ / "docs/MOBILE_AGENT_TESTERS_PERSONAS.json").read_text(encoding="utf-8"))
+    ids = {p["id"] for p in personas}
+    assert {"pai_leigo_android", "crianca_4anos_android", "pais_mobile_web_pwa", "revisor_ios_appstore"}.issubset(ids)
+    assert (RAIZ / "docs/MOBILE_AGENT_TESTERS.md").is_file()
+    assert (RAIZ / "tests_e2e/test_mobile_a11y_perf.py").is_file()

@@ -966,8 +966,10 @@ def _comprimir_gzip(corpo: bytes) -> bytes:
 
 @app.after_request
 def _gzip_para_outros_aparelhos(request: Request, response: Response):
-    """No próprio aparelho não compensa gastar CPU; de outro aparelho, 1 MB vira ~200 KB."""
+    """Aplica cabeçalhos básicos de segurança e comprime resposta gzip para outro aparelho."""
     try:
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         caminho = str(getattr(request, "path", "") or "")
         if caminho in ("/admin", "/pais") or caminho.startswith("/api/admin/") or caminho.startswith("/api/sync/"):
             response.headers.pop("Access-Control-Allow-Origin", None)
@@ -2365,7 +2367,8 @@ def api_ask(request: Request):
         except Exception:
             falha_ignorada()
     topic = (data.get("topic") or "").strip()
-    question = (data.get("question") or data.get("message") or "").strip()
+    import escuta_jarvis
+    question = escuta_jarvis.normalizar_fala_infantil_ptbr(data.get("question") or data.get("message") or "")
     if topic and not question:
         res = brain.ask_topic_detailed(topic)
         return json_response(res)

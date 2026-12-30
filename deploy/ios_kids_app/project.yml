@@ -16,7 +16,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.nobikids.app
         PRODUCT_NAME: "Nobi Kids"
-        MARKETING_VERSION: "6.21.8"
-        CURRENT_PROJECT_VERSION: "62108"
+        MARKETING_VERSION: "6.21.9"
+        CURRENT_PROJECT_VERSION: "62109"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"

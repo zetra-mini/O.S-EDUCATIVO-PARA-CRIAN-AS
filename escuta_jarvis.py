@@ -159,3 +159,58 @@ def obter_audio_tts_em_cache(texto: str, profile_key: str = "jarvis_antonio") ->
                     falha_ignorada()
     return None
 
+
+# ==============================================================================
+# VAD LEVE & LIMPEZA DE FALA INFANTIL PT-BR (INSPIRADO EM WHISPERX)
+# ==============================================================================
+_ALUCINACOES_ASR_RE = None
+_SAUDACAO_NOBI_RE = None
+
+
+def avaliar_energia_pcm16(pcm_bytes: bytes, limiar_rms: int = 450) -> dict:
+    """VAD ultraleve sem dependências pesadas: mede energia RMS de áudio PCM16."""
+    import math
+    import struct
+
+    if not pcm_bytes or len(pcm_bytes) < 2:
+        return {"tem_fala": False, "rms": 0.0}
+    n_amostras = len(pcm_bytes) // 2
+    amostras = struct.unpack_from(f"{n_amostras}h", pcm_bytes)
+    soma_quadrados = sum(x * x for x in amostras)
+    rms = round(math.sqrt(soma_quadrados / n_amostras), 1)
+    return {"tem_fala": rms >= limiar_rms, "rms": rms}
+
+
+def normalizar_fala_infantil_ptbr(texto: str) -> str:
+    """Remove alucinações comuns de silêncio no ASR e normaliza pronúncias infantis de 'Nobi'."""
+    import re
+
+    global _ALUCINACOES_ASR_RE, _SAUDACAO_NOBI_RE
+    if _ALUCINACOES_ASR_RE is None:
+        _ALUCINACOES_ASR_RE = re.compile(
+            r"^\s*(?:"
+            r"obrigad[oa]\s+por\s+assistir[.!?\s]*"
+            r"|legendas?\s+(?:por|de|em)\b.*"
+            r"|inscreva-?se\b.*"
+            r"|subtitles?\s+by\b.*"
+            r"|am[ée]m[.!\s]*"
+            r"|m[úu]sica[.!\s]*"
+            r")\s*$",
+            re.IGNORECASE,
+        )
+    if _SAUDACAO_NOBI_RE is None:
+        _SAUDACAO_NOBI_RE = re.compile(
+            r"\b(oi|ol[áa]|ei|ok|bom\s+dia|boa\s+tarde|boa\s+noite)\s+(?:nobe|nob|novi|nove|lobi|mobi|nube)\b",
+            re.IGNORECASE,
+        )
+
+    limpo = " ".join((texto or "").strip().split())
+    if not limpo or _ALUCINACOES_ASR_RE.match(limpo):
+        return ""
+
+    # Corrige desvios fonéticos comuns de crianças pequenas chamando o Nobi
+    limpo = _SAUDACAO_NOBI_RE.sub(r"\1 Nobi", limpo)
+    # Remove eco imediato ("Nobi Nobi" -> "Nobi", "oi oi" -> "oi")
+    limpo = re.sub(r"\b(nobi|oi|ol[áa])\s+\1\b", r"\1", limpo, flags=re.IGNORECASE)
+    return limpo.strip()
+

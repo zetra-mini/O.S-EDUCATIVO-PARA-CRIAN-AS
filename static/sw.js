@@ -1,5 +1,5 @@
 // Service Worker Oficial do Nobi Kids OS - Suporte 100% Offline e PWA
-const CACHE_NAME = 'jarvis-kids-os-v6.21.8';
+const CACHE_NAME = 'jarvis-kids-os-v6.21.9';
 const ASSETS_TO_CACHE = [
   '/',
   '/pais',

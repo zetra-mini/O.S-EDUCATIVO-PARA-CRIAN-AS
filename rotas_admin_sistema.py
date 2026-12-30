@@ -70,7 +70,7 @@ def registrar_rotas(rs):
         if not rs.esta_autenticado_admin(request):
             return rs.json_response({"logs": [], "total": 0, "erro": "Acesso não autorizado."}, status_code=401)
         try:
-            limite = int(request.args.get("limite", 100))
+            limite = max(1, min(500, int(request.args.get("limite", 100))))
             nivel = request.args.get("nivel", None)
             busca = request.args.get("busca", None)
             logs = rs.obter_logs(limite=limite, nivel=nivel, busca=busca)
