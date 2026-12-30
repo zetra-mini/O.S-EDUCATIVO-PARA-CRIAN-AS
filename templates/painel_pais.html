@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.4"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.5"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -671,8 +671,7 @@
     .pp-menu-op.pp-perigo { color:#fca5a5; }
     .gate-logo { width:76px; height:76px; border-radius:20px; margin:0 auto; display:block; }
     .gate-conta { background:rgba(56,189,248,0.12); color:#e0f2fe; border-radius:14px; padding:12px; font-size:1.2rem; font-weight:900; }
-    .gate-rodape { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:0.86rem; color:#94a3b8; }
-    .gate-rodape a { font-weight:700; text-decoration:none; padding:8px 0; }
+    .gate-rodape { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; font-size:0.86rem; color:#94a3b8; }
     .pp-folha { position:fixed; top:0; left:0; right:0; bottom:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,0.8); }
     .pp-folha-card { width:100%; max-width:440px; max-height:88vh; overflow-y:auto; background:#0f172a; border:1px solid #334155; border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:14px; color:#e2e8f0; }
     .pp-folha-card h2 { font-size:1.2rem; line-height:1.3; color:#fff; }
@@ -680,13 +679,14 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.4" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.5" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
   <div id="parental-gate-modal" style="display:flex;">
     <div class="gate-card">
-      <img class="gate-logo" src="/static/icons/pais-icon-192.png" alt="" />
+      <!-- sem o servidor (Painel Offline do APK) o desenho vem da cópia que vai dentro do app -->
+      <img class="gate-logo" src="/static/icons/pais-icon-192.png" alt="" onerror="this.onerror=null; this.src='pais-icon-192.png';" />
       <h2 style="color:#fff; font-size:1.4rem; font-weight:900;">Painel dos Pais</h2>
       <p class="pp-dica" id="gate-pergunta-texto">Só para adultos. Responda a conta ou digite o PIN dos pais:</p>
       <div id="gate-aes-badge" class="pp-selo ok" style="display:none;">🔒 Conexão protegida</div>
@@ -699,7 +699,6 @@
       <div class="pp-aviso ruim" id="gate-erro" role="alert" style="display:none;"></div>
       <button type="button" id="btn-gate-entrar" class="btn btn-primary" onclick="validarGatePIN()">Entrar</button>
       <div class="gate-rodape">
-        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()">◀ Voltar para Nobi</a>
         <span id="gate-pin-dica">PIN de fábrica: 1234</span>
       </div>
     </div>
@@ -2280,14 +2279,12 @@
       _dispositivoAlvo = disp;
       const ehAndroid = disp === 'android';
       document.body.classList.toggle('modo-dispositivo-android', ehAndroid);
-      const linkVoltar = document.getElementById('gate-link-voltar-jarvis');
       const ehAppPaisSeparado = Boolean(
         info.acesso_via_rede ||
         window.JarvisPaisBridge ||
         (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais) ||
         window.navigator.standalone === true
       );
-      if (linkVoltar) linkVoltar.style.display = ehAppPaisSeparado ? 'none' : '';
       _painelSeparado = ehAppPaisSeparado;
       const txtSair = document.querySelector('#pp-item-sair .pp-linha-txt span');
       if (txtSair) txtSair.textContent = ehAppPaisSeparado ? 'Tranca e pede o PIN de novo' : 'Volta para a tela da criança';
@@ -2301,6 +2298,13 @@
       inp.placeholder = campo;
       inp.setAttribute('inputmode', teclado);
       document.getElementById('gate-pin-dica').textContent = dica;
+    }
+
+    // No app do Nobi o Android sabe, mesmo sem o servidor, se os pais criaram um PIN (PinLocal.java)
+    function pinDosPaisNoAndroid() {
+      const os = window.AndroidOS;
+      return ['', 'localhost', '127.0.0.1'].includes(location.hostname)
+        && !!os && typeof os.temPinDosPais === 'function' && os.temPinDosPais();
     }
 
     async function prepararGateRedeAes256() {
@@ -2320,7 +2324,6 @@
           textosDoPortao(info.pede_senha
             ? { texto: 'Digite o PIN dos pais ou a senha de outros aparelhos.', campo: 'PIN ou senha', teclado: 'text' }
             : { texto: 'Digite o PIN dos pais.', campo: 'PIN dos pais' });
-          mostrarEl('gate-link-voltar-jarvis', false);
           _painelSeparado = true;
           return;
         }
@@ -2338,7 +2341,10 @@
         } else {
           textosDoPortao({ texto: 'Só para adultos. Responda a conta ou digite o PIN dos pais:', conta: true, campo: 'Resposta ou PIN', dica: 'PIN de fábrica: 1234' });
         }
-      } catch (e) {}
+      } catch (e) {
+        // Sem o servidor: com PIN criado pelos pais a conta não vale, então a tela pede só o PIN
+        if (pinDosPaisNoAndroid()) textosDoPortao({ texto: 'Digite o PIN dos pais.', campo: 'PIN dos pais' });
+      }
     }
 
     // ---- Ativação em 1 toque do Pais PRO (site de compra → ?licenca=LUMI2-... ou app Nobi Pais) ----
@@ -2655,14 +2661,19 @@
         const meta = _syncMetaRede || _ultimoSyncInfo;
         const temPinExclusivo = Boolean((adminConfig && adminConfig.has_custom_pin) || (meta && meta.tem_senha_rede_exclusiva) || (meta && meta.acesso_via_rede));
         const noProprioAparelho = ['', 'localhost', '127.0.0.1'].includes(location.hostname);
-        if (noProprioAparelho && !temPinExclusivo && ['56', '72', '42', '64', '54', '48', '35', '32', '1234'].includes(val)) {
+        // PIN criado pelos pais: só ele abre (a mesma regra do servidor). Sem PIN criado, como antes.
+        const pinNoAndroid = pinDosPaisNoAndroid();
+        const liberado = pinNoAndroid
+          ? window.AndroidOS.conferirPinDosPais(val)
+          : noProprioAparelho && !temPinExclusivo && ['56', '72', '42', '64', '54', '48', '35', '32', '1234'].includes(val);
+        if (liberado) {
           sincronizarQuotaSessaoPainel('gate_offline_fallback', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
           showToast('🔓 Painel liberado.');
         } else {
-          erroNoPortao('Não deu para conferir. Veja a conexão e tente de novo.');
+          erroNoPortao(pinNoAndroid ? 'Senha ou PIN incorreto.' : 'Não deu para conferir. Veja a conexão e tente de novo.');
         }
       } finally {
         if (btnEntrar) { btnEntrar.disabled = false; btnEntrar.textContent = 'Entrar'; }
@@ -5892,7 +5903,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.4") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.5") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6086,6 +6097,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.4"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.5"></script>
 </body>
 </html>

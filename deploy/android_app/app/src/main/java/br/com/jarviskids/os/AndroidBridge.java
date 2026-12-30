@@ -1217,6 +1217,19 @@ public class AndroidBridge implements SensorEventListener {
         });
     }
 
+    /** Painel sem o servidor: os pais criaram um PIN? (o servidor grava o resumo dele em pin_local.dat) */
+    @JavascriptInterface
+    public boolean temPinDosPais() {
+        return new java.io.File(activity.getFilesDir(), "jarvis_data/pin_local.dat").isFile();
+    }
+
+    /** Painel sem o servidor: confere o PIN dos pais com a mesma conta da tela de bloqueio. */
+    @JavascriptInterface
+    public boolean conferirPinDosPais(String pin) {
+        return PinLocal.confere(new java.io.File(activity.getFilesDir(), "jarvis_data/pin_local.dat"),
+                pin == null ? "" : pin.trim());
+    }
+
     @JavascriptInterface
     public void liberarManutencaoPais(int minutos) {
         int m = Math.max(0, Math.min(60, minutos));
