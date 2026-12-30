@@ -150,13 +150,15 @@
     });
   }
 
+  var _pinTimer = null;
   function teclaDoPin(t) {
-    if (pin.digitado.length >= 4) return;
+    if (t !== '⌫' && pin.digitado.length >= 4) return;
+    clearTimeout(_pinTimer);
     pin.aviso = '';
     if (t === '⌫') pin.digitado = pin.digitado.slice(0, -1);
     else pin.digitado += t;
     passoPin();
-    if (pin.digitado.length === 4) setTimeout(conferirPin, 250); // dá tempo de ver a 4ª bolinha
+    if (pin.digitado.length === 4) _pinTimer = setTimeout(conferirPin, 250); // dá tempo de ver a 4ª bolinha
   }
 
   function conferirPin() {
@@ -227,6 +229,7 @@
   }
 
   function fechar() {
+    clearTimeout(_pinTimer);
     aberto = false;
     if (raiz && raiz.parentNode) raiz.parentNode.removeChild(raiz);
     raiz = null;

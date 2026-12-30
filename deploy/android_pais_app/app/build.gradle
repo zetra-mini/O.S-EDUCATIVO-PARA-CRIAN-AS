@@ -14,7 +14,7 @@ android {
         applicationId "br.com.nobikids.pais"
         minSdk 24
         targetSdk 36
-        versionCode 62101
+        versionCode 62102
         versionName resolvedVersionName
     }
 

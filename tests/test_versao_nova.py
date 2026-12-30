@@ -68,3 +68,13 @@ def test_rota_do_painel(monkeypatch):
     assert asyncio.run(pedir())["nova"] == ""
     _github(monkeypatch, erro=True)
     assert asyncio.run(pedir()) == {"ok": False, "atual": "6.21.1"}
+
+
+def test_relogio_voltando_nao_usa_cache_velho(monkeypatch):
+    from pathlib import Path
+    chamadas = _github(monkeypatch)
+    assert vn.ultima_publicada(agora=2000)["versao"] == "9.0.0"
+    assert vn.ultima_publicada(agora=1000)["versao"] == "9.0.0" and len(chamadas) == 2
+    painel = (Path(__file__).resolve().parent.parent / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+    dom = painel[painel.index("DOMContentLoaded"):painel.index("let currentAdminProvider")]
+    assert "conferirVersaoNova()" not in dom

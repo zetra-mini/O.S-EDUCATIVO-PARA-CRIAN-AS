@@ -31,7 +31,7 @@ def ultima_publicada(agora: Optional[float] = None) -> Optional[dict]:
     """{'versao': 'x.y.z', 'apk': endereço do APK da criança ou ''}, ou None quando não dá para saber."""
     agora = time.time() if agora is None else agora
     validade = VALIDADE_OK if _cache["dados"] else VALIDADE_ERRO
-    if _cache["quando"] and agora - _cache["quando"] < validade:
+    if _cache["quando"] and 0 <= agora - _cache["quando"] < validade:
         return _cache["dados"]
     dados = None
     try:

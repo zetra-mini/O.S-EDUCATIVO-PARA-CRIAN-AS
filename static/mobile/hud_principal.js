@@ -941,9 +941,27 @@
       }, true);
     }
 
+    const _MAPA_JOGO_KID = { letras: 'kid_letras', contar: 'kid_contar', formas: 'kid_formas', animais: 'kid_bichos' };
+    function _jogoGuardadoDesktop(jogoId) {
+      const oc = (appState && appState.config && Array.isArray(appState.config.jogos_ocultos))
+        ? appState.config.jogos_ocultos : [];
+      if (!oc.length) return false;
+      return oc.includes(jogoId) || !!(_MAPA_JOGO_KID[jogoId] && oc.includes(_MAPA_JOGO_KID[jogoId]));
+    }
+    function _jogosVisiveisDesktop() {
+      const oc = (appState && appState.config && Array.isArray(appState.config.jogos_ocultos))
+        ? appState.config.jogos_ocultos : [];
+      return oc.length ? JOGOS_KATALOGO.filter(j => !_jogoGuardadoDesktop(j.id)) : JOGOS_KATALOGO;
+    }
+
     function renderGamesMenuBody(body) {
       // ZERO chamadas de speak() aqui dentro: mudar de página ou clicar em "Voltar" nunca repete a fala!
-      const jogosPagina = JOGOS_KATALOGO.filter(j => j.pagina === paginaJogosModalAtual);
+      const visiveis = _jogosVisiveisDesktop();
+      const totalPaginas = Math.max(1, Math.ceil(visiveis.length / 4));
+      if (paginaJogosModalAtual > totalPaginas) paginaJogosModalAtual = totalPaginas;
+      const jogosPagina = visiveis === JOGOS_KATALOGO
+        ? JOGOS_KATALOGO.filter(j => j.pagina === paginaJogosModalAtual)
+        : visiveis.slice((paginaJogosModalAtual - 1) * 4, paginaJogosModalAtual * 4);
 
       body.innerHTML = `
         <div class="games-menu-wrapper">
@@ -954,7 +972,7 @@
               <span>⭐ Escolha uma atividade para brincar:</span>
             </div>
             <span style="font-size:0.85rem; font-weight:900; background:#1e293b; color:#fde047; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0;">
-              Página ${paginaJogosModalAtual} de ${TOTAL_PAGINAS_JOGOS}
+              Página ${paginaJogosModalAtual} de ${totalPaginas}
             </span>
           </div>
 
@@ -978,10 +996,10 @@
               ◀ Anterior
             </button>
             <div style="display:flex; align-items:center; gap:8px;">
-              ${Array.from({length: TOTAL_PAGINAS_JOGOS}, (_, i) => i + 1).map(p => `
+              ${Array.from({length: totalPaginas}, (_, i) => i + 1).map(p => `
                 <span onclick="mudarPaginaMenuJogosDireto(${p})" style="width:14px; height:14px; border-radius:50%; background:${p === paginaJogosModalAtual ? '#38bdf8' : '#334155'}; cursor:pointer; box-shadow:${p === paginaJogosModalAtual ? '0 0 10px #38bdf8' : 'none'};"></span>
               `).join('')}
-              <span style="font-size:0.95rem; font-weight:900; color:#38bdf8; margin-left:6px;">${paginaJogosModalAtual} / ${TOTAL_PAGINAS_JOGOS}</span>
+              <span style="font-size:0.95rem; font-weight:900; color:#38bdf8; margin-left:6px;">${paginaJogosModalAtual} / ${totalPaginas}</span>
             </div>
             <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8;" onclick="mudarPaginaMenuJogos(1)">
               Próxima ▶
@@ -994,7 +1012,8 @@
 
     function mudarPaginaMenuJogos(delta) {
       playTone(587, 80);
-      paginaJogosModalAtual = ((paginaJogosModalAtual - 1 + delta + TOTAL_PAGINAS_JOGOS) % TOTAL_PAGINAS_JOGOS) + 1;
+      const totalPaginas = Math.max(1, Math.ceil(_jogosVisiveisDesktop().length / 4));
+      paginaJogosModalAtual = ((paginaJogosModalAtual - 1 + delta + totalPaginas) % totalPaginas) + 1;
       const body = document.getElementById('modal-body');
       if (body) renderGamesMenuBody(body);
     }
@@ -1007,6 +1026,10 @@
     }
 
     function acionarJogoMenu(jogoId) {
+      if (_jogoGuardadoDesktop(jogoId)) {
+        speak('Esse jogo está guardado agora. Vamos brincar de outro?');
+        return;
+      }
       playTone(659, 100);
       const item = JOGOS_KATALOGO.find(j => j.id === jogoId);
       if (item && typeof item.acao === 'function') {
@@ -16784,8 +16807,15 @@
           try { cinemaServicosLiberados(); } catch (e) {}
           if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
           if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
-          if (mudouJogos && window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
-            window.KidAppShell.atualizarMenus();
+          if (mudouJogos) {
+            if (window.KidAppShell && typeof window.KidAppShell.atualizarMenus === 'function') {
+              window.KidAppShell.atualizarMenus();
+            }
+            const gradePc = document.getElementById('games-grid-container');
+            const bodyPc = document.getElementById('modal-body');
+            if (gradePc && bodyPc && typeof renderGamesMenuBody === 'function') {
+              renderGamesMenuBody(bodyPc);
+            }
           }
           if (data.config.voice_profile && data.config.voice_profile !== antes.voice_profile) {
             try { localStorage.setItem('jarvis_voice_profile', data.config.voice_profile); } catch (e) {}

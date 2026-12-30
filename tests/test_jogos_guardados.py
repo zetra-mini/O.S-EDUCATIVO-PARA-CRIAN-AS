@@ -26,3 +26,7 @@ def test_menu_e_painel_leem_a_mesma_lista():
     assert "/static/mobile/jogos_dados.js" in ler("static", "sw.js")
     assert "window.NOBI_CATEGORIAS" in ler("static", "mobile", "kid_app_shell.js")
     assert "window.NOBI_CATEGORIAS" in ler("templates", "painel_pais.html")
+    hud_js = ler("static", "mobile", "hud_principal.js")
+    assert "_jogoGuardadoDesktop" in hud_js and "Esse jogo está guardado agora" in hud_js
+    bv = ler("static", "mobile", "boas_vindas.js")
+    assert "t !== '⌫' && pin.digitado.length >= 4" in bv

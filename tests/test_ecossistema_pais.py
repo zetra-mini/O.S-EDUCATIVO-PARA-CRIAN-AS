@@ -121,6 +121,7 @@ def test_hud_sem_engrenagem_e_rotas_seguras_run_server():
     assert '@app.route("/api/sync/info"' in srv
     assert '@app.route("/api/admin/eventos"' in srv
     assert '@app.route("/api/admin/eventos/ler"' in srv
+    assert '@app.route("/api/admin/eventos/limpar"' in srv
     assert '@app.route("/api/eventos/registrar_local"' in srv
     assert '@app.route("/api/admin/pin/validar_local"' in srv
     assert "_is_loopback_request(request)" in srv
@@ -133,6 +134,26 @@ def test_hud_sem_engrenagem_e_rotas_seguras_run_server():
     assert "adm-sync-pais-card" in painel
     assert "window.JarvisPaisBridge" in painel
     assert "aplicarAbaPorHashUrl" in painel
+
+
+def test_eventos_ler_e_limpar_rejeitam_ate_id_invalido(monkeypatch):
+    import asyncio
+    import json
+    from microdot.test_client import TestClient
+    import run_server as rs
+
+    chamadas = []
+    monkeypatch.setattr(rs, "esta_autenticado_admin", lambda req: True)
+    monkeypatch.setattr(rs.eventos_mgr, "marcar_lidos", lambda ate_id=None: chamadas.append(("ler", ate_id)) or True)
+    monkeypatch.setattr(rs.eventos_mgr, "limpar", lambda ate_id=None: chamadas.append(("limpar", ate_id)) or True)
+    client = TestClient(rs.app)
+    hdrs = {"Content-Type": "application/json"}
+    for rota in ("/api/admin/eventos/ler", "/api/admin/eventos/limpar"):
+        r = asyncio.run(client.post(rota, body=json.dumps({"ate_id": "abc"}), headers=hdrs))
+        assert r.status_code == 400
+        r_vazio = asyncio.run(client.post(rota, body=json.dumps({"ate_id": ""}), headers=hdrs))
+        assert r_vazio.status_code == 200
+    assert chamadas == [("ler", None), ("limpar", None)]
 
 
 def test_estrutura_app_crianca_trava_e_app_pais_separado():

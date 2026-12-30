@@ -3611,13 +3611,22 @@ def api_admin_eventos(request: Request):
     return json_response(payload)
 
 
+def _parse_ate_id(valor):
+    if valor is None or str(valor).strip() == "":
+        return None
+    return int(valor)
+
+
 @app.route("/api/admin/eventos/ler", methods=["POST"])
 def api_admin_eventos_ler(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
-    ate_id = data.get("ate_id")
-    eventos_mgr.marcar_lidos(ate_id=int(ate_id) if ate_id is not None else None)
+    try:
+        ate_id = _parse_ate_id(data.get("ate_id"))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "erro": "Identificador inválido."}, status_code=400)
+    eventos_mgr.marcar_lidos(ate_id=ate_id)
     return json_response({"ok": True})
 
 
@@ -3625,8 +3634,12 @@ def api_admin_eventos_ler(request: Request):
 def api_admin_eventos_limpar(request: Request):
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    ate_id = (request.json or {}).get("ate_id")
-    eventos_mgr.limpar(ate_id=int(ate_id) if ate_id is not None else None)
+    data = request.json or {}
+    try:
+        ate_id = _parse_ate_id(data.get("ate_id"))
+    except (TypeError, ValueError):
+        return json_response({"ok": False, "erro": "Identificador inválido."}, status_code=400)
+    eventos_mgr.limpar(ate_id=ate_id)
     return json_response({"ok": True})
 
 

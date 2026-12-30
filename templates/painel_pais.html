@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.1"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.2"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -680,7 +680,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.1" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.2" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -2554,6 +2554,7 @@
         if (modal) modal.style.display = 'none';
         setTimeout(ativarLicencaPendenteAuto, 600);
         carregarStatus2FAAdmin();
+        conferirVersaoNova();
       } else {
         _pegarLicencaPendente();
         if (modal) {
@@ -2758,7 +2759,6 @@
       checkParentalGate();
       recarregarEstatisticasFala();
       conferirPinDeFabrica();
-      conferirVersaoNova();
     });
 
     let currentAdminProvider = null;
@@ -7206,6 +7206,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.1"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.2"></script>
 </body>
 </html>
