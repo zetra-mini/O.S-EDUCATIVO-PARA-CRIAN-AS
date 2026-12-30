@@ -832,7 +832,7 @@ Repita o novo PIN|Repeat the new PIN|Repitan el PIN nuevo
 Igual ao de cima|Same as above|Igual al de arriba
 💾 Salvar PIN|💾 Save PIN|💾 Guardar PIN
 Como usar: 💾 Backup dos dados|How to use: 💾 Data backup|Cómo usar: 💾 Copia de seguridad
-Guarda moedas, missões, loja, histórias, progresso, configurações e o PIN num arquivo. Serve para trocar de celular sem perder nada. As chaves de IA não vão no arquivo.|Saves coins, missions, shop, stories, progress, settings and the PIN in a file. Use it to change phones without losing anything. AI keys don't go in the file.|Guarda monedas, misiones, tienda, cuentos, progreso, ajustes y el PIN en un archivo. Sirve para cambiar de teléfono sin perder nada. Las claves de IA no van en el archivo.
+Guarda moedas, missões, loja, histórias, progresso e configurações num arquivo, para levar a outro celular. Não vão nele: o PIN, as chaves de IA e o que foi dito nos recados da família.|Saves coins, missions, shop, stories, progress and settings to a file, to take to another phone. It does not include the PIN, the AI keys or what was said in family messages.|Guarda monedas, misiones, tienda, historias, progreso y ajustes en un archivo, para llevarlo a otro teléfono. No incluye el PIN, las claves de IA ni lo que se dijo en los mensajes de la familia.
 Como usar: 🔒 Privacidade e seus dados|How to use: 🔒 Privacy and your data|Cómo usar: 🔒 Privacidad y sus datos
 Como usar: 📱 Resumo no WhatsApp|How to use: 📱 WhatsApp summary|Cómo usar: 📱 Resumen en WhatsApp
 Um resumo das missões, moedas e do tempo de desenho, pronto para mandar no WhatsApp.|A summary of missions, coins and cartoon time, ready to send on WhatsApp.|Un resumen de las misiones, monedas y del tiempo de dibujos, listo para enviar por WhatsApp.

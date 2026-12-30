@@ -2,8 +2,8 @@
 Backup dos dados da criança: exportar para um arquivo e importar de volta.
 
 Usado pelo Painel dos Pais (Exportar / Importar dados). Leva moedas, missões, loja, livros,
-progresso, configurações e PIN. Não leva as chaves de IA nem a senha de sincronização
-(essas os pais colocam de novo no aparelho novo), nem caches e registros técnicos.
+progresso e configurações. Não leva o PIN, as chaves de IA nem a senha de sincronização
+(esses os pais colocam de novo no aparelho novo), os arquivos dos recados, nem caches e registros técnicos.
 Antes de importar, o estado atual é salvo em DATA_DIR/backups/ para dar para voltar.
 """
 from __future__ import annotations

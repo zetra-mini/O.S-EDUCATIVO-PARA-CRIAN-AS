@@ -115,3 +115,21 @@ def test_documentos_citam_o_identificador_atual():
         texto = doc.read_text(encoding="utf-8")
         citados = set(re.findall(r"br\.com\.(?:lumikids|nobikids)\.\w+", texto))
         assert citados <= atuais, f"{doc.name}: {citados - atuais}"
+
+
+def test_backup_de_outro_aparelho_nao_cria_recados_vazios(tmp_path):
+    """O texto é cifrado por aparelho e os arquivos não vão no backup: o que não abre fica de fora."""
+    import familia_recados
+    from seguranca_aes import criptografar_texto_aes256
+
+    familia = familia_recados.FamiliaDeLonge(config_path=str(tmp_path / "f.json"), midia_dir=str(tmp_path))
+    (tmp_path / "tem.m4a").write_bytes(b"x" * 20)
+    daqui = criptografar_texto_aes256("oi", aad=familia_recados.AAD_TEXTO)
+    de_outro = criptografar_texto_aes256("oi", aad=familia_recados.AAD_TEXTO, key=b"k" * 32)
+    abre = familia.recado_ainda_abre
+    assert abre({"conteudo_texto": daqui, "caminho_midia": ""})
+    assert not abre({"conteudo_texto": de_outro, "caminho_midia": ""})
+    assert not abre({"conteudo_texto": "", "caminho_midia": "/familia/midia/sumiu.m4a"})
+    assert abre({"conteudo_texto": "", "caminho_midia": "/familia/midia/tem.m4a"})
+    assert abre({"conteudo_texto": "", "caminho_midia": ""})
+    assert "e o PIN num arquivo" not in (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")

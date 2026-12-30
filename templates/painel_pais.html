@@ -1888,7 +1888,7 @@
 
     <div data-ajuda="backup" class="card" id="adm-backup-card">
       <div class="card-title">💾 Backup dos dados</div>
-      <div class="pp-dica">Guarda moedas, missões, loja, histórias, progresso, configurações e o PIN num arquivo. Serve para trocar de celular sem perder nada. As chaves de IA não vão no arquivo.</div>
+      <div class="pp-dica">Guarda moedas, missões, loja, histórias, progresso e configurações num arquivo, para levar a outro celular. Não vão nele: o PIN, as chaves de IA e o que foi dito nos recados da família.</div>
       <div class="pp-botoes">
         <button type="button" class="btn btn-primary" onclick="exportarBackupLumi()">⬇️ Exportar dados</button>
         <button type="button" class="btn" onclick="document.getElementById('adm-backup-arquivo').click()">⬆️ Importar dados</button>
@@ -4036,7 +4036,8 @@
           titulo: 'Trazer este backup?',
           texto: `Backup de ${quando}${rs.nome_crianca ? ' (' + rs.nome_crianca + ')' : ''}.\n` +
             `${rs.missoes || 0} missões · ${rs.premios_loja || 0} prêmios na loja · ${rs.livros_criados || 0} histórias criadas.\n\n` +
-            'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).',
+            'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).' +
+            (rs.recados_sem_conteudo ? `\n\nRecados que não vêm: ${rs.recados_sem_conteudo}. O que foi dito neles fica só no aparelho antigo.` : ''),
           sim: 'Trazer', perigo: true
         });
         if (!ok) { _statusBackup('Importação cancelada.'); return; }
@@ -6944,7 +6945,7 @@
       voz: { t: '🔊 Voz do Nobi', usar: ['Escolha quem fala: já fica salvo.', 'Toque em Ouvir esta voz.'], funciona: 'As vozes do Nobi são grátis e precisam de internet na primeira vez que falam uma frase. "Responder mais rápido" usa a voz que já vem no celular.' },
       aparencia: { t: '🐾 Bichinho e cores', usar: ['Toque no bichinho e na cor preferida: muda na hora.'], funciona: 'O bichinho e a cor mudam no aparelho da criança em poucos segundos.' },
       cidade: { t: '📍 Onde a criança mora', usar: ['Escreva a cidade, o estado e o país.', 'Toque em Salvar.'], funciona: 'Nobi usa a cidade para dizer o tempo de hoje e para ensinar onde a criança mora.' },
-      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança e o PIN. Antes de importar, o Nobi guarda uma cópia do que estava no aparelho.' },
+      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança, mas não o PIN: criem o PIN de novo no outro aparelho. Antes de importar, o Nobi guarda uma cópia do que estava nele.' },
       ia_denuncia: { t: '🚩 Respostas de Nobi', recolher: true, usar: ['Leia as últimas respostas da IA.', 'Na que tiver problema, toque em Denunciar e escolha o motivo.'], funciona: 'A denúncia vai para quem faz o Nobi melhorar os filtros. Vai só o texto da resposta e o motivo.' },
       ia: { t: '🧠 Quem responde as perguntas', usar: ['Toque em uma opção para ver o que ela precisa.', 'Toque em Usar esta IA: Nobi testa na hora.'], funciona: 'A opção com "Em uso" é a que responde quando a criança conversa com Nobi.' },
       ia_opcao: { t: '⚙️ Ajustes da IA', usar: ['Se pedir uma chave, crie no endereço que aparece e cole.', 'Toque em Usar esta IA.'], funciona: 'Nobi faz um teste de verdade. Se der errado, continua usando a que já estava.' },

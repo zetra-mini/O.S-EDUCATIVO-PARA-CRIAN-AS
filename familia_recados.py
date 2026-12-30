@@ -232,6 +232,26 @@ class FamiliaDeLonge:
             cfg["aparelho"] = {"camera": bool(camera), "microfone": bool(microfone), "em": int(time.time())}
             self._salvar_config(cfg)
 
+    # ------------------------------------------------------------------ recados de um backup
+    def recado_ainda_abre(self, linha: Dict[str, Any]) -> bool:
+        """False quando não sobrou nada do recado que este aparelho consiga abrir.
+
+        O texto é cifrado com uma chave que fica só no aparelho de origem, e fotos, áudios e vídeos
+        não vão no arquivo. Linha sem texto nem arquivo (só um registro) continua valendo.
+        """
+        from mensagens_pais import UPLOADS_DIR
+
+        texto = linha.get("conteudo_texto") or ""
+        midia = linha.get("caminho_midia") or ""
+        if not texto and not midia:
+            return True
+        if texto and descriptografar_texto_aes256(texto, aad=AAD_TEXTO):
+            return True
+        for prefixo, pasta in ((URL_MIDIA, self.midia_dir), ("/static/uploads_recados/", UPLOADS_DIR)):
+            if midia.startswith(prefixo):
+                return os.path.isfile(os.path.join(pasta, os.path.basename(midia)))
+        return bool(midia)
+
     # ------------------------------------------------------------------ parentes
     def _limite_tentativas(self, ip: str) -> bool:
         agora = time.time()
