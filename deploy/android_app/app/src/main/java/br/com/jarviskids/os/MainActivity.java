@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
     private static final String KEY_ALLOWED_PACKAGES = "allowed_kiosk_packages";
     private static final String KEY_HIDDEN_PACKAGES = "hidden_system_packages";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
+    /** Mesma cor do topo de templates/abertura.html e de res/values/styles.xml. */
+    private static final int COR_ABERTURA = 0xFF4F46E5;
     private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/";
 
     private WebView webView;
@@ -145,8 +147,12 @@ public class MainActivity extends Activity {
             prefs.edit().putString(KEY_APP_MODE, "kiosk").putBoolean(KEY_KIOSK_AUTOBOOT, true).apply();
         }
 
+        if (usaServidorDesteCelular(prefs.getString(KEY_SERVER_URL, ""))) {
+            EmbeddedPythonServer.ensureStarted(getApplicationContext());
+        }
+
         webView = new WebView(this);
-        webView.setBackgroundColor(0xFF050C1A);
+        webView.setBackgroundColor(COR_ABERTURA); // sem piscar escuro antes de a abertura aparecer
         setContentView(webView);
         registrarVoltarAndroidNovo();
 
@@ -156,15 +162,19 @@ public class MainActivity extends Activity {
         AppLockMonitorService.garantirEstado(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
-        if (targetUrl == null || targetUrl.trim().isEmpty()
-                || targetUrl.contains("novaflix.app.br")
-                || targetUrl.contains("127.0.0.1")) {
+        if (usaServidorDesteCelular(targetUrl)) {
             conectarServidorEmbutido(targetUrl);
         } else {
             servidorPronto = true;
             ativarModoEmpresarialSeAutorizado();
             conectar(targetUrl);
         }
+    }
+
+    private static boolean usaServidorDesteCelular(String url) {
+        return url == null || url.trim().isEmpty()
+                || url.contains("novaflix.app.br")
+                || url.contains("127.0.0.1");
     }
 
     private void hideSystemUI() {
@@ -587,17 +597,18 @@ public class MainActivity extends Activity {
 
     private void exibirSplashLocal() {
         limparHistoricoAoCarregar = true;
-        String splashHtml = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-                + "<meta name='viewport' content='width=device-width,initial-scale=1.0'>"
-                + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;"
-                + "justify-content:center;background:#050c1a;color:#e0f7ff;font-family:sans-serif;text-align:center;}"
-                + ".spin{width:54px;height:54px;border:5px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;"
-                + "border-radius:50%;animation:r 0.9s linear infinite;margin:18px auto;}"
-                + "@keyframes r{to{transform:rotate(360deg)}}h1{font-size:22px;margin:0 0 6px;color:#38bdf8;}"
-                + "p{font-size:14px;opacity:0.85;margin:0;padding:0 24px;}</style></head><body>"
-                + "<h1>🤖 Nobi Kids OS</h1><div class='spin'></div>"
-                + "<p>Iniciando cérebro local 100% no celular...</p></body></html>";
-        webView.loadDataWithBaseURL(null, splashHtml, "text/html", "UTF-8", null);
+        webView.loadDataWithBaseURL(null, lerTelaDeAbertura(), "text/html", "UTF-8", null);
+    }
+
+    private String lerTelaDeAbertura() {
+        try (java.io.InputStream in = getAssets().open("abertura.html")) {
+            java.io.ByteArrayOutputStream saida = new java.io.ByteArrayOutputStream();
+            byte[] pedaco = new byte[4096];
+            for (int n = in.read(pedaco); n > 0; n = in.read(pedaco)) saida.write(pedaco, 0, n);
+            return saida.toString("UTF-8");
+        } catch (Exception e) {
+            return "<html><body style='margin:0;background:#4f46e5'></body></html>";
+        }
     }
 
     /** Falta alguma proteção? Abre o assistente, já com o servidor de pé (é ele que confere o PIN). */
@@ -636,15 +647,20 @@ public class MainActivity extends Activity {
 
     private void exibirErroInicializacaoLocal() {
         String err = EmbeddedPythonServer.obterUltimoErro(this);
-        String msg = (err != null && !err.trim().isEmpty())
-                ? "Falha ao iniciar o servidor interno:\n\n" + err
-                : "O servidor Python embutido demorou mais de 30s para responder em 127.0.0.1:8000.";
+        String[] linhas = err == null ? new String[0] : err.trim().split("\n");
+        String detalhe = linhas.length == 0 ? "" : linhas[linhas.length - 1].trim();
+        String msg = Idioma.t(this,
+                "Chame um adulto. Toquem em Tentar de novo; se continuar, fechem o app e abram outra vez.",
+                "Call a grown-up. Tap Try again; if it keeps happening, close the app and open it again.",
+                "Llama a un adulto. Toquen Intentar de nuevo; si sigue, cierren la app y ábranla otra vez.")
+                + (detalhe.isEmpty() ? "" : "\n\n" + detalhe);
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
-        builder.setTitle("⚠️ Servidor Local Offline");
+        builder.setTitle(Idioma.t(this, "😴 O Nobi não acordou", "😴 Nobi did not wake up", "😴 Nobi no despertó"));
         builder.setMessage(msg);
         builder.setCancelable(false);
-        builder.setPositiveButton("🔄 Tentar Novamente", (d, w) -> conectarServidorEmbutido(DEFAULT_LOCAL_URL));
-        builder.setNegativeButton("⚙️ Configurações", (d, w) -> exibirMenuModo());
+        builder.setPositiveButton(Idioma.t(this, "🔄 Tentar de novo", "🔄 Try again", "🔄 Intentar de nuevo"),
+                (d, w) -> conectarServidorEmbutido(DEFAULT_LOCAL_URL));
+        builder.setNegativeButton("⚙️ Configurações", (d, w) -> solicitarPinEAbriMenuPais());
         builder.show();
     }
 
@@ -1243,7 +1259,7 @@ public class MainActivity extends Activity {
                     conectar(url);
                 }
             });
-            builder.setNeutralButton("⚙️ Configurações", (d, w) -> exibirMenuModo());
+            builder.setNeutralButton("⚙️ Configurações", (d, w) -> solicitarPinEAbriMenuPais());
             builder.setNegativeButton("📱 Painel Offline", (d, w) -> {
                 webView.loadUrl(FALLBACK_LOCAL_URL);
                 Toast.makeText(MainActivity.this, "Painel Offline carregado!", Toast.LENGTH_SHORT).show();
@@ -1341,12 +1357,13 @@ public class MainActivity extends Activity {
                 "O servidor do Nobi não respondeu. Religue o servidor e tente de novo para abrir o menu dos pais.",
                 "Nobi's server did not answer. Restart it and try again to open the parents' menu.",
                 "El servidor de Nobi no respondió. Reinícialo e inténtalo de nuevo para abrir el menú de los padres."));
-        if (servidorDesteCelular) {
-            builder.setPositiveButton(Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor"), (d, w) -> {
-                AppLockMonitorService.encerrarPausa();
-                conectarServidorEmbutido(DEFAULT_LOCAL_URL);
-            });
-        }
+        String rotulo = servidorDesteCelular
+                ? Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor")
+                : Idioma.t(this, "📱 Usar este celular", "📱 Use this phone", "📱 Usar este teléfono");
+        builder.setPositiveButton(rotulo, (d, w) -> {
+            AppLockMonitorService.encerrarPausa();
+            conectarServidorEmbutido(DEFAULT_LOCAL_URL);
+        });
         builder.setNeutralButton(Idioma.t(this, "↻ Recarregar", "↻ Reload", "↻ Recargar"), (d, w) -> {
             if (webView != null) webView.reload();
         });

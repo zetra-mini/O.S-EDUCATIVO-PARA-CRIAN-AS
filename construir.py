@@ -33,6 +33,7 @@ NO_WINDOWS = os.name == "nt"
 # Cópias que precisam ficar idênticas ao original (o APK leva a sua própria cópia)
 COPIAS = [
     (RAIZ / "templates" / "painel_pais.html", ANDROID / "app" / "src" / "main" / "assets" / "painel_pais.html"),
+    (RAIZ / "templates" / "abertura.html", ANDROID / "app" / "src" / "main" / "assets" / "abertura.html"),
 ]
 # Arquivos .py da raiz que não vão para dentro do APK
 FORA_DO_APK = {"jarvis_os.py", "simulador_web.py", "construir.py"}

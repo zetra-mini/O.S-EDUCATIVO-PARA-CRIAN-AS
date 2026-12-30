@@ -1,11 +1,13 @@
 from registro_falhas import falha_ignorada
 from idiomas import instrucao_idioma_ia  # noqa: E402
 import gc
+import hashlib
 import json
 import os
 import platform
 import random
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -122,6 +124,7 @@ class JarvisBrain:
         self.local_history = []
         self._http_session = self._criar_sessao_http()
         self.load_config()
+        self.gravar_resumo_pin()  # quem já tinha PIN antes desta versão ganha o resumo na primeira abertura
         self._build_offline_knowledge()
         if self.provider == "gemini" and self.get_effective_gemini_key():
             self.preaquecer_conexao_gemini()
@@ -201,6 +204,33 @@ class JarvisBrain:
             edge_engine.llama_model = mod
         return edge_engine
 
+    def gravar_resumo_pin(self) -> None:
+        """Só no celular: resumo do PIN para a tela de bloqueio conferir com o servidor fora do ar.
+
+        Mesma conta de PinLocal.java. Com o PIN de fábrica não há arquivo (lá também vale 1234).
+        """
+        if os.environ.get("JARVIS_ANDROID_EMBEDDED") != "1":
+            return
+        caminho = os.path.join(DATA_DIR, "pin_local.dat")
+        pin = str(self.config.get("parental_pin", "")).strip()
+        try:
+            if pin in ("", "1234"):
+                if os.path.exists(caminho):
+                    os.remove(caminho)
+                return
+            if pin == getattr(self, "_pin_resumido", None) and os.path.exists(caminho):
+                return
+            sal = secrets.token_hex(16)
+            resumo = hashlib.sha256((sal + pin).encode("utf-8")).digest()
+            for _ in range(20000):
+                resumo = hashlib.sha256(resumo + sal.encode("utf-8")).digest()
+            with open(f"{caminho}.tmp", "w", encoding="utf-8") as f:
+                f.write(f"{sal}:{resumo.hex()}")
+            os.replace(f"{caminho}.tmp", caminho)
+            self._pin_resumido = pin
+        except Exception:
+            falha_ignorada()
+
     def save_config(self):
         tmp_path = f"{CONFIG_PATH}.tmp"
         try:
@@ -216,6 +246,7 @@ class JarvisBrain:
                     os.chmod(CONFIG_PATH, 0o600)
             except Exception:
                 falha_ignorada()
+            self.gravar_resumo_pin()
         except Exception:
             try:
                 if os.path.exists(tmp_path):

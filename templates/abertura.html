@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Abrindo o Nobi</title>
+<!--
+  Tela de abertura (a primeira coisa que a criança vê). Fonte única: o APK leva uma cópia gerada no build.
+  Precisa funcionar sozinha, antes de o servidor do Nobi subir: nada de arquivos, fontes ou internet.
+  A cor do topo é a mesma de res/values/styles.xml (abertura_fundo), para não piscar.
+-->
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #4f46e5 linear-gradient(180deg, #4f46e5 0%, #6366f1 45%, #38bdf8 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    -webkit-user-select: none; user-select: none;
+  }
+  .estrela { position: absolute; width: 22px; height: 22px; fill: #fde68a; animation: pisca 1.6s ease-in-out infinite; }
+  .nuvem { position: absolute; bottom: -34px; width: 190px; fill: #ffffff; animation: passeia 5s ease-in-out infinite alternate; }
+  .robo { width: 56vmin; max-width: 270px; animation: pula 0.9s ease-in-out infinite; }
+  .nome { width: 56vmin; max-width: 250px; margin-top: 2vh; overflow: visible; }
+  .nome g { animation: pulinho 0.9s ease-in-out infinite; }
+  .bolas { display: flex; margin-top: 4vh; }
+  .bolas i { width: 18px; height: 18px; margin: 0 8px; border-radius: 50%; background: #fff; animation: quica 0.6s ease-in-out infinite alternate; }
+  .bolas i:nth-child(2) { background: #fde047; animation-delay: 0.2s; }
+  .bolas i:nth-child(3) { background: #f9a8d4; animation-delay: 0.4s; }
+  @keyframes pula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+  @keyframes pulinho { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+  @keyframes quica { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+  @keyframes pisca { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
+  @keyframes passeia { from { transform: translateX(-12px); } to { transform: translateX(18px); } }
+  @media (orientation: landscape) {
+    .robo { width: 44vh; }
+    .nome { width: 36vh; }
+    .bolas { margin-top: 2vh; }
+  }
+</style>
+</head>
+<body>
+<svg class="estrela" style="top:9%;left:12%" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
+<svg class="estrela" style="top:15%;right:14%;width:30px;height:30px;animation-delay:.5s" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
+<svg class="estrela" style="top:30%;left:7%;width:16px;height:16px;animation-delay:.9s" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
+<svg class="estrela" style="top:42%;right:8%;animation-delay:1.2s" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
+<svg class="estrela" style="top:74%;left:13%;animation-delay:.3s" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
+
+<svg class="robo" viewBox="0 0 200 212" role="img" aria-label="Nobi">
+  <path d="M100 34V16" stroke="#e0e7ff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="100" cy="14" r="10" fill="#fde047"><animate attributeName="r" values="8;12;8" dur="0.9s" repeatCount="indefinite"/></circle>
+  <!-- braço parado e braço dando tchau -->
+  <path d="M66 142q-28 8-30 34" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <circle cx="36" cy="177" r="11" fill="#c7d2fe"/>
+  <g>
+    <path d="M134 142q30-2 36-36" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <circle cx="171" cy="103" r="12" fill="#c7d2fe"/>
+    <animateTransform attributeName="transform" type="rotate" values="-8 134 142;18 134 142;-8 134 142" dur="0.7s" repeatCount="indefinite"/>
+  </g>
+  <rect x="64" y="126" width="72" height="66" rx="28" fill="#fff"/>
+  <ellipse cx="82" cy="197" rx="17" ry="11" fill="#c7d2fe"/>
+  <ellipse cx="118" cy="197" rx="17" ry="11" fill="#c7d2fe"/>
+  <circle cx="100" cy="160" r="17" fill="#38bdf8"/>
+  <path d="M100 170c-13-8-13-19-6-19 3 0 5 2 6 4 1-2 3-4 6-4 7 0 7 11-6 19z" fill="#fff"/>
+  <rect x="28" y="64" width="18" height="34" rx="9" fill="#fde047"/>
+  <rect x="154" y="64" width="18" height="34" rx="9" fill="#fde047"/>
+  <rect x="39" y="32" width="122" height="96" rx="42" fill="#fff"/>
+  <rect x="53" y="50" width="94" height="60" rx="27" fill="#1e1b4b"/>
+  <ellipse cx="80" cy="74" rx="10" ry="12" fill="#67e8f9"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="120" cy="74" rx="10" ry="12" fill="#67e8f9"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
+  <circle cx="84" cy="69" r="3.500" fill="#fff"/>
+  <circle cx="124" cy="69" r="3.500" fill="#fff"/>
+  <path d="M84 92q16 14 32 0" stroke="#67e8f9" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="65" cy="93" r="6" fill="#fb7185"/>
+  <circle cx="135" cy="93" r="6" fill="#fb7185"/>
+</svg>
+
+<svg class="nome" viewBox="0 0 210 84" fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g><path d="M14 70V18l36 52V18" stroke="#fde047"/></g>
+  <g style="animation-delay:.12s"><circle cx="90" cy="52" r="18" stroke="#f9a8d4"/></g>
+  <g style="animation-delay:.24s"><path d="M130 16v54" stroke="#86efac"/><circle cx="148" cy="52" r="18" stroke="#86efac"/></g>
+  <g style="animation-delay:.36s"><path d="M192 40v30" stroke="#fdba74"/><circle cx="192" cy="17" r="8.500" fill="#fdba74" stroke="none"/></g>
+</svg>
+
+<div class="bolas"><i></i><i></i><i></i></div>
+
+<svg class="nuvem" style="left:-38px" viewBox="0 0 200 90"><path d="M28 90C8 90 0 76 4 64c4-13 18-17 28-13 2-22 22-37 45-33 13 2 22 9 27 19 17-10 42-3 46 19 20-4 44 7 44 24 0 6-4 10-10 10z"/></svg>
+<svg class="nuvem" style="right:-44px;bottom:-44px;animation-delay:-2s" viewBox="0 0 200 90"><path d="M28 90C8 90 0 76 4 64c4-13 18-17 28-13 2-22 22-37 45-33 13 2 22 9 27 19 17-10 42-3 46 19 20-4 44 7 44 24 0 6-4 10-10 10z"/></svg>
+</body>
+</html>
