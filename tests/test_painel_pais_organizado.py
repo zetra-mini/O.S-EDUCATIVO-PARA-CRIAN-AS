@@ -56,3 +56,12 @@ def test_painel_tem_uma_copia_so_e_o_apk_gera_a_dele():
         assert apk_sec.read_text(encoding="utf-8") == (RAIZ / "static" / "mobile" / "painel_secoes.js").read_text(encoding="utf-8")
     assert "window.location.protocol === 'file:' ? 'painel_secoes.js'" in PAINEL
     assert PAINEL.index("painel_secoes.js") < PAINEL.index("carregarRecados();")
+
+
+def test_apk_leva_o_desenho_da_tela_do_pin():
+    """Sem o servidor, o desenho do topo da tela do PIN só aparece se for junto no APK."""
+    for arquivo in ("deploy/android_app/app/build.gradle", "deploy/android_app/build_apk.sh"):
+        assert "static/icons/pais-icon-192.png" in (RAIZ / arquivo).read_text(encoding="utf-8"), arquivo
+    assert 'assets" / "pais-icon-192.png"' in (RAIZ / "construir.py").read_text(encoding="utf-8")
+    assert "deploy/android_app/app/src/main/assets/pais-icon-192.png" in (RAIZ / ".gitignore").read_text(encoding="utf-8")
+    assert "this.src='pais-icon-192.png'" in PAINEL

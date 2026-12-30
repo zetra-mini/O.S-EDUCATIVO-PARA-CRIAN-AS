@@ -686,7 +686,8 @@
   <!-- ENTRADA: só os pais, com o PIN -->
   <div id="parental-gate-modal" style="display:flex;">
     <div class="gate-card">
-      <img class="gate-logo" src="/static/icons/pais-icon-192.png" alt="" />
+      <!-- sem o servidor (Painel Offline do APK) o desenho vem da cópia que vai dentro do app -->
+      <img class="gate-logo" src="/static/icons/pais-icon-192.png" alt="" onerror="this.onerror=null; this.src='pais-icon-192.png';" />
       <h2 style="color:#fff; font-size:1.4rem; font-weight:900;">Painel dos Pais</h2>
       <p class="pp-dica" id="gate-pergunta-texto">Só para adultos. Responda a conta ou digite o PIN dos pais:</p>
       <div id="gate-aes-badge" class="pp-selo ok" style="display:none;">🔒 Conexão protegida</div>

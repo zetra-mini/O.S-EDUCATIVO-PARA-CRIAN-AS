@@ -48,6 +48,7 @@ backups/
 deploy/android_app/app/src/main/assets/painel_pais.html
 deploy/android_app/app/src/main/assets/abertura.html
 deploy/android_app/app/src/main/assets/painel_secoes.js
+deploy/android_app/app/src/main/assets/pais-icon-192.png
 # Família de longe: chave e fotos/áudios/vídeos dos parentes (dados da família, nunca no Git)
 familia.json
 familia_midia/
