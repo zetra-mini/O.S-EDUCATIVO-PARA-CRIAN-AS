@@ -1787,11 +1787,11 @@ class JarvisBrain:
                 ver = (res.stdout or "").strip()
                 if "opencode" in ver.lower():
                     m = model.strip() or self.config.get("opencode_model", "google/gemini-2.0-flash")
-                    return True, f"O OpenCode está neste computador e vai usar {m}."
+                    return True, f"O OpenCode está neste aparelho e vai usar {m}."
                 return False, "O OpenCode abriu, mas não respondeu como esperado."
             except Exception:
                 falha_ignorada()
-                return False, "O programa OpenCode não foi encontrado neste computador."
+                return False, "O programa OpenCode não foi encontrado neste aparelho."
 
         elif p == "gemini":
             key = candidate_key.strip() or self.get_effective_gemini_key()

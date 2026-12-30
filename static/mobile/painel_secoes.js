@@ -933,7 +933,7 @@ async function aplicarFiltroLuzAdmin(ativar) {
 }
 
 async function liberarKioskAdmin() {
-  if (!await perguntarPais({ titulo: 'Liberar a área de trabalho?', texto: 'O modo criança fecha até o computador reiniciar.', sim: 'Liberar' })) return;
+  if (!await perguntarPais({ titulo: 'Liberar a área de trabalho?', texto: 'O modo criança fecha até o aparelho reiniciar.', sim: 'Liberar' })) return;
   try {
     const d = await (await fetch('/manutencao', { method: 'POST' })).json();
     showToast(d.sucesso ? d.mensagem : (d.erro || 'Não deu para liberar.'));
@@ -942,7 +942,7 @@ async function liberarKioskAdmin() {
 
 async function dispararEnergiaAdmin(acao) {
   const verbo = acao === 'reboot' ? 'Reiniciar' : 'Desligar';
-  if (!await perguntarPais({ titulo: `${verbo} o computador agora?`, sim: verbo, perigo: true })) return;
+  if (!await perguntarPais({ titulo: `${verbo} o aparelho agora?`, sim: verbo, perigo: true })) return;
   try {
     const d = await (await fetch('/api/admin/hardware/energia', {
       method: 'POST',

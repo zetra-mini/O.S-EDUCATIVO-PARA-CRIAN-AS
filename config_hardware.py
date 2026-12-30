@@ -323,7 +323,7 @@ class HardwareManager:
 
         # 2. LINUX (antiX / nmcli)
         if not shutil.which("nmcli"):
-            return _nao_da("Este computador não deixa o Nobi trocar de rede. Troque pelo próprio sistema dele.")
+            return _nao_da("Este aparelho não deixa o Nobi trocar de rede. Troque pelo próprio sistema dele.")
 
         try:
             cmd = ["nmcli", "dev", "wifi", "connect", ssid]
@@ -441,7 +441,7 @@ class HardwareManager:
         """Ajusta o brilho do visor do computador via xrandr (valor entre 0.2 e 1.0)."""
         b = max(0.2, min(1.0, float(brilho)))
         if "linux" not in SISTEMA or not shutil.which("xrandr"):
-            return {"sucesso": False, "erro": "Este computador não deixa o Nobi mudar o brilho. Use as teclas de brilho dele."}
+            return {"sucesso": False, "erro": "Este aparelho não deixa o Nobi mudar o brilho. Use as teclas de brilho dele."}
 
         try:
             display = self._obter_saida_video()
@@ -477,7 +477,7 @@ class HardwareManager:
     def liberar_modo_kiosk(self) -> Dict[str, Any]:
         """Fecha o navegador em tela cheia para os pais usarem a área de trabalho do computador (Linux)."""
         if "linux" not in SISTEMA or _no_celular() or not shutil.which("pkill"):
-            return _nao_da("Isso só funciona no computador da criança com Linux.")
+            return _nao_da("Isso só funciona no aparelho da criança com Linux.")
         fechou = False
         for navegador in ("midori", "falkon", "chromium"):
             try:
@@ -485,7 +485,7 @@ class HardwareManager:
             except Exception:
                 falha_ignorada()
         if not fechou:
-            return _nao_da("Não achei o Nobi aberto em tela cheia neste computador.")
+            return _nao_da("Não achei o Nobi aberto em tela cheia neste aparelho.")
         return {"ok": True, "sucesso": True, "mensagem": "A área de trabalho está livre. Para voltar, abram o Nobi de novo."}
 
     # ==========================================================================
@@ -502,16 +502,16 @@ class HardwareManager:
         except Exception:
             pedido = None
         if pedido is None or pedido.returncode != 0:
-            return _nao_da("O computador não deu permissão para o Nobi fazer isso. Use o botão de ligar dele.")
+            return _nao_da("O aparelho não deu permissão para o Nobi fazer isso. Use o botão de ligar dele.")
         return {"ok": True, "sucesso": True, "mensagem": fazendo}
 
     def reiniciar_netbook(self) -> Dict[str, Any]:
         """Reinicia o computador da criança."""
-        return self._pedir_ao_sistema(["reboot"], "O computador está reiniciando.")
+        return self._pedir_ao_sistema(["reboot"], "O aparelho está reiniciando.")
 
     def desligar_netbook(self) -> Dict[str, Any]:
         """Desliga o computador da criança."""
-        return self._pedir_ao_sistema(["shutdown", "-h", "now"], "O computador está desligando.")
+        return self._pedir_ao_sistema(["shutdown", "-h", "now"], "O aparelho está desligando.")
 
 
 hardware_mgr = HardwareManager()

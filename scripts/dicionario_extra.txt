@@ -3,7 +3,7 @@
 # ---------------- Tela da criança ----------------
 Loja do Tesouro & Armário|Treasure Shop & Closet|Tienda del Tesoro y Armario
 Clima & Temperatura em Tempo Real|Live Weather & Temperature|Clima y Temperatura en Tiempo Real
-Nível de Bateria do Netbook|Battery Level|Nivel de Batería
+Nível de Bateria do Aparelho|Battery Level|Nivel de Batería
 {n0} de {n1} missões pendentes hoje (+Moedas)|{n0} of {n1} missions left today (+Coins)|{n0} de {n1} misiones pendientes hoy (+Monedas)
 Missões ({n0})|Missions ({n0})|Misiones ({n0})
 Cuidar de Nobi|Take care of Nobi|Cuidar a Nobi
@@ -663,7 +663,7 @@ O YouTube Kids e a Netflix abrem nos apps de verdade, e Nobi conta o tempo. Para
 Mais opções|More options|Más opciones
 Janelinha da Netflix|Netflix mini window|Ventanita de Netflix
 No fim do tempo Nobi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.|When time is up Nobi pauses the video, even in the mini window that stays on top. If you prefer it not to appear at all, turn it off in Android.|Al acabar el tiempo, Nobi pausa el video, incluso en la ventanita que queda encima. Si prefieren que ni aparezca, desactívenla en Android.
-Páginas que abrem no computador|Pages that open on the computer|Páginas que se abren en la computadora
+Páginas que o Nobi abre|Pages Nobi opens|Páginas que abre Nobi
 🔆 Brilho da tela|🔆 Screen brightness|🔆 Brillo de la pantalla
 Como usar: 🔆 Brilho da tela|How to use: 🔆 Screen brightness|Cómo usar: 🔆 Brillo de la pantalla
 Liberar o celular inteiro|Unlock the whole phone|Liberar todo el teléfono
@@ -821,7 +821,7 @@ Quantas moedas vale|How many coins it's worth|Cuántas monedas vale
 Bom para o que não pode ficar para depois. A criança só volta a usar quando vocês tocarem em Aprovar.|Good for things that can't wait. The child can only use it again when you tap Approve.|Bueno para lo que no puede esperar. El niño solo vuelve a usarlo cuando ustedes toquen Aprobar.
 Criar missão|Create mission|Crear misión
 Como usar: 🎨 Desenhos da criança|How to use: 🎨 Child's drawings|Cómo usar: 🎨 Dibujos del niño
-PIN, backup e privacidade. No computador, também Wi-Fi e energia.|PIN, backup and privacy. On the computer, also Wi-Fi and power.|PIN, copia de seguridad y privacidad. En la computadora, también Wi-Fi y energía.
+PIN, backup e privacidade. Em alguns aparelhos, também Wi-Fi e energia.|PIN, backup and privacy. On some devices, also Wi-Fi and power.|PIN, copia de seguridad y privacidad. En algunos aparatos, también Wi-Fi y energía.
 🔑 PIN dos pais|🔑 Parents' PIN|🔑 PIN de los padres
 Como usar: 🔑 PIN dos pais|How to use: 🔑 Parents' PIN|Cómo usar: 🔑 PIN de los padres
 Vocês ainda usam o PIN de fábrica ({n0}). Criem o de vocês: é ele que protege este Painel.|You're still using the factory PIN ({n0}). Create your own: it's what protects this panel.|Todavía usan el PIN de fábrica ({n0}). Creen el suyo: es el que protege este panel.
@@ -851,11 +851,13 @@ Como usar: 🌍 Grátis e código aberto|How to use: 🌍 Free and open source|C
 🌍 Grátis: tudo liberado|🌍 Free: everything unlocked|🌍 Gratis: todo liberado
 Sem assinatura e sem anúncios. A IA pode rodar no próprio aparelho; chaves de IA na internet são opcionais. O código está aberto no GitHub (licença MIT).|No subscription and no ads. The AI can run on the device itself; internet AI keys are optional. The code is open on GitHub (MIT license).|Sin suscripción y sin anuncios. La IA puede funcionar en el propio aparato; las claves de IA de internet son opcionales. El código está abierto en GitHub (licencia MIT).
 💻 Ver no GitHub|💻 See on GitHub|💻 Ver en GitHub
-📶 Wi-Fi do computador|📶 Computer Wi-Fi|📶 Wi-Fi de la computadora
-Como usar: 📶 Wi-Fi do computador|How to use: 📶 Computer Wi-Fi|Cómo usar: 📶 Wi-Fi de la computadora
+📶 Wi-Fi do aparelho|📶 Device Wi-Fi|📶 Wi-Fi del aparato
+Como usar: 📶 Wi-Fi do aparelho|How to use: 📶 Device Wi-Fi|Cómo usar: 📶 Wi-Fi del aparato
+Muda a rede do aparelho onde o Nobi roda.|Changes the network of the device where Nobi runs.|Cambia la red del aparato donde funciona Nobi.
 🔍 Procurar redes|🔍 Look for networks|🔍 Buscar redes
-🔊 Volume do computador|🔊 Computer volume|🔊 Volumen de la computadora
-Como usar: 🔊 Volume do computador|How to use: 🔊 Computer volume|Cómo usar: 🔊 Volumen de la computadora
+🔊 Volume do aparelho|🔊 Device volume|🔊 Volumen del aparato
+Como usar: 🔊 Volume do aparelho|How to use: 🔊 Device volume|Cómo usar: 🔊 Volumen del aparato
+Muda o volume do aparelho onde o Nobi roda.|Changes the volume of the device where Nobi runs.|Cambia el volumen del aparato donde funciona Nobi.
 🔇 Tirar ou devolver o som|🔇 Mute or unmute|🔇 Quitar o devolver el sonido
 Como usar: 💡 Brilho e luz noturna|How to use: 💡 Brightness and night light|Cómo usar: 💡 Brillo y luz nocturna
 🌙 Ligar luz noturna|🌙 Turn night light on|🌙 Activar luz nocturna
@@ -863,8 +865,8 @@ Como usar: 💡 Brilho e luz noturna|How to use: 💡 Brightness and night light
 Como usar: ⚙️ Manutenção e desligar|How to use: ⚙️ Maintenance and shutdown|Cómo usar: ⚙️ Mantenimiento y apagado
 Liberar a área de trabalho fecha o modo criança (até reiniciar), para instalar programas.|Unlocking the desktop closes child mode (until restart), to install programs.|Liberar el escritorio cierra el modo niño (hasta reiniciar), para instalar programas.
 🔓 Liberar a área de trabalho|🔓 Unlock the desktop|🔓 Liberar el escritorio
-🔄 Reiniciar o computador|🔄 Restart the computer|🔄 Reiniciar la computadora
-🛑 Desligar o computador|🛑 Shut down the computer|🛑 Apagar la computadora
+🔄 Reiniciar o aparelho|🔄 Restart the device|🔄 Reiniciar el aparato
+🛑 Desligar o aparelho|🛑 Shut down the device|🛑 Apagar el aparato
 Proteção e dados|Protection and data|Protección y datos
 Abre o Painel e as Configurações|Opens the panel and Settings|Abre el panel y los Ajustes
 Guardar ou trazer de volta|Save or bring it back|Guardar o traer de vuelta
@@ -872,11 +874,12 @@ Política e apagar tudo|Policy and delete everything|Política y borrar todo
 O resumo do dia no seu WhatsApp|The day's summary on your WhatsApp|El resumen del día en su WhatsApp
 Grátis e código aberto|Free and open source|Gratis y de código abierto
 Sem assinatura e sem anúncios|No subscription and no ads|Sin suscripción y sin anuncios
-Este computador|This computer|Esta computadora
-Wi-Fi do computador|Computer Wi-Fi|Wi-Fi de la computadora
+Este aparelho|This device|Este aparato
+Se aparecer "Este aparelho", ajustem ali o Wi-Fi, o som e o brilho, ou desliguem.|If "This device" shows up, set the Wi-Fi, sound and brightness there, or shut it down.|Si aparece "Este aparato", ajusten ahí el Wi-Fi, el sonido y el brillo, o apáguenlo.
+Wi-Fi do aparelho|Device Wi-Fi|Wi-Fi del aparato
 Rede conectada|Connected network|Red conectada
-Volume do computador|Computer volume|Volumen de la computadora
-Som do computador|Computer sound|Sonido de la computadora
+Volume do aparelho|Device volume|Volumen del aparato
+Som do aparelho|Device sound|Sonido del aparato
 Brilho da tela e luz noturna|Screen brightness and night light|Brillo de la pantalla y luz nocturna
 Reiniciar e desligar|Restart and shut down|Reiniciar y apagar
 Nova história|New story|Cuento nuevo
@@ -904,6 +907,7 @@ Feita às {n0}|Done at {n0}|Hecha a las {n0}
 Hoje já usou {n0} de {n1} vezes. A próxima pede {n2} livro.|Already used {n0} of {n1} times today. The next one asks for {n2} book.|Hoy ya usó {n0} de {n1} veces. La próxima pide {n2} libro.
 Das {n0} às {n1} · {n2} min por dia|From {n0} to {n1} · {n2} min per day|De las {n0} a las {n1} · {n2} min por día
 {nome} · {n0} anos · English|{nome} · {n0} years · English|{nome} · {n0} años · English
+Cérebro maior (para quem entende do assunto)|Bigger brain (for those who know the subject)|Cerebro más grande (para quien entiende del tema)
 Endereço do computador|Computer address|Dirección de la computadora
 Llama {n0} {n1}B: recomendado|Llama {n0} {n1}B: recommended|Llama {n0} {n1}B: recomendado
 Qwen {n0} {n1}B: mais leve|Qwen {n0} {n1}B: lighter|Qwen {n0} {n1}B: más liviano
@@ -992,10 +996,10 @@ Pronto|Done|Listo
 Conectar|Connect|Conectar
 Senha do Wi-Fi|Wi-Fi password|Contraseña del Wi-Fi
 Liberar a área de trabalho?|Unlock the desktop?|¿Liberar el escritorio?
-O modo criança fecha até o computador reiniciar.|Child mode closes until the computer restarts.|El modo niño se cierra hasta reiniciar la computadora.
+O modo criança fecha até o aparelho reiniciar.|Child mode closes until the device restarts.|El modo niño se cierra hasta reiniciar el aparato.
 Liberar|Unlock|Liberar
-Reiniciar o computador agora?|Restart the computer now?|¿Reiniciar la computadora ahora?
-Desligar o computador agora?|Shut down the computer now?|¿Apagar la computadora ahora?
+Reiniciar o aparelho agora?|Restart the device now?|¿Reiniciar el aparato ahora?
+Desligar o aparelho agora?|Shut down the device now?|¿Apagar el aparato ahora?
 Reiniciar|Restart|Reiniciar
 Apagar todos os dados?|Delete all data?|¿Borrar todos los datos?
 Apagar tudo|Delete everything|Borrar todo
@@ -1095,6 +1099,7 @@ Todos aparecem|All showing|Aparecen todos
 Toquem num jogo para guardar ou devolver.|Tap a game to put it away or bring it back.|Toquen un juego para guardarlo o devolverlo.
 Ligue "crianças maiores" quando a criança crescer.|Turn on "older children" when your child grows.|Activen "niños mayores" cuando el niño crezca.
 Os jogos guardados somem do app da criança e a voz também não abre. Menos jogos de cada vez ajudam a escolher.|Put-away games disappear from your child's app and voice won't open them either. Fewer games at a time make choosing easier.|Los juegos guardados desaparecen de la app del niño y la voz tampoco los abre. Menos juegos a la vez ayudan a elegir.
+Esse treino não tem aqui. Olha os jogos que eu tenho!|That practice isn't here. Look at the games I have!|Ese entrenamiento no está aquí. ¡Mira los juegos que tengo!
 Esse jogo está guardado agora. Vamos brincar de outro?|That game is put away for now. Shall we play another one?|Ese juego está guardado ahora. ¿Jugamos a otro?
 Onde Mora?|Where does it live?|¿Dónde vive?
 # ---- Versão nova no Painel (6.21.1) ----

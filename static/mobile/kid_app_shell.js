@@ -749,7 +749,7 @@
           // Não existe no celular: mostra os jogos de verdade (nunca a tela do PC)
           try { chamar('closeModal', false); } catch (e) {}
           if (pilha[pilha.length - 1] !== 'jogos') abrirJogos();
-          if (fn === 'openTechAcademy') recusar('Esse treino é do computador. Olha os jogos que eu tenho!');
+          if (fn === 'openTechAcademy') recusar('Esse treino não tem aqui. Olha os jogos que eu tenho!');
           return;
         }
         const { cat, it } = achado;

@@ -1726,7 +1726,7 @@ def api_admin_mensagem_enviar(request: Request):
     midia_base64 = data.get("midia_base64", "")
     if midia_base64 and len(midia_base64) > 25 * 1024 * 1024:
         return json_response(
-            {"sucesso": False, "erro": "Arquivo muito grande. O limite de segurança do netbook é de 20MB."},
+            {"sucesso": False, "erro": "Arquivo muito grande. O limite de segurança do aparelho é de 20MB."},
             status_code=413
         )
     res = messages_mgr.enviar_mensagem(

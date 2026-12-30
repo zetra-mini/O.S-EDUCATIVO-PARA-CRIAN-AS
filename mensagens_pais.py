@@ -218,7 +218,7 @@ class FamilyMessagesManager:
             "id": msg_id,
             "tipo": tipo,
             "caminho_midia": caminho_midia,
-            "mensagem": f"Recado de {tipo} enviado com carinho para o netbook da criança!",
+            "mensagem": f"Recado de {tipo} enviado com carinho para o aparelho da criança!",
         }
 
     def verificar_novas_para_crianca(self, incluir_parentes: bool = True) -> Optional[Dict[str, Any]]:

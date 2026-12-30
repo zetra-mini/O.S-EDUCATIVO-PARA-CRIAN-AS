@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.16"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.17"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -716,8 +716,8 @@
   <script>
     (function () {
       var local = window.location.protocol === 'file:';
-      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.16") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.16") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.17") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.17") + '"></scr' + 'ipt>');
     })();
   </script>
 </head>
@@ -1362,8 +1362,8 @@
             <div class="pp-dica">No fim do tempo Nobi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.</div>
             <button type="button" class="btn" id="adm-cine-pip" onclick="abrirConfigMiniPlayerNetflix()">Desligar a janelinha</button>
           </div>
-          <div class="pp-bloco">
-            <div class="pp-sec">Páginas que abrem no computador</div>
+          <div class="pp-bloco pp-so-pc">
+            <div class="pp-sec">Páginas que o Nobi abre</div>
             <label class="pp-campo">YouTube Kids
               <input id="adm-yt-url" type="url" value="https://www.youtubekids.com" oninput="this.dataset.modificado='true'" />
             </label>
@@ -2048,7 +2048,7 @@
     </div>
 
     <div data-ajuda="wifi" class="card pp-so-pc">
-      <div class="card-title">📶 Wi-Fi do computador</div>
+      <div class="card-title">📶 Wi-Fi do aparelho</div>
       <div class="pp-destaque">
         <div class="pp-destaque-txt"><b id="hw-wifi-ativo-ssid">Conferindo...</b><span id="hw-wifi-ativo-detalhes"></span></div>
       </div>
@@ -2060,7 +2060,7 @@
     </div>
 
     <div data-ajuda="volume" class="card pp-so-pc">
-      <div class="card-title">🔊 Volume do computador</div>
+      <div class="card-title">🔊 Volume do aparelho</div>
       <div class="pp-regua-num" id="hw-volume-val">—</div>
       <input type="range" class="pp-regua" id="hw-volume-range" min="0" max="100" value="75" onchange="alterarVolumeAdmin(this.value)" aria-label="Volume" />
       <div class="pp-botoes"><button type="button" class="btn" id="hw-btn-mute" onclick="alternarMuteAdmin()">🔇 Tirar ou devolver o som</button></div>
@@ -2082,8 +2082,8 @@
       <div class="pp-dica">Liberar a área de trabalho fecha o modo criança (até reiniciar), para instalar programas.</div>
       <div class="pp-botoes pp-coluna">
         <button type="button" class="btn" onclick="liberarKioskAdmin()">🔓 Liberar a área de trabalho</button>
-        <button type="button" class="btn btn-warning" onclick="dispararEnergiaAdmin('reboot')">🔄 Reiniciar o computador</button>
-        <button type="button" class="btn btn-perigo" onclick="dispararEnergiaAdmin('shutdown')">🛑 Desligar o computador</button>
+        <button type="button" class="btn btn-warning" onclick="dispararEnergiaAdmin('reboot')">🔄 Reiniciar o aparelho</button>
+        <button type="button" class="btn btn-perigo" onclick="dispararEnergiaAdmin('shutdown')">🛑 Desligar o aparelho</button>
       </div>
     </div>
   </div>
@@ -2399,6 +2399,8 @@
       const txtSair = document.querySelector('#pp-item-sair .pp-linha-txt span');
       if (txtSair) txtSair.textContent = ehAppPaisSeparado ? 'Tranca e pede o PIN de novo' : 'Volta para a tela da criança';
     }
+    // Aberto no celular da criança, o Painel já sabe disso: sem o servidor, mostrava o que é só do computador
+    if (window.AndroidOS) aplicarAdaptacaoDispositivo({ dispositivo: 'android' });
 
     // Cada situação da tela de entrada pede uma coisa diferente
     function textosDoPortao({ texto, conta = false, dica = '', campo, teclado = 'numeric' }) {
@@ -3353,7 +3355,7 @@
             </label>
           </div>
           <details class="pp-mais">
-            <summary>Cérebro maior (para quem entende de computador)</summary>
+            <summary>Cérebro maior (para quem entende do assunto)</summary>
             <div class="pp-bloco">
               <div class="pp-dica">Com o programa <b>llama-server</b> instalado e aberto no celular da criança, Nobi conversa bem melhor mesmo sem internet. Só baixar o arquivo não basta: o programa precisa estar aberto.</div>
               <label class="pp-campo">Arquivo ${lista(Object.entries(LLAMA_MODELOS_LABELS), c.llama_local_model || 'qwen2.5-1.5b-instruct-q4_k_m.gguf')}</label>
@@ -4403,7 +4405,7 @@
         const ponte = [window.AndroidOS, window.JarvisPaisBridge].find(p => p && typeof p.salvarArquivoDownloads === 'function');
         if (!ponte && window.JarvisPaisBridge) {
           // Nobi Pais antigo não consegue gravar arquivos: não fingir que salvou
-          throw new Error('Atualize o app Nobi Pais ou exporte pelo navegador do computador.');
+          throw new Error('Atualize o app Nobi Pais ou exporte pelo navegador.');
         }
         if (ponte) {
           const onde = ponte.salvarArquivoDownloads(d.nome_arquivo, texto);
@@ -6172,7 +6174,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.16") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.17") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6228,8 +6230,8 @@
       remoto: { ico: '📡', nome: 'Acesso de outro aparelho', resumo: 'Usar o Painel no seu celular, em casa ou fora.',
         usar: ['Em casa: aponte a câmera do seu celular para o código QR e instale o app dos Pais.', 'De fora: ligue o link grátis (ou o domínio próprio) e use o código "De fora".', 'Antes, criem o PIN de vocês: o 1234 não entra de fora.'],
         funciona: 'No mesmo Wi-Fi o acesso é direto e não gasta internet. O link de fora tem cadeado (https) e funciona enquanto estiver ligado.' },
-      hardware: { ico: '🔒', nome: 'Segurança e dados', resumo: 'PIN, backup e privacidade. No computador, também Wi-Fi e energia.',
-        usar: ['Criem o PIN de vocês.', 'Guardem um backup de vez em quando.', 'No computador do Nobi, ajustem Wi-Fi, som e brilho, ou desliguem.'],
+      hardware: { ico: '🔒', nome: 'Segurança e dados', resumo: 'PIN, backup e privacidade. Em alguns aparelhos, também Wi-Fi e energia.',
+        usar: ['Criem o PIN de vocês.', 'Guardem um backup de vez em quando.', 'Se aparecer "Este aparelho", ajustem ali o Wi-Fi, o som e o brilho, ou desliguem.'],
         funciona: 'O PIN protege o Painel e as Configurações do celular. O backup leva tudo para outro aparelho.' },
       diag: { ico: '🛠️', nome: 'Problemas e registros', resumo: 'Para quando algo não funcionar.',
         usar: ['Veja se há erros.', 'Se o Nobi não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
@@ -6274,8 +6276,8 @@
       wifi_casa: { t: '🏠 Em casa (mesmo Wi-Fi)', recolher: true, usar: ['Conecte seu celular no mesmo Wi-Fi.', 'Toque em Copiar endereço e abra no navegador do seu celular.'], funciona: 'Acesso direto e rápido, sem gastar internet.' },
       tunel: { t: '🌍 Fora de casa (link grátis)', recolher: true, usar: ['Toque em Ligar o link.', 'Copie o link e abra no seu celular.', 'Toque em Desligar quando não precisar mais.'], funciona: 'Cria um endereço com cadeado (https) que funciona de qualquer lugar enquanto estiver ligado. De fora, entra só com o PIN de vocês.' },
       dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Siga o passo a passo: token da Cloudflare, endereço aqui e, por último, trocar os servidores DNS onde comprou.'], funciona: 'Endereço fixo com cadeado HTTPS, sem abrir porta no roteador. O Nobi só mostra "no ar" depois de abrir o endereço de fora.' },
-      wifi: { t: '📶 Wi-Fi do computador', usar: ['Veja a rede conectada.', 'Toque em Procurar redes e depois na rede que quiser.'], funciona: 'Só aparece no computador onde o Nobi roda.' },
-      volume: { t: '🔊 Volume do computador', usar: ['Arraste a barra.', 'O botão de baixo tira ou devolve o som.'], funciona: 'Muda o volume do computador onde o Nobi roda.' },
+      wifi: { t: '📶 Wi-Fi do aparelho', usar: ['Veja a rede conectada.', 'Toque em Procurar redes e depois na rede que quiser.'], funciona: 'Muda a rede do aparelho onde o Nobi roda.' },
+      volume: { t: '🔊 Volume do aparelho', usar: ['Arraste a barra.', 'O botão de baixo tira ou devolve o som.'], funciona: 'Muda o volume do aparelho onde o Nobi roda.' },
       brilho: { t: '💡 Brilho e luz noturna', usar: ['Arraste a barra de brilho.', 'À noite, ligue a luz noturna.'], funciona: 'A luz noturna deixa a tela mais amarelada e cansa menos os olhos.' },
       energia: { t: '⚙️ Manutenção e desligar', recolher: true, usar: ['Reiniciar ou desligar com segurança.', 'Liberar a área de trabalho só para manutenção.'], funciona: 'Liberar a área de trabalho fecha o modo criança até reiniciar.' },
       saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja a bateria, os erros e a versão do Nobi.'], funciona: 'Se aparecer erro, veja os Registros.' },
@@ -6438,7 +6440,8 @@
       recados: 'mensagem áudio vídeo', familia: 'parentes avó tia primo ligação vídeo', chamar: 'alarme despertar', pin: 'senha código', senha_rede: 'código',
       backup: 'cópia trocar de celular', privacidade: 'política termos', logs: 'erros problema', saude: 'versão atualizar', micro: 'não ouve voz',
       perfil: 'inglês espanhol língua', voz: 'fala som', aparencia: 'mascote gatinho dinossauro unicórnio tema', cidade: 'clima previsão do tempo',
-      produtos: 'prêmio presente', novo_produto: 'prêmio presente', pedidos: 'compras prêmio', app_pais: 'QR celular dos pais', tunel: 'internet viagem', dominio: 'site endereço', ia: 'Gemini ChatGPT'
+      produtos: 'prêmio presente', novo_produto: 'prêmio presente', pedidos: 'compras prêmio', app_pais: 'QR celular dos pais', tunel: 'internet viagem', dominio: 'site endereço', ia: 'Gemini ChatGPT',
+      wifi: 'computador', volume: 'computador', energia: 'computador'
     };
     var SO_PELO_ITEM = ['app_editor', 'ia_opcao']; // precisam de um app ou de uma IA já escolhida
     var MAIS_USADAS = ['desenhos', 'apps', 'nova_missao', 'recados', 'brilho_celular', 'pin'];
@@ -6569,7 +6572,7 @@
   })();
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.16") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.17") + '"></scr' + 'ipt>');
   </script>
 </body>
 </html>

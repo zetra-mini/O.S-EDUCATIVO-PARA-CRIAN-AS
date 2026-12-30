@@ -1412,7 +1412,7 @@ public class MainActivity extends Activity {
 
         String[] opcoes = {
             "📱 1. Este Celular Autônomo (Termux Local — 127.0.0.1:8000)",
-            "🏠 2. Rede Wi-Fi de Casa (IP do Netbook/PC)",
+            "🏠 2. Rede Wi-Fi de Casa (IP do outro aparelho)",
             "⚡ 3. Túnel Remoto Cloudflare ou VPS (HTTPS)",
             "📦 4. Painel dos Pais Offline"
         };

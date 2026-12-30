@@ -102,9 +102,9 @@
           { t: 'whatsapp', ico: '📱', cor: 'verde', texto: 'O resumo do dia no seu WhatsApp' },
           { t: 'codigo_aberto', ico: '🌍', cor: 'rosa', texto: 'Sem assinatura e sem anúncios' }
         ] },
-        { titulo: 'Este computador', telas: [
+        { titulo: 'Este aparelho', telas: [
           { t: 'wifi', ico: '📶', cor: 'azul', texto: 'Rede conectada' },
-          { t: 'volume', ico: '🔊', cor: 'verde', texto: 'Som do computador' },
+          { t: 'volume', ico: '🔊', cor: 'verde', texto: 'Som do aparelho' },
           { t: 'brilho', ico: '💡', cor: 'ouro', texto: 'Brilho da tela e luz noturna' },
           { t: 'energia', ico: '⚙️', cor: 'vermelho', texto: 'Reiniciar e desligar' }
         ] }

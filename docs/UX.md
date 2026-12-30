@@ -16,6 +16,8 @@ Vale para o app da criança (4 anos, não lê) e para o Painel dos Pais. Tela no
 - Quem pediu "menos movimento" no celular não vê efeito nenhum, e tudo continua funcionando igual.
 - O Painel guardado no APK não acha `/static`: sempre `if (window.NobiEfeitos)` antes de usar.
 - Efeito confirma o que aconteceu. Se não deu certo, não comemora.
+- O celular, o tablet ou o PC onde o Nobi roda é sempre **"aparelho"** nos textos. "Computador" só quando for um computador de verdade
+  (a IA que roda num computador da casa). O que só funciona no PC leva `pp-so-pc` e não aparece no celular.
 
 ---
 

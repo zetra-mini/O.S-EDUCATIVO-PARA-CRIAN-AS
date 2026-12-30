@@ -4,13 +4,15 @@ Painel dos Pais no celular: toque, gestos, busca e lista de apps.
 Cada teste nasceu de um defeito visto com o Painel aberto (versões 6.21.8 a 6.21.12): toque perdido no "+",
 topo tremendo, gesto trocando a tela por baixo de uma pergunta, busca que não achava, convite com o endereço da casa.
 """
+import re
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_fumaca import _api, _entrar_painel, navegador, servidor  # noqa: F401
+from test_fumaca import RAIZ, _api, _entrar_painel, navegador, servidor  # noqa: F401
 
 
 def _celular(navegador, base, largura=390, altura=844, entrar=True, antes="", **mais):
@@ -279,6 +281,55 @@ def test_busca_so_mostra_o_que_existe_no_aparelho_e_acha_apps(servidor, navegado
     pg.wait_for_timeout(600)
     assert "Música Fácil" in pg.inner_text(".pp-folha") and pg.locator(".pp-menu-op").count() >= 2
     _fim(pg)
+
+
+# --------------------------------------------------------------------------- cada aparelho vê só o que é dele
+SO_DO_PC = ("Este aparelho", "Wi-Fi do aparelho", "Volume do aparelho", "Manutenção e desligar")
+
+
+def _texto_da_aba(pg, aba):
+    pg.evaluate("a => PainelApp.irParaAba(a)", aba)
+    pg.wait_for_timeout(350)
+    return pg.inner_text("#pane-" + aba)
+
+
+def test_no_celular_nao_aparece_o_que_e_do_computador(servidor, navegador, tmp_path):
+    """Sem conexão, o Painel do celular mostrava Wi-Fi, volume e desligar "do computador" e escondia o brilho do celular."""
+    gradle = (RAIZ / "deploy" / "android_app" / "app" / "build.gradle").read_text(encoding="utf-8")
+    tarefa = gradle.split('tasks.register("copiarPainelDosPais", Copy) {')[1].split("}")[0]
+    for origem in re.findall(r'from file\("\.\./\.\./\.\./([^"]+)"\)', tarefa):
+        shutil.copy2(RAIZ / origem, tmp_path / Path(origem).name)
+    ctx = navegador.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    sem_conexao = ctx.new_page()
+    sem_conexao.add_init_script("window.AndroidOS = { temPinDosPais: () => true, conferirPinDosPais: p => p === '4826' };")
+    sem_conexao.goto((tmp_path / "painel_pais.html").as_uri())
+    sem_conexao.wait_for_timeout(900)
+    sem_conexao.fill("#gate-pin-input", "4826")
+    sem_conexao.click("#btn-gate-entrar")
+    sem_conexao.wait_for_timeout(900)
+
+    def como_android(rota):
+        rota.fulfill(json={**rota.fetch().json(), "dispositivo": "android"})
+
+    no_celular = _celular(navegador, servidor, entrar=False)
+    no_celular.route("**/api/sync/info", como_android)
+    no_celular.reload()
+    no_celular.wait_for_timeout(900)
+    _entrar_painel(no_celular)
+
+    for quando, pg in (("sem conexão", sem_conexao), ("com o Nobi", no_celular)):
+        seguranca = _texto_da_aba(pg, "hardware")
+        assert "PIN dos pais" in seguranca and not [t for t in SO_DO_PC if t in seguranca], (quando, seguranca)
+        assert "Brilho da tela" in _texto_da_aba(pg, "midia"), quando
+        assert pg.evaluate("getComputedStyle(document.getElementById('adm-yt-url').closest('.pp-bloco')).display") == "none", quando
+    ctx.close()
+    _fim(no_celular)
+
+    no_pc = _celular(navegador, servidor)
+    seguranca = _texto_da_aba(no_pc, "hardware")
+    assert all(t in seguranca for t in SO_DO_PC), seguranca
+    assert "Brilho da tela" not in _texto_da_aba(no_pc, "midia")
+    _fim(no_pc)
 
 
 # --------------------------------------------------------------------------- convite
