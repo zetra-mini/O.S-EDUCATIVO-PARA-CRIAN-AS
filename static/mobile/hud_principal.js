@@ -6638,6 +6638,45 @@
     function cinemaNativoDisponivel() {
       return !!(window.AndroidOS && typeof window.AndroidOS.iniciarCinema === 'function');
     }
+    let _ultimoCinemaAppsSync = '';
+    let _ultimoAvisoFaltaApp = '';
+    function cinemaAppsInstaladosNoCelular() {
+      if (!cinemaNativoDisponivel() || typeof window.AndroidOS.appsDeVideo !== 'function') return null;
+      try {
+        const apps = JSON.parse(window.AndroidOS.appsDeVideo());
+        return apps && typeof apps === 'object' ? apps : null;
+      } catch (e) { return null; }
+    }
+    function sincronizarAppsVideoNoServidor(apps) {
+      const atual = apps || cinemaAppsInstaladosNoCelular();
+      if (!atual) return;
+      const corpo = { youtube_kids: !!atual.youtube_kids, netflix: !!atual.netflix };
+      const chave = JSON.stringify(corpo);
+      if (chave === _ultimoCinemaAppsSync) return;
+      _ultimoCinemaAppsSync = chave;
+      fetch('/api/cinema/apps_instalados', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: chave
+      }).catch(() => { _ultimoCinemaAppsSync = ''; });
+    }
+    function avisarFaltaAppVideoAosPais(faltam) {
+      const lista = Array.isArray(faltam) ? faltam.filter(Boolean) : [];
+      if (!lista.length) return;
+      const txt = lista.join(' e ');
+      if (_ultimoAvisoFaltaApp === txt) return;
+      _ultimoAvisoFaltaApp = txt;
+      fetch('/api/eventos/registrar_local', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: 'DESENHO_APP_FALTANDO',
+          titulo: `📲 Falta instalar: ${txt}`,
+          mensagem: `A criança tentou assistir desenho, mas o aplicativo oficial (${txt}) ainda não está instalado neste celular.`,
+          aba_destino: 'midia'
+        })
+      }).catch(() => {});
+    }
     function cinemaNomeCrianca() { return nomeDaCrianca(); }
     function cinemaMinutos(seg) {
       const m = Math.ceil(Math.max(0, seg) / 60);
@@ -6781,9 +6820,10 @@
       const rem = Math.max(0, perm.remaining_sec || 0);
       const total = Math.max(rem, perm.total_sec || 0, 1);
       // No celular, mostra só os apps instalados (a Netflix não funciona pelo site no celular)
-      let apps = { youtube_kids: true, netflix: true };
+      let apps = null;
       if (cinemaNativoDisponivel() && typeof window.AndroidOS.appsDeVideo === 'function') {
         try { apps = JSON.parse(window.AndroidOS.appsDeVideo()); } catch (e) {}
+        sincronizarAppsVideoNoServidor(apps);
       }
       // Os pais escolhem no painel quais apps valem na hora do desenho
       const lib = cinemaServicosLiberados();
@@ -6797,11 +6837,29 @@
         speak(`${nome}, os desenhos estão desligados agora. Peça para o papai ou a mamãe.`);
         return;
       }
-      const temNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
+      const noCelular = cinemaNativoDisponivel() && apps !== null;
+      const ytInstalado = !noCelular || !!apps.youtube_kids;
+      const nfInstalado = !noCelular || !!apps.netflix;
+      if (noCelular && (!lib.youtube || !ytInstalado) && (!lib.netflix || !nfInstalado)) {
+        const faltam = [];
+        if (lib.youtube && !ytInstalado) faltam.push('YouTube Kids');
+        if (lib.netflix && !nfInstalado) faltam.push('Netflix');
+        const listaTxt = faltam.join(' ou ');
+        avisarFaltaAppVideoAosPais(faltam);
+        root.innerHTML = `
+          <div class="cine-bloqueio" id="cine-falta-instalar">
+            <div class="cine-bloqueio-emoji">📲</div>
+            <div class="cine-bloqueio-titulo">Falta instalar o aplicativo</div>
+            <div class="cine-bloqueio-texto">Para assistir no celular, é preciso instalar ${escHud(listaTxt)} na loja do aparelho. Peça ajuda para o papai ou a mamãe!</div>
+          </div>`;
+        speak(`${nome}, ainda falta instalar o aplicativo ${listaTxt} neste aparelho. Peça para o papai ou a mamãe instalarem!`);
+        return;
+      }
+      const temNetflix = !noCelular || nfInstalado || !ytInstalado;
       let mostrarYoutube = lib.youtube;
       let mostrarNetflix = lib.netflix && (temNetflix || !mostrarYoutube);
       // Dividir / alternar entre os dois (Painel > Cinema): o Nobi da criança diz qual vale agora
-      const doisNoCelular = mostrarYoutube && mostrarNetflix;
+      const doisNoCelular = mostrarYoutube && ytInstalado && mostrarNetflix && nfInstalado;
       cinemaOutroDisponivel = doisNoCelular;
       let div = null;
       if (doisNoCelular) {
@@ -6829,16 +6887,18 @@
         return;
       }
       const umSo = !(mostrarYoutube && mostrarNetflix);
-      const etiqueta = k => (dividido ? `<span class="cine-parte">${cinemaMinutos(tempoDe[k])}</span>` : '');
+      const etiqueta = (k, inst) => (!inst
+        ? '<span class="cine-parte">Falta instalar</span>'
+        : (dividido ? `<span class="cine-parte">${cinemaMinutos(tempoDe[k])}</span>` : ''));
       root.innerHTML = `
         ${cinemaBarraHtml(rem, total)}
         ${dividido && div.mensagem ? `<div class="cine-divisao-msg" id="cine-divisao-msg">${escHud(div.mensagem)}</div>` : ''}
         <div class="cine-opcoes${umSo ? ' cine-um' : ''}">
           ${mostrarYoutube ? `<button type="button" class="cine-btn cine-yt" data-servico="youtube">
-            <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>${etiqueta('youtube')}
+            <span class="cine-logo">${CINEMA_LOGO_YT}</span><span class="cine-nome">YouTube Kids</span>${etiqueta('youtube', ytInstalado)}
           </button>` : ''}
           ${mostrarNetflix ? `<button type="button" class="cine-btn cine-nf" data-servico="netflix">
-            <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>${etiqueta('netflix')}
+            <span class="cine-logo">${CINEMA_LOGO_NF}</span><span class="cine-nome">Netflix</span>${etiqueta('netflix', nfInstalado)}
           </button>` : ''}
         </div>`;
       root.querySelectorAll('.cine-btn').forEach(b => {
@@ -6949,6 +7009,17 @@
       playTone(660, 90);
 
       if (cinemaNativoDisponivel()) {
+        const appsNat = cinemaAppsInstaladosNoCelular();
+        if (appsNat) {
+          sincronizarAppsVideoNoServidor(appsNat);
+          const instalado = servico === 'netflix' ? !!appsNat.netflix : !!appsNat.youtube_kids;
+          if (!instalado) {
+            avisarFaltaAppVideoAosPais([s.nome]);
+            speak(`O aplicativo ${s.nome} ainda não está instalado neste celular. Peça ajuda para o papai ou a mamãe instalarem!`);
+            renderCinemaKid({ silencioso: true });
+            return;
+          }
+        }
         speak(`Abrindo ${s.nome}! Eu aviso quando faltar pouquinho.`);
         let ok = false;
         try { ok = window.AndroidOS.iniciarCinema(servico, rem, window.location.origin); } catch (e) { ok = false; }
@@ -14247,7 +14318,7 @@
           const mudouNome = mudou('child_name');
           appState.config = Object.assign({}, antes, data.config);
           // repassa sempre ao app nativo (ele esquece quando o Android reinicia o processo)
-          try { cinemaServicosLiberados(); } catch (e) {}
+          try { cinemaServicosLiberados(); sincronizarAppsVideoNoServidor(); } catch (e) {}
           if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
           if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
           if (mudouJogos) {

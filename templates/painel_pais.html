@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.7"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.8"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -679,7 +679,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.7" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.8" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -866,6 +866,7 @@
         <button type="button" class="pp-acao ouro" id="btn-pause-toggle" onclick="togglePause()"><span class="pp-acao-ico">⏸️</span><span>Pausar a tela</span></button>
         <button type="button" class="pp-acao roxo" id="btn-night-toggle" onclick="toggleNight()"><span class="pp-acao-ico">🌙</span><span>Modo sono</span></button>
       </div>
+      <div id="inicio-cine-app-aviso" class="pp-aviso atencao" style="display:none; margin-top:10px;"></div>
     </div>
 
     <!-- RECADO DOS PAIS: texto, áudio ou vídeo -->
@@ -1200,6 +1201,8 @@
         </label>
       </div>
       <div id="adm-cine-aviso" class="pp-aviso atencao" style="display:none;">⚠️ Com os dois desligados, a criança não consegue assistir desenho.</div>
+      <div id="adm-cine-instrucao-apps" class="pp-dica pp-so-android">📱 No celular ou tablet, é preciso ter o aplicativo oficial instalado (YouTube Kids e/ou Netflix) na loja do aparelho. Sem o app instalado, liberar o tempo de tela não abre o desenho.</div>
+      <div id="adm-cine-faltando-app" class="pp-aviso atencao" style="display:none;"></div>
       <div class="pp-bloco" id="adm-cine-divisao-caixa">
         <label class="pp-campo">Com os dois ligados
           <select id="adm-cine-divisao" onchange="this.dataset.modificado='true'">
@@ -2892,6 +2895,10 @@
         const data = await res.json();
         adminConfig = data.config || {};
         _ultimoRemotePaused = Boolean(data.remote_paused);
+        if (data.cinema_apps_instalados && typeof data.cinema_apps_instalados === 'object') {
+          _ultimoCinemaAppsInstalados = data.cinema_apps_instalados;
+        }
+        atualizarAvisoAppsVideoPais();
 
         document.getElementById('val-books').textContent = data.books_read_today || 0;
         const desenho = resumoDesenho(data.media_permission);
@@ -3390,7 +3397,52 @@
     }
 
     // ---- Celular (APK): permissão para Nobi voltar por cima do YouTube Kids / Netflix ----
+    let _ultimoCinemaAppsInstalados = null;
+    function _appsDeVideoConhecidos() {
+      const os = window.AndroidOS;
+      if (os && typeof os.appsDeVideo === 'function') {
+        try {
+          const apps = JSON.parse(os.appsDeVideo());
+          if (apps && typeof apps === 'object') {
+            _ultimoCinemaAppsInstalados = { youtube_kids: !!apps.youtube_kids, netflix: !!apps.netflix };
+            return _ultimoCinemaAppsInstalados;
+          }
+        } catch (e) {}
+      }
+      return _ultimoCinemaAppsInstalados;
+    }
+    function appsVideoFaltandoParaPais() {
+      const apps = _appsDeVideoConhecidos();
+      if (!apps) return { conhecido: false, faltando: [], todosFaltando: false };
+      const ytEl = document.getElementById('adm-cine-yt');
+      const nfEl = document.getElementById('adm-cine-nf');
+      const querYt = ytEl ? !!ytEl.checked : (adminConfig ? adminConfig.cinema_youtube !== false : true);
+      const querNf = nfEl ? !!nfEl.checked : (adminConfig ? adminConfig.cinema_netflix !== false : true);
+      const faltando = [];
+      if (querYt && !apps.youtube_kids) faltando.push('YouTube Kids');
+      if (querNf && !apps.netflix) faltando.push('Netflix');
+      const ligados = (querYt ? 1 : 0) + (querNf ? 1 : 0);
+      return { conhecido: true, faltando, todosFaltando: ligados > 0 && faltando.length >= ligados };
+    }
+    function atualizarAvisoAppsVideoPais() {
+      const res = appsVideoFaltandoParaPais();
+      const boxDesenhos = document.getElementById('adm-cine-faltando-app');
+      const boxInicio = document.getElementById('inicio-cine-app-aviso');
+      if (!res.conhecido || !res.faltando.length) {
+        if (boxDesenhos) { boxDesenhos.style.display = 'none'; boxDesenhos.textContent = ''; }
+        if (boxInicio) { boxInicio.style.display = 'none'; boxInicio.textContent = ''; }
+        return;
+      }
+      const lista = res.faltando.join(' e ');
+      const msgDesenhos = `⚠️ No celular da criança, falta instalar o aplicativo: ${lista}. Instale pela loja do aparelho; sem ele, tocar no desenho dá erro.`;
+      const msgInicio = res.todosFaltando
+        ? `📲 Falta instalar ${lista} no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.`
+        : `📲 Falta instalar ${lista} no celular da criança (só o outro app liberado vai abrir).`;
+      if (boxDesenhos) { boxDesenhos.textContent = msgDesenhos; boxDesenhos.style.display = 'block'; }
+      if (boxInicio) { boxInicio.textContent = msgInicio; boxInicio.style.display = 'block'; }
+    }
     function atualizarCardCinemaAndroid() {
+      atualizarAvisoAppsVideoPais();
       const os = window.AndroidOS;
       if (!os || typeof os.podeFecharVideo !== 'function') return;
       let pode = false;
@@ -5101,6 +5153,7 @@
       if (!aviso || !yt || !nf) return;
       aviso.style.display = (!yt.checked && !nf.checked) ? 'block' : 'none';
       mostrarEl('adm-cine-divisao-caixa', yt.checked && nf.checked);
+      atualizarAvisoAppsVideoPais();
     }
 
     // Abre no celular a configuração onde os pais desligam o "Picture-in-picture" da Netflix
@@ -5342,7 +5395,12 @@
           showToast('⚠️ ' + (d.erro || 'Não autorizado. Entre com o PIN novamente.'));
           return;
         }
-        showToast(`🎁 Mais ${mins} minutos de desenho liberados.`);
+        const faltaInfo = appsVideoFaltandoParaPais();
+        if (faltaInfo.conhecido && faltaInfo.todosFaltando) {
+          showToast(`⚠️ +${mins} min liberados, mas falta instalar ${faltaInfo.faltando.join(' e ')} no celular da criança.`);
+        } else {
+          showToast(`🎁 Mais ${mins} minutos de desenho liberados.`);
+        }
         await carregarEstadoGeral(true);
       } catch (e) {
         showToast('⚠️ Erro de conexão ao liberar tempo.');
@@ -5910,7 +5968,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.7") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.8") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -5989,7 +6047,7 @@
       novo_produto: { t: '➕ Novo produto', usar: ['Escolha: coisa, passeio ou tempo de tela.', 'Dê nome e preço e escolha uma figura ou foto.', 'Toque em Salvar produto.'], funciona: 'O produto aparece na hora na Loja do app, com a figura e o preço. A criança compra sozinha com as moedas dela.' },
       produtos: { t: '🛍️ Produtos da loja', usar: ['Toque em Novo produto para cadastrar.', 'Toque em um produto para editar, esconder ou apagar.'], funciona: 'A criança vê os produtos com figura e preço na Loja do app. Os produtos escondidos não aparecem para ela.' },
       tempo_hoje: { t: '⏱️ Desenho hoje', usar: ['+15 minutos: dá mais tempo agora.', 'Acabar agora: zera os minutos de hoje.'], funciona: 'Mostra quanto a criança ainda pode assistir hoje e, se estiver fechado, por quê.' },
-      desenhos: { t: '🎬 Desenhos', usar: ['Escolha se é YouTube Kids, Netflix ou os dois.', 'Escolha o horário e os minutos por dia.', 'Se quiser, peça uma leitura antes.', 'Toque em Salvar.'], funciona: 'Fora do horário ou sem minutos, os desenhos ficam trancados. Se a leitura estiver ligada, a criança precisa ler um livro antes.' },
+      desenhos: { t: '🎬 Desenhos', usar: ['Escolha se é YouTube Kids, Netflix ou os dois.', 'No celular ou tablet, instale no aparelho o aplicativo oficial escolhido pela loja.', 'Escolha o horário e os minutos por dia.', 'Se quiser, peça uma leitura antes.', 'Toque em Salvar.'], funciona: 'Fora do horário ou sem minutos, os desenhos ficam trancados. No celular, sem o aplicativo oficial instalado, o botão avisa o que falta instalar. Se a leitura estiver ligada, a criança precisa ler um livro antes.' },
       brilho_celular: { t: '🔆 Brilho da tela', usar: ['Arraste a barra ou toque em um dos números.', 'Em Automático, o celular muda sozinho conforme a luz.', 'Na primeira vez o Android pede uma permissão: é só no celular da criança e uma vez só.'], funciona: 'Vale no celular inteiro: no Nobi, nos jogos, no YouTube Kids e na Netflix. A criança também pode pedir por voz: "Nobi, brilho em 5%".' },
       apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Nobi avisa, e no fim volta para Nobi.' },
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
@@ -6104,6 +6162,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.7"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.8"></script>
 </body>
 </html>

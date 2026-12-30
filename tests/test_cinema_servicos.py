@@ -48,6 +48,55 @@ class TestCinemaServicos(unittest.TestCase):
         for txt in (g,):
             self.assertFalse(any(ord(c) >= 0x1FA70 for c in txt))
 
+    def test_falta_de_app_de_video_avisa_pais_e_crianca(self):
+        import asyncio
+        import json
+        from microdot.test_client import TestClient
+        import run_server as rs
+
+        s = ler("run_server.py")
+        self.assertIn('@app.route("/api/cinema/apps_instalados"', s)
+        self.assertIn('"cinema_apps_instalados": REMOTE_STATE.get("cinema_apps_instalados")', s)
+
+        async def run():
+            c = TestClient(rs.app)
+            r_fora = await c.post(
+                "/api/cinema/apps_instalados",
+                body=json.dumps({"youtube_kids": False, "netflix": False}),
+                headers={"Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.10"},
+            )
+            self.assertEqual(r_fora.status_code, 401)
+            orig_loopback = rs._is_loopback_request
+            rs._is_loopback_request = lambda req: False
+            try:
+                r_lan = await c.post(
+                    "/api/cinema/apps_instalados",
+                    body=json.dumps({"youtube_kids": False, "netflix": False}),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(r_lan.status_code, 403)
+            finally:
+                rs._is_loopback_request = orig_loopback
+            r_ok = await c.post(
+                "/api/cinema/apps_instalados",
+                body=json.dumps({"youtube_kids": False, "netflix": True}),
+                headers={"Content-Type": "application/json"},
+            )
+            self.assertEqual(r_ok.status_code, 200)
+            self.assertEqual(r_ok.json["apps"], {"youtube_kids": False, "netflix": True})
+            st = (await c.get("/api/state?leve=1")).json
+            self.assertEqual(st.get("cinema_apps_instalados"), {"youtube_kids": False, "netflix": True})
+            rs.REMOTE_STATE["cinema_apps_instalados"] = None
+
+        asyncio.run(run())
+
+        p = ler("templates/painel_pais.html")
+        for trecho in ("adm-cine-instrucao-apps", "adm-cine-faltando-app", "inicio-cine-app-aviso", "atualizarAvisoAppsVideoPais"):
+            self.assertIn(trecho, p)
+        h = ler("static/mobile/hud_principal.js")
+        for trecho in ("cine-falta-instalar", "sincronizarAppsVideoNoServidor", "avisarFaltaAppVideoAosPais"):
+            self.assertIn(trecho, h)
+
 
 if __name__ == "__main__":
     unittest.main()

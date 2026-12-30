@@ -369,6 +369,7 @@ REMOTE_STATE = {
     "alerta_overlay": None,
     "trava_reset_seq": 0,
     "desenho_encerrado_seq": 0,
+    "cinema_apps_instalados": None,
 }
 
 
@@ -1288,6 +1289,7 @@ def api_state(request: Request):
             "alerta_overlay": REMOTE_STATE.get("alerta_overlay"),
             "trava_reset_seq": int(REMOTE_STATE.get("trava_reset_seq", 0)),
             "desenho_encerrado_seq": int(REMOTE_STATE.get("desenho_encerrado_seq", 0)),
+            "cinema_apps_instalados": REMOTE_STATE.get("cinema_apps_instalados"),
             "ultimo_alarme_concluido": REMOTE_STATE.get("ultimo_alarme_concluido"),
             "ultimo_recado_visto": REMOTE_STATE.get("ultimo_recado_visto"),
             "bateria": bat,
@@ -3472,6 +3474,19 @@ def api_eventos_registrar_local(request: Request):
         dados=data.get("dados") if isinstance(data.get("dados"), dict) else {},
     )
     return json_response({"ok": True, "id": ev_id})
+
+
+@app.route("/api/cinema/apps_instalados", methods=["POST"])
+def api_cinema_apps_instalados(request: Request):
+    """Recebe do app Android da criança se YouTube Kids e Netflix estão instalados no aparelho."""
+    if not _is_loopback_request(request):
+        return json_response({"ok": False, "erro": "Permitido apenas localmente."}, status_code=403)
+    data = request.json or {}
+    REMOTE_STATE["cinema_apps_instalados"] = {
+        "youtube_kids": bool(data.get("youtube_kids")),
+        "netflix": bool(data.get("netflix")),
+    }
+    return json_response({"ok": True, "apps": REMOTE_STATE["cinema_apps_instalados"]})
 
 
 @app.route("/api/admin/pin/validar_local", methods=["POST"])

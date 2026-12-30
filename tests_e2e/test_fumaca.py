@@ -880,3 +880,38 @@ def test_27_painel_offline_mostra_o_desenho_do_topo(navegador, tmp_path):
     assert pg.evaluate("document.querySelector('.gate-logo').naturalWidth") > 0
     pg.close()
 
+
+def test_28_cinema_sem_app_instalado_avisa_pais_e_crianca(servidor, navegador):
+    """No celular: sem YouTube Kids/Netflix instalados, a criança vê o aviso claro e o Painel avisa os pais."""
+    _api(servidor, "/api/config", {"cinema_youtube": True, "cinema_netflix": True})
+    _api(servidor, "/api/media/bonus", {"minutes": 15})
+    pg = navegador.new_page(viewport={"width": 412, "height": 860})
+    pg.erros = []
+    pg.on("pageerror", lambda e: pg.erros.append(str(e)))
+    pg.add_init_script(
+        "window.AndroidOS = { iniciarCinema: () => false,"
+        " appsDeVideo: () => JSON.stringify({ youtube_kids: false, netflix: false, pode_fechar: true }) };"
+    )
+    pg.goto(servidor + "/")
+    pg.wait_for_timeout(2200)
+    pg.evaluate("window.LumiBoasVindas && LumiBoasVindas.fechar()")
+    pg.evaluate("openCinemaStark()")
+    pg.wait_for_selector("#cine-falta-instalar", state="visible")
+    txt_kid = pg.inner_text("#cine-falta-instalar")
+    assert "Falta instalar o aplicativo" in txt_kid and "YouTube Kids" in txt_kid
+    assert pg.erros == [], pg.erros[:3]
+    pg.close()
+
+    pp = _pagina(navegador, servidor + "/pais", largura=390, altura=844)
+    _entrar_painel(pp)
+    pp.evaluate("carregarEstadoGeral(true)")
+    pp.wait_for_selector("#inicio-cine-app-aviso", state="visible")
+    assert "YouTube Kids" in pp.inner_text("#inicio-cine-app-aviso")
+    pp.evaluate("PainelApp.irParaAba('midia'); PainelApp.abrirTela('desenhos');")
+    pp.wait_for_selector("#adm-cine-faltando-app", state="visible")
+    assert "YouTube Kids e Netflix" in pp.inner_text("#adm-cine-faltando-app")
+    assert pp.erros == [], pp.erros[:3]
+    pp.close()
+    _api(servidor, "/api/cinema/apps_instalados", {"youtube_kids": True, "netflix": True})
+
+
