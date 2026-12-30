@@ -1217,6 +1217,12 @@ public class AndroidBridge implements SensorEventListener {
         });
     }
 
+    private static final int MAX_ERROS_PIN_OFFLINE = 5;
+    private static final long BLOQUEIO_PIN_OFFLINE_MS = 60_000L;
+    private static final Object PIN_OFFLINE_LOCK = new Object();
+    private static int errosPinOffline = 0;
+    private static long bloqueioPinOfflineAteMs = 0L;
+
     /** Painel sem o servidor: os pais criaram um PIN? (o servidor grava o resumo dele em pin_local.dat) */
     @JavascriptInterface
     public boolean temPinDosPais() {
@@ -1226,8 +1232,31 @@ public class AndroidBridge implements SensorEventListener {
     /** Painel sem o servidor: confere o PIN dos pais com a mesma conta da tela de bloqueio. */
     @JavascriptInterface
     public boolean conferirPinDosPais(String pin) {
-        return PinLocal.confere(new java.io.File(activity.getFilesDir(), "jarvis_data/pin_local.dat"),
-                pin == null ? "" : pin.trim());
+        long agora = android.os.SystemClock.elapsedRealtime();
+        synchronized (PIN_OFFLINE_LOCK) {
+            if (agora < bloqueioPinOfflineAteMs) return false;
+        }
+        boolean ok = PinLocal.confere(new java.io.File(activity.getFilesDir(), "jarvis_data/pin_local.dat"), pin == null ? "" : pin.trim());
+        synchronized (PIN_OFFLINE_LOCK) {
+            if (ok) {
+                errosPinOffline = 0;
+                bloqueioPinOfflineAteMs = 0L;
+            } else if (++errosPinOffline >= MAX_ERROS_PIN_OFFLINE) {
+                bloqueioPinOfflineAteMs = android.os.SystemClock.elapsedRealtime() + BLOQUEIO_PIN_OFFLINE_MS;
+                errosPinOffline = 0;
+            }
+        }
+        return ok;
+    }
+
+    /** Quantos segundos faltam se o PIN sem servidor bloqueou por excesso de erros (0 = livre). */
+    @JavascriptInterface
+    public int segundosBloqueioPinOffline() {
+        long agora = android.os.SystemClock.elapsedRealtime();
+        synchronized (PIN_OFFLINE_LOCK) {
+            if (agora >= bloqueioPinOfflineAteMs) return 0;
+            return (int) Math.ceil((bloqueioPinOfflineAteMs - agora) / 1000.0);
+        }
     }
 
     @JavascriptInterface

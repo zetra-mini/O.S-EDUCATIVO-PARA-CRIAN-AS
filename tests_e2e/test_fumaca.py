@@ -836,10 +836,16 @@ def test_25_painel_offline_carrega_secoes(navegador, tmp_path):
 
 
 def test_26_painel_offline_exige_o_pin_dos_pais(navegador, tmp_path):
-    """Sem o servidor: com PIN criado pelos pais só ele abre o Painel; sem PIN criado, tudo como antes."""
+    """Sem o servidor: com PIN criado pelos pais só ele abre o Painel; erro limpa o campo e respeita pausa."""
     shutil.copy2(RAIZ / "templates" / "painel_pais.html", tmp_path / "painel_pais.html")
     shutil.copy2(RAIZ / "static" / "mobile" / "painel_secoes.js", tmp_path / "painel_secoes.js")
-    android = "window.AndroidOS = {{ temPinDosPais: () => {}, conferirPinDosPais: p => p === '4826' }};"
+    android = (
+        "window.__erros = 0; window.AndroidOS = {{"
+        " temPinDosPais: () => {},"
+        " conferirPinDosPais: p => {{ if (p === '4826' && window.__erros < 5) {{ window.__erros = 0; return true; }} window.__erros++; return false; }},"
+        " segundosBloqueioPinOffline: () => (window.__erros >= 5 ? 45 : 0)"
+        " }};"
+    )
     for tem_pin, tentativas in ((True, (("1234", False), ("56", False), ("4826", True))), (False, (("1234", True),))):
         pg = navegador.new_page(viewport={"width": 390, "height": 844})
         pg.add_init_script(android.format("true" if tem_pin else "false"))
@@ -851,6 +857,14 @@ def test_26_painel_offline_exige_o_pin_dos_pais(navegador, tmp_path):
             pg.click("#btn-gate-entrar")
             pg.wait_for_timeout(700)
             assert pg.locator("#parental-gate-modal").is_visible() is (not abre), (tem_pin, pin)
+            if tem_pin and not abre:
+                assert pg.input_value("#gate-pin-input") == ""
+        if tem_pin:
+            pg.evaluate("document.getElementById('parental-gate-modal').style.display='flex'; window.__erros = 5;")
+            pg.fill("#gate-pin-input", "4826")
+            pg.click("#btn-gate-entrar")
+            pg.wait_for_timeout(700)
+            assert "45 segundos" in pg.inner_text("#gate-erro")
         pg.close()
 
 
