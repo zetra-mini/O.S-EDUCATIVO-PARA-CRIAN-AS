@@ -18,7 +18,9 @@ import java.nio.charset.StandardCharsets;
 public final class DemoEPrivacidadePais {
 
     private static final String LINK_PUBLICO_PAIS =
-            "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md";
+            "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md";
+    private static final String LINK_PUBLICO_TERMOS =
+            "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md";
 
     private DemoEPrivacidadePais() {}
 
@@ -70,7 +72,7 @@ public final class DemoEPrivacidadePais {
                 + "<button class='btn' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>← Voltar ao Nobi Pais</button>"
                 + corpo.toString()
                 + "<hr style='border-color:#1e293b;margin:20px 0;'>"
-                + "<p style='font-size:12px;color:#94a3b8;'>Versão pública: <a href='" + LINK_PUBLICO_PAIS + "'>" + LINK_PUBLICO_PAIS + "</a></p>"
+                + "<p style='font-size:12px;color:#94a3b8;'>Versão pública: <a href='" + LINK_PUBLICO_PAIS + "'>Política de Privacidade</a> · <a href='" + LINK_PUBLICO_TERMOS + "'>Termos de Uso</a></p>"
                 + "</body></html>";
     }
 

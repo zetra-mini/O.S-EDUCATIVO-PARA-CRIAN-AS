@@ -163,7 +163,8 @@ def test_site_e_render_sem_segredos():
     for trecho in ("btn-apk-kids", "btn-apk-pais", "Adicionar à Tela de Início",
                    "100% Gratuito", "Código Aberto", "R$ 0",
                    "github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS",
-                   "lumi-privacidade/blob/main/lumi-kids.md", "lumi-privacidade/blob/main/lumi-pais.md",
+                   "docs/privacidade-lumi-kids.md", "docs/privacidade-lumi-pais.md",
+                   "docs/termos-de-uso.md",
                    "Sou Escola"):
         assert trecho in html, trecho
     assert (RAIZ / "LICENSE").is_file() and "MIT License" in (RAIZ / "LICENSE").read_text(encoding="utf-8")

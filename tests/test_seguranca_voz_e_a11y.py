@@ -109,3 +109,51 @@ def test_20_topicos_ux_404_e_indicar():
         "aplicarLoteAppsAdmin",
     ):
         assert token in painel, f"Falta {token} em painel_pais.html"
+
+
+def test_politicas_termos_e_links_unificados():
+    import pagina_privacidade
+
+    for key in ("kids", "pais", "termos"):
+        url = pagina_privacidade.LINK_PUBLICO[key]
+        assert "O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/" in url
+        assert "lumi-privacidade" not in url
+
+    kids_md = (RAIZ / "docs/privacidade-lumi-kids.md").read_text(encoding="utf-8")
+    assert "chamadas de vídeo familiares" in kids_md
+    assert "br.com.nobikids.app" in kids_md
+    assert "termos-de-uso.md" in kids_md
+
+    pais_md = (RAIZ / "docs/privacidade-lumi-pais.md").read_text(encoding="utf-8")
+    assert "br.com.nobikids.pais" in pais_md
+    assert "termos-de-uso.md" in pais_md
+
+    for rel in (
+        "deploy/ios_kids_app/Sources/LumiKidsApp.swift",
+        "deploy/ios_pais_app/Sources/JarvisPaisApp.swift",
+        "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/DemoEPrivacidadePais.java",
+        "deploy/site_oficial/index.html",
+        "deploy/site_oficial/llms.txt",
+        "templates/painel_pais.html",
+    ):
+        txt = (RAIZ / rel).read_text(encoding="utf-8")
+        assert "lumi-privacidade" not in txt, f"{rel} ainda referencia lumi-privacidade"
+
+    assert "abrirTermosUsoAdmin" in (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
+
+    # Rotas /privacidade e /termos ativas no checkout Render
+    from microdot.test_client import TestClient
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("checkout_render_app", str(RAIZ / "deploy/checkout_render/app.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    async def _checar_render():
+        c = TestClient(mod.app)
+        rp = await c.get("/privacidade")
+        rt = await c.get("/termos")
+        assert rp.status_code == 200 and "Nobi Kids" in rp.text
+        assert rt.status_code == 200 and "Termos de Uso" in rt.text
+
+    asyncio.run(_checar_render())

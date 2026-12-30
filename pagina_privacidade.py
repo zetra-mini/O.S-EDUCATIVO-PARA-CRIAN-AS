@@ -14,9 +14,9 @@ ARQUIVOS = {
     "termos": os.path.join(BASE_DIR, "docs", "termos-de-uso.md"),
 }
 LINK_PUBLICO = {
-    "kids": "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md",
-    "pais": "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md",
-    "termos": "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md",
+    "kids": "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md",
+    "pais": "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md",
+    "termos": "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md",
 }
 
 

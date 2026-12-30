@@ -344,10 +344,10 @@ struct JarvisPaisApp: App {
                         .font(.footnote)
                 }
                 Section("Documentos Legais") {
-                    if let privUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md") {
+                    if let privUrl = URL(string: "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md") {
                         Link("📄 Política de Privacidade (Nobi Pais)", destination: privUrl)
                     }
-                    if let termosUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md") {
+                    if let termosUrl = URL(string: "https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md") {
                         Link("📜 Termos de Uso", destination: termosUrl)
                     }
                 }

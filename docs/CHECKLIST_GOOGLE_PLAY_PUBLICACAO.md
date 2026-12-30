@@ -68,12 +68,13 @@ Na descrição da loja e na *Declaração de acessibilidade/permissões*, **deix
   - Criptografia em trânsito: sim. Pedido de exclusão: sim (botão no app).
 - 👤 Em *Conteúdo do app → Apps com IA generativa*: marque que o app usa IA generativa e que há **botão de denúncia** (Painel dos Pais → respostas da IA → Denunciar).
 
-### 11. Link da política errado ✅ 👤
-- Dentro do app: **Painel dos Pais → 🔒 Privacidade e seus dados → Política de privacidade** (funciona sem internet).
-- Links públicos para colar no Play Console (*Conteúdo do app → Política de privacidade*):
-  - Nobi Kids: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md`
-  - Nobi Pais: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md`
-- 👤 Opcional (link mais bonito): no GitHub, repositório **lumi-privacidade → Settings → Pages → Deploy from a branch → main / (root) → Save**. Depois de uns minutos os links viram `https://zetra-mini.github.io/lumi-privacidade/lumi-kids` e `.../lumi-pais`. **Só troque no Play Console depois de abrir esses links e ver a página.**
+### 11. Link da política e termos ✅
+- Dentro do app: **Painel dos Pais → 🔒 Privacidade e seus dados → Política de privacidade / Termos de uso** (funciona sem internet e com fallback HTTPS no Painel Offline).
+- Links públicos oficiais (HTTP 200) para colar no Play Console / App Store Connect:
+  - Nobi Kids (`br.com.nobikids.app`): `https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md`
+  - Nobi Pais (`br.com.nobikids.pais`): `https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md`
+  - Termos de Uso: `https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md`
+- Também disponíveis diretamente no site oficial em `/privacidade` e `/termos`.
 - Cada app tem **a sua** política (não use a do Kids no Pais).
 
 ### 12. Anual escrito por mês ✅

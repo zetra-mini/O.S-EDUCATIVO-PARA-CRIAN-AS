@@ -1,8 +1,8 @@
 # Política de Privacidade — Nobi Pais
 
-Última atualização: 23 de dezembro de 2026
+Última atualização: 30 de dezembro de 2026
 
-O **Nobi Pais** (pacote `br.com.nobikids.pais`) é o aplicativo de controle dos pais do **Nobi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular, o aparelho da criança onde o Nobi Kids está instalado.
+O **Nobi Pais** (pacote `br.com.nobikids.pais` no Android e iOS) é o aplicativo de controle dos pais do **Nobi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular (Android, iPhone/iPad ou Painel Web), o aparelho da criança onde o Nobi Kids está instalado.
 
 ## Resumo
 
@@ -23,11 +23,11 @@ O **Nobi Pais** (pacote `br.com.nobikids.pais`) é o aplicativo de controle dos 
 
 O desenvolvedor não recebe, não vende e não compartilha nenhuma dessas informações. Se você usar um serviço de acesso remoto (por exemplo, um túnel Cloudflare configurado no aparelho da criança), a conexão passa por esse serviço, conforme a política de privacidade dele.
 
-## Permissões do Android
+## Permissões no dispositivo (Android e iOS)
 
-- **Internet e estado da rede/Wi-Fi**: para encontrar e acessar o aparelho Nobi Kids da família.
-- **Notificações e serviço em primeiro plano**: para avisar sobre pedidos e alertas mesmo com o app fechado.
-- **Iniciar com o celular**: para reativar os avisos depois que o celular reinicia.
+- **Internet e rede local (Wi-Fi):** para encontrar e acessar o aparelho Nobi Kids da família.
+- **Notificações e serviço em primeiro plano:** para avisar sobre pedidos e alertas mesmo com o app fechado.
+- **Iniciar com o aparelho:** para reativar os avisos depois que o celular reinicia.
 
 ## Crianças
 
@@ -37,10 +37,11 @@ O Nobi Pais é destinado a **adultos responsáveis**. Ele não é feito para ser
 
 O Nobi Pais **não tem conta nem cadastro**, então não existe conta para excluir.
 
-- Para apagar o endereço do aparelho e as preferências guardadas no seu celular: desinstale o Nobi Pais ou limpe os dados dele nas configurações do Android.
+- Para apagar o endereço do aparelho e as preferências guardadas no seu celular: no iPhone/iPad toque em **🔒 → Apagar Dados e Redefinir App**, ou desinstale o Nobi Pais / limpe os dados dele nas configurações do aparelho.
 - Para apagar os dados da criança: Painel dos Pais → **🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR).
 - Compras feitas pela Google Play ficam no histórico da sua conta Google, conforme a política da Google.
 
-## Contato
+## Termos de Uso e Contato
 
+Consulte também os [Termos de Uso](https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md).  
 Dúvidas sobre esta política: **giulersoncaldeiragomes@gmail.com**

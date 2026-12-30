@@ -227,6 +227,27 @@ def index(request):
     return send_file(os.path.join(SITE_DIR, "index.html"), max_age=120)
 
 
+@app.route("/privacidade")
+@app.route("/privacidade/<qual>")
+def privacidade_site(request, qual="kids"):
+    import pagina_privacidade
+    return Response(
+        body=pagina_privacidade.pagina_html(qual),
+        status_code=200,
+        headers={"Content-Type": "text/html; charset=utf-8"},
+    )
+
+
+@app.route("/termos")
+def termos_site(request):
+    import pagina_privacidade
+    return Response(
+        body=pagina_privacidade.pagina_html("termos"),
+        status_code=200,
+        headers={"Content-Type": "text/html; charset=utf-8"},
+    )
+
+
 @app.route("/pais")
 @app.route("/app-pais")
 def painel_pais_web_pwa(request):

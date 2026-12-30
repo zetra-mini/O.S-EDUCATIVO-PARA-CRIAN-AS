@@ -14,6 +14,7 @@
 ## Links Oficiais
 - Página oficial e download direto (.apk): https://lumi-jwrr.onrender.com/
 - Código-fonte aberto no GitHub: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS
-- Política de Privacidade (Nobi Kids): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md
-- Política de Privacidade (Nobi Pais): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md
+- Política de Privacidade (Nobi Kids): https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md
+- Política de Privacidade (Nobi Pais): https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md
+- Termos de Uso: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md
 - Contato e suporte: giulersoncaldeiragomes@gmail.com

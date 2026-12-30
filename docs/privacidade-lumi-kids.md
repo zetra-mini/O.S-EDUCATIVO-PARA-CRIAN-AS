@@ -1,6 +1,6 @@
 # Política de Privacidade — Nobi Kids
 
-Última atualização: 20 de dezembro de 2026
+Última atualização: 30 de dezembro de 2026
 
 O **Nobi Kids** (pacote `br.com.nobikids.app`) é um ambiente educativo para crianças, configurado e controlado pelos pais ou responsáveis. A criança lê histórias, brinca, cumpre missões e conversa com a mascote Nobi. Os pais configuram tudo pelo Painel dos Pais, protegido por PIN.
 
@@ -21,8 +21,8 @@ O **Nobi Kids** (pacote `br.com.nobikids.app`) é um ambiente educativo para cri
 
 O Nobi Kids **não tem conta nem cadastro**, então não existe conta para excluir. Para apagar tudo o que ele guardou:
 
-- **No próprio app:** Painel dos Pais → aba de configurações → **🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR). Apaga moedas, missões, loja, histórias, desenhos, recados, configurações, chaves de IA, cópias de segurança e o PIN.
-- **Pelo Android:** desinstalar o app ou limpar os dados dele nas configurações.
+- **No próprio app:** Painel dos Pais → aba de configurações → **🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR). No iPhone/iPad, também em **🔒 Privacidade e Termos → Apagar Dados e Redefinir App**. Apaga moedas, missões, loja, histórias, desenhos, recados, configurações, chaves de IA, cópias de segurança e o PIN.
+- **No celular/tablet (Android ou iOS):** desinstalar o app ou limpar os dados dele nas configurações do aparelho.
 
 Como nada é enviado ao desenvolvedor, não há dados guardados com ele para apagar. Dúvidas: e-mail no fim desta página.
 
@@ -42,7 +42,7 @@ Como nada é enviado ao desenvolvedor, não há dados guardados com ele para apa
 
 ## Câmera e microfone
 
-- **Câmera:** usada só no jogo de contar com os dedos. As mãos são reconhecidas no próprio aparelho; nenhuma imagem é salva ou enviada.
+- **Câmera:** usada no jogo de contar com os dedos (as mãos são reconhecidas no próprio aparelho; nenhuma imagem é salva) e apenas durante chamadas de vídeo familiares iniciadas pelo usuário.
 - **Microfone:** usado para a criança conversar com Nobi e nos jogos de falar, como descrito na tabela acima.
 
 ## Controle dos pais (permissões especiais)
@@ -59,6 +59,7 @@ O Nobi Kids é um app de controle parental. Com autorização dos pais, ele usa:
 
 O Nobi Kids é feito para crianças, sempre com a supervisão dos pais. Não exibe anúncios, não tem compras com dinheiro (a loja usa moedas do próprio app) e não tem bate-papo com outras pessoas. Os pais podem rever e apagar os dados a qualquer momento.
 
-## Contato
+## Termos de Uso e Contato
 
+Consulte também os [Termos de Uso](https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md).  
 Dúvidas sobre esta política: **giulersoncaldeiragomes@gmail.com**
