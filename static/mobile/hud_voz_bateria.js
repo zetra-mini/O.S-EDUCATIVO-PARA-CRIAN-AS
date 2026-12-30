@@ -1112,7 +1112,7 @@
         if (!veu) {
           veu = document.createElement('div');
           veu.id = 'lumi-veu-brilho';
-          veu.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000;pointer-events:none;z-index:2147483000;';
+          veu.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000;pointer-events:none;';
           document.body.appendChild(veu);
         }
         veu.style.opacity = String(Math.min(0.92, (100 - n) / 100));

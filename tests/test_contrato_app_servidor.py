@@ -197,5 +197,54 @@ def test_webview_desabilita_universal_file_access_e_valida_urls():
     assert "setAllowUniversalAccessFromFileURLs(false)" in main_java
     assert "setAllowFileAccessFromFileURLs(false)" in main_java
     assert "ehUrlInternaPermitida(" in main_java
+    pais_java = (RAIZ / "deploy" / "android_pais_app" / "app" / "src" / "main" / "java" / "br" / "com" / "jarviskids" / "pais" / "MainActivity.java").read_text(encoding="utf-8")
+    assert "setAllowFileAccess(false)" in pais_java
+    assert "setAllowUniversalAccessFromFileURLs(false)" in pais_java
+    assert "request.isRedirect()" not in pais_java
     cinema_java = (JAVA / "CinemaService.java").read_text(encoding="utf-8")
     assert 'Idioma.t(this, "Falta 1 minutinho"' in cinema_java
+
+
+def test_rotas_locais_nao_abrem_para_rede_e_atualizar_nao_finge_sucesso(monkeypatch, tmp_path):
+    monkeypatch.setattr(rs, "_requisicao_local_confiavel", lambda req: False)
+    monkeypatch.setattr(rs, "esta_autenticado_admin", lambda req: False)
+    for rota, body in (
+        ("/volume", {"volume": 50}),
+        ("/api/remote/alarme/dispensar", {}),
+        ("/api/arte/salvar", {"imagem": "data:image/png;base64,a"}),
+    ):
+        r = _post(rota, body, {})
+        assert r.status_code == 403, rota
+
+    monkeypatch.setattr(rs, "esta_autenticado_admin", lambda req: True)
+    monkeypatch.setattr(rs, "BASE_DIR", str(tmp_path))
+    r_upd = _post("/api/admin/sistema/atualizar", {}, {})
+    assert r_upd.status_code == 501 and r_upd.json["ok"] is False
+
+    import asyncio
+    from microdot.test_client import TestClient
+    c = TestClient(rs.app)
+    r_pais = asyncio.run(c.get("/pais"))
+    r_pin = asyncio.run(c.get("/api/admin/pin/status"))
+    assert "Access-Control-Allow-Origin" not in r_pais.headers
+    assert "Access-Control-Allow-Origin" not in r_pin.headers
+
+
+def test_executar_escrita_lote_atomico_e_camadas_unicas(tmp_path):
+    import sqlite3
+    import banco_dados
+
+    db_temp = banco_dados.DatabaseManager(str(tmp_path / "lote.db"))
+    db_temp.executar_escrita("CREATE TABLE t_lote (id INTEGER PRIMARY KEY, val TEXT NOT NULL);")
+    try:
+        db_temp.executar_escrita_lote([
+            ("INSERT INTO t_lote (val) VALUES (?);", ("ok",)),
+            ("INSERT INTO t_lote (val) VALUES (?);", (None,)),  # viola NOT NULL
+        ])
+        raise AssertionError("era esperado IntegrityError")
+    except sqlite3.IntegrityError:
+        pass
+    assert db_temp.consultar_todos("SELECT * FROM t_lote;") == []
+
+    camadas = (RAIZ / "static" / "mobile" / "camadas.css").read_text(encoding="utf-8")
+    assert "#filtro-noturno-circadiano" in camadas and "#lumi-veu-brilho" in camadas

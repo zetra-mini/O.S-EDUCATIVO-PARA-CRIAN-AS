@@ -96,7 +96,10 @@
       }
       .jk-radar-sweep {
         position: absolute;
-        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
         border-radius: 9999px;
         background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.65) 0deg, transparent 70deg);
         animation: jk-radar-spin 2.4s linear infinite;

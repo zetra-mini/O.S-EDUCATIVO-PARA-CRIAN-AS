@@ -269,6 +269,7 @@ def test_aes_cache_chaves_ios_performance():
 
 def test_painel_pais_v6_recursos_e_mobile_limpo():
     html = _ler("templates", "painel_pais.html")
+    painel_tudo = html + "\n" + _ler("static", "mobile", "painel_secoes.js")
     for trecho in (
         "X-Sync-Password",
         "modo-dispositivo-android",
@@ -288,7 +289,7 @@ def test_painel_pais_v6_recursos_e_mobile_limpo():
         "adm-llama-web-rag",
         "llama_local_web_rag",
     ):
-        assert trecho in html, f"Trecho ausente no painel_pais.html: {trecho}"
+        assert trecho in painel_tudo, f"Trecho ausente no painel_pais: {trecho}"
     # Remoção de backdrop-filter pesado no mobile
     assert "backdrop-filter:" not in html
 

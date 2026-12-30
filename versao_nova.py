@@ -4,6 +4,7 @@ Nada da família vai no pedido (o GitHub só vê o endereço de internet, como q
 por algumas horas; sem internet ou com erro, não afirma nada.
 """
 import re
+import threading
 import time
 from typing import Optional
 
@@ -15,6 +16,7 @@ PAGINA = f"https://github.com/{REPOSITORIO}/releases/latest"
 VALIDADE_OK = 6 * 3600
 VALIDADE_ERRO = 30 * 60
 _cache = {"quando": 0.0, "dados": None}
+_cache_lock = threading.Lock()
 
 
 def _numeros(versao):
@@ -30,9 +32,10 @@ def mais_nova(publicada, atual) -> bool:
 def ultima_publicada(agora: Optional[float] = None) -> Optional[dict]:
     """{'versao': 'x.y.z', 'apk': endereço do APK da criança ou ''}, ou None quando não dá para saber."""
     agora = time.time() if agora is None else agora
-    validade = VALIDADE_OK if _cache["dados"] else VALIDADE_ERRO
-    if _cache["quando"] and 0 <= agora - _cache["quando"] < validade:
-        return _cache["dados"]
+    with _cache_lock:
+        validade = VALIDADE_OK if _cache["dados"] else VALIDADE_ERRO
+        if _cache["quando"] and 0 <= agora - _cache["quando"] < validade:
+            return _cache["dados"]
     dados = None
     try:
         import requests
@@ -47,5 +50,6 @@ def ultima_publicada(agora: Optional[float] = None) -> Optional[dict]:
             dados = {"versao": versao, "apk": apk if apk.startswith(f"https://github.com/{REPOSITORIO}/") else ""}
     except Exception:
         falha_ignorada()
-    _cache.update(quando=agora, dados=dados)
+    with _cache_lock:
+        _cache.update(quando=agora, dados=dados)
     return dados

@@ -117,7 +117,7 @@ def test_hud_sem_engrenagem_e_rotas_seguras_run_server():
     assert 'onclick="openParentsGate()"' not in hud
     assert "⚙️" not in hud.split("</header>")[0] if "</header>" in hud else True
 
-    srv = (RAIZ / "run_server.py").read_text(encoding="utf-8")
+    srv = (RAIZ / "run_server.py").read_text(encoding="utf-8") + "\n" + (RAIZ / "rotas_admin_sistema.py").read_text(encoding="utf-8")
     assert '@app.route("/api/sync/info"' in srv
     assert '@app.route("/api/admin/eventos"' in srv
     assert '@app.route("/api/admin/eventos/ler"' in srv

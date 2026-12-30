@@ -158,13 +158,13 @@ class TestSecurityJarvis(unittest.TestCase):
         )
         self.assertIn("[FILTRADO]", limpo)
 
-        painel_path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "templates",
-            "painel_pais.html",
-        )
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        painel_path = os.path.join(raiz, "templates", "painel_pais.html")
+        secoes_path = os.path.join(raiz, "static", "mobile", "painel_secoes.js")
         with open(painel_path, "r", encoding="utf-8") as f:
             html_txt = f.read()
+        with open(secoes_path, "r", encoding="utf-8") as f:
+            html_txt += "\n" + f.read()
         self.assertIn("function escapeHtml(s)", html_txt)
         self.assertIn("escHtml(r.ssid)", html_txt)
         self.assertIn("escHtml(m.conteudo_texto)", html_txt)

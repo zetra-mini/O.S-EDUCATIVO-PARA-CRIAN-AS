@@ -46,12 +46,19 @@ def configurar_pragmas(conn: sqlite3.Connection) -> None:
 
 
 class WriteTask:
-    """Representa uma operação de escrita sequencial enfileirada para o Worker."""
+    """Representa uma operação de escrita sequencial (ou lote atômico) enfileirada para o Worker."""
 
-    def __init__(self, sql: str, params: tuple = (), callback: Optional[Callable] = None):
+    def __init__(
+        self,
+        sql: str = "",
+        params: tuple = (),
+        callback: Optional[Callable] = None,
+        commands: Optional[List[Tuple[str, tuple]]] = None,
+    ):
         self.sql = sql
         self.params = params
         self.callback = callback
+        self.commands = commands
         self.event = threading.Event()
         self.result: Any = None
         self.error: Optional[Exception] = None
@@ -99,7 +106,11 @@ class DatabaseManager:
 
                 try:
                     cursor = conn.cursor()
-                    cursor.execute(task.sql, task.params)
+                    if task.commands is not None:
+                        for stmt_sql, stmt_params in task.commands:
+                            cursor.execute(stmt_sql, stmt_params)
+                    else:
+                        cursor.execute(task.sql, task.params)
                     conn.commit()
                     task.result = cursor.lastrowid
                     if task.callback:
@@ -139,10 +150,23 @@ class DatabaseManager:
             raise task.error
         return task.result
 
-    def executar_escrita_lote(self, lista_comandos: List[Tuple[str, tuple]]) -> bool:
+    def executar_escrita_lote(self, lista_comandos: List[Tuple[str, tuple]], timeout: float = 15.0) -> bool:
         """Executa um lote de escritas em uma única transação atômica pelo Worker."""
-        for sql, params in lista_comandos:
-            self.executar_escrita(sql, params)
+        if not lista_comandos:
+            return True
+        if self._worker_init_error is not None:
+            raise self._worker_init_error
+        if not self._worker_thread.is_alive() and self._running:
+            self._worker_thread = threading.Thread(
+                target=self._writer_worker_loop, daemon=True, name="SQLiteSingleWriter"
+            )
+            self._worker_thread.start()
+        task = WriteTask(commands=list(lista_comandos))
+        self._write_queue.put(task)
+        if not task.event.wait(timeout=timeout):
+            raise TimeoutError("Tempo limite excedido na fila de escrita do SQLite Single-Writer.")
+        if task.error:
+            raise task.error
         return True
 
     def consultar_um(self, sql: str, params: tuple = ()) -> Optional[dict]:

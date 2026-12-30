@@ -47,7 +47,8 @@ def test_logger_warning_vai_para_o_historico(monkeypatch):
 def test_nao_sobrou_except_silencioso_nos_modulos_principais():
     raiz = pathlib.Path(__file__).resolve().parents[1]
     modulos = (
-        "run_server.py", "gestao_tempo_midia.py", "banco_dados.py", "eventos_pais.py",
+        "run_server.py", "rotas_admin_sistema.py", "versao_nova.py",
+        "gestao_tempo_midia.py", "banco_dados.py", "eventos_pais.py",
         "jarvis_brain.py", "biblioteca_livros.py", "clima_estacoes.py", "config_hardware.py",
         "economia_fichas.py", "escuta_jarvis.py", "familia_recados.py", "mensagens_pais.py",
     )

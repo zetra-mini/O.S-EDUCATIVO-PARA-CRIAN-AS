@@ -34,6 +34,8 @@ html.kid-app #kid-aviso-missao { z-index: 9000 !important; }
 html.kid-app #kid-missao-trava { z-index: 99990 !important; }
 #lumi-boas-vindas { z-index: 99995 !important; }
 #lumi-chamada { z-index: 99996 !important; }
+#filtro-noturno-circadiano { z-index: 99999 !important; }
+#lumi-veu-brilho { z-index: 2147483000 !important; }
 #routine-alarm-modal { z-index: 2147483600 !important; }
 #jarvis-alerta-topo { z-index: 2147483647 !important; }
 

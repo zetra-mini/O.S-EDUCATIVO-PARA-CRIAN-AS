@@ -143,7 +143,7 @@ def verificar_js() -> bool:
             linha = next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr.strip()[:200])
             erro(f"{arq.relative_to(RAIZ)}: {linha}")
     import tempfile
-    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html")
+    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html", "abertura.html")
     for nome in templates_js:
         arq_tpl = RAIZ / "templates" / nome
         if not arq_tpl.exists():
@@ -173,6 +173,28 @@ def verificar_js() -> bool:
     if falhas:
         return False
     ok(f"{len(arquivos)} arquivos .js e {len(templates_js)} templates sem erro")
+    return True
+
+
+def verificar_regras_css() -> bool:
+    """Confere regras obrigatórias de compatibilidade WebView (ex.: proibido `inset:` fora de @supports)."""
+    titulo("Regras CSS mobile")
+    alvos = (
+        sorted((RAIZ / "static").rglob("*.css"))
+        + sorted((RAIZ / "static").rglob("*.js"))
+        + sorted((RAIZ / "templates").glob("*.html"))
+    )
+    encontrados = []
+    for arq in alvos:
+        texto = arq.read_text(encoding="utf-8", errors="ignore")
+        for idx, linha in enumerate(texto.splitlines(), 1):
+            if re.search(r"(?<![a-zA-Z0-9_-])inset\s*:", linha) and "@supports" not in linha:
+                encontrados.append(f"{arq.relative_to(RAIZ)}:{idx}")
+    if encontrados:
+        for item in encontrados:
+            erro(f"uso proibido de inset: em {item} (troque por top/right/bottom/left)")
+        return False
+    ok("nenhum inset: proibido encontrado")
     return True
 
 
@@ -229,7 +251,7 @@ def rodar_testes() -> bool:
 
 
 def cmd_verificar(_args: list[str]) -> int:
-    etapas = [sincronizar_copias(), verificar_python(), verificar_js(), verificar_versoes(), rodar_testes()]
+    etapas = [sincronizar_copias(), verificar_python(), verificar_js(), verificar_regras_css(), verificar_versoes(), rodar_testes()]
     titulo("Resultado")
     try:
         import planos_assinatura

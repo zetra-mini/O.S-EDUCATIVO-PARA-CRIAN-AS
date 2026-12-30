@@ -208,6 +208,9 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        s.setAllowFileAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
 
@@ -249,8 +252,8 @@ public class MainActivity extends Activity {
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                     String atual = view.getUrl();
                     String hostAtual = atual == null ? null : Uri.parse(atual).getHost();
-                    if (request.isRedirect() || hostAtual == null || destino.getHost() == null
-                            || hostAtual.equalsIgnoreCase(destino.getHost())) {
+                    if (hostAtual != null && destino.getHost() != null
+                            && hostAtual.equalsIgnoreCase(destino.getHost())) {
                         return false;
                     }
                 }

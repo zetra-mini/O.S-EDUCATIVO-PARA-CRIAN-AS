@@ -66,19 +66,24 @@ class TestApiServer(unittest.TestCase):
 
     def test_parental_pin_verification(self):
         async def run():
-            # Teste de verificação com PIN de contingência padrão "1234" ou "56"
-            res = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "1234"}), headers={'Content-Type': 'application/json'})
-            self.assertEqual(res.status_code, 200)
-            self.assertTrue(res.json.get("ok"))
+            pin_anterior = brain.config.get("parental_pin", "1234")
+            brain.config["parental_pin"] = "1234"
+            try:
+                # Teste de verificação com PIN de contingência padrão "1234" ou "56"
+                res = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "1234"}), headers={'Content-Type': 'application/json'})
+                self.assertEqual(res.status_code, 200)
+                self.assertTrue(res.json.get("ok"))
 
-            res_math = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "56"}), headers={'Content-Type': 'application/json'})
-            self.assertEqual(res_math.status_code, 200)
-            self.assertTrue(res_math.json.get("ok"))
+                res_math = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "56"}), headers={'Content-Type': 'application/json'})
+                self.assertEqual(res_math.status_code, 200)
+                self.assertTrue(res_math.json.get("ok"))
 
-            # Teste com PIN inválido
-            res_err = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "999999"}), headers={'Content-Type': 'application/json'})
-            self.assertEqual(res_err.status_code, 401)
-            self.assertFalse(res_err.json.get("ok"))
+                # Teste com PIN inválido
+                res_err = await self.client.post('/api/parental/verify-pin', body=json.dumps({"pin": "999999"}), headers={'Content-Type': 'application/json'})
+                self.assertEqual(res_err.status_code, 401)
+                self.assertFalse(res_err.json.get("ok"))
+            finally:
+                brain.config["parental_pin"] = pin_anterior
         asyncio.run(run())
 
     def test_parental_pin_change(self):
