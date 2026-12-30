@@ -405,7 +405,7 @@ def cmd_apk(_args: list[str]) -> int:
         erro("o Gradle terminou, mas o APK não apareceu")
         return 1
     DIST.mkdir(exist_ok=True)
-    saida = DIST / f"jarvis-kids-os-{ler_versao()}-android.apk"
+    saida = DIST / f"nobi-kids-os-{ler_versao()}-android.apk"
     shutil.copy2(apk, saida)
     ok(f"APK pronto: {saida.relative_to(RAIZ)}")
     print("    Para instalar no celular ligado no USB: adb install -r " + str(saida.relative_to(RAIZ)))
@@ -421,7 +421,7 @@ def cmd_deb(_args: list[str]) -> int:
     if rodar(["bash", str(RAIZ / "gerar_deb.sh"), ler_versao()]) != 0:
         return 1
     DIST.mkdir(exist_ok=True)
-    for deb in RAIZ.glob(f"jarvis-kids-os_{ler_versao()}*.deb"):
+    for deb in RAIZ.glob(f"nobi-kids-os_{ler_versao()}*.deb"):
         shutil.move(str(deb), DIST / deb.name)
         ok(f"pacote pronto: dist/{deb.name}")
     return 0

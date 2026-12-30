@@ -29,5 +29,15 @@ def test_xtool_config_e_package_swift_validos():
 def test_workflow_compila_ipa_dos_dois_apps():
     wf = (RAIZ / ".github/workflows/build_packages.yml").read_text(encoding="utf-8")
     assert "build-ios-ipa:" in wf
-    assert "lumi-pais-${VERSION}-ios.ipa" in wf
-    assert "lumi-kids-${VERSION}-ios.ipa" in wf
+    assert "nobi-pais-${VERSION}-ios.ipa" in wf
+    assert "nobi-kids-${VERSION}-ios.ipa" in wf
+    for esperado in (
+        "nobi-kids-os_${VERSION}.deb",
+        "nobi-kids-os-${VERSION}-linux-desktop.tar.gz",
+        "nobi-kids-os-${VERSION}-windows-desktop.zip",
+        "nobi-pais-pc-${VERSION}.zip",
+        "nobi-pais-ios-xcode-${VERSION}.zip",
+        "nobi-kids-os-${VERSION}-macos.app.zip",
+        "nobi-kids-pkg-installer-${VERSION}.tar.gz",
+    ):
+        assert esperado in wf, esperado

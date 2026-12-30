@@ -11,9 +11,9 @@ else
     DEFAULT_VER="3.9.5"
 fi
 VERSION="${VERSION:-$DEFAULT_VER}"
-OUTPUT_APK="jarvis-kids-os-${VERSION}-android.apk"
+OUTPUT_APK="nobi-kids-os-${VERSION}-android.apk"
 
-echo "=== Compilador Nativo de APK - JARVIS Kids OS ==="
+echo "=== Compilador Nativo de APK - Nobi Kids OS ==="
 
 # Assegura copia atualizada dos templates essenciais e popula codigo Python embutido (Chaquopy)
 mkdir -p app/src/main/assets
@@ -102,8 +102,8 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
             exit 1
         fi
         if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
-            cp "$BUILT_AAB" "$ROOT_DIR/lumi-kids-${VERSION}-play.aab"
-            echo "✅ AAB da Google Play do Lumi Kids gerado e assinado: $ROOT_DIR/lumi-kids-${VERSION}-play.aab"
+            cp "$BUILT_AAB" "$ROOT_DIR/nobi-kids-${VERSION}-play.aab"
+            echo "✅ AAB da Google Play do Nobi Kids gerado e assinado: $ROOT_DIR/nobi-kids-${VERSION}-play.aab"
         else
             echo "ℹ️  .aab do Lumi Kids compilado, mas sem chave de envio: nao sera publicado."
         fi

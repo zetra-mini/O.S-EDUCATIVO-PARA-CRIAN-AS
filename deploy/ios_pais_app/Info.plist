@@ -9,9 +9,9 @@
     <key>CFBundleName</key>
     <string>Nobi Pais</string>
     <key>CFBundleShortVersionString</key>
-    <string>6.21.6</string>
+    <string>6.21.7</string>
     <key>CFBundleVersion</key>
-    <string>62106</string>
+    <string>62107</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>

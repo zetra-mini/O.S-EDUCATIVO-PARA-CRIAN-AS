@@ -45,8 +45,15 @@ def ultima_publicada(agora: Optional[float] = None) -> Optional[dict]:
         resposta = r.json()
         versao = str(resposta.get("tag_name") or "").lstrip("v")
         if _numeros(versao):
-            nome_apk = f"jarvis-kids-os-{versao}-android.apk"
-            apk = next((a.get("browser_download_url", "") for a in resposta.get("assets") or [] if a.get("name") == nome_apk), "")
+            nomes_apk = (
+                f"nobi-kids-os-{versao}-android.apk",
+                f"jarvis-kids-os-{versao}-android.apk",
+            )
+            ativos = resposta.get("assets") or []
+            apk = next(
+                (a.get("browser_download_url", "") for nome in nomes_apk for a in ativos if a.get("name") == nome),
+                "",
+            )
             dados = {"versao": versao, "apk": apk if apk.startswith(f"https://github.com/{REPOSITORIO}/") else ""}
     except Exception:
         falha_ignorada()

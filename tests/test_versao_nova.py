@@ -8,10 +8,11 @@ from microdot.test_client import TestClient
 import run_server as rs
 import versao_nova as vn
 
-APK = f"https://github.com/{vn.REPOSITORIO}/releases/download/v9.0.0/jarvis-kids-os-9.0.0-android.apk"
+APK = f"https://github.com/{vn.REPOSITORIO}/releases/download/v9.0.0/nobi-kids-os-9.0.0-android.apk"
+APK_LEGADO = f"https://github.com/{vn.REPOSITORIO}/releases/download/v9.0.0/jarvis-kids-os-9.0.0-android.apk"
 
 
-def _github(monkeypatch, apk=APK, erro=False):
+def _github(monkeypatch, apk=APK, nome_asset="nobi-kids-os-9.0.0-android.apk", erro=False):
     chamadas = []
 
     class Resposta:
@@ -19,7 +20,7 @@ def _github(monkeypatch, apk=APK, erro=False):
             pass
 
         def json(self):
-            return {"tag_name": "v9.0.0", "assets": [{"name": "jarvis-kids-os-9.0.0-android.apk", "browser_download_url": apk}]}
+            return {"tag_name": "v9.0.0", "assets": [{"name": nome_asset, "browser_download_url": apk}]}
 
     def get(url, **kw):
         chamadas.append((url, kw))
@@ -43,6 +44,8 @@ def test_pergunta_uma_vez_e_guarda(monkeypatch):
     assert vn.ultima_publicada(agora=1000) == {"versao": "9.0.0", "apk": APK}
     assert vn.ultima_publicada(agora=1000 + 3600)["versao"] == "9.0.0" and len(chamadas) == 1
     assert chamadas[0][1]["headers"]["User-Agent"] == "NobiKids"  # nada da família no pedido
+    _github(monkeypatch, apk=APK_LEGADO, nome_asset="jarvis-kids-os-9.0.0-android.apk")
+    assert vn.ultima_publicada(agora=3000) == {"versao": "9.0.0", "apk": APK_LEGADO}
 
 
 def test_sem_internet_nao_afirma_nada_e_apk_de_fora_nao_serve(monkeypatch):

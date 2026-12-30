@@ -16,7 +16,7 @@ O aplicativo Android oficial (`deploy/android_app/`) funciona em dois modos de o
 ## 2. Baixar ou Compilar o APK Atualizado
 
 ### Opção A — GitHub Releases (Automático)
-Sempre que alterações são enviadas para a branch `main`, o workflow `.github/workflows/build_packages.yml` compila automaticamente o arquivo `jarvis-kids-os-<versao>-android.apk` na aba **Releases** do repositório.
+Sempre que alterações são enviadas para a branch `main`, o workflow `.github/workflows/build_packages.yml` compila automaticamente o arquivo `nobi-kids-os-<versao>-android.apk` na aba **Releases** do repositório.
 
 ### Opção B — Compilação Local (Linux / macOS / WSL com Android SDK)
 ```bash
@@ -24,7 +24,7 @@ cd deploy/android_app
 ./build_apk.sh
 ```
 
-Instale o APK no Redmi Note 8 Pro via Cabo USB (`adb install -r jarvis-kids-os-*-android.apk`) ou abrindo o `.apk` diretamente no aparelho.
+Instale o APK no Redmi Note 8 Pro via Cabo USB (`adb install -r nobi-kids-os-*-android.apk`) ou abrindo o `.apk` diretamente no aparelho.
 
 ---
 

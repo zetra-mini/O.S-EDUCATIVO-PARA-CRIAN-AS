@@ -90,7 +90,7 @@ jobs:
         run: |
           VERSION="${VERSION:-3.9.6}"
           ARCH="all"
-          DEB_DIR="jarvis-kids-os_${VERSION}_${ARCH}"
+          DEB_DIR="nobi-kids-os_${VERSION}_${ARCH}"
           mkdir -p "${DEB_DIR}/DEBIAN"
           mkdir -p "${DEB_DIR}/opt/jarvis-kids-os"
           mkdir -p "${DEB_DIR}/usr/bin"
@@ -144,37 +144,37 @@ jobs:
           Priority: optional
           Architecture: ${ARCH}
           Depends: python3, python3-pip, chromium-browser | google-chrome-stable | firefox
-          Maintainer: Equipe Jarvis Kids OS <contato@jarvis-kids.local>
+          Maintainer: Equipe Nobi Kids OS <contato@jarvis-kids.local>
           Description: Sistema Operacional Educativo Inteligente para Criancas
            O Nobi Kids OS transforma netbooks modestos e desktops comuns em uma
            estacao educativa completa e segura, com IA afetuosa, controle dos pais e jogos.
           EOF
 
           dpkg-deb --build "${DEB_DIR}"
-          mv "${DEB_DIR}.deb" jarvis-kids-os_${VERSION}.deb
-          echo "Pacote .deb gerado com sucesso: jarvis-kids-os_${VERSION}.deb"
+          mv "${DEB_DIR}.deb" nobi-kids-os_${VERSION}.deb
+          echo "Pacote .deb gerado com sucesso: nobi-kids-os_${VERSION}.deb"
 
       - name: 2. Empacotar Versão Desktop Linux (.tar.gz)
         run: |
           VERSION="${VERSION:-3.9.6}"
-          TAR_DIR="jarvis-kids-os-${VERSION}-linux-desktop"
+          TAR_DIR="nobi-kids-os-${VERSION}-linux-desktop"
           mkdir -p "${TAR_DIR}"
           cp -r ./* "${TAR_DIR}/" 2>/dev/null || true
           rm -rf "${TAR_DIR}/${TAR_DIR}"
           rm -f "${TAR_DIR}"/*.deb "${TAR_DIR}"/*.tar.gz "${TAR_DIR}"/*.zip "${TAR_DIR}"/*.apk "${TAR_DIR}"/*.app.zip
-          tar -czf "jarvis-kids-os-${VERSION}-linux-desktop.tar.gz" "${TAR_DIR}"
-          echo "Bundle Linux gerado com sucesso: jarvis-kids-os-${VERSION}-linux-desktop.tar.gz"
+          tar -czf "nobi-kids-os-${VERSION}-linux-desktop.tar.gz" "${TAR_DIR}"
+          echo "Bundle Linux gerado com sucesso: nobi-kids-os-${VERSION}-linux-desktop.tar.gz"
 
       - name: 3. Empacotar Versão Desktop Windows (.zip)
         run: |
           VERSION="${VERSION:-3.9.6}"
-          ZIP_DIR="jarvis-kids-os-${VERSION}-windows-desktop"
+          ZIP_DIR="nobi-kids-os-${VERSION}-windows-desktop"
           mkdir -p "${ZIP_DIR}"
           cp -r ./* "${ZIP_DIR}/" 2>/dev/null || true
           rm -rf "${ZIP_DIR}/${ZIP_DIR}"
           rm -f "${ZIP_DIR}"/*.deb "${ZIP_DIR}"/*.tar.gz "${ZIP_DIR}"/*.zip "${ZIP_DIR}"/*.apk "${ZIP_DIR}"/*.app.zip
-          zip -r "jarvis-kids-os-${VERSION}-windows-desktop.zip" "${ZIP_DIR}"
-          echo "Bundle Windows gerado com sucesso: jarvis-kids-os-${VERSION}-windows-desktop.zip"
+          zip -r "nobi-kids-os-${VERSION}-windows-desktop.zip" "${ZIP_DIR}"
+          echo "Bundle Windows gerado com sucesso: nobi-kids-os-${VERSION}-windows-desktop.zip"
 
       - name: Configurar Gradle 8.9 (APK Único Chaquopy)
         uses: gradle/actions/setup-gradle@v4
@@ -236,24 +236,24 @@ jobs:
       - name: 4c. Empacotar Controlador PC dos Pais (Nobi Pais PC .zip)
         run: |
           VERSION="${VERSION:-5.0.0}"
-          PC_PAIS_DIR="jarvis-pais-pc-${VERSION}"
+          PC_PAIS_DIR="nobi-pais-pc-${VERSION}"
           mkdir -p "${PC_PAIS_DIR}"
           cp -r deploy/pais_desktop/* "${PC_PAIS_DIR}/"
           cp seguranca_aes.py "${PC_PAIS_DIR}/"
           chmod +x "${PC_PAIS_DIR}/abrir_jarvis_pais_linux.sh" 2>/dev/null || true
-          zip -r "jarvis-pais-pc-${VERSION}.zip" "${PC_PAIS_DIR}"
+          zip -r "nobi-pais-pc-${VERSION}.zip" "${PC_PAIS_DIR}"
           rm -rf "${PC_PAIS_DIR}"
-          echo "Pacote PC dos Pais gerado: jarvis-pais-pc-${VERSION}.zip"
+          echo "Pacote PC dos Pais gerado: nobi-pais-pc-${VERSION}.zip"
 
       - name: 4d. Empacotar Projeto Nativo iOS dos Pais (Xcode / SwiftUI .zip)
         run: |
           VERSION="${VERSION:-5.1.0}"
-          IOS_PAIS_DIR="jarvis-pais-ios-xcode-${VERSION}"
+          IOS_PAIS_DIR="nobi-pais-ios-xcode-${VERSION}"
           mkdir -p "${IOS_PAIS_DIR}"
           cp -r deploy/ios_pais_app/* "${IOS_PAIS_DIR}/"
-          zip -r "jarvis-pais-ios-xcode-${VERSION}.zip" "${IOS_PAIS_DIR}"
+          zip -r "nobi-pais-ios-xcode-${VERSION}.zip" "${IOS_PAIS_DIR}"
           rm -rf "${IOS_PAIS_DIR}"
-          echo "Pacote iOS Swift dos Pais gerado: jarvis-pais-ios-xcode-${VERSION}.zip"
+          echo "Pacote iOS Swift dos Pais gerado: nobi-pais-ios-xcode-${VERSION}.zip"
 
       - name: 5. Empacotar Bundle macOS / Desktop (.app e .app.zip)
         run: |
@@ -275,13 +275,13 @@ jobs:
           rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.aab "${APP_DIR}/Contents/Resources/app"/*.app.zip
           
           # Compacta o .app em .zip para distribuição no GitHub Releases
-          zip -r "jarvis-kids-os-${VERSION}-macos.app.zip" "${APP_DIR}"
+          zip -r "nobi-kids-os-${VERSION}-macos.app.zip" "${APP_DIR}"
           echo "Bundle macOS .app e .app.zip gerados com sucesso!"
 
       - name: 6. Empacotar Instalador Standalone Universal PKG (.tar.gz)
         run: |
           VERSION="${VERSION:-3.9.6}"
-          tar -czf "jarvis-kids-pkg-installer-${VERSION}.tar.gz" pkg pkg.sh
+          tar -czf "nobi-kids-pkg-installer-${VERSION}.tar.gz" pkg pkg.sh
           echo "Instalador universal PKG gerado com sucesso!"
 
       - name: Apagar a chave de envio do runner
@@ -293,7 +293,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-kids-os-packages
+          name: nobi-kids-os-packages
           retention-days: 3
           path: |
             *.deb
@@ -382,8 +382,8 @@ jobs:
             popd >/dev/null
             echo "✅ Gerado: ${out_ipa}"
           }
-          compilar_ipa "deploy/ios_pais_app" "JarvisPais.xcodeproj" "JarvisPais" "lumi-pais-${VERSION}-ios.ipa"
-          compilar_ipa "deploy/ios_kids_app" "LumiKids.xcodeproj" "LumiKids" "lumi-kids-${VERSION}-ios.ipa"
+          compilar_ipa "deploy/ios_pais_app" "JarvisPais.xcodeproj" "JarvisPais" "nobi-pais-${VERSION}-ios.ipa"
+          compilar_ipa "deploy/ios_kids_app" "LumiKids.xcodeproj" "LumiKids" "nobi-kids-${VERSION}-ios.ipa"
 
       - name: Anexar IPAs na GitHub Release Oficial
         if: github.event_name != 'pull_request' && needs.build-packages.outputs.publicar == 'true'
@@ -393,7 +393,7 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           target_commitish: ${{ github.sha }}
           files: |
-            lumi-pais-*-ios.ipa
-            lumi-kids-*-ios.ipa
+            nobi-pais-*-ios.ipa
+            nobi-kids-*-ios.ipa
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

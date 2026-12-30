@@ -34,14 +34,14 @@ for arg in "$@"; do
 done
 
 ARCH="all"
-DEB_DIR="jarvis-kids-os_${VERSION}_${ARCH}"
+DEB_DIR="nobi-kids-os_${VERSION}_${ARCH}"
 
 echo "=========================================================="
-echo "📦 Construindo pacote Debian Kiosk: jarvis-kids-os_${VERSION}.deb"
+echo "📦 Construindo pacote Debian Kiosk: nobi-kids-os_${VERSION}.deb"
 echo "=========================================================="
 
 cd "$ROOT_DIR"
-rm -rf "$DEB_DIR" "jarvis-kids-os_${VERSION}.deb"
+rm -rf "$DEB_DIR" "nobi-kids-os_${VERSION}.deb"
 
 mkdir -p "${DEB_DIR}/DEBIAN"
 mkdir -p "${DEB_DIR}/opt/jarvis-kids-os"
@@ -146,9 +146,9 @@ chmod +x "${DEB_DIR}/DEBIAN/postinst"
 # 5. Constrói o pacote .deb se dpkg-deb estiver disponível
 if command -v dpkg-deb >/dev/null 2>&1; then
   dpkg-deb --build "${DEB_DIR}"
-  mv "${DEB_DIR}.deb" "jarvis-kids-os_${VERSION}.deb"
+  mv "${DEB_DIR}.deb" "nobi-kids-os_${VERSION}.deb"
   rm -rf "${DEB_DIR}"
-  echo "✅ Pacote gerado com sucesso: jarvis-kids-os_${VERSION}.deb"
+  echo "✅ Pacote gerado com sucesso: nobi-kids-os_${VERSION}.deb"
 else
   echo "⚠️ Ferramenta 'dpkg-deb' não encontrada. Estrutura pronta em ${DEB_DIR}/"
 fi

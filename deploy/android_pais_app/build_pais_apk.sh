@@ -11,9 +11,9 @@ else
     DEFAULT_VER="5.0.0"
 fi
 VERSION="${VERSION:-$DEFAULT_VER}"
-OUTPUT_APK="jarvis-pais-${VERSION}-android.apk"
+OUTPUT_APK="nobi-pais-${VERSION}-android.apk"
 
-echo "=== Compilador Nativo de APK - JARVIS Pais (Controle Parental) ==="
+echo "=== Compilador Nativo de APK - Nobi Pais (Controle Parental) ==="
 
 SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 if [ -z "$SDK_DIR" ] && [ -d "/usr/local/lib/android/sdk" ]; then
@@ -24,7 +24,7 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
     export ANDROID_HOME="$SDK_DIR"
     export ANDROID_SDK_ROOT="$SDK_DIR"
     if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
-        echo "🔑 Assinando APK Lumi Pais com chave permanente oficial (permite atualizar por cima)..."
+        echo "🔑 Assinando APK Nobi Pais com chave permanente oficial (permite atualizar por cima)..."
         gradle --no-daemon assembleRelease
         BUILT_APK="$DIR/app/build/outputs/apk/release/app-release.apk"
     else
@@ -33,7 +33,7 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
     fi
     if [ -f "$BUILT_APK" ]; then
         cp "$BUILT_APK" "$ROOT_DIR/$OUTPUT_APK"
-        echo "✅ APK Lumi Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"
+        echo "✅ APK Nobi Pais gerado com sucesso: $ROOT_DIR/$OUTPUT_APK"
         # Google Play: o build de release roda sempre (valida o .aab); só é publicado quando assinado
         gradle --no-daemon bundleRelease
         BUILT_AAB="$DIR/app/build/outputs/bundle/release/app-release.aab"
@@ -42,8 +42,8 @@ if command -v gradle >/dev/null 2>&1 && [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; 
             exit 1
         fi
         if [ -n "$LUMI_PAIS_KEYSTORE" ] && [ -f "$LUMI_PAIS_KEYSTORE" ]; then
-            cp "$BUILT_AAB" "$ROOT_DIR/lumi-pais-${VERSION}-play.aab"
-            echo "✅ AAB da Google Play gerado e assinado: $ROOT_DIR/lumi-pais-${VERSION}-play.aab"
+            cp "$BUILT_AAB" "$ROOT_DIR/nobi-pais-${VERSION}-play.aab"
+            echo "✅ AAB da Google Play gerado e assinado: $ROOT_DIR/nobi-pais-${VERSION}-play.aab"
         else
             echo "ℹ️  .aab compilado, mas sem chave de envio (segredos LUMI_PAIS_*): nao sera publicado."
         fi
