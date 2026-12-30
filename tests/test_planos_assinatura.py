@@ -40,7 +40,7 @@ def _spki_b64(n, e=65537):
     return base64.b64encode(_der(0x30, alg + _der(0x03, b"\x00" + rsa))).decode()
 
 
-def _recibo_play(produto, token, n=_TEST_N1, d=_TEST_D1, pacote="br.com.lumikids.pais", estado=0):
+def _recibo_play(produto, token, n=_TEST_N1, d=_TEST_D1, pacote="br.com.nobikids.pais", estado=0):
     """Recibo como a Google Play gera, assinado (RSA PKCS#1 v1.5 + SHA1) com a chave de teste."""
     import base64, hashlib, json as _json
     recibo = _json.dumps({"orderId": "GPA.1", "packageName": pacote, "productId": produto,

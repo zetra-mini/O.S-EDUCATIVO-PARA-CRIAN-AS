@@ -70,7 +70,7 @@ PLAY_JANELA_DIAS_VITALICIO = 90
 # (Play Console > o app > Monetização > Configuração da monetização > Licenciamento).
 # Essa chave é pública (pode ir no APK e no GitHub). Cole aqui o texto base64 inteiro:
 PLAY_CHAVE_LICENCA_B64 = ""
-PACOTE_APP_PAIS = "br.com.lumikids.pais"
+PACOTE_APP_PAIS = "br.com.nobikids.pais"
 _SHA1_DER_PREFIX = bytes.fromhex("3021300906052b0e03021a05000414")
 
 

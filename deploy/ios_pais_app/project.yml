@@ -1,6 +1,6 @@
 name: JarvisPais
 options:
-  bundleIdPrefix: br.com.jarviskids
+  bundleIdPrefix: br.com.nobikids
   deploymentTarget:
     iOS: "15.0"
 targets:
@@ -14,7 +14,7 @@ targets:
       path: Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.pais
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.nobikids.pais
         PRODUCT_NAME: "Nobi Pais"
         MARKETING_VERSION: "6.19.3"
         CURRENT_PROJECT_VERSION: "61903"

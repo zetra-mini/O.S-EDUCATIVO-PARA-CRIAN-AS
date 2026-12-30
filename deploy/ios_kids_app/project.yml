@@ -1,6 +1,6 @@
 name: LumiKids
 options:
-  bundleIdPrefix: br.com.jarviskids
+  bundleIdPrefix: br.com.nobikids
   deploymentTarget:
     iOS: "15.0"
 targets:
@@ -14,7 +14,7 @@ targets:
       path: Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.os
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.nobikids.app
         PRODUCT_NAME: "Nobi Kids"
         MARKETING_VERSION: "6.19.3"
         CURRENT_PROJECT_VERSION: "61903"

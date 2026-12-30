@@ -161,7 +161,7 @@ class EdgeAIEngine:
         if data_dir:
             candidatos.append(os.path.join(data_dir, "models"))
         if os.environ.get("JARVIS_ANDROID_EMBEDDED") == "1":
-            for pkg in ("br.com.lumikids.kids", "br.com.jarviskids.os"):
+            for pkg in ("br.com.nobikids.app", "br.com.lumikids.kids", "br.com.jarviskids.os"):
                 candidatos.append(f"/sdcard/Android/data/{pkg}/files/models")
         candidatos.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
         for pasta in candidatos:
@@ -178,6 +178,7 @@ class EdgeAIEngine:
         for p in (
             os.environ.get("JARVIS_EXTERNAL_MODELS_DIR") or "",
             os.path.join(os.environ.get("JARVIS_DATA_DIR") or "", "models"),
+            "/sdcard/Android/data/br.com.nobikids.app/files/models",
             "/sdcard/Android/data/br.com.lumikids.kids/files/models",
             "/sdcard/Android/data/br.com.jarviskids.os/files/models",
             os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"),

@@ -6,8 +6,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def test_xtool_config_e_package_swift_validos():
     for pasta, target, bundle in (
-        ("ios_pais_app", "JarvisPais", "br.com.jarviskids.pais"),
-        ("ios_kids_app", "LumiKids", "br.com.jarviskids.os"),
+        ("ios_pais_app", "JarvisPais", "br.com.nobikids.pais"),
+        ("ios_kids_app", "LumiKids", "br.com.nobikids.app"),
     ):
         d = RAIZ / "deploy" / pasta
         pkg = (d / "Package.swift").read_text(encoding="utf-8")

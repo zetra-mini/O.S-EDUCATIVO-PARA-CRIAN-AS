@@ -12,7 +12,7 @@ def _ler(p: Path) -> str:
 
 def test_identidade_e_nivel_android_exigido_pela_play():
     g = _ler(PAIS / "app" / "build.gradle")
-    assert 'applicationId "br.com.lumikids.pais"' in g
+    assert 'applicationId "br.com.nobikids.pais"' in g
     alvo = int(re.search(r"targetSdk (\d+)", g).group(1))
     assert alvo >= 36  # exigência da Play desde 31/08/2026
     assert int(re.search(r"compileSdk (\d+)", g).group(1)) >= alvo
@@ -40,7 +40,7 @@ KIDS = RAIZ / "deploy" / "android_app"
 
 def test_lumi_kids_pronto_para_a_play():
     g = _ler(KIDS / "app" / "build.gradle")
-    assert 'applicationId "br.com.lumikids.kids"' in g
+    assert 'applicationId "br.com.nobikids.app"' in g
     assert int(re.search(r"targetSdk (\d+)", g).group(1)) >= 36
     assert "signingConfig signingConfigs.play" in g
     m = _ler(KIDS / "app" / "src" / "main" / "AndroidManifest.xml")

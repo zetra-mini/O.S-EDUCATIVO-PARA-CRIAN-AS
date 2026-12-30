@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         // Nome definitivo na Google Play (não muda depois de publicado)
-        applicationId "br.com.lumikids.kids"
+        applicationId "br.com.nobikids.app"
         minSdk 24
         targetSdk 36
         versionCode 61903
