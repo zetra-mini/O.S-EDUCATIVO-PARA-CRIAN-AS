@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.4"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.5"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -680,7 +680,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.4" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.5" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -2303,6 +2303,13 @@
       document.getElementById('gate-pin-dica').textContent = dica;
     }
 
+    // No app do Nobi o Android sabe, mesmo sem o servidor, se os pais criaram um PIN (PinLocal.java)
+    function pinDosPaisNoAndroid() {
+      const os = window.AndroidOS;
+      return ['', 'localhost', '127.0.0.1'].includes(location.hostname)
+        && !!os && typeof os.temPinDosPais === 'function' && os.temPinDosPais();
+    }
+
     async function prepararGateRedeAes256() {
       try {
         const res = await fetch('/api/sync/info');
@@ -2338,7 +2345,10 @@
         } else {
           textosDoPortao({ texto: 'Só para adultos. Responda a conta ou digite o PIN dos pais:', conta: true, campo: 'Resposta ou PIN', dica: 'PIN de fábrica: 1234' });
         }
-      } catch (e) {}
+      } catch (e) {
+        // Sem o servidor: com PIN criado pelos pais a conta não vale, então a tela pede só o PIN
+        if (pinDosPaisNoAndroid()) textosDoPortao({ texto: 'Digite o PIN dos pais.', campo: 'PIN dos pais' });
+      }
     }
 
     // ---- Ativação em 1 toque do Pais PRO (site de compra → ?licenca=LUMI2-... ou app Nobi Pais) ----
@@ -2655,14 +2665,19 @@
         const meta = _syncMetaRede || _ultimoSyncInfo;
         const temPinExclusivo = Boolean((adminConfig && adminConfig.has_custom_pin) || (meta && meta.tem_senha_rede_exclusiva) || (meta && meta.acesso_via_rede));
         const noProprioAparelho = ['', 'localhost', '127.0.0.1'].includes(location.hostname);
-        if (noProprioAparelho && !temPinExclusivo && ['56', '72', '42', '64', '54', '48', '35', '32', '1234'].includes(val)) {
+        // PIN criado pelos pais: só ele abre (a mesma regra do servidor). Sem PIN criado, como antes.
+        const pinNoAndroid = pinDosPaisNoAndroid();
+        const liberado = pinNoAndroid
+          ? window.AndroidOS.conferirPinDosPais(val)
+          : noProprioAparelho && !temPinExclusivo && ['56', '72', '42', '64', '54', '48', '35', '32', '1234'].includes(val);
+        if (liberado) {
           sincronizarQuotaSessaoPainel('gate_offline_fallback', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
           const modal = document.getElementById('parental-gate-modal');
           if (modal) modal.style.display = 'none';
           showToast('🔓 Painel liberado.');
         } else {
-          erroNoPortao('Não deu para conferir. Veja a conexão e tente de novo.');
+          erroNoPortao(pinNoAndroid ? 'Senha ou PIN incorreto.' : 'Não deu para conferir. Veja a conexão e tente de novo.');
         }
       } finally {
         if (btnEntrar) { btnEntrar.disabled = false; btnEntrar.textContent = 'Entrar'; }
@@ -5892,7 +5907,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.4") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.5") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6086,6 +6101,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.4"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.5"></script>
 </body>
 </html>

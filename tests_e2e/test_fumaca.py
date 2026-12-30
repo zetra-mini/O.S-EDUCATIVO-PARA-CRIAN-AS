@@ -833,3 +833,22 @@ def test_25_painel_offline_carrega_secoes(navegador, tmp_path):
     assert not any("ReferenceError" in e for e in pg.erros), pg.erros[:3]
     pg.close()
 
+
+def test_26_painel_offline_exige_o_pin_dos_pais(navegador, tmp_path):
+    """Sem o servidor: com PIN criado pelos pais só ele abre o Painel; sem PIN criado, tudo como antes."""
+    shutil.copy2(RAIZ / "templates" / "painel_pais.html", tmp_path / "painel_pais.html")
+    shutil.copy2(RAIZ / "static" / "mobile" / "painel_secoes.js", tmp_path / "painel_secoes.js")
+    android = "window.AndroidOS = {{ temPinDosPais: () => {}, conferirPinDosPais: p => p === '4826' }};"
+    for tem_pin, tentativas in ((True, (("1234", False), ("56", False), ("4826", True))), (False, (("1234", True),))):
+        pg = navegador.new_page(viewport={"width": 390, "height": 844})
+        pg.add_init_script(android.format("true" if tem_pin else "false"))
+        pg.goto((tmp_path / "painel_pais.html").as_uri())
+        pg.wait_for_timeout(1200)
+        assert pg.locator("#gate-pergunta-matematica").is_visible() is (not tem_pin)
+        for pin, abre in tentativas:
+            pg.fill("#gate-pin-input", pin)
+            pg.click("#btn-gate-entrar")
+            pg.wait_for_timeout(700)
+            assert pg.locator("#parental-gate-modal").is_visible() is (not abre), (tem_pin, pin)
+        pg.close()
+

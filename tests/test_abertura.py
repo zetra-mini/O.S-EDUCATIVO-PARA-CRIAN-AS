@@ -110,3 +110,14 @@ def test_menu_dos_pais_confere_pin_local_e_salva_modo_celular():
     assert "PinLocal.confere(" in trecho_pin
     trecho_sem = principal[principal.index("private void exibirMenuSemServidor"):principal.index("private void exibirDialogoPrimeiroAcesso")]
     assert "putString(KEY_SERVER_URL, DEFAULT_LOCAL_URL)" in trecho_sem
+
+
+def test_painel_offline_confere_o_pin_no_android():
+    """Sem o servidor, o Painel confere o PIN dos pais pelo Android, com o mesmo PinLocal da tela de bloqueio."""
+    ponte = _java("AndroidBridge.java")
+    for metodo in ("public boolean temPinDosPais()", "public boolean conferirPinDosPais(String pin)"):
+        assert "@JavascriptInterface" in ponte.split(metodo)[0][-60:], metodo
+    assert "PinLocal.confere(" in ponte.split("conferirPinDosPais(String pin)")[1][:300]
+    painel = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+    assert "typeof os.temPinDosPais === 'function'" in painel
+    assert "window.AndroidOS.conferirPinDosPais(val)" in painel

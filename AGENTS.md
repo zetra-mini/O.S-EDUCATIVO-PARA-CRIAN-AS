@@ -2,6 +2,17 @@
 
 Antes de mudar qualquer coisa neste repositório, leia **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)**.
 
+## Regra nº 1: não quebrar o que já funciona
+
+Cada mudança é um ajuste pontual. Tudo o que já funcionava continua funcionando.
+
+1. Mude só o que foi pedido. Reorganizar ou apagar outra coisa, só se pedirem, e em separado.
+2. Rode os testes antes e depois. Nunca apague nem afrouxe um teste para ele passar.
+3. Todo defeito corrigido ganha um teste, para não voltar.
+4. Mudou um arquivo? Confira quem usa: app da criança, versão de PC, Painel dos Pais, Painel Offline do APK e app dos pais.
+5. Compare as telas antes e depois.
+6. O que só se testa no celular (trava, tempo de tela, brilho, Netflix) fica anotado como "não testado no celular" até alguém testar.
+
 Resumo obrigatório:
 
 1. **Fontes únicas** — não duplique regras. Camadas: `static/mobile/camadas.css`. Nome da criança: `nomeDaCrianca()` / `brain.name`.
