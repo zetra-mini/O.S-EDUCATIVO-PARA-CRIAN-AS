@@ -65,3 +65,8 @@ def test_apk_leva_o_desenho_da_tela_do_pin():
     assert 'assets" / "pais-icon-192.png"' in (RAIZ / "construir.py").read_text(encoding="utf-8")
     assert "deploy/android_app/app/src/main/assets/pais-icon-192.png" in (RAIZ / ".gitignore").read_text(encoding="utf-8")
     assert "this.src='pais-icon-192.png'" in PAINEL
+
+
+def test_tela_do_pin_sem_botao_de_voltar():
+    """Os pais dispensaram o botão (sem o servidor ele abria uma página de erro). Volta-se pelo voltar do celular."""
+    assert "gate-link-voltar-jarvis" not in PAINEL and "javascript:voltarAoJarvis()" not in PAINEL
