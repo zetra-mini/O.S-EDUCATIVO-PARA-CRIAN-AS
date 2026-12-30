@@ -60,6 +60,7 @@ Hoje cada assunto tem **um** dono:
 | Brilho da tela | Android: `BrilhoTela.java` (celular inteiro, 5–100%, Netflix segue o celular). Voz: `_comando_brilho` em `jarvis_brain.py`. Painel: `/api/admin/hardware/brilho` (`config_hardware.py`) | mexer em `screenBrightness` em outra classe; pedir a permissão à criança (só os pais, no Painel) |
 | Painel dos Pais no celular (cara de aplicativo) | `templates/painel_pais.html` (conteúdo, sempre um só) + `static/mobile/painel_app.css` (visual, só com `html.pp-app`) + `static/mobile/painel_app.js` (`PLANO`: telas de cada aba, voltar, barra de baixo) | outra cópia do Painel para celular; regra de visual do celular fora de `painel_app.css` |
 | Perguntas e confirmações no Painel | `perguntarPais()` e `menuPais()` | `prompt()`, `confirm()`, `alert()` |
+| Movimentos e combinado de UX | `static/mobile/efeitos.js` (`NobiEfeitos`) + `docs/UX.md` | animação nova direto na tela, sem respeitar "menos movimento" |
 | Links que saem do Nobi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Nobi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Nobi pelo site) |
 | Entrada de fora de casa | `run_server.py`: `_veio_de_fora_de_casa`, `_de_fora_de_casa_so_com_pin` e `_fechado_para_fora` (PIN de fábrica não entra; erros avisam os pais) | rota nova respondendo a quem vem de fora sem passar por essas regras |
 | Nobi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
@@ -85,6 +86,7 @@ Hoje cada assunto tem **um** dono:
 | Onde | O que pega | Como rodar |
 |---|---|---|
 | `tests/` (≈230 testes) | regras, rotas, contratos entre arquivos, Java (texto) | `PYTHONPATH=<microdot>/src python3 -m pytest -q tests` (o `construir.py` já roda) |
+| `tests_e2e/test_painel_toque.py` e `test_dicas_ux.py` | toque, gestos, busca e lista de apps do Painel; o combinado de `docs/UX.md` na tela da criança | igual ao de baixo |
 | `tests_e2e/test_fumaca.py` | navegador de verdade: primeiro uso, **todos** os jogos abrem sem erro, aviso dos pais por cima de qualquer módulo, Painel (todas as abas + idioma), Música, seta do "desenho acabou" | `pip install playwright && python -m playwright install chromium && python -m pytest -q tests_e2e` |
 
 Falhou qualquer um → o CI **não publica** a versão.

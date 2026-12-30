@@ -193,8 +193,8 @@ def normalizar_fala_infantil_ptbr(texto: str) -> str:
             r"|legendas?\s+(?:por|de|em)\b.*"
             r"|inscreva-?se\b.*"
             r"|subtitles?\s+by\b.*"
-            r"|am[ée]m[.!\s]*"
-            r"|m[úu]sica[.!\s]*"
+            # Só a etiqueta entre colchetes é ruído: "música" sozinha é a criança pedindo música
+            r"|[\[(]\s*(?:m[úu]sica|risos|aplausos|sil[êe]ncio)\s*[\])][.!\s]*"
             r")\s*$",
             re.IGNORECASE,
         )

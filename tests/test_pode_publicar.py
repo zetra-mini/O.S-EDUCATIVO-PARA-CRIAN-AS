@@ -49,3 +49,11 @@ def test_workflow_confere_antes_de_publicar_nas_duas_etapas():
     assert "needs.build-packages.outputs.publicar == 'true'" in yml
     assert yml.count("target_commitish: ${{ github.sha }}") == 2
     assert yml.index("pode_publicar.py") < yml.index("Publicar GitHub Release Oficial")
+
+
+def test_celular_antigo_continua_achando_o_apk():
+    """Até a 6.21.6 o Painel procura "jarvis-kids-os-X-android.apk": sem essa cópia ele nunca mais avisa versão nova."""
+    yml = (RAIZ / ".github" / "workflows" / "build_packages.yml").read_text(encoding="utf-8")
+    copia = 'cp "nobi-kids-os-${VERSION}-android.apk" "jarvis-kids-os-${VERSION}-android.apk"'
+    assert yml.index("pode_publicar.py") < yml.index(copia) < yml.index("Publicar GitHub Release Oficial")
+    assert "\n            *.apk" in yml[yml.index("Publicar GitHub Release Oficial"):]

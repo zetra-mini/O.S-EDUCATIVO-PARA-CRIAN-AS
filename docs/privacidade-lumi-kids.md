@@ -38,12 +38,13 @@ Como nada é enviado ao desenvolvedor, não há dados guardados com ele para apa
 | Voz de Nobi | O texto que Nobi vai falar | Serviço de voz da Microsoft (Edge) | Quando a voz neural está ativa; sem internet, usa a voz do próprio Android |
 | Reconhecimento de fala | O áudio do que a criança fala para Nobi | Serviço de reconhecimento de fala do Android (Google) | Só enquanto o microfone de Nobi está ouvindo |
 | Acesso pelo celular dos pais fora de casa | Os dados do Painel dos Pais, criptografados | Túnel Cloudflare configurado pelos pais | Só se os pais ativarem o acesso remoto |
+| Recados e chamadas da família | Recados: o texto, a foto, o áudio ou o vídeo que o parente manda e a resposta em áudio da criança. Eles ficam guardados só no aparelho da criança. Chamadas: voz e imagem vão direto de um aparelho para o outro e não são gravadas | Os parentes que receberam a chave dos pais, pelo link deles (Cloudflare). Nas chamadas, o Google e a Cloudflare ajudam os dois aparelhos a se encontrarem (veem o endereço de internet) e, se os pais colarem a chave do relé, a Cloudflare repassa a chamada cifrada | Vem desligado: só se os pais ligarem no Painel. Quem liga é sempre o parente |
 | Denúncia de resposta da IA | O texto da resposta da IA, o motivo e a versão do app (nunca o nome da criança nem o que ela falou) | E-mail do desenvolvedor, pelo serviço FormSubmit | Só quando os pais tocam em "Denunciar" |
 
 ## Câmera e microfone
 
-- **Câmera:** usada no jogo de contar com os dedos (as mãos são reconhecidas no próprio aparelho; nenhuma imagem é salva) e apenas durante chamadas de vídeo familiares iniciadas pelo usuário.
-- **Microfone:** usado para a criança conversar com Nobi e nos jogos de falar, como descrito na tabela acima.
+- **Câmera:** usada no jogo de contar com os dedos (as mãos são reconhecidas no próprio aparelho; nenhuma imagem é salva) e nas chamadas de vídeo familiares. Quem começa a chamada é sempre um parente autorizado pelos pais; a criança só atende, e só com a câmera se os pais tiverem liberado no Painel.
+- **Microfone:** usado para a criança conversar com Nobi, nos jogos de falar e, se os pais ligarem, para responder recados e atender as chamadas da família, como descrito na tabela acima.
 
 ## Controle dos pais (permissões especiais)
 
@@ -57,7 +58,7 @@ O Nobi Kids é um app de controle parental. Com autorização dos pais, ele usa:
 
 ## Crianças
 
-O Nobi Kids é feito para crianças, sempre com a supervisão dos pais. Não exibe anúncios, não tem compras com dinheiro (a loja usa moedas do próprio app) e não tem bate-papo com outras pessoas. Os pais podem rever e apagar os dados a qualquer momento.
+O Nobi Kids é feito para crianças, sempre com a supervisão dos pais. Não exibe anúncios, não tem compras com dinheiro (a loja usa moedas do próprio app) e não tem bate-papo com desconhecidos: recados e chamadas só existem se os pais ligarem, e só com os parentes que eles autorizaram. Os pais podem rever e apagar os dados a qualquer momento.
 
 ## Termos de Uso e Contato
 

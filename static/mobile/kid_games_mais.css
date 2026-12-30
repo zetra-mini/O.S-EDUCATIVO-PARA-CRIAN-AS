@@ -249,7 +249,7 @@
 .kg-aba.on { background: #ffffff; color: #0f766e; box-shadow: 0 5px 0 #0d9488; }
 .kg-vitrine {
   flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--kg-gap);
+  grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--kg-gap); column-gap: 14px;
 }
 .kg-produto {
   -webkit-appearance: none; appearance: none; position: relative; border: none; cursor: pointer; min-height: 0; min-width: 0;
@@ -257,7 +257,10 @@
   margin-bottom: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 8px 22px;
 }
 .kg-produto:active { transform: translateY(5px); box-shadow: none; }
-.kg-produto.pode { box-shadow: 0 6px 0 #16a34a, 0 0 0 4px #22c55e; }
+.kg-produto.pode { box-shadow: 0 6px 0 #16a34a, 0 0 0 3px #22c55e; }
+/* Falta pouco para comprar: a barra chama para juntar o resto */
+.kg-produto.quase .kg-barra span { animation: kgQuase 1.3s ease-in-out infinite; }
+@keyframes kgQuase { 50% { opacity: 0.45; } }
 .kg-produto.vestido { background: #dcfce7; }
 .kg-produto-vazio { visibility: hidden; }
 .kg-produto-fig { font-size: clamp(2.6rem, 12vmin, 4.4rem); font-size: min(46cqh, 54cqw); line-height: 1.1; }
@@ -272,11 +275,11 @@ img.kg-produto-fig { width: 70%; height: 55%; object-fit: cover; border-radius: 
 .kg-surpresa { display: inline-block; animation: kgWiggle 1.4s ease-in-out infinite; }
 .kg-pager { flex: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
 .kg-pager-btn {
-  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; height: clamp(60px, 9vh, 84px);
+  -webkit-appearance: none; appearance: none; border: none; cursor: pointer; flex: 1 1 0; height: clamp(60px, 9vh, 84px);
   border-radius: 22px; background: #ffffff; font-size: clamp(1.8rem, 8vmin, 2.6rem); box-shadow: 0 6px 0 #cbd5e1; margin-bottom: 6px;
 }
 .kg-pager-btn:disabled { opacity: 0.3; }
-.kg-pager-dots { display: flex; gap: 8px; }
+.kg-pager-dots { display: flex; gap: 8px; margin: 0 14px; }
 .kg-pager-dots span { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
 .kg-pager-dots span.on { background: #ffffff; }
 .kg-vazio { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 10px; }
@@ -314,6 +317,20 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
   .kg-detalhe { flex-direction: row; }
   img.kg-detalhe-img { width: 34vh; height: 34vh; }
 }
+/* Celular deitado: moedas e abas numa coluna à esquerda, os prêmios ficam com o resto (antes sobrava uma tirinha para eles) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .kg-loja { display: grid; grid-template-columns: minmax(150px, 24%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .kg-loja > .kg-loja-top { grid-area: 1 / 1; }
+  .kg-loja > .kg-abas { grid-area: 2 / 1; grid-template-columns: 1fr; }
+  .kg-loja > .kg-tirar-tudo { grid-area: 3 / 1 / 5 / 2; align-self: start; font-size: 1rem; }
+  .kg-loja > .kg-vitrine, .kg-loja > .kg-detalhe, .kg-loja > .kg-pedidos, .kg-loja > .kg-vazio { grid-area: 1 / 2 / 4 / 3; }
+  .kg-loja > .kg-pager, .kg-loja > .kg-detalhe-acoes { grid-area: 4 / 2; }
+  .kg-loja > .kg-comprou, .kg-loja > .kg-vazio:only-child { grid-area: 1 / 1 / 5 / 3; }
+  .kg-loja .kg-moedas { padding: 6px 12px; font-size: 1.3rem; }
+  .kg-loja .kg-pedidos-btn { flex: 0 0 auto; }
+  .kg-loja .kg-aba, .kg-loja .kg-pager-btn { height: 56px; }
+  .kg-loja .kg-detalhe-acoes .kg-big { flex-direction: row; justify-content: center; gap: 10px; }
+}
 
 @keyframes kgSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -338,6 +355,7 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 /* ---------- Missões (4 anos) ---------- */
 .kg-miss-prog { flex: 0 0 auto; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: clamp(1.8rem, 8vmin, 2.6rem); line-height: 1; color: rgba(255, 255, 255, 0.3); }
 .kg-miss-prog span.on { color: #facc15; text-shadow: 0 2px 0 #b45309; }
+.kg-miss-prog span.ultima { color: rgba(255, 255, 255, 0.75); animation: kgPulse 1.4s ease-in-out infinite; }
 .kg-miss-todas { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; border-radius: 20px; background: #fef3c7; color: #92400e; font-size: clamp(1.6rem, 7vmin, 2.2rem); }
 .kg-miss-todas b { font-size: clamp(1rem, 4.6vmin, 1.4rem); font-weight: 900; }
 .kg-miss-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; padding: 2px 2px 10px; }
@@ -348,7 +366,7 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-miss.feita { background: #dcfce7; box-shadow: 0 5px 0 #86efac; }
 .kg-miss.kg-pop-miss { animation: kgBounce 0.5s ease; }
 .kg-miss-info { -webkit-appearance: none; appearance: none; border: none; background: transparent; cursor: pointer; font-family: inherit; color: inherit;
-  flex: 1 1 14em; min-width: auto; max-width: 100%; display: flex; align-items: center; text-align: left; padding: 0; }
+  flex: 1 1 14em; min-width: auto; max-width: 100%; min-height: 64px; display: flex; align-items: center; text-align: left; padding: 0; }
 /* Fonte grande do celular / nome comprido: os botões descem para uma 2ª linha, à direita, sem cobrir o nome */
 .kg-miss-acoes { flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; }
 .kg-miss-txt { flex: 1 1 auto; }
@@ -361,7 +379,10 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; font-family: inherit; flex: 0 0 auto;
   min-width: 64px; height: 64px; border-radius: 20px; font-weight: 900; margin-bottom: 4px;
 }
-.kg-miss-jogo { background: #e0f2fe; box-shadow: 0 4px 0 #7dd3fc; font-size: 1.7rem; }
+/* Missão com brincadeira: a própria figura é o botão ▶️ (tudo da missão numa linha só) */
+.kg-miss-jogo { position: relative; padding: 0; background: #e0f2fe; box-shadow: 0 4px 0 #7dd3fc; font-size: 2.4rem; }
+.kg-miss-jogo i { position: absolute; right: -9px; bottom: -9px; font-style: normal; font-size: 1.35rem; line-height: 1; }
+.kg-miss-jogo + .kg-miss-info { flex-basis: 6em; }
 .kg-miss-fiz { background: #22c55e; color: #fff; box-shadow: 0 4px 0 #15803d; font-size: 1.6rem; padding: 0 14px; display: flex; align-items: center; gap: 4px; }
 .kg-miss-fiz span { font-size: 1.15rem; }
 .kg-miss-jogo:active, .kg-miss-fiz:active { transform: translateY(4px); box-shadow: none; }
@@ -501,6 +522,10 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kb-pote { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; background: rgba(120, 53, 15, 0.18); border-radius: 22px; padding: 10px; }
 .kb-biscoito { border: 0; background: none; font-size: clamp(2.6rem, 12vmin, 3.8rem); cursor: pointer; line-height: 1; -webkit-tap-highlight-color: transparent; }
 .kb-biscoito.kb-foi { visibility: hidden; }
+/* Dedo de 4 anos: a área de toque é maior que o desenho */
+.kb-biscoito { position: relative; }
+.kb-biscoito::after, .kb-sapo::after, .kb-ponto::after { content: ''; position: absolute; top: -5px; right: -5px; bottom: -5px; left: -5px; }
+.kb-sapo::after, .kb-ponto::after { top: -11px; right: -11px; bottom: -11px; left: -11px; }
 
 /* 🚂 Trenzinho */
 .kb-trilhos { background: linear-gradient(#bae6fd 70%, #a16207 70%, #a16207 74%, #86efac 74%); display: flex; align-items: center; overflow: hidden; }
@@ -562,6 +587,8 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
 .kg-miss-txt > * + * { margin-top: 4px; }
 .kg-miss-acoes > * + * { margin-left: 10px; }
 .kg-miss > .kg-miss-acoes { margin-left: auto; }
+.kg-miss > .kg-miss-jogo + .kg-miss-info { margin-left: 12px; }
+@media (prefers-reduced-motion: reduce) { .kg-miss-prog span, .kg-barra span { animation: none !important; } }
 
 /* ---------- Jogos de lógica e linguagem (kid_jogos_logica.js) ---------- */
 .klg-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(70vmin, 260px); margin: 0 auto; }

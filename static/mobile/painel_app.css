@@ -63,10 +63,12 @@ html.pp-app header {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  transition: height 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: height 0.2s ease, margin-bottom 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
+/* O que a barra encolhe vira margem: a página embaixo não sai do lugar (sem isto a tela tremia perto do topo) */
 html.pp-app.pp-rolou header {
   height: calc(50px + var(--pp-topo-seguro));
+  margin-bottom: calc(var(--pp-barra) - 50px);
   background: rgba(11, 18, 32, 0.86);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -150,6 +152,10 @@ html.pp-app .mobile-nav-btn {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  /* segurar abre os atalhos: nada de selecionar o texto nem abrir o menu do navegador */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 @keyframes ppNavPop {
   0% { transform: scale(0.86); }
@@ -179,6 +185,10 @@ html.pp-app .pp-intro { display: none; }
 @keyframes ppSurge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 html.pp-app .card.pp-aberta.pp-anima { animation: ppEntra 0.2s ease-out; }
 html.pp-app .tab-pane.active.pp-anima, html.pp-app .mobile-drawer.pp-anima { animation: ppSurge 0.18s ease-out; }
+/* Fim das abas: a página estica e volta */
+@keyframes ppEstica { 40% { transform: translateX(var(--pp-puxa)); } }
+html.pp-app .pp-estica-dir { --pp-puxa: 22px; animation: ppEstica 0.26s cubic-bezier(0.25, 0.8, 0.4, 1); }
+html.pp-app .pp-estica-esq { --pp-puxa: -22px; animation: ppEstica 0.26s cubic-bezier(0.25, 0.8, 0.4, 1); }
 @media (prefers-reduced-motion: reduce) {
   html.pp-app .pp-anima { animation: none !important; }
 }
@@ -467,15 +477,21 @@ html.pp-app.pp-tem-novo .toast { bottom: calc(var(--pp-rodape) + 84px); }
 html.pp-app .pp-salvar { position: sticky; bottom: calc(var(--pp-rodape) + 10px); z-index: 10; }
 html.pp-app .pp-salvar .btn { width: 100%; min-height: 54px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
 
+/* Marcar vários apps: a barra de ações fica na altura do polegar */
+html.pp-app .pp-lote-barra { bottom: calc(var(--pp-rodape) + 10px); }
+/* Linha fina de "carregando": logo abaixo da barra de cima */
+html.pp-app .pp-carregando-barra { top: calc(var(--pp-barra) + var(--pp-topo-seguro)); }
+html.pp-app.pp-rolou .pp-carregando-barra { top: calc(50px + var(--pp-topo-seguro)); }
+
 /* Aviso de instalar como aplicativo */
 html.pp-app .pwa-install-banner { flex-flow: row wrap; margin: 4px auto 12px auto; width: calc(100% - 32px); max-width: 688px; padding: 14px 16px; background: rgba(56, 189, 248, 0.14); border: none; border-radius: 20px; }
 html.pp-app.pp-em-tela .pwa-install-banner, html.pp-app.pp-em-mais .pwa-install-banner, html.pp-app.pp-em-alertas .pwa-install-banner, html.pp-app.pp-fora-do-inicio .pwa-install-banner { display: none !important; }
 
 /* ===== Celular deitado: a barra de baixo vira uma coluna na esquerda ===== */
 @media (max-height: 500px) and (min-width: 560px) {
-  html.pp-app { --pp-barra: 52px; --pp-coluna: calc(84px + env(safe-area-inset-left, 0px)); --pp-rodape: var(--pp-base-segura); }
+  html.pp-app { --pp-barra: 52px; --pp-coluna: calc(92px + env(safe-area-inset-left, 0px)); --pp-rodape: var(--pp-base-segura); }
   html.pp-app body { padding-left: var(--pp-coluna); padding-right: env(safe-area-inset-right, 0px); }
-  html.pp-app .mobile-bottom-nav { top: 0; right: auto; width: var(--pp-coluna); height: auto; flex-direction: column; justify-content: center; padding: 8px 0 8px env(safe-area-inset-left, 0px); box-shadow: 1px 0 0 var(--pp-linha); }
+  html.pp-app .mobile-bottom-nav { top: 8px; bottom: calc(8px + var(--pp-base-segura)); left: calc(8px + env(safe-area-inset-left, 0px)); right: auto; width: 76px; height: auto; flex-direction: column; justify-content: center; padding: 6px 0; }
   html.pp-app .mobile-nav-btn { flex: 0 1 64px; }
   html.pp-app.pp-em-tela body { padding-left: env(safe-area-inset-left, 0px); }
   html.pp-app .toast { left: calc(var(--pp-coluna) + 16px); }

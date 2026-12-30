@@ -639,7 +639,7 @@ ROTAS_ENTRADA_PAIS = frozenset({
 # De fora de casa, sem o PIN, só passa o necessário para a tela do PIN aparecer e funcionar.
 LIVRE_DE_FORA_SEM_PIN = frozenset({
     "/pais", "/admin", "/pais/sw.js", "/pais/manifest.json", "/favicon.ico",
-    "/privacidade", "/termos", "/indicar", "/api/nuvem/eco", "/familia", "/familia/",
+    "/privacidade", "/termos", "/api/nuvem/eco", "/familia", "/familia/",
 }) | ROTAS_ENTRADA_PAIS
 # Página dos parentes: cada rota confere o acesso do parente (chave da família) ou o PIN dos pais.
 LIVRE_DE_FORA_PREFIXOS = ("/privacidade/", "/api/familia/p/", "/familia/midia/")

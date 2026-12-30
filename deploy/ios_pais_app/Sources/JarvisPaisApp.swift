@@ -18,6 +18,7 @@ struct ParentWebView: UIViewRepresentable {
 
         let webView = WKWebView(frame: .zero, configuration: cfg)
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 0.02, green: 0.05, blue: 0.12, alpha: 1.0)
         webView.load(URLRequest(url: url))
@@ -30,7 +31,7 @@ struct ParentWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
         @Binding var erroConexao: String?
 
         init(erroConexao: Binding<String?>) {
@@ -43,6 +44,14 @@ struct ParentWebView: UIViewRepresentable {
                   (body["type"] as? String) == "login",
                   let pin = body["pin"] as? String else { return }
             ParentMonitorIOS.shared.ativarComPin(pin)
+        }
+
+        /// Links que saem do Painel (WhatsApp, sites) pedem uma janela nova: sem isto, tocar neles não faz nada.
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if let destino = navigationAction.request.url {
+                UIApplication.shared.open(destino)
+            }
+            return nil
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

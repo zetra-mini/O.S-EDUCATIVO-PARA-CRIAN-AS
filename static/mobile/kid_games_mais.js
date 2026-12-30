@@ -15,6 +15,7 @@
 
   const opt = (id, nome, emoji, extra) => ({ id, nome, html: `<span class="kg-emoji">${emoji}</span><span class="kg-label">${nome}</span>`, ...(extra || {}) });
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const moedas = n => `${n} ${Number(n) === 1 ? 'moeda' : 'moedas'}`;
   // Quiz de 3 figuras a partir de um banco de perguntas, sem repetir na mesma partida
   function quizBanco(def) {
     let fila = [];
@@ -1087,8 +1088,18 @@
 
   K.registrar('loja', () => abrirTela('🎁 Loja', (root, ctx) => {
     root.classList.add('kg-loja');
-    let aba = 'premios', pagina = 0, saldo = 0, premios = [], jarvis = [], pedidos = [];
+    let aba = 'premios', pagina = 0, saldo = 0, premios = [], jarvis = [], pedidos = [], paginas = 1, saldoVisto = null;
     const POR_PAGINA = 6;
+    const FX = window.NobiEfeitos || null;
+    const temPagina = lado => pagina + lado >= 0 && pagina + lado < paginas;
+    function virar(lado) {
+      tom(lado > 0 ? 784 : 523, 60);
+      pagina += lado;
+      lista();
+      if (FX) FX.entrar(root.querySelector('.kg-vitrine'), lado);
+    }
+    if (FX) FX.virarComDedo(root, { alvo: () => root.querySelector('.kg-vitrine'), tem: temPagina, ir: virar });
+    const quantoFalta = n => (n === 1 ? 'Falta só uma moeda!' : `Faltam ${n}!`);
 
     function figura(item, classe) {
       if (item.surpresa && !item.revelado) return `<span class="${classe} kg-surpresa">🎁</span>`;
@@ -1133,11 +1144,14 @@
         carregar().then(() => { if (ctx.vivo()) lista(); }); // dados frescos (roupa vestida, saldo)
       }));
       root.querySelector('.kg-pedidos-btn').addEventListener('click', () => { tom(660, 60); verPedidos(); });
+      if (FX && saldoVisto !== null && saldoVisto !== saldo) FX.pulsar(root.querySelector('.kg-moedas'));
+      saldoVisto = saldo;
     }
 
     function lista() {
       const itens = aba === 'premios' ? premios : jarvis;
       const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+      paginas = total;
       pagina = Math.max(0, Math.min(total - 1, pagina));
       const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
       const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
@@ -1147,7 +1161,8 @@
           ${pag.map((it, k) => {
             const pode = saldo >= it.custo_fichas;
             const vestido = aba === 'jarvis' && it.equipado;
-            return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
+            const quase = !pode && saldo >= it.custo_fichas * 0.75; // falta pouco: a barra chama para juntar o resto
+            return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${quase ? ' quase' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
               ${figura(it, 'kg-produto-fig')}
               <span class="kg-preco">${MOEDA} ${it.custo_fichas}</span>
               ${vestido ? '<span class="kg-selo">✓</span>' : ''}
@@ -1164,8 +1179,13 @@
         </div>` : ''}` : `
         <div class="kg-vazio"><span>🎁</span><b>${aba === 'premios' ? 'Peça para o papai ou a mamãe colocar prêmios na loja!' : 'Nada aqui ainda.'}</b></div>`);
       ligarTopo();
-      root.querySelectorAll('.kg-produto').forEach(b => b.addEventListener('click', () => { tom(760, 60); detalhe(pag[+b.dataset.k]); }));
-      root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => { tom(600, 60); pagina += +b.dataset.d; lista(); }));
+      root.querySelectorAll('.kg-produto').forEach(b => b.addEventListener('click', () => {
+        tom(760, 60);
+        const deOnde = b.querySelector('.kg-produto-fig').getBoundingClientRect();
+        detalhe(pag[+b.dataset.k]);
+        if (FX) FX.crescerDe(root.querySelector('.kg-detalhe-fig'), deOnde); // é o mesmo prêmio, só que maior
+      }));
+      root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => virar(+b.dataset.d)));
       const tt = root.querySelector('.kg-tirar-tudo');
       if (tt) tt.addEventListener('click', () => tirarRoupa(null, tt));
     }
@@ -1209,10 +1229,10 @@
       const nome = nomeFalado(it);
       const tempoTxt = it.tempo_minutos ? `${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}` : '';
       if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir em Nobi?`);
-      else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
-      else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
-      else if (pode) falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
-      else falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
+      else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
+      else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. ${quantoFalta(falta)} Vamos jogar para ganhar mais moedas!`);
+      else if (pode) falar(`${cap(nome)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
+      else falar(`${cap(nome)} custa ${moedas(it.custo_fichas)}. ${quantoFalta(falta)} Vamos jogar para ganhar mais moedas!`);
       root.querySelector('.kg-voltar').addEventListener('click', () => { tom(523, 60); lista(); });
       const g = root.querySelector('.kg-ganhar');
       if (g) g.addEventListener('click', () => { tom(700, 60); chamar('voltarTelaModal'); setTimeout(() => window.KidAppShell && window.KidAppShell.abrirJogos(), 350); });
@@ -1260,7 +1280,7 @@
         falar('Uma surpresa! Vamos abrir!');
         ctx.depois(1600, () => {
           const f = root.querySelector('.kg-comprou-fig');
-          if (f) { f.classList.remove('abrindo'); f.innerHTML = figura(revelado, 'kg-detalhe-img'); }
+          if (f) { f.classList.remove('abrindo'); f.innerHTML = figura(revelado, 'kg-detalhe-img'); if (FX) FX.revelar(f); }
           confete();
           falar(`É ${nomeCurto(it.titulo)}! Peça para o papai ou a mamãe te entregar!`);
         });
@@ -1292,7 +1312,7 @@
     carregar().then(() => {
       if (!ctx.vivo()) return;
       lista();
-      falar(`Boas-vindas à loja! Você tem ${saldo} moedas. Toque num prêmio!`);
+      falar(`Boas-vindas à loja! Você tem ${moedas(saldo)}. Toque num prêmio!`);
     });
   }));
   // ======================================================================
@@ -1501,8 +1521,9 @@
     let missoes = [];
     function progresso() {
       const feitas = missoes.filter(m => m.cumprida).length;
+      const abertas = missoes.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
       return `<div class="kg-miss-prog" aria-label="${feitas} de ${missoes.length} missões">
-        ${missoes.map(m => `<span class="${m.cumprida ? 'on' : (m.aguardando_aprovacao ? 'esp' : '')}">${m.cumprida ? '★' : (m.aguardando_aprovacao ? '⏳' : '☆')}</span>`).join('')}
+        ${missoes.map(m => `<span class="${m.cumprida ? 'on' : (m.aguardando_aprovacao ? 'esp' : (abertas === 1 ? 'ultima' : ''))}">${m.cumprida ? '★' : (m.aguardando_aprovacao ? '⏳' : '☆')}</span>`).join('')}
       </div>`;
     }
     function atualizarSeloTopo() {
@@ -1522,12 +1543,15 @@
           const jogo = (LIGACOES_MISSAO.find(([re]) => re.test(m.titulo || '')) || [])[1];
           const esperando = !m.cumprida && !!m.aguardando_aprovacao;
           const travaTag = m.trava_tela && !m.cumprida ? ' <span class="kg-miss-trava-tag">🔒</span>' : '';
+          const figura = escHtml(m.icone || '⭐');
+          const brinca = jogo && !m.cumprida && K.existe(jogo);
           return `<div class="kg-miss${m.cumprida ? ' feita' : (esperando ? ' esperando' : '')}" data-k="${k}">
+            ${brinca ? `<button type="button" class="kg-miss-ic kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">${figura}<i aria-hidden="true">▶️</i></button>` : ''}
             <button type="button" class="kg-miss-info" aria-label="${escHtml(m.titulo)}">
-              <span class="kg-miss-ic">${escHtml(m.icone || '⭐')}</span>
+              ${brinca ? '' : `<span class="kg-miss-ic">${figura}</span>`}
               <span class="kg-miss-txt"><b>${escHtml(m.titulo)}${travaTag}</b><span class="kg-miss-premio">${esperando ? '⏳ Esperando papai/mamãe' : `+${Number(m.recompensa_moedas || 0)} ${MOEDA}`}</span></span>
             </button>
-            <span class="kg-miss-acoes">${jogo && !m.cumprida && K.existe(jogo) ? `<button type="button" class="kg-miss-jogo" data-jogo="${jogo}" aria-label="Brincar">▶️</button>` : ''}${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}</span>
+            <span class="kg-miss-acoes">${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}</span>
           </div>`;
         }).join('')}</div>` : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>');
       root.querySelectorAll('.kg-miss').forEach(card => {
@@ -1556,7 +1580,7 @@
         card.classList.add('esperando', 'kg-pop-miss');
         tom(587, 90); ctx.depois(120, () => tom(784, 140));
         atualizarSeloTopo();
-        falar(`Legal! Avisei o papai e a mamãe que você terminou ${m.titulo}! Assim que eles confirmarem, você ganha ${m.recompensa_moedas} moedas!`);
+        falar(`Legal! Avisei o papai e a mamãe que você terminou ${m.titulo}! Assim que eles confirmarem, você ganha ${moedas(m.recompensa_moedas)}!`);
         ctx.depois(650, desenhar);
         return;
       }
@@ -1568,8 +1592,13 @@
       chamar('atualizarPoteVisual');
       atualizarSeloTopo();
       const faltam = missoes.filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
-      falar(faltam ? `Muito bem! Você ganhou ${m.recompensa_moedas} moedas! Faltam ${faltam}.` : `Uau! Você fez todas as missões de hoje! Você é uma estrela!`);
-      ctx.depois(900, () => { desenhar(); if (!faltam) { confete(); ctx.depois(400, confete); } });
+      falar(faltam ? `Muito bem! Você ganhou ${moedas(m.recompensa_moedas)}! ${faltam === 1 ? 'Falta só uma!' : `Faltam ${faltam}.`}` : `Uau! Você fez todas as missões de hoje! Você é uma estrela!`);
+      ctx.depois(900, () => {
+        desenhar();
+        const estrela = root.querySelectorAll('.kg-miss-prog span')[missoes.indexOf(m)];
+        if (window.NobiEfeitos) window.NobiEfeitos.pulsar(estrela);
+        if (!faltam) { confete(); ctx.depois(400, confete); }
+      });
     }
     root.innerHTML = '<div class="kg-vazio"><span>📋</span></div>';
     getJson('/api/missoes').then(d => { missoes = (d && d.missoes) || []; }).catch(() => { missoes = []; }).then(() => {

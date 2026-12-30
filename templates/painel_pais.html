@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.12"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.13"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -678,30 +678,43 @@
     .pp-folha-card p { font-size:0.96rem; line-height:1.5; color:#cbd5e1; white-space:pre-line; }
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
+    /* Quem pediu menos movimento no aparelho não vê animação nenhuma */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+      .pp-carregando-barra::before { width:100% !important; animation:none !important; }
+    }
     /* 20 tópicos essenciais de UX */
     .btn { transition: transform .08s ease, opacity .15s ease; }
     .btn:active { transform: scale(0.97); }
-    .btn.pp-ocupado { opacity:0.65; pointer-events:none; cursor:wait; }
+    .btn.pp-ocupado { opacity:0.65; cursor:wait; }
     .pp-skeleton { height:54px; border-radius:14px; background:linear-gradient(90deg, rgba(30,41,59,0.7) 25%, rgba(56,189,248,0.14) 50%, rgba(30,41,59,0.7) 75%); background-size:200% 100%; animation: ppShimmer 1.2s infinite linear; margin-bottom:8px; }
     @keyframes ppShimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
-    .pp-carregando-barra { display:none; padding:8px 14px; background:rgba(14,116,144,0.22); border-bottom:1px solid rgba(56,189,248,0.28); color:#bae6fd; font-size:0.86rem; font-weight:700; text-align:center; }
+    /* linha fina por cima da página (não empurra nada): aparece quando o Nobi demora mais de 400 ms */
+    .pp-carregando-barra { display:none; position:fixed; top:0; left:0; right:0; z-index:25; height:4px; overflow:hidden; font-size:0; background:rgba(56,189,248,0.2); pointer-events:none; }
     .pp-carregando-barra.ativo { display:block; }
+    .pp-carregando-barra::before { content:''; position:absolute; top:0; bottom:0; left:0; width:35%; border-radius:2px; background:#38bdf8; animation: ppCorre 1.1s infinite ease-in-out; }
+    @keyframes ppCorre { from { transform:translateX(-100%); } to { transform:translateX(300%); } }
     .pp-vazio-box { padding:20px 14px; border-radius:14px; border:1px dashed #334155; text-align:center; color:#94a3b8; display:flex; flex-direction:column; gap:6px; align-items:center; }
     .pp-vazio-box b { color:#e2e8f0; font-size:0.98rem; }
     .pp-campo-erro { border-color:#f87171 !important; box-shadow:0 0 0 2px rgba(248,113,113,0.25) !important; }
     .pp-erro-inline { color:#fca5a5; font-size:0.82rem; font-weight:700; margin-top:4px; display:block; }
-    .pp-lote-barra { display:none; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); margin:6px 0; }
+    .pp-lote-barra { display:none; position:sticky; bottom:8px; z-index:10; flex-direction:column; gap:10px; padding:12px 14px; border-radius:16px; background:#123250; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
     .pp-lote-barra.ativo { display:flex; }
-    .pp-app-sel { width:20px; height:20px; accent-color:#38bdf8; flex:0 0 auto; cursor:pointer; }
+    .pp-lote-barra .pp-botoes > .btn { flex:1 1 120px; }
+    .pp-app-sel { width:28px; height:28px; accent-color:#38bdf8; flex:0 0 auto; cursor:pointer; }
+    .pp-marcavel { cursor:pointer; }
+    .pp-marcavel.on { box-shadow:inset 0 0 0 2px #38bdf8; }
     .pp-tabela-wrap { width:100%; overflow-x:auto; border-radius:12px; border:1px solid #1e293b; }
     .pp-tabela { width:100%; border-collapse:collapse; font-size:0.88rem; }
     .pp-tabela th, .pp-tabela td { padding:9px 10px; border-bottom:1px solid #1e293b; text-align:left; }
     .pp-tabela th { background:#0f172a; color:#7dd3fc; font-weight:800; }
-    .pp-busca-lista { display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto; }
-    .pp-busca-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 12px; border-radius:12px; border:1px solid #1e293b; background:#14223a; color:#f8fafc; font:inherit; text-align:left; cursor:pointer; }
-    .pp-busca-item small { display:block; color:#94a3b8; font-size:0.82rem; }
+    .pp-busca-lista { display:flex; flex-direction:column; gap:8px; max-height:56vh; overflow-y:auto; }
+    .pp-busca-item { flex:0 0 auto; display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px; border-radius:14px; border:none; background:#14223a; color:#f8fafc; font:inherit; text-align:left; cursor:pointer; }
+    /* o cartão que a busca achou acende por um instante, para o olho ir direto nele */
+    .pp-achado { box-shadow:0 0 0 3px #38bdf8 !important; transition:box-shadow .3s ease; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.12" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.21.13" />
+  <script src="/static/mobile/efeitos.js?v=6.21.13"></script>
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -715,7 +728,7 @@
       <div id="gate-pergunta-matematica" class="gate-conta">Quanto é 7 × 8?</div>
       <input type="password" id="gate-pin-input" inputmode="numeric" placeholder="Resposta ou PIN" autocomplete="off" onkeydown="if(event.key==='Enter') validarGatePIN()" />
       <div id="gate-2fa-wrap" style="display:none; width:100%;">
-        <input type="text" id="gate-2fa-input" inputmode="numeric" maxlength="6" placeholder="Código 2FA (6 dígitos)" autocomplete="one-time-code" onkeydown="if(event.key==='Enter') validarGatePIN()" />
+        <input type="text" id="gate-2fa-input" inputmode="numeric" maxlength="9" placeholder="Código 2FA (6 dígitos)" autocomplete="one-time-code" onkeydown="if(event.key==='Enter') validarGatePIN()" />
       </div>
       <div id="gate-turnstile-wrap" style="display:none; margin:6px auto 0; min-height:65px;"></div>
       <div class="pp-aviso ruim" id="gate-erro" role="alert" style="display:none;"></div>
@@ -734,14 +747,14 @@
       <h1 id="pp-titulo">Painel dos Pais</h1>
       <div class="sub" id="mobile-active-tab-lbl">🏠 Início</div>
     </div>
-    <button type="button" class="pp-topo-btn" id="pp-btn-busca-global" onclick="abrirBuscaGlobalPais()" aria-label="Buscar tudo no painel (Ctrl+K)" title="Buscar tudo (Ctrl+K)">🔍</button>
+    <button type="button" class="pp-topo-btn" id="pp-btn-busca-global" onclick="abrirBuscaGlobalPais()" aria-label="Buscar no painel" title="Buscar (Ctrl+K)"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button type="button" class="pp-topo-btn" id="pp-topo-ajuda" onclick="PainelApp.ajudaDaqui()" aria-label="Como usar esta tela"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 1.9"/><path d="M12 16.9v.1"/></svg></button>
     <button type="button" class="btn-alert-bell" id="btn-central-alertas" onclick="abrirCentralAlertasPais()" aria-label="Alertas" title="Alertas">
       <span class="pp-emoji">🔔</span><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.7 2.2h-15z"/><path d="M10 21.3h4"/></svg>
       <span class="alert-badge" id="alert-bell-badge">0</span>
     </button>
   </header>
-  <div id="pp-carregando-global" class="pp-carregando-barra" role="status" aria-live="polite">⏳ Carregando informações atualizadas...</div>
+  <div id="pp-carregando-global" class="pp-carregando-barra" role="status" aria-live="polite">Carregando...</div>
 
   <!-- AVISO DE PERMISSÕES PENDENTES NO CELULAR DA CRIANÇA -->
   <div id="banner-permissoes-pendentes" style="display:none; margin:8px 12px 0; padding:12px 14px; border-radius:14px; background:rgba(120,53,15,0.92); border:1.5px solid #f59e0b; color:#fef3c7; font-size:0.88rem; line-height:1.4; align-items:center; justify-content:space-between; gap:10px;">
@@ -890,7 +903,7 @@
         <button type="button" class="pp-acao ouro" id="btn-pause-toggle" onclick="togglePause()"><span class="pp-acao-ico">⏸️</span><span>Pausar a tela</span></button>
         <button type="button" class="pp-acao roxo" id="btn-night-toggle" onclick="toggleNight()"><span class="pp-acao-ico">🌙</span><span>Modo sono</span></button>
       </div>
-      <div id="inicio-cine-app-aviso" class="pp-aviso atencao" style="display:none; margin-top:10px;"></div>
+      <div id="inicio-cine-app-aviso" class="pp-aviso atencao pp-fechavel" style="display:none; margin-top:10px;"><span id="inicio-cine-app-txt"></span><button type="button" class="pp-fechar" onclick="fecharAvisoAppsVideo()" aria-label="Fechar aviso">✕</button></div>
     </div>
 
     <!-- RECADO DOS PAIS: texto, áudio ou vídeo -->
@@ -1396,29 +1409,35 @@
       </div>
       <div id="adm-apps-filtro-sistema-wrap" class="pp-pilha" style="display:none;">
         <input id="adm-apps-busca" type="search" placeholder="🔍 Procurar um app" oninput="filtrarAppsComEspera()" />
-        <select id="adm-apps-filtro-regra" onchange="renderizarAppsAndroidAdmin()" aria-label="Filtro avançado de regras">
-          <option value="todos">Filtro avançado: Todos os apps</option>
-          <option value="liberados_hoje">Só liberados</option>
-          <option value="sempre">Só sempre liberados</option>
-          <option value="com_limite">Só com limite de minutos</option>
-          <option value="travados">Só travados hoje</option>
-        </select>
         <div class="pp-chaves">
           <label class="pp-chave">
             <span class="pp-chave-txt"><b>Só os que vocês instalaram</b></span>
             <input type="checkbox" class="pp-liga" id="adm-apps-esconder-sistema" checked onchange="renderizarAppsAndroidAdmin()" />
           </label>
         </div>
-      </div>
-      <div id="adm-apps-lote-barra" class="pp-lote-barra">
-        <span id="adm-apps-lote-qtd">0 marcados</span>
-        <div class="pp-botoes">
-          <button type="button" class="btn" onclick="selecionarTodosAppsVisiveis(true)">☑️ Marcar todos</button>
-          <button type="button" class="btn btn-primary" onclick="aplicarLoteAppsAdmin(true)">✅ Liberar marcados</button>
-          <button type="button" class="btn btn-danger" onclick="aplicarLoteAppsAdmin(false)">🚫 Bloquear marcados</button>
+        <div class="pp-campos pp-dois" id="adm-apps-ferramentas">
+          <select id="adm-apps-filtro-regra" onchange="renderizarAppsAndroidAdmin()" aria-label="Filtrar a lista">
+            <option value="todos">Todos os apps</option>
+            <option value="com_limite">Com limite de minutos</option>
+            <option value="sempre">Sempre liberados</option>
+            <option value="travados">Travados hoje</option>
+          </select>
+          <button type="button" class="btn" onclick="escolherVariosApps(true)">Escolher vários</button>
         </div>
       </div>
       <div id="adm-apps-lista" class="pp-itens"><div class="pp-skeleton" aria-hidden="true"></div><div class="pp-skeleton" aria-hidden="true"></div></div>
+      <!-- Só aparece depois de tocar em "Escolher vários"; acompanha a rolagem, perto do dedo -->
+      <div id="adm-apps-lote-barra" class="pp-lote-barra">
+        <div class="pp-cabeca">
+          <b id="adm-apps-lote-qtd" aria-live="polite">Toque nos apps da lista</b>
+          <button type="button" class="btn btn-p" id="adm-apps-lote-todos" onclick="selecionarTodosAppsVisiveis()">Marcar todos</button>
+          <button type="button" class="pp-fechar" onclick="escolherVariosApps(false)" aria-label="Parar de escolher">✕</button>
+        </div>
+        <div class="pp-botoes" id="adm-apps-lote-acoes">
+          <button type="button" class="btn btn-primary" onclick="aplicarLoteAppsAdmin(true)" disabled>Liberar</button>
+          <button type="button" class="btn btn-perigo" onclick="aplicarLoteAppsAdmin(false)" disabled>Não liberar</button>
+        </div>
+      </div>
       <button type="button" class="btn" id="adm-apps-reler" style="display:none;" onclick="carregarAppsAndroidAdmin(true)">🔄 Ler os apps do celular de novo</button>
       <details class="pp-mais">
         <summary>Não achou o app na lista?</summary>
@@ -1927,7 +1946,7 @@
       <div id="adm-2fa-setup" style="display:none; margin:10px 0; padding:12px; border-radius:12px; background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.3);">
         <div id="adm-2fa-qr" style="background:#fff; padding:10px; border-radius:10px; width:170px; margin:0 auto 10px;"></div>
         <div class="pp-dica" style="text-align:center;">Chave manual: <code id="adm-2fa-segredo" style="color:#7dd3fc; font-weight:800;"></code></div>
-        <label class="pp-campo">Código de 6 dígitos do aplicativo <input type="text" id="adm-2fa-codigo" inputmode="numeric" maxlength="6" placeholder="000000" /></label>
+        <label class="pp-campo">Código de 6 dígitos do aplicativo <input type="text" id="adm-2fa-codigo" inputmode="numeric" maxlength="9" placeholder="000000" /></label>
         <div class="pp-botoes"><button type="button" class="btn btn-success" onclick="confirmarAtivar2FA()">✅ Confirmar e Ativar 2FA</button></div>
       </div>
       <div class="pp-botoes">
@@ -1962,7 +1981,7 @@
       <div class="pp-dica">O Nobi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.</div>
       <div class="pp-botoes pp-coluna">
         <a class="btn" href="/privacidade" onclick="return abrirPoliticaPrivacidadeAdmin(event)">📄 Política de privacidade</a>
-        <a class="btn" href="/termos" target="_blank" rel="noopener" onclick="return abrirTermosUsoAdmin(event)">📜 Termos de uso</a>
+        <a class="btn" href="/termos" onclick="return abrirTermosUsoAdmin(event)">📜 Termos de uso</a>
         <button type="button" class="btn btn-perigo" id="adm-apagar-tudo" onclick="apagarTodosOsDadosLumi()">🗑️ Apagar todos os dados</button>
       </div>
       <div class="pp-dica" id="adm-privacidade-status"></div>
@@ -1971,11 +1990,11 @@
     <div data-ajuda="whatsapp" class="card" id="adm-whatsapp-resumo-card">
       <div class="card-title">📱 Resumo no WhatsApp</div>
       <div class="pp-dica">Um resumo das missões, moedas e do tempo de desenho, pronto para mandar no WhatsApp.</div>
-      <label class="pp-campo">WhatsApp de vocês <input type="tel" id="adm-wpp-numero" placeholder="Ex.: 5511999998888" /></label>
+      <label class="pp-campo">WhatsApp de vocês <input type="tel" id="adm-wpp-numero" placeholder="Ex.: (11) 99999-8888" /></label>
       <div class="pp-botoes">
         <button type="button" class="btn pp-inteiro" onclick="salvarConfigWhatsappAdmin()">💾 Salvar número</button>
         <button type="button" class="btn btn-primary" onclick="gerarResumoWhatsappAdmin('diario')">📋 Resumo de hoje</button>
-        <button type="button" class="btn btn-primary" onclick="gerarResumoWhatsappAdmin('semanal')">📅 Da semana</button>
+        <button type="button" class="btn" onclick="gerarResumoWhatsappAdmin('semanal')">📅 Da semana</button>
       </div>
       <div class="pp-aviso pp-texto-pronto" id="adm-wpp-preview" style="display:none;"></div>
       <div class="pp-botoes" id="adm-wpp-acoes" style="display:none;">
@@ -2135,7 +2154,7 @@
       return new Promise(responder => {
         const f = document.createElement('div');
         f.className = 'pp-folha';
-        f.innerHTML = '<div class="pp-folha-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="pp-botoes pp-coluna"><button type="button" class="btn" aria-label="Confirmar"></button><button type="button" class="btn" aria-label="Cancelar"></button></div></div>';
+        f.innerHTML = '<div class="pp-folha-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="pp-botoes pp-coluna"><button type="button" class="btn">Sim</button><button type="button" class="btn">Cancelar</button></div></div>';
         f.querySelector('h2').textContent = titulo;
         if (texto) f.querySelector('p').textContent = texto; else f.querySelector('p').remove();
         const botoes = f.querySelector('.pp-botoes');
@@ -2294,6 +2313,49 @@
     let _ultimoRemotePaused = false;
     let _dispositivoAlvo = '';
 
+    // Resposta ao toque: o botão (.btn) que mandou algo ao Nobi não manda de novo enquanto a resposta não chega e,
+    // passando de 400 ms, mostra que está trabalhando. Botão que não manda nada (ex.: −5 e +5) nunca trava.
+    const acompanharPedido = (() => {
+      const esperando = new Set();
+      let botao = null;
+      let quando = 0;
+      let demorando = 0;
+      document.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('button') : null;
+        if (b && esperando.has(b)) { e.preventDefault(); e.stopPropagation(); return; }
+        botao = b;
+        quando = Date.now();
+      }, true);
+      const barra = () => { const el = document.getElementById('pp-carregando-global'); if (el) el.classList.toggle('ativo', demorando > 0); };
+      return (pedido, metodo) => {
+        if (!botao || Date.now() - quando > 1500) return pedido; // atualização de fundo: ninguém está esperando
+        const mandou = /^(POST|PUT|DELETE)$/i.test(metodo || '') ? botao : null;
+        const b = mandou && mandou.classList.contains('btn') && !esperando.has(mandou) ? mandou : null;
+        if (b) esperando.add(b);
+        let mostrou = false;
+        let terminou = false;
+        const relogio = setTimeout(() => { mostrou = true; demorando++; barra(); if (b) b.classList.add('pp-ocupado'); }, 400);
+        const fim = resposta => {
+          if (terminou) return;
+          terminou = true;
+          clearTimeout(relogio);
+          clearTimeout(limite);
+          if (b) {
+            esperando.delete(b);
+            b.classList.remove('pp-ocupado');
+          }
+          if (mostrou) { demorando--; barra(); }
+          // Deu certo de verdade: o botão tocado dá um pulo curto, ali mesmo onde o olho está
+          if (mandou && resposta && resposta.ok && window.NobiEfeitos && Number(resposta.headers.get('content-length')) < 20000) {
+            resposta.clone().json().then(d => { if (d && d.ok !== false && d.sucesso !== false) window.NobiEfeitos.pulsar(mandou); }).catch(() => {});
+          }
+        };
+        const limite = setTimeout(() => fim(), 12000); // sem conexão, o botão não fica preso
+        pedido.then(fim, () => fim());
+        return pedido;
+      };
+    })();
+
     // Interceptador leve para garantir cookie + X-Sync-Password em todas as rotas administrativas (iOS/Android/LAN)
     (function () {
       const _origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -2309,7 +2371,7 @@
               if (!hdrs.has('X-Sync-Password')) hdrs.set('X-Sync-Password', _senhaSyncSessao);
               opts.headers = hdrs;
             }
-            return _origFetch(input, opts);
+            return acompanharPedido(_origFetch(input, opts), opts.method);
           }
         } catch (e) {}
         return _origFetch(input, init);
@@ -3468,18 +3530,30 @@
       const res = appsVideoFaltandoParaPais();
       const boxDesenhos = document.getElementById('adm-cine-faltando-app');
       const boxInicio = document.getElementById('inicio-cine-app-aviso');
+      const lista = res.faltando.join(' e ');
       if (!res.conhecido || !res.faltando.length) {
         if (boxDesenhos) { boxDesenhos.style.display = 'none'; boxDesenhos.textContent = ''; }
-        if (boxInicio) { boxInicio.style.display = 'none'; boxInicio.textContent = ''; }
+        if (boxInicio) boxInicio.style.display = 'none';
+        if (res.conhecido) lembrarAvisoAppsFechado(''); // instalou: se um dia faltar de novo, avisa de novo
         return;
       }
-      const lista = res.faltando.join(' e ');
       const msgDesenhos = `⚠️ No celular da criança, falta instalar o aplicativo: ${lista}. Instale pela loja do aparelho; sem ele, tocar no desenho dá erro.`;
-      const msgInicio = res.todosFaltando
-        ? `📲 Falta instalar ${lista} no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.`
-        : `📲 Falta instalar ${lista} no celular da criança (só o outro app liberado vai abrir).`;
       if (boxDesenhos) { boxDesenhos.textContent = msgDesenhos; boxDesenhos.style.display = 'block'; }
-      if (boxInicio) { boxInicio.textContent = msgInicio; boxInicio.style.display = 'block'; }
+      // No Início só quando nenhum desenho consegue abrir. Faltando um só, o aviso fica em Desenhos, onde se escolhe.
+      const mostrar = res.todosFaltando && avisoAppsFechado() !== lista;
+      if (mostrar) document.getElementById('inicio-cine-app-txt').textContent = `📲 Falta instalar ${lista} no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.`;
+      if (boxInicio) boxInicio.style.display = mostrar ? '' : 'none';
+    }
+    // Fechou no ✕: fica fechado enquanto faltarem os mesmos apps
+    let _avisoAppsFechado = '';
+    function avisoAppsFechado() { try { return localStorage.getItem('nobi_falta_app_fechado') || ''; } catch (e) { return _avisoAppsFechado; } }
+    function lembrarAvisoAppsFechado(lista) {
+      _avisoAppsFechado = lista;
+      try { if (lista) localStorage.setItem('nobi_falta_app_fechado', lista); else localStorage.removeItem('nobi_falta_app_fechado'); } catch (e) {}
+    }
+    function fecharAvisoAppsVideo() {
+      lembrarAvisoAppsFechado(appsVideoFaltandoParaPais().faltando.join(' e '));
+      mostrarEl('inicio-cine-app-aviso', false);
     }
     function atualizarCardCinemaAndroid() {
       atualizarAvisoAppsVideoPais();
@@ -3564,6 +3638,9 @@
     let appsAdminLiberadosCache = [];
     let appsAdminInstaladosCache = [];
     let appsAdminFiltro = 'liberados';
+    // "Escolher vários": a linha inteira marca o app; fora disso a lista fica só com o nome e o botão de liberar
+    let _escolhendoApps = false;
+    const appsSelecionadosLote = new Set();
 
     function sincronizarPacotesLockTaskPais(pacotes) {
       try {
@@ -3575,6 +3652,8 @@
 
     function definirFiltroAppsAdmin(filtro) {
       appsAdminFiltro = (filtro === 'instalados' || filtro === 'ocultos') ? filtro : 'liberados';
+      _escolhendoApps = false;
+      appsSelecionadosLote.clear();
       const bLib = document.getElementById('adm-apps-tab-lib');
       const bTod = document.getElementById('adm-apps-tab-todos');
       const bOcu = document.getElementById('adm-apps-tab-ocultos');
@@ -3704,40 +3783,39 @@
       const regras = [s.schedule && s.schedule !== 'Livre' ? s.schedule : '', s.exigir_livro ? 'depois de ler' : ''].filter(Boolean).join(' · ');
       return [resta > 0 ? 'ok' : 'erro', (resta > 0 ? `Sobram ${resta} de ${total} min` : 'O tempo de hoje acabou') + (regras ? ' · ' + regras : '')];
     }
-    const appsSelecionadosLote = new Set();
     const filtrarAppsComEspera = (() => {
       let t = null;
       return () => { clearTimeout(t); t = setTimeout(renderizarAppsAndroidAdmin, 220); };
     })();
+    function escolherVariosApps(ligar) {
+      _escolhendoApps = !!ligar;
+      appsSelecionadosLote.clear();
+      renderizarAppsAndroidAdmin();
+    }
     function atualizarBarraLoteApps() {
       const b = document.getElementById('adm-apps-lote-barra');
-      const q = document.getElementById('adm-apps-lote-qtd');
-      if (!b || !q) return;
       const n = appsSelecionadosLote.size;
-      b.classList.toggle('ativo', n > 0 || appsAdminFiltro === 'instalados');
-      q.textContent = n === 1 ? '1 marcado' : `${n} marcados`;
+      b.classList.toggle('ativo', _escolhendoApps);
+      document.getElementById('adm-apps-lote-qtd').textContent = n ? plural(n, 'app marcado', 'apps marcados') : 'Toque nos apps da lista';
+      document.querySelectorAll('#adm-apps-lote-acoes .btn').forEach(x => { x.disabled = !n; });
+      mostrarEl('adm-apps-ferramentas', !_escolhendoApps);
     }
-    function alternarSelecaoAppLote(pacote, marcado) {
+    function alternarSelecaoAppLote(pacote, marcado, linha) {
       if (marcado) appsSelecionadosLote.add(pacote);
       else appsSelecionadosLote.delete(pacote);
+      if (linha) linha.classList.toggle('on', marcado);
       atualizarBarraLoteApps();
     }
-    function selecionarTodosAppsVisiveis(marcar) {
-      document.querySelectorAll('#adm-apps-lista .pp-app-sel').forEach(chk => {
-        chk.checked = !!marcar;
-        const pkg = chk.getAttribute('data-pkg') || '';
-        if (marcar && pkg) appsSelecionadosLote.add(pkg);
-        else appsSelecionadosLote.delete(pkg);
-      });
-      atualizarBarraLoteApps();
+    function selecionarTodosAppsVisiveis() {
+      document.querySelectorAll('#adm-apps-lista .pp-app-sel').forEach(c => { c.checked = true; alternarSelecaoAppLote(c.dataset.pkg, true, c.parentNode); });
     }
     async function aplicarLoteAppsAdmin(ativar) {
-      const pacotes = Array.from(appsSelecionadosLote);
-      if (!pacotes.length) { showToast('Marque pelo menos um aplicativo primeiro.'); return; }
+      const pacotes = Array.from(appsSelecionadosLote).filter(pkg => { const a = appAdmin(pkg); return a && !a.oculto; });
+      if (!pacotes.length) return;
+      document.querySelectorAll('#adm-apps-lote-acoes .btn').forEach(x => { x.disabled = true; });
       let ok = 0;
       for (const pkg of pacotes) {
         const a = appAdmin(pkg);
-        if (!a || a.oculto) continue;
         const s = a.salvo || {};
         try {
           const r = await fetch('/api/admin/apps/salvar', {
@@ -3747,21 +3825,28 @@
           if (r.ok) ok++;
         } catch (e) {}
       }
-      appsSelecionadosLote.clear();
-      atualizarBarraLoteApps();
-      showToast(ativar ? `✅ ${ok} aplicativo(s) liberado(s).` : `🚫 ${ok} aplicativo(s) bloqueado(s).`);
+      if (ok < pacotes.length) showToast(`⚠️ ${plural(pacotes.length - ok, 'app não mudou', 'apps não mudaram')}. Confira a conexão e tente de novo.`);
+      else showToast(ativar ? `✅ ${plural(ok, 'app liberado', 'apps liberados')}.` : `🚫 ${plural(ok, 'app não liberado', 'apps não liberados')}.`);
+      escolherVariosApps(false);
       carregarAppsAndroidAdmin(false);
     }
     function linhaAppAdmin(a) {
       const pkg = escHtml(a.pacote);
       const [cor, texto] = situacaoAppAdmin(a);
-      const marcado = appsSelecionadosLote.has(a.pacote) ? 'checked' : '';
+      const quem = `<div class="pp-item-ico">${a.icone ? `<img src="${a.icone}" alt="" />` : '📱'}</div>
+            <div class="pp-item-txt"><b data-no-i18n>${escHtml(a.nome)}</b><span class="pp-sit ${cor}">${escHtml(texto)}</span></div>`;
+      if (_escolhendoApps && !a.oculto) {
+        const marcado = appsSelecionadosLote.has(a.pacote);
+        return `
+        <label class="pp-item pp-marcavel${marcado ? ' on' : ''}">
+          <input type="checkbox" class="pp-app-sel" data-pkg="${pkg}" ${marcado ? 'checked' : ''} onchange="alternarSelecaoAppLote('${pkg}', this.checked, this.parentNode)" />
+          ${quem}
+        </label>`;
+      }
       return `
         <div class="pp-item">
-          ${a.oculto ? '' : `<input type="checkbox" class="pp-app-sel" data-pkg="${pkg}" aria-label="Selecionar ${escHtml(a.nome)}" ${marcado} onchange="alternarSelecaoAppLote('${pkg}', this.checked)" />`}
           <button type="button" class="pp-app-nome" onclick="abrirAppAdmin('${pkg}')">
-            <div class="pp-item-ico">${a.icone ? `<img src="${a.icone}" alt="" />` : '📱'}</div>
-            <div class="pp-item-txt"><b data-no-i18n>${escHtml(a.nome)}</b><span class="pp-sit ${cor}">${escHtml(texto)}</span></div>
+            ${quem}
           </button>
           ${a.oculto ? '<span class="pp-pontos" aria-hidden="true">⋯</span>'
             : `<input type="checkbox" class="pp-liga" aria-label="Liberar ${escHtml(a.nome)}" ${a.ativo ? 'checked' : ''} onchange="ligarAppAdmin('${pkg}', this)" />`}
@@ -3772,7 +3857,8 @@
       if (!box) return;
       mostrarEl('adm-apps-filtro-sistema-wrap', appsAdminFiltro === 'instalados');
       const busca = appsAdminFiltro === 'instalados' ? document.getElementById('adm-apps-busca').value.trim().toLowerCase() : '';
-      const regra = (document.getElementById('adm-apps-filtro-regra')?.value || 'todos');
+      // O filtro só existe na lista "Todos"; escondido, não pode esvaziar as outras
+      const regra = appsAdminFiltro === 'instalados' ? document.getElementById('adm-apps-filtro-regra').value : 'todos';
       const semSistema = document.getElementById('adm-apps-esconder-sistema').checked;
       let lista;
       let vazio;
@@ -3788,14 +3874,14 @@
         appsAdminLiberadosCache.forEach(a => { liberado[a.pacote] = a.ativo; });
         lista = appsAdminInstaladosCache.filter(a => !a.oculto && (!semSistema || !a.sistema || liberado[a.pacote]) &&
           (!busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)));
-        vazio = appsAdminInstaladosCache.length ? 'Nenhum app com esse nome.' : 'A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.';
+        vazio = !appsAdminInstaladosCache.length ? 'A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.'
+          : busca ? 'Nenhum app com esse nome.' : 'Nenhum app neste filtro.';
       }
       if (regra !== 'todos') {
         lista = lista.filter(a => {
           const info = appAdmin(a.pacote) || {};
           const s = info.salvo || {};
-          if (regra === 'liberados_hoje') return !!info.ativo;
-          if (regra === 'sempre') return !!s.sempre_liberado;
+          if (regra === 'sempre') return !!info.ativo && !!s.sempre_liberado;
           if (regra === 'com_limite') return !!info.ativo && !s.sempre_liberado;
           if (regra === 'travados') return !!s.bloqueado_hoje;
           return true;
@@ -6081,7 +6167,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.12") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.13") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6274,7 +6360,7 @@
     window.PainelPaisGuia = { ABAS: ABAS, CARTOES: CARTOES, abrir: function (k) { window.abrirAjudaPais(k); } };
     iniciar(); // este script fica no fim da página: os cartões já existem
 
-    // --- Utilitários UX (20 tópicos): debounce, validação inline, tabela reutilizável, busca global (Ctrl+K / /), indicação ---
+    // --- Utilitários UX: debounce, validação inline, tabela reutilizável, indicação e busca (Ctrl+K ou /) ---
     window.ppDebounce = function (fn, ms) {
       var timer = null;
       return function () {
@@ -6310,78 +6396,161 @@
       return '<div class="pp-tabela-wrap"><table class="pp-tabela"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table></div>';
     };
 
+    // Endereço escrito sem o "https://" vale do mesmo jeito (em casa, com número de IP, é http://)
+    document.addEventListener('change', function (e) {
+      if (!e.target.matches || !e.target.matches('input[type="url"]')) return;
+      var t = e.target.value.trim();
+      if (t && !/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) t = (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/|$)/i.test(t) ? 'http://' : 'https://') + t.replace(/^\/+/, '');
+      e.target.value = t;
+    }, true); // antes do salvar de cada campo
+
+    // Convite para outras famílias: leva só o endereço público do projeto. O endereço desta casa nunca vai junto.
     window.abrirIndicacaoPais = async function () {
-      var texto = 'Oi! Estou usando o Nobi Kids aqui em casa: leitura obrigatória antes do desenho e controle parental sem anúncios. Baixe grátis: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases';
+      var texto = 'Oi! Estou usando o Nobi Kids aqui em casa: leitura antes do desenho e controle dos pais, sem anúncios. Baixe grátis: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest';
       if (navigator.share) {
-        try { await navigator.share({ title: 'Nobi Kids', text: texto, url: window.location.origin + '/indicar' }); return; } catch (e) {}
+        try { await navigator.share({ title: 'Nobi Kids', text: texto }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; } // desistiu de mandar: nada acontece
       }
-      window.open('/indicar', '_blank', 'noopener');
+      menuPais({
+        ico: '💌', titulo: 'Indicar para outros pais', texto: 'Vai só o endereço público do Nobi. O da sua casa não vai junto.',
+        opcoes: [
+          { ico: '💬', texto: 'Mandar no WhatsApp', acao: function () { abrirLink('https://wa.me/?text=' + encodeURIComponent(texto)); } },
+          { ico: '📋', texto: 'Copiar o convite', acao: function () { copiarTexto(texto, 'Convite copiado.'); } }
+        ]
+      });
     };
 
+    // ---- Busca do Painel: acha as telas pelo nome ou pelo assunto e os apps do celular pelo nome ----
+    // Aceita do jeito que a pessoa escreve: com ou sem acento, "wifi" ou "Wi-Fi", "missão" ou "missões", em qualquer ordem.
+    var paraBuscar = function (t) {
+      return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/-/g, '').replace(/[^a-z0-9]+/g, ' ')
+        .replace(/oes\b/g, 'ao').replace(/s\b/g, '').trim();
+    };
+    // Outros nomes que as pessoas usam para a mesma tela
+    var TAMBEM_CHAMAM = {
+      desenhos: 'youtube netflix vídeo filme horário minutos', tempo_hoje: 'minutos vídeo', apps: 'aplicativos jogo liberar bloquear limite',
+      trava: 'bloquear Play Store instalar', anuncios: 'propaganda publicidade', brilho_celular: 'luz', jogos: 'esconder',
+      recados: 'mensagem áudio vídeo', familia: 'parentes avó tia primo ligação vídeo', chamar: 'alarme despertar', pin: 'senha código', senha_rede: 'código',
+      backup: 'cópia trocar de celular', privacidade: 'política termos', logs: 'erros problema', saude: 'versão atualizar', micro: 'não ouve voz',
+      perfil: 'inglês espanhol língua', voz: 'fala som', aparencia: 'mascote gatinho dinossauro unicórnio tema', cidade: 'clima previsão do tempo',
+      produtos: 'prêmio presente', novo_produto: 'prêmio presente', pedidos: 'compras prêmio', app_pais: 'QR celular dos pais', tunel: 'internet viagem', dominio: 'site endereço', ia: 'Gemini ChatGPT'
+    };
+    var SO_PELO_ITEM = ['app_editor', 'ia_opcao']; // precisam de um app ou de uma IA já escolhida
+    var MAIS_USADAS = ['desenhos', 'apps', 'nova_missao', 'recados', 'brilho_celular', 'pin'];
+
+    function itensDaBusca() {
+      var doOutroAparelho = document.body.classList.contains('modo-dispositivo-android') ? 'pp-so-pc' : 'pp-so-android';
+      var traduzido = function (t) { return window.LumiIdioma && LumiIdioma.atual() !== 'pt' ? ' ' + (LumiIdioma.t(t) || '') : ''; };
+      var itens = [];
+      Object.keys(CARTOES).forEach(function (k) {
+        var card = document.querySelector('.card[data-ajuda="' + k + '"]');
+        var pane = card && card.closest('.tab-pane');
+        if (!pane || SO_PELO_ITEM.indexOf(k) >= 0 || card.classList.contains(doOutroAparelho)) return;
+        var aba = pane.id.replace('pane-', '');
+        var nome = CARTOES[k].t.replace(/^\S+\s/, '');
+        var naTela = traduzido(CARTOES[k].t).trim().replace(/^\S+\s/, '') || nome; // em inglês a tela tem outro nome: o resultado também
+        itens.push({
+          id: k, aba: aba, ico: CARTOES[k].t.split(' ')[0], titulo: naTela, onde: ABAS[aba].nome,
+          noNome: paraBuscar(nome + traduzido(CARTOES[k].t)),
+          texto: paraBuscar([nome, traduzido(CARTOES[k].t), ABAS[aba].nome, TAMBEM_CHAMAM[k], CARTOES[k].usar.join(' ')].join(' '))
+        });
+      });
+      Object.keys(ABAS).forEach(function (k) {
+        if (k === 'status') return;
+        var nome = ABAS[k].nome + traduzido(ABAS[k].nome);
+        itens.push({ aba: k, ico: ABAS[k].ico, titulo: ABAS[k].nome, onde: ABAS[k].resumo, noNome: paraBuscar(nome), texto: paraBuscar(nome + ' ' + ABAS[k].resumo) });
+      });
+      var vistos = {};
+      appsAdminLiberadosCache.concat(appsAdminInstaladosCache).forEach(function (a) {
+        if (!a.pacote || a.oculto || a.sistema || vistos[a.pacote]) return;
+        vistos[a.pacote] = true;
+        var app = appAdmin(a.pacote);
+        itens.push({ app: a.pacote, figura: app.icone, ico: '📱', titulo: app.nome, onde: situacaoAppAdmin(app)[1], noNome: paraBuscar(app.nome), texto: paraBuscar(app.nome) });
+      });
+      return itens;
+    }
+    // Primeiro o que tem a palavra no nome; depois o que só fala do assunto
+    function procurarNoPainel(itens, pergunta) {
+      var palavras = paraBuscar(pergunta).split(' ').filter(Boolean);
+      if (!palavras.length) return MAIS_USADAS.map(function (k) { return itens.find(function (i) { return i.id === k; }); }).filter(Boolean);
+      var tem = function (onde) { return palavras.every(function (p) { return onde.indexOf(p) >= 0; }); };
+      var nome = itens.filter(function (i) { return tem(i.noNome); });
+      return nome.concat(itens.filter(function (i) { return nome.indexOf(i) < 0 && tem(i.texto); })).slice(0, 8);
+    }
+    function abrirAchado(it) {
+      if (it.app) { abrirAppAdmin(it.app); return; }
+      if (it.id === 'novo_produto') { selectMobileAdminTab(it.aba); novoProdutoLoja(); return; }
+      var card = it.id ? document.querySelector('.card[data-ajuda="' + it.id + '"]') : null;
+      if (card && emTelaDeApp() && card.classList.contains('pp-tela')) { window.PainelApp.abrirTela(it.id); return; }
+      selectMobileAdminTab(it.aba);
+      if (!card) return;
+      card.classList.remove('pp-fechado');
+      setTimeout(function () {
+        card.scrollIntoView({ block: card.offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center' });
+        card.classList.add('pp-achado');
+        setTimeout(function () { card.classList.remove('pp-achado'); }, 1600);
+      }, emTelaDeApp() ? 260 : 60);
+    }
+
     window.abrirBuscaGlobalPais = function () {
-      var antigo = document.getElementById('pp-busca-global-folha');
-      if (antigo) antigo.remove();
+      if (document.getElementById('pp-busca-global-folha')) return;
+      if (document.getElementById('parental-gate-modal').style.display !== 'none') return; // ainda falta o PIN
       var f = document.createElement('div');
       f.id = 'pp-busca-global-folha';
       f.className = 'pp-folha';
       f.innerHTML = '<div class="pp-folha-card" role="dialog" aria-modal="true" aria-label="Buscar no painel">' +
-        '<div class="pp-folha-topo"><span>🔍 Buscar tudo no painel</span><button type="button" class="pp-fechar" aria-label="Fechar busca">✕</button></div>' +
-        '<input type="search" id="pp-busca-global-inp" placeholder="Digite app, missão, PIN, desenho, IA..." autocomplete="off" />' +
+        '<div class="pp-folha-topo"><span>Buscar no painel</span><button type="button" class="pp-fechar" aria-label="Fechar busca">✕</button></div>' +
+        '<input type="search" id="pp-busca-global-inp" placeholder="Ex.: senha, desenho, wifi" autocomplete="off" />' +
+        '<div class="pp-sec" id="pp-busca-global-tit">Mais usadas</div>' +
         '<div class="pp-busca-lista" id="pp-busca-global-res"></div></div>';
       document.body.appendChild(f);
       var inp = document.getElementById('pp-busca-global-inp');
       var resEl = document.getElementById('pp-busca-global-res');
-      var fechar = function () { f.remove(); };
-      f.querySelector('.pp-fechar').addEventListener('click', fechar);
+      var itens = itensDaBusca();
+      var achados = [];
+      var tirar = function () { f.remove(); };
+      var fechar = function (depois) {
+        if (!f.parentNode) return;
+        tirar();
+        (window.PainelApp ? window.PainelApp.encerrarCamada('busca') : Promise.resolve()).then(function () { if (depois) depois(); });
+      };
+      f.querySelector('.pp-fechar').addEventListener('click', function () { fechar(); });
       f.addEventListener('click', function (e) { if (e.target === f) fechar(); });
 
-      var itens = [];
-      Object.keys(ABAS).forEach(function (k) {
-        itens.push({ tipo: 'aba', id: k, titulo: ABAS[k].ico + ' ' + ABAS[k].nome, sub: ABAS[k].resumo });
-      });
-      Object.keys(CARTOES).forEach(function (k) {
-        var card = document.querySelector('.card[data-ajuda="' + k + '"]');
-        var pane = card ? card.closest('[id^="pane-"]') : null;
-        var tabId = pane ? pane.id.replace('pane-', '') : 'status';
-        itens.push({ tipo: 'cartao', id: k, tab: tabId, titulo: CARTOES[k].t, sub: (CARTOES[k].usar && CARTOES[k].usar[0]) || '' });
-      });
-
       var filtrar = function () {
-        var q = (inp.value || '').trim().toLowerCase();
-        var achados = itens.filter(function (it) {
-          return !q || (it.titulo + ' ' + it.sub).toLowerCase().includes(q);
-        }).slice(0, 12);
-        if (!achados.length) {
-          resEl.innerHTML = '<div class="pp-vazio-box"><b>Nenhum resultado</b><span>Tente outro termo como PIN, livro, apps ou IA.</span></div>';
-          return;
-        }
-        resEl.innerHTML = '';
+        achados = procurarNoPainel(itens, inp.value);
+        mostrarEl('pp-busca-global-tit', !inp.value.trim());
+        resEl.innerHTML = achados.length ? '' : '<div class="pp-vazio-box"><b>Não achei</b><span>Tente outra palavra, como senha, livro ou apps.</span></div>';
         achados.forEach(function (it) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'pp-busca-item';
-          b.innerHTML = '<div><b></b><small></small></div><span>➔</span>';
+          b.innerHTML = '<span class="pp-item-ico"></span><span class="pp-item-txt"><b></b><span></span></span>';
+          var ico = b.querySelector('.pp-item-ico');
+          if (it.figura) { var im = document.createElement('img'); im.alt = ''; im.src = it.figura; ico.appendChild(im); } else ico.textContent = it.ico;
           b.querySelector('b').textContent = it.titulo;
-          b.querySelector('small').textContent = it.sub;
-          b.addEventListener('click', function () {
-            fechar();
-            var destino = it.tipo === 'aba' ? it.id : it.tab;
-            if (typeof selectMobileAdminTab === 'function') selectMobileAdminTab(destino);
-            if (it.tipo === 'cartao') {
-              var c = document.querySelector('.card[data-ajuda="' + it.id + '"]');
-              if (c) { c.classList.remove('pp-fechado'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-            }
-          });
+          if (it.app) b.querySelector('b').setAttribute('data-no-i18n', '');
+          b.querySelector('.pp-item-txt span').textContent = it.onde;
+          b.addEventListener('click', function () { fechar(function () { abrirAchado(it); }); });
           resEl.appendChild(b);
         });
       };
-      inp.addEventListener('input', window.ppDebounce(filtrar, 200));
-      f.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+      inp.addEventListener('input', window.ppDebounce(filtrar, 120));
+      f.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') fechar();
+        if (e.key === 'Enter' && e.target === inp) { filtrar(); if (inp.value.trim() && achados.length) { e.preventDefault(); fechar(function () { abrirAchado(achados[0]); }); } }
+      });
+      if (window.PainelApp) window.PainelApp.abrirCamada('busca', tirar);
       filtrar();
+      // a lista de apps só é lida quando alguém abre a aba deles: a busca também precisa dela
+      if (!appsAdminInstaladosCache.length) carregarAppsAndroidAdmin(false).then(function () { itens = itensDaBusca(); if (f.parentNode && inp.value.trim()) filtrar(); });
       setTimeout(function () { inp.focus(); }, 30);
     };
 
-    // Atalhos de teclado: Ctrl+K ou '/' abre busca global (fora de campos de texto); feedback tátil de botão ocupado
+    // Pausar/voltar, dormir/acordar...: o desenho do botão troca com um desfoque curto, em vez de piscar
+    if (window.NobiEfeitos) document.querySelectorAll('.pp-acao-ico').forEach(window.NobiEfeitos.trocaSuave);
+
+    // Atalhos de teclado: Ctrl+K ou '/' abre a busca (fora de campos de texto)
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -6391,14 +6560,8 @@
         window.abrirBuscaGlobalPais();
       }
     });
-    document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('button.btn') : null;
-      if (!btn || btn.classList.contains('pp-ocupado')) return;
-      btn.classList.add('pp-ocupado');
-      setTimeout(function () { btn.classList.remove('pp-ocupado'); }, 350);
-    });
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.21.12"></script>
+  <script src="/static/mobile/painel_app.js?v=6.21.13"></script>
 </body>
 </html>

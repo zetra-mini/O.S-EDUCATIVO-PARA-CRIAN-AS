@@ -298,7 +298,7 @@ struct LumiKidsApp: App {
                 Section("Privacidade e Segurança Infantil") {
                     Text("O Nobi Kids foi projetado para rodar localmente na rede da família, sem anúncios e sem venda de dados.")
                         .font(.footnote)
-                    Text("Câmera e microfone são usados apenas quando a criança ou os pais iniciam conversa por voz ou chamada de vídeo familiar.")
+                    Text("Câmera e microfone só são usados quando a criança fala com o Nobi, conta com os dedos ou atende a chamada de um parente autorizado pelos pais.")
                         .font(.footnote)
                     Text("Provedores externos de IA só são usados se os pais ativarem e consentirem explicitamente no Painel dos Pais.")
                         .font(.footnote)

@@ -52,6 +52,13 @@ def _cookie(resposta):
     return bruto.split(";", 1)[0]
 
 
+def test_convite_so_abre_em_casa(casa):
+    """/indicar aberto pela internet mostrava a qualquer pessoa que ali mora uma família com o Nobi."""
+    assert _ler("/indicar").status_code == 200
+    de_fora = _ler("/indicar", DE_FORA)
+    assert de_fora.status_code == 302 and de_fora.headers["Location"] == "/pais"
+
+
 def test_pin_de_fabrica_nao_abre_de_fora(casa):
     for tentativa in ("1234", "56"):
         for rota in ("/api/parental/verify-pin", "/api/admin/login"):

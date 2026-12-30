@@ -1105,3 +1105,65 @@ Saiu o Nobi {n0}. Baixem e abram o arquivo para instalar por cima.|Nobi {n0} is 
 🗑️ Limpar avisos|🗑️ Clear notices|🗑️ Borrar avisos
 🗑️ Avisos limpos.|🗑️ Notices cleared.|🗑️ Avisos borrados.
 ⚠️ Não consegui limpar. Confira a conexão.|⚠️ Couldn't clear. Check the connection.|⚠️ No pude borrar. Revisen la conexión.
+# ---- Busca, atalhos, lista de apps e convite no Painel; livro pela metade (6.21.13) ----
+Buscar no painel|Search the Panel|Buscar en el Panel
+Buscar (Ctrl+K)|Search (Ctrl+K)|Buscar (Ctrl+K)
+Fechar busca|Close search|Cerrar la búsqueda
+Ex.: senha, desenho, wifi|E.g. password, cartoons, wifi|Ej.: contraseña, dibujos, wifi
+Mais usadas|Most used|Las más usadas
+Não achei|Nothing found|No lo encontré
+Tente outra palavra, como senha, livro ou apps.|Try another word, like password, book or apps.|Prueben otra palabra, como contraseña, libro o apps.
+Atalhos|Shortcuts|Atajos
++{n0} min de desenho|+{n0} min of cartoons|+{n0} min de dibujos
+Indicar para outros pais|Tell other parents|Recomendar a otros padres
+💌 Indicar para outros pais|💌 Tell other parents|💌 Recomendar a otros padres
+Vai só o endereço público do Nobi. O da sua casa não vai junto.|Only Nobi's public link is sent, never the one for your home.|Solo va el enlace público de Nobi, nunca el de su casa.
+Mandar no WhatsApp|Send on WhatsApp|Enviar por WhatsApp
+Copiar o convite|Copy the invitation|Copiar la invitación
+Convite copiado.|Invitation copied.|Invitación copiada.
+Filtrar a lista|Filter the list|Filtrar la lista
+Todos os apps|All apps|Todas las apps
+Com limite de minutos|With a time limit|Con límite de minutos
+Sempre liberados|Always allowed|Siempre permitidas
+Travados hoje|Locked today|Bloqueadas hoy
+Escolher vários|Choose several|Elegir varias
+Toque nos apps da lista|Tap the apps in the list|Toquen las apps de la lista
+{n0} app marcado|{n0} app selected|{n0} app marcada
+{n0} apps marcados|{n0} apps selected|{n0} apps marcadas
+Marcar todos|Select all|Marcar todas
+Parar de escolher|Stop choosing|Dejar de elegir
+Não liberar|Don't allow|No permitir
+✅ {n0} app liberado.|✅ {n0} app allowed.|✅ {n0} app permitida.
+✅ {n0} apps liberados.|✅ {n0} apps allowed.|✅ {n0} apps permitidas.
+🚫 {n0} app não liberado.|🚫 {n0} app not allowed.|🚫 {n0} app no permitida.
+🚫 {n0} apps não liberados.|🚫 {n0} apps not allowed.|🚫 {n0} apps no permitidas.
+⚠️ {n0} app não mudou. Confira a conexão e tente de novo.|⚠️ {n0} app didn't change. Check the connection and try again.|⚠️ {n0} app no cambió. Revisen la conexión e inténtenlo de nuevo.
+⚠️ {n0} apps não mudaram. Confira a conexão e tente de novo.|⚠️ {n0} apps didn't change. Check the connection and try again.|⚠️ {n0} apps no cambiaron. Revisen la conexión e inténtenlo de nuevo.
+A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.|The app list shows up after Nobi is opened once on your child's phone.|La lista de apps aparece después de abrir Nobi una vez en el celular del niño.
+Nenhum app com esse nome.|No app with that name.|Ninguna app con ese nombre.
+Nenhum app neste filtro.|No app in this filter.|Ninguna app en este filtro.
+📱 No celular ou tablet, é preciso ter o aplicativo oficial instalado (YouTube Kids e/ou Netflix) na loja do aparelho. Sem o app instalado, liberar o tempo de tela não abre o desenho.|📱 On the phone or tablet, the official app (YouTube Kids and/or Netflix) must be installed from the device's store. Without it, allowing screen time won't open the cartoon.|📱 En el celular o la tableta debe estar instalada la app oficial (YouTube Kids o Netflix) desde la tienda del aparato. Sin ella, permitir el tiempo de pantalla no abre los dibujos.
+📲 Falta instalar YouTube Kids no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.|📲 YouTube Kids is not installed on your child's phone: even with cartoon time allowed, it can't open until it is installed.|📲 Falta instalar YouTube Kids en el celular del niño: aunque permitan los dibujos, no puede abrirse sin estar instalada.
+📲 Falta instalar Netflix no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.|📲 Netflix is not installed on your child's phone: even with cartoon time allowed, it can't open until it is installed.|📲 Falta instalar Netflix en el celular del niño: aunque permitan los dibujos, no puede abrirse sin estar instalada.
+📲 Falta instalar YouTube Kids e Netflix no celular da criança: mesmo liberando o tempo de desenho, o app não consegue abrir sem estar instalado.|📲 YouTube Kids and Netflix are not installed on your child's phone: even with cartoon time allowed, they can't open until they are installed.|📲 Faltan YouTube Kids y Netflix en el celular del niño: aunque permitan los dibujos, no pueden abrirse sin estar instaladas.
+⚠️ No celular da criança, falta instalar o aplicativo: YouTube Kids. Instale pela loja do aparelho; sem ele, tocar no desenho dá erro.|⚠️ Your child's phone is missing the app: YouTube Kids. Install it from the device's store; without it, tapping the cartoon fails.|⚠️ En el celular del niño falta la app: YouTube Kids. Instálenla desde la tienda del aparato; sin ella, tocar los dibujos da error.
+⚠️ No celular da criança, falta instalar o aplicativo: Netflix. Instale pela loja do aparelho; sem ele, tocar no desenho dá erro.|⚠️ Your child's phone is missing the app: Netflix. Install it from the device's store; without it, tapping the cartoon fails.|⚠️ En el celular del niño falta la app: Netflix. Instálenla desde la tienda del aparato; sin ella, tocar los dibujos da error.
+⚠️ No celular da criança, falta instalar o aplicativo: YouTube Kids e Netflix. Instale pela loja do aparelho; sem ele, tocar no desenho dá erro.|⚠️ Your child's phone is missing the apps: YouTube Kids and Netflix. Install them from the device's store; without them, tapping the cartoon fails.|⚠️ En el celular del niño faltan las apps: YouTube Kids y Netflix. Instálenlas desde la tienda del aparato; sin ellas, tocar los dibujos da error.
+Ex.: ({n0}) {n1}-{n2}|E.g. ({n0}) {n1}-{n2}|Ej.: ({n0}) {n1}-{n2}
+Código de {n0} dígitos do aplicativo|{n0}-digit code from the app|Código de {n0} dígitos de la app
+Muitas tentativas. Espere {n0} minutos e tente de novo.|Too many tries. Wait {n0} minutes and try again.|Demasiados intentos. Esperen {n0} minutos e inténtenlo de nuevo.
+Plano Vitalício|Lifetime plan|Plan de por vida
+Plano Mensal|Monthly plan|Plan mensual
+Plano Anual|Yearly plan|Plan anual
+Gerenciar assinatura|Manage subscription|Administrar suscripción
+Iniciar avaliação|Start trial|Iniciar prueba
+Código da licença|License code|Código de licencia
+Ativar licença|Activate license|Activar licencia
+Quer continuar a história que você começou? É a que tem a fitinha!|Want to go on with the story you started? It's the one with the ribbon!|¿Quieres seguir con el cuento que empezaste? ¡Es el que tiene la cinta!
+Vamos continuar de onde paramos!|Let's go on from where we stopped!|¡Vamos a seguir donde nos quedamos!
+Fechar|Close|Cerrar
+O resumo do dia e os atalhos que vocês mais usam.|Today at a glance and the shortcuts you use most.|El resumen del día y los atajos que más usan.
+O que a criança pode comprar com as moedas que ganha.|What your child can buy with the coins they earn.|Lo que el niño puede comprar con las monedas que gana.
+Quanto tempo de desenho e quais apps a criança pode usar.|How much cartoon time and which apps your child can use.|Cuánto tiempo de dibujos y qué apps puede usar el niño.
+Os desenhos que a criança fez e mandou para vocês.|The drawings your child made and sent to you.|Los dibujos que el niño hizo y les envió.
+Coleções de livros, histórias novas e a estante da criança.|Book collections, new stories and your child's shelf.|Colecciones de libros, cuentos nuevos y el estante del niño.

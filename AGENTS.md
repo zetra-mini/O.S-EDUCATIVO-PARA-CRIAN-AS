@@ -26,3 +26,4 @@ Resumo obrigatório:
    toda mudança que precisa chegar aos celulares vai para o `main` com número novo. Com um número já publicado,
    o GitHub compila, avisa e **não publica** (`scripts/pode_publicar.py`).
 6. Responda e escreva textos para a família em **português do Brasil**.
+7. **Tela nova ou mudada**: siga o combinado de **[docs/UX.md](docs/UX.md)**. Movimentos só em `static/mobile/efeitos.js`.

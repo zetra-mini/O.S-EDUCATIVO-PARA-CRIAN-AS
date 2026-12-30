@@ -57,6 +57,12 @@
   cursor: pointer;
 }
 .kg-repeat:active { transform: translateY(3px); box-shadow: none; }
+/* A próxima estrela fica mais clara; quando só falta uma, ela chama */
+.kg-stars > .kg-star:first-child:not(.on), .kg-star.on + .kg-star:not(.on) { color: rgba(255, 255, 255, 0.45); }
+.kg-star.on + .kg-star:not(.on):last-child { animation: kgPulse 1.4s ease-in-out infinite; }
+/* Dedo de 4 anos: a área de toque é maior que o desenho do botão */
+.kg-repeat, .kh-seta, .kh-btn { position: relative; }
+.kg-repeat::after, .kh-seta::after, .kh-btn::after { content: ''; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; }
 
 /* ---------- Pergunta (em cima) e respostas (embaixo) ---------- */
 .kg-main {
@@ -221,6 +227,8 @@
 .kg-opt.kg-ok .kg-digit { color: #fff; }
 .kg-opt.kg-no { animation: kgShake 0.42s ease; background: #fee2e2; }
 .kg-opt.kg-dim { opacity: 0.35; }
+/* Acertou ou precisa de ajuda: só a resposta certa fica acesa, o olho vai direto nela */
+.kg-foco > .kg-opt:not(.kg-ok):not(.kg-hint) { opacity: 0.35; }
 .kg-opt.kg-hint { animation: kgPulse 0.9s ease-in-out infinite; box-shadow: 0 6px 0 #cbd5e1, 0 0 0 6px #facc15; }
 
 /* ---------- Comemoração ---------- */
@@ -412,7 +420,7 @@
 @keyframes kgShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
 @keyframes kgWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .kg-speaker, .kg-trophy, .kg-opt.kg-hint, .kg-explore-card.tocando { animation: none; }
+  .kg-speaker, .kg-trophy, .kg-opt.kg-hint, .kg-explore-card.tocando, .kg-star { animation: none !important; }
 }
 
 /* ======================================================================
@@ -488,6 +496,10 @@
 }
 .kh-livro:active { transform: translateY(5px); box-shadow: inset 10px 0 0 rgba(0, 0, 0, 0.18), 0 1px 0 rgba(0, 0, 0, 0.35); }
 .kh-capa { font-size: 3rem; font-size: min(50cqh, 56cqw); line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3)); }
+/* Ficou pela metade: fitinha na capa e a barra de quanto já foi */
+.kh-marca { position: absolute; top: -8px; left: 12px; font-size: clamp(1.9rem, 9vmin, 2.7rem); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.kh-andou { flex: 0 0 auto; width: 88%; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.kh-andou i { display: block; height: 100%; border-radius: 4px; background: #facc15; }
 .kh-nome {
   font-size: 0.8rem;
   font-size: max(0.72rem, min(10cqh, 9cqw));

@@ -192,7 +192,10 @@
     return (window.nomeDaCrianca ? window.nomeDaCrianca() : '') || '';
   }
 
-  function aoRolar() { H.classList.toggle('pp-rolou', ligado && window.scrollY > 4); }
+  // Encolhe e volta em alturas diferentes: perto do topo a barra não fica indo e voltando
+  function aoRolar() {
+    H.classList.toggle('pp-rolou', ligado && window.scrollY > (H.classList.contains('pp-rolou') ? 4 : 24));
+  }
 
   function aoAbrirTela(chave) {
     const f = (window.PainelAoAbrir || {})[chave];
@@ -417,87 +420,91 @@
     estado: () => Object.assign({}, estado)
   };
 
-  // Gestos modernos na barra e navegação (Deslizar entre abas, Deslizar pra voltar, Segurar pra atalhos + Busca embaixo)
+  // --------------------------------------------------------------- gestos
+  // Deslizar entre as abas, deslizar da borda para voltar e segurar a barra de baixo para os atalhos
   function instalarGestosBarra() {
-    let sx = 0, sy = 0, st = 0, bloqueado = false;
+    const ORDEM = NA_BARRA.concat('mais');
+    // No Safari do iPhone quem volta pela borda é o próprio sistema: os dois juntos voltariam duas telas.
+    // O app Nobi Pais do iPhone não tem esse gesto, então lá é este que vale.
+    const ehIphone = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const noAppDoIphone = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais);
+    const bordaDoSistema = ehIphone && !noAppDoIphone;
+
+    // Só vale quando o dedo começa na própria página: nunca por cima de pergunta, menu ou tela do PIN,
+    // nem em campo de escrever ou em lista que rola de lado
+    function podeDeslizar(alvo) {
+      if (estado.camada || !alvo || !alvo.closest) return false;
+      if (!alvo.closest('.tab-pane, .mobile-drawer, #modal-central-alertas, header') || alvo.closest('input, textarea, select, audio, video')) return false;
+      for (let n = alvo; n && n !== document.body; n = n.parentElement) {
+        if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false;
+      }
+      return true;
+    }
+    // Passou da primeira ou da última aba: a página estica um pouco e volta, para mostrar que acabou
+    function esticar(paraDireita) {
+      const pagina = estado.pag === 'mais' ? document.querySelector('.mobile-drawer') : el('pane-' + estado.aba);
+      if (!pagina) return;
+      pagina.classList.remove('pp-anima', 'pp-estica-dir', 'pp-estica-esq');
+      void pagina.offsetWidth;
+      pagina.classList.add(paraDireita ? 'pp-estica-dir' : 'pp-estica-esq');
+    }
+
+    let inicio = null;
     document.addEventListener('touchstart', ev => {
-      if (!ligado || ev.touches.length !== 1) return;
       const t = ev.touches[0];
-      sx = t.clientX;
-      sy = t.clientY;
-      st = Date.now();
-      const target = ev.target;
-      bloqueado = !!(target && target.closest && target.closest('input, textarea, select, .pp-tabela-wrap, .carrossel-fones, [type="range"]'));
+      inicio = ligado && ev.touches.length === 1 && podeDeslizar(ev.target) ? { x: t.clientX, y: t.clientY, quando: Date.now() } : null;
     }, { passive: true });
-
+    document.addEventListener('touchcancel', () => { inicio = null; }, { passive: true }); // o sistema ficou com o gesto
     document.addEventListener('touchend', ev => {
-      if (!ligado || bloqueado || ev.changedTouches.length !== 1) return;
-      if (Date.now() - st > 550) return;
-      const t = ev.changedTouches[0];
-      const dx = t.clientX - sx;
-      const dy = t.clientY - sy;
-      if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-
-      // 10. Deslizar da borda esquerda pra voltar quando estiver em tela aberta / Mais / Alertas
-      if (sx < 36 && dx > 68 && (estado.tela || estado.pag)) {
-        voltar();
+      const de = inicio;
+      inicio = null;
+      if (!de || !ligado || ev.changedTouches.length !== 1 || Date.now() - de.quando > 550) return;
+      const dx = ev.changedTouches[0].clientX - de.x;
+      const dy = ev.changedTouches[0].clientY - de.y;
+      if (Math.abs(dx) < 76 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      // Da borda esquerda: o mesmo que tocar na seta de voltar
+      if (de.x < 36 && dx > 0 && !el('pp-voltar').hidden) {
+        if (!bordaDoSistema) voltar();
         return;
       }
-
-      // 4. Deslizar entre as abas principais da pílula de baixo
-      if (!estado.tela && !estado.pag && Math.abs(dx) > 76) {
-        const idx = NA_BARRA.indexOf(estado.aba);
-        if (idx < 0) return;
-        const prox = dx < 0 ? idx + 1 : idx - 1;
-        if (prox >= 0 && prox < NA_BARRA.length) {
-          irParaAba(NA_BARRA[prox]);
-        } else if (dx < 0 && idx === NA_BARRA.length - 1) {
-          abrirMais();
-        }
-      }
+      if (estado.tela || estado.pag === 'alertas') return;
+      const aqui = ORDEM.indexOf(estado.pag || estado.aba);
+      if (aqui < 0) return;
+      const destino = ORDEM[aqui + (dx < 0 ? 1 : -1)];
+      if (!destino) esticar(dx > 0);
+      else if (destino === 'mais') abrirMais();
+      else irParaAba(destino);
     }, { passive: true });
 
-    // 8 + 6. Segurar qualquer item da barra de baixo abre atalhos rápidos + Busca no alcance do polegar
-    let lpTimer = null;
-    let segurou = false;
-    const abrirAtalhosDaBarra = () => {
-      if (typeof window.menuPais === 'function') {
-        window.menuPais({
-          ico: '⚡',
-          titulo: 'Atalhos rápidos',
-          texto: 'Ações imediatas sem sair de onde você está:',
-          opcoes: [
-            typeof window.abrirBuscaGlobalPais === 'function' && { ico: '🔍', texto: 'Buscar tudo no painel', sub: 'Abas, cartões, apps e ajustes', acao: () => window.abrirBuscaGlobalPais() },
-            typeof window.adminGiveTime === 'function' && { ico: '🎬', texto: 'Dar +15 min de desenho', acao: () => window.adminGiveTime(15) },
-            typeof window.adminPausarTela === 'function' && { ico: '⏸️', texto: 'Pausar / liberar tela agora', acao: () => window.adminPausarTela() },
-            { ico: '➕', texto: 'Criar nova missão', acao: () => abrirTela('nova_missao') }
-          ]
-        });
-      } else if (typeof window.abrirBuscaGlobalPais === 'function') {
-        window.abrirBuscaGlobalPais();
-      }
-    };
-
+    // Segurar qualquer item da barra de baixo: atalhos e busca no alcance do polegar
+    function abrirAtalhosDaBarra() {
+      const pausa = document.querySelector('#btn-pause-toggle span:last-child');
+      window.menuPais({
+        ico: '⚡',
+        titulo: 'Atalhos',
+        opcoes: [
+          { ico: '🔍', texto: 'Buscar no painel', acao: () => window.abrirBuscaGlobalPais() },
+          { ico: '🎁', texto: '+15 min de desenho', acao: () => window.giveBonus(15) },
+          { ico: '⏯️', texto: pausa ? pausa.textContent : 'Pausar a tela', acao: () => window.togglePause() },
+          { ico: '➕', texto: 'Nova missão', acao: () => abrirTela('nova_missao') }
+        ]
+      });
+    }
+    let relogio = null;
+    let segurando = false;
+    // A folha abre com o dedo ainda na tela: o toque de soltar não pode valer num botão dela
+    window.addEventListener('click', ev => { if (segurando) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+    ['pointerup', 'pointercancel'].forEach(tipo => window.addEventListener(tipo, () => {
+      clearTimeout(relogio);
+      if (segurando) setTimeout(() => { segurando = false; }, 350);
+    }, { passive: true }));
     document.querySelectorAll('.mobile-bottom-nav .mobile-nav-btn').forEach(btn => {
       btn.addEventListener('pointerdown', () => {
-        if (!ligado) return;
-        segurou = false;
-        clearTimeout(lpTimer);
-        lpTimer = setTimeout(() => {
-          segurou = true;
-          abrirAtalhosDaBarra();
-        }, 450);
+        clearTimeout(relogio);
+        if (ligado) relogio = setTimeout(() => { segurando = true; abrirAtalhosDaBarra(); }, 450);
       }, { passive: true });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
-        btn.addEventListener(evt, () => clearTimeout(lpTimer), { passive: true });
-      });
-      btn.addEventListener('click', ev => {
-        if (segurou) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          segurou = false;
-        }
-      }, true);
+      btn.addEventListener('pointerleave', () => clearTimeout(relogio), { passive: true });
+      btn.addEventListener('contextmenu', ev => ev.preventDefault());
     });
   }
 

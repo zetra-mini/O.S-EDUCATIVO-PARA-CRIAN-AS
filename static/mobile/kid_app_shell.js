@@ -381,6 +381,21 @@
     copiar();
   }
 
+  // Ganhou moeda ou mudou a conta de missões: o selo dá um pulinho, e a criança vê onde mudou sem precisar ler
+  const FX = () => window.NobiEfeitos || null;
+  function pulsarQuandoMuda(idNumero, idSelo) {
+    const n = document.getElementById(idNumero);
+    if (!n) return;
+    let antes = n.textContent;
+    const abriu = Date.now();
+    new MutationObserver(() => {
+      if (n.textContent === antes) return;
+      antes = n.textContent;
+      const selo = document.getElementById(idSelo);
+      if (FX() && Date.now() - abriu > 4000) FX().pulsar(selo); // ao abrir o app o número só está chegando
+    }).observe(n, { childList: true, characterData: true, subtree: true });
+  }
+
   // O que Nobi fala também aparece no balão (criança vê e ouve)
   function envolverFala() {
     const original = window.speak;
@@ -426,13 +441,21 @@
       p.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
       document.body.appendChild(p);
     });
+    // Arrastar o dedo também troca de página; na última, a página estica e volta
+    if (FX()) FX().virarComDedo(categoria, {
+      alvo: () => categoria.querySelector('#kid-cat-list'),
+      tem: lado => !!viraCategoria && viraCategoria.tem(lado),
+      ir: lado => viraCategoria.ir(lado)
+    });
   }
 
-  function mostrarPagina(id, mostrar) {
+  // origem: o bloco que a criança tocou. A página cresce dele, e ela entende de onde veio
+  function mostrarPagina(id, mostrar, origem) {
     const p = document.getElementById(id);
     if (!p) return;
     p.classList.toggle('open', mostrar);
     p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+    if (mostrar && origem && FX()) FX().crescerDe(p, origem);
   }
 
   function abrirJogos() {
@@ -440,7 +463,7 @@
     if (pilha[pilha.length - 1] === 'jogos') return;
     atualizarCategorias();
     pilha.push('jogos');
-    mostrarPagina('kid-page-jogos', true);
+    mostrarPagina('kid-page-jogos', true, document.querySelector('#kid-tabbar [data-tab="jogos"]'));
     history.pushState({ kidPage: 'jogos' }, '');
     falar('Do que vamos brincar?');
   }
@@ -488,18 +511,27 @@
 
     pilha.push('cat:' + cat.id);
     definirCor(cat.cor);
-    mostrarPagina('kid-cat-screen', true);
+    mostrarPagina('kid-cat-screen', true, document.querySelector(`#kid-cat-grid [data-cat="${cat.id}"]`));
     history.pushState({ kidPage: 'cat', id: cat.id }, '');
     falar(cat.fala);
   }
 
   // 6 blocos por página (2 x 3); com mais jogos, aparecem as setas ⬅️ ➡️
   const POR_PAGINA = 6;
+  let viraCategoria = null; // a página da categoria aberta: { tem(lado), ir(lado) }, para as setas e para o dedo
   function mostrarPaginaCategoria(cat, itens, pagina) {
     const lista = document.getElementById('kid-cat-list');
     const pager = document.getElementById('kid-cat-pager');
     const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
     pagina = Math.max(0, Math.min(total - 1, pagina));
+    viraCategoria = {
+      tem: lado => pagina + lado >= 0 && pagina + lado < total,
+      ir: lado => {
+        bip(lado > 0 ? 784 : 523);
+        mostrarPaginaCategoria(cat, itens, pagina + lado);
+        if (FX()) FX().entrar(lista, lado);
+      }
+    };
     lista.innerHTML = '';
     itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).forEach(it => {
       lista.appendChild(el('button', { type: 'button', class: 'kid-act-card', 'aria-label': it.nome,
@@ -514,10 +546,10 @@
     if (telaCat) telaCat.classList.toggle('com-pager', total >= 2);
     if (total < 2) return;
     pager.appendChild(el('button', { type: 'button', class: 'kid-pager-btn', 'aria-label': 'Jogos anteriores',
-      onclick: () => { bip(523); mostrarPaginaCategoria(cat, itens, pagina - 1); } }, '⬅️'));
+      onclick: () => viraCategoria.ir(-1) }, '⬅️'));
     pager.appendChild(el('div', { class: 'kid-pager-dots' }, Array.from({ length: total }, (_, k) => `<span class="${k === pagina ? 'on' : ''}"></span>`).join('')));
     pager.appendChild(el('button', { type: 'button', class: 'kid-pager-btn', 'aria-label': 'Mais jogos',
-      onclick: () => { bip(784); mostrarPaginaCategoria(cat, itens, pagina + 1); } }, '➡️'));
+      onclick: () => viraCategoria.ir(1) }, '➡️'));
     pager.firstChild.disabled = pagina === 0;
     pager.lastChild.disabled = pagina === total - 1;
   }
@@ -952,7 +984,7 @@
     document.body.appendChild(aviso);
     if (document.documentElement.classList.contains('sem-emoji-moeda')) trocarMoedas(aviso);
     [523, 659, 784, 1047].forEach((f, i) => tocar(f, 140, i * 150));
-    chamar('speak', `Oba! Chegou uma missão nova: ${m.titulo}! Vale ${m.recompensa_moedas} moedas!`);
+    chamar('speak', `Oba! Chegou uma missão nova: ${m.titulo}! Vale ${m.recompensa_moedas} ${Number(m.recompensa_moedas) === 1 ? 'moeda' : 'moedas'}!`);
     const fechar = () => { aviso.remove(); if (filaAvisos.length) setTimeout(mostrarAvisoMissao, 400); };
     aviso.querySelector('.kid-aviso-depois').addEventListener('click', () => { bip(523); fechar(); });
     aviso.querySelector('.kid-aviso-ver').addEventListener('click', () => {
@@ -979,6 +1011,9 @@
     montarBarra();
     observarModal();
     observarMissoes();
+    pulsarQuandoMuda('pote-fichas-val', 'top-coins-badge');
+    pulsarQuandoMuda('kid-stars-val', 'kid-stars-pill');
+    if (FX()) FX().trocaSuave(document.getElementById('hero-talk-icon'));
     envolverAcionarJogo();
     substituirJogosAntigos();
     envolverStatusPou();
