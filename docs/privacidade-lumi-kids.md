@@ -2,7 +2,7 @@
 
 Última atualização: 20 de dezembro de 2026
 
-O **Nobi Kids** (pacote `br.com.lumikids.kids`) é um ambiente educativo para crianças, configurado e controlado pelos pais ou responsáveis. A criança lê histórias, brinca, cumpre missões e conversa com a mascote Nobi. Os pais configuram tudo pelo Painel dos Pais, protegido por PIN.
+O **Nobi Kids** (pacote `br.com.nobikids.app`) é um ambiente educativo para crianças, configurado e controlado pelos pais ou responsáveis. A criança lê histórias, brinca, cumpre missões e conversa com a mascote Nobi. Os pais configuram tudo pelo Painel dos Pais, protegido por PIN.
 
 ## Resumo
 

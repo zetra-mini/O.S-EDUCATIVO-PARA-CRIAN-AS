@@ -285,11 +285,7 @@ public class MainActivity extends Activity {
         AppLockMonitorService.voltouAoLumi(); // o app "sempre liberado" acabou: a trava volta a valer
         ativarModoEmpresarialSeAutorizado();
         AppLockMonitorService.garantirEstado(getApplicationContext());
-        if (isModoKiosk() && !isKioskPausado() && !AppLockMonitorService.isLiberadoTemporariamente()
-                && AssistentePermissoesActivity.deveMostrarNaInicializacao(this)) {
-            startActivity(new Intent(this, AssistentePermissoesActivity.class));
-            return;
-        }
+        if (abrirAssistenteSeFaltar()) return;
         tratarRetornoDoCinema();
         if (servidorPronto && androidBridge != null) {
             androidBridge.sincronizarCatalogoAppsComServidor(false);
@@ -582,7 +578,7 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 stopLockTask();
             }
-            Toast.makeText(this, "Pausado até voltarem para o Lumi ou apagarem a tela.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Pausado até voltarem para o Nobi ou apagarem a tela.", Toast.LENGTH_LONG).show();
             // Com o Lumi como tela inicial, "minimizar" não leva a lugar nenhum: abre a tela de sempre do celular
             if (!VoltaAoLumi.lumiEhTelaInicial(this) || !VoltaAoLumi.abrirTelaInicialDoCelular(this)) moveTaskToBack(true);
         } catch (Exception ignored) {
@@ -599,9 +595,17 @@ public class MainActivity extends Activity {
                 + "border-radius:50%;animation:r 0.9s linear infinite;margin:18px auto;}"
                 + "@keyframes r{to{transform:rotate(360deg)}}h1{font-size:22px;margin:0 0 6px;color:#38bdf8;}"
                 + "p{font-size:14px;opacity:0.85;margin:0;padding:0 24px;}</style></head><body>"
-                + "<h1>🤖 JARVIS Kids OS</h1><div class='spin'></div>"
+                + "<h1>🤖 Nobi Kids OS</h1><div class='spin'></div>"
                 + "<p>Iniciando cérebro local 100% no celular...</p></body></html>";
         webView.loadDataWithBaseURL(null, splashHtml, "text/html", "UTF-8", null);
+    }
+
+    /** Falta alguma proteção? Abre o assistente, já com o servidor de pé (é ele que confere o PIN). */
+    private boolean abrirAssistenteSeFaltar() {
+        if (!servidorPronto || !isModoKiosk() || isKioskPausado() || AppLockMonitorService.isLiberadoTemporariamente()
+                || !AssistentePermissoesActivity.deveMostrarNaInicializacao(this)) return false;
+        startActivity(new Intent(this, AssistentePermissoesActivity.class));
+        return true;
     }
 
     private void conectarServidorEmbutido(final String urlPreferida) {
@@ -621,6 +625,7 @@ public class MainActivity extends Activity {
                     if (androidBridge != null) {
                         androidBridge.sincronizarCatalogoAppsComServidor(true);
                     }
+                    if (emPrimeiroPlano) abrirAssistenteSeFaltar();
                 } else {
                     servidorPronto = false;
                     exibirErroInicializacaoLocal();
@@ -701,7 +706,7 @@ public class MainActivity extends Activity {
         try {
             android.content.ClipboardManager area =
                     (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            area.setPrimaryClip(android.content.ClipData.newPlainText("Lumi", url));
+            area.setPrimaryClip(android.content.ClipData.newPlainText("Nobi", url));
         } catch (Exception ignored) {
         }
         Toast.makeText(this, Idioma.t(this,
@@ -1064,7 +1069,7 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L);
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale com o JARVIS!");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale com o Nobi!");
         return intent;
     }
 
@@ -1226,7 +1231,7 @@ public class MainActivity extends Activity {
 
         runOnUiThread(() -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
-            builder.setTitle("📡 Servidor JARVIS Offline");
+            builder.setTitle("📡 Servidor Nobi Offline");
             builder.setMessage("Não foi possível conectar em:\n" + url
                     + "\n\nVocê pode tentar reiniciar o servidor interno embutido neste celular ou trocar a conexão.");
             builder.setCancelable(false);
@@ -1333,9 +1338,9 @@ public class MainActivity extends Activity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle(Idioma.t(this, "⚠️ Não deu para conferir o PIN", "⚠️ Could not check the PIN", "⚠️ No se pudo verificar el PIN"));
         builder.setMessage(Idioma.t(this,
-                "O servidor do Lumi não respondeu. Religue o servidor e tente de novo para abrir o menu dos pais.",
-                "Lumi's server did not answer. Restart it and try again to open the parents' menu.",
-                "El servidor de Lumi no respondió. Reinícialo e inténtalo de nuevo para abrir el menú de los padres."));
+                "O servidor do Nobi não respondeu. Religue o servidor e tente de novo para abrir o menu dos pais.",
+                "Nobi's server did not answer. Restart it and try again to open the parents' menu.",
+                "El servidor de Nobi no respondió. Reinícialo e inténtalo de nuevo para abrir el menú de los padres."));
         if (servidorDesteCelular) {
             builder.setPositiveButton(Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor"), (d, w) -> {
                 AppLockMonitorService.encerrarPausa();
@@ -1351,7 +1356,7 @@ public class MainActivity extends Activity {
 
     private void exibirDialogoPrimeiroAcesso() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
-        builder.setTitle("🚀 Conexão JARVIS Kids Mobile");
+        builder.setTitle("🚀 Conexão Nobi Kids Mobile");
         builder.setCancelable(false);
 
         String[] opcoes = {
@@ -1450,7 +1455,7 @@ public class MainActivity extends Activity {
     private void solicitarIpLocal() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🏠 Conexão Wi-Fi Local (Casa)");
-        builder.setMessage("Digite o IP:Porta do servidor JARVIS (ex: 192.168.1.105:8000):");
+        builder.setMessage("Digite o IP:Porta do servidor Nobi (ex: 192.168.1.105:8000):");
 
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);

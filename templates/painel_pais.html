@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.19.3" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.20.0" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -716,7 +716,8 @@
   <div id="banner-permissoes-pendentes" style="display:none; margin:8px 12px 0; padding:12px 14px; border-radius:14px; background:rgba(120,53,15,0.92); border:1.5px solid #f59e0b; color:#fef3c7; font-size:0.88rem; line-height:1.4; align-items:center; justify-content:space-between; gap:10px;">
     <div style="flex:1; min-width:0;">
       <b style="color:#fde68a;">⚠️ Proteção do celular da criança incompleta</b>
-      <div id="banner-permissoes-txt">Falta ativar Acessibilidade / Sobrepor / Uso no celular da criança para bloquear abas abertas e Configurações.</div>
+      <div id="banner-permissoes-txt"><span>Falta ativar no celular da criança:</span> <span id="banner-permissoes-lista"></span>
+        <div>Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.</div></div>
     </div>
     <button type="button" class="pp-fechar" onclick="window._bannerPermissoesDispensado=true; document.getElementById('banner-permissoes-pendentes').style.display='none'" aria-label="Fechar aviso" style="color:#fde68a;">✕</button>
   </div>
@@ -1887,7 +1888,7 @@
 
     <div data-ajuda="backup" class="card" id="adm-backup-card">
       <div class="card-title">💾 Backup dos dados</div>
-      <div class="pp-dica">Guarda moedas, missões, loja, histórias, progresso, configurações e o PIN num arquivo. Serve para trocar de celular sem perder nada. As chaves de IA não vão no arquivo.</div>
+      <div class="pp-dica">Guarda moedas, missões, loja, histórias, progresso e configurações num arquivo, para levar a outro celular. Não vão nele: o PIN, as chaves de IA e o que foi dito nos recados da família.</div>
       <div class="pp-botoes">
         <button type="button" class="btn btn-primary" onclick="exportarBackupLumi()">⬇️ Exportar dados</button>
         <button type="button" class="btn" onclick="document.getElementById('adm-backup-arquivo').click()">⬆️ Importar dados</button>
@@ -4035,7 +4036,8 @@
           titulo: 'Trazer este backup?',
           texto: `Backup de ${quando}${rs.nome_crianca ? ' (' + rs.nome_crianca + ')' : ''}.\n` +
             `${rs.missoes || 0} missões · ${rs.premios_loja || 0} prêmios na loja · ${rs.livros_criados || 0} histórias criadas.\n\n` +
-            'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).',
+            'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).' +
+            (rs.recados_sem_conteudo ? `\n\nRecados que não vêm: ${rs.recados_sem_conteudo}. O que foi dito neles fica só no aparelho antigo.` : ''),
           sim: 'Trazer', perigo: true
         });
         if (!ok) { _statusBackup('Importação cancelada.'); return; }
@@ -4723,13 +4725,14 @@
         if (data.trava_android && !window._bannerPermissoesDispensado) {
           const t = data.trava_android;
           const b = document.getElementById('banner-permissoes-pendentes');
-          const tx = document.getElementById('banner-permissoes-txt');
+          const lista = document.getElementById('banner-permissoes-lista');
           const faltam = [];
           if (t.uso === false) faltam.push('Acesso ao uso');
           if (t.sobrepor === false) faltam.push('Sobrepor apps');
           if (t.trava_recentes_conectada === false && t.trava_recentes === false) faltam.push('Acessibilidade');
           if (b && faltam.length > 0) {
-            if (tx) tx.textContent = 'Falta ativar no celular da criança: ' + faltam.join(', ') + '. Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.';
+            // Cada nome num pedaço só: assim o tradutor de tela reconhece
+            if (lista) lista.innerHTML = faltam.map(f => '<b>' + f + '</b>').join(', ');
             b.style.display = 'flex';
           } else if (b && faltam.length === 0) {
             b.style.display = 'none';
@@ -6942,7 +6945,7 @@
       voz: { t: '🔊 Voz do Nobi', usar: ['Escolha quem fala: já fica salvo.', 'Toque em Ouvir esta voz.'], funciona: 'As vozes do Nobi são grátis e precisam de internet na primeira vez que falam uma frase. "Responder mais rápido" usa a voz que já vem no celular.' },
       aparencia: { t: '🐾 Bichinho e cores', usar: ['Toque no bichinho e na cor preferida: muda na hora.'], funciona: 'O bichinho e a cor mudam no aparelho da criança em poucos segundos.' },
       cidade: { t: '📍 Onde a criança mora', usar: ['Escreva a cidade, o estado e o país.', 'Toque em Salvar.'], funciona: 'Nobi usa a cidade para dizer o tempo de hoje e para ensinar onde a criança mora.' },
-      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança e o PIN. Antes de importar, o Nobi guarda uma cópia do que estava no aparelho.' },
+      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança, mas não o PIN: criem o PIN de novo no outro aparelho. Antes de importar, o Nobi guarda uma cópia do que estava nele.' },
       ia_denuncia: { t: '🚩 Respostas de Nobi', recolher: true, usar: ['Leia as últimas respostas da IA.', 'Na que tiver problema, toque em Denunciar e escolha o motivo.'], funciona: 'A denúncia vai para quem faz o Nobi melhorar os filtros. Vai só o texto da resposta e o motivo.' },
       ia: { t: '🧠 Quem responde as perguntas', usar: ['Toque em uma opção para ver o que ela precisa.', 'Toque em Usar esta IA: Nobi testa na hora.'], funciona: 'A opção com "Em uso" é a que responde quando a criança conversa com Nobi.' },
       ia_opcao: { t: '⚙️ Ajustes da IA', usar: ['Se pedir uma chave, crie no endereço que aparece e cole.', 'Toque em Usar esta IA.'], funciona: 'Nobi faz um teste de verdade. Se der errado, continua usando a que já estava.' },
@@ -7043,6 +7046,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.19.3"></script>
+  <script src="/static/mobile/painel_app.js?v=6.20.0"></script>
 </body>
 </html>

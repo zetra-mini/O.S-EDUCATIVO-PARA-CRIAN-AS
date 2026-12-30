@@ -125,9 +125,9 @@ public class CinemaService extends Service {
         motivoVolta = "";
         String porque;
         if (pkg.isEmpty()) {
-            porque = Idioma.t(ctx, "Voltaram para o Lumi (botão voltar ou um aviso do Lumi).",
-                    "Back to Lumi (back button or a Lumi notice).",
-                    "Volvieron a Lumi (botón atrás o un aviso de Lumi).");
+            porque = Idioma.t(ctx, "Voltaram para o Nobi (botão voltar ou um aviso do Nobi).",
+                    "Back to Nobi (back button or a Nobi notice).",
+                    "Volvieron a Nobi (botón atrás o un aviso de Nobi).");
         } else if (MOTIVO_CHAMADA.equals(pkg)) {
             porque = Idioma.t(ctx, "Chegou uma chamada da família.", "A family call came in.",
                     "Llegó una llamada de la familia.");
@@ -142,9 +142,9 @@ public class CinemaService extends Service {
                     "El teléfono intentó abrir " + app + ", que pide el PIN.");
         } else {
             String app = nomeDoApp(ctx, pkg);
-            porque = Idioma.t(ctx, app + " apareceu por cima e o Lumi voltou.",
-                    app + " showed up on top and Lumi came back.",
-                    app + " apareció encima y Lumi volvió.");
+            porque = Idioma.t(ctx, app + " apareceu por cima e o Nobi voltou.",
+                    app + " showed up on top and Nobi came back.",
+                    app + " apareció encima y Nobi volvió.");
         }
         int min = (restanteAtual + 59) / 60;
         String titulo = Idioma.t(ctx, nomeAtual + " fechou com " + min + " min sobrando",
@@ -406,27 +406,27 @@ public class CinemaService extends Service {
         final String evFim = pelosPais ? "encerrado" : (MODO_APP.equals(modo) ? ("app_fim:" + pacote) : "fim");
         eventoPendente = evFim;
         if (pelosPais) {
-            falar(Idioma.t(this, "O desenho acabou por hoje! Vamos voltar para o Lumi.",
-                    "Cartoon time is over for today! Let's go back to Lumi.", "¡Se acabaron los dibujos por hoy! Volvamos a Lumi."));
+            falar(Idioma.t(this, "O desenho acabou por hoje! Vamos voltar para o Nobi.",
+                    "Cartoon time is over for today! Let's go back to Nobi.", "¡Se acabaron los dibujos por hoy! Volvamos a Nobi."));
         } else if (MODO_APP.equals(modo)) {
-            falar(Idioma.t(this, "O tempo no " + nome + " acabou! Vamos voltar para o Lumi.",
-                    "Time's up on " + nome + "! Let's go back to Lumi.", "¡Se acabó el tiempo en " + nome + "! Volvamos a Lumi."));
+            falar(Idioma.t(this, "O tempo no " + nome + " acabou! Vamos voltar para o Nobi.",
+                    "Time's up on " + nome + "! Let's go back to Nobi.", "¡Se acabó el tiempo en " + nome + "! Volvamos a Nobi."));
         } else if (soAcabouEsteApp) {
-            falar(Idioma.t(this, "A parte do " + nome + " acabou! Vamos voltar para o Lumi.",
-                    nome + " time is over! Let's go back to Lumi.", "¡Se acabó la parte de " + nome + "! Volvamos a Lumi."));
+            falar(Idioma.t(this, "A parte do " + nome + " acabou! Vamos voltar para o Nobi.",
+                    nome + " time is over! Let's go back to Nobi.", "¡Se acabó la parte de " + nome + "! Volvamos a Nobi."));
         } else {
-            falar(Idioma.t(this, "O desenho acabou! Vamos voltar para o Lumi.",
-                    "Cartoon time is over! Let's go back to Lumi.", "¡Se acabaron los dibujos! Volvamos a Lumi."));
+            falar(Idioma.t(this, "O desenho acabou! Vamos voltar para o Nobi.",
+                    "Cartoon time is over! Let's go back to Nobi.", "¡Se acabaron los dibujos! Volvamos a Nobi."));
         }
         final String tituloFim = MODO_APP.equals(modo) && !pelosPais
                 ? Idioma.t(this, "⏰ Tempo acabou: " + nome, "⏰ Time's up: " + nome, "⏰ Se acabó el tiempo: " + nome)
                 : (soAcabouEsteApp
                         ? Idioma.t(this, "⏰ Acabou a parte: " + nome, "⏰ " + nome + " time is over!", "⏰ Se acabó la parte: " + nome)
                         : Idioma.t(this, "⏰ O desenho acabou!", "⏰ Cartoon time is over!", "⏰ ¡Se acabaron los dibujos!"));
-        OverlayAlertaHelper.mostrar(this, tituloFim, Idioma.t(this, "Voltando para o Lumi!", "Going back to Lumi!", "¡Volviendo a Lumi!"), "#EF4444");
+        OverlayAlertaHelper.mostrar(this, tituloFim, Idioma.t(this, "Voltando para o Nobi!", "Going back to Nobi!", "¡Volviendo a Nobi!"), "#EF4444");
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, Idioma.t(this, "Toque para voltar para o Lumi.", "Tap to go back to Lumi.", "Toca para volver a Lumi."), false, evFim));
+            nm.notify(NOTIF_ACABOU, montarNotificacao(tituloFim, Idioma.t(this, "Toque para voltar para o Nobi.", "Tap to go back to Nobi.", "Toca para volver a Nobi."), false, evFim));
         }
         trazerJarvisParaFrente(evFim);
         // Se o Android não deixar o Lumi voltar, o app do vídeo sai da frente do mesmo jeito

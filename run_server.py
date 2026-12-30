@@ -1106,7 +1106,7 @@ def api_pais_ios_profile(request: Request):
         status_code=200,
         headers={
             "Content-Type": "application/x-apple-aspen-config",
-            "Content-Disposition": 'attachment; filename="JARVIS-Pais.mobileconfig"',
+            "Content-Disposition": 'attachment; filename="Nobi-Pais.mobileconfig"',
             "Cache-Control": "no-store",
         },
     )
@@ -2909,9 +2909,17 @@ def api_admin_backup_importar(request: Request):
     erro = backup_dados.validar(backup)
     if erro:
         return json_response({"ok": False, "erro": erro}, status_code=400)
+    # Recados cujo conteúdo ficou no outro aparelho não entram (chegariam vazios na tela da criança)
+    recados = backup["tabelas"].get("mensagens_familia") or {}
+    linhas = recados.get("linhas") or []
+    abrem = [linha for linha in linhas if familia.recado_ainda_abre(linha)]
     if not data.get("confirmar"):
         # 1º passo: mostra aos pais o que tem no arquivo antes de trocar os dados
-        return json_response({"ok": True, "precisa_confirmar": True, "resumo": backup_dados.resumo(backup)})
+        resumo = backup_dados.resumo(backup)
+        resumo["recados_sem_conteudo"] = len(linhas) - len(abrem)
+        return json_response({"ok": True, "precisa_confirmar": True, "resumo": resumo})
+    if linhas:
+        recados["linhas"] = abrem
     atual = backup_dados.exportar(db.db_path, dict(brain.config), _versao_app())
     copia = backup_dados.salvar_copia_de_seguranca(os.path.dirname(db.db_path), atual)
     res = backup_dados.importar(db.db_path, backup)

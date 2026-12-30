@@ -35,7 +35,7 @@ CARDS_INICIAIS = [
     ("NUMEROS", "Quantas patinhas tem o cachorrinho ou o gatinho?", "4️⃣ Quatro Patas", ["4️⃣ Quatro Patas", "2️⃣ Duas Patas", "3️⃣ Três Patas", "6️⃣ Seis Patas"]),
     ("NUMEROS", "Quantos dedinhos você tem em uma mãozinha?", "5️⃣ Cinco Dedos", ["5️⃣ Cinco Dedos", "3️⃣ Três Dedos", "2️⃣ Dois Dedos", "🔟 Dez Dedos"]),
     ("LETRAS", "Qual a primeira letra da palavra BOLA?", "⚽ Letra B", ["⚽ Letra B", "🚗 Letra C", "🍎 Letra A", "🌙 Letra M"]),
-    ("LETRAS", "Qual a letrinha que começa o nome do assistente Nobi?", "🤖 Letra J", ["🤖 Letra J", "⚽ Letra B", "☀️ Letra S", "🚀 Letra R"]),
+    ("LETRAS", "Qual a letrinha que começa o nome do assistente Nobi?", "🤖 Letra N", ["🤖 Letra N", "⚽ Letra B", "☀️ Letra S", "🚀 Letra R"]),
     ("LETRAS", "Qual a letrinha mágica de AVIÃO e AMIGO?", "✈️ Letra A", ["✈️ Letra A", "🦆 Letra P", "🐱 Letra G", "⭐ Letra E"]),
 ]
 

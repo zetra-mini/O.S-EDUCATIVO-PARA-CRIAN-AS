@@ -46,11 +46,11 @@ O **Device Owner** é o modo corporativo oficial do Android que permite travar a
 Conecte o Redmi Note 8 Pro ao computador via cabo USB, aceite a janela *"Permitir depuração USB"* na tela do celular e execute no terminal:
 
 ```bash
-adb shell dpm set-device-owner br.com.lumikids.kids/br.com.jarviskids.os.JarvisDeviceAdminReceiver
+adb shell dpm set-device-owner br.com.nobikids.app/br.com.jarviskids.os.JarvisDeviceAdminReceiver
 ```
 
 Se tudo estiver correto, o terminal exibirá:
-> `Success: Device owner set to package br.com.lumikids.kids`
+> `Success: Device owner set to package br.com.nobikids.app`
 
 ### Passo 3.3 — Definir como Launcher (Tela Inicial)
 Ao pressionar o botão **Home**, selecione **Nobi Kids OS** → **Sempre**. Sempre que o celular reiniciar (`BootReceiver`), ele voltará direto para o JARVIS travado em **Lock Task Mode**.
@@ -81,7 +81,7 @@ Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem d
 - **Trocar entre Tela da Criança (`/`) e Painel dos Pais (`/pais`):** Use **"🔄 Alternar Tela"** dentro do mesmo menu secreto.
 - **Remover o Modo Empresarial definitivamente (via ADB, se precisar desinstalar o app):**
   ```bash
-  adb shell dpm remove-active-admin br.com.lumikids.kids/br.com.jarviskids.os.JarvisDeviceAdminReceiver
+  adb shell dpm remove-active-admin br.com.nobikids.app/br.com.jarviskids.os.JarvisDeviceAdminReceiver
   ```
 
 ---
@@ -94,7 +94,7 @@ No **Redmi Note 8 Pro** (MediaTek Helio G90T, 6 GB RAM, GPU Mali-G76), o modo ma
 Salve o arquivo `.gguf` **fora do APK**, na pasta de dados do app no armazenamento interno:
 
 ```text
-/sdcard/Android/data/br.com.jarviskids.os/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+/sdcard/Android/data/br.com.nobikids.app/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 ```
 
 ### 6.2 Passo a passo para colocar o `llama-server` (ARM64) e o modelo no Redmi Note 8 Pro
@@ -111,15 +111,15 @@ Salve o arquivo `.gguf` **fora do APK**, na pasta de dados do app no armazenamen
 2. **Baixe o modelo `qwen2.5-1.5b-instruct-q4_k_m.gguf` (~1,0 GB)** no PC (ou direto no Termux) e copie via cabo USB (`adb`) para a pasta oficial do JARVIS:
    ```bash
    # No PC com o Redmi conectado via USB:
-   adb shell mkdir -p /sdcard/Android/data/br.com.jarviskids.os/files/models
-   adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /sdcard/Android/data/br.com.jarviskids.os/files/models/
+   adb shell mkdir -p /sdcard/Android/data/br.com.nobikids.app/files/models
+   adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /sdcard/Android/data/br.com.nobikids.app/files/models/
    ```
    *(Alternativa mais leve, ~0,8 GB: `Llama-3.2-1B-Instruct-Q4_K_M.gguf` — evite modelos 3B/7B em 6 GB RAM com MIUI.)*
 
 3. **Comando exato para iniciar o `llama-server` no Redmi Note 8 Pro:**
    ```bash
    ~/llama.cpp/build/bin/llama-server \
-     -m /sdcard/Android/data/br.com.jarviskids.os/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+     -m /sdcard/Android/data/br.com.nobikids.app/files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
      -c 512 -t 4 --host 127.0.0.1 --port 8081
    ```
    - `-c 512`: contexto curto ideal para criança de 4 anos (economiza RAM e acelera a 1ª palavra).

@@ -59,7 +59,8 @@ def test_chamar_por_lumi_ou_jarvis():
     import busca_conhecimento_seguro as bcs
     assert bcs.extrair_termo_busca_ptbr("Oi Nobi, o que é uma girafa?") == "girafa"
     assert bcs.extrair_termo_busca_ptbr("Oi Jarvis, o que é uma girafa?") == "girafa"
-    assert "(jarvis|lumi)" in HUD
+    assert bcs.extrair_termo_busca_ptbr("Oi Lumi, o que é uma girafa?") == "girafa"
+    assert "(nobi|jarvis|lumi)" in HUD
 
 
 def test_cuidados_e_acessorios_para_todos():

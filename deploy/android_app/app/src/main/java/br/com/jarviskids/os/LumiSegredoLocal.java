@@ -8,18 +8,18 @@ import java.net.HttpURLConnection;
 import java.security.SecureRandom;
 
 /**
- * Segredo local do Lumi (um por instalação).
+ * Segredo local do Nobi (um por instalação).
  *
  * No Android, qualquer app instalado no celular consegue chamar http://127.0.0.1:8000.
  * Por isso o servidor só trata uma requisição local como "dos pais" quando ela traz este segredo:
- * a tela do Lumi recebe como cookie (só o WebView do Lumi enxerga) e as partes nativas mandam
- * no cabeçalho X-Lumi-Local. O servidor Python recebe o mesmo valor pela variável LUMI_LOCAL_SECRET.
+ * a tela do Nobi recebe como cookie (só o WebView do Nobi enxerga) e as partes nativas mandam
+ * no cabeçalho X-Nobi-Local (o mesmo nome que o run_server.py lê). O servidor Python recebe o mesmo valor pela variável LUMI_LOCAL_SECRET.
  */
 public final class LumiSegredoLocal {
     private static final String PREFS = "lumi_segredo_local";
     private static final String CHAVE = "segredo";
     public static final String COOKIE = "lumi_local";
-    public static final String CABECALHO = "X-Lumi-Local";
+    public static final String CABECALHO = "X-Nobi-Local";
     private static volatile String cache = null;
 
     private LumiSegredoLocal() {
@@ -50,7 +50,7 @@ public final class LumiSegredoLocal {
         }
     }
 
-    /** Entrega o segredo à tela do Lumi como cookie (HttpOnly: o JavaScript das páginas não lê). */
+    /** Entrega o segredo à tela do Nobi como cookie (HttpOnly: o JavaScript das páginas não lê). */
     public static void instalarCookie(Context ctx) {
         try {
             CookieManager cm = CookieManager.getInstance();

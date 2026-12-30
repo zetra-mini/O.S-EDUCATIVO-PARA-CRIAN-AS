@@ -59,7 +59,7 @@ public final class OverlayAlertaHelper {
     public static void mostrar(Context ctx, String titulo, String mensagem, String corHex) {
         if (ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
-        final String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Aviso do JARVIS";
+        final String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Aviso do Nobi";
         final String msg = (mensagem != null) ? mensagem.trim() : "";
         final int corBorda = parseCorSegura(corHex);
 
@@ -302,7 +302,7 @@ public final class OverlayAlertaHelper {
                 }
 
                 Button btnLumi = new Button(appCtx);
-                btnLumi.setText("🤖 Lumi");
+                btnLumi.setText("🤖 Nobi");
                 btnLumi.setTextColor(Color.WHITE);
                 btnLumi.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
                 btnLumi.setTypeface(Typeface.DEFAULT_BOLD);
@@ -444,8 +444,8 @@ public final class OverlayAlertaHelper {
         if (ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
         final String msg = (nomeApp != null && !nomeApp.isEmpty())
-                ? (nomeApp + " não está liberado agora. Volte para o Lumi!")
-                : "Este aplicativo não está liberado agora. Volte para o Lumi!";
+                ? (nomeApp + " não está liberado agora. Volte para o Nobi!")
+                : "Este aplicativo não está liberado agora. Volte para o Nobi!";
         MAIN.post(() -> {
             if (viewBloqueioAtiva != null || !podeDesenharOverlay(appCtx)) return;
             View v = criarCortinaTelaCheia(appCtx, "🔒", "App Bloqueado", msg, "#38BDF8", true);
@@ -510,7 +510,7 @@ public final class OverlayAlertaHelper {
             raiz.addView(tvMsg);
 
             Button btn = new Button(appCtx);
-            btn.setText("🤖 Voltar para o Lumi");
+            btn.setText("🤖 Voltar para o Nobi");
             btn.setTextColor(Color.WHITE);
             btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
             btn.setTypeface(Typeface.DEFAULT_BOLD);
@@ -608,7 +608,7 @@ public final class OverlayAlertaHelper {
             if (nm == null) return;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(CANAL_OVERLAY) == null) {
                 NotificationChannel ch = new NotificationChannel(
-                        CANAL_OVERLAY, "Alertas Prioritários JARVIS", NotificationManager.IMPORTANCE_HIGH);
+                        CANAL_OVERLAY, "Alertas Prioritários Nobi", NotificationManager.IMPORTANCE_HIGH);
                 ch.setDescription("Avisos imediatos de tempo liberado e missões");
                 nm.createNotificationChannel(ch);
             }

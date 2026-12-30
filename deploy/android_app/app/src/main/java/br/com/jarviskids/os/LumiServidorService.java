@@ -156,7 +156,7 @@ public class LumiServidorService extends Service {
         PendingIntent pi = PendingIntent.getActivity(this, 0, abrir, flags);
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
-        Notification n = b.setContentTitle("Lumi ligado")
+        Notification n = b.setContentTitle("Nobi ligado")
                 .setContentText("Recados da família e acesso dos pais funcionando")
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .setContentIntent(pi)
@@ -235,7 +235,7 @@ public class LumiServidorService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null && nm.getNotificationChannel(CANAL) == null) {
-                NotificationChannel c = new NotificationChannel(CANAL, "Lumi ligado", NotificationManager.IMPORTANCE_MIN);
+                NotificationChannel c = new NotificationChannel(CANAL, "Nobi ligado", NotificationManager.IMPORTANCE_MIN);
                 c.setDescription("Mantém os recados da família e o acesso dos pais funcionando");
                 c.setShowBadge(false);
                 nm.createNotificationChannel(c);

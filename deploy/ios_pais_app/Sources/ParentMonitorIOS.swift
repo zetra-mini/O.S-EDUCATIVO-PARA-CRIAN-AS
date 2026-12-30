@@ -74,8 +74,11 @@ final class ParentMonitorIOS: NSObject, ObservableObject, UNUserNotificationCent
         let lastId = defaults.integer(forKey: keyLastId)
 
         Task {
-            let resp = await buscar(baseUrl: base, pin: pin, desdeId: lastId)
-                ?? (!remoto.isEmpty && remoto != base ? await buscar(baseUrl: remoto, pin: pin, desdeId: lastId) : nil)
+            // O Swift não aceita "await" depois de "??": a segunda tentativa (fora de casa) vai num if
+            var resp = await buscar(baseUrl: base, pin: pin, desdeId: lastId)
+            if resp == nil && !remoto.isEmpty && remoto != base {
+                resp = await buscar(baseUrl: remoto, pin: pin, desdeId: lastId)
+            }
             guard let json = resp, (json["ok"] as? Bool) == true else { return }
 
             let ultimoId = (json["ultimo_id"] as? Int) ?? lastId

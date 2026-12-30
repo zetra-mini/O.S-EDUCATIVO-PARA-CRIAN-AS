@@ -25,12 +25,20 @@ import android.widget.Toast;
  * Assistente obrigatório de configuração inicial para pais.
  * Garante que Acesso ao Uso, Sobrepor a Outros Apps e Acessibilidade estejam
  * ligados antes de liberar o aparelho para a criança (evitando fuga pelas abas abertas).
+ *
+ * Esta tela aparece no celular que fica com a criança, então todo botão que abre algo do Android
+ * pede o PIN dos pais antes. Sem isso, um toque liberava as Configurações sem senha.
  */
 public class AssistentePermissoesActivity extends Activity {
 
     private static final String PREF_NAME = "JarvisKidsPrefs";
     private static final String KEY_PULADO = "assistente_permissoes_pulado";
     private static final int REQ_MIDIA = 9401;
+    /** "Voltar" só adia: vale até o app ser fechado (um toque sem querer não esconde o aviso para sempre). */
+    private static volatile boolean adiado = false;
+
+    /** O que o botão tocado vai fazer depois que os pais acertarem o PIN. */
+    private Runnable acaoAposPin;
 
     private TextView tvResumo;
     private PassoUI uiUso;
@@ -55,7 +63,7 @@ public class AssistentePermissoesActivity extends Activity {
     }
 
     public static boolean deveMostrarNaInicializacao(Context ctx) {
-        if (ctx == null || todasObrigatoriasAtivas(ctx)) return false;
+        if (ctx == null || adiado || todasObrigatoriasAtivas(ctx)) return false;
         try {
             return !ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PULADO, false);
         } catch (Exception e) {
@@ -73,12 +81,20 @@ public class AssistentePermissoesActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         montarInterface();
+        // Android 13+: o botão voltar não chama mais onBackPressed
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::voltar);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         atualizarStatus();
+        Runnable acao = acaoAposPin;
+        acaoAposPin = null;
+        if (acao != null && AppLockMonitorService.isLiberadoPorPin()) acao.run();
     }
 
     @Override
@@ -90,11 +106,20 @@ public class AssistentePermissoesActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        voltar();
+    }
+
+    private void voltar() {
         if (todasObrigatoriasAtivas(this)) {
             concluir();
         } else {
-            pularConfiguracao();
+            adiado = true;
+            finish();
         }
+    }
+
+    private String t(String pt, String en, String es) {
+        return Idioma.t(this, pt, en, es);
     }
 
     private void montarInterface() {
@@ -109,7 +134,7 @@ public class AssistentePermissoesActivity extends Activity {
         scroll.addView(root);
 
         TextView titulo = new TextView(this);
-        titulo.setText("🛡️ Configuração Inicial dos Pais");
+        titulo.setText(t("🛡️ Configuração Inicial dos Pais", "🛡️ Parents' first setup", "🛡️ Configuración inicial de los padres"));
         titulo.setTextColor(Color.WHITE);
         titulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
         titulo.setTypeface(Typeface.DEFAULT_BOLD);
@@ -117,7 +142,10 @@ public class AssistentePermissoesActivity extends Activity {
         root.addView(titulo);
 
         tvResumo = new TextView(this);
-        tvResumo.setText("Antes de entregar o celular para a criança, ative estas 3 proteções. Leva menos de 1 minuto e você só faz isso uma vez:");
+        tvResumo.setText(t(
+                "Antes de entregar o celular para a criança, ligue estas 3 proteções. Cada botão pede o PIN dos pais (se ainda não criaram o de vocês, é 1234).",
+                "Before handing the phone to your child, turn on these 3 protections. Each button asks for the parents' PIN (if you have not created yours yet, it is 1234).",
+                "Antes de entregar el teléfono al niño, active estas 3 protecciones. Cada botón pide el PIN de los padres (si aún no crearon el suyo, es 1234)."));
         tvResumo.setTextColor(Color.parseColor("#CBD5E1"));
         tvResumo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         tvResumo.setGravity(Gravity.CENTER);
@@ -128,44 +156,62 @@ public class AssistentePermissoesActivity extends Activity {
         tvResumo.setLayoutParams(lpRes);
         root.addView(tvResumo);
 
+        String app = getString(R.string.app_name);
+        String servicoTrava = getString(R.string.acessibilidade_kiosk_nome);
+
         uiUso = criarCardPasso(
                 root,
-                "1. Acesso ao Uso (Obrigatório)",
-                "Permite saber quando outro app foi aberto para bloquear Configurações e controlar o tempo de tela.",
-                "Toque abaixo → procure 'Lumi Kids' na lista → ligue a chave → volte para cá.",
-                "⚙️ Abrir Acesso ao Uso",
-                v -> abrirConfiguracao(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)
+                t("1. Acesso ao Uso (Obrigatório)", "1. Usage access (Required)", "1. Acceso de uso (Obligatorio)"),
+                t("Permite saber quando outro app foi aberto para bloquear Configurações e controlar o tempo de tela.",
+                        "Lets the app know when another app is opened, to lock Settings and control screen time.",
+                        "Permite saber cuándo se abre otra app para bloquear Ajustes y controlar el tiempo de pantalla."),
+                t("Toque abaixo → procure '" + app + "' na lista → ligue a chave → volte para cá.",
+                        "Tap below → find '" + app + "' in the list → turn it on → come back here.",
+                        "Toque abajo → busque '" + app + "' en la lista → actívelo → vuelva aquí."),
+                t("⚙️ Abrir Acesso ao Uso", "⚙️ Open Usage access", "⚙️ Abrir Acceso de uso"),
+                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_USAGE_ACCESS_SETTINGS, false))
         );
 
         uiSobrepor = criarCardPasso(
                 root,
-                "2. Aparecer por Cima (Obrigatório)",
-                "Permite mostrar a senha dos pais, as tarefas e a pausa de tela por cima de vídeos e jogos.",
-                "Toque abaixo → ligue 'Permitir sobreposição a outros apps' → volte para cá.",
-                "🪟 Abrir Sobrepor Apps",
-                v -> abrirConfiguracao(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true)
+                t("2. Aparecer por Cima (Obrigatório)", "2. Display over other apps (Required)", "2. Mostrar encima (Obligatorio)"),
+                t("Permite mostrar a senha dos pais, as tarefas e a pausa de tela por cima de vídeos e jogos.",
+                        "Shows the parents' PIN, tasks and the screen pause on top of videos and games.",
+                        "Permite mostrar el PIN, las tareas y la pausa de pantalla encima de videos y juegos."),
+                t("Toque abaixo → ligue 'Permitir sobreposição a outros apps' → volte para cá.",
+                        "Tap below → turn on 'Allow display over other apps' → come back here.",
+                        "Toque abajo → active 'Mostrar sobre otras apps' → vuelva aquí."),
+                t("🪟 Abrir Sobrepor Apps", "🪟 Open display over apps", "🪟 Abrir mostrar encima"),
+                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true))
         );
 
         uiAcess = criarCardPasso(
                 root,
-                "3. Acessibilidade (Obrigatório)",
-                "Bloqueia os botões de baixo (abas abertas / sair) para a criança não fugir do Lumi.",
-                "Toque abaixo → toque em 'Apps transferidos' (ou 'Lumi Kids') → ligue 'Usar Lumi Kids' → toque em OK/Permitir.",
-                "🔒 Abrir Acessibilidade",
-                v -> abrirConfiguracao(Settings.ACTION_ACCESSIBILITY_SETTINGS, false)
+                t("3. Acessibilidade (Obrigatório)", "3. Accessibility (Required)", "3. Accesibilidad (Obligatorio)"),
+                t("Bloqueia os botões de baixo (abas abertas / sair) para a criança não sair do " + app + ".",
+                        "Blocks the bottom buttons (recent apps / leave) so the child stays in " + app + ".",
+                        "Bloquea los botones de abajo (apps recientes / salir) para que el niño no salga de " + app + "."),
+                t("Toque abaixo → abra 'Apps transferidos' ou 'Apps instalados' → '" + servicoTrava + "' → ligue a chave → toque em Permitir.",
+                        "Tap below → open 'Downloaded apps' or 'Installed apps' → '" + servicoTrava + "' → turn it on → tap Allow.",
+                        "Toque abajo → abra 'Apps descargadas' o 'Apps instaladas' → '" + servicoTrava + "' → actívelo → toque Permitir."),
+                t("🔒 Abrir Acessibilidade", "🔒 Open Accessibility", "🔒 Abrir Accesibilidad"),
+                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_ACCESSIBILITY_SETTINGS, false))
         );
 
         uiMidia = criarCardPasso(
                 root,
-                "4. Microfone e Câmera (Opcional)",
-                "Para a criança conversar por voz com o Lumi e atender chamadas da família.",
-                "Toque abaixo e escolha 'Durante o uso do app'.",
-                "🎤 Liberar Microfone e Câmera",
-                v -> solicitarMidia()
+                t("4. Microfone e Câmera (Opcional)", "4. Microphone and camera (Optional)", "4. Micrófono y cámara (Opcional)"),
+                t("Para a criança conversar por voz com o " + app + " e atender chamadas da família.",
+                        "So the child can talk to " + app + " and answer family calls.",
+                        "Para que el niño hable con " + app + " y atienda llamadas de la familia."),
+                t("Toque abaixo e escolha 'Durante o uso do app'.", "Tap below and choose 'While using the app'.",
+                        "Toque abajo y elija 'Mientras se usa la app'."),
+                t("🎤 Liberar Microfone e Câmera", "🎤 Allow microphone and camera", "🎤 Permitir micrófono y cámara"),
+                v -> comPin(this::solicitarMidia)
         );
 
         btnConcluir = new Button(this);
-        btnConcluir.setText("🚀 Tudo Pronto! Entrar no Lumi");
+        btnConcluir.setText(textoConcluir(false));
         btnConcluir.setTextColor(Color.WHITE);
         btnConcluir.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         btnConcluir.setTypeface(Typeface.DEFAULT_BOLD);
@@ -178,7 +224,7 @@ public class AssistentePermissoesActivity extends Activity {
         root.addView(btnConcluir);
 
         Button btnPular = new Button(this);
-        btnPular.setText("⏭️ Pular e configurar depois");
+        btnPular.setText(t("⏭️ Pular e configurar depois", "⏭️ Skip and set up later", "⏭️ Omitir y configurar después"));
         btnPular.setTextColor(Color.parseColor("#CBD5E1"));
         btnPular.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         btnPular.setTypeface(Typeface.DEFAULT_BOLD);
@@ -290,7 +336,8 @@ public class AssistentePermissoesActivity extends Activity {
         bgBadge.setColor(Color.parseColor(ativo ? "#065F46" : (opcional ? "#334155" : "#78350F")));
         ui.badge.setBackground(bgBadge);
         ui.badge.setTextColor(Color.parseColor(ativo ? "#6EE7B7" : (opcional ? "#CBD5E1" : "#FDE68A")));
-        ui.badge.setText(ativo ? "✅ Ativo" : (opcional ? "Opcional" : "⏳ Falta ativar"));
+        ui.badge.setText(ativo ? t("✅ Ativo", "✅ On", "✅ Activo")
+                : (opcional ? t("Opcional", "Optional", "Opcional") : t("⏳ Falta ativar", "⏳ Still off", "⏳ Falta activar")));
         ui.botao.setVisibility(ativo ? View.GONE : View.VISIBLE);
     }
 
@@ -314,14 +361,28 @@ public class AssistentePermissoesActivity extends Activity {
         btnConcluir.setBackground(bgConcluir);
         btnConcluir.setEnabled(pronto);
         btnConcluir.setAlpha(pronto ? 1.0f : 0.6f);
-        btnConcluir.setText(pronto
-                ? "🚀 Tudo Pronto! Entrar no Lumi"
-                : "Ative os 3 passos obrigatórios acima para continuar");
+        btnConcluir.setText(textoConcluir(pronto));
+    }
+
+    private String textoConcluir(boolean pronto) {
+        String app = getString(R.string.app_name);
+        return pronto
+                ? t("🚀 Tudo Pronto! Entrar no " + app, "🚀 All set! Open " + app, "🚀 ¡Todo listo! Entrar en " + app)
+                : t("Ative os 3 passos obrigatórios acima para continuar",
+                        "Turn on the 3 required steps above to continue", "Active los 3 pasos obligatorios para continuar");
+    }
+
+    /** Pede o PIN e só depois faz o que o botão pede. Cada toque pede de novo. */
+    private void comPin(Runnable acao) {
+        acaoAposPin = acao;
+        AppLockMonitorService.travarAgora();
+        Intent i = new Intent(this, PinLockActivity.class);
+        i.putExtra(PinLockActivity.EXTRA_PACOTE, "com.android.settings");
+        startActivity(i);
     }
 
     private void abrirConfiguracao(String acao, boolean comPacote) {
-        // Libera temporariamente o monitor enquanto os pais configuram as permissões do aparelho
-        AppLockMonitorService.liberarTemporariamente(120000L);
+        // A liberação é a do PIN (comPin): vale só enquanto os pais estiverem nas Configurações
         try {
             Intent i = comPacote
                     ? new Intent(acao, Uri.parse("package:" + getPackageName()))
@@ -353,7 +414,9 @@ public class AssistentePermissoesActivity extends Activity {
                     .apply();
         } catch (Exception ignored) {
         }
-        Toast.makeText(this, "Você pode ativar a proteção depois no Painel dos Pais.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, t("Você pode ativar a proteção depois no Painel dos Pais.",
+                "You can turn the protection on later in the Parent Panel.",
+                "Puede activar la protección después en el Panel de Padres."), Toast.LENGTH_SHORT).show();
         finish();
     }
 

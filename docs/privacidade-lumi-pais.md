@@ -2,7 +2,7 @@
 
 Última atualização: 23 de dezembro de 2026
 
-O **Nobi Pais** (pacote `br.com.lumikids.pais`) é o aplicativo de controle dos pais do **Nobi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular, o aparelho da criança onde o Nobi Kids está instalado.
+O **Nobi Pais** (pacote `br.com.nobikids.pais`) é o aplicativo de controle dos pais do **Nobi Kids**. Com ele, mães, pais e responsáveis acompanham e configuram, pelo próprio celular, o aparelho da criança onde o Nobi Kids está instalado.
 
 ## Resumo
 

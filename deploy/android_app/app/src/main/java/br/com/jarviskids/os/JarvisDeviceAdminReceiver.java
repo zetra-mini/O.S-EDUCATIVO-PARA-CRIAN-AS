@@ -30,7 +30,7 @@ public class JarvisDeviceAdminReceiver extends DeviceAdminReceiver {
     public void onEnabled(Context context, Intent intent) {
         super.onEnabled(context, intent);
         configurarPoliticasKiosk(context);
-        Toast.makeText(context, "JARVIS Kids OS: Modo Empresarial ativado!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(context, "Nobi Kids OS: Modo Empresarial ativado!", Toast.LENGTH_SHORT).show();
     }
 
     @Override

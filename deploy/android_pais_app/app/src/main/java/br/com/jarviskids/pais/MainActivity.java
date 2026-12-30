@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         titleWrap.setLayoutParams(twLp);
 
         TextView lblTitulo = new TextView(this);
-        lblTitulo.setText("Lumi Pais");
+        lblTitulo.setText("Nobi Pais");
         lblTitulo.setTextColor(Color.parseColor("#38bdf8"));
         lblTitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         lblTitulo.setTypeface(Typeface.DEFAULT_BOLD);
@@ -270,7 +270,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Lumi Pais")
+                        .setTitle("Nobi Pais")
                         .setMessage(message)
                         .setPositiveButton("OK", (d, w) -> result.confirm())
                         .setOnCancelListener(d -> result.cancel())
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
                 input.setInputType(InputType.TYPE_CLASS_TEXT);
                 if (defaultValue != null) input.setText(defaultValue);
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Lumi Pais")
+                        .setTitle("Nobi Pais")
                         .setMessage(message)
                         .setView(input)
                         .setPositiveButton(Idioma.t(MainActivity.this, "Salvar", "Save", "Guardar"), (d, w) -> result.confirm(input.getText().toString()))
@@ -414,7 +414,7 @@ public class MainActivity extends Activity {
             JSONArray nova = new JSONArray();
             JSONObject novo = new JSONObject();
             novo.put("url", url);
-            novo.put("nome", nome != null && !nome.isEmpty() ? nome : "Lumi Kids");
+            novo.put("nome", nome != null && !nome.isEmpty() ? nome : "Nobi Kids");
             novo.put("url_remota", urlRemota != null ? urlRemota : "");
             nova.put(novo);
             for (int i = 0; i < atuais.length(); i++) {
@@ -668,7 +668,7 @@ public class MainActivity extends Activity {
                 ed.putInt(ParentMonitorService.KEY_LAST_EVENT_ID, 0);
             }
             ed.apply();
-            salvarDispositivoNaLista(prefs, norm, nome != null && !nome.isEmpty() ? nome : prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "Lumi Kids"), normRem);
+            salvarDispositivoNaLista(prefs, norm, nome != null && !nome.isEmpty() ? nome : prefs.getString(ParentMonitorService.KEY_ACTIVE_NAME, "Nobi Kids"), normRem);
             mainHandler.post(() -> abrirPainelUrl(norm, null));
         }
 
@@ -803,9 +803,9 @@ public class MainActivity extends Activity {
                 {"🔔 Notificacoes em Tempo Real", "🔔 Live Notifications", "🔔 Notificaciones en Tiempo Real"},
                 {"⏳ Procurando no Wi-Fi...", "⏳ Searching Wi-Fi...", "⏳ Buscando en el Wi-Fi..."},
                 {"Enviando sinal de descoberta na porta UDP 41234...", "Sending discovery signal on UDP port 41234...", "Enviando señal de búsqueda en el puerto UDP 41234..."},
-                {"Nenhum aparelho encontrado neste Wi-Fi. Confira se o Lumi Kids esta aberto na crianca ou use a conexao manual abaixo.",
-                        "No device found on this Wi-Fi. Check that Lumi Kids is open on the child's device or use the manual connection below.",
-                        "No se encontró ningún dispositivo en este Wi-Fi. Revisa que Lumi Kids esté abierto o usa la conexión manual abajo."},
+                {"Nenhum aparelho encontrado neste Wi-Fi. Confira se o Nobi Kids esta aberto na crianca ou use a conexao manual abaixo.",
+                        "No device found on this Wi-Fi. Check that Nobi Kids is open on the child's device or use the manual connection below.",
+                        "No se encontró ningún dispositivo en este Wi-Fi. Revisa que Nobi Kids esté abierto o usa la conexión manual abajo."},
                 {"Encontrado(s) ", "Found ", "Encontrado(s) "},
                 {" aparelho(s)! Toque para conectar:", " device(s)! Tap to connect:", " dispositivo(s)! Toca para conectar:"},
                 {"Abrir", "Open", "Abrir"},
@@ -916,12 +916,12 @@ public class MainActivity extends Activity {
                 + "  var box=document.getElementById('lan-list');"
                 + "  window.__lanDevs=Array.isArray(lista)?lista:[];"
                 + "  if(!window.__lanDevs.length){"
-                + "    document.getElementById('lan-status').textContent='Nenhum aparelho encontrado neste Wi-Fi. Confira se o Lumi Kids esta aberto na crianca ou use a conexao manual abaixo.';"
+                + "    document.getElementById('lan-status').textContent='Nenhum aparelho encontrado neste Wi-Fi. Confira se o Nobi Kids esta aberto na crianca ou use a conexao manual abaixo.';"
                 + "    box.innerHTML='';return;"
                 + "  }"
                 + "  document.getElementById('lan-status').textContent='Encontrado(s) '+window.__lanDevs.length+' aparelho(s)! Toque para conectar:';"
                 + "  box.innerHTML=window.__lanDevs.map(function(d,i){"
-                + "    var nm=d.nome_crianca||'Lumi Kids';"
+                + "    var nm=d.nome_crianca||'Nobi Kids';"
                 + "    var sub=(d.dispositivo||'aparelho')+' • v'+(d.versao||'')+' • '+d.url_lan;"
                 + "    return '<div class=\"dev\"><div><div class=\"dev-name\">📱 '+esc(nm)+'</div><div class=\"dev-sub\">'+esc(sub)+'</div></div>'"
                 + "      +'<button class=\"btn btn-pri\" style=\"width:auto;padding:10px 14px;font-size:13px;\" onclick=\"conectarLan('+i+')\">Abrir</button></div>';"
@@ -951,7 +951,7 @@ public class MainActivity extends Activity {
                 + "    if(window.__savedDevs.length){"
                 + "      document.getElementById('card-salvos').style.display='block';"
                 + "      document.getElementById('salvos-list').innerHTML=window.__savedDevs.map(function(d,i){"
-                + "        return '<div class=\"dev\"><div><div class=\"dev-name\">'+esc(d.nome||'Lumi Kids')+'</div><div class=\"dev-sub\">'+esc(d.url)+'</div></div>'"
+                + "        return '<div class=\"dev\"><div><div class=\"dev-name\">'+esc(d.nome||'Nobi Kids')+'</div><div class=\"dev-sub\">'+esc(d.url)+'</div></div>'"
                 + "          +'<div style=\"display:flex;gap:6px;\"><button class=\"btn btn-pri\" style=\"width:auto;padding:8px 12px;font-size:12px;\" onclick=\"conectarSalvo('+i+')\">Abrir</button>'"
                 + "          +'<button class=\"btn btn-red\" onclick=\"removerSalvo('+i+')\">X</button></div></div>';"
                 + "      }).join('');"

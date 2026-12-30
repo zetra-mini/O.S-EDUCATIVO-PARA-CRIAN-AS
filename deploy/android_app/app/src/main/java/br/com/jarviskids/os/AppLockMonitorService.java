@@ -401,6 +401,11 @@ public class AppLockMonitorService extends Service {
         return SystemClock.elapsedRealtime() < liberadoAteElapsedMs;
     }
 
+    /** A liberação em vigor veio de um PIN certo (não de um botão do Painel). */
+    public static boolean isLiberadoPorPin() {
+        return liberadoPorPin && isLiberadoTemporariamente();
+    }
+
     /** A tela do PIN saiu da frente: a próxima tela protegida pede o PIN de novo na hora. */
     public static void pinSaiuDaTela() {
         ultimoBloqueioElapsedMs = 0L;
@@ -724,7 +729,7 @@ public class AppLockMonitorService extends Service {
                 if (desc.isEmpty()) {
                     desc = trava
                             ? "Conclua esta tarefa e peça para papai ou mamãe liberar!"
-                            : "Você tem uma tarefa esperando no Lumi!";
+                            : "Você tem uma tarefa esperando no Nobi!";
                 }
                 OverlayAlertaHelper.mostrarTarefaPersistente(
                         AppLockMonitorService.this, chave, titulo, desc, trava);
@@ -853,7 +858,7 @@ public class AppLockMonitorService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null && nm.getNotificationChannel(CANAL) == null) {
-                NotificationChannel c = new NotificationChannel(CANAL, "Proteção Infantil JARVIS", NotificationManager.IMPORTANCE_LOW);
+                NotificationChannel c = new NotificationChannel(CANAL, "Proteção Infantil Nobi", NotificationManager.IMPORTANCE_LOW);
                 c.setDescription("Protege Configurações do aparelho e lojas de apps com a senha dos pais");
                 c.setSound(null, null);
                 nm.createNotificationChannel(c);
@@ -872,7 +877,7 @@ public class AppLockMonitorService extends Service {
                 ? new Notification.Builder(this, CANAL)
                 : new Notification.Builder(this);
         return b.setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle(Idioma.t(this, "🛡️ Proteção Lumi ativa", "🛡️ Lumi protection on", "🛡️ Protección Lumi activa"))
+                .setContentTitle(Idioma.t(this, "🛡️ Proteção Nobi ativa", "🛡️ Nobi protection on", "🛡️ Protección Nobi activa"))
                 .setContentText(Idioma.t(this, "Configurações e lojas protegidas com PIN dos pais",
                         "Settings and stores protected with the parents' PIN", "Ajustes y tiendas protegidos con el PIN de los padres"))
                 .setContentIntent(pi)

@@ -92,8 +92,8 @@ Executa a sincronização de assets do APK, validação de sintaxe de todos os m
 | `jarvis_brain.py` / `ai_edge_engine.py` | Cérebro de IA híbrido com prioridade 100% local (`llama.cpp` / Ollama / offline seguro) e proteção LGPD infantil. |
 | `planos_assinatura.py` | Modo 100% Gratuito & Código Aberto habilitado por padrão + utilitário de resumo diário/semanal para WhatsApp. |
 | `templates/` & `static/` | Interface infantil mobile (`static/mobile/`), HUD Desktop (`hud_jarvis.html`) e Painel dos Pais PWA (`painel_pais.html`). |
-| `deploy/android_app/` | Projeto Android nativo **Nobi Kids** (`br.com.lumikids.kids`) com Python 3.12 embutido via Chaquopy, Kiosk e AdBlock. |
-| `deploy/android_pais_app/` | Aplicativo Android **Nobi Pais** (`br.com.lumikids.pais`) com descoberta automática na rede Wi-Fi e alertas em segundo plano. |
+| `deploy/android_app/` | Projeto Android nativo **Nobi Kids** (`br.com.nobikids.app`) com Python 3.12 embutido via Chaquopy, Kiosk e AdBlock. |
+| `deploy/android_pais_app/` | Aplicativo Android **Nobi Pais** (`br.com.nobikids.pais`) com descoberta automática na rede Wi-Fi e alertas em segundo plano. |
 | `deploy/ios_pais_app/` | Projeto complementar SwiftUI/Xcode para iOS. |
 | `deploy/site_oficial/` & `deploy/checkout_render/` | Landing page oficial mobile-first + servidor Web do **Nobi Pais PWA (`/pais`)** hospedado na Render. |
 | `tests/` & `tests_e2e/` | Suíte completa de testes unitários, segurança, privacidade e testes E2E Playwright. |
