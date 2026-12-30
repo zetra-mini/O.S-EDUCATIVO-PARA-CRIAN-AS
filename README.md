@@ -80,7 +80,7 @@ Executa a sincronização de assets do APK, validação de sintaxe de todos os m
   ./pkg install
   ./pkg start
   ```
-- **macOS:** baixe `jarvis-kids-os-6.15.0-macos.app.zip` nas Releases e abra `JARVIS-Kids-OS.app`.
+- **macOS:** baixe `nobi-kids-os-<versão>-macos.app.zip` nas Releases e abra `JARVIS-Kids-OS.app`.
 
 ---
 

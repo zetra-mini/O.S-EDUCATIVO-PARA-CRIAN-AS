@@ -19,6 +19,7 @@ import base64
 import datetime
 import hashlib
 import json
+import re
 import urllib.parse
 from typing import Any, Dict, Optional, Tuple
 
@@ -547,6 +548,12 @@ def plano_permite(
     return True, ""
 
 
+def numero_para_whatsapp(texto: str) -> str:
+    """O número do jeito que a família escreve: (11) 99999-8888, 011 99999-8888, +55 11... Sem o país, vale o Brasil (55)."""
+    digitos = "".join(ch for ch in str(texto or "") if ch.isdigit()).lstrip("0")
+    return "55" + digitos if re.fullmatch(r"[1-9][1-9](9\d{8}|[2-5]\d{7})", digitos) else digitos
+
+
 def montar_resumo_whatsapp(
     nome_crianca: str,
     estrelas: int,
@@ -602,7 +609,7 @@ def montar_resumo_whatsapp(
         linhas += ["", "🔒 IA 100% local: as conversas não saem do aparelho."]
 
     texto = "\n".join(linhas)
-    digitos = "".join(ch for ch in str(numero_whatsapp or "") if ch.isdigit())
+    digitos = numero_para_whatsapp(numero_whatsapp)
     wa_base = f"https://wa.me/{digitos}" if digitos else "https://wa.me/"
     wa_url = f"{wa_base}?text={urllib.parse.quote(texto)}"
 

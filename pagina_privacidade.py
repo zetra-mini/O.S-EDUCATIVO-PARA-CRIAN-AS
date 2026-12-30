@@ -104,7 +104,11 @@ a {{ color: #7dd3fc; }} code {{ background: #1e293b; padding: 1px 5px; border-ra
 .tab {{ overflow-x: auto; }} table {{ border-collapse: collapse; width: 100%; font-size: 0.9rem; }}
 th, td {{ border: 1px solid #334155; padding: 6px 8px; vertical-align: top; text-align: left; }} th {{ background: #1e293b; }}
 .rodape {{ margin-top: 2em; font-size: 0.85rem; color: #94a3b8; }}
+.voltar {{ display: inline-block; padding: 12px 18px; border: 0; border-radius: 12px; background: #1e293b; color: #e2e8f0; font: inherit; font-weight: 700; }}
+.voltar[hidden] {{ display: none; }}
 </style></head><body><main>
+<button type="button" class="voltar" id="voltar" onclick="history.back()" hidden>⬅️ Voltar</button>
+<script>if (history.length > 1) document.getElementById('voltar').hidden = false; // no app do iPhone não há outro jeito de voltar</script>
 {corpo}
 <p class="rodape">Versão pública desta página: <a href="{LINK_PUBLICO[qual]}" target="_blank" rel="noopener">{LINK_PUBLICO[qual]}</a><br>
 Veja também a política do <a href="/privacidade/{outro}">{nome_outro}</a> e os <a href="/termos">Termos de Uso</a>.</p>

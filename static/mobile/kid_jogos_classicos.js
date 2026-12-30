@@ -20,6 +20,7 @@
   // Cor de livro vinda do servidor: só aceita #rgb/#rrggbb, senão usa a cor padrão
   const corSegura = (c, padrao) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : padrao);
   const vibrar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const FX = () => window.NobiEfeitos || null; // página que acompanha o dedo, capa que cresce (efeitos.js)
 
   // Guarda no aparelho o que já ganhou prêmio hoje (repetir é divertido, mas não dá moeda de novo)
   function jaGanhouHoje(chave, id) {
@@ -149,12 +150,34 @@
     const palavras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
     return Math.max(3000, Math.min(20000, palavras * 420));
   }
-  function avisarInicioLeitura(livro) {
+  // deOnde: página em que a leitura começa (com marcador, só falta ouvir o resto)
+  function avisarInicioLeitura(livro, deOnde) {
     fetch('/api/book-started', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ book_id: livro.id || 'livro_geral', paginas: (livro.pages || []).length })
+      body: JSON.stringify({ book_id: livro.id || 'livro_geral', paginas: (livro.pages || []).length - (deOnde || 0) })
     }).catch(() => {});
+  }
+
+  // Marcador: a história que ficou pela metade guarda a página. A capa ganha a fitinha 🔖 e a barra de quanto já foi.
+  // Vale só no mesmo dia: ler libera o desenho de hoje, então a história de hoje é ouvida inteira hoje.
+  const CHAVE_MARCADOR = 'jk_marcador_livros';
+  function lerMarcadores() {
+    let todos = {};
+    try { todos = JSON.parse(localStorage.getItem(CHAVE_MARCADOR)) || {}; } catch (e) {}
+    Object.keys(todos).forEach(id => { if (!todos[id] || todos[id].dia !== hoje()) delete todos[id]; });
+    return todos;
+  }
+  const idDoLivro = livro => String(livro.id || livro.title || '');
+  function paginaMarcada(livro) {
+    const m = lerMarcadores()[idDoLivro(livro)];
+    return m && m.pagina > 0 && m.pagina < livro.pages.length ? m.pagina : 0;
+  }
+  function marcarPagina(livro, pagina) {
+    const todos = lerMarcadores();
+    if (pagina > 0) todos[idDoLivro(livro)] = { pagina, dia: hoje() };
+    else delete todos[idDoLivro(livro)];
+    try { localStorage.setItem(CHAVE_MARCADOR, JSON.stringify(todos)); } catch (e) {}
   }
 
   function registrarLeitura(livro) {
@@ -174,6 +197,7 @@
 
   const POR_PAGINA = 4;
   let paginaEstante = 0;
+  let estanteJaAbriu = false;
   const CHAVE_COLECAO = 'jk_colecao_livros';
   const FALA_COLECAO = {
     licoes: 'Histórias de lições para crescer forte!',
@@ -217,6 +241,10 @@
         if (paginaEstante >= total) paginaEstante = 0;
       }
       escolherColecao(colecao);
+      // Ao abrir, a estante já mostra a página do livro que ficou pela metade
+      const comecado = livros.findIndex(paginaMarcada);
+      if (!estanteJaAbriu && comecado >= 0) paginaEstante = Math.floor(comecado / POR_PAGINA);
+      estanteJaAbriu = true;
 
       function desenhar() {
         const ini = paginaEstante * POR_PAGINA;
@@ -233,6 +261,8 @@
             ${lote.map((b, i) => `
               <button type="button" class="kh-livro" data-i="${ini + i}" style="--c:${corSegura(b.theme_color, '#0284c7')}" aria-label="${esc(b.title)}">
                 <span class="kh-capa-cena"></span>
+                ${paginaMarcada(b) ? `<span class="kh-marca" aria-hidden="true">🔖</span>
+                <span class="kh-andou" aria-hidden="true"><i style="width:${Math.round(100 * paginaMarcada(b) / b.pages.length)}%"></i></span>` : ''}
                 <span class="kh-nome">${esc(b.title)}</span>
                 ${jaGanhouHoje('livros', b.id) ? '<span class="kx-feito" aria-hidden="true">✓</span>' : ''}
               </button>`).join('')}
@@ -247,7 +277,7 @@
           desenharCapa(btn.querySelector('.kh-capa-cena'), livros[+btn.dataset.i]);
           btn.addEventListener('click', () => {
             tom(784, 90);
-            abrirLivro(livros[+btn.dataset.i]);
+            abrirLivro(livros[+btn.dataset.i], btn.querySelector('.kh-capa-cena').getBoundingClientRect());
           });
         });
         root.querySelectorAll('.kh-seta').forEach(btn => btn.addEventListener('click', () => {
@@ -266,6 +296,21 @@
         }));
       }
       desenhar();
+      // Arrastar o dedo também troca de página; na última, a estante estica e volta
+      if (FX()) FX().virarComDedo(root, {
+        alvo: () => root.querySelector('.kh-livros'),
+        tem: lado => paginaEstante + lado >= 0 && paginaEstante + lado < total,
+        ir: lado => {
+          tom(587, 70);
+          paginaEstante += lado;
+          desenhar();
+          FX().entrar(root.querySelector('.kh-livros'), lado);
+        }
+      });
+      if (livros.slice(paginaEstante * POR_PAGINA, (paginaEstante + 1) * POR_PAGINA).some(paginaMarcada)) {
+        falar('Quer continuar a história que você começou? É a que tem a fitinha!');
+        return;
+      }
       falar(colecoes.length > 1
         ? 'Escolha uma história! Lá em cima tem contos, escola e muito mais.'
         : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para Nobi ler!'));
@@ -281,11 +326,12 @@
 
   let dicaMostrada = false;
 
-  function abrirLivro(livro) {
-    let pag = 0;
+  function abrirLivro(livro, capa) {
+    let pag = paginaMarcada(livro);
+    let continuando = pag > 0;
     // Páginas que a criança já ouviu até o fim: só elas deixam avançar
-    const ouvidas = new Set();
-    avisarInicioLeitura(livro);
+    const ouvidas = new Set(livro.pages.map((_, i) => i).slice(0, pag));
+    avisarInicioLeitura(livro, pag);
     abrirTela('📖 ' + (livro.title || 'História'), (root, t) => {
       root.classList.add('kh-leitor');
       root.style.setProperty('--c', corSegura(livro.theme_color, '#0284c7'));
@@ -306,6 +352,12 @@
         const n = pag;
         const prox = root.querySelector('.kh-prox');
         if (prox) prox.classList.remove('kx-chamando');
+        if (continuando) { // primeiro avisa por que a história não começou do começo; depois lê
+          continuando = false;
+          chamar('speak', 'Vamos continuar de onde paramos!', { onEnd: () => { if (t.vivo() && n === pag) ler(); } });
+          t.depois(tempoMinimoPagina(p.text) + 6000, () => liberarPagina(n));
+          return;
+        }
         const inicio = Date.now();
         const minimo = tempoMinimoPagina(p.text);
         // Acabou de falar: libera (mas nunca antes de um tempinho mínimo, caso a voz esteja desligada)
@@ -405,17 +457,24 @@
         // Arrastar o dedo para o lado também vira a página (sem disparar o toque no desenho)
         const folha = root.querySelector('.kh-pagina');
         folha.addEventListener('pointerdown', e => { x0 = e.clientX; arrastou = false; });
-        folha.addEventListener('pointermove', e => { if (x0 !== null && Math.abs(e.clientX - x0) >= 24) arrastou = true; });
+        folha.addEventListener('pointermove', e => {
+          if (x0 === null) return;
+          const dx = e.clientX - x0;
+          if (Math.abs(dx) >= 24) arrastou = true;
+          // a folha acompanha o dedo; sem página para lá (ou sem ouvir esta até o fim), ela resiste
+          if (arrastou && FX()) FX().arrastar(folha, dx, dx < 0 ? !ultima && !paginaTravada() : pag > 0);
+        });
         folha.addEventListener('pointerup', e => {
           if (x0 === null) return;
           const dx = e.clientX - x0;
           x0 = null;
+          if (FX()) FX().soltar(folha);
           if (Math.abs(dx) < 60) return;
           arrastou = true;
           if (dx < 0 && !ultima) { if (paginaTravada()) avisarTravado(); else irPara(pag + 1); }
           else if (dx > 0 && pag > 0) irPara(pag - 1);
         });
-        folha.addEventListener('pointercancel', () => { x0 = null; arrastou = false; });
+        folha.addEventListener('pointercancel', () => { x0 = null; arrastou = false; if (FX()) FX().soltar(folha); });
         ler();
       }
 
@@ -424,6 +483,7 @@
         tom(n > pag ? 698 : 523, 80);
         const frente = n > pag;
         pag = n;
+        marcarPagina(livro, n);
         desenhar();
         const folha = root.querySelector('.kh-pagina');
         if (folha) folha.classList.add(frente ? 'kh-vira-frente' : 'kh-vira-tras');
@@ -431,6 +491,7 @@
 
       function terminar() {
         registrarLeitura(livro);
+        marcarPagina(livro, 0);
         const nome = nomeCrianca();
         mostrarFim(root, {
           trofeu: livro.cover_emoji || '📚',
@@ -444,6 +505,7 @@
       }
 
       desenhar();
+      if (FX() && capa) FX().crescerDe(root.querySelector('.kh-cena'), capa); // a capa tocada cresce e vira a página
     });
   }
 

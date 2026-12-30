@@ -313,6 +313,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Celular com a 6.21.6 ou anterior procura a versão nova pelo nome antigo do arquivo: sem esta cópia
+      # o Painel dele nunca mais avisa que saiu versão. É o mesmo APK, só com outro nome.
+      - name: Copiar o APK com o nome antigo (celulares até a 6.21.6)
+        if: steps.publicar.outputs.publicar == 'true'
+        run: cp "nobi-kids-os-${VERSION}-android.apk" "jarvis-kids-os-${VERSION}-android.apk"
+
       - name: Publicar GitHub Release Oficial (Tag v* ou Branch main)
         if: steps.publicar.outputs.publicar == 'true'
         uses: softprops/action-gh-release@v2

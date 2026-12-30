@@ -8,6 +8,12 @@ from microdot import Request
 from registro_falhas import falha_ignorada
 
 
+def moedas_txt(n: Any) -> str:
+    """'+1 moeda', '+2 moedas'."""
+    n = int(n or 0)
+    return f"+{n} moeda{'' if n == 1 else 's'}"
+
+
 def registrar_rotas(rs):
     app = rs.app
 
@@ -236,7 +242,7 @@ def registrar_rotas(rs):
             if res.get("ok"):
                 rs._disparar_alerta_overlay(
                     "🎉 Missão Aprovada!",
-                    f"Parabéns! +{res.get('recompensa', 0)} moedas no seu cofre!",
+                    f"Parabéns! {moedas_txt(res.get('recompensa'))} no seu cofre!",
                     cor="#22c55e",
                     tipo="missao_aprovada",
                 )
@@ -270,9 +276,8 @@ def registrar_rotas(rs):
             return rs.json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
         res = rs.cumprir_missao_rotina(int(missao_id))
         if res.get("ok"):
-            msg = f"Parabéns! Você ganhou +{res.get('recompensa', 0)} moedas!"
-            if res.get("liberou_tela"):
-                msg = f"Tela liberada! Você ganhou +{res.get('recompensa', 0)} moedas!"
+            comeco = "Tela liberada!" if res.get("liberou_tela") else "Parabéns!"
+            msg = f"{comeco} Você ganhou {moedas_txt(res.get('recompensa'))}!"
             rs._disparar_alerta_overlay(
                 "🎉 Missão Confirmada!",
                 msg,
@@ -369,7 +374,7 @@ def registrar_rotas(rs):
                         status_code=402,
                     )
             novo_id = rs.adicionar_missao_rotina(titulo, descricao, recompensa, icone, categoria, trava_tela=trava_tela)
-            rs.registrar_atividade_linha_tempo("missao", f"Papai/Mamãe adicionou nova missão: {titulo}", f"Recompensa: +{recompensa} moedas", icone)
+            rs.registrar_atividade_linha_tempo("missao", f"Papai/Mamãe adicionou nova missão: {titulo}", f"Recompensa: {moedas_txt(recompensa)}", icone)
             if trava_tela:
                 rs._disparar_alerta_overlay(
                     "🔒 Missão Obrigatória dos Pais!",
@@ -380,7 +385,7 @@ def registrar_rotas(rs):
             else:
                 rs._disparar_alerta_overlay(
                     "🎯 Nova Tarefa dos Pais!",
-                    f"{icone} {titulo} (+{recompensa} moedas)",
+                    f"{icone} {titulo} ({moedas_txt(recompensa)})",
                     cor="#38bdf8",
                     tipo="missao_nova",
                 )
@@ -646,7 +651,7 @@ def registrar_rotas(rs):
         try:
             req = urllib.request.Request(
                 webhook,
-                data=json.dumps({"numero": numero, "mensagem": resumo["texto"], "periodo": resumo["periodo"]}).encode("utf-8"),
+                data=json.dumps({"numero": rs.planos_assinatura.numero_para_whatsapp(numero), "mensagem": resumo["texto"], "periodo": resumo["periodo"]}).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )

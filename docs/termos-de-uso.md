@@ -15,7 +15,7 @@ O **Nobi Kids** (`br.com.nobikids.app`) e o **Nobi Pais** (`br.com.nobikids.pais
 
 ## 4. Permissões do Dispositivo
 - **Rede Local / Wi-Fi:** descoberta e comunicação criptografada (AES-256-GCM) entre o aparelho dos pais e o aparelho da criança na mesma rede.
-- **Microfone e Câmera (Nobi Kids):** utilizados exclusivamente quando a criança ou o responsável inicia interação por voz, jogo de contar com os dedos (local) ou chamada de vídeo familiar.
+- **Microfone e Câmera (Nobi Kids):** utilizados exclusivamente quando a criança fala com o Nobi, joga o jogo de contar com os dedos (local), responde um recado ou atende a chamada de um parente autorizado pelos pais. A criança nunca inicia chamadas, e recados e chamadas vêm desligados.
 
 ## 5. Modelo Gratuito e Código Aberto
 A versão atual distribuída nos repositórios oficiais é **100% gratuita e de código aberto (Licença MIT)**, sem cobranças, anúncios ou assinaturas dentro do aplicativo.

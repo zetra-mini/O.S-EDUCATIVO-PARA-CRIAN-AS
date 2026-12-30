@@ -472,3 +472,14 @@ def test_recibo_play_falso_nao_libera_pro(monkeypatch):
         run_server.brain.save_config()
     java = (Path(__file__).resolve().parent.parent / "deploy/android_pais_app/app/src/main/java/br/com/jarviskids/pais/PlayBillingManager.java").read_text(encoding="utf-8")
     assert "getOriginalJson()" in java and "getSignature()" in java
+
+
+def test_numero_do_whatsapp_do_jeito_que_a_familia_escreve():
+    """Sem o 55, o link abria a conversa com um número de outro país."""
+    n = pa.numero_para_whatsapp
+    for escrito in ("(11) 99999-8888", "11999998888", "011 99999-8888", "+55 (11) 99999-8888", "55 11 99999 8888"):
+        assert n(escrito) == "5511999998888", escrito
+    assert n("(11) 3333-4444") == "551133334444"  # fixo com WhatsApp
+    assert n("+351 912 345 678") == "351912345678"  # de outro país continua como foi escrito
+    assert n("+1 202 555 0147") == "12025550147"
+    assert n("") == "" and n(None) == ""

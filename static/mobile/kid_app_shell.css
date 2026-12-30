@@ -346,6 +346,16 @@ html.kid-app #btn-modal-back {
 }
 html.kid-app .kid-page-back:active,
 html.kid-app #btn-modal-back:active { transform: translateY(3px); box-shadow: none !important; }
+/* Dedo de 4 anos: a área de toque é maior que o desenho (no voltar, vai até o canto da tela) */
+html.kid-app .kid-page-back,
+html.kid-app #btn-modal-back,
+html.kid-app .pou-top-bar.kid-topo .pou-coin-badge,
+html.kid-app #kid-stars-pill { position: relative; }
+html.kid-app .kid-page-back::after,
+html.kid-app #btn-modal-back::after { content: ""; position: absolute; top: -10px; right: -12px; bottom: -10px; left: -14px; }
+html.kid-app .pou-top-bar.kid-topo .pou-coin-badge::after,
+html.kid-app #kid-stars-pill::after,
+html.kid-app #kid-bateria::after { content: ""; position: absolute; top: -8px; right: -5px; bottom: -10px; left: -5px; }
 html.kid-app .kid-page-title {
   display: flex;
   align-items: center;
@@ -702,7 +712,7 @@ html.kid-app .kid-trava-btn {
 }
 html.kid-app .kid-trava-btn.esperando { background: #0284c7; box-shadow: 0 5px 0 #075985; }
 html.kid-app .kid-trava-btn:active { transform: translateY(4px); box-shadow: none; }
-html.kid-app .kg-miss.esperando { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+html.kid-app .kg-miss.esperando { background: #fde68a; box-shadow: 0 5px 0 #f59e0b; } /* cor cheia: com fundo transparente o nome sumia no escuro */
 html.kid-app .kg-miss-espera { font-size: 1.8rem; padding: 0 10px; }
 
 /* ===================== 🎬 Pop-up prioritário (acima de qualquer tela) ===================== */

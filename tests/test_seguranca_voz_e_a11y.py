@@ -53,6 +53,16 @@ def test_vad_energia_e_limpeza_fala_infantil_ptbr():
     assert ej.normalizar_fala_infantil_ptbr("Nobi Nobi o que é lua") == "Nobi o que é lua"
 
 
+def test_crianca_que_diz_so_musica_e_atendida():
+    """Na 6.21.8 "música" e "amém" sozinhos viraram ruído: a criança pedia música e o Nobi não ouvia."""
+    import escuta_jarvis as ej
+
+    for fala in ("música", "Música!", "musica", "amém", "Amém."):
+        assert ej.normalizar_fala_infantil_ptbr(fala) == fala
+    for ruido in ("[Música]", "(risos)", "[ Aplausos ]", "(silêncio)."):
+        assert ej.normalizar_fala_infantil_ptbr(ruido) == ""
+
+
 def test_landing_perf_a11y_e_personas_mobile():
     idx = (RAIZ / "deploy/site_oficial/index.html").read_text(encoding="utf-8")
     assert 'rel="preload" as="style"' in idx
@@ -123,6 +133,13 @@ def test_politicas_termos_e_links_unificados():
     assert "chamadas de vídeo familiares" in kids_md
     assert "br.com.nobikids.app" in kids_md
     assert "termos-de-uso.md" in kids_md
+
+    # A criança só atende: quem liga é sempre o parente, e tudo da família vem desligado
+    termos_md = (RAIZ / "docs/termos-de-uso.md").read_text(encoding="utf-8")
+    ios = (RAIZ / "deploy/ios_kids_app/Sources/LumiKidsApp.swift").read_text(encoding="utf-8")
+    assert "Recados e chamadas da família" in kids_md and "Quem liga é sempre o parente" in kids_md
+    assert "iniciadas pelo usuário" not in kids_md and "A criança nunca inicia chamadas" in termos_md
+    assert "a criança ou os pais iniciam" not in ios
 
     pais_md = (RAIZ / "docs/privacidade-lumi-pais.md").read_text(encoding="utf-8")
     assert "br.com.nobikids.pais" in pais_md

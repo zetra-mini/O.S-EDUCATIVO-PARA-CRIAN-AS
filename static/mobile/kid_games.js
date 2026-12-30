@@ -26,6 +26,7 @@
   };
   const falar = t => chamar('speak', t);
   const tom = (f, d) => chamar('playTone', f, d || 120);
+  const FX = () => window.NobiEfeitos || null; // pulo, máscara e página que acompanha o dedo (efeitos.js)
   const embaralhar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const sortear = (lista, n, excluir) => embaralhar(lista.filter(x => !excluir || !excluir.includes(x))).slice(0, n);
   const escolher = lista => lista[Math.floor(Math.random() * lista.length)];
@@ -226,8 +227,10 @@
           travado = true;
           pararSom();
           botao.classList.add('kg-ok');
+          botao.parentNode.classList.add('kg-foco'); // só a resposta certa fica acesa
           rodada++;
           root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < rodada));
+          if (FX()) FX().revelar(root.querySelectorAll('.kg-star')[rodada - 1], 'subir');
           tom(523, 90); depois(90, () => tom(659, 90)); depois(180, () => tom(784, 160));
           confete();
           const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (falar(atual.elogio), 1900);
@@ -242,7 +245,7 @@
           falar(dica || escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
           if (erros >= 2) {
             const certo = root.querySelector(`.kg-opt[data-id="${atual.certa}"]`);
-            if (certo) certo.classList.add('kg-hint');
+            if (certo) { certo.classList.add('kg-hint'); certo.parentNode.classList.add('kg-foco'); }
           }
         }
       }
@@ -297,6 +300,10 @@
     texto('.kg-exit span:first-child', o.iconeSair || '🏠');
     texto('.kg-exit span:last-child', o.textoSair || 'Sair');
     const depois = (ms, fn) => setTimeout(() => { if (root.isConnected && root.querySelector('.kg-end')) fn(); }, ms);
+    if (FX()) {
+      FX().revelar(root.querySelector('.kg-trophy'));
+      root.querySelectorAll('.kg-end-stars span').forEach((s, i) => FX().pulsar(s, 350 + i * 130));
+    }
     confete(); depois(500, confete);
     tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
     falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Nobi ficou muito feliz!`);
@@ -354,7 +361,14 @@
       depois.disabled = pagina === total - 1;
       pager.hidden = total < 2;
     }
-    [antes, depois].forEach(b => b.addEventListener('click', () => { tom(b === depois ? 784 : 523, 60); mostrar(pagina + Number(b.dataset.d)); }));
+    const tem = lado => pagina + lado >= 0 && pagina + lado < total;
+    const ir = lado => {
+      tom(lado > 0 ? 784 : 523, 60);
+      mostrar(pagina + lado);
+      if (FX()) FX().entrar(caixa, lado);
+    };
+    [antes, depois].forEach(b => b.addEventListener('click', () => ir(Number(b.dataset.d))));
+    if (FX()) FX().virarComDedo(caixa, { alvo: () => caixa, tem, ir });
     mostrar(0);
   }
 
