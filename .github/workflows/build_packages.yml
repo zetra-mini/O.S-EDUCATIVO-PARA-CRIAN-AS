@@ -321,7 +321,8 @@ jobs:
   build-ios-ipa:
     name: Compilar IPAs iOS (Nobi Pais e Nobi Kids)
     needs: build-packages
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    # Em Pull Request também compila (para o erro aparecer antes de juntar), mas não publica
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -369,6 +370,7 @@ jobs:
           compilar_ipa "deploy/ios_kids_app" "LumiKids.xcodeproj" "LumiKids" "lumi-kids-${VERSION}-ios.ipa"
 
       - name: Anexar IPAs na GitHub Release Oficial
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           name: "Nobi Kids OS v${{ env.VERSION }}"

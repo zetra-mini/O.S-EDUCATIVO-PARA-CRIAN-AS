@@ -53,8 +53,8 @@ public final class DemoEPrivacidadePais {
             if (emLista) corpo.append("</ul>");
             br.close();
         } catch (Exception e) {
-            corpo.append("<h1>Política de Privacidade — Lumi Pais</h1>")
-                    .append("<p>O Lumi Pais não exige cadastro nem coleta dados pessoais em servidores externos. ")
+            corpo.append("<h1>Política de Privacidade — Nobi Pais</h1>")
+                    .append("<p>O Nobi Pais não exige cadastro nem coleta dados pessoais em servidores externos. ")
                     .append("Toda a comunicação com o aparelho da criança acontece na rede local com criptografia.</p>");
         }
 
@@ -67,7 +67,7 @@ public final class DemoEPrivacidadePais {
                 + "h3{color:#bae6fd;font-size:14px;}a{color:#7dd3fc;}"
                 + ".btn{display:inline-block;padding:10px 16px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;border:none;font-size:14px;margin-bottom:12px;cursor:pointer;}"
                 + "</style></head><body>"
-                + "<button class='btn' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>← Voltar ao Lumi Pais</button>"
+                + "<button class='btn' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>← Voltar ao Nobi Pais</button>"
                 + corpo.toString()
                 + "<hr style='border-color:#1e293b;margin:20px 0;'>"
                 + "<p style='font-size:12px;color:#94a3b8;'>Versão pública: <a href='" + LINK_PUBLICO_PAIS + "'>" + LINK_PUBLICO_PAIS + "</a></p>"
@@ -92,7 +92,7 @@ public final class DemoEPrivacidadePais {
                 + ".toast{position:fixed;bottom:16px;left:16px;right:16px;background:#0f766e;color:#fff;padding:12px;border-radius:12px;font-weight:800;text-align:center;display:none;}"
                 + "</style></head><body>"
                 + "<div class='banner'><b>🧪 Modo Demonstração Interativo</b><br>"
-                + "Explore os controles parentais abaixo sem precisar de outro aparelho. Para controlar ao vivo, instale o <b>Lumi Kids</b> no celular da criança no mesmo Wi-Fi.<br>"
+                + "Explore os controles parentais abaixo sem precisar de outro aparelho. Para controlar ao vivo, instale o <b>Nobi Kids</b> no celular da criança no mesmo Wi-Fi.<br>"
                 + "<div class='row' style='margin-top:8px;'>"
                 + "<button class='btn btn-sec' onclick='JarvisPaisBridge.abrirSeletorDispositivos()'>← Conectar Aparelho Real</button>"
                 + "<button class='btn btn-sec' onclick='JarvisPaisBridge.abrirPoliticaPrivacidade()'>📄 Política de Privacidade</button>"
@@ -126,7 +126,7 @@ public final class DemoEPrivacidadePais {
                 + "</div></div>"
                 + "<div id='dm-toast' class='toast'></div>"
                 + "<script>"
-                + "var missoes=[{t:'📚 Ler 1 historinha com a Lumi',ok:true},{t:'🧸 Guardar os brinquedos no baú',ok:false},{t:'🦷 Escovar os dentinhos',ok:false}];"
+                + "var missoes=[{t:'📚 Ler 1 historinha com o Nobi',ok:true},{t:'🧸 Guardar os brinquedos no baú',ok:false},{t:'🦷 Escovar os dentinhos',ok:false}];"
                 + "function aviso(m){var el=document.getElementById('dm-toast');el.textContent=m;el.style.display='block';setTimeout(function(){el.style.display='none';},2400);}"
                 + "function addTempo(n){var e=document.getElementById('dm-mins');e.textContent=(parseInt(e.textContent,10)+n);aviso('🎬 +'+n+' min liberados na demonstração!');}"
                 + "function render(){var b=document.getElementById('dm-missoes');b.innerHTML=missoes.map(function(m,i){"

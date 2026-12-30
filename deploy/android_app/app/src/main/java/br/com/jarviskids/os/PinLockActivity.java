@@ -137,7 +137,7 @@ public class PinLockActivity extends Activity {
         root.addView(grid);
 
         Button btnVoltar = new Button(this);
-        btnVoltar.setText(Idioma.t(this, "⬅ Voltar para o Lumi", "⬅ Back to Lumi", "⬅ Volver a Lumi"));
+        btnVoltar.setText(Idioma.t(this, "⬅ Voltar para o Nobi", "⬅ Back to Nobi", "⬅ Volver a Nobi"));
         btnVoltar.setTextColor(Color.WHITE);
         btnVoltar.setTextSize(15);
         btnVoltar.setTypeface(null, Typeface.BOLD);

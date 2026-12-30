@@ -1,6 +1,6 @@
 {
-  "name": "JARVIS Kids OS - Painel dos Pais",
-  "short_name": "Jarvis Pais",
+  "name": "Nobi Kids OS - Painel dos Pais",
+  "short_name": "Nobi Pais",
   "description": "Controle parental, rotinas, alarmes e recados de amor em tempo real",
   "start_url": "/pais",
   "display": "standalone",

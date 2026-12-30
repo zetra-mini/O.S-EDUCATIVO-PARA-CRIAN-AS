@@ -124,7 +124,7 @@ public class ParentMonitorService extends Service {
 
         NotificationChannel chMonitor = new NotificationChannel(
                 CHANNEL_MONITOR,
-                "Conexao com Lumi Kids",
+                "Conexao com o Nobi Kids",
                 NotificationManager.IMPORTANCE_LOW
         );
         chMonitor.setDescription("Mantem o alerta em tempo real conectado ao aparelho da crianca.");
@@ -143,7 +143,7 @@ public class ParentMonitorService extends Service {
 
     private Notification criarNotificacaoServico() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String nome = prefs.getString(KEY_ACTIVE_NAME, "Lumi Kids");
+        String nome = prefs.getString(KEY_ACTIVE_NAME, "Nobi Kids");
         Intent open = new Intent(this, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
@@ -155,7 +155,7 @@ public class ParentMonitorService extends Service {
                 ? new Notification.Builder(this, CHANNEL_MONITOR)
                 : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_launcher_pais)
-                .setContentTitle(Idioma.t(this, "Lumi Pais ativo", "Lumi Pais on", "Lumi Pais activo"))
+                .setContentTitle(Idioma.t(this, "Nobi Pais ativo", "Nobi Pais on", "Nobi Pais activo"))
                 .setContentText(Idioma.t(this, "Monitorando ", "Watching ", "Monitoreando ")
                         + (nome != null && !nome.isEmpty() ? nome : Idioma.t(this, "aparelho da criança", "child's device", "dispositivo del niño")))
                 .setOngoing(true)
@@ -210,7 +210,7 @@ public class ParentMonitorService extends Service {
                             if (ev == null) continue;
                             int evId = ev.optInt("id", 0);
                             if (evId > maxId) maxId = evId;
-                            String titulo = ev.optString("titulo", "Alerta Lumi Kids");
+                            String titulo = ev.optString("titulo", "Alerta Nobi Kids");
                             String msg = ev.optString("mensagem", "");
                             String aba = ev.optString("aba_destino", "status");
                             dispararNotificacao(6000 + (evId % 3000), titulo, msg, aba);

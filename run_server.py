@@ -1106,7 +1106,7 @@ def api_pais_ios_profile(request: Request):
         status_code=200,
         headers={
             "Content-Type": "application/x-apple-aspen-config",
-            "Content-Disposition": 'attachment; filename="JARVIS-Pais.mobileconfig"',
+            "Content-Disposition": 'attachment; filename="Nobi-Pais.mobileconfig"',
             "Cache-Control": "no-store",
         },
     )

@@ -79,7 +79,7 @@
     if (typeof global.onAndroidShake !== 'function') {
       global.onAndroidShake = function () {
         if (typeof global.mostrarFalaPou === 'function') {
-          global.mostrarFalaPou('🤖 Cócegas! Você chacoalhou o Jarvis!');
+          global.mostrarFalaPou('🤖 Cócegas! Você chacoalhou o Nobi!');
         }
         if (typeof global.playTone === 'function') {
           global.playTone(660, 90);

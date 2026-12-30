@@ -5366,7 +5366,7 @@
       return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
     }
 
-    const TECH_WORDS_POOL = ['AMIGO', 'Nobi', 'SOL', 'LUA', 'BOLA', 'CASA', 'AMOR', 'HEROI', 'MAMA', 'PAPA'];
+    const TECH_WORDS_POOL = ['AMIGO', 'NOBI', 'SOL', 'LUA', 'BOLA', 'CASA', 'AMOR', 'HEROI', 'MAMA', 'PAPA'];
 
     function openTechAcademy() {
       pushModalScreen('🖐️ TREINO DE MOUSE, TECLADO & SCROLL', (body) => {

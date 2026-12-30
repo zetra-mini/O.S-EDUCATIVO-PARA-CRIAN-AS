@@ -29,9 +29,9 @@ for pyfile in "$ROOT_DIR"/*.py; do
     fi
 done
 cp -r "$ROOT_DIR/templates" "$PYTHON_APP_DIR/"
-# Política de privacidade dentro do app (rota /privacidade)
+# Política de privacidade e termos dentro do app (rotas /privacidade e /termos, sem internet)
 mkdir -p "$PYTHON_APP_DIR/docs"
-cp "$ROOT_DIR"/docs/privacidade-*.md "$PYTHON_APP_DIR/docs/"
+cp "$ROOT_DIR"/docs/privacidade-*.md "$ROOT_DIR"/docs/termos-de-uso.md "$PYTHON_APP_DIR/docs/"
 cp -r "$ROOT_DIR/static" "$PYTHON_APP_DIR/"
 if [ -f "$ROOT_DIR/VERSION" ]; then
     cp "$ROOT_DIR/VERSION" "$PYTHON_APP_DIR/VERSION"

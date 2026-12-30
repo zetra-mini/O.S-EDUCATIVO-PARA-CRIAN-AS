@@ -877,7 +877,7 @@ public class AndroidBridge implements SensorEventListener {
             String pkg = pacote.trim();
             if (ocultar && isPacoteProtegido(pkg)) {
                 resp.put("ok", false);
-                resp.put("erro", "Este app é essencial para o JARVIS/Android (WebView, voz ou sistema) e não pode ser ocultado.");
+                resp.put("erro", "Este app é essencial para o Nobi/Android (WebView, voz ou sistema) e não pode ser ocultado.");
                 return resp.toString();
             }
             if (!podeOcultarApps()) {
@@ -1152,7 +1152,7 @@ public class AndroidBridge implements SensorEventListener {
         String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Tarefa dos Pais";
         String msg = (desc != null && !desc.trim().isEmpty())
                 ? desc.trim()
-                : (travaTela ? "Conclua esta tarefa e peça para papai ou mamãe liberar!" : "Você tem uma tarefa esperando no Lumi!");
+                : (travaTela ? "Conclua esta tarefa e peça para papai ou mamãe liberar!" : "Você tem uma tarefa esperando no Nobi!");
         OverlayAlertaHelper.mostrarTarefaPersistente(ctx, chave, tit, msg, travaTela);
     }
 

@@ -1,7 +1,7 @@
 {
   "id": "/pais",
-  "name": "Lumi Pais — Controle Parental",
-  "short_name": "Lumi Pais",
+  "name": "Nobi Pais — Controle Parental",
+  "short_name": "Nobi Pais",
   "description": "Painel universal dos pais para Android, iOS (iPhone/iPad) e PC com alertas em tempo real.",
   "start_url": "/pais",
   "scope": "/",

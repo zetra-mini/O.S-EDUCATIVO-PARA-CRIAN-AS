@@ -1025,3 +1025,53 @@ Usando o PIN dos pais|Using the parents' PIN|Usando el PIN de los padres
 Ligado e no ar ✅|On and online ✅|Activado y en línea ✅
 ✅ Senha criada. Os outros aparelhos entram com ela.|✅ Password created. Other devices sign in with it.|✅ Contraseña creada. Los otros aparatos entran con ella.
 Nenhum domínio configurado ainda.|No domain set up yet.|Todavía no hay ningún dominio configurado.
+# Trava e desenho (6.18.3) e aviso de proteção incompleta
+Sem isto, a criança usa apps mesmo sem tempo.|Without this, the child can use apps even with no time left.|Sin esto, el niño usa apps aunque no le quede tiempo.
+Se aparecer "Configuração restrita": nas Configurações, abra Apps, Nobi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.|If you see "Restricted setting": in Settings open Apps, Nobi Kids, tap the three dots and Allow restricted settings. Then do step 3.|Si aparece "Ajuste restringido": en Ajustes abre Apps, Nobi Kids, toca los tres puntos y Permitir ajustes restringidos. Luego haz el paso 3.
+Celular Xiaomi ou Redmi: em Apps, Nobi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.|Xiaomi or Redmi phone: in Apps, Nobi Kids, turn on Autostart, set battery to No restrictions and allow pop-up windows in the background.|Teléfono Xiaomi o Redmi: en Apps, Nobi Kids, activa el Inicio automático, deja la batería Sin restricciones y permite ventanas en segundo plano.
+⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.|⚠️ Step 3 is missing. Without it, the child can still use apps with no time left through the recent apps button.|⚠️ Falta el paso 3. Sin él, con el botón de apps recientes el niño todavía usa apps sin tiempo.
+⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Nobi Kids de novo.|⚠️ Step 3 is on, but Android stopped the service. In Accessibility, turn Nobi Kids off and on again.|⚠️ El paso 3 está activado, pero Android detuvo el servicio. En Accesibilidad, desactiva y activa Nobi Kids otra vez.
+Falta o passo 3|Step 3 is missing|Falta el paso 3
+✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.|✅ Protection on: Settings, stores and installer ask for your PIN every time.|✅ Protección activa: Ajustes, tiendas e instalador piden su PIN cada vez.
+Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas.|Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step 3, without time or permission the child can't use any other app, not even from the recent apps button.|Cada vez que se abren los Ajustes, una tienda o el instalador, el teléfono pide su PIN. Con el paso 3, sin tiempo o sin permiso el niño no usa ninguna otra app, ni con el botón de apps recientes.
+Para o celular voltar sempre ao Nobi|So the phone always returns to Nobi|Para que el teléfono vuelva siempre a Nobi
+Nobi como tela inicial|Nobi as the home screen|Nobi como pantalla de inicio
+Botão de minimizar e fim do desenho voltam direto para o Nobi.|The home button and the end of cartoons go straight back to Nobi.|El botón de inicio y el fin de los dibujos vuelven directo a Nobi.
+Abrir janelas em segundo plano|Open windows in the background|Abrir ventanas en segundo plano
+Xiaomi e Redmi: nas Outras permissões do Nobi Kids.|Xiaomi and Redmi: under Other permissions for Nobi Kids.|Xiaomi y Redmi: en Otros permisos de Nobi Kids.
+Toque no passo {n0} e escolha Nobi Kids. Liberar por {n1} minutos continua levando à tela de sempre do celular.|Tap step {n0} and choose Nobi Kids. Unlock for {n1} minutes still takes you to the phone's usual home screen.|Toca el paso {n0} y elige Nobi Kids. Liberar por {n1} minutos sigue llevando a la pantalla de siempre del teléfono.
+Conferir|Check|Revisar
+⚠️ O PIN está ativo, mas o celular pode não voltar para o Nobi quando o desenho acabar. Faça os passos {n0} e {n1}.|⚠️ The PIN is on, but the phone may not return to Nobi when cartoons end. Do steps {n0} and {n1}.|⚠️ El PIN está activo, pero el teléfono puede no volver a Nobi cuando terminen los dibujos. Haz los pasos {n0} y {n1}.
+Falta o passo {n0}|Step {n0} is missing|Falta el paso {n0}
+✅ O PIN está ativo. Faça o passo {n0} para o botão de minimizar e o fim do desenho voltarem na hora para o Nobi.|✅ The PIN is on. Do step {n0} so the home button and the end of cartoons go back to Nobi right away.|✅ El PIN está activo. Haz el paso {n0} para que el botón de inicio y el fin de los dibujos vuelvan a Nobi al instante.
+Escolha "Nobi Kids" como tela inicial e volte.|Choose "Nobi Kids" as the home screen and come back.|Elige "Nobi Kids" como pantalla de inicio y vuelve.
+Ligue "Abrir janelas pop-up em segundo plano" e volte.|Turn on "Open pop-up windows in the background" and come back.|Activa "Abrir ventanas emergentes en segundo plano" y vuelve.
+O vídeo fecha na hora, o celular volta para o Nobi e o tempo de hoje zera. Se mudar de ideia, dê mais {n0} minutos.|The video closes right away, the phone goes back to Nobi and today's time is cleared. If you change your mind, give {n0} more minutes.|El video se cierra al instante, el teléfono vuelve a Nobi y el tiempo de hoy se pone en cero. Si cambian de idea, den {n0} minutos más.
+Acabar o desenho: fecha o vídeo, volta para o Nobi e zera o tempo de hoje.|End cartoons: closes the video, returns to Nobi and clears today's time.|Terminar los dibujos: cierra el video, vuelve a Nobi y pone en cero el tiempo de hoy.
+Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo {n0}, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo {n1}, o botão de minimizar volta na hora para o Nobi.|Every time Settings, an app store or the installer is opened, the phone asks for your PIN. With step {n0}, without time or permission the child can't use any other app, not even from the recent apps button. With step {n1}, the home button goes back to Nobi right away.|Cada vez que abren Ajustes, una tienda de apps o el instalador, el teléfono pide su PIN. Con el paso {n0}, sin tiempo o sin permiso el niño no usa ninguna otra app, ni con el botón de apps recientes. Con el paso {n1}, el botón de inicio vuelve a Nobi al instante.
+🚫 O desenho acabou por hoje!|🚫 Cartoons are over for today!|🚫 ¡Los dibujos se acabaron por hoy!
+O desenho acabou por hoje, {nome}! Vamos brincar de outra coisa?|Cartoons are over for today, {nome}! Shall we play something else?|¡Los dibujos se acabaron por hoy, {nome}! ¿Jugamos a otra cosa?
+Seu livrinho vale mais um pouquinho de desenho depois!|Your little book is worth a bit more cartoon time later!|¡Tu librito vale un poquito más de dibujos después!
+{nome}, o desenho de hoje já acabou! Vamos fazer outra coisa?|{nome}, today's cartoons are over! Shall we do something else?|{nome}, ¡los dibujos de hoy se acabaron! ¿Hacemos otra cosa?
+O desenho de hoje já acabou. Amanhã tem mais!|Today's cartoons are over. There's more tomorrow!|Los dibujos de hoy se acabaron. ¡Mañana hay más!
+Faça este passo no celular da criança.|Do this step on the child's phone.|Haga este paso en el teléfono del niño.
+Você está vendo o celular da criança de longe. Dá para ligar e desligar daqui. Para fazer um passo que falta, abra o Painel nele.|You're seeing the child's phone from afar. You can turn it on and off from here. To do a missing step, open the Panel on it.|Está viendo el teléfono del niño a distancia. Puede activar y desactivar desde aquí. Para hacer un paso que falta, abra el Panel en él.
+⚠️ A trava está ligada, mas parou no celular da criança. Desligue e ligue de novo.|⚠️ The lock is on, but it stopped on the child's phone. Turn it off and on again.|⚠️ El bloqueo está activado, pero se detuvo en el teléfono del niño. Desactívelo y vuelva a activarlo.
+Trava parada|Lock stopped|Bloqueo detenido
+Desligar a trava?|Turn the lock off?|¿Desactivar el bloqueo?
+A criança vai conseguir abrir as Configurações e as lojas sem o PIN.|The child will be able to open Settings and the stores without the PIN.|El niño podrá abrir Ajustes y las tiendas sin el PIN.
+🔐 Trava ligada.|🔐 Lock on.|🔐 Bloqueo activado.
+Trava desligada.|Lock off.|Bloqueo desactivado.
+Não consegui falar com o celular da criança. Abra o Nobi nele e tente de novo.|I couldn't reach the child's phone. Open Nobi on it and try again.|No pude comunicarme con el teléfono del niño. Abra Nobi en él e inténtelo de nuevo.
+Diga se é para ligar ou desligar.|Say whether to turn it on or off.|Indique si hay que activarlo o desactivarlo.
+Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.|Keep it always on. You can also turn it on and off from the parents' app.|Déjelo siempre activado. También puede activarlo y desactivarlo desde la app de padres.
+No celular da criança, faça os passos que estiverem com "Falta".|On the child's phone, do the steps marked "Missing".|En el teléfono del niño, haga los pasos marcados como "Falta".
+Precisa mexer no celular? Nele, toque em Liberar por {n0} minutos.|Need to use the phone? On it, tap Unlock for {n0} minutes.|¿Necesita usar el teléfono? En él, toque Liberar por {n0} minutos.
+A criança vai conseguir abrir as Configurações e as lojas sem o PIN, e usar outros apps mesmo sem tempo.|The child will be able to open Settings and the stores without the PIN, and use other apps even with no time left.|El niño podrá abrir Ajustes y las tiendas sin el PIN, y usar otras apps aunque no le quede tiempo.
+⚠️ Proteção do celular da criança incompleta|⚠️ The child's phone protection is incomplete|⚠️ La protección del teléfono del niño está incompleta
+Falta ativar no celular da criança:|Still to turn on, on the child's phone:|Falta activar en el teléfono del niño:
+Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.|Open Nobi on the child's phone → Parent Panel → Security to allow it.|Abra Nobi en el teléfono del niño → Panel de Padres → Seguridad para permitirlo.
+Acesso ao uso|Usage access|Acceso de uso
+Sobrepor apps|Display over apps|Mostrar sobre apps
+Acessibilidade|Accessibility|Accesibilidad
+Fechar aviso|Close notice|Cerrar aviso

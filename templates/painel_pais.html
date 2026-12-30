@@ -672,7 +672,7 @@
     .pp-folha-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.08rem; font-weight:900; color:#fff; }
     .pp-fechar { flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:#22314d; color:#fff; font-size:1.05rem; font-weight:900; cursor:pointer; }
   </style>
-  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.19.3" />
+  <link rel="stylesheet" href="/static/mobile/painel_app.css?v=6.20.0" />
 </head>
 <body>
   <!-- ENTRADA: só os pais, com o PIN -->
@@ -716,7 +716,8 @@
   <div id="banner-permissoes-pendentes" style="display:none; margin:8px 12px 0; padding:12px 14px; border-radius:14px; background:rgba(120,53,15,0.92); border:1.5px solid #f59e0b; color:#fef3c7; font-size:0.88rem; line-height:1.4; align-items:center; justify-content:space-between; gap:10px;">
     <div style="flex:1; min-width:0;">
       <b style="color:#fde68a;">⚠️ Proteção do celular da criança incompleta</b>
-      <div id="banner-permissoes-txt">Falta ativar Acessibilidade / Sobrepor / Uso no celular da criança para bloquear abas abertas e Configurações.</div>
+      <div id="banner-permissoes-txt"><span>Falta ativar no celular da criança:</span> <span id="banner-permissoes-lista"></span>
+        <div>Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.</div></div>
     </div>
     <button type="button" class="pp-fechar" onclick="window._bannerPermissoesDispensado=true; document.getElementById('banner-permissoes-pendentes').style.display='none'" aria-label="Fechar aviso" style="color:#fde68a;">✕</button>
   </div>
@@ -4723,13 +4724,14 @@
         if (data.trava_android && !window._bannerPermissoesDispensado) {
           const t = data.trava_android;
           const b = document.getElementById('banner-permissoes-pendentes');
-          const tx = document.getElementById('banner-permissoes-txt');
+          const lista = document.getElementById('banner-permissoes-lista');
           const faltam = [];
           if (t.uso === false) faltam.push('Acesso ao uso');
           if (t.sobrepor === false) faltam.push('Sobrepor apps');
           if (t.trava_recentes_conectada === false && t.trava_recentes === false) faltam.push('Acessibilidade');
           if (b && faltam.length > 0) {
-            if (tx) tx.textContent = 'Falta ativar no celular da criança: ' + faltam.join(', ') + '. Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.';
+            // Cada nome num pedaço só: assim o tradutor de tela reconhece
+            if (lista) lista.innerHTML = faltam.map(f => '<b>' + f + '</b>').join(', ');
             b.style.display = 'flex';
           } else if (b && faltam.length === 0) {
             b.style.display = 'none';
@@ -7043,6 +7045,6 @@
     iniciar(); // este script fica no fim da página: os cartões já existem
   })();
   </script>
-  <script src="/static/mobile/painel_app.js?v=6.19.3"></script>
+  <script src="/static/mobile/painel_app.js?v=6.20.0"></script>
 </body>
 </html>

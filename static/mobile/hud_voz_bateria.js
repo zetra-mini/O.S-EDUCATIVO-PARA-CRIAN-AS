@@ -700,7 +700,7 @@
         .trim();
 
       const cleanSpoken = spokenNorm
-        .replace(/^((?:ei|ok|ola|oi|robo|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(jarvis|lumi)[\s,:\-!]*/i, '')
+        .replace(/^((?:ei|ok|ola|oi|robo|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(nobi|jarvis|lumi)[\s,:\-!]*/i, '')
         .trim() || spokenNorm;
 
       let matchedLocal = false;

@@ -285,7 +285,11 @@ def preparar_python_do_apk() -> None:
     for pasta in ("templates", "static", "sounds"):
         if (RAIZ / pasta).is_dir():
             shutil.copytree(RAIZ / pasta, destino / pasta, ignore=ignorar)
-    ok("código Python, telas e sons copiados para o app")
+    # Política de privacidade e termos abrem sem internet (rotas /privacidade e /termos)
+    (destino / "docs").mkdir()
+    for doc in [*(RAIZ / "docs").glob("privacidade-*.md"), RAIZ / "docs" / "termos-de-uso.md"]:
+        shutil.copy2(doc, destino / "docs" / doc.name)
+    ok("código Python, telas, sons, privacidade e termos copiados para o app")
 
 
 def achar_sdk() -> Path | None:
