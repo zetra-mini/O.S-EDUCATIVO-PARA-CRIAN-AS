@@ -8,8 +8,8 @@ Este guia documenta a auditoria real dos manifests atuais (`v6.9.0`) e o passo a
 
 | App | Package (`applicationId`) | Categoria / Público | Monetização |
 |---|---|---|---|
-| **Nobi Kids (Criança)** | `br.com.lumikids.kids` | **Famílias (Designed for Families)** — 4+ anos | **100% Grátis**, sem anúncios, sem compras in-app |
-| **Nobi Pais (Responsáveis)** | `br.com.lumikids.pais` | **Pais / Produtividade** — 18+ (Adultos) | **Assinatura Pais PRO** (`R$ 24,90/mês` ou `R$ 179,00/ano`, 7 dias grátis) |
+| **Nobi Kids (Criança)** | `br.com.nobikids.app` | **Famílias (Designed for Families)** — 4+ anos | **100% Grátis**, sem anúncios, sem compras in-app |
+| **Nobi Pais (Responsáveis)** | `br.com.nobikids.pais` | **Pais / Produtividade** — 18+ (Adultos) | **Assinatura Pais PRO** (`R$ 24,90/mês` ou `R$ 179,00/ano`, 7 dias grátis) |
 
 > **Por que separar?** A política de Famílias do Google Play proíbe cobranças agressivas, anúncios comportamentais e coleta de dados no app infantil. Deixar o **Nobi Kids** 100% gratuito e sem tela de pagamento reduz drasticamente o risco de rejeição, enquanto o **Nobi Pais** gerencia a assinatura com total liberdade.
 
@@ -17,12 +17,12 @@ Este guia documenta a auditoria real dos manifests atuais (`v6.9.0`) e o passo a
 
 ## 2. Auditoria Real dos Manifests Atuais
 
-### A. `br.com.lumikids.pais` (`deploy/android_pais_app/app/src/main/AndroidManifest.xml`)
+### A. `br.com.nobikids.pais` (`deploy/android_pais_app/app/src/main/AndroidManifest.xml`)
 - **Status:** **Pronto para Play Store** (sem permissões restritas).
 - Permissões usadas: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `FOREGROUND_SERVICE_SPECIAL_USE` (já justificado com `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), `POST_NOTIFICATIONS`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`.
 - Assinatura `.aab` já configurada em `build.gradle` via `LUMI_PAIS_KEYSTORE`.
 
-### B. `br.com.lumikids.kids` (`deploy/android_app/app/src/main/AndroidManifest.xml`)
+### B. `br.com.nobikids.app` (`deploy/android_app/app/src/main/AndroidManifest.xml`)
 - **Status:** Funcional, mas contém **4 permissões sensíveis** que exigem declaração no formulário do Google Play Console antes da publicação:
   1. **`BIND_ACCESSIBILITY_SERVICE` (`LumiKioskAccessibilityService`)**
      - *Exigência do Google:* preencher a Declaração de API de Acessibilidade e enviar link de vídeo curto (YouTube não listado, 30–60s) mostrando os pais ativando a permissão conscientemente para controle parental (evitar saída acidental da criança pelo botão Recentes).

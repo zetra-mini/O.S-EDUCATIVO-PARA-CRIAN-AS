@@ -104,3 +104,14 @@ def test_privacidade_e_termos_vao_dentro_do_app_android():
     for arquivo in pagina_privacidade.ARQUIVOS.values():
         nome = Path(arquivo).name
         assert any(Path(nome).match(padrao) for padrao in copiados), f"{nome} fica de fora do APK"
+
+
+def test_documentos_citam_o_identificador_atual():
+    """O comando do modo dono do aparelho e a política de privacidade precisam citar o pacote que o app usa."""
+    atuais = {re.search(r"applicationId [\"']([^\"']+)", (RAIZ / "deploy" / app / "app" / "build.gradle")
+                        .read_text(encoding="utf-8")).group(1) for app in ("android_app", "android_pais_app")}
+    for doc in (RAIZ / "docs" / "privacidade-lumi-kids.md", RAIZ / "docs" / "privacidade-lumi-pais.md",
+                RAIZ / "docs" / "MODO_EMPRESARIAL_REDMI_NOTE_8_PRO.md", RAIZ / "README.md"):
+        texto = doc.read_text(encoding="utf-8")
+        citados = set(re.findall(r"br\.com\.(?:lumikids|nobikids)\.\w+", texto))
+        assert citados <= atuais, f"{doc.name}: {citados - atuais}"
