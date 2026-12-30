@@ -37,8 +37,16 @@ public class AssistentePermissoesActivity extends Activity {
     /** "Voltar" só adia: vale até o app ser fechado (um toque sem querer não esconde o aviso para sempre). */
     private static volatile boolean adiado = false;
 
-    /** O que o botão tocado vai fazer depois que os pais acertarem o PIN. */
-    private Runnable acaoAposPin;
+    private static final String KEY_ACAO_PENDENTE = "acao_apos_pin";
+    private static final int ACAO_NENHUMA = 0;
+    private static final int ACAO_USO = 1;
+    private static final int ACAO_SOBREPOR = 2;
+    private static final int ACAO_ACESSIBILIDADE = 3;
+    private static final int ACAO_MIDIA = 4;
+    private static final int ACAO_PULAR = 5;
+
+    /** O que o botão tocado vai fazer depois que os pais acertarem o PIN (salvo no Bundle se o Android recriar a tela). */
+    private int acaoPendente = ACAO_NENHUMA;
 
     private TextView tvResumo;
     private PassoUI uiUso;
@@ -80,6 +88,9 @@ public class AssistentePermissoesActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            acaoPendente = savedInstanceState.getInt(KEY_ACAO_PENDENTE, ACAO_NENHUMA);
+        }
         montarInterface();
         // Android 13+: o botão voltar não chama mais onBackPressed
         if (Build.VERSION.SDK_INT >= 33) {
@@ -89,17 +100,28 @@ public class AssistentePermissoesActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_ACAO_PENDENTE, acaoPendente);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         atualizarStatus();
-        Runnable acao = acaoAposPin;
-        acaoAposPin = null;
-        if (acao != null && AppLockMonitorService.isLiberadoPorPin()) acao.run();
+        int acao = acaoPendente;
+        acaoPendente = ACAO_NENHUMA;
+        if (acao != ACAO_NENHUMA && AppLockMonitorService.isLiberadoPorPin()) {
+            executarAcao(acao);
+        }
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_MIDIA) {
+            AppLockMonitorService.travarAgora();
+        }
         atualizarStatus();
     }
 
@@ -169,7 +191,7 @@ public class AssistentePermissoesActivity extends Activity {
                         "Tap below → find '" + app + "' in the list → turn it on → come back here.",
                         "Toque abajo → busque '" + app + "' en la lista → actívelo → vuelva aquí."),
                 t("⚙️ Abrir Acesso ao Uso", "⚙️ Open Usage access", "⚙️ Abrir Acceso de uso"),
-                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_USAGE_ACCESS_SETTINGS, false))
+                v -> comPin(ACAO_USO)
         );
 
         uiSobrepor = criarCardPasso(
@@ -182,7 +204,7 @@ public class AssistentePermissoesActivity extends Activity {
                         "Tap below → turn on 'Allow display over other apps' → come back here.",
                         "Toque abajo → active 'Mostrar sobre otras apps' → vuelva aquí."),
                 t("🪟 Abrir Sobrepor Apps", "🪟 Open display over apps", "🪟 Abrir mostrar encima"),
-                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true))
+                v -> comPin(ACAO_SOBREPOR)
         );
 
         uiAcess = criarCardPasso(
@@ -195,7 +217,7 @@ public class AssistentePermissoesActivity extends Activity {
                         "Tap below → open 'Downloaded apps' or 'Installed apps' → '" + servicoTrava + "' → turn it on → tap Allow.",
                         "Toque abajo → abra 'Apps descargadas' o 'Apps instaladas' → '" + servicoTrava + "' → actívelo → toque Permitir."),
                 t("🔒 Abrir Acessibilidade", "🔒 Open Accessibility", "🔒 Abrir Accesibilidad"),
-                v -> comPin(() -> abrirConfiguracao(Settings.ACTION_ACCESSIBILITY_SETTINGS, false))
+                v -> comPin(ACAO_ACESSIBILIDADE)
         );
 
         uiMidia = criarCardPasso(
@@ -207,7 +229,7 @@ public class AssistentePermissoesActivity extends Activity {
                 t("Toque abaixo e escolha 'Durante o uso do app'.", "Tap below and choose 'While using the app'.",
                         "Toque abajo y elija 'Mientras se usa la app'."),
                 t("🎤 Liberar Microfone e Câmera", "🎤 Allow microphone and camera", "🎤 Permitir micrófono y cámara"),
-                v -> comPin(this::solicitarMidia)
+                v -> comPin(ACAO_MIDIA)
         );
 
         btnConcluir = new Button(this);
@@ -238,7 +260,7 @@ public class AssistentePermissoesActivity extends Activity {
         lpPular.topMargin = Math.round(10 * d);
         btnPular.setLayoutParams(lpPular);
         btnPular.setPadding(pad, Math.round(12 * d), pad, Math.round(12 * d));
-        btnPular.setOnClickListener(v -> pularConfiguracao());
+        btnPular.setOnClickListener(v -> comPin(ACAO_PULAR));
         root.addView(btnPular);
 
         setContentView(scroll);
@@ -373,12 +395,29 @@ public class AssistentePermissoesActivity extends Activity {
     }
 
     /** Pede o PIN e só depois faz o que o botão pede. Cada toque pede de novo. */
-    private void comPin(Runnable acao) {
-        acaoAposPin = acao;
+    private void comPin(int acao) {
+        acaoPendente = acao;
         AppLockMonitorService.travarAgora();
         Intent i = new Intent(this, PinLockActivity.class);
-        i.putExtra(PinLockActivity.EXTRA_PACOTE, "com.android.settings");
+        String pacote = acao == ACAO_MIDIA ? "nobi:midia"
+                : (acao == ACAO_PULAR ? "nobi:assistente" : "com.android.settings");
+        i.putExtra(PinLockActivity.EXTRA_PACOTE, pacote);
+        i.putExtra(PinLockActivity.EXTRA_SO_FECHAR_AO_VOLTAR, true);
         startActivity(i);
+    }
+
+    private void executarAcao(int acao) {
+        if (acao == ACAO_USO) {
+            abrirConfiguracao(Settings.ACTION_USAGE_ACCESS_SETTINGS, false);
+        } else if (acao == ACAO_SOBREPOR) {
+            abrirConfiguracao(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true);
+        } else if (acao == ACAO_ACESSIBILIDADE) {
+            abrirConfiguracao(Settings.ACTION_ACCESSIBILITY_SETTINGS, false);
+        } else if (acao == ACAO_MIDIA) {
+            solicitarMidia();
+        } else if (acao == ACAO_PULAR) {
+            pularConfiguracao();
+        }
     }
 
     private void abrirConfiguracao(String acao, boolean comPacote) {
@@ -403,10 +442,13 @@ public class AssistentePermissoesActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 23) {
             VoltaAoLumi.abriuDeProposito();
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA}, REQ_MIDIA);
+        } else {
+            AppLockMonitorService.travarAgora();
         }
     }
 
     private void pularConfiguracao() {
+        AppLockMonitorService.travarAgora();
         try {
             getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
                     .edit()

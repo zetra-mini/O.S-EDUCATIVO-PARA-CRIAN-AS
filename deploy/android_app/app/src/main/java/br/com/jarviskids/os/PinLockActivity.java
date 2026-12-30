@@ -34,12 +34,15 @@ import java.nio.charset.StandardCharsets;
 public class PinLockActivity extends Activity {
 
     public static final String EXTRA_PACOTE = "pacote_bloqueado";
+    public static final String EXTRA_SO_FECHAR_AO_VOLTAR = "so_fechar_ao_voltar";
     private static volatile boolean visivel = false;
 
     private final StringBuilder pinDigitado = new StringBuilder();
+    private TextView subView;
     private TextView dotsView;
     private TextView statusView;
     private boolean validando = false;
+    private boolean soFecharAoVoltar = false;
 
     public static boolean isVisivel() {
         return visivel;
@@ -48,9 +51,6 @@ public class PinLockActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        String pkg = getIntent() != null ? getIntent().getStringExtra(EXTRA_PACOTE) : "";
-        String nomeApp = AppLockMonitorService.nomeAmigavelPacote(pkg);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -73,14 +73,12 @@ public class PinLockActivity extends Activity {
         titulo.setGravity(Gravity.CENTER);
         root.addView(titulo);
 
-        TextView sub = new TextView(this);
-        sub.setText(nomeApp + "\n" + Idioma.t(this, "Digite o PIN dos pais. Saiu daqui, pede de novo.",
-                "Enter the parents' PIN. Leave and it asks again.", "Escribe el PIN de los padres. Al salir, lo pide otra vez."));
-        sub.setTextColor(Color.parseColor("#94A3B8"));
-        sub.setTextSize(14);
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(6), 0, dp(16));
-        root.addView(sub);
+        subView = new TextView(this);
+        subView.setTextColor(Color.parseColor("#94A3B8"));
+        subView.setTextSize(14);
+        subView.setGravity(Gravity.CENTER);
+        subView.setPadding(0, dp(6), 0, dp(16));
+        root.addView(subView);
 
         dotsView = new TextView(this);
         dotsView.setText("— — — —");
@@ -98,6 +96,8 @@ public class PinLockActivity extends Activity {
         statusView.setGravity(Gravity.CENTER);
         statusView.setMinHeight(dp(24));
         root.addView(statusView);
+
+        aplicarIntent(getIntent());
 
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(3);
@@ -281,7 +281,32 @@ public class PinLockActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        aplicarIntent(intent);
+    }
+
+    private void aplicarIntent(Intent intent) {
+        String pkg = intent != null ? intent.getStringExtra(EXTRA_PACOTE) : "";
+        soFecharAoVoltar = intent != null && intent.getBooleanExtra(EXTRA_SO_FECHAR_AO_VOLTAR, false);
+        String nomeApp = AppLockMonitorService.nomeAmigavelPacote(pkg);
+        if (subView != null) {
+            subView.setText(nomeApp + "\n" + Idioma.t(this, "Digite o PIN dos pais. Saiu daqui, pede de novo.",
+                    "Enter the parents' PIN. Leave and it asks again.", "Escribe el PIN de los padres. Al salir, lo pide otra vez."));
+        }
+        validando = false;
+        pinDigitado.setLength(0);
+        if (dotsView != null) atualizarPontos();
+        if (statusView != null) statusView.setText("");
+    }
+
     private void voltarParaJarvis() {
+        if (soFecharAoVoltar) {
+            finish();
+            return;
+        }
         try {
             Intent i = new Intent(this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);

@@ -11,6 +11,7 @@ import re
 from typing import List, Dict, Any, Optional
 from banco_dados import db
 from livros_colecoes import IDS_COLECOES, ilustrar_licoes, livros_das_colecoes
+from registro_falhas import falha_ignorada
 
 
 # ==============================================================================
@@ -716,7 +717,7 @@ class DynamicLibraryManager:
                     "colecao": "licoes"
                 })
             except Exception:
-                pass
+                falha_ignorada()
 
         ocultas = {c for c in (colecoes_ocultas or []) if c in IDS_COLECOES}
         if ocultas:

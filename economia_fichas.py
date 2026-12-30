@@ -7,6 +7,7 @@ import re
 import secrets
 from typing import Any, Dict, Generator, List, Optional
 from banco_dados import db
+from registro_falhas import falha_ignorada
 
 
 class TokenEconomyManager:
@@ -46,7 +47,7 @@ class TokenEconomyManager:
             if row and int(row.get("total", 0)) >= limite_diario:
                 return False
         except Exception:
-            pass
+            falha_ignorada()
         return True
 
     def creditar_fichas(self, quantidade: int, motivo: str, categoria: str = "ROTINA") -> Dict[str, Any]:

@@ -1218,6 +1218,8 @@
   "Acesso ao uso": "Acceso de uso",
   "Sobrepor apps": "Mostrar sobre apps",
   "Acessibilidade": "Accesibilidad",
-  "Fechar aviso": "Cerrar aviso"
+  "Fechar aviso": "Cerrar aviso",
+  "Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).": "Los datos actuales de este aparato se cambiarán por los del archivo (se guarda una copia).",
+  "Recados que não vêm: {n0}. O que foi dito neles fica só no aparelho antigo.": "Mensajes que no vienen: {n0}. Lo que se dijo en ellos queda solo en el aparato anterior."
  }
 }

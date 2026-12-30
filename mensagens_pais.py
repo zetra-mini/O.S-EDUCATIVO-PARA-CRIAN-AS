@@ -15,6 +15,7 @@ import shutil
 import subprocess
 from typing import Any, Dict, List, Optional
 from banco_dados import db
+from registro_falhas import falha_ignorada
 from seguranca_aes import criptografar_texto_aes256, descriptografar_texto_aes256
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +64,7 @@ def otimizar_video_480p(filepath: str) -> str:
             try:
                 os.remove(filepath)
             except Exception:
-                pass
+                falha_ignorada()
             return output_path
     except Exception as e:
         print(f"Aviso: Otimização FFmpeg não aplicada (usando arquivo original): {e}")

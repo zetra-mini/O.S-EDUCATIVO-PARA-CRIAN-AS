@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 from typing import Callable, Optional
+from registro_falhas import falha_ignorada
 
 # Estado global de eventos de Wake
 _on_wake_callback: Optional[Callable] = None
@@ -45,7 +46,7 @@ def disparar_wake(origem: str = "manual") -> dict:
         try:
             _on_wake_callback(evt)
         except Exception:
-            pass
+            falha_ignorada()
     return evt
 
 
@@ -93,7 +94,7 @@ def iniciar_escuta_segura(access_key: str = "") -> bool:
                     if idx >= 0:
                         disparar_wake(origem="porcupine")
             except Exception:
-                pass
+                falha_ignorada()
             finally:
                 audio_stream.close()
                 pa.terminate()
@@ -124,7 +125,7 @@ for _d in [SOUNDS_CACHE_DIR, STATIC_CACHE_DIR]:
     try:
         os.makedirs(_d, exist_ok=True)
     except Exception:
-        pass
+        falha_ignorada()
 
 
 def obter_audio_tts_em_cache(texto: str, profile_key: str = "jarvis_antonio") -> Optional[tuple]:
@@ -155,6 +156,6 @@ def obter_audio_tts_em_cache(texto: str, profile_key: str = "jarvis_antonio") ->
                     if conteudo:
                         return conteudo, "audio/mpeg"
                 except Exception:
-                    pass
+                    falha_ignorada()
     return None
 

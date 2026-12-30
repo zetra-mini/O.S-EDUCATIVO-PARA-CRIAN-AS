@@ -4032,13 +4032,14 @@
         if (!r1.ok || !d1.ok) throw new Error(d1.erro || 'erro');
         const rs = d1.resumo || {};
         const quando = rs.criado_em ? new Date(rs.criado_em).toLocaleString('pt-BR') : 'data desconhecida';
+        const _t = s => (window.LumiIdioma ? LumiIdioma.t(s) : s);
         const ok = await perguntarPais({
-          titulo: 'Trazer este backup?',
+          titulo: _t('Trazer este backup?'),
           texto: `Backup de ${quando}${rs.nome_crianca ? ' (' + rs.nome_crianca + ')' : ''}.\n` +
             `${rs.missoes || 0} missões · ${rs.premios_loja || 0} prêmios na loja · ${rs.livros_criados || 0} histórias criadas.\n\n` +
-            'Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).' +
-            (rs.recados_sem_conteudo ? `\n\nRecados que não vêm: ${rs.recados_sem_conteudo}. O que foi dito neles fica só no aparelho antigo.` : ''),
-          sim: 'Trazer', perigo: true
+            _t('Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).') +
+            (rs.recados_sem_conteudo ? '\n\n' + _t(`Recados que não vêm: ${rs.recados_sem_conteudo}. O que foi dito neles fica só no aparelho antigo.`) : ''),
+          sim: _t('Trazer'), perigo: true
         });
         if (!ok) { _statusBackup('Importação cancelada.'); return; }
         const r2 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup, confirmar: true }) });

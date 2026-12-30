@@ -2910,9 +2910,10 @@ def api_admin_backup_importar(request: Request):
     if erro:
         return json_response({"ok": False, "erro": erro}, status_code=400)
     # Recados cujo conteúdo ficou no outro aparelho não entram (chegariam vazios na tela da criança)
-    recados = backup["tabelas"].get("mensagens_familia") or {}
-    linhas = recados.get("linhas") or []
-    abrem = [linha for linha in linhas if familia.recado_ainda_abre(linha)]
+    tabelas = backup["tabelas"]
+    recados = tabelas.get("mensagens_familia") if isinstance(tabelas.get("mensagens_familia"), dict) else {}
+    linhas = recados.get("linhas") if isinstance(recados.get("linhas"), list) else []
+    abrem = [limpo for linha in linhas for limpo in (familia.preparar_recado_backup(linha),) if limpo is not None]
     if not data.get("confirmar"):
         # 1º passo: mostra aos pais o que tem no arquivo antes de trocar os dados
         resumo = backup_dados.resumo(backup)
@@ -2971,9 +2972,10 @@ def api_admin_apagar_tudo(request: Request):
     from jarvis_brain import DEFAULT_CONFIG as _DEF_CFG, CONFIG_PATH as _CFG_PATH
     res = backup_dados.apagar_tudo(
         db.db_path,
-        pastas_extras=[mensagens_pais.UPLOADS_DIR],
-        arquivos_extras=[_gtm.USAGE_PATH],
+        pastas_extras=[mensagens_pais.UPLOADS_DIR, familia.midia_dir],
+        arquivos_extras=[_gtm.USAGE_PATH, familia.config_path],
     )
+    familia.limpar_estado()
     brain.config.clear()
     brain.config.update(dict(_DEF_CFG))
     try:

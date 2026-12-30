@@ -549,7 +549,7 @@ public class CinemaService extends Service {
 
     private String textoRestante() {
         int min = (restante + 59) / 60;
-        if (min <= 1) return "Falta 1 minutinho";
+        if (min <= 1) return Idioma.t(this, "Falta 1 minutinho", "1 minute left", "Falta 1 minutito");
         return Idioma.t(this, "Faltam " + min + " minutos", min + " minutes left", "Quedan " + min + " minutos");
     }
 

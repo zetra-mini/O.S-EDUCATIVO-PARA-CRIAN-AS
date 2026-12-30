@@ -594,7 +594,9 @@ html.kid-app .pou-top-bar .btn-parents { min-width: 48px !important; min-height:
 
 /* Celular deitado */
 @media (orientation: landscape) and (max-height: 520px) {
-  html.kid-app { --kid-tab-h: 64px; }
+  html.kid-app { --kid-tab-h: 72px; }
+  html.kid-app #kid-tabbar { padding-top: 4px; padding-bottom: calc(4px + var(--kid-safe-b)); }
+  html.kid-app #kid-tabbar .kid-tab { min-height: 60px !important; }
   html.kid-app #pou-room-stage { flex-direction: row !important; justify-content: center !important; }
   /* 2 x 2 ao lado do Jarvis: cabe até em celular pequeno deitado (320px de altura) */
   html.kid-app #kid-care { display: grid; grid-template-columns: repeat(2, 52px); gap: 10px; align-content: center; }

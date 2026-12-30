@@ -128,7 +128,11 @@ def verificar_js() -> bool:
     if not node:
         aviso("Node.js não instalado: pulando (instale para conferir os .js)")
         return True
-    arquivos = sorted((RAIZ / "static" / "mobile").glob("*.js")) + sorted((RAIZ / "static" / "js").glob("*.js")) + [RAIZ / "static" / "sw.js"]
+    arquivos = (
+        sorted((RAIZ / "static" / "mobile").rglob("*.js"))
+        + sorted((RAIZ / "static" / "js").rglob("*.js"))
+        + [RAIZ / "static" / "sw.js"]
+    )
     if (RAIZ / "static" / "pais-sw.js").exists():
         arquivos.append(RAIZ / "static" / "pais-sw.js")
     falhas = 0
@@ -138,9 +142,37 @@ def verificar_js() -> bool:
             falhas += 1
             linha = next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr.strip()[:200])
             erro(f"{arq.relative_to(RAIZ)}: {linha}")
+    import tempfile
+    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html")
+    for nome in templates_js:
+        arq_tpl = RAIZ / "templates" / nome
+        if not arq_tpl.exists():
+            continue
+        conteudo = arq_tpl.read_text(encoding="utf-8")
+        blocos = [
+            m.group(1)
+            for m in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", conteudo, re.S)
+            if m.group(1).strip()
+        ]
+        if not blocos:
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tmp:
+            tmp.write("\n;\n".join(blocos))
+            tmp_path = tmp.name
+        try:
+            r = subprocess.run([node, "--check", tmp_path], capture_output=True, text=True)
+            if r.returncode != 0:
+                falhas += 1
+                linha = next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr.strip()[:200])
+                erro(f"templates/{nome} (<script> inline): {linha}")
+        finally:
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
     if falhas:
         return False
-    ok(f"{len(arquivos)} arquivos sem erro")
+    ok(f"{len(arquivos)} arquivos .js e {len(templates_js)} templates sem erro")
     return True
 
 

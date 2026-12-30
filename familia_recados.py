@@ -29,6 +29,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from banco_dados import db
 from config_nuvem import _http_json  # mesmo cliente HTTPS do domínio próprio (certificados e tempo limite)
+from registro_falhas import falha_ignorada
 from seguranca_aes import criptografar_texto_aes256, descriptografar_texto_aes256
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -162,8 +163,19 @@ class FamiliaDeLonge:
         try:
             os.chmod(tmp, 0o600)
         except Exception:
-            pass
+            falha_ignorada()
         os.replace(tmp, self.config_path)
+
+    def limpar_estado(self) -> None:
+        """Zera caches e chamada em memória após apagar todos os dados."""
+        with self._lock:
+            self._encerrar_chamada_atual("apagar_tudo")
+            self._chamada = None
+            self._rele_cache.clear()
+            self._rele_erro = ""
+            self._rele_falhou_em = 0.0
+            self._tentativas.clear()
+            self._tentativas_total.clear()
 
     def chave_atual(self) -> str:
         cifrada = self._ler_config().get("chave_cript", "")
@@ -233,24 +245,44 @@ class FamiliaDeLonge:
             self._salvar_config(cfg)
 
     # ------------------------------------------------------------------ recados de um backup
+    def midia_local_existe(self, midia: str) -> Optional[bool]:
+        """None sem mídia, True/False para arquivo local (/familia/midia/ ou /static/uploads_recados/)."""
+        if not midia:
+            return None
+        from mensagens_pais import UPLOADS_DIR
+
+        for prefixo, pasta in ((URL_MIDIA, self.midia_dir), ("/static/uploads_recados/", UPLOADS_DIR)):
+            if midia.startswith(prefixo):
+                return os.path.isfile(os.path.join(pasta, os.path.basename(midia)))
+        return True
+
     def recado_ainda_abre(self, linha: Dict[str, Any]) -> bool:
         """False quando não sobrou nada do recado que este aparelho consiga abrir.
 
         O texto é cifrado com uma chave que fica só no aparelho de origem, e fotos, áudios e vídeos
         não vão no arquivo. Linha sem texto nem arquivo (só um registro) continua valendo.
         """
-        from mensagens_pais import UPLOADS_DIR
-
+        if not isinstance(linha, dict):
+            return False
         texto = linha.get("conteudo_texto") or ""
         midia = linha.get("caminho_midia") or ""
         if not texto and not midia:
             return True
         if texto and descriptografar_texto_aes256(texto, aad=AAD_TEXTO):
             return True
-        for prefixo, pasta in ((URL_MIDIA, self.midia_dir), ("/static/uploads_recados/", UPLOADS_DIR)):
-            if midia.startswith(prefixo):
-                return os.path.isfile(os.path.join(pasta, os.path.basename(midia)))
-        return bool(midia)
+        return bool(self.midia_local_existe(midia))
+
+    def preparar_recado_backup(self, linha: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Devolve a linha pronta para importar, ou None se não sobrou nada legível/reproduzível."""
+        if not self.recado_ainda_abre(linha):
+            return None
+        copia = dict(linha)
+        midia = copia.get("caminho_midia") or ""
+        if midia and self.midia_local_existe(midia) is False:
+            copia["caminho_midia"] = ""
+            if copia.get("tipo") in ("foto", "video", "audio") and (copia.get("conteudo_texto") or ""):
+                copia["tipo"] = "texto"
+        return copia
 
     # ------------------------------------------------------------------ parentes
     def _limite_tentativas(self, ip: str) -> bool:
@@ -308,7 +340,7 @@ class FamiliaDeLonge:
         try:
             self.db.executar_escrita("UPDATE familia_parentes SET ultimo_acesso = CURRENT_TIMESTAMP WHERE id = ?;", (parente_id,))
         except Exception:
-            pass
+            falha_ignorada()
 
     def _montar_perfil(self, linha: Dict[str, Any]) -> Dict[str, Any]:
         rotulo, emoji = rotulo_parentesco(linha.get("parentesco"))
@@ -533,7 +565,7 @@ class FamiliaDeLonge:
                 self._apagar_arquivo(m.get("caminho_midia") or "")
                 self.db.executar_escrita("DELETE FROM mensagens_familia WHERE id = ?;", (m["id"],))
         except Exception:
-            pass
+            falha_ignorada()
 
     # ------------------------------------------------------------------ chamadas
     def _evento(self, tipo: str, titulo: str, mensagem: str) -> None:
@@ -541,7 +573,7 @@ class FamiliaDeLonge:
             try:
                 self.ao_registrar_evento(tipo, titulo, mensagem)
             except Exception:
-                pass
+                falha_ignorada()
 
     def _encerrar(self, c: Dict[str, Any], motivo: str) -> None:
         if c["estado"] == "encerrada":
@@ -601,7 +633,7 @@ class FamiliaDeLonge:
             try:
                 self.ao_tocar(c)
             except Exception:
-                pass
+                falha_ignorada()
         return {"ok": True, "id": c["id"]}
 
     def estado_para_parente(self, parente_id: int, chamada_id: str) -> Dict[str, Any]:

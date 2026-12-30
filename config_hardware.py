@@ -84,7 +84,7 @@ class HardwareManager:
                             "bars": "▂▄▆█",
                         }
             except Exception:
-                pass
+                falha_ignorada()
             return {"conectado": False, "ssid": None, "ip": ip_atual}
 
         # 2. LINUX (antiX / Debian: iwgetid, nmcli ou /proc/net/wireless)
@@ -99,7 +99,7 @@ class HardwareManager:
                 if out_iw:
                     conectada_ssid = out_iw
             except Exception:
-                pass
+                falha_ignorada()
 
         # Tentativa 2: nmcli ativo
         if not conectada_ssid and shutil.which("nmcli"):
@@ -113,7 +113,7 @@ class HardwareManager:
                         conectada_ssid = l.split(":", 1)[1].strip()
                         break
             except Exception:
-                pass
+                falha_ignorada()
 
         # Tentativa 3: nmcli dev wifi list (procura por '*')
         if not conectada_ssid and shutil.which("nmcli"):
@@ -130,7 +130,7 @@ class HardwareManager:
                         seguranca = parts[3].strip() or "Aberta"
                         break
             except Exception:
-                pass
+                falha_ignorada()
 
         if conectada_ssid:
             return {
@@ -201,7 +201,7 @@ class HardwareManager:
                         "conectado": is_con,
                     })
             except Exception:
-                pass
+                falha_ignorada()
 
             # Garante que a rede conectada esteja sempre incluída e em 1º lugar
             if ssid_conectado:
@@ -258,7 +258,7 @@ class HardwareManager:
                             "conectado": in_use,
                         })
             except Exception:
-                pass
+                falha_ignorada()
 
         # 2. Fallback com iwlist se nmcli não estiver disponível ou falhar
         if not redes and shutil.which("iwlist"):
@@ -284,7 +284,7 @@ class HardwareManager:
                                 "conectado": is_con,
                             })
             except Exception:
-                pass
+                falha_ignorada()
 
         # Garante que a rede conectada esteja sempre presente e no topo
         if ssid_conectado:
@@ -394,7 +394,7 @@ class HardwareManager:
                 self._display_cache = m.group(1)
                 return self._display_cache
         except Exception:
-            pass
+            falha_ignorada()
         return "LVDS-1"
 
     # -- Celular (Android): o brilho vale no aparelho inteiro. A regra toda mora em BrilhoTela.java. --

@@ -126,14 +126,15 @@ if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
         # 1. Compila recursos (res/xml, layout, values) e linka AndroidManifest + assets
         echo "Compilando recursos e gerando pacote base com aapt2..."
         "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res.zip
+        sed 's/<manifest /<manifest package="br.com.jarviskids.os" /' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
         "$BUILD_TOOLS/aapt2" link \
             -I "$PLATFORM/android.jar" \
-            --manifest app/src/main/AndroidManifest.xml \
+            --manifest build/AndroidManifest.xml \
             --auto-add-overlay \
             -A app/src/main/assets \
             -o build/base.apk \
-            --min-sdk-version 21 \
-            --target-sdk-version 34 \
+            --min-sdk-version 24 \
+            --target-sdk-version 36 \
             --version-code 280 \
             --version-name "${VERSION}" \
             build/res.zip

@@ -82,8 +82,13 @@ def test_apps_android_nao_falam_o_nome_antigo():
 def test_assistente_de_permissoes_so_abre_o_android_com_o_pin():
     fonte = (JAVA / "AssistentePermissoesActivity.java").read_text(encoding="utf-8")
     assert "liberarTemporariamente(" not in fonte, "liberar sem PIN deixa a criança nas Configurações"
-    botoes = [l.strip() for l in fonte.splitlines() if l.strip().startswith("v ->")]
-    assert len(botoes) == 4 and all(l.startswith("v -> comPin(") for l in botoes), botoes
+    assert "onSaveInstanceState(" in fonte and "KEY_ACAO_PENDENTE" in fonte
+    acoes = re.findall(r"v -> [^\n;)]+", fonte)
+    com_pin = [a for a in acoes if a.startswith("v -> comPin(")]
+    outros = [a for a in acoes if not a.startswith("v -> comPin(")]
+    assert len(com_pin) == 5 and outros == ["v -> concluir("], acoes
+    pin_fonte = (JAVA / "PinLockActivity.java").read_text(encoding="utf-8")
+    assert "EXTRA_SO_FECHAR_AO_VOLTAR" in pin_fonte and "onNewIntent(" in pin_fonte
 
 
 def test_jogo_das_letras_acompanha_o_nome():
@@ -132,4 +137,65 @@ def test_backup_de_outro_aparelho_nao_cria_recados_vazios(tmp_path):
     assert not abre({"conteudo_texto": "", "caminho_midia": "/familia/midia/sumiu.m4a"})
     assert abre({"conteudo_texto": "", "caminho_midia": "/familia/midia/tem.m4a"})
     assert abre({"conteudo_texto": "", "caminho_midia": ""})
+    limpo = familia.preparar_recado_backup({"tipo": "audio", "conteudo_texto": daqui, "caminho_midia": "/familia/midia/sumiu.m4a"})
+    assert limpo == {"tipo": "texto", "conteudo_texto": daqui, "caminho_midia": ""}
     assert "e o PIN num arquivo" not in (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+
+
+def test_rota_importar_backup_filtra_recados_sem_conteudo(tmp_path, monkeypatch, app_android):
+    import backup_dados
+    import banco_dados
+    import familia_recados
+    from seguranca_aes import criptografar_texto_aes256
+
+    db_temp = banco_dados.DatabaseManager(str(tmp_path / "teste.db"))
+    fam_temp = familia_recados.FamiliaDeLonge(database=db_temp, config_path=str(tmp_path / "f.json"), midia_dir=str(tmp_path))
+    monkeypatch.setattr(rs, "db", db_temp)
+    monkeypatch.setattr(rs, "familia", fam_temp)
+    monkeypatch.setattr(rs.brain, "save_config", lambda: None)
+
+    daqui = criptografar_texto_aes256("oi", aad=familia_recados.AAD_TEXTO)
+    de_outro = criptografar_texto_aes256("segredo", aad=familia_recados.AAD_TEXTO, key=b"k" * 32)
+    backup = backup_dados.exportar(db_temp.db_path, dict(rs.brain.config), "6.20.0")
+    backup["tabelas"]["mensagens_familia"]["linhas"] = [
+        {"id": 1, "remetente": "Vovó", "tipo": "texto", "conteudo_texto": de_outro, "caminho_midia": "", "status": "ENVIADA"},
+        {"id": 2, "remetente": "Papai", "tipo": "audio", "conteudo_texto": daqui, "caminho_midia": "/familia/midia/sumiu.m4a", "status": "ENVIADA"},
+    ]
+
+    r1 = _post("/api/admin/backup/importar", {"backup": backup}, app_android)
+    assert r1.status_code == 200 and r1.json["resumo"]["recados_sem_conteudo"] == 1
+
+    r2 = _post("/api/admin/backup/importar", {"backup": backup, "confirmar": True}, app_android)
+    assert r2.status_code == 200 and r2.json["ok"] is True
+    linhas = db_temp.consultar_todos("SELECT id, tipo, caminho_midia FROM mensagens_familia")
+    assert linhas == [{"id": 2, "tipo": "texto", "caminho_midia": ""}]
+
+
+def test_apagar_tudo_remove_midia_e_config_da_familia(tmp_path, monkeypatch, app_android):
+    import banco_dados
+    import familia_recados
+
+    db_temp = banco_dados.DatabaseManager(str(tmp_path / "teste.db"))
+    midia_dir = tmp_path / "familia_midia"
+    midia_dir.mkdir()
+    (midia_dir / "foto.jpg").write_bytes(b"jpg")
+    cfg_fam = tmp_path / "familia.json"
+    cfg_fam.write_text('{"recados_liberados": true}', encoding="utf-8")
+
+    fam_temp = familia_recados.FamiliaDeLonge(database=db_temp, config_path=str(cfg_fam), midia_dir=str(midia_dir))
+    monkeypatch.setattr(rs, "db", db_temp)
+    monkeypatch.setattr(rs, "familia", fam_temp)
+    monkeypatch.setattr(rs.brain, "save_config", lambda: None)
+
+    r = _post("/api/admin/apagar_tudo", {"confirmar": "APAGAR"}, app_android)
+    assert r.status_code == 200 and r.json["ok"] is True
+    assert not midia_dir.exists() and not cfg_fam.exists()
+
+
+def test_webview_desabilita_universal_file_access_e_valida_urls():
+    main_java = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+    assert "setAllowUniversalAccessFromFileURLs(false)" in main_java
+    assert "setAllowFileAccessFromFileURLs(false)" in main_java
+    assert "ehUrlInternaPermitida(" in main_java
+    cinema_java = (JAVA / "CinemaService.java").read_text(encoding="utf-8")
+    assert 'Idioma.t(this, "Falta 1 minutinho"' in cinema_java

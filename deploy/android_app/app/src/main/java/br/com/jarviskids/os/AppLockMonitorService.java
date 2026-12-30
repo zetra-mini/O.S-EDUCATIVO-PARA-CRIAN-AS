@@ -148,7 +148,7 @@ public class AppLockMonitorService extends Service {
     // Liberação dada pela tela do PIN: vale só enquanto os pais estiverem nas Configurações/loja
     private static volatile boolean liberadoPorPin = false;
     private static volatile boolean viuAreaProtegidaAposPin = false;
-    private static final long CARENCIA_PIN_MS = 2000L;
+    private static final long CARENCIA_PIN_MS = 4000L;
     // Tempo para os pais chegarem às Configurações na liberação por minutos (Painel ou link para fora)
     private static final long CARENCIA_LIBERACAO_MS = 4000L;
     // "Pausar Modo Empresarial" no menu dos pais: vale até voltarem para o Lumi ou apagarem a tela
@@ -814,6 +814,8 @@ public class AppLockMonitorService extends Service {
 
     public static String nomeAmigavelPacote(String pacote) {
         if (pacote == null) return "Área protegida";
+        if ("nobi:midia".equals(pacote)) return "Microfone e Câmera";
+        if ("nobi:assistente".equals(pacote)) return "Configuração inicial";
         if (pacote.contains("settings")) return "Configurações do aparelho";
         if (pacote.contains("apkpure")) return "APKPure (Loja de Apps)";
         if (pacote.contains("vending")) return "Play Store";

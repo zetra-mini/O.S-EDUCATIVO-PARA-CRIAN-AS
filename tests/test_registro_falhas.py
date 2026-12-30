@@ -46,7 +46,12 @@ def test_logger_warning_vai_para_o_historico(monkeypatch):
 
 def test_nao_sobrou_except_silencioso_nos_modulos_principais():
     raiz = pathlib.Path(__file__).resolve().parents[1]
-    for nome in ("run_server.py", "gestao_tempo_midia.py", "banco_dados.py", "eventos_pais.py", "jarvis_brain.py"):
+    modulos = (
+        "run_server.py", "gestao_tempo_midia.py", "banco_dados.py", "eventos_pais.py",
+        "jarvis_brain.py", "biblioteca_livros.py", "clima_estacoes.py", "config_hardware.py",
+        "economia_fichas.py", "escuta_jarvis.py", "familia_recados.py", "mensagens_pais.py",
+    )
+    for nome in modulos:
         linhas = (raiz / nome).read_text(encoding="utf-8").split("\n")
         for i in range(len(linhas) - 1):
             if re.match(r"\s*except Exception( as \w+)?:\s*$", linhas[i]):

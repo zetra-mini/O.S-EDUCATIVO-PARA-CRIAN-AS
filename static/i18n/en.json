@@ -1218,6 +1218,8 @@
   "Acesso ao uso": "Usage access",
   "Sobrepor apps": "Display over apps",
   "Acessibilidade": "Accessibility",
-  "Fechar aviso": "Close notice"
+  "Fechar aviso": "Close notice",
+  "Os dados atuais deste aparelho serão trocados pelos do arquivo (uma cópia deles fica guardada).": "Current data on this device will be replaced by the file (a backup copy is saved).",
+  "Recados que não vêm: {n0}. O que foi dito neles fica só no aparelho antigo.": "Messages not included: {n0}. What was said in them stays only on the old device."
  }
 }

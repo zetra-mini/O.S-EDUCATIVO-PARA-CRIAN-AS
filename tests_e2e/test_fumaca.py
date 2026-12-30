@@ -657,3 +657,67 @@ def test_19_painel_de_longe_mostra_os_passos_da_crianca(servidor, navegador, app
     pg.wait_for_selector("text=parou no celular da criança >> visible=true", timeout=8000)  # não subiu: aí avisa
     assert erros == [], erros[:5]
     pg.close()
+
+
+def test_20_ux_mobile_4_anos_sem_overflow_e_alvos_grandes(servidor, navegador):
+    """Em 360x800 (retrato) e 800x360 (paisagem), sem rolagem lateral e botões principais >= 60px."""
+    for w, h in ((360, 800), (800, 360)):
+        pg = _pagina(navegador, servidor + "/", largura=w, altura=h)
+        medidas = pg.evaluate("""() => {
+            const overflow = document.documentElement.scrollWidth > window.innerWidth;
+            const alvos = [...document.querySelectorAll('.kid-cat, .pou-bottom-btn, #pou-mascot')].filter(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && (r.width < 60 || r.height < 60);
+            }).map(el => el.id || el.className);
+            return { overflow, alvos, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+        }""")
+        assert not medidas["overflow"], f"overflow em {w}x{h}: {medidas}"
+        assert medidas["alvos"] == [], f"botões pequenos em {w}x{h}: {medidas['alvos']}"
+        assert pg.erros == [], pg.erros[:5]
+        pg.close()
+
+
+def test_21_familia_pagina_parente_entra_e_manda_recado(servidor, navegador):
+    """Fluxo real da página /familia: parente entra com a chave, envia recado e aparece para a criança."""
+    _api(servidor, "/api/admin/familia/recados", {"ligados": True})
+    chave = _api(servidor, "/api/admin/familia/chave", {})["chave"]
+    ctx = navegador.new_context(viewport={"width": 412, "height": 860})
+    pg = ctx.new_page()
+    erros = []
+    pg.on("pageerror", lambda e: erros.append(str(e)))
+    pg.goto(servidor + "/familia")
+    pg.wait_for_selector("#tela-entrar:not(.escondido)", timeout=8000)
+    pg.fill("#chave", chave)
+    pg.fill("#nome", "Maria")
+    pg.click("#parentescos button:has-text('Vovó')")
+    pg.click("#btn-entrar")
+    pg.wait_for_selector("#tela-principal:not(.escondido)", timeout=8000)
+    pg.fill("#texto", "Oi querido, beijo da vovó!")
+    pg.click("#btn-enviar-texto")
+    pg.wait_for_selector("text=Oi querido, beijo da vovó!", timeout=8000)
+    assert erros == [], erros[:5]
+    ctx.close()
+    _api(servidor, "/api/admin/familia/recados", {"ligados": False})
+
+
+def test_22_backup_exportar_e_importar_pelo_painel(servidor, navegador):
+    """No Painel dos Pais: exportar backup gera JSON válido e importar pede confirmação e conclui sem erro."""
+    pg = _pagina(navegador, servidor + "/pais", largura=1280, altura=900)
+    _entrar_painel(pg)
+    pg.evaluate("switchAdminTab('hardware')")
+    pg.wait_for_selector("#adm-backup-card", state="visible", timeout=8000)
+    if not pg.is_visible("#adm-backup-card button:has-text('Exportar dados')"):
+        pg.click("#adm-backup-card .pp-cab")
+        pg.wait_for_selector("#adm-backup-card button:has-text('Exportar dados')", state="visible", timeout=8000)
+    with pg.expect_download() as dl_info:
+        pg.click("#adm-backup-card button:has-text('Exportar dados')")
+    dl = dl_info.value
+    caminho_json = dl.path()
+    dados = json.loads(Path(caminho_json).read_text(encoding="utf-8"))
+    assert dados.get("formato") == "lumi-backup"
+    pg.set_input_files("#adm-backup-arquivo", str(caminho_json))
+    pg.wait_for_selector(".pp-folha button:has-text('Trazer')", timeout=8000)
+    pg.click(".pp-folha button:has-text('Trazer')")
+    pg.wait_for_selector("#adm-backup-status:has-text('Dados importados')", timeout=8000)
+    assert pg.erros == [], pg.erros[:5]
+    pg.close()

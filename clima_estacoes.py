@@ -96,6 +96,7 @@ class WeatherSeasonManager:
         self.pais = "Brasil"
         self.continente = "América do Sul"
         self.planeta = "Planeta Terra"
+        self._atualiza_lock = threading.Lock()
 
     def definir_localizacao(self, cidade: str, estado: str = "", pais: str = "Brasil"):
         """Atualiza a localização geográfica e busca coordenadas com geocoding dinâmico."""
@@ -150,7 +151,7 @@ class WeatherSeasonManager:
             try:
                 self.db.executar_escrita("DELETE FROM cache_clima WHERE id = 1;")
             except Exception:
-                pass
+                falha_ignorada()
 
     def obter_geografia_infantil(self) -> Dict[str, Any]:
         """Gera informações geográficas ensináveis para a criança entender seu lugar no mundo."""
@@ -175,7 +176,7 @@ class WeatherSeasonManager:
         if getattr(self, "geo_pendente", False) and time.time() - getattr(self, "_geo_tentativa_ts", 0) > 600:
             return True
         if not cached.get("atualizado_em"):
-            return False
+            return True
         try:
             tempo_str = str(cached["atualizado_em"]).split(".")[0]
             diff = time.time() - time.mktime(time.strptime(tempo_str, "%Y-%m-%d %H:%M:%S"))
@@ -185,9 +186,13 @@ class WeatherSeasonManager:
             return True
 
     def _atualizar_por_tras(self) -> None:
-        if getattr(self, "_atualizando", False):
-            return
-        self._atualizando = True
+        lock = getattr(self, "_atualiza_lock", None)
+        if lock is None:
+            lock = self._atualiza_lock = threading.Lock()
+        with lock:
+            if getattr(self, "_atualizando", False):
+                return
+            self._atualizando = True
 
         def buscar():
             try:
@@ -195,7 +200,8 @@ class WeatherSeasonManager:
             except Exception:
                 falha_ignorada()
             finally:
-                self._atualizando = False
+                with lock:
+                    self._atualizando = False
 
         threading.Thread(target=buscar, daemon=True, name="clima").start()
 
@@ -258,7 +264,7 @@ class WeatherSeasonManager:
                 clima_res.update(geo)
                 return clima_res
         except Exception:
-            pass
+            falha_ignorada()
 
         # Fallback seguro para modo offline
         if cached:
@@ -320,7 +326,7 @@ class WeatherSeasonManager:
                     res.update(geo)
                     return res
         except Exception:
-            pass
+            falha_ignorada()
 
         # Fallback seguro para modo offline
         res = {

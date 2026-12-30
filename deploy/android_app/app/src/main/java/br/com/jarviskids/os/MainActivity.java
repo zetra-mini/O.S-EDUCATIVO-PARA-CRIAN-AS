@@ -739,8 +739,8 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
 
         settings.setAllowFileAccess(true);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
@@ -762,6 +762,24 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new JarvisAndroidBridge(), "JarvisAndroidBridge");
 
         webView.setWebViewClient(new WebViewClient() {
+            private boolean ehUrlInternaPermitida(String url) {
+                if (url.startsWith("file:///android_asset/")) return true;
+                try {
+                    Uri u = Uri.parse(url);
+                    String sch = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+                    if (!"http".equals(sch) && !"https".equals(sch)) return false;
+                    String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
+                    if ("127.0.0.1".equals(host) || "localhost".equals(host)) return true;
+                    String base = extrairBaseUrl(prefs != null ? prefs.getString(KEY_SERVER_URL, "") : "");
+                    if (!base.isEmpty()) {
+                        String baseHost = Uri.parse(base).getHost();
+                        if (baseHost != null && baseHost.equalsIgnoreCase(host)) return true;
+                    }
+                } catch (Exception ignored) {
+                }
+                return false;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url == null || url.trim().isEmpty()) {
@@ -772,7 +790,14 @@ public class MainActivity extends Activity {
                     view.loadUrl(FALLBACK_LOCAL_URL);
                     return true;
                 }
-                view.loadUrl(url);
+                if (ehUrlInternaPermitida(url)) {
+                    view.loadUrl(url);
+                    return true;
+                }
+                String atual = view.getUrl();
+                if (atual != null && (atual.contains("/pais") || atual.contains("/admin"))) {
+                    abrirForaDoLumi(url);
+                }
                 return true;
             }
 
@@ -1329,8 +1354,13 @@ public class MainActivity extends Activity {
                 }
                 conn.disconnect();
             } catch (Exception e) {
-                semServidor = true;
-                erroMsg = "Servidor inacessível para validar o PIN.";
+                if (usaServidorDesteCelular(baseUrl) || baseUrl.contains("localhost")) {
+                    autorizado = PinLocal.confere(new java.io.File(getFilesDir(), "jarvis_data/pin_local.dat"), pin);
+                    erroMsg = Idioma.t(MainActivity.this, "PIN incorreto!", "Wrong PIN!", "PIN incorrecto.");
+                } else {
+                    semServidor = true;
+                    erroMsg = "Servidor inacessível para validar o PIN.";
+                }
             }
 
             final boolean okFinal = autorizado;
@@ -1341,7 +1371,7 @@ public class MainActivity extends Activity {
                     exibirMenuModo();
                 } else if (semServidorFinal) {
                     // Sem servidor não dá para conferir o PIN: só as opções que não tiram a proteção
-                    exibirMenuSemServidor(baseUrl.contains("127.0.0.1") || baseUrl.contains("localhost"));
+                    exibirMenuSemServidor(usaServidorDesteCelular(baseUrl) || baseUrl.contains("localhost"));
                 } else {
                     Toast.makeText(MainActivity.this, "❌ " + msgFinal, Toast.LENGTH_SHORT).show();
                 }
@@ -1361,6 +1391,9 @@ public class MainActivity extends Activity {
                 ? Idioma.t(this, "📱 Religar servidor", "📱 Restart server", "📱 Reiniciar servidor")
                 : Idioma.t(this, "📱 Usar este celular", "📱 Use this phone", "📱 Usar este teléfono");
         builder.setPositiveButton(rotulo, (d, w) -> {
+            if (!servidorDesteCelular && prefs != null) {
+                prefs.edit().putString(KEY_SERVER_URL, DEFAULT_LOCAL_URL).apply();
+            }
             AppLockMonitorService.encerrarPausa();
             conectarServidorEmbutido(DEFAULT_LOCAL_URL);
         });

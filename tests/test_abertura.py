@@ -101,3 +101,12 @@ def test_clima_vencido_nao_segura_a_abertura(tmp_path, monkeypatch):
     inicio = time.time()
     assert clima.obter_clima_atual()["temperatura"] == 25.0
     assert time.time() - inicio < 1.0
+    assert clima._vencido({"atualizado_em": ""}) is True
+
+
+def test_menu_dos_pais_confere_pin_local_e_salva_modo_celular():
+    principal = _java("MainActivity.java")
+    trecho_pin = principal[principal.index("void validarPinNoServidor"):principal.index("private void exibirMenuSemServidor")]
+    assert "PinLocal.confere(" in trecho_pin
+    trecho_sem = principal[principal.index("private void exibirMenuSemServidor"):principal.index("private void exibirDialogoPrimeiroAcesso")]
+    assert "putString(KEY_SERVER_URL, DEFAULT_LOCAL_URL)" in trecho_sem
