@@ -41,8 +41,18 @@ def test_loja_dos_pais_mais_curta():
 
 def test_painel_tem_uma_copia_so_e_o_apk_gera_a_dele():
     gradle = (RAIZ / "deploy" / "android_app" / "app" / "build.gradle").read_text(encoding="utf-8")
+    sh = (RAIZ / "deploy" / "android_app" / "build_apk.sh").read_text(encoding="utf-8")
+    gi = (RAIZ / ".gitignore").read_text(encoding="utf-8")
     assert 'file("../../../templates/painel_pais.html")' in gradle and 'preBuild.dependsOn("copiarPainelDosPais")' in gradle
-    assert "deploy/android_app/app/src/main/assets/painel_pais.html" in (RAIZ / ".gitignore").read_text(encoding="utf-8")
+    assert 'file("../../../static/mobile/painel_secoes.js")' in gradle
+    assert "painel_secoes.js" in sh
+    assert "deploy/android_app/app/src/main/assets/painel_pais.html" in gi
+    assert "deploy/android_app/app/src/main/assets/painel_secoes.js" in gi
     apk = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "assets" / "painel_pais.html"
     if apk.exists():  # cópia local gerada pelo construir.py / Gradle
         assert apk.read_text(encoding="utf-8") == PAINEL
+    apk_sec = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "assets" / "painel_secoes.js"
+    if apk_sec.exists():
+        assert apk_sec.read_text(encoding="utf-8") == (RAIZ / "static" / "mobile" / "painel_secoes.js").read_text(encoding="utf-8")
+    assert "window.location.protocol === 'file:' ? 'painel_secoes.js'" in PAINEL
+    assert PAINEL.index("painel_secoes.js") < PAINEL.index("carregarRecados();")

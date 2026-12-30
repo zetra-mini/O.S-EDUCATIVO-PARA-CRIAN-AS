@@ -15,7 +15,7 @@ android {
         applicationId "br.com.nobikids.app"
         minSdk 24
         targetSdk 36
-        versionCode 62103
+        versionCode 62104
         versionName resolvedVersionName
 
         ndk {
@@ -85,6 +85,7 @@ chaquopy {
 tasks.register("copiarPainelDosPais", Copy) {
     from file("../../../templates/painel_pais.html")
     from file("../../../templates/abertura.html")
+    from file("../../../static/mobile/painel_secoes.js")
     into file("src/main/assets")
 }
 preBuild.dependsOn("copiarPainelDosPais")

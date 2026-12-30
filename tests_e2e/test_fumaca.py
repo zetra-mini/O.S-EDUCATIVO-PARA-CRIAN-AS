@@ -815,3 +815,21 @@ def test_24_avisos_do_painel_somem(servidor, navegador):
     assert pp.locator("#central-alertas-lista .pp-alerta").count() == 0
     assert pp.erros == [], pp.erros[:3]
     pp.close()
+
+
+def test_25_painel_offline_carrega_secoes(navegador, tmp_path):
+    """Painel Offline do APK (file://) deve carregar painel_secoes.js sem ReferenceError."""
+    shutil.copy2(RAIZ / "templates" / "painel_pais.html", tmp_path / "painel_pais.html")
+    shutil.copy2(RAIZ / "static" / "mobile" / "painel_secoes.js", tmp_path / "painel_secoes.js")
+    pg = navegador.new_page(viewport={"width": 390, "height": 844})
+    pg.erros = []
+    pg.on("pageerror", lambda e: pg.erros.append(str(e)))
+    pg.goto((tmp_path / "painel_pais.html").as_uri())
+    pg.wait_for_timeout(1200)
+    funcoes = pg.evaluate(
+        "['carregarRecados','carregarFamiliaAdmin','carregarLinhaTempoAdmin','aprovarMissaoAdmin','carregarLogsAdmin'].every(n => typeof window[n] === 'function')"
+    )
+    assert funcoes is True
+    assert not any("ReferenceError" in e for e in pg.erros), pg.erros[:3]
+    pg.close()
+
