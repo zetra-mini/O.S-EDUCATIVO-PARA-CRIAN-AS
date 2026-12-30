@@ -35,6 +35,9 @@ COPIAS = [
     (RAIZ / "templates" / "painel_pais.html", ANDROID / "app" / "src" / "main" / "assets" / "painel_pais.html"),
     (RAIZ / "templates" / "abertura.html", ANDROID / "app" / "src" / "main" / "assets" / "abertura.html"),
     (RAIZ / "static" / "mobile" / "painel_secoes.js", ANDROID / "app" / "src" / "main" / "assets" / "painel_secoes.js"),
+    (RAIZ / "static" / "mobile" / "painel_app.css", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.css"),
+    (RAIZ / "static" / "mobile" / "painel_app.js", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.js"),
+    (RAIZ / "static" / "mobile" / "efeitos.js", ANDROID / "app" / "src" / "main" / "assets" / "efeitos.js"),
     (RAIZ / "static" / "icons" / "pais-icon-192.png", ANDROID / "app" / "src" / "main" / "assets" / "pais-icon-192.png"),
 ]
 # Arquivos .py da raiz que não vão para dentro do APK

@@ -48,7 +48,9 @@ struct ParentWebView: UIViewRepresentable {
 
         /// Links que saem do Painel (WhatsApp, sites) pedem uma janela nova: sem isto, tocar neles não faz nada.
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if let destino = navigationAction.request.url {
+            if let destino = navigationAction.request.url,
+               let sch = destino.scheme?.lowercased(),
+               ["http", "https", "mailto", "tel"].contains(sch) {
                 UIApplication.shared.open(destino)
             }
             return nil
