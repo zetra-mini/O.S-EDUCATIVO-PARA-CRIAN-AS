@@ -417,7 +417,92 @@
     estado: () => Object.assign({}, estado)
   };
 
+  // Gestos modernos na barra e navegação (Deslizar entre abas, Deslizar pra voltar, Segurar pra atalhos + Busca embaixo)
+  function instalarGestosBarra() {
+    let sx = 0, sy = 0, st = 0, bloqueado = false;
+    document.addEventListener('touchstart', ev => {
+      if (!ligado || ev.touches.length !== 1) return;
+      const t = ev.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      st = Date.now();
+      const target = ev.target;
+      bloqueado = !!(target && target.closest && target.closest('input, textarea, select, .pp-tabela-wrap, .carrossel-fones, [type="range"]'));
+    }, { passive: true });
+
+    document.addEventListener('touchend', ev => {
+      if (!ligado || bloqueado || ev.changedTouches.length !== 1) return;
+      if (Date.now() - st > 550) return;
+      const t = ev.changedTouches[0];
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+      // 10. Deslizar da borda esquerda pra voltar quando estiver em tela aberta / Mais / Alertas
+      if (sx < 36 && dx > 68 && (estado.tela || estado.pag)) {
+        voltar();
+        return;
+      }
+
+      // 4. Deslizar entre as abas principais da pílula de baixo
+      if (!estado.tela && !estado.pag && Math.abs(dx) > 76) {
+        const idx = NA_BARRA.indexOf(estado.aba);
+        if (idx < 0) return;
+        const prox = dx < 0 ? idx + 1 : idx - 1;
+        if (prox >= 0 && prox < NA_BARRA.length) {
+          irParaAba(NA_BARRA[prox]);
+        } else if (dx < 0 && idx === NA_BARRA.length - 1) {
+          abrirMais();
+        }
+      }
+    }, { passive: true });
+
+    // 8 + 6. Segurar qualquer item da barra de baixo abre atalhos rápidos + Busca no alcance do polegar
+    let lpTimer = null;
+    let segurou = false;
+    const abrirAtalhosDaBarra = () => {
+      if (typeof window.menuPais === 'function') {
+        window.menuPais({
+          ico: '⚡',
+          titulo: 'Atalhos rápidos',
+          texto: 'Ações imediatas sem sair de onde você está:',
+          opcoes: [
+            typeof window.abrirBuscaGlobalPais === 'function' && { ico: '🔍', texto: 'Buscar tudo no painel', sub: 'Abas, cartões, apps e ajustes', acao: () => window.abrirBuscaGlobalPais() },
+            typeof window.adminGiveTime === 'function' && { ico: '🎬', texto: 'Dar +15 min de desenho', acao: () => window.adminGiveTime(15) },
+            typeof window.adminPausarTela === 'function' && { ico: '⏸️', texto: 'Pausar / liberar tela agora', acao: () => window.adminPausarTela() },
+            { ico: '➕', texto: 'Criar nova missão', acao: () => abrirTela('nova_missao') }
+          ]
+        });
+      } else if (typeof window.abrirBuscaGlobalPais === 'function') {
+        window.abrirBuscaGlobalPais();
+      }
+    };
+
+    document.querySelectorAll('.mobile-bottom-nav .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', () => {
+        if (!ligado) return;
+        segurou = false;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(() => {
+          segurou = true;
+          abrirAtalhosDaBarra();
+        }, 450);
+      }, { passive: true });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+        btn.addEventListener(evt, () => clearTimeout(lpTimer), { passive: true });
+      });
+      btn.addEventListener('click', ev => {
+        if (segurou) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          segurou = false;
+        }
+      }, true);
+    });
+  }
+
   montarListas();
+  instalarGestosBarra();
   window.addEventListener('popstate', aoVoltar);
   window.addEventListener('scroll', aoRolar, { passive: true });
   if (CONSULTA.addEventListener) CONSULTA.addEventListener('change', conferirTela); else CONSULTA.addListener(conferirTela);

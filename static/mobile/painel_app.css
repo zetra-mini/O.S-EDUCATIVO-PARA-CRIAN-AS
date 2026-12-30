@@ -22,10 +22,10 @@ html.pp-app {
   --pp-verde: #34d399;
   --pp-vermelho: #f87171;
   --pp-barra: 60px;
-  --pp-nav: 68px;
+  --pp-nav: 64px;
   --pp-topo-seguro: env(safe-area-inset-top, 0px);
   --pp-base-segura: env(safe-area-inset-bottom, 0px);
-  --pp-rodape: calc(var(--pp-nav) + var(--pp-base-segura));
+  --pp-rodape: calc(var(--pp-nav) + var(--pp-base-segura) + 16px);
   background: var(--pp-fundo);
   -webkit-text-size-adjust: 100%;
 }
@@ -63,8 +63,15 @@ html.pp-app header {
   border: none;
   border-radius: 0;
   box-shadow: none;
+  transition: height 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
-html.pp-app.pp-rolou header { box-shadow: 0 1px 0 var(--pp-linha), 0 6px 18px rgba(0, 0, 0, 0.28); }
+html.pp-app.pp-rolou header {
+  height: calc(50px + var(--pp-topo-seguro));
+  background: rgba(11, 18, 32, 0.86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--pp-linha), 0 6px 18px rgba(0, 0, 0, 0.28);
+}
 html.pp-app .btn-hamburger { display: none; }
 html.pp-app .header-info { flex: 1 1 auto; min-width: 0; padding: 0 4px 0 10px; }
 html.pp-app .header-info h1 {
@@ -76,8 +83,11 @@ html.pp-app .header-info h1 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: font-size 0.2s ease;
 }
-html.pp-app .header-info .sub { font-size: 0.84rem; font-weight: 600; color: var(--pp-apoio); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.pp-app.pp-rolou .header-info h1 { font-size: 1.08rem; }
+html.pp-app .header-info .sub { font-size: 0.84rem; font-weight: 600; color: var(--pp-apoio); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.18s ease, max-height 0.18s ease; max-height: 22px; }
+html.pp-app.pp-rolou .header-info .sub { opacity: 0; max-height: 0; overflow: hidden; margin-top: 0; }
 html.pp-app .header-info .sub:empty { display: none; }
 html.pp-app .pp-topo-btn,
 html.pp-app .btn-alert-bell {
@@ -103,21 +113,24 @@ html.pp-app .btn-alert-bell .pp-emoji { display: none; }
 html.pp-app .btn-alert-bell .pp-svg { display: block; }
 html.pp-app .btn-alert-bell .alert-badge { position: absolute; top: 4px; left: 26px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 0.7rem; line-height: 18px; border-radius: 9px; box-shadow: 0 0 0 2px var(--pp-fundo); }
 
-/* ===== Barra de baixo ===== */
+/* ===== Barra de baixo (Pílula Flutuante + Liquid Glass) ===== */
 html.pp-app .mobile-bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--pp-base-segura));
   z-index: 20;
   display: flex;
   justify-content: space-around;
-  gap: 0;
-  height: var(--pp-rodape);
-  padding: 0 4px var(--pp-base-segura) 4px;
-  background: #101a2c;
-  border: none;
-  box-shadow: 0 -1px 0 var(--pp-linha);
+  gap: 2px;
+  height: var(--pp-nav);
+  padding: 0 6px;
+  background: rgba(16, 26, 44, 0.88);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 28px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
 }
 html.pp-app .mobile-nav-btn {
   flex: 1 1 0;
@@ -138,9 +151,14 @@ html.pp-app .mobile-nav-btn {
   font-weight: 700;
   cursor: pointer;
 }
-html.pp-app .mobile-nav-btn .pp-nav-ico { position: relative; width: 60px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+@keyframes ppNavPop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+html.pp-app .mobile-nav-btn .pp-nav-ico { position: relative; width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
 html.pp-app .mobile-nav-btn.active { background: none; border: none; color: #fff; }
-html.pp-app .mobile-nav-btn.active .pp-nav-ico { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; }
+html.pp-app .mobile-nav-btn.active .pp-nav-ico { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; animation: ppNavPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
 html.pp-app .mobile-nav-btn:active .pp-nav-ico { background: var(--pp-cartao2); }
 html.pp-app .pp-conta { position: absolute; top: -2px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: 800; line-height: 18px; text-align: center; }
 html.pp-app .pp-conta:empty { display: none; }

@@ -157,3 +157,13 @@ def test_politicas_termos_e_links_unificados():
         assert rt.status_code == 200 and "Termos de Uso" in rt.text
 
     asyncio.run(_checar_render())
+
+
+def test_barra_menu_moderna_pilula_e_gestos():
+    css = (RAIZ / "static/mobile/painel_app.css").read_text(encoding="utf-8")
+    for token in ("backdrop-filter: blur", "border-radius: 28px", "ppNavPop", "pp-rolou header"):
+        assert token in css
+
+    js = (RAIZ / "static/mobile/painel_app.js").read_text(encoding="utf-8")
+    for token in ("instalarGestosBarra", "abrirBuscaGlobalPais", "Deslizar entre as abas", "voltar();"):
+        assert token in js
