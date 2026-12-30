@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: a primeira imagem do sistema (ícone) já sai na cor da abertura -->
+    <style name="Theme.Nobi.Abertura" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/abertura_fundo</item>
+        <item name="android:windowSplashScreenBackground">@color/abertura_fundo</item>
+    </style>
+</resources>

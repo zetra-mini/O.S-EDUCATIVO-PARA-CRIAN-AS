@@ -1,4 +1,9 @@
 <resources>
+    <!-- Mesma cor do topo de templates/abertura.html (e de COR_ABERTURA no MainActivity) -->
+    <color name="abertura_fundo">#4F46E5</color>
+    <style name="Theme.Nobi.Abertura" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/abertura_fundo</item>
+    </style>
     <style name="Theme.JarvisKidsOS.Fullscreen" parent="@android:style/Theme.NoTitleBar.Fullscreen">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>

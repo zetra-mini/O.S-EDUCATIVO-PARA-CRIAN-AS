@@ -10,6 +10,7 @@ Módulo Meteorológico e das 4 Estações do Ano com Geografia Educativa.
 
 import datetime
 import json
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -170,37 +171,56 @@ class WeatherSeasonManager:
             ),
         }
 
+    def _vencido(self, cached: Dict[str, Any]) -> bool:
+        if getattr(self, "geo_pendente", False) and time.time() - getattr(self, "_geo_tentativa_ts", 0) > 600:
+            return True
+        if not cached.get("atualizado_em"):
+            return False
+        try:
+            tempo_str = str(cached["atualizado_em"]).split(".")[0]
+            diff = time.time() - time.mktime(time.strptime(tempo_str, "%Y-%m-%d %H:%M:%S"))
+            # fora da janela válida, ou negativo (fuso horário): atualiza
+            return diff < 0 or diff >= self.CACHE_TTL_SECONDS
+        except Exception:
+            return True
+
+    def _atualizar_por_tras(self) -> None:
+        if getattr(self, "_atualizando", False):
+            return
+        self._atualizando = True
+
+        def buscar():
+            try:
+                self.obter_clima_atual(forcar=True)
+            except Exception:
+                falha_ignorada()
+            finally:
+                self._atualizando = False
+
+        threading.Thread(target=buscar, daemon=True, name="clima").start()
+
     def obter_clima_atual(self, forcar: bool = False) -> Dict[str, Any]:
         """Retorna clima atual com geografia, usando cache de 15 minutos ou Open-Meteo em tempo real."""
-        # A cidade foi salva sem internet: tenta achar as coordenadas dela agora
-        if getattr(self, "geo_pendente", False) and time.time() - getattr(self, "_geo_tentativa_ts", 0) > 600:
-            self._geo_tentativa_ts = time.time()
-            self.definir_localizacao(self.cidade, self.estado, self.pais)
         cached = self.db.consultar_um(
             "SELECT temperatura, codigo_tempo, descricao, icone, estacao_ano, conselho_infantil, acessorio_mascote, atualizado_em FROM cache_clima WHERE id = 1;"
         )
         hoje = datetime.date.today()
         estacao = obter_estacao_do_ano(hoje.month)
-
-        deve_atualizar = forcar or (cached is None)
-        if not deve_atualizar and cached and cached.get("atualizado_em"):
-            try:
-                tempo_str = str(cached["atualizado_em"]).split(".")[0]
-                formato = "%Y-%m-%d %H:%M:%S"
-                t_struct = time.strptime(tempo_str, formato)
-                diff = time.time() - time.mktime(t_struct)
-                # Se diff estiver fora da janela válida ou for negativo (fuso horário), atualiza
-                if diff < 0 or diff >= self.CACHE_TTL_SECONDS:
-                    deve_atualizar = True
-            except Exception:
-                deve_atualizar = True
-
         geo = self.obter_geografia_infantil()
 
-        if not deve_atualizar and cached:
+        if not forcar and cached:
+            # Quem abre o app não espera a internet: vai o último clima guardado e o novo chega por trás
+            if self._vencido(cached):
+                self._atualizar_por_tras()
             res = dict(cached)
             res.update(geo)
             return res
+
+        # A cidade foi salva sem internet: tenta achar as coordenadas dela agora
+        if getattr(self, "geo_pendente", False) and time.time() - getattr(self, "_geo_tentativa_ts", 0) > 600:
+            self._geo_tentativa_ts = time.time()
+            self.definir_localizacao(self.cidade, self.estado, self.pais)
+            geo = self.obter_geografia_infantil()
 
         # Consulta Open-Meteo API com coordenadas reais da cidade
         try:

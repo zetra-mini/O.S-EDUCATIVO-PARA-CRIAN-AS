@@ -15,7 +15,7 @@ android {
         applicationId "br.com.nobikids.app"
         minSdk 24
         targetSdk 36
-        versionCode 62000
+        versionCode 62100
         versionName resolvedVersionName
 
         ndk {
@@ -80,11 +80,11 @@ chaquopy {
     }
 }
 
-// O Painel dos Pais tem uma cópia só, em templates/. O APK leva a sua cópia gerada aqui, a cada build
-// (inclusive pelo Android Studio), para abrir mesmo antes do servidor local subir.
-def painelOrigem = file("../../../templates/painel_pais.html")
+// O Painel dos Pais e a tela de abertura têm uma cópia só, em templates/. O APK leva as suas cópias geradas
+// aqui, a cada build (inclusive pelo Android Studio), para abrirem antes de o servidor local subir.
 tasks.register("copiarPainelDosPais", Copy) {
-    from painelOrigem
+    from file("../../../templates/painel_pais.html")
+    from file("../../../templates/abertura.html")
     into file("src/main/assets")
 }
 preBuild.dependsOn("copiarPainelDosPais")

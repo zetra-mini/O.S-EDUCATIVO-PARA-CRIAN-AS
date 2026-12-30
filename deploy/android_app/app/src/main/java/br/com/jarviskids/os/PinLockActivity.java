@@ -259,8 +259,8 @@ public class PinLockActivity extends Activity {
                 return res.optBoolean("ok", false);
             }
         } catch (Exception ignored) {
-            // Se o servidor local ainda estiver inicializando no boot, aceita o PIN padrão
-            return "1234".equals(pin);
+            // Servidor fora do ar (ainda subindo no boot, ou caiu): confere com o resumo que ele grava
+            return PinLocal.confere(new java.io.File(getFilesDir(), "jarvis_data/pin_local.dat"), pin);
         } finally {
             if (con != null) con.disconnect();
         }

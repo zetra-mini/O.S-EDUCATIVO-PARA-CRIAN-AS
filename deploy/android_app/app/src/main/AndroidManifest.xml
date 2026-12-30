@@ -73,6 +73,7 @@
 
         <activity
             android:name="br.com.jarviskids.os.MainActivity"
+            android:theme="@style/Theme.Nobi.Abertura"
             android:exported="true"
             android:launchMode="singleTask"
             android:lockTaskMode="if_whitelisted"
