@@ -1,5 +1,5 @@
 """
-Módulo de Criptografia Autenticada AES-256-GCM (seguranca_aes.py) — Lumi Kids
+Módulo de Criptografia Autenticada AES-256-GCM (seguranca_aes.py) — Nobi Kids
 =================================================================================
 Protege segredos locais (chaves de API Gemini/OpenAI/Groq/Picovoice, PIN parental),
 sessões administrativas e recados privados da família com criptografia autenticada
@@ -453,7 +453,7 @@ def verificar_codigo_totp(segredo: str, codigo: str, janela: int = 1, timestamp:
     return False
 
 
-def gerar_uri_totp(segredo: str, conta: str = "Pais", emissor: str = "Lumi Kids") -> str:
+def gerar_uri_totp(segredo: str, conta: str = "Pais", emissor: str = "Nobi Kids") -> str:
     """Monta URI otpauth://totp/... para leitura por QR Code ou adição manual no autenticador."""
     import urllib.parse
     label = urllib.parse.quote(f"{emissor}:{conta}")

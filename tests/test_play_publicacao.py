@@ -21,9 +21,9 @@ def test_politica_de_privacidade_dentro_do_app():
     async def fluxo():
         c = TestClient(run_server.app)
         r = await c.get("/privacidade")
-        assert r.status_code == 200 and "Lumi Kids" in r.text
+        assert r.status_code == 200 and "Nobi Kids" in r.text
         r = await c.get("/privacidade/pais")
-        assert r.status_code == 200 and "Lumi Pais" in r.text
+        assert r.status_code == 200 and "Nobi Pais" in r.text
 
     asyncio.run(fluxo())
     painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
@@ -130,7 +130,7 @@ def test_blindagem_completa_consentimento_nome_revogacao_e_demo_pais():
         assert all("Miguel" not in p for p in captured_prompts)
 
         captured_prompts.clear()
-        ans_custom = b.ask_custom("Oi Lumi, eu sou o Miguel!")
+        ans_custom = b.ask_custom("Oi Nobi, eu sou o Miguel!")
         assert "Miguel" in ans_custom
         assert all("Miguel" not in p for p in captured_prompts)
 
@@ -153,7 +153,7 @@ def test_blindagem_completa_consentimento_nome_revogacao_e_demo_pais():
         b.config.clear()
         b.config.update(cfg)
 
-    # 4. Revogação LGPD no painel e Modo Demonstração + Política offline no Lumi Pais
+    # 4. Revogação LGPD no painel e Modo Demonstração + Política offline no Nobi Pais
     painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
     assert 'id="adm-ia-consentimento"' in painel
     assert "alternarConsentimentoIaNuvem" in painel

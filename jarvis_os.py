@@ -18,7 +18,7 @@ from voz_jarvis import JarvisVoice
 
 class JarvisKidsOS:
     """
-    Lumi Kids v2.0 — Central Educativa Estilo Homem de Ferro para Crianças de ~4 Anos.
+    Nobi Kids v2.0 — Central Educativa Estilo Homem de Ferro para Crianças de ~4 Anos.
     Pilares:
       1. Hábito de Ler Livros (Base Principal — Biblioteca Ilustrada e Narrada)
       2. Gestão das Emoções (Roda de Sentimentos e Reator da Calma)
@@ -50,7 +50,7 @@ class JarvisKidsOS:
         self.voice.muted = not self.brain.config.get("voice_enabled", True)
 
         self.root = tk.Tk()
-        self.root.title("Lumi Kids v2.0 — Educational System")
+        self.root.title("Nobi Kids v2.0 — Educational System")
         self.root.configure(bg=self.BG_DARK)
         self.root.geometry("1024x600")
         self.root.minsize(860, 540)
@@ -105,7 +105,7 @@ class JarvisKidsOS:
         books_today = self.media_mgr.get_books_read_today()
         if books_today == 0:
             msg = (
-                f"Olá, {self.brain.name}! Eu sou Lumi! "
+                f"Olá, {self.brain.name}! Eu sou Nobi! "
                 f"Que tal começarmos o dia abrindo um livro mágico na Biblioteca?"
             )
         else:
@@ -122,7 +122,7 @@ class JarvisKidsOS:
 
         tk.Label(
             top_bar,
-            text="◈ Lumi KIDS OS",
+            text="◈ Nobi Kids OS",
             fg=self.CYAN,
             bg="#071120",
             font=("Consolas", 13, "bold"),
@@ -248,7 +248,7 @@ class JarvisKidsOS:
             font=("Arial", 9, "bold"),
         ).pack(pady=(0, 4))
 
-        # COLUNA DIREITA: Jogos GCompris, Pintura Tux Paint, Música e Conversa Lumi
+        # COLUNA DIREITA: Jogos GCompris, Pintura Tux Paint, Música e Conversa Nobi
         self._make_big_module_btn(
             right_col,
             icon="★",
@@ -282,7 +282,7 @@ class JarvisKidsOS:
             title="CONVERSAR & CONTAR",
             subtitle="Dinos, Espaço e Foguetes",
             color=self.PINK,
-            voice_hint="Conversar com Lumi sobre espaço, dinossauros e foguetes!",
+            voice_hint="Conversar com Nobi sobre espaço, dinossauros e foguetes!",
             command=self._open_talk_hub,
         )
 
@@ -416,7 +416,7 @@ class JarvisKidsOS:
             with sr.Microphone() as source:
                 r.adjust_for_ambient_noise(source, duration=0.5)
                 audio = r.listen(source, timeout=6, phrase_time_limit=10)
-                self.root.after(0, lambda: self.subtitle_var.set("🧠 Lumi processando sua voz..."))
+                self.root.after(0, lambda: self.subtitle_var.set("🧠 Nobi processando sua voz..."))
                 recognized_text = r.recognize_google(audio, language="pt-BR")
         except Exception as e:
             print(f"Aviso de captura local: {e}")
@@ -505,7 +505,7 @@ class JarvisKidsOS:
 
         tk.Button(
             header,
-            text="⬅ VOLTAR AO Lumi",
+            text="⬅ VOLTAR AO Nobi",
             fg="#ffffff",
             bg=self.RED_STARK,
             activebackground="#dc2626",
@@ -694,7 +694,7 @@ class JarvisKidsOS:
         next_round()
 
     def _open_talk_hub(self):
-        win = self._create_activity_window("🚀 CONVERSAR COM Lumi & CONTAR FOGUETES")
+        win = self._create_activity_window("🚀 CONVERSAR COM Nobi & CONTAR FOGUETES")
 
         ans_box = tk.Label(
             win,
@@ -720,7 +720,7 @@ class JarvisKidsOS:
             ("🦁 ANIMAIS DA SELVA", "animais", "#ea580c"),
             ("🦸 SUPER-HERÓI STARK", "heroi", "#dc2626"),
             ("🔢 CONTAR ATÉ DEZ", "numeros", "#9333ea"),
-            ("⭐ ELOGIO DO Lumi", "elogio", "#ca8a04"),
+            ("⭐ ELOGIO DO Nobi", "elogio", "#ca8a04"),
         ]
 
         def trigger_topic(t_key):
@@ -803,7 +803,7 @@ class JarvisKidsOS:
         q_entry.bind("<Return>", send_custom)
         tk.Button(
             ask_bar,
-            text="Perguntar para Lumi",
+            text="Perguntar para Nobi",
             bg=self.CYAN,
             fg="#040914",
             font=("Arial", 12, "bold"),
@@ -918,7 +918,7 @@ class JarvisKidsOS:
         voice_var = tk.BooleanVar(value=self.brain.config.get("voice_enabled", True))
         tk.Checkbutton(
             form,
-            text="Ativar Voz Neural PT-BR de Lumi e Efeitos Sonoros",
+            text="Ativar Voz Neural PT-BR de Nobi e Efeitos Sonoros",
             variable=voice_var,
             bg=self.PANEL_BG,
             fg="#ffffff",
@@ -976,7 +976,7 @@ class JarvisKidsOS:
 
         tk.Button(
             btn_bar,
-            text="🚪 Fechar Lumi (Sair p/ Desktop)",
+            text="🚪 Fechar Nobi (Sair p/ Desktop)",
             bg=self.ORANGE,
             fg="#ffffff",
             font=("Arial", 10, "bold"),

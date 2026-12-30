@@ -1,4 +1,4 @@
-"""App Lumi Pais pronto para a Google Play: nome definitivo, Android 16, assinatura fora do repositório."""
+"""App Nobi Pais pronto para a Google Play: nome definitivo, Android 16, assinatura fora do repositório."""
 import re
 from pathlib import Path
 
@@ -16,7 +16,7 @@ def test_identidade_e_nivel_android_exigido_pela_play():
     alvo = int(re.search(r"targetSdk (\d+)", g).group(1))
     assert alvo >= 36  # exigência da Play desde 31/08/2026
     assert int(re.search(r"compileSdk (\d+)", g).group(1)) >= alvo
-    assert "Lumi Pais" in _ler(PAIS / "app" / "src" / "main" / "res" / "values" / "strings.xml")
+    assert "Nobi Pais" in _ler(PAIS / "app" / "src" / "main" / "res" / "values" / "strings.xml")
 
 
 def test_chave_de_envio_vem_dos_segredos():

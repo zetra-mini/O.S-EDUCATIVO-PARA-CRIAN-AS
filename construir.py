@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de construção de Lumi Kids OS — funciona em Linux, macOS e Windows.
+Script de construção de Nobi Kids OS — funciona em Linux, macOS e Windows.
 
 Uso (na pasta do projeto):
     python3 construir.py                  # verifica tudo (mesmo que "verificar")
@@ -412,7 +412,7 @@ def main() -> int:
         erro(f"comando desconhecido: {nome}")
         print(__doc__)
         return 2
-    print(_cor("1", f"Lumi Kids {ler_versao()} — {nome}"))
+    print(_cor("1", f"Nobi Kids {ler_versao()} — {nome}"))
     return COMANDOS[nome](args[1:])
 
 

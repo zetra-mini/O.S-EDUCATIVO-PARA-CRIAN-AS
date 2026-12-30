@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Lumi Kids</string>
+    <string>Nobi Kids</string>
     <key>CFBundleIdentifier</key>
     <string>br.com.jarviskids.os</string>
     <key>CFBundleName</key>
-    <string>Lumi Kids</string>
+    <string>Nobi Kids</string>
     <key>CFBundleShortVersionString</key>
     <string>6.19.3</string>
     <key>CFBundleVersion</key>
@@ -15,11 +15,11 @@
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>O Lumi usa o microfone para conversar por voz com a crianca e responder recados da familia.</string>
+    <string>O Nobi usa o microfone para conversar por voz com a crianca e responder recados da familia.</string>
     <key>NSCameraUsageDescription</key>
-    <string>O Lumi usa a camera apenas durante chamadas de video com a familia.</string>
+    <string>O Nobi usa a camera apenas durante chamadas de video com a familia.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>O Lumi Kids conecta-se ao servidor Lumi na sua rede Wi-Fi de casa.</string>
+    <string>O Nobi Kids conecta-se ao servidor Nobi na sua rede Wi-Fi de casa.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

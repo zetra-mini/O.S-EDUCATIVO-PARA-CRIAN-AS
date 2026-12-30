@@ -1,8 +1,8 @@
-# Lumi Kids & Lumi Pais (100% Gratuito & Código Aberto)
+# Nobi Kids & Nobi Pais (100% Gratuito & Código Aberto)
 
 > Sistema educativo infantil e controle parental 100% gratuito e de código aberto (Licença MIT) para Android (app da criança) e Android / iPhone PWA (app dos pais), com Inteligência Artificial 100% local no aparelho, leitura obrigatória antes do desenho e zero anúncios.
 
-## O que o Lumi resolve
+## O que o Nobi resolve
 - **Desenho só depois da leitura:** a criança precisa ouvir/ler a historinha até o fim antes de liberar YouTube Kids ou Netflix, com dificuldade progressiva configurável pelos pais.
 - **Missões e recompensas educativas ilimitadas:** tarefas reais (guardar brinquedos, escovar os dentes, lição) com moedas, loja de prêmios dos pais e opção de travar a tela até aprovação.
 - **Modo Quiosque e bloqueador de anúncios:** proteção com PIN para Configurações e lojas de apps, além de filtro de anúncios no WebView e DNS Privado Família.
@@ -14,6 +14,6 @@
 ## Links Oficiais
 - Página oficial e download direto (.apk): https://lumi-jwrr.onrender.com/
 - Código-fonte aberto no GitHub: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS
-- Política de Privacidade (Lumi Kids): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md
-- Política de Privacidade (Lumi Pais): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md
+- Política de Privacidade (Nobi Kids): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md
+- Política de Privacidade (Nobi Pais): https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md
 - Contato e suporte: giulersoncaldeiragomes@gmail.com

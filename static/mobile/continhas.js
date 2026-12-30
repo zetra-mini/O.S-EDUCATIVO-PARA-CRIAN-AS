@@ -142,7 +142,7 @@
           '<div class="ct-lado">' +
             '<div class="ct-cam" id="ct-cam" hidden>' +
               '<div class="ct-video"><video id="ct-video" autoplay playsinline muted></video><canvas id="ct-canvas" width="320" height="240"></canvas></div>' +
-              '<div class="ct-cam-info"><div class="ct-cam-titulo">Lumi vê</div><div class="ct-cam-num" id="ct-cam-num">?</div>' +
+              '<div class="ct-cam-info"><div class="ct-cam-titulo">Nobi vê</div><div class="ct-cam-num" id="ct-cam-num">?</div>' +
                 '<div class="ct-cam-status" id="ct-cam-status">Ligando a câmera...</div></div>' +
             '</div>' +
             '<div class="ct-respostas" id="ct-respostas"></div>' +

@@ -1,8 +1,8 @@
 """
-Quando a criança pede para Lumi: "quero assistir", "abrir a Netflix", "quero ver no YouTube"...
+Quando a criança pede para Nobi: "quero assistir", "abrir a Netflix", "quero ver no YouTube"...
 
-Se o desenho está liberado, Lumi comemora e abre o serviço pedido.
-Se não está, Lumi explica com carinho e dá instruções do que fazer para poder assistir.
+Se o desenho está liberado, Nobi comemora e abre o serviço pedido.
+Se não está, Nobi explica com carinho e dá instruções do que fazer para poder assistir.
 São 10 instruções, escolhidas conforme o motivo do bloqueio e o que a criança tem agora
 (livros lidos, horário, moedas, missões do dia, loja com tempo de desenho).
 

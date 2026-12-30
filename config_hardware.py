@@ -28,7 +28,7 @@ def _no_celular() -> bool:
 
 
 def _nao_da(erro: str) -> Dict[str, Any]:
-    """O que o computador não deixa o Lumi fazer é dito como é, sem fingir que deu certo."""
+    """O que o computador não deixa o Nobi fazer é dito como é, sem fingir que deu certo."""
     return {"ok": False, "sucesso": False, "erro": erro}
 
 
@@ -323,7 +323,7 @@ class HardwareManager:
 
         # 2. LINUX (antiX / nmcli)
         if not shutil.which("nmcli"):
-            return _nao_da("Este computador não deixa o Lumi trocar de rede. Troque pelo próprio sistema dele.")
+            return _nao_da("Este computador não deixa o Nobi trocar de rede. Troque pelo próprio sistema dele.")
 
         try:
             cmd = ["nmcli", "dev", "wifi", "connect", ssid]
@@ -343,7 +343,7 @@ class HardwareManager:
     # ==========================================================================
     # 2. GESTÃO DE ÁUDIO ALSA (amixer)
     # ==========================================================================
-    SEM_SOM = "Este aparelho não deixa o Lumi mudar o volume. Use os botões de volume dele."
+    SEM_SOM = "Este aparelho não deixa o Nobi mudar o volume. Use os botões de volume dele."
 
     @staticmethod
     def _muda_o_som() -> bool:
@@ -432,7 +432,7 @@ class HardwareManager:
         """Escolhe o brilho do celular (5–100) ou devolve ao automático do Android. Responde o estado que ficou."""
         app = self._brilho_do_app()
         if app is None:
-            return {"ok": False, "sucesso": False, "aparelho": "pc", "erro": "O Lumi não está em um celular."}
+            return {"ok": False, "sucesso": False, "aparelho": "pc", "erro": "O Nobi não está em um celular."}
         if automatico:
             return self._ler_estado_brilho(app.usarAutomatico())
         return self._ler_estado_brilho(app.definir(max(5, min(100, int(nivel or 0)))))
@@ -441,7 +441,7 @@ class HardwareManager:
         """Ajusta o brilho do visor do computador via xrandr (valor entre 0.2 e 1.0)."""
         b = max(0.2, min(1.0, float(brilho)))
         if "linux" not in SISTEMA or not shutil.which("xrandr"):
-            return {"sucesso": False, "erro": "Este computador não deixa o Lumi mudar o brilho. Use as teclas de brilho dele."}
+            return {"sucesso": False, "erro": "Este computador não deixa o Nobi mudar o brilho. Use as teclas de brilho dele."}
 
         try:
             display = self._obter_saida_video()
@@ -462,7 +462,7 @@ class HardwareManager:
             elif shutil.which("sct"):
                 comando = ["sct", "3500"] if ativar else ["sct"]
         if comando is None:
-            return _nao_da("Este aparelho não deixa o Lumi mudar a cor da tela. Use a luz noturna dele.")
+            return _nao_da("Este aparelho não deixa o Nobi mudar a cor da tela. Use a luz noturna dele.")
         try:
             env = dict(os.environ)
             env.setdefault("DISPLAY", ":0")
@@ -485,8 +485,8 @@ class HardwareManager:
             except Exception:
                 falha_ignorada()
         if not fechou:
-            return _nao_da("Não achei o Lumi aberto em tela cheia neste computador.")
-        return {"ok": True, "sucesso": True, "mensagem": "A área de trabalho está livre. Para voltar, abram o Lumi de novo."}
+            return _nao_da("Não achei o Nobi aberto em tela cheia neste computador.")
+        return {"ok": True, "sucesso": True, "mensagem": "A área de trabalho está livre. Para voltar, abram o Nobi de novo."}
 
     # ==========================================================================
     # 5. GESTÃO DE ENERGIA DO NETBOOK
@@ -494,7 +494,7 @@ class HardwareManager:
     @staticmethod
     def _pedir_ao_sistema(comando: List[str], fazendo: str) -> Dict[str, Any]:
         if "linux" not in SISTEMA or _no_celular():
-            return _nao_da("Este aparelho não deixa o Lumi fazer isso. Use o botão de ligar dele.")
+            return _nao_da("Este aparelho não deixa o Nobi fazer isso. Use o botão de ligar dele.")
         try:
             pedido = subprocess.run(["sudo", "-n", *comando], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
         except subprocess.TimeoutExpired:
@@ -502,7 +502,7 @@ class HardwareManager:
         except Exception:
             pedido = None
         if pedido is None or pedido.returncode != 0:
-            return _nao_da("O computador não deu permissão para o Lumi fazer isso. Use o botão de ligar dele.")
+            return _nao_da("O computador não deu permissão para o Nobi fazer isso. Use o botão de ligar dele.")
         return {"ok": True, "sucesso": True, "mensagem": fazendo}
 
     def reiniciar_netbook(self) -> Dict[str, Any]:

@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>Portuguese</string>
     <key>CFBundleDisplayName</key>
-    <string>JARVIS Kids OS</string>
+    <string>Nobi Kids OS</string>
     <key>CFBundleExecutable</key>
     <string>jarvis-kids</string>
     <key>CFBundleIconFile</key>
@@ -15,7 +15,7 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>JARVIS Kids OS</string>
+    <string>Nobi Kids OS</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -27,6 +27,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>O JARVIS Kids OS necessita de acesso ao microfone para permitir que a criança interaja por voz com o robô Jarvis e treine dicção.</string>
+    <string>O Nobi Kids OS necessita de acesso ao microfone para permitir que a criança interaja por voz com o robô Jarvis e treine dicção.</string>
 </dict>
 </plist>

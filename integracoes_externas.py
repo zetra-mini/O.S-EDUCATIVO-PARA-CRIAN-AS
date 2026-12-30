@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Lumi Kids — Módulo de Integrações Externas & APIs Públicas
+Nobi Kids — Módulo de Integrações Externas & APIs Públicas
 Projetado com arquitetura Offline-First & Resiliência Extrema para Netbooks (Intel Atom / 1GB RAM)
 Garante 0% de travamento na interface: timeouts de 1.5s, cache local em memória/disco e fallbacks matemáticos/autônomos.
 """
@@ -207,7 +207,7 @@ def consultar_dicionario(termo: str):
         return {
             "palavra": termo.capitalize(),
             "significado": DICIONARIO_INFANTIL_OFFLINE[termo_limpo],
-            "exemplo": f"Exemplo de Lumi: 'Praticar {termo_limpo} é uma atitude de verdadeiros campeões!'",
+            "exemplo": f"Exemplo de Nobi: 'Praticar {termo_limpo} é uma atitude de verdadeiros campeões!'",
             "fonte": "Dicionário Kids"
         }
 
@@ -244,7 +244,7 @@ def consultar_dicionario(termo: str):
         "palavra": termo.capitalize(),
         "significado": f"Uma palavra muito bonita da nossa língua! Pergunte também ao papai ou à mamãe sobre como usar '{termo_limpo}' no dia a dia.",
         "exemplo": f"A palavra '{termo_limpo}' enriquece o nosso vocabulário de herói!",
-        "fonte": "Sabedoria de Lumi"
+        "fonte": "Sabedoria de Nobi"
     }
 
 
@@ -254,7 +254,7 @@ def consultar_dicionario(termo: str):
 def obter_fase_lua():
     """
     Calcula matematicamente com alta precisão astronômica a fase da Lua atual,
-    porcentagem de iluminação e conselho carinhoso de Lumi. 100% autônomo offline!
+    porcentagem de iluminação e conselho carinhoso de Nobi. 100% autônomo offline!
     """
     # Algoritmo Astronômico de Conway para a Lua
     agora = datetime.now(timezone.utc)

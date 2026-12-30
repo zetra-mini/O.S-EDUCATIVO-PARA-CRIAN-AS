@@ -33,7 +33,7 @@
   </script>
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/libs/animate.min.css" />
-  <title>Lumi Kids</title>
+  <title>Nobi Kids</title>
   <style>
     @media (max-width: 680px) {
       .reino-animal-grid {
@@ -314,7 +314,7 @@
       color: #fff;
     }
 
-    /* REATOR ARC DO Lumi + BOTÃO DE VOZ 'SEGURE PARA FALAR' */
+    /* REATOR ARC DO Nobi + BOTÃO DE VOZ 'SEGURE PARA FALAR' */
     .arc-container {
       display: flex;
       flex-direction: column;
@@ -1287,7 +1287,7 @@
       100% { transform: scale(1.08); box-shadow: 0 0 18px #f59e0b; }
     }
     /* ==============================================================================
-       ESTILO Lumi KIDS — PROPORÇÃO PERFEITA ESTILO POU / APP VERTICAL
+       ESTILO Nobi Kids — PROPORÇÃO PERFEITA ESTILO POU / APP VERTICAL
        ============================================================================== */
     :root {
       --pou-border: #0284c7;
@@ -1434,7 +1434,7 @@
       text-align: center;
     }
 
-    /* 2. O PALCO CENTRAL (SALA DO Lumi) */
+    /* 2. O PALCO CENTRAL (SALA DO Nobi) */
     .pou-room-stage {
       flex: 1;
       position: relative;
@@ -1488,7 +1488,7 @@
     }
     .lamp-knob:active { transform: scale(1.3); }
 
-    /* O PERSONAGEM Lumi NO CENTRO COM ESCALA DINÂMICA INTELIGENTE */
+    /* O PERSONAGEM Nobi NO CENTRO COM ESCALA DINÂMICA INTELIGENTE */
     .pou-mascot-box {
       position: relative;
       z-index: 10;
@@ -1519,7 +1519,7 @@
       100% { transform: scale(1, 1); }
     }
 
-    /* ANIMAÇÃO DE FLUTUAÇÃO DO ROBOZINHO Lumi */
+    /* ANIMAÇÃO DE FLUTUAÇÃO DO ROBOZINHO Nobi */
     @keyframes robotHover {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-8px); }
@@ -1568,7 +1568,7 @@
     }
 
     /* =========================================================================
-       FEEDBACK VISUAL DOS 3 ESTADOS DO Lumi (OUVINDO, PROCESSANDO, FALANDO)
+       FEEDBACK VISUAL DOS 3 ESTADOS DO Nobi (OUVINDO, PROCESSANDO, FALANDO)
        ========================================================================= */
     @keyframes reactorSpinFast {
       0% { transform: rotate(0deg); }
@@ -1634,7 +1634,7 @@
     .wave-bar-4 { transform-origin: 126px 103px; animation: speechWaveBar2 0.24s ease-in-out infinite alternate 0.02s; }
     .wave-bar-5 { transform-origin: 132px 104px; animation: speechWaveBar3 0.3s ease-in-out infinite alternate 0.06s; }
 
-    /* BOTÃO FLUTUANTE DE CONVERSA COM Lumi (FLOATING HERO ACTION CAPSULE) */
+    /* BOTÃO FLUTUANTE DE CONVERSA COM Nobi (FLOATING HERO ACTION CAPSULE) */
     @keyframes heroBtnFloat {
       0%, 100% { transform: translate3d(-50%, 0, 0); opacity: 0.98; }
       50% { transform: translate3d(-50%, -6px, 0); opacity: 1; }
@@ -2163,7 +2163,7 @@
         font-size: 0.85rem !important;
       }
 
-      /* Mascote Lumi proporcional no celular */
+      /* Mascote Nobi proporcional no celular */
       /* Largura explícita: com width:auto o SVG encolhia para 0px e o robô sumia */
       .lucky-mascot-box svg#pou-svg {
         width: min(64vw, 32vh, 260px) !important;
@@ -2174,7 +2174,7 @@
         flex: 0 0 auto !important;
       }
 
-      /* BOTÃO DE CONVERSA COM Lumi: SEMPRE VISÍVEL ACIMA DA BARRA INFERIOR */
+      /* BOTÃO DE CONVERSA COM Nobi: SEMPRE VISÍVEL ACIMA DA BARRA INFERIOR */
       /* #btn-hero-talk agora reside perfeitamente integrado na barra inferior */
       #btn-hero-talk {
         position: static !important;
@@ -2428,7 +2428,7 @@
       <!-- ESPAÇO CENTRAL LIVRE E DESOBSTRUÍDO -->
       <span id="pou-room-title" style="display:none;"></span>
 
-      <!-- ACESSIBILIDADE NETBOOK (PAINEL DOS PAIS AGORA NO APP SEPARADO Lumi PAIS) -->
+      <!-- ACESSIBILIDADE NETBOOK (PAINEL DOS PAIS AGORA NO APP SEPARADO Nobi Pais) -->
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn-parents" id="btn-toggle-contrast" onclick="toggleModoNitidezNetbook()" style="padding:6px 11px; font-size:1.05rem;" title="Modo Alta Nitidez / Acessibilidade Netbook">👁️</button>
       </div>
@@ -2442,14 +2442,14 @@
       <span id="battery-alert-text" style="flex:1 1 auto; min-width:0;">Bateria Fraca! Chame o papai ou a mamãe para colocar o carregador na tomada!</span>
     </div>
 
-    <!-- 2. SALA CENTRAL DO ROBOZINHO Lumi (NO CENTRO DA TELA) -->
+    <!-- 2. SALA CENTRAL DO ROBOZINHO Nobi (NO CENTRO DA TELA) -->
     <div class="pou-room-stage" id="pou-room-stage">
 
 
-      <!-- O MASCOTE ROBOZINHO Lumi NO CENTRO (CARINHO AFETUOSO SEM LIGAR MICROFONE) -->
-      <div class="pou-mascot-box lucky-mascot-box" id="pou-mascot" onclick="clicarNoJarvis(event)" title="Toque em Lumi para dar carinho!">
+      <!-- O MASCOTE ROBOZINHO Nobi NO CENTRO (CARINHO AFETUOSO SEM LIGAR MICROFONE) -->
+      <div class="pou-mascot-box lucky-mascot-box" id="pou-mascot" onclick="clicarNoJarvis(event)" title="Toque em Nobi para dar carinho!">
 
-        <!-- SVG VETORIAL DO ROBOZINHO Lumi (RESPONSIVO COM CLAMP) -->
+        <!-- SVG VETORIAL DO ROBOZINHO Nobi (RESPONSIVO COM CLAMP) -->
         <svg id="pou-svg" class="jarvis-robot-svg" viewBox="0 0 240 240" style="filter: drop-shadow(0 10px 18px rgba(2,132,199,0.35));">
           <defs>
             <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2481,7 +2481,7 @@
             <ellipse cx="120" cy="200" rx="10" ry="4" fill="#ffffff" />
           </g>
 
-          <!-- ONDAS SONORAS DE WAKE WORD (PULSAM QUANDO A CRIANÇA FALA OU ATIVA Lumi) -->
+          <!-- ONDAS SONORAS DE WAKE WORD (PULSAM QUANDO A CRIANÇA FALA OU ATIVA Nobi) -->
           <g id="jarvis-soundwave-rings" style="display:none;">
             <circle cx="120" cy="90" r="75" fill="none" stroke="#00f0ff" stroke-width="2.5" opacity="0.6" class="jarvis-ring-pulse" />
             <circle cx="120" cy="90" r="95" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.4" class="jarvis-ring-pulse-delay" />
@@ -2647,7 +2647,7 @@
           <!-- Boca Aberta para Mastigar / Comer Frutas (Cozinha) -->
           <ellipse id="pou-mouth-open" cx="120" cy="107" rx="8" ry="10" fill="#00f0ff" filter="url(#neonCyanGlow)" style="display:none;" />
 
-          <!-- ONDAS DIGITAIS NA BOCA QUANDO Lumi ESTÁ FALANDO -->
+          <!-- ONDAS DIGITAIS NA BOCA QUANDO Nobi ESTÁ FALANDO -->
           <g id="robot-speaking-waves" style="display:none;">
             <line class="wave-bar-1" x1="108" y1="106" x2="108" y2="102" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" />
             <line class="wave-bar-2" x1="114" y1="107" x2="114" y2="99" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" />
@@ -2821,12 +2821,12 @@
         <span class="pou-btn-label">Jogos</span>
       </button>
 
-      <!-- BOTÃO FALAR COM Lumi (SUBSTITUI HISTÓRIAS NA BARRA INFERIOR) -->
-      <button type="button" class="pou-bottom-btn" id="btn-hero-talk" onclick="toggleConversaComJarvis()" title="Toque para conversar com Lumi">
+      <!-- BOTÃO FALAR COM Nobi (SUBSTITUI HISTÓRIAS NA BARRA INFERIOR) -->
+      <button type="button" class="pou-bottom-btn" id="btn-hero-talk" onclick="toggleConversaComJarvis()" title="Toque para conversar com Nobi">
         <div class="pou-btn-icon-box" id="hero-talk-icon-box" style="border-color:#00f0ff; background:rgba(2,132,199,0.35); box-shadow:0 0 14px rgba(0,240,255,0.4);">
           <span id="hero-talk-icon" style="font-size:1.45rem; line-height:1;">🎙️</span>
         </div>
-        <span class="pou-btn-label" id="hero-talk-label" style="color:#00f0ff; font-weight:900;">Falar com Lumi</span>
+        <span class="pou-btn-label" id="hero-talk-label" style="color:#00f0ff; font-weight:900;">Falar com Nobi</span>
       </button>
 
       <!-- BOTÃO LOJA & ARMÁRIO (VESTIR ACESSÓRIOS & TESOURO REAL) -->
@@ -3130,7 +3130,7 @@
     <div style="font-size:6rem; margin-bottom:16px;">🍽️</div>
     <div style="font-size:2.6rem; font-weight:900; color:#facc15; margin-bottom:12px;" id="pause-title">HORA DO LANCHE & REFEIÇÃO!</div>
     <div style="font-size:1.5rem; color:#f1f5f9; max-width:680px; line-height:1.5; font-weight:700;" id="pause-desc">
-      Hora de recarregar os propulsores com uma comidinha saudável! Lumi volta a funcionar assim que o prato estiver limpo!
+      Hora de recarregar os propulsores com uma comidinha saudável! Nobi volta a funcionar assim que o prato estiver limpo!
     </div>
   </div>
   <script src="/static/js/android_bridge_fallback.js"></script>

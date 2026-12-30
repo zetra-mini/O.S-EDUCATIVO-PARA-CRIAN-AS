@@ -1,4 +1,4 @@
-"""Lumi chama a criança pelo nome do Painel dos Pais, nunca pelo padrão "Estrela"."""
+"""Nobi chama a criança pelo nome do Painel dos Pais, nunca pelo padrão "Estrela"."""
 import json
 import re
 from pathlib import Path

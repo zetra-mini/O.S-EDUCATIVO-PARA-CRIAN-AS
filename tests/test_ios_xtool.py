@@ -1,4 +1,4 @@
-"""Valida integração dos apps iOS Lumi Pais e Lumi Kids com xtool-org/xtool e build .ipa."""
+"""Valida integração dos apps iOS Nobi Pais e Nobi Kids com xtool-org/xtool e build .ipa."""
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent

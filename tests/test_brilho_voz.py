@@ -1,4 +1,4 @@
-"""Brilho da tela: comando de voz ("Lumi, brilho 5 por cento") e o brilho do celular inteiro."""
+"""Brilho da tela: comando de voz ("Nobi, brilho 5 por cento") e o brilho do celular inteiro."""
 import json
 from pathlib import Path
 
@@ -43,7 +43,7 @@ def _com_celular(monkeypatch, celular):
 
 @pytest.mark.parametrize("fala,nivel", [
     ("lumi brilho 10 por cento", 10),
-    ("Lumi, baixa o brilho para 30%", 30),
+    ("Nobi, baixa o brilho para 30%", 30),
     ("brilho em 40 porcento", 40),
     ("deixa a luminosidade em 50 por cento", 50),
     ("lumi abaixar o brilho para dez por cento", 10),
@@ -52,7 +52,7 @@ def _com_celular(monkeypatch, celular):
     ("diminui o brilho", 30),
     ("aumenta o brilho", 100),
     ("brilho 5 por cento", 5),
-    ("Lumi, brilho 5%", 5),
+    ("Nobi, brilho 5%", 5),
     ("brilho em cinco por cento", 5),
     ("brilho trinta e cinco por cento", 35),
     ("brilho 1 por cento", 5),

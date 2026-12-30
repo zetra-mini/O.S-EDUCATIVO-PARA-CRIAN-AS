@@ -1,5 +1,5 @@
 /*
- * Lumi — espaçamento `gap` em flexbox para WebViews antigos do Android (Chromium < 84).
+ * Nobi — espaçamento `gap` em flexbox para WebViews antigos do Android (Chromium < 84).
  *
  * Esses WebViews leem o `gap` do CSS mas não o aplicam em flexbox: os cartões e botões ficam
  * grudados (foi a causa das missões amontoadas). Aqui, só quando o navegador não aplica o gap,

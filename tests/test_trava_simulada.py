@@ -56,7 +56,7 @@ COMPLETO = ["tempo_acaba_dentro_do_app", "sem_tempo_volta_pelos_apps_abertos", "
             "apps_abertos_nao_cortam_o_desenho", "janela_por_cima_nao_corta_o_desenho",
             "pin_toda_vez", "pin_nao_repete_dentro_das_configuracoes", "pin_fechado_pede_de_novo",
             "balao_de_app_com_icone_nao_corta_o_desenho", "pausa_acaba_ao_voltar",
-            # celular que não deixa o Lumi abrir telas quando está em segundo plano (MIUI)
+            # celular que não deixa o Nobi abrir telas quando está em segundo plano (MIUI)
             "tempo_acaba_dentro_do_app_celular_barra", "sem_tempo_volta_pelos_apps_abertos_celular_barra",
             "app_nao_liberado_celular_barra", "tela_do_pin_barrada_celular_barra"]
 # Só o passo 3 (Acessibilidade)
@@ -64,15 +64,15 @@ SO_ACESSIBILIDADE = ["tempo_acaba_dentro_do_app_celular_barra", "sem_tempo_volta
                      "app_nao_liberado", "apps_abertos_nao_cortam_o_desenho",
                      "janela_por_cima_nao_corta_o_desenho", "pin_toda_vez",
                      "pin_nao_repete_dentro_das_configuracoes", "pin_fechado_pede_de_novo", "pausa_acaba_ao_voltar"]
-# Só os passos 1 e 2 (sem travar o botão de apps abertos): o celular deixa o Lumi voltar
+# Só os passos 1 e 2 (sem travar o botão de apps abertos): o celular deixa o Nobi voltar
 SO_ACESSO_AO_USO = ["tempo_acaba_dentro_do_app", "sem_tempo_volta_pelos_apps_abertos", "app_nao_liberado",
                     "pin_toda_vez", "pin_nao_repete_dentro_das_configuracoes", "pausa_acaba_ao_voltar"]
 
-# Botão minimizar, apps abertos e fim do tempo: a criança tem que parar no Lumi (não só sair do app)
+# Botão minimizar, apps abertos e fim do tempo: a criança tem que parar no Nobi (não só sair do app)
 COMPLETO += ["minimizar_volta_para_o_lumi", "tempo_acaba_volta_para_o_lumi", "apps_abertos_a_partir_do_lumi",
              "apps_abertos_a_partir_do_lumi_celular_barra", "o_que_o_lumi_abre_fica_aberto",
              "configuracoes_pela_barra_de_avisos", "desenho_nao_e_cortado",
-             # Lumi como tela inicial do celular: volta mesmo em celular que barra o resto
+             # Nobi como tela inicial do celular: volta mesmo em celular que barra o resto
              "minimizar_volta_para_o_lumi_celular_barra_lumi_inicio",
              "tempo_acaba_volta_para_o_lumi_celular_barra_lumi_inicio"]
 SO_ACESSIBILIDADE += ["minimizar_volta_para_o_lumi", "tempo_acaba_volta_para_o_lumi",
@@ -80,7 +80,7 @@ SO_ACESSIBILIDADE += ["minimizar_volta_para_o_lumi", "tempo_acaba_volta_para_o_l
                       "tempo_acaba_volta_para_o_lumi_celular_barra_lumi_inicio"]
 SO_ACESSO_AO_USO += ["minimizar_volta_para_o_lumi", "tempo_acaba_volta_para_o_lumi", "o_que_o_lumi_abre_fica_aberto",
                      "desenho_nao_e_cortado"]
-# Nenhum passo ligado: o próprio Lumi ainda volta no botão minimizar e no fim do tempo (celular que deixa)
+# Nenhum passo ligado: o próprio Nobi ainda volta no botão minimizar e no fim do tempo (celular que deixa)
 SEM_VIGIAS = ["minimizar_volta_para_o_lumi", "tempo_acaba_volta_para_o_lumi", "desenho_nao_e_cortado",
               "ligacao_nao_e_coberta"]
 COMPLETO += ["ligacao_nao_e_coberta"]

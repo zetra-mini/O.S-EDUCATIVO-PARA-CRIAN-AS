@@ -1,6 +1,6 @@
 """
 "Acabar o desenho" no Painel dos Pais: encerra de verdade, na hora, e nada reabre sozinho.
-E com o vídeo passando nada emenda outra sessão: acabou, o celular volta para o Lumi.
+E com o vídeo passando nada emenda outra sessão: acabou, o celular volta para o Nobi.
 """
 import asyncio
 import sys
@@ -80,7 +80,7 @@ class TestCronometroNaoEmenda(unittest.TestCase):
         aviso = mgr.check_permission()  # o cronômetro, o Painel ou a tela da criança perguntando
         self.assertEqual((aviso["allowed"], aviso["reason"]), (False, "time_up"), aviso)
         mgr.desenho_no_ar(False)  # o vídeo fechou
-        perm = mgr.check_permission()  # de volta ao Lumi, a leitura vale
+        perm = mgr.check_permission()  # de volta ao Nobi, a leitura vale
         self.assertTrue(perm["allowed"], perm)
         self.assertEqual(perm["remaining_sec"], 10 * 60)
 

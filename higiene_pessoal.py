@@ -77,7 +77,7 @@ class PersonalHygieneManager:
         token_mgr.creditar_fichas(fichas, f"Higiene: {missao['titulo']}", "ROTINA")
         token_mgr.creditar_estrela(1)
 
-        # Atualiza a higiene do pet/robô Lumi
+        # Atualiza a higiene do pet/robô Nobi
         pet_mgr.limpar(35)
 
         mensagem_voz = f"Parabéns! {missao['fala_jarvis']} Você ganhou {fichas} moedas de ouro!"

@@ -283,7 +283,7 @@ class WeatherSeasonManager:
                     elif max_temp > 27.0:
                         conselho = f"☀️ Amanhã o dia promete calor com máxima de {round(max_temp)} graus! Lembre-se de beber bastante água!"
                     else:
-                        conselho = "🌤️ Amanhã o clima estará super agradável para brincar e aprender com Lumi!"
+                        conselho = "🌤️ Amanhã o clima estará super agradável para brincar e aprender com Nobi!"
 
                     res = {
                         "ok": True,
@@ -311,7 +311,7 @@ class WeatherSeasonManager:
             "prob_chuva": 20,
             "descricao": "Tempo Aconchegante e Agradável",
             "icone": "⛅",
-            "conselho_infantil": "Amanhã o dia será ótimo para se divertir e aprender coisas novas com Lumi!",
+            "conselho_infantil": "Amanhã o dia será ótimo para se divertir e aprender coisas novas com Nobi!",
             "acessorio_mascote": "bone.png",
         }
         res.update(geo)
@@ -335,7 +335,7 @@ class WeatherSeasonManager:
         elif temp > 26.0:
             return "☀️ O sol está quentinho e brilhante! Beba bastante água para manter seu corpo super hidratado!"
         else:
-            return "🌤️ O clima está super gostoso hoje! Perfeito para aprender coisas novas com Lumi!"
+            return "🌤️ O clima está super gostoso hoje! Perfeito para aprender coisas novas com Nobi!"
 
     def obter_dados_estacoes(self) -> Dict[str, Any]:
         """Retorna informações pedagógicas sobre as 4 estações e geografia."""

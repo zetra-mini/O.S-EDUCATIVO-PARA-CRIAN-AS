@@ -1,7 +1,7 @@
-# 🤖 Lumi Kids OS & Lumi Pais (JARVIS Kids OS) — v6.15.0
+# 🤖 Nobi Kids OS & Nobi Pais (Nobi Kids OS) — v6.15.0
 
 > 🌍 **100% GRATUITO & CÓDIGO ABERTO (LICENÇA MIT)**  
-> Todos os recursos do **Lumi Kids** (ambiente educativo da criança) e do **Lumi Pais** (controle parental remoto para Android, iPhone/iOS PWA e PC) são **100% gratuitos, sem assinaturas, sem anúncios e com código-fonte totalmente aberto** para famílias, escolas, creches e desenvolvedores!
+> Todos os recursos do **Nobi Kids** (ambiente educativo da criança) e do **Nobi Pais** (controle parental remoto para Android, iPhone/iOS PWA e PC) são **100% gratuitos, sem assinaturas, sem anúncios e com código-fonte totalmente aberto** para famílias, escolas, creches e desenvolvedores!
 
 [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-10b981.svg)](LICENSE)
 [![Versão](https://img.shields.io/badge/Vers%C3%A3o-6.15.0-38bdf8.svg)](VERSION)
@@ -9,9 +9,9 @@
 
 ---
 
-## ✨ O que é o Lumi Kids OS?
+## ✨ O que é o Nobi Kids OS?
 
-Criado por um pai e validado todos os dias na rotina real em casa, o **Lumi Kids OS** transforma celulares Android, tablets, netbooks modestos e PCs em um **ambiente educativo seguro, acolhedor e livre de anúncios** para crianças de 3 a 10 anos:
+Criado por um pai e validado todos os dias na rotina real em casa, o **Nobi Kids OS** transforma celulares Android, tablets, netbooks modestos e PCs em um **ambiente educativo seguro, acolhedor e livre de anúncios** para crianças de 3 a 10 anos:
 
 - 📖 **Leitura de Verdade Antes do Desenho (Trava Anti-Pulo):** Quando o tempo de vídeo termina, a criança só destrava uma nova sessão de **YouTube Kids** ou **Netflix** após ouvir e concluir uma historinha ilustrada — o botão de virar a página só libera quando a narração acaba, impedindo pular páginas ou contar releitura repetida no mesmo dia.
 - 🎯 **Missões da Rotina com Aprovação dos Pais:** Tarefas reais de casa (*escovar os dentes, guardar os brinquedos, comer frutas, ler um livro*) rendem estrelas/moedas para a Loja da Família e podem exibir **alerta persistente sobre qualquer app aberto** até o pai ou a mãe aprovar.
@@ -24,19 +24,19 @@ Criado por um pai e validado todos os dias na rotina real em casa, o **Lumi Kids
 ## 📲 Downloads e Instalação Rápida
 
 - 🌐 **Site Oficial:** https://lumi-jwrr.onrender.com/
-- 🍎 **Painel Lumi Pais Web / PWA para iPhone (iOS), iPad e PC:** https://lumi-jwrr.onrender.com/pais
-- 📦 **Download Direto Android — Lumi Kids (Aparelho da Criança):**  
+- 🍎 **Painel Nobi Pais Web / PWA para iPhone (iOS), iPad e PC:** https://lumi-jwrr.onrender.com/pais
+- 📦 **Download Direto Android — Nobi Kids (Aparelho da Criança):**  
   https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-kids.apk
-- 👨‍👩‍👧 **Download Direto Android — Lumi Pais (Controle Remoto dos Pais):**  
+- 👨‍👩‍👧 **Download Direto Android — Nobi Pais (Controle Remoto dos Pais):**  
   https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-pais.apk
 - 💻 **Todos os Pacotes Multiplataforma (`.apk`, `.deb`, `.tar.gz`, `.zip`, `.app.zip`):**  
   [GitHub Releases Oficiais](https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest)
 
-### 🍎 Como instalar o Lumi Pais no iPhone / iPad (iOS PWA)
+### 🍎 Como instalar o Nobi Pais no iPhone / iPad (iOS PWA)
 1. Abra **https://lumi-jwrr.onrender.com/pais** no **Safari** do seu iPhone (ou acesse `http://<IP-DO-CELULAR-DA-CRIANCA>:8000/pais` na mesma rede Wi-Fi).
 2. Toque no botão **Compartilhar (`⬆️`)** na barra inferior do Safari.
 3. Escolha **Adicionar à Tela de Início (`➕`)** e toque em **Adicionar**.
-4. O aplicativo **Lumi Pais** ficará instalado na tela inicial do iPhone em modo tela cheia (`standalone`), permitindo salvar o IP Wi-Fi ou o link remoto HTTPS do aparelho da criança!
+4. O aplicativo **Nobi Pais** ficará instalado na tela inicial do iPhone em modo tela cheia (`standalone`), permitindo salvar o IP Wi-Fi ou o link remoto HTTPS do aparelho da criança!
 
 ### 🔄 Atualização Android "Por Cima" (Sem Perder Dados)
 A partir da **v6.15.0**, todos os APKs oficiais publicados nas Releases são assinados com **chave criptográfica permanente unificada** e os instaladores de pacotes do Android/MIUI/Samsung estão liberados mediante PIN no Modo Quiosque — permitindo instalar novas versões diretamente **por cima da versão anterior** sem desinstalar nem perder moedas, missões ou permissões.
@@ -92,10 +92,10 @@ Executa a sincronização de assets do APK, validação de sintaxe de todos os m
 | `jarvis_brain.py` / `ai_edge_engine.py` | Cérebro de IA híbrido com prioridade 100% local (`llama.cpp` / Ollama / offline seguro) e proteção LGPD infantil. |
 | `planos_assinatura.py` | Modo 100% Gratuito & Código Aberto habilitado por padrão + utilitário de resumo diário/semanal para WhatsApp. |
 | `templates/` & `static/` | Interface infantil mobile (`static/mobile/`), HUD Desktop (`hud_jarvis.html`) e Painel dos Pais PWA (`painel_pais.html`). |
-| `deploy/android_app/` | Projeto Android nativo **Lumi Kids** (`br.com.lumikids.kids`) com Python 3.12 embutido via Chaquopy, Kiosk e AdBlock. |
-| `deploy/android_pais_app/` | Aplicativo Android **Lumi Pais** (`br.com.lumikids.pais`) com descoberta automática na rede Wi-Fi e alertas em segundo plano. |
+| `deploy/android_app/` | Projeto Android nativo **Nobi Kids** (`br.com.lumikids.kids`) com Python 3.12 embutido via Chaquopy, Kiosk e AdBlock. |
+| `deploy/android_pais_app/` | Aplicativo Android **Nobi Pais** (`br.com.lumikids.pais`) com descoberta automática na rede Wi-Fi e alertas em segundo plano. |
 | `deploy/ios_pais_app/` | Projeto complementar SwiftUI/Xcode para iOS. |
-| `deploy/site_oficial/` & `deploy/checkout_render/` | Landing page oficial mobile-first + servidor Web do **Lumi Pais PWA (`/pais`)** hospedado na Render. |
+| `deploy/site_oficial/` & `deploy/checkout_render/` | Landing page oficial mobile-first + servidor Web do **Nobi Pais PWA (`/pais`)** hospedado na Render. |
 | `tests/` & `tests_e2e/` | Suíte completa de testes unitários, segurança, privacidade e testes E2E Playwright. |
 
 ---

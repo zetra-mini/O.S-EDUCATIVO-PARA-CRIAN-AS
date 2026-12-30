@@ -343,7 +343,7 @@ def test_10_pais_escolhem_youtube_ou_netflix(servidor, navegador):
 
 
 def test_11_historia_so_passa_a_pagina_depois_de_ouvir(servidor, navegador):
-    """A criança não consegue pular a história: o ▶ só funciona depois que a Lumi lê a página."""
+    """A criança não consegue pular a história: o ▶ só funciona depois que a Nobi lê a página."""
     pg = _pagina(navegador, servidor + "/")
     pg.add_style_tag(content="#routine-alarm-modal{display:none!important}")
     pg.evaluate("KidGames.abrir('historias')")
@@ -356,7 +356,7 @@ def test_11_historia_so_passa_a_pagina_depois_de_ouvir(servidor, navegador):
     pg.wait_for_timeout(300)
     assert pg.evaluate("document.querySelector('.kh-progresso span.agora') === document.querySelector('.kh-progresso span')"), "pulou a página"
     assert pg.evaluate("document.querySelector('.kh-dica-ouvir').classList.contains('kh-dica-mostra')")
-    # a Lumi terminou de ler (ou passou o tempo de ouvir): agora vai
+    # a Nobi terminou de ler (ou passou o tempo de ouvir): agora vai
     pg.wait_for_function("!document.querySelector('.kh-prox').classList.contains('kh-travado')", timeout=30000)
     pg.click(".kh-prox")
     pg.wait_for_timeout(300)
@@ -581,7 +581,7 @@ def test_17_olhos_da_lumi_viram_para_o_toque(servidor, navegador):
     pg.mouse.move(5, 5)
     pg.mouse.move(60, 300)
     assert pg.evaluate(olhar) == [[1, 1], [1, 1]]
-    # toque de verdade na própria Lumi: olhos de carinho no lugar dos abertos e, depois, olhando para o dedo
+    # toque de verdade na própria Nobi: olhos de carinho no lugar dos abertos e, depois, olhando para o dedo
     pg.evaluate("document.getElementById('pou-mascot').click()")
     assert pg.evaluate("getComputedStyle(document.getElementById('robot-eye-left')).visibility") == "hidden"
     pg.wait_for_function("getComputedStyle(document.getElementById('robot-eye-left')).visibility === 'visible'", timeout=8000)
@@ -615,7 +615,7 @@ def test_19_painel_de_longe_mostra_os_passos_da_crianca(servidor, navegador, app
     pg = navegador.new_page(viewport={"width": 390, "height": 844})
     erros = []
     pg.on("pageerror", lambda e: erros.append(str(e)))
-    if app_android_dos_pais:  # o app Lumi Pais do Android se apresenta assim, e não tem o AndroidOS da criança
+    if app_android_dos_pais:  # o app Nobi Pais do Android se apresenta assim, e não tem o AndroidOS da criança
         pg.add_init_script("window.JarvisPaisBridge = { onLoginSucesso() {}, falarTexto() {} };")
     pedidos = []
 

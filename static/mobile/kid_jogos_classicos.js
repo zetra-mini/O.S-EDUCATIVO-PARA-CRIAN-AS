@@ -1,10 +1,10 @@
 /*
- * Lumi Kids — Os jogos antigos refeitos para 4 anos (celular)
+ * Nobi Kids — Os jogos antigos refeitos para 4 anos (celular)
  * ----------------------------------------------------------------
  * Histórias, Limpinho, Relógio, Corrida e Dinos, com as mesmas regras de
  * kid_games.js: uma tela só, sem rolar, tudo falado, botões grandes e errar
  * não tira nada. Usa o motor de kid_games.js (KidGames.u) e as mesmas rotas
- * do servidor dos jogos antigos (livro lido, missões de higiene, Lumi feliz).
+ * do servidor dos jogos antigos (livro lido, missões de higiene, Nobi feliz).
  */
 (function () {
   'use strict';
@@ -97,7 +97,7 @@
   }
 
   // ======================================================================
-  // 📖 HISTÓRIAS: estante com capas grandes e livro que Lumi lê
+  // 📖 HISTÓRIAS: estante com capas grandes e livro que Nobi lê
   // ======================================================================
   const CENA_PADRAO = '📖';
   const cenaDe = (pagina, livro) => {
@@ -268,7 +268,7 @@
       desenhar();
       falar(colecoes.length > 1
         ? 'Escolha uma história! Lá em cima tem contos, escola e muito mais.'
-        : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para Lumi ler!'));
+        : (total > 1 ? 'Escolha uma história! A setinha mostra mais livros.' : 'Escolha uma história para Nobi ler!'));
     });
   });
 
@@ -383,7 +383,7 @@
             if (p.word) falar(`A palavra mágica é ${p.word.toLowerCase()}!`);
           });
         }
-        // Tocar na palavra mágica: Lumi fala a palavra
+        // Tocar na palavra mágica: Nobi fala a palavra
         const magica = root.querySelector('.kh-texto b');
         if (magica) {
           magica.setAttribute('role', 'button');

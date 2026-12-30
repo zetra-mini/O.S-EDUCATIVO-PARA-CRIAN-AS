@@ -1,6 +1,6 @@
-# Arquitetura de Migração V2 — JARVIS Kids OS Mobile
+# Arquitetura de Migração V2 — Nobi Kids OS Mobile
 
-Este documento avalia a evolução futura do shell mobile do **JARVIS Kids OS** com base nos repositórios de referência analisados (`flutter/flutter`, `facebook/react-native`, `galio-org/galio`, `uber/RIBs`, `yogeshpaliyal/awesome-mobile-system-design`, `public-apis/public-apis` e `aws-amplify/amplify-cli`), sem quebrar o APK atual (Java + WebView + Chaquopy Python 3.12).
+Este documento avalia a evolução futura do shell mobile do **Nobi Kids OS** com base nos repositórios de referência analisados (`flutter/flutter`, `facebook/react-native`, `galio-org/galio`, `uber/RIBs`, `yogeshpaliyal/awesome-mobile-system-design`, `public-apis/public-apis` e `aws-amplify/amplify-cli`), sem quebrar o APK atual (Java + WebView + Chaquopy Python 3.12).
 
 ---
 

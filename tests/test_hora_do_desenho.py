@@ -171,7 +171,7 @@ class TestCinemaUniversalMobile(unittest.TestCase):
 
         self.assertIn('android:screenOrientation="fullUser"', manifest)
         # Sem Google Play por enquanto (decisão dos pais): com USE_FULL_SCREEN_INTENT o aviso de fim do desenho
-        # volta a abrir o Lumi por cima (a Play só aceitaria essa permissão declarada no Console).
+        # volta a abrir o Nobi por cima (a Play só aceitaria essa permissão declarada no Console).
         self.assertIn("USE_FULL_SCREEN_INTENT", manifest)
         self.assertIn("cinemaEventoPendente", main_java)
         self.assertIn("onPageFinished", main_java)

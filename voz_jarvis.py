@@ -27,10 +27,10 @@ for _p in [TTS_CACHE_DIR, TTS_STATIC_CACHE_DIR]:
     except Exception:
         falha_ignorada()
 
-# Perfis de voz neural disponíveis para Lumi Kids OS (Vozes fluidas de última geração)
+# Perfis de voz neural disponíveis para Nobi Kids OS (Vozes fluidas de última geração)
 VOICE_PROFILES = {
     "jarvis_antonio": {
-        "label": "Lumi Neural Clássico (Antonio PT-BR — Masculino Inteligente)",
+        "label": "Nobi Neural Clássico (Antonio PT-BR — Masculino Inteligente)",
         "engine": "edge",
         "voice": "pt-BR-AntonioNeural",
         "rate": "+3%",

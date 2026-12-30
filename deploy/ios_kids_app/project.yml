@@ -15,7 +15,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.os
-        PRODUCT_NAME: "Lumi Kids"
+        PRODUCT_NAME: "Nobi Kids"
         MARKETING_VERSION: "6.19.3"
         CURRENT_PROJECT_VERSION: "61903"
         SWIFT_VERSION: "5.9"

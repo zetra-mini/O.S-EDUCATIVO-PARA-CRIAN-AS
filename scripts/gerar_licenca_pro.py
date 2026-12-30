@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Gerador Oficial de Licenças Lumi Kids Pais PRO (RSA-2048).
+Gerador Oficial de Licenças Nobi Kids Pais PRO (RSA-2048).
 
 USO EXCLUSIVO DO DESENVOLVEDOR (roda apenas na sua máquina com sua chave privada
 em %USERPROFILE%\\.lumi_keys\\lumi_master_private.json — NUNCA envie a chave privada ao GitHub!).

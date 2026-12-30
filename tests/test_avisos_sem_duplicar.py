@@ -1,4 +1,4 @@
-"""Avisos não duplicam: com o Lumi aberto só o aviso de dentro do app; o nativo só por cima de outros apps."""
+"""Avisos não duplicam: com o Nobi aberto só o aviso de dentro do app; o nativo só por cima de outros apps."""
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent

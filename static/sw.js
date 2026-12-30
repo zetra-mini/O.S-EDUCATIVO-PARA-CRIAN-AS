@@ -1,4 +1,4 @@
-// Service Worker Oficial do JARVIS Kids OS - Suporte 100% Offline e PWA
+// Service Worker Oficial do Nobi Kids OS - Suporte 100% Offline e PWA
 const CACHE_NAME = 'jarvis-kids-os-v6.19.3';
 const ASSETS_TO_CACHE = [
   '/',

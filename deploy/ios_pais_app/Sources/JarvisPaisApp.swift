@@ -88,7 +88,7 @@ struct JarvisPaisApp: App {
                 // Barra superior compacta dos pais
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("JARVIS Pais")
+                        Text("Nobi Pais")
                             .font(.headline.bold())
                             .foregroundColor(Color(red: 0.22, green: 0.74, blue: 0.97))
                         Text(modoDemoAtivo ? "Modo Demonstração (App Review)" : (urlAtiva.isEmpty ? "Selecione o aparelho da crianca" : urlAtiva))
@@ -345,7 +345,7 @@ struct JarvisPaisApp: App {
                 }
                 Section("Documentos Legais") {
                     if let privUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md") {
-                        Link("📄 Política de Privacidade (JARVIS Pais)", destination: privUrl)
+                        Link("📄 Política de Privacidade (Nobi Pais)", destination: privUrl)
                     }
                     if let termosUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md") {
                         Link("📜 Termos de Uso", destination: termosUrl)

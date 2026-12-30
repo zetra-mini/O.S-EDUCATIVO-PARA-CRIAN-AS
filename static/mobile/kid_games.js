@@ -1,12 +1,12 @@
 /*
- * Lumi Kids — Jogos para crianças de 4 anos (celular)
+ * Nobi Kids — Jogos para crianças de 4 anos (celular)
  * ---------------------------------------------------------
  * Regras de todos os jogos daqui:
- *   • Nada para ler: Lumi fala a pergunta e o botão 🔊 repete.
+ *   • Nada para ler: Nobi fala a pergunta e o botão 🔊 repete.
  *   • Uma tarefa por tela, com 3 ou 4 figuras grandes.
- *   • Errar não tira nada: a figura balança, Lumi incentiva e, depois de
+ *   • Errar não tira nada: a figura balança, Nobi incentiva e, depois de
  *     2 erros, a resposta certa pisca para ajudar.
- *   • 5 rodadas curtas e uma comemoração no fim (deixa Lumi mais feliz).
+ *   • 5 rodadas curtas e uma comemoração no fim (deixa Nobi mais feliz).
  *
  * Abre dentro da tela de atividade do HUD (pushModalScreen), então o botão
  * voltar, o voltar do Android e o cabeçalho colorido funcionam igual aos outros jogos.
@@ -299,7 +299,7 @@
     const depois = (ms, fn) => setTimeout(() => { if (root.isConnected && root.querySelector('.kg-end')) fn(); }, ms);
     confete(); depois(500, confete);
     tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
-    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Lumi ficou muito feliz!`);
+    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Nobi ficou muito feliz!`);
     root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); if (o.aoRepetir) o.aoRepetir(); });
     root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); if (o.aoSair) o.aoSair(); else chamar('voltarTelaModal'); });
   }
@@ -387,7 +387,7 @@
         const itens = Array.from({ length: n }, (_, k) => `<span class="kg-count-item" data-k="${k}">${coisa.e}</span>`).join('');
         return {
           fala: `Quantos ${coisa.plural} tem aqui? Toque em cada um para contar! Depois toque no número!`.replace('Quantos', coisa.f ? 'Quantas' : 'Quantos'),
-          // Contar de verdade: cada toque acende o objeto e Lumi fala o número
+          // Contar de verdade: cada toque acende o objeto e Nobi fala o número
           aoMontar: (root) => {
             let contados = 0;
             root.querySelectorAll('.kg-count-item').forEach(el => el.addEventListener('click', () => {

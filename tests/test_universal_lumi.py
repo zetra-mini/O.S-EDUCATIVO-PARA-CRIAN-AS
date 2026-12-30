@@ -1,4 +1,4 @@
-"""Lumi para menino e menina: mascote e cor escolhidos pelos pais, nome neutro e tratamento sem gênero."""
+"""Nobi para menino e menina: mascote e cor escolhidos pelos pais, nome neutro e tratamento sem gênero."""
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from fontes_hud import texto_hud  # noqa: E402
 import re
@@ -47,7 +47,7 @@ def test_nome_neutro_e_tratamento_sem_genero():
     b.config["child_name"] = "Ana"
     assert b.name == "Ana"
     instr = b._child_system_instruction()
-    assert "Lumi" in instr and "sem gênero" in instr and "Mulher-Maravilha" in instr and "Tony" not in instr
+    assert "Nobi" in instr and "sem gênero" in instr and "Mulher-Maravilha" in instr and "Tony" not in instr
     # textos que a criança vê ou ouve
     for arq in [HUD, SHELL, (RAIZ / "static" / "mobile" / "kid_games_mais.js").read_text(encoding="utf-8")]:
         sem_codigo = re.sub(r"[\w.-]*[Jj]arvis[\w.-]*", "", arq)  # ids, funções e arquivos continuam
@@ -57,7 +57,7 @@ def test_nome_neutro_e_tratamento_sem_genero():
 
 def test_chamar_por_lumi_ou_jarvis():
     import busca_conhecimento_seguro as bcs
-    assert bcs.extrair_termo_busca_ptbr("Oi Lumi, o que é uma girafa?") == "girafa"
+    assert bcs.extrair_termo_busca_ptbr("Oi Nobi, o que é uma girafa?") == "girafa"
     assert bcs.extrair_termo_busca_ptbr("Oi Jarvis, o que é uma girafa?") == "girafa"
     assert "(jarvis|lumi)" in HUD
 

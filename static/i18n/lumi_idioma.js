@@ -1,5 +1,5 @@
 /**
- * LUMI IDIOMA — tradução da tela e da voz (Lumi Kids e Painel dos Pais / Lumi Pais).
+ * LUMI IDIOMA — tradução da tela e da voz (Nobi Kids e Painel dos Pais / Nobi Pais).
  *
  * Uso:
  *   LumiIdioma.atual()                 -> 'pt' | 'en' | 'es'
@@ -271,7 +271,7 @@
     try { localStorage.setItem('lumi_idioma', idioma); } catch (e) {}
     try { document.documentElement.setAttribute('lang', FALA[idioma]); } catch (e) {}
     try {
-      // Avisa o lado nativo: Lumi Kids (AndroidOS) e Lumi Pais (JarvisPaisBridge): voz e notificações no idioma
+      // Avisa o lado nativo: Nobi Kids (AndroidOS) e Nobi Pais (JarvisPaisBridge): voz e notificações no idioma
       if (global.AndroidOS && typeof global.AndroidOS.definirIdioma === 'function') global.AndroidOS.definirIdioma(idioma);
       if (global.JarvisPaisBridge && typeof global.JarvisPaisBridge.definirIdioma === 'function') global.JarvisPaisBridge.definirIdioma(idioma);
     } catch (e) {}

@@ -249,7 +249,7 @@ def executar_pipeline(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Blindagem Counter-REA (BLA) para releases do JARVIS Kids OS")
+    parser = argparse.ArgumentParser(description="Blindagem Counter-REA (BLA) para releases do Nobi Kids OS")
     parser.add_argument("--out", default=str(DEFAULT_OUT_DIR), help="Diretório de saída da release blindada")
     parser.add_argument(
         "--intensity",

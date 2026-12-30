@@ -1,5 +1,5 @@
 /*
- * Lumi — código principal da tela da criança (antes ficava dentro do hud_jarvis.html).
+ * Nobi — código principal da tela da criança (antes ficava dentro do hud_jarvis.html).
  * Arquivo separado: o navegador guarda o código já compilado entre as visitas e o service worker
  * o mantém offline. Carregado no mesmo lugar da página, na mesma ordem de antes.
  */
@@ -8,7 +8,7 @@
     // =========================================================================
     const IS_STANDALONE_LOCAL = window.location.protocol === 'file:' || window.location.hostname === '';
     if (IS_STANDALONE_LOCAL) {
-      console.log('🤖 Lumi Kids: Ativando Camada de Execução Autônoma Offline!');
+      console.log('🤖 Nobi Kids: Ativando Camada de Execução Autônoma Offline!');
       const _origFetch = window.fetch;
       window.fetch = async function(url, opts) {
         try {
@@ -139,7 +139,7 @@
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     // ==============================================================================
-    // CONTROLADOR DO ROBOZINHO Lumi — MÓDULOS ESPACIAIS, ACESSÓRIOS E FALA
+    // CONTROLADOR DO ROBOZINHO Nobi — MÓDULOS ESPACIAIS, ACESSÓRIOS E FALA
     // ==============================================================================
     const COMODOS_POU = [
       {
@@ -148,7 +148,7 @@
         wall: 'radial-gradient(circle at 50% 32%, #1c3a63 0%, #0d1f36 90%)',
         floor: 'linear-gradient(180deg, #132c4d 0%, #0b1a2e 100%)',
         toolIcon: '🎾',
-        toolTitle: 'Jogar Bolinha com Lumi',
+        toolTitle: 'Jogar Bolinha com Nobi',
         toolAcao: brincarBolaPou
       },
       {
@@ -157,7 +157,7 @@
         wall: 'radial-gradient(circle at 50% 32%, #211a47 0%, #0d0921 90%)',
         floor: 'linear-gradient(180deg, #161131 0%, #080514 100%)',
         toolIcon: '🌙',
-        toolTitle: 'Modo de Recarga de Lumi (Abajur)',
+        toolTitle: 'Modo de Recarga de Nobi (Abajur)',
         toolAcao: alternarAbajurSonoPou
       }
     ];
@@ -227,7 +227,7 @@
       }
     }
 
-    // CHIME FUTURISTA DO Lumi (WEB AUDIO SINTETIZADO)
+    // CHIME FUTURISTA DO Nobi (WEB AUDIO SINTETIZADO)
     function tocarChimeJarvis() {
       try {
         if (!audioCtx) return;
@@ -248,7 +248,7 @@
       } catch (e) {}
     }
 
-    // CLIQUE NO Lumi (AFETO, BRINQUEDO E CHIME — NÃO LIGA O MICROFONE!)
+    // CLIQUE NO Nobi (AFETO, BRINQUEDO E CHIME — NÃO LIGA O MICROFONE!)
     function clicarNoJarvis(e) {
       if (e) e.stopPropagation();
       destravarAudioNavegador();
@@ -340,7 +340,7 @@
       if (soapBubbles) soapBubbles.style.display = 'block';
 
       tocarSomBolha();
-      mostrarFalaPou('🧼 Espuminha quentinha! Lumi está limpando seus circuitos!');
+      mostrarFalaPou('🧼 Espuminha quentinha! Nobi está limpando seus circuitos!');
 
       setTimeout(() => {
         tocarSomAgua();
@@ -456,7 +456,7 @@
       fetch('/api/pet/brincar', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ jogo: 'Bolinha de Lumi', pontos: 20 })
+        body: JSON.stringify({ jogo: 'Bolinha de Nobi', pontos: 20 })
       })
       .then(r => r.json())
       .then(d => {
@@ -466,7 +466,7 @@
       .catch(() => {});
     }
 
-    // BALÃO DE FALA DO Lumi
+    // BALÃO DE FALA DO Nobi
     let pouBubbleTimer = null;
     function mostrarFalaPou(msg) {
       const bubble = document.getElementById('pou-floating-bubble');
@@ -573,7 +573,7 @@
         const pupila = document.getElementById(idPupila);
         if (!olho || !pupila) return;
         const r = olho.getBoundingClientRect();
-        if (!r.width) return; // a Lumi não está na tela
+        if (!r.width) return; // a Nobi não está na tela
         const dx = clientX - (r.left + r.width / 2);
         const dy = clientY - (r.top + r.height / 2);
         const dist = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -1314,7 +1314,7 @@
           heroBtn.classList.remove('is-listening', 'is-processing');
           heroBtn.classList.add('is-speaking');
           if (heroIcon) heroIcon.textContent = '🔊';
-          if (heroLabel) heroLabel.textContent = 'Lumi falando... (Toque p/ parar)';
+          if (heroLabel) heroLabel.textContent = 'Nobi falando... (Toque p/ parar)';
         }
       } else {
         if (mascot) mascot.classList.remove('is-speaking');
@@ -1323,7 +1323,7 @@
         if (heroBtn && voiceState !== 'listening' && voiceState !== 'processing') {
           heroBtn.classList.remove('is-speaking');
           if (heroIcon) heroIcon.textContent = '🎙️';
-          if (heroLabel) heroLabel.textContent = 'Falar com Lumi';
+          if (heroLabel) heroLabel.textContent = 'Falar com Nobi';
         }
       }
     }
@@ -1813,14 +1813,14 @@
     
     // 10 OPÇÕES DE CARINHAS EXPRESSIVAS E HEROICAS PARA A CRIANÇA
     const LISTA_DESAFIOS_EMOCOES = [
-      { chave: 'happy', nome: 'Alegre / Sorrindo', emoji: '😄', dica: 'Dê um grande sorriso mostrando os dentinhos para Lumi!' },
+      { chave: 'happy', nome: 'Alegre / Sorrindo', emoji: '😄', dica: 'Dê um grande sorriso mostrando os dentinhos para Nobi!' },
       { chave: 'surprise', nome: 'Surpreso(a) / Boca Aberta', emoji: '😲', dica: 'Abra bem a boca e arregale os olhinhos de surpresa!' },
-      { chave: 'neutral', nome: 'Calmo & Focado', emoji: '😌', dica: 'Fique bem calmo, relaxado e sereno olhando para Lumi!' },
+      { chave: 'neutral', nome: 'Calmo & Focado', emoji: '😌', dica: 'Fique bem calmo, relaxado e sereno olhando para Nobi!' },
       { chave: 'angry', nome: 'Valente & Corajoso', emoji: '😠', dica: 'Faça uma carinha bem firme e corajosa de superestrela!' },
-      { chave: 'wink', nome: 'Piscadela de Estrela', emoji: '😉', dica: 'Pisque um olhinho bem charmoso para a câmera de Lumi!' },
+      { chave: 'wink', nome: 'Piscadela de Estrela', emoji: '😉', dica: 'Pisque um olhinho bem charmoso para a câmera de Nobi!' },
       { chave: 'tongue', nome: 'Careta / Língua de Fora', emoji: '😜', dica: 'Faça uma careta bem divertida mostrando a pontinha da língua!' },
       { chave: 'hero', nome: 'Pose de Super-superestrela', emoji: '🦸‍♂️', dica: 'Olhe com determinação e faça cara de quem vai salvar o dia!' },
-      { chave: 'love', nome: 'Carinho & Beijinho', emoji: '😍', dica: 'Mande um beijinho com muito carinho para Lumi!' },
+      { chave: 'love', nome: 'Carinho & Beijinho', emoji: '😍', dica: 'Mande um beijinho com muito carinho para Nobi!' },
       { chave: 'sleepy', nome: 'Bocejo & Preguicinha', emoji: '🥱', dica: 'Abra um bocejo bem gostoso com a mãozinha na boca!' },
       { chave: 'silly', nome: 'Careta Maluquinha', emoji: '🤪', dica: 'Faça uma careta bem doidinha e divertida para rirmos juntos!' }
     ];
@@ -1830,10 +1830,10 @@
       happy: { pt: 'Muito Feliz & Sorrindo!', emoji: '😄', cor: '#10b981', fala: 'Que sorriso lindo e contagiante, estrela!' },
       surprise: { pt: 'Uau! Que Surpresa!', emoji: '😲', cor: '#fbbf24', fala: 'Olhos bem abertos! Você parece super surpreso!' },
       surprised: { pt: 'Uau! Que Surpresa!', emoji: '😲', cor: '#fbbf24', fala: 'Olhos bem abertos! Você parece super surpreso!' },
-      sad: { pt: 'Carinha Triste', emoji: '😢', cor: '#38bdf8', fala: 'Vejo uma carinha triste. Lumi está aqui com você, estrela!' },
+      sad: { pt: 'Carinha Triste', emoji: '😢', cor: '#38bdf8', fala: 'Vejo uma carinha triste. Nobi está aqui com você, estrela!' },
       angry: { pt: 'Bravo / Chateado', emoji: '😠', cor: '#ef4444', fala: 'Parece que você está bravinho! Que tal respirar fundo com a flor da calma?' },
       neutral: { pt: 'Calmo & Sereno', emoji: '😌', cor: '#a855f7', fala: 'Você está super calmo e tranquilo!' },
-      fear: { pt: 'Assustado / Espantado', emoji: '😨', cor: '#7c3aed', fala: 'Lumi está aqui para te proteger, estrela!' },
+      fear: { pt: 'Assustado / Espantado', emoji: '😨', cor: '#7c3aed', fala: 'Nobi está aqui para te proteger, estrela!' },
       disgust: { pt: 'Carinha de Eca!', emoji: '😝', cor: '#f97316', fala: 'Que careta engraçada você fez!' }
     };
 
@@ -1857,7 +1857,7 @@
             
             <div id="emo-detected-box" style="margin-top:6px; background:#0a192f; border:1.5px solid #38bdf8; border-radius:10px; padding:4px 10px; width:100%; text-align:center;">
               <span id="emo-detected-emoji" style="font-size:1.6rem; margin-right:8px;">🤖</span>
-              <span id="emo-detected-text" style="font-size:0.95rem; font-weight:900; color:#ffffff;">Olhe para a câmera de Lumi...</span>
+              <span id="emo-detected-text" style="font-size:0.95rem; font-weight:900; color:#ffffff;">Olhe para a câmera de Nobi...</span>
             </div>
           </div>
 
@@ -1931,7 +1931,7 @@
           };
         }
 
-        speak('Espelho Mágico ativado! Dê um belo sorriso para a câmera de Lumi!');
+        speak('Espelho Mágico ativado! Dê um belo sorriso para a câmera de Nobi!');
         showToast('📸 Espelho Mágico Ativado!');
 
         // Loop de detecção inteligente
@@ -2657,7 +2657,7 @@
 
     function openMouseTraining() {
       const body = openModal('🖱️ TREINO DO MOUSE — MIRA, CLIQUE E ARRASTE');
-      speak('Hora de treinar o mouse! Mova o cursor, clique e arraste com Lumi!');
+      speak('Hora de treinar o mouse! Mova o cursor, clique e arraste com Nobi!');
       body.innerHTML = `
         <div id="tech-stage" style="flex:1; display:flex; flex-direction:column;"></div>
       `;
@@ -2757,8 +2757,8 @@
         btn.innerHTML = '⬅ VOLTAR';
         btn.title = 'Voltar para a tela anterior';
       } else {
-        btn.innerHTML = '⬅ VOLTAR AO Lumi';
-        btn.title = 'Voltar para a Sala do Robô Lumi';
+        btn.innerHTML = '⬅ VOLTAR AO Nobi';
+        btn.title = 'Voltar para a Sala do Robô Nobi';
       }
     }
 
@@ -2970,7 +2970,7 @@
                 <span style="font-size:0.8rem; background:#1e293b; color:#7dd3fc; padding:2px 8px; border-radius:999px;">Lidos hoje: ${appState.books_read_today}</span>
               </div>
               <button type="button" class="big-btn" style="background:linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); border:1.5px solid #c084fc; font-size:0.88rem; padding:6px 14px; display:flex; align-items:center; gap:6px;" onclick="abrirGeradorHistoriaModal()">
-                <span>✨ Criar Nova História com Lumi</span>
+                <span>✨ Criar Nova História com Nobi</span>
               </button>
             </div>
 
@@ -3056,7 +3056,7 @@
           <div style="grid-column:1/-1; grid-row:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; color:#94a3b8; text-align:center;">
             <div style="font-size:2.8rem; margin-bottom:6px;">📖✨</div>
             <div style="font-size:1.15rem; font-weight:800; color:#facc15;">Nenhum livro encontrado nesta virtude ainda!</div>
-            <div style="font-size:0.9rem; margin-top:4px;">Toque no botão roxo acima para Lumi criar uma história inédita!</div>
+            <div style="font-size:0.9rem; margin-top:4px;">Toque no botão roxo acima para Nobi criar uma história inédita!</div>
           </div>
         `;
         return;
@@ -3097,7 +3097,7 @@
     }
 
     function abrirGeradorHistoriaModal() {
-      pushModalScreen('✨ GERADOR DE HISTÓRIAS COM Lumi', (body) => {
+      pushModalScreen('✨ GERADOR DE HISTÓRIAS COM Nobi', (body) => {
         playTone(587, 100);
         const childName = nomeDaCrianca();
 
@@ -3113,7 +3113,7 @@
           <div style="max-width:760px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:16px;">
             <div style="background:#09192f; border:2px solid #7c3aed; border-radius:18px; padding:16px; text-align:center;">
               <div style="font-size:2.8rem; margin-bottom:4px;">✨📖</div>
-              <div style="font-size:1.4rem; font-weight:900; color:#c084fc;">Gerador de Histórias com o Robô Lumi</div>
+              <div style="font-size:1.4rem; font-weight:900; color:#c084fc;">Gerador de Histórias com o Robô Nobi</div>
               <div style="font-size:1.02rem; color:#e0e7ff; margin-top:4px;">
                 Qual virtude você quer aprender na nova história para <strong>${childName}</strong>?
               </div>
@@ -3148,12 +3148,12 @@
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px; gap:18px; text-align:center;">
           <div style="font-size:4rem; animation:pulseMic 1.2s infinite;">🤖✨</div>
-          <div style="font-size:1.45rem; font-weight:900; color:#38bdf8;">Lumi está escrevendo e ilustrando uma história mágica inédita para ${childName}...</div>
+          <div style="font-size:1.45rem; font-weight:900; color:#38bdf8;">Nobi está escrevendo e ilustrando uma história mágica inédita para ${childName}...</div>
           <div style="font-size:1.05rem; color:#94a3b8;">Criando lição de vida, palavras mágicas e desafios ilustrados!</div>
         </div>
       `;
 
-      speak(`Lumi está escrevendo e ilustrando uma história mágica inédita sobre esse tema para você, ${childName}! Aguarde um segundinho!`);
+      speak(`Nobi está escrevendo e ilustrando uma história mágica inédita sobre esse tema para você, ${childName}! Aguarde um segundinho!`);
 
       try {
         const res = await fetch('/api/livros/gerar', {
@@ -3373,7 +3373,7 @@
           <!-- MORAL DA HISTÓRIA NARRADA -->
           ${book.moral ? `
             <div style="background:#09192f; border:2px solid #38bdf8; border-radius:18px; padding:12px 20px; max-width:640px; box-shadow:0 4px 16px rgba(56,189,248,0.2);">
-              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; letter-spacing:0.5px; margin-bottom:4px;">💡 LIÇÃO DE HOJE DO Lumi:</div>
+              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; letter-spacing:0.5px; margin-bottom:4px;">💡 LIÇÃO DE HOJE DO Nobi:</div>
               <div style="font-size:1.12rem; font-weight:800; color:#ffffff; line-height:1.4;">
                 ${escHud(book.moral)}
               </div>
@@ -3389,13 +3389,13 @@
               <span style="font-size:1.6rem;">🔄</span> Ouvir de Novo
             </button>
             <button type="button" class="big-btn" style="background:#d97706; border:3px solid #fde047; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(217,119,6,0.4);" onclick="closeModal()">
-              <span style="font-size:1.6rem;">🏠</span> Voltar pro Lumi
+              <span style="font-size:1.6rem;">🏠</span> Voltar pro Nobi
             </button>
           </div>
         </div>
       `;
 
-      // 4. Voz amigável de Lumi falando com entusiasmo para a criança
+      // 4. Voz amigável de Nobi falando com entusiasmo para a criança
       const moralTexto = book.moral ? ` E a grande lição de hoje é: ${book.moral}` : '';
       speak(`Parabéns, ${childName}! Você leu a história ${book.title} e ganhou duas estrelas de Super Leitor!${moralTexto}`);
 
@@ -3903,7 +3903,7 @@
                     <div id="fc-concrete-items" style="font-size:0.92rem; color:#38bdf8; font-weight:700; margin-top:2px;">Mãozinhas fechadas! Nenhum dedinho levantado.</div>
                   </div>
                 </div>
-                <button type="button" class="big-btn" style="background:#059669; font-size:0.85rem; padding:6px 12px;" onclick="speakCurrentNumberHint()">🔊 Ouvir Lumi</button>
+                <button type="button" class="big-btn" style="background:#059669; font-size:0.85rem; padding:6px 12px;" onclick="speakCurrentNumberHint()">🔊 Ouvir Nobi</button>
               </div>
 
               <!-- PRATELEIRA VISUAL CONCRETA: FRUTINHAS GIGANTES -->
@@ -3989,11 +3989,11 @@
                 </div>
 
                 <div style="background:#071224; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px; text-align:center;">
-                  <span style="font-size:0.82rem; color:#fef08a; font-weight:800;">✨ Segure a mãozinha firme para Lumi contar!</span>
+                  <span style="font-size:0.82rem; color:#fef08a; font-weight:800;">✨ Segure a mãozinha firme para Nobi contar!</span>
                 </div>
 
                 <button type="button" class="big-btn" style="background:#059669; font-size:0.88rem; font-weight:900; padding:6px 12px; border-radius:10px;" onclick="speakCurrentNumberHint()">
-                  🔊 Ouvir Dica de Lumi
+                  🔊 Ouvir Dica de Nobi
                 </button>
               </div>
             </div>
@@ -4276,7 +4276,7 @@
     // Buffer temporal de suavização e histerese (elimina oscilações rápidas)
     const BUFFER_SMOOTH_SIZE = 3;
     const TEMPO_ESTABILIDADE_DEDOS_MS = 150;  // Confirmação ágil em 0.15s (resposta instantânea no Netbook)
-    const COOLDOWN_FALA_CAM_MS = 1500;        // Mínimo de 1.5s entre falas de Lumi
+    const COOLDOWN_FALA_CAM_MS = 1500;        // Mínimo de 1.5s entre falas de Nobi
 
     let fcHistoricoAmostras = [];
     let fcCandidatoEstavel = -1;
@@ -4482,7 +4482,7 @@
       if (freeWrap) freeWrap.style.display = 'none';
       if (camBox) camBox.style.display = 'grid';
 
-      speak('Mostre sua mãozinha para a câmera de Lumi! Segure os dedinhos firmes!');
+      speak('Mostre sua mãozinha para a câmera de Nobi! Segure os dedinhos firmes!');
       showToast('📸 Ativando Visão IA de Dedinhos...');
 
       // Reset dos estados temporais
@@ -4599,7 +4599,7 @@
       if (agora - fcUltimoTimestampGestoAfetivo < 12000) return; // Debounce de 12 segundos
       fcUltimoTimestampGestoAfetivo = agora;
       if (tipo === 'coracao') {
-        speak(`Que coraçãozinho lindo! Lumi tem muito carinho por você, ${nomeDaCrianca()}!`);
+        speak(`Que coraçãozinho lindo! Nobi tem muito carinho por você, ${nomeDaCrianca()}!`);
       } else if (tipo === 'joinha') {
         speak(`Joinha, ${nomeDaCrianca()}! Tudo nota dez!`);
       } else if (tipo === 'paz') {
@@ -4845,7 +4845,7 @@
         const tempoDecorrido = Date.now() - fcInicioCandidato;
 
         if (badgeText) {
-          badgeText.textContent = moda > 0 ? `🖐️ Lumi vê: ${moda} Dedinho(s)` : '🖐️ Mãozinha fechada...';
+          badgeText.textContent = moda > 0 ? `🖐️ Nobi vê: ${moda} Dedinho(s)` : '🖐️ Mãozinha fechada...';
         }
 
         // CONFIRMAÇÃO ÁGIL APÓS APENAS ~150ms
@@ -4928,9 +4928,9 @@
       if (bigNum) bigNum.textContent = '❓';
       if (wordTitle) wordTitle.textContent = 'QUANTOS DEDINHOS?';
       if (concrete) concrete.textContent = 'Conte os dedinhos levantados na tela!';
-      if (feedback) feedback.textContent = `Quantos dedinhos Lumi está mostrando, ${appState.config.child_name}?`;
+      if (feedback) feedback.textContent = `Quantos dedinhos Nobi está mostrando, ${appState.config.child_name}?`;
 
-      speak(`Quantos dedinhos Lumi está levantando nas mãos, ${appState.config.child_name}? Conte com sua mãozinha e toque no número certo!`);
+      speak(`Quantos dedinhos Nobi está levantando nas mãos, ${appState.config.child_name}? Conte com sua mãozinha e toque no número certo!`);
 
       // Gera 3 opções com o número correto e 2 incorretos
       const options = new Set([quizTargetNumber]);
@@ -5244,17 +5244,17 @@
       const stage = document.getElementById('lang-stage');
       if (!stage) return;
 
-      stage.innerHTML = '<div style="text-align:center; color:#facc15; padding:20px;">Sorteando desafio com Lumi...</div>';
+      stage.innerHTML = '<div style="text-align:center; color:#facc15; padding:20px;">Sorteando desafio com Nobi...</div>';
       try {
         const res = await fetch(`/api/idiomas/quiz?idioma=${idiomaAtivo}&categoria=${categoriaIdiomaAtiva}`);
         quizAtual = await res.json();
 
-        // Lumi fala a pergunta
+        // Nobi fala a pergunta
         speak(quizAtual.frase_jarvis);
 
         stage.innerHTML = `
           <div style="background:#071224; border:3px solid #f59e0b; border-radius:18px; padding:16px; margin-bottom:14px; text-align:center;">
-            <div style="font-size:1.1rem; color:#94a3b8; font-weight:bold;">MISSÃO DE IDIOMAS DO Lumi</div>
+            <div style="font-size:1.1rem; color:#94a3b8; font-weight:bold;">MISSÃO DE IDIOMAS DO Nobi</div>
             <div style="font-size:1.7rem; font-weight:900; color:#ffffff; margin:8px 0;">
               ${quizAtual.frase_jarvis}
             </div>
@@ -5366,7 +5366,7 @@
       return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
     }
 
-    const TECH_WORDS_POOL = ['AMIGO', 'Lumi', 'SOL', 'LUA', 'BOLA', 'CASA', 'AMOR', 'HEROI', 'MAMA', 'PAPA'];
+    const TECH_WORDS_POOL = ['AMIGO', 'Nobi', 'SOL', 'LUA', 'BOLA', 'CASA', 'AMOR', 'HEROI', 'MAMA', 'PAPA'];
 
     function openTechAcademy() {
       pushModalScreen('🖐️ TREINO DE MOUSE, TECLADO & SCROLL', (body) => {
@@ -5527,7 +5527,7 @@
     function renderMouseStage() {
       if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
       const stage = document.getElementById('tech-stage');
-      let phase = 1; // 1: Mover / Estrelas, 2: Clicar / Balões, 3: Arrastar / Alimentar Lumi
+      let phase = 1; // 1: Mover / Estrelas, 2: Clicar / Balões, 3: Arrastar / Alimentar Nobi
       let hits = 0;
 
       stage.innerHTML = `
@@ -5587,7 +5587,7 @@
           };
           arena.appendChild(balloon);
         } else {
-          // FASE 3: ARRASTAR FRUTINHA ATÉ A BOQUINHA DO Lumi (COM POINTER EVENTS)
+          // FASE 3: ARRASTAR FRUTINHA ATÉ A BOQUINHA DO Nobi (COM POINTER EVENTS)
           const targetArea = document.createElement('div');
           targetArea.id = 'mouse-jarvis-mouth';
           targetArea.style.cssText = `position:absolute; right:35px; top:50%; transform:translateY(-50%); width:130px; height:130px; border-radius:50%; background:#0c223f; border:4px dashed #00f0ff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:900; box-shadow:0 0 25px rgba(0,240,255,0.3);`;
@@ -5621,7 +5621,7 @@
             draggableApple.style.top = `${Math.max(0, Math.min(arenaRect.height - 95, posY))}px`;
             draggableApple.style.transform = 'none';
 
-            // Checa proximidade com a boca de Lumi
+            // Checa proximidade com a boca de Nobi
             const mouthRect = targetArea.getBoundingClientRect();
             const currentAppleRect = draggableApple.getBoundingClientRect();
             const dist = Math.hypot(
@@ -5654,7 +5654,7 @@
             );
 
             if (dist < 90) {
-              // Acertou na boquinha de Lumi!
+              // Acertou na boquinha de Nobi!
               playTone(523, 100);
               setTimeout(() => playTone(659, 100), 100);
               setTimeout(() => playTone(784, 180), 200);
@@ -5683,8 +5683,8 @@
           speak('Muito bem! Agora clique nos balões coloridos para estourar todos eles!');
         } else if (phase === 2 && hits >= 3) {
           phase = 3; hits = 0;
-          if (inst) inst.textContent = 'Fase 3: Segure a maçãzinha com o botão do mouse e arraste até Lumi comer!';
-          speak('Sensacional! Agora segure a maçãzinha e arraste até a boquinha de Lumi!');
+          if (inst) inst.textContent = 'Fase 3: Segure a maçãzinha com o botão do mouse e arraste até Nobi comer!';
+          speak('Sensacional! Agora segure a maçãzinha e arraste até a boquinha de Nobi!');
         } else if (phase === 3 && hits >= 2) {
           addStar(1);
           phase = 1; hits = 0;
@@ -6595,7 +6595,7 @@
     // Regras (todas no servidor, gestao_tempo_midia.py): horário dos pais, minutos por dia,
     // livro antes do vídeo e bônus. O tempo só conta enquanto a criança ASSISTE:
     // - Celular (APK): abre o app de verdade do YouTube Kids ou da Netflix e o cronômetro roda
-    //   no Android (CinemaService), que avisa faltando 2 minutos e traz Lumi de volta no fim.
+    //   no Android (CinemaService), que avisa faltando 2 minutos e traz Nobi de volta no fim.
     // - Navegador/netbook: abre uma janela do site e o cronômetro roda aqui; se a criança fechar
     //   a janela, o tempo para e o resto fica guardado.
     let cinemaPopupWin = null;
@@ -6630,7 +6630,7 @@
 
     function fecharJanelaEProcessoVideo() {
       // Navegador: fecha a janela do YouTube Kids / Netflix.
-      // (No celular quem fecha é o cronômetro do Android, que traz Lumi para a frente.)
+      // (No celular quem fecha é o cronômetro do Android, que traz Nobi para a frente.)
       try {
         if (cinemaPopupWin && !cinemaPopupWin.closed) cinemaPopupWin.close();
       } catch (e) {}
@@ -6686,7 +6686,7 @@
       else speak(fala);
     }
 
-    // Seta de voltar (e o voltar do Android) na tela "o desenho acabou": volta para a sala da Lumi
+    // Seta de voltar (e o voltar do Android) na tela "o desenho acabou": volta para a sala da Nobi
     function fecharShieldCinema() {
       const shield = document.getElementById('cinema-shield');
       if (shield) shield.classList.remove('open');
@@ -6777,7 +6777,7 @@
       const temNetflix = !cinemaNativoDisponivel() || apps.netflix || !apps.youtube_kids;
       let mostrarYoutube = lib.youtube;
       let mostrarNetflix = lib.netflix && (temNetflix || !mostrarYoutube);
-      // Dividir / alternar entre os dois (Painel > Cinema): o Lumi da criança diz qual vale agora
+      // Dividir / alternar entre os dois (Painel > Cinema): o Nobi da criança diz qual vale agora
       const doisNoCelular = mostrarYoutube && mostrarNetflix;
       cinemaOutroDisponivel = doisNoCelular;
       let div = null;
@@ -7036,10 +7036,10 @@
       }, 3000);
     }
 
-    // Chamado pelo Android quando a criança volta para Lumi:
+    // Chamado pelo Android quando a criança volta para Nobi:
     // 'voltou' (antes do fim), 'fim' (o tempo acabou) ou 'erro' (o app não abriu)
     // "Acabar o desenho" no Painel dos Pais: fecha o que for de desenho e volta para a tela inicial.
-    // saiuDeUmApp: a criança estava num vídeo/app fora do Lumi (o Android já falou que acabou)
+    // saiuDeUmApp: a criança estava num vídeo/app fora do Nobi (o Android já falou que acabou)
     let ultimoEncerramentoMs = 0;
     function desenhoEncerradoPelosPais(saiuDeUmApp) {
       const agora = Date.now();
@@ -7206,7 +7206,7 @@
               </div>
             </div>
 
-            <!-- FALA RESUMIDA DO Lumi -->
+            <!-- FALA RESUMIDA DO Nobi -->
             <div id="prato-jarvis-fala" style="background:#040c18; border:1.5px solid #38bdf8; border-radius:12px; padding:6px 10px; text-align:center; font-size:0.86rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center; line-height:1.2;">
               ${ultimoAlimentoFalado ? `<span style="font-size:1.3rem; margin-right:6px;">${ultimoAlimentoFalado.emoji}</span> <span>${ultimoAlimentoFalado.fala}</span>` : 'Toque nos alimentos ao lado para abastecer o prato!'}
             </div>
@@ -7366,7 +7366,7 @@
             <span style="font-size:3.8rem; filter:drop-shadow(0 4px 10px rgba(6,182,212,0.6));">🦸‍♂️🧼</span>
             <div>
               <div style="font-size:1.45rem; font-weight:900; color:#22d3ee;">Treino Oficial de Autocuidado!</div>
-              <div style="font-size:1.02rem; color:#cffafe; margin-top:2px;">Complete as 4 missões de higiene com Lumi para manter seu corpo blindado, cheiroso e ganhar moedas de ouro!</div>
+              <div style="font-size:1.02rem; color:#cffafe; margin-top:2px;">Complete as 4 missões de higiene com Nobi para manter seu corpo blindado, cheiroso e ganhar moedas de ouro!</div>
             </div>
           </div>
 
@@ -7740,19 +7740,19 @@
       clr.textContent = '✨ Limpar Tela';
       bar.appendChild(clr);
 
-      // BOTÃO DE IA: O QUE Lumi VÊ? (EDGE AI QUICKDRAW)
+      // BOTÃO DE IA: O QUE Nobi VÊ? (EDGE AI QUICKDRAW)
       const btnIaAdivinhar = document.createElement('button');
       btnIaAdivinhar.type = 'button';
       btnIaAdivinhar.className = 'big-btn';
       btnIaAdivinhar.style.cssText = 'background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); margin-left:8px; padding:8px 18px; font-size:0.95rem; font-weight:900; border:2px solid #fde047; box-shadow:0 0 14px rgba(245, 158, 11, 0.6); color:#fff; cursor:pointer;';
-      btnIaAdivinhar.innerHTML = '🔮 O que Lumi vê?';
+      btnIaAdivinhar.innerHTML = '🔮 O que Nobi vê?';
       btnIaAdivinhar.onclick = async () => {
         try {
           const cv = document.getElementById('paint-canvas');
           const dataUrl = cv.toDataURL('image/png');
           playTone(587, 80);
-          showToast('🔮 Lumi está olhando o seu desenho com IA...');
-          speak('Deixe Lumi ver o que você desenhou com tanta criatividade...');
+          showToast('🔮 Nobi está olhando o seu desenho com IA...');
+          speak('Deixe Nobi ver o que você desenhou com tanta criatividade...');
 
           const res = await fetch('/api/ia/classificar_desenho', {
             method: 'POST',
@@ -7769,7 +7769,7 @@
             if (typeof addStar === 'function') addStar(d.moedas);
           }
         } catch (err) {
-          speak('Que desenho lindo e criativo! Lumi adorou a sua arte!');
+          speak('Que desenho lindo e criativo! Nobi adorou a sua arte!');
         }
       };
       bar.appendChild(btnIaAdivinhar);
@@ -8091,7 +8091,7 @@
         </div>
       `;
 
-      speak(`Como o seu coração está se sentindo agora, ${n}? Toque em uma das carinhas para Lumi te ajudar!`);
+      speak(`Como o seu coração está se sentindo agora, ${n}? Toque em uma das carinhas para Nobi te ajudar!`);
 
       const grid = document.getElementById('emo-feelings-grid');
       emotionsList.forEach(item => {
@@ -8198,7 +8198,7 @@
     }
 
     function openTalkModal() {
-      const body = openModal('🐶 CONVERSAR COM O LUCKY (Lumi)');
+      const body = openModal('🐶 CONVERSAR COM O LUCKY (Nobi)');
       speak(`Au au! Olá, ${nomeDaCrianca()}! Eu sou o Lucky, seu cachorrinho robô! Toque no microfone para falar comigo ou escolha uma brincadeira!`);
 
       body.innerHTML = `
@@ -8368,12 +8368,12 @@
         },
         {
           id: 's8',
-          titulo: 'O Robô Lumi (R Forte na Garganta)',
+          titulo: 'O Robô Nobi (R Forte na Garganta)',
           palavra: 'RO - BÔ',
           silabas: ['RO', 'BÔ'],
           destaque: 'RO - RE - RI - RO - RU',
           dica: 'Voz firme de robô: RO-BÔ!',
-          fala_lenta: 'RO... BÔ... Bip bip! Lumi é sua companhia fiel!',
+          fala_lenta: 'RO... BÔ... Bip bip! Nobi é sua companhia fiel!',
           fala_silabas: 'RO... [pausa]... BÔ!',
           icone: '🤖',
           cor: '#38bdf8'
@@ -8579,7 +8579,7 @@
           silabas: ['AS', 'TRO', 'NAU', 'TA'],
           destaque: '4 Sílabas Poderosas',
           dica: 'Bata uma palminha para cada pedacinho: AS - TRO - NAU - TA!',
-          fala_lenta: 'AS... TRO... NAU... TA... Rumo ao espaço sideral com Lumi!',
+          fala_lenta: 'AS... TRO... NAU... TA... Rumo ao espaço sideral com Nobi!',
           fala_silabas: 'AS... [pausa]... TRO... [pausa]... NAU... [pausa]... TA!',
           icone: '👨‍🚀',
           cor: '#38bdf8'
@@ -8927,7 +8927,7 @@
           silabas: ['A', 'VEN', 'TU', 'RA'],
           destaque: '4 Sílabas de Exploração',
           dica: 'Som nasal no VEN e ponta da língua no RA: A - VEN - TU - RA!',
-          fala_lenta: 'A... VEN... TU... RA... Novos mundos e muitas descobertas com Lumi!',
+          fala_lenta: 'A... VEN... TU... RA... Novos mundos e muitas descobertas com Nobi!',
           fala_silabas: 'A... [pausa]... VEN... [pausa]... TU... [pausa]... RA!',
           icone: '🗺️',
           cor: '#10b981'
@@ -9085,7 +9085,7 @@
       palavraSurpresaAtiva = false;
       pushModalScreen('🗣️ FONOAUDIOLOGIA & DICÇÃO', (body) => {
         playTone(523, 90);
-        speak(`Boas-vindas à Academia de Fala e Dicção, ${nomeDaCrianca()}! Vamos treinar a boquinha e falar palavras incríveis! Clique no botão roxo se quiser que Lumi escolha uma palavra nova para você!`);
+        speak(`Boas-vindas à Academia de Fala e Dicção, ${nomeDaCrianca()}! Vamos treinar a boquinha e falar palavras incríveis! Clique no botão roxo se quiser que Nobi escolha uma palavra nova para você!`);
         renderSpeechTrainingBody(body);
       }, true);
     }
@@ -9102,7 +9102,7 @@
       body.innerHTML = `
         <div class="books-shelf-root" style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:8px; box-sizing:border-box; overflow:hidden;">
           
-          <!-- TOPO: ABAS DE CATEGORIA DE DICÇÃO + BOTÃO SURPRESA DO Lumi -->
+          <!-- TOPO: ABAS DE CATEGORIA DE DICÇÃO + BOTÃO SURPRESA DO Nobi -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'silabas' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b; opacity:0.8;'}" onclick="alternarAbaDiccao('silabas')">
@@ -9116,9 +9116,9 @@
               </button>
             </div>
 
-            <!-- BOTÃO DE DESTAQUE: NOVA PALAVRA SURPRESA DO Lumi -->
+            <!-- BOTÃO DE DESTAQUE: NOVA PALAVRA SURPRESA DO Nobi -->
             <button type="button" class="big-btn" id="btn-jarvis-palavra-nova" style="padding:6px 14px; font-size:0.92rem; font-weight:900; background:linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%); border:2px solid #c084fc; box-shadow:0 0 16px rgba(192, 132, 252, 0.45); color:#ffffff; display:flex; align-items:center; gap:6px; cursor:pointer;" onclick="sortearNovaPalavraMagicaJarvis()">
-              <span>✨ Nova Palavra Surpresa de Lumi!</span>
+              <span>✨ Nova Palavra Surpresa de Nobi!</span>
               <span style="font-size:1.15rem;">🤖</span>
             </button>
           </div>
@@ -9131,7 +9131,7 @@
               <div>
                 <div style="display:flex; gap:6px; align-items:center; justify-content:center;">
                   <span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900;">${item.destaque}</span>
-                  ${palavraSurpresaAtiva ? `<span style="background:linear-gradient(135deg,#7c3aed,#ec4899); color:#ffffff; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900; border:1px solid #f472b6; animation:pulse 1.5s infinite;">✨ ESCOLHIDA PELO Lumi!</span>` : ''}
+                  ${palavraSurpresaAtiva ? `<span style="background:linear-gradient(135deg,#7c3aed,#ec4899); color:#ffffff; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900; border:1px solid #f472b6; animation:pulse 1.5s infinite;">✨ ESCOLHIDA PELO Nobi!</span>` : ''}
                 </div>
                 <div style="font-size:1.1rem; font-weight:900; color:#ffffff; margin-top:3px;">${item.titulo}</div>
               </div>
@@ -9151,10 +9151,10 @@
               💡 <strong>Dica da Boquinha:</strong> ${item.dica}
             </div>
 
-            <!-- BOTÕES DE AÇÃO: OUVIR E FALAR COM Lumi -->
+            <!-- BOTÕES DE AÇÃO: OUVIR E FALAR COM Nobi -->
             <div style="display:flex; gap:8px; justify-content:center; width:100%; max-width:580px; margin-top:2px; flex-wrap:wrap;">
               <button type="button" class="big-btn" style="flex:1; min-width:140px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border:2px solid #38bdf8; padding:8px 12px; font-size:0.92rem; font-weight:900;" onclick="ouvirJarvisFalarPalavra('${escapeJs(palavraNatural)}')">
-                🔊 Ouvir Lumi
+                🔊 Ouvir Nobi
               </button>
               <button type="button" class="big-btn" style="flex:1; min-width:140px; background:linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); border:2px solid #818cf8; padding:8px 12px; font-size:0.92rem; font-weight:900;" onclick="ouvirJarvisSilabaPorSilaba('${item.fala_silabas ? escapeJs(item.fala_silabas) : escapeJs(item.fala_lenta)}')">
                 🔉 Soletrar Sílabas
@@ -9223,7 +9223,7 @@
     }
 
     // =========================================================================
-    // NOVA PALAVRA SURPRESA DO Lumi! (REQUISITO EXPLÍCITO DO USUÁRIO)
+    // NOVA PALAVRA SURPRESA DO Nobi! (REQUISITO EXPLÍCITO DO USUÁRIO)
     // =========================================================================
     function sortearNovaPalavraMagicaJarvis() {
       pararTodosAudiosESpeech();
@@ -9235,7 +9235,7 @@
 
       soltarCoracoes();
 
-      // Efeito visual na carinha de Lumi
+      // Efeito visual na carinha de Nobi
       const mouthSmile = document.getElementById('pou-mouth-smile');
       const eyesHappy = document.getElementById('robot-eyes-happy');
       if (eyesHappy) eyesHappy.style.display = 'block';
@@ -9261,8 +9261,8 @@
       const body = document.getElementById('modal-body');
       if (body) renderSpeechTrainingBody(body);
 
-      // Frase animada dita por Lumi com a palavra natural (sem soletrar)
-      const textoSorteio = `Bip bip, ${nomeCriança}! Lumi escolheu uma palavra mágica nova para você treinar a dicção: ${palavraNatural}! ${item.dica} Vamos falar juntos?`;
+      // Frase animada dita por Nobi com a palavra natural (sem soletrar)
+      const textoSorteio = `Bip bip, ${nomeCriança}! Nobi escolheu uma palavra mágica nova para você treinar a dicção: ${palavraNatural}! ${item.dica} Vamos falar juntos?`;
       speak(textoSorteio, {
         onEnd: () => {
           if (eyesHappy && voiceState !== 'speaking') eyesHappy.style.display = 'none';
@@ -9342,7 +9342,7 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:16px;">
             <div style="font-size:3.5rem; animation:pulseMic 1s infinite;">🛰️</div>
-            <div style="font-size:1.4rem; font-weight:900; color:#38bdf8;">Conectando aos Satélites Meteorológicos de Lumi...</div>
+            <div style="font-size:1.4rem; font-weight:900; color:#38bdf8;">Conectando aos Satélites Meteorológicos de Nobi...</div>
             <div style="font-size:1.05rem; color:#94a3b8;">Verificando nuvens, sol e temperatura lá fora!</div>
           </div>
         `;
@@ -9537,7 +9537,7 @@
                   }).join('')}
                 </div>
                 <div id="estacao-explicacao-box" style="background:#071224; border:1.5px solid #38bdf8; border-radius:12px; padding:10px 14px; text-align:center; font-size:1rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center;">
-                  Toque em uma das 4 estações acima para Lumi explicar os segredos!
+                  Toque em uma das 4 estações acima para Nobi explicar os segredos!
                 </div>
               </div>
 
@@ -9911,7 +9911,7 @@
     function openSolarSystemGame() {
       pushModalScreen('🪐 SISTEMA SOLAR & PLANETAS DO UNIVERSO', (body) => {
         playTone(587, 100);
-        speak(`Aperte os cintos, astronauta ${nomeDaCrianca()}! Lumi está no comando da nossa nave espacial! Vamos explorar os planetas do Sistema Solar!`);
+        speak(`Aperte os cintos, astronauta ${nomeDaCrianca()}! Nobi está no comando da nossa nave espacial! Vamos explorar os planetas do Sistema Solar!`);
         renderSolarSystemBody(body);
       }, true);
     }
@@ -10554,7 +10554,7 @@
         </div>
       `;
       tocarSomAnimalStark(correto.id, false);
-      speak(`Ouça com atenção o som que Lumi tocou e descubra qual é o animal!`);
+      speak(`Ouça com atenção o som que Nobi tocou e descubra qual é o animal!`);
     }
 
     function responderDesafioBicho(escolha, corretaId) {
@@ -10738,7 +10738,7 @@
           <!-- AÇÕES DO JOGO: FALAR A HORA & MISSÃO DA ROTINA -->
           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:2px;">
             <button type="button" class="big-btn" style="background:#0284c7; border:2px solid #38bdf8; color:#fff; padding:7px 14px; border-radius:12px; font-weight:900;" onclick="ouvirHoraRelogio()">
-              🔊 Lumi Fala as Horas
+              🔊 Nobi Fala as Horas
             </button>
             <button type="button" class="big-btn" style="background:linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); border:2px solid #c084fc; color:#fff; padding:7px 14px; border-radius:12px; font-weight:900;" onclick="iniciarMissaoRotinaRelogio()">
               🎯 Missão da Rotina (+5 🪙)
@@ -10931,7 +10931,7 @@
                 🔍 Erros Encontrados: <span style="color:#22c55e;">${errosDetetiveEncontrados.length}</span> / 7
               </div>
               <button type="button" class="big-btn" style="background:#0284c7; border:1px solid #38bdf8; color:#fff; padding:4px 12px; border-radius:8px; font-size:0.85rem; font-weight:800;" onclick="darDicaDetetive()">
-                💡 Pedir Dica para Lumi
+                💡 Pedir Dica para Nobi
               </button>
             </div>
           `}
@@ -11030,7 +11030,7 @@
       if (!restantes.length) return;
       const dica = restantes[0];
       playTone(660, 90);
-      speak(`Dica de Lumi: procure atentamente perto de ${dica.nome}!`);
+      speak(`Dica de Nobi: procure atentamente perto de ${dica.nome}!`);
     }
 
 
@@ -15075,7 +15075,7 @@
         const d = await res.json();
         atualizarBarrasPet(d.status);
         playTone(784, 100);
-        showToast('❤️ Lumi adorou o seu carinho!');
+        showToast('❤️ Nobi adorou o seu carinho!');
       } catch (e) {}
     }
 
@@ -15099,7 +15099,7 @@
       pratoSelecionados = [];
       body.innerHTML = `
         <div style="font-size:1.05rem; color:#fde047; font-weight:800; margin-bottom:10px; text-align:center;">
-          Escolha até 4 alimentos saudáveis para dar superpoderes ao seu corpo e para Lumi!
+          Escolha até 4 alimentos saudáveis para dar superpoderes ao seu corpo e para Nobi!
         </div>
         <div id="prato-alimentos-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
           Carregando alimentos...
@@ -15239,12 +15239,12 @@
 
       stage.innerHTML = `
         <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:8px;">
-          <!-- TOPO: INSTRUÇÃO DO Lumi EM DESTAQUE -->
+          <!-- TOPO: INSTRUÇÃO DO Nobi EM DESTAQUE -->
           <div style="background:linear-gradient(135deg, #0f213d 0%, #081426 100%); border:2px solid #38bdf8; border-radius:14px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:2.4rem; animation:pulseMic 1.4s infinite;">🔷</span>
               <div>
-                <div style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">MISSÃO DO Lumi:</div>
+                <div style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">MISSÃO DO Nobi:</div>
                 <div style="font-size:1.2rem; font-weight:900; color:#fde047;">
                   Toque no <span style="color:#ffffff; text-decoration:underline;">${formasAlvoAtual.forma} ${formasAlvoAtual.cor}</span>!
                 </div>
@@ -15689,7 +15689,7 @@
             <!-- ÁREA DO JOGO LEITNER (ZERO SCROLL) -->
             <div id="cognicao-game-area" style="flex:1; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
               <div style="font-size:1.15rem; color:#cbd5e1; text-align:center;">
-                Carregando o Baú de Conhecimento de Lumi...
+                Carregando o Baú de Conhecimento de Nobi...
               </div>
             </div>
           </div>
@@ -15702,7 +15702,7 @@
     // MODAL: JOGOS COGNITIVOS (BAÚ DO CONHECIMENTO LEITNER & SEMÁFORO)
     // =========================================================================
     function abrirJogosCognitivos() {
-      const body = openModal('📦 BAÚ DO CONHECIMENTO & MEMÓRIA DO Lumi');
+      const body = openModal('📦 BAÚ DO CONHECIMENTO & MEMÓRIA DO Nobi');
       playTone(523, 90);
       body.innerHTML = `
         <div style="display:flex; gap:10px; margin-bottom:12px;">
@@ -15715,7 +15715,7 @@
         </div>
         <div id="cognicao-game-area" style="min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
           <div style="font-size:1.1rem; color:#cbd5e1; text-align:center;">
-            Carregando o Baú de Conhecimento de Lumi...
+            Carregando o Baú de Conhecimento de Nobi...
           </div>
         </div>
       `;
@@ -15797,7 +15797,7 @@
             </div>
           </div>
 
-          <!-- PERGUNTA GRANDE FALADA PELO Lumi -->
+          <!-- PERGUNTA GRANDE FALADA PELO Nobi -->
           <div style="background:#071224; border:2px solid #38bdf8; border-radius:16px; padding:10px 16px; margin-bottom:12px; width:100%; max-width:540px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div style="font-size:1.3rem; font-weight:900; color:#ffffff; line-height:1.3;" id="leitner-pergunta-txt">
               ${card.pergunta}
@@ -15915,7 +15915,7 @@
                   ${eventoHoje ? `HOJE É DIA DE FESTA: ${eventoHoje.titulo}!` : 'Calendário Oficial de Festas do Nosso Brasil'}
                 </div>
                 <div style="font-size:0.8rem; color:#bae6fd;">
-                  ${eventoHoje ? eventoHoje.mensagem_jarvis : 'Descubra a história e a alegria de cada época especial do ano com Lumi!'}
+                  ${eventoHoje ? eventoHoje.mensagem_jarvis : 'Descubra a história e a alegria de cada época especial do ano com Nobi!'}
                 </div>
               </div>
             </div>
@@ -16022,7 +16022,7 @@
     }
 
     // =========================================================================
-    // MODAL: LOJA DO TESOURO & ARMÁRIO VESTÍVEL DO Lumi (PAGINADO & ZERO SCROLL)
+    // MODAL: LOJA DO TESOURO & ARMÁRIO VESTÍVEL DO Nobi (PAGINADO & ZERO SCROLL)
     // =========================================================================
     let abaLojaAtiva = 'armario';
     let paginaArmarioAtual = 1;
@@ -16031,7 +16031,7 @@
 
     async function abrirLojaTesouro(aba = 'armario') {
       abaLojaAtiva = aba;
-      pushModalScreen('🏪 LOJA DO TESOURO & ARMÁRIO DO Lumi', async (body) => {
+      pushModalScreen('🏪 LOJA DO TESOURO & ARMÁRIO DO Nobi', async (body) => {
         playTone(523, 90);
 
         body.innerHTML = `
@@ -16046,7 +16046,7 @@
 
               <div class="loja-tabs-row" style="display:flex; gap:8px;">
                 <button type="button" id="tab-btn-armario" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'armario' ? 'background:#0284c7; border:2px solid #00f0ff;' : 'background:#1e293b; opacity:0.8;'}" onclick="trocarAbaLoja('armario')">
-                  👔 Armário de Lumi (Vestir/Tirar)
+                  👔 Armário de Nobi (Vestir/Tirar)
                 </button>
                 <button type="button" id="tab-btn-real" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'real' ? 'background:#0284c7; border:2px solid #00f0ff;' : 'background:#1e293b; opacity:0.8;'}" onclick="trocarAbaLoja('real')">
                   🎁 Tesouro Real com a Família
@@ -16120,7 +16120,7 @@
                 ✨ Toque para comprar, vestir ou tirar itens do seu robô:
               </span>
               <button type="button" class="big-btn" style="background:#ef4444; border:1.5px solid #fca5a5; font-size:0.85rem; padding:6px 14px; font-weight:900;" onclick="desequiparTodosAcessorios()">
-                🚫 TIRAR ACESSÓRIOS DO Lumi
+                🚫 TIRAR ACESSÓRIOS DO Nobi
               </button>
             </div>
 
@@ -16144,7 +16144,7 @@
                 if (isComida) {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981, #059669); border:1.5px solid #34d399; width:100%; font-size:0.88rem; padding:6px 10px; font-weight:900;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}', '${item.icone || '🔋'}')">
-                      ⚡ Recarregar Lumi (💰 ${item.custo_fichas})
+                      ⚡ Recarregar Nobi (💰 ${item.custo_fichas})
                     </button>
                   `;
                 } else if (!isComprado) {
@@ -16156,13 +16156,13 @@
                 } else if (isEquipado) {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:#f97316; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="desequiparAcessorioArmario('${item.id}', '${item.nome}')">
-                      ✖️ Tirar de Lumi
+                      ✖️ Tirar de Nobi
                     </button>
                   `;
                 } else {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:#0284c7; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="equiparAcessorioArmario('${item.id}', '${item.nome}')">
-                      ✨ Vestir em Lumi
+                      ✨ Vestir em Nobi
                     </button>
                   `;
                 }
@@ -16213,7 +16213,7 @@
                 🎁 Troque suas moedas por privilégios com o papai e a mamãe:
               </span>
               <button type="button" class="big-btn" style="background:#ef4444; border:1.5px solid #fca5a5; font-size:0.85rem; padding:6px 14px; font-weight:900;" onclick="desequiparTodosAcessorios()">
-                🚫 TIRAR ACESSÓRIOS DO Lumi
+                🚫 TIRAR ACESSÓRIOS DO Nobi
               </button>
             </div>
 
@@ -16273,8 +16273,8 @@
           body: JSON.stringify({ item_id: null })
         });
         atualizarAcessorioVisual(null);
-        showToast('Robô Lumi agora está sem nenhum acessório!');
-        speak(`Prontinho, ${nomeDaCrianca()}! Tirei todos os acessórios de Lumi!`);
+        showToast('Robô Nobi agora está sem nenhum acessório!');
+        speak(`Prontinho, ${nomeDaCrianca()}! Tirei todos os acessórios de Nobi!`);
         carregarConteudoAbaLoja();
       } catch (e) {}
     }
@@ -16295,12 +16295,12 @@
             <!-- Aura de Pulso Quântico -->
             <div id="jarvis-eat-aura" style="position:absolute; width:160px; height:160px; border-radius:50%; background:radial-gradient(circle, rgba(0,240,255,0.45) 0%, rgba(0,240,255,0) 70%); animation:pulse 1s infinite;"></div>
             
-            <!-- Mascote Lumi em Destaque -->
+            <!-- Mascote Nobi em Destaque -->
             <div style="font-size: 5.5rem; filter: drop-shadow(0 0 25px #00f0ff); transition: transform 0.3s;" id="jarvis-eat-robot">
               🤖
             </div>
 
-            <!-- Ícone da Energia Voando até Lumi -->
+            <!-- Ícone da Energia Voando até Nobi -->
             <div id="jarvis-eat-food" style="position:absolute; font-size: 3.4rem; top:-25px; right:15px; filter: drop-shadow(0 0 15px #facc15); transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);">
               ${icone || '🔋'}
             </div>
@@ -16575,7 +16575,7 @@
             ${msg.conteudo_texto ? `<div style="font-size:1.05rem; font-weight:800; color:#fde047; margin:6px 0; line-height:1.3; max-width:480px;">"${msg.conteudo_texto}"</div>` : ''}
           `;
         } else {
-          // Mensagem de texto com leitura neural de Lumi
+          // Mensagem de texto com leitura neural de Nobi
           iconeModal = '💌';
           tituloModal = `Cartinha Especial do ${quem}:`;
           conteudoVisual = `
@@ -16686,7 +16686,7 @@
       // o mesmo aviso não aparece duas vezes (ex.: chegou de novo na sincronização seguinte)
       if (window._ultimoPopUpId === alerta.id) return;
       window._ultimoPopUpId = alerta.id;
-      const titulo = String(alerta.titulo || 'Aviso de Lumi');
+      const titulo = String(alerta.titulo || 'Aviso de Nobi');
       const mensagem = String(alerta.mensagem || '');
       const cor = String(alerta.cor || '#00e5ff');
       // 1. Dispara overlay nativo Android TYPE_APPLICATION_OVERLAY (aparece por cima de YouTube, Netflix e jogos!)
@@ -16914,7 +16914,7 @@
               relModal.style.display = 'none';
             }
             if (cinemaNativoAtivo) {
-              // Celular: o cronômetro do Android cuida do fim e traz Lumi de volta
+              // Celular: o cronômetro do Android cuida do fim e traz Nobi de volta
             } else if (cinemaActiveSession || (cinemaPopupWin && !cinemaPopupWin.closed)) {
               encerrarSessaoCinema(true);
             } else if (isCinemaModalAberto() && document.querySelector('#cinema-kid .cine-opcoes')) {
@@ -17468,7 +17468,7 @@
       if ((horas > 20 || (horas === 20 && minutos >= 30)) && !avisouModoDormirHoje) {
         avisouModoDormirHoje = true;
         const childName = nomeDaCrianca();
-        speak(`Atenção ${childName}! O relógio dos heróis bateu 20h30! É hora de colocar o pijaminha quentinho, escovar os dentes e se preparar para descansar! Lumi vai descansar os propulsores com você!`);
+        speak(`Atenção ${childName}! O relógio dos heróis bateu 20h30! É hora de colocar o pijaminha quentinho, escovar os dentes e se preparar para descansar! Nobi vai descansar os propulsores com você!`);
         try {
           fetch('/api/admin/hardware/filtro_luz', {
             method: 'POST',
@@ -17489,7 +17489,7 @@
         <div style="text-align:center; padding:18px;">
           <div style="font-size:3.8rem; margin-bottom:8px;">🪥✨</div>
           <div style="font-size:1.4rem; font-weight:900; color:#fff; margin-bottom:8px;">
-            Escovando os Dentinhos com Lumi!
+            Escovando os Dentinhos com Nobi!
           </div>
           <div style="font-size:1.1rem; color:#38bdf8; margin-bottom:16px;">
             Movimentos circulares em cima, embaixo e na linguinha!

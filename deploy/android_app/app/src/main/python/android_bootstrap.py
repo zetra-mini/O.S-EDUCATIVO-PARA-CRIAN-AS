@@ -1,4 +1,4 @@
-"""Bootstrap Python embutido via Chaquopy para o JARVIS Kids OS Android."""
+"""Bootstrap Python embutido via Chaquopy para o Nobi Kids OS Android."""
 
 import os
 import sys

@@ -1,8 +1,8 @@
 /**
- * TELA DE BOAS-VINDAS (primeiro uso do Lumi Kids)
+ * TELA DE BOAS-VINDAS (primeiro uso do Nobi Kids)
  * Idioma -> personagem -> cor -> nome -> idade. Salva em /api/boas-vindas (fica no Painel dos Pais).
  * Abre sozinha quando o servidor diz config.boas_vindas_ok === false (hud_principal.js > loadState).
- * Depois de feita, só os pais mudam essas escolhas (Painel > Criança e Lumi).
+ * Depois de feita, só os pais mudam essas escolhas (Painel > Criança e Nobi).
  */
 (function (global) {
   'use strict';
@@ -57,11 +57,11 @@
   }
 
   function passoIdioma() {
-    tela(1, 'Oi! Eu sou o Lumi!', '<div class="bv-sub">🌐</div><div class="bv-grade bv-3">' + IDIOMAS.map(function (i) {
+    tela(1, 'Oi! Eu sou o Nobi!', '<div class="bv-sub">🌐</div><div class="bv-grade bv-3">' + IDIOMAS.map(function (i) {
       return '<button type="button" class="bv-op' + (escolha.idioma === i.c ? ' sel' : '') + '" data-v="' + i.c + '" data-no-i18n>' +
         '<span class="bv-emoji">' + i.b + '</span><span>' + i.n + '</span></button>';
     }).join('') + '</div>', false);
-    falar('Oi! Eu sou o Lumi! Escolha o idioma.');
+    falar('Oi! Eu sou o Nobi! Escolha o idioma.');
     raiz.querySelectorAll('.bv-op').forEach(function (b) {
       b.onclick = function () {
         bip(784);

@@ -106,7 +106,7 @@
       if (e.aoStatus) e.aoStatus('Mostre a mãozinha para a câmera', 'sem_mao');
       return;
     }
-    if (e.aoStatus && e.ultimoTipo !== 'pronto') e.aoStatus('Lumi está vendo sua mão!', 'pronto');
+    if (e.aoStatus && e.ultimoTipo !== 'pronto') e.aoStatus('Nobi está vendo sua mão!', 'pronto');
     // Confirma quando o mesmo número fica parado ~0,7 s
     var agora = Date.now();
     if (total !== e.candidato) { e.candidato = total; e.desde = agora; return; }
@@ -164,7 +164,7 @@
         e.stream = stream;
         e.video.srcObject = stream;
         try { e.video.play(); } catch (x) {}
-        e.aoStatus('Preparando os olhos do Lumi...', 'carregando');
+        e.aoStatus('Preparando os olhos do Nobi...', 'carregando');
         return obterHands().then(function () {
           if (estado !== e) return false;
           e.inicio = Date.now();

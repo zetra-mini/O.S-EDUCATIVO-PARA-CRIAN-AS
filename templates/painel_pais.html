@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Lumi Pais — Controle Parental</title>
+  <title>Nobi Pais — Controle Parental</title>
   <meta name="theme-color" content="#0b1326" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lumi Pais" />
+  <meta name="apple-mobile-web-app-title" content="Nobi Pais" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/pais/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/pais-icon-192.png" />
   <script src="/static/js/jarvis_aes256_gcm.js"></script>
-  <!-- Idioma do Painel e do Lumi Kids (mesma escolha para os dois apps) -->
+  <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
   <script src="/static/mobile/permissoes_chamada.js"></script>
@@ -691,7 +691,7 @@
       <div class="pp-aviso ruim" id="gate-erro" role="alert" style="display:none;"></div>
       <button type="button" id="btn-gate-entrar" class="btn btn-primary" onclick="validarGatePIN()">Entrar</button>
       <div class="gate-rodape">
-        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()">◀ Voltar para Lumi</a>
+        <a id="gate-link-voltar-jarvis" href="javascript:voltarAoJarvis()">◀ Voltar para Nobi</a>
         <span id="gate-pin-dica">PIN de fábrica: 1234</span>
       </div>
     </div>
@@ -755,7 +755,7 @@
         <ol class="pp-dica" style="padding-left:20px;">
           <li>Toque em <b>Compartilhar ⬆️</b>, na barra de baixo.</li>
           <li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
-          <li>Abra o ícone <b>Lumi Pais</b> que apareceu e, no sino 🔔, ligue os avisos.</li>
+          <li>Abra o ícone <b>Nobi Pais</b> que apareceu e, no sino 🔔, ligue os avisos.</li>
         </ol>
       </div>
       <div class="pp-bloco">
@@ -785,7 +785,7 @@
       <button type="button" class="drawer-item" data-tab="arte" onclick="selectMobileAdminTab('arte')"><span class="pp-linha-ico rosa">🎨</span><span class="pp-linha-txt"><b>Galeria</b><span>Desenhos que a criança mandou</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item" data-tab="livros" onclick="selectMobileAdminTab('livros')"><span class="pp-linha-ico ouro">📚</span><span class="pp-linha-txt"><b>Histórias</b><span>Livros da estante e histórias novas</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <div class="drawer-grupo">Configurar</div>
-      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')"><span class="pp-linha-ico azul">🧒</span><span class="pp-linha-txt"><b>Criança e Lumi</b><span>Nome, voz, mascote e cidade</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+      <button type="button" class="drawer-item" data-tab="perfil" onclick="selectMobileAdminTab('perfil')"><span class="pp-linha-ico azul">🧒</span><span class="pp-linha-txt"><b>Criança e Nobi</b><span>Nome, voz, mascote e cidade</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item" data-tab="ia" onclick="selectMobileAdminTab('ia')"><span class="pp-linha-ico roxo">🧠</span><span class="pp-linha-txt"><b>Inteligência (IA)</b><span>Quem responde as perguntas da criança</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item" data-tab="remoto" onclick="selectMobileAdminTab('remoto')"><span class="pp-linha-ico verde">📡</span><span class="pp-linha-txt"><b>Acesso de outro aparelho</b><span>Usar o painel do seu celular</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item" data-tab="hardware" onclick="selectMobileAdminTab('hardware')"><span class="pp-linha-ico ouro">🔒</span><span class="pp-linha-txt"><b>Segurança e dados</b><span>PIN, cópia dos dados e privacidade</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
@@ -813,7 +813,7 @@
     <button type="button" class="tab-btn" onclick="switchAdminTab('midia')">⏱️ Tempo de tela e apps</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('arte')">🎨 Galeria</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('livros')">📚 Histórias</button>
-    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">🧒 Criança e Lumi</button>
+    <button type="button" class="tab-btn" onclick="switchAdminTab('perfil')">🧒 Criança e Nobi</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('ia')">🧠 Inteligência (IA)</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('remoto')">📡 Acesso de outro aparelho</button>
     <button type="button" class="tab-btn" onclick="switchAdminTab('hardware')">🔒 Segurança e dados</button>
@@ -911,10 +911,10 @@
       <div id="historico-mensagens" class="pp-itens pp-rola"></div>
     </div>
 
-    <!-- CHAMAR AGORA: toca um alarme no aparelho da criança e Lumi chama em voz alta -->
+    <!-- CHAMAR AGORA: toca um alarme no aparelho da criança e Nobi chama em voz alta -->
     <div data-ajuda="chamar" class="card">
       <div class="card-title">⏰ Chamar para uma rotina</div>
-      <div class="pp-dica">Toca um alarme no aparelho da criança e Lumi chama em voz alta.</div>
+      <div class="pp-dica">Toca um alarme no aparelho da criança e Nobi chama em voz alta.</div>
       <div class="pp-acoes">
         <button type="button" class="pp-acao azul" onclick="dispararAlarmeRotina('dente')"><span class="pp-acao-ico">🦷</span><span>Escovar os dentes</span></button>
         <button type="button" class="pp-acao verde" onclick="dispararAlarmeRotina('brinquedos')"><span class="pp-acao-ico">🧸</span><span>Guardar os brinquedos</span></button>
@@ -1049,8 +1049,8 @@
     </div>
 
     <div data-ajuda="ia_denuncia" class="card" id="adm-ia-denuncia-card">
-      <div class="card-title">🚩 Respostas de Lumi</div>
-      <div class="pp-dica">Se alguma resposta for ofensiva, assustadora ou errada para a idade, toque em Denunciar. Vai para quem faz o Lumi só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.</div>
+      <div class="card-title">🚩 Respostas de Nobi</div>
+      <div class="pp-dica">Se alguma resposta for ofensiva, assustadora ou errada para a idade, toque em Denunciar. Vai para quem faz o Nobi só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.</div>
       <div id="adm-ia-recentes" class="pp-itens"></div>
       <button type="button" class="btn" onclick="carregarRespostasIaAdmin()">🔄 Ver as últimas respostas</button>
     </div>
@@ -1064,7 +1064,7 @@
       <div class="card-title">🧒 Nome, idade e idioma</div>
       <div class="pp-bloco">
         <label class="pp-campo">Nome da criança
-          <input id="adm-child-name" maxlength="40" autocomplete="off" placeholder="Como Lumi deve chamar" oninput="this.dataset.modificado='true'" />
+          <input id="adm-child-name" maxlength="40" autocomplete="off" placeholder="Como Nobi deve chamar" oninput="this.dataset.modificado='true'" />
         </label>
         <label class="pp-campo">Idade
           <select id="adm-child-age" onchange="this.dataset.modificado='true'">
@@ -1074,7 +1074,7 @@
             <option value="10">10</option><option value="11">11</option><option value="12">12</option>
           </select>
         </label>
-        <label class="pp-campo">Idioma do Lumi e deste painel
+        <label class="pp-campo">Idioma do Nobi e deste painel
           <select id="adm-idioma" onchange="this.dataset.modificado='true'" data-no-i18n>
             <option value="pt">🇧🇷 Português</option>
             <option value="en">🇺🇸 English</option>
@@ -1086,11 +1086,11 @@
     </div>
 
     <div data-ajuda="voz" class="card">
-      <div class="card-title">🔊 Voz do Lumi</div>
+      <div class="card-title">🔊 Voz do Nobi</div>
       <div class="pp-bloco">
         <label class="pp-campo">Quem fala
           <select id="adm-voice-profile" onchange="salvarSoIsto({ voice_profile: this.value }).then(resumirPerfil)">
-            <optgroup label="Vozes do Lumi">
+            <optgroup label="Vozes do Nobi">
               <option value="jarvis_antonio">Antonio: alegre e amigo</option>
               <option value="amiga_thalita">Thalita: animada e carinhosa</option>
               <option value="amiga_francisca">Francisca: doce e calma</option>
@@ -1144,7 +1144,7 @@
 
     <div data-ajuda="cidade" class="card">
       <div class="card-title">📍 Onde a criança mora</div>
-      <div class="pp-dica">Lumi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.</div>
+      <div class="pp-dica">Nobi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.</div>
       <div class="pp-bloco">
         <label class="pp-campo">Cidade <input id="adm-geo-cidade" autocomplete="off" placeholder="Ex.: Curitiba" oninput="this.dataset.modificado='true'" /></label>
         <label class="pp-campo">Estado <input id="adm-geo-estado" autocomplete="off" placeholder="Ex.: Paraná" oninput="this.dataset.modificado='true'" /></label>
@@ -1219,7 +1219,7 @@
           <input type="checkbox" class="pp-liga" id="adm-req-book" checked onchange="this.dataset.modificado='true'" />
         </label>
         <label class="pp-chave">
-          <span class="pp-chave-txt"><b>Ouvir a página inteira</b><span>Só passa para a próxima quando Lumi terminar de ler.</span></span>
+          <span class="pp-chave-txt"><b>Ouvir a página inteira</b><span>Só passa para a próxima quando Nobi terminar de ler.</span></span>
           <input type="checkbox" class="pp-liga" id="adm-leitura-ouvir" checked onchange="this.dataset.modificado='true'" />
         </label>
       </div>
@@ -1281,14 +1281,14 @@
         </div>
       </div>
 
-      <!-- Só aparece no app Android: Lumi precisa de permissão para voltar por cima do vídeo -->
+      <!-- Só aparece no app Android: Nobi precisa de permissão para voltar por cima do vídeo -->
       <div id="adm-cinema-android" class="pp-bloco" style="display:none;">
         <div class="pp-sec">Fechar o desenho no fim do tempo</div>
         <div id="adm-cinema-android-status" class="pp-aviso"></div>
-        <div class="pp-dica">O YouTube Kids e a Netflix abrem nos apps de verdade, e Lumi conta o tempo. Para Lumi voltar sozinho, o Android pede a permissão de aparecer por cima dos outros apps. Em alguns celulares também é preciso liberar "abrir em segundo plano".</div>
+        <div class="pp-dica">O YouTube Kids e a Netflix abrem nos apps de verdade, e Nobi conta o tempo. Para Nobi voltar sozinho, o Android pede a permissão de aparecer por cima dos outros apps. Em alguns celulares também é preciso liberar "abrir em segundo plano".</div>
         <div class="pp-botoes">
           <button type="button" class="btn btn-primary" id="adm-cinema-android-btn" onclick="permitirFecharVideoAndroid()">Permitir</button>
-          <button type="button" class="btn" id="adm-cinema-android-detalhes" onclick="abrirDetalhesAppAndroidPais()">⚙️ Permissões do Lumi</button>
+          <button type="button" class="btn" id="adm-cinema-android-detalhes" onclick="abrirDetalhesAppAndroidPais()">⚙️ Permissões do Nobi</button>
         </div>
       </div>
 
@@ -1297,7 +1297,7 @@
         <div class="pp-pilha">
           <div class="pp-bloco">
             <div class="pp-sec">Janelinha da Netflix</div>
-            <div class="pp-dica">No fim do tempo Lumi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.</div>
+            <div class="pp-dica">No fim do tempo Nobi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.</div>
             <button type="button" class="btn" id="adm-cine-pip" onclick="abrirConfigMiniPlayerNetflix()">Desligar a janelinha</button>
           </div>
           <div class="pp-bloco">
@@ -1314,7 +1314,7 @@
       <div class="pp-salvar"><button type="button" class="btn btn-primary" onclick="salvarConfiguracoesAdmin('✅ Regras dos desenhos salvas.')">Salvar</button></div>
     </div>
 
-    <!-- BRILHO DO CELULAR INTEIRO: quem muda de verdade é o BrilhoTela.java (aparece só com o Lumi em um celular) -->
+    <!-- BRILHO DO CELULAR INTEIRO: quem muda de verdade é o BrilhoTela.java (aparece só com o Nobi em um celular) -->
     <div data-ajuda="brilho_celular" class="card pp-so-android" id="adm-brilho-card">
       <div class="card-title">🔆 Brilho da tela</div>
       <div id="brilho-falta" class="pp-pilha" style="display:none;">
@@ -1431,7 +1431,7 @@
       </div>
     </div>
 
-    <!-- BLOQUEAR ANÚNCIOS: dentro do Lumi e, pelo DNS privado do Android, no celular inteiro -->
+    <!-- BLOQUEAR ANÚNCIOS: dentro do Nobi e, pelo DNS privado do Android, no celular inteiro -->
     <div data-ajuda="anuncios" class="card" id="adm-adblock-card">
       <div class="card-title">🛡️ Bloquear anúncios</div>
       <div id="adm-adblock-dns-status" class="pp-aviso">Para ver como está, abra este painel uma vez no celular da criança.</div>
@@ -1448,7 +1448,7 @@
         </button>
       </div>
       <div id="adm-adblock-wv-toggle-wrap" class="pp-pilha" style="display:none;">
-        <div class="pp-sec">Dentro do Lumi</div>
+        <div class="pp-sec">Dentro do Nobi</div>
         <div class="pp-chaves">
           <label class="pp-chave">
             <span class="pp-chave-txt"><b>Bloquear anúncios nas páginas</b><span id="adm-adblock-webview-status"></span></span>
@@ -1483,21 +1483,21 @@
             <div class="pp-item-ico">3️⃣</div><div class="pp-item-txt"><b>Travar o botão de telas abertas</b><span>Sem isto, a criança usa apps mesmo sem tempo.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
         </div>
-        <div class="pp-dica" id="adm-trava-config-dica-restrita" style="display:none;">Se aparecer "Configuração restrita": nas Configurações, abra Apps, Lumi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.</div>
-        <div class="pp-dica" id="adm-trava-config-dica-xiaomi" style="display:none;">Celular Xiaomi ou Redmi: em Apps, Lumi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.</div>
+        <div class="pp-dica" id="adm-trava-config-dica-restrita" style="display:none;">Se aparecer "Configuração restrita": nas Configurações, abra Apps, Nobi Kids, toque nos três pontinhos e em Permitir configurações restritas. Depois faça o passo 3.</div>
+        <div class="pp-dica" id="adm-trava-config-dica-xiaomi" style="display:none;">Celular Xiaomi ou Redmi: em Apps, Nobi Kids, ligue o Início automático, deixe a bateria Sem restrições e permita abrir janelas em segundo plano.</div>
         <button type="button" class="btn" id="btn-trava-manutencao" onclick="liberarManutencaoTravaConfig()">🔓 Liberar por 5 minutos</button>
       </div>
       <div id="adm-volta-lumi" class="pp-pilha" style="display:none;">
-        <div class="pp-sec">Para o celular voltar sempre ao Lumi</div>
+        <div class="pp-sec">Para o celular voltar sempre ao Nobi</div>
         <div class="pp-itens">
           <button type="button" class="pp-item pp-toque" id="btn-trava-tela-inicial" onclick="pedirTelaInicialTravaConfig()">
-            <div class="pp-item-ico">4️⃣</div><div class="pp-item-txt"><b>Lumi como tela inicial</b><span>Botão de minimizar e fim do desenho voltam direto para o Lumi.</span></div><span class="pp-selo aviso">Falta</span>
+            <div class="pp-item-ico">4️⃣</div><div class="pp-item-txt"><b>Nobi como tela inicial</b><span>Botão de minimizar e fim do desenho voltam direto para o Nobi.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
           <button type="button" class="pp-item pp-toque" id="btn-trava-popup-fundo" onclick="pedirPopupFundoTravaConfig()" style="display:none;">
-            <div class="pp-item-ico">5️⃣</div><div class="pp-item-txt"><b>Abrir janelas em segundo plano</b><span>Xiaomi e Redmi: nas Outras permissões do Lumi Kids.</span></div><span class="pp-selo aviso">Falta</span>
+            <div class="pp-item-ico">5️⃣</div><div class="pp-item-txt"><b>Abrir janelas em segundo plano</b><span>Xiaomi e Redmi: nas Outras permissões do Nobi Kids.</span></div><span class="pp-selo aviso">Falta</span>
           </button>
         </div>
-        <div class="pp-dica" id="adm-volta-lumi-dica">Toque no passo 4 e escolha Lumi Kids. Liberar por 5 minutos continua levando à tela de sempre do celular.</div>
+        <div class="pp-dica" id="adm-volta-lumi-dica">Toque no passo 4 e escolha Nobi Kids. Liberar por 5 minutos continua levando à tela de sempre do celular.</div>
       </div>
       <button type="button" class="btn" id="btn-trava-reset-remoto" onclick="resetarTravaConfigRemoto()">🔒 Voltar a pedir o PIN agora</button>
     </div>
@@ -1530,7 +1530,7 @@
 
     <div data-ajuda="nova_hist" class="card">
       <div class="card-title">✨ Nova história</div>
-      <div class="pp-dica">Lumi monta uma história curta com o nome da criança e coloca na estante. Escolha o assunto:</div>
+      <div class="pp-dica">Nobi monta uma história curta com o nome da criança e coloca na estante. Escolha o assunto:</div>
       <input type="hidden" id="adm-livro-tema" value="resiliencia" />
       <div class="pp-itens" data-campo="adm-livro-tema">
         <button type="button" class="pp-item pp-toque on" data-v="resiliencia"><div class="pp-item-ico">🌟</div><div class="pp-item-txt"><b>Tentar de novo</b><span>O castelo de blocos caiu. E agora?</span></div></button>
@@ -1627,7 +1627,7 @@
           <div class="pp-dica">O tempo entra na hora em que a criança compra. Por segurança, são até 45 minutos a mais por dia nos desenhos e 60 em cada app. Passou disso, a compra não acontece e ela não perde moedas.</div>
         </div>
         <div class="pp-bloco">
-          <label class="pp-campo">Nome (Lumi fala para a criança)
+          <label class="pp-campo">Nome (Nobi fala para a criança)
             <input id="adm-loja-titulo" maxlength="60" placeholder="Ex.: Carrinho de controle remoto" required />
           </label>
           <div class="pp-campo">Preço em moedas
@@ -1730,14 +1730,14 @@
       <div class="pp-aviso atencao pp-criar-pin" style="display:none;">Primeiro criem o PIN de vocês: o 1234 de fábrica não vale para quem entra de fora.
         <div class="pp-botoes" style="margin-top:10px;"><button type="button" class="btn btn-warning" onclick="abrirCriarPin()">🔑 Criar o PIN</button></div>
       </div>
-      <div class="pp-dica">Se vocês têm um endereço na internet (ex.: <b>lumi.seudominio.com.br</b>), o Lumi pode usar ele, com cadeado. Sem abrir nada no roteador.</div>
+      <div class="pp-dica">Se vocês têm um endereço na internet (ex.: <b>lumi.seudominio.com.br</b>), o Nobi pode usar ele, com cadeado. Sem abrir nada no roteador.</div>
       <div class="pp-aviso" id="dominio-estado">Nenhum domínio configurado ainda.</div>
       <div class="pp-bloco" id="dominio-hostinger" style="display:none;">
         <div class="pp-sec">Falta 1 passo: trocar os servidores DNS</div>
         <div class="pp-codigo"><span>Os dois servidores da Cloudflare</span><b id="dominio-nameservers"></b></div>
         <div class="pp-botoes"><button type="button" class="btn btn-primary" onclick="copiarNameservers()">📋 Copiar os dois</button></div>
         <div class="pp-dica"><b>Na Hostinger, pelo celular:</b> entre em hpanel.hostinger.com › Domínios › toque no seu domínio › DNS / Nameservers › Alterar nameservers › escolha nameservers personalizados › apague os da Hostinger, cole os dois de cima › Salvar.</div>
-        <div class="pp-dica">Se aparecer DNSSEC ligado, desligue antes. A troca leva de minutos a 24 horas: o Lumi testa sozinho e mostra aqui quando o endereço abrir. Se o domínio tem e-mail ou site, confira na Cloudflare (DNS) se os registros antigos vieram.</div>
+        <div class="pp-dica">Se aparecer DNSSEC ligado, desligue antes. A troca leva de minutos a 24 horas: o Nobi testa sozinho e mostra aqui quando o endereço abrir. Se o domínio tem e-mail ou site, confira na Cloudflare (DNS) se os registros antigos vieram.</div>
       </div>
       <details class="pp-mais" id="dominio-configurar">
         <summary>Configurar o domínio (uma vez só)</summary>
@@ -1898,7 +1898,7 @@
 
     <div data-ajuda="privacidade" class="card" id="adm-privacidade-card">
       <div class="card-title">🔒 Privacidade e seus dados</div>
-      <div class="pp-dica">O Lumi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.</div>
+      <div class="pp-dica">O Nobi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.</div>
       <div class="pp-botoes pp-coluna">
         <a class="btn" href="/privacidade" onclick="return abrirPoliticaPrivacidadeAdmin(event)">📄 Política de privacidade</a>
         <a class="btn" href="/termos" target="_blank" rel="noopener">📜 Termos de uso</a>
@@ -2018,15 +2018,15 @@
         window.location.href = '/';
       }
     }
-    // No aparelho da criança volta para o Lumi; no celular dos pais só tranca de novo com o PIN
+    // No aparelho da criança volta para o Nobi; no celular dos pais só tranca de novo com o PIN
     let _painelSeparado = false;
     function sairDoPainel() {
       if (_painelSeparado) retravarPainel(); else voltarAoJarvis();
     }
 
     // ---- Links para fora (WhatsApp, chave da IA, loja) ----
-    // No aparelho da criança o Painel é um quadro por cima do Lumi: sem isto o site tomava o lugar
-    // do Lumi e o WhatsApp nem abria. Quem abre o app certo é o Android.
+    // No aparelho da criança o Painel é um quadro por cima do Nobi: sem isto o site tomava o lugar
+    // do Nobi e o WhatsApp nem abria. Quem abre o app certo é o Android.
     function enderecoDeFora(url) {
       try {
         const u = new URL(url, location.href);
@@ -2177,7 +2177,7 @@
         return true;
       } catch (e) {
         if (chave && chave.type === 'checkbox') chave.checked = !chave.checked;
-        showToast('⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Lumi.' : e.message));
+        showToast('⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Nobi.' : e.message));
         return false;
       }
     }
@@ -2321,7 +2321,7 @@
       } catch (e) {}
     }
 
-    // ---- Ativação em 1 toque do Pais PRO (site de compra → ?licenca=LUMI2-... ou app Lumi Pais) ----
+    // ---- Ativação em 1 toque do Pais PRO (site de compra → ?licenca=LUMI2-... ou app Nobi Pais) ----
     function _pegarLicencaPendente() {
       let codigo = '';
       try {
@@ -2788,7 +2788,7 @@
       ensinar('');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) {
         dizer('Por este endereço o navegador não deixa usar o microfone.', 'atencao');
-        ensinar('Abra o Painel no próprio aparelho do Lumi, ou pelo endereço com cadeado (https).');
+        ensinar('Abra o Painel no próprio aparelho do Nobi, ou pelo endereço com cadeado (https).');
         return;
       }
       try {
@@ -2798,7 +2798,7 @@
       } catch (err) {
         dizer(err && err.name === 'NotFoundError' ? 'Este aparelho não tem microfone disponível.' : 'O microfone está bloqueado.', 'ruim');
         ensinar(noAndroidDaCrianca
-          ? 'No celular: Configurações › Apps › Lumi Kids › Permissões › Microfone › Permitir.'
+          ? 'No celular: Configurações › Apps › Nobi Kids › Permissões › Microfone › Permitir.'
           : 'No navegador: toque no ícone ao lado do endereço e mude Microfone para Permitir.');
       }
     }
@@ -2844,7 +2844,7 @@
         if (podeAtualizar(selIdioma)) selIdioma.value = adminConfig.idioma || 'pt';
         const selIdade = document.getElementById('adm-child-age');
         if (podeAtualizar(selIdade)) selIdade.value = String(adminConfig.child_age || 0);
-        // O Painel (e o app Lumi Pais) fica no mesmo idioma escolhido para o Lumi Kids
+        // O Painel (e o app Nobi Pais) fica no mesmo idioma escolhido para o Nobi Kids
         if (window.LumiIdioma) {
           LumiIdioma.definirNome(adminConfig.child_name || '');
           if (adminConfig.idioma && adminConfig.idioma !== LumiIdioma.atual()) LumiIdioma.definir(adminConfig.idioma);
@@ -3085,14 +3085,14 @@
           <div class="pp-aviso" id="adm-llama-live-status">Vendo como está no celular...</div>
           <div class="pp-chaves">
             <label class="pp-chave">
-              <span class="pp-chave-txt"><b>🌐 Procurar na Wikipédia</b><span>Quando tem internet, Lumi busca a resposta lá, com filtro para crianças.</span></span>
+              <span class="pp-chave-txt"><b>🌐 Procurar na Wikipédia</b><span>Quando tem internet, Nobi busca a resposta lá, com filtro para crianças.</span></span>
               <input type="checkbox" class="pp-liga" id="adm-llama-web-rag" ${c.llama_local_web_rag !== false ? 'checked' : ''} onchange="salvarModeloProvedorInstantaneo()" />
             </label>
           </div>
           <details class="pp-mais">
             <summary>Cérebro maior (para quem entende de computador)</summary>
             <div class="pp-bloco">
-              <div class="pp-dica">Com o programa <b>llama-server</b> instalado e aberto no celular da criança, Lumi conversa bem melhor mesmo sem internet. Só baixar o arquivo não basta: o programa precisa estar aberto.</div>
+              <div class="pp-dica">Com o programa <b>llama-server</b> instalado e aberto no celular da criança, Nobi conversa bem melhor mesmo sem internet. Só baixar o arquivo não basta: o programa precisa estar aberto.</div>
               <label class="pp-campo">Arquivo ${lista(Object.entries(LLAMA_MODELOS_LABELS), c.llama_local_model || 'qwen2.5-1.5b-instruct-q4_k_m.gguf')}</label>
               <button type="button" class="btn" onclick="baixarModeloLlamaNoCelular()">⬇️ Baixar o arquivo no celular</button>
               <div class="pp-dica" id="adm-llama-download"></div>
@@ -3120,8 +3120,8 @@
         const st = await (await fetch('/api/edge/llama/status', { cache: 'no-store' })).json();
         if (!st.ok) throw new Error('sem resposta');
         box.className = 'pp-aviso' + (st.llama_online ? ' bom' : '');
-        box.textContent = st.llama_online ? '✅ O cérebro maior está aberto no celular: Lumi conversa sem internet.'
-          : 'Lumi responde com as conversas que já vêm no app. Jogos, histórias e comandos funcionam do mesmo jeito.';
+        box.textContent = st.llama_online ? '✅ O cérebro maior está aberto no celular: Nobi conversa sem internet.'
+          : 'Nobi responde com as conversas que já vêm no app. Jogos, histórias e comandos funcionam do mesmo jeito.';
         const dl = st.download_gguf || {};
         const arquivos = st.modelos_gguf_instalados || [];
         const sel = document.getElementById('adm-prov-model');
@@ -3164,7 +3164,7 @@
         showToast(d.concluido ? '✅ Este arquivo já está no celular.' : '⬇️ O download começou.');
         atualizarStatusLlamaLocalAdmin();
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -3202,7 +3202,7 @@
       if (p.empresa && !adminConfig.ia_nuvem_consentimento) {
         const aceitou = await perguntarPais({
           titulo: 'Usar IA da internet?',
-          texto: `O que a criança perguntar ao Lumi vai para ${p.empresa}, que escreve a resposta. O nome da criança não vai, e quem faz o Lumi não recebe nada.\n\nSem aceitar, Lumi continua com a IA do próprio celular.`,
+          texto: `O que a criança perguntar ao Nobi vai para ${p.empresa}, que escreve a resposta. O nome da criança não vai, e quem faz o Nobi não recebe nada.\n\nSem aceitar, Nobi continua com a IA do próprio celular.`,
           sim: 'Aceito', nao: 'Não aceito'
         });
         if (!aceitou) { avisoIa('', 'Nada mudou. A IA da internet só funciona se vocês aceitarem.'); return; }
@@ -3232,15 +3232,15 @@
         if (campoChave) { campoChave.value = ''; campoChave.placeholder = 'Já tem uma chave salva'; }
         await carregarEstadoGeral(true);
         avisoIa('bom', '✅ Funcionou! ' + d.message);
-        showToast(`✅ Lumi agora usa: ${p.nome}.`);
+        showToast(`✅ Nobi agora usa: ${p.nome}.`);
       } catch (e) {
-        avisoIa('ruim', '⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Lumi.' : e.message));
+        avisoIa('ruim', '⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Nobi.' : e.message));
       } finally {
         btn.disabled = false;
       }
     }
 
-    // ---- Celular (APK): permissão para Lumi voltar por cima do YouTube Kids / Netflix ----
+    // ---- Celular (APK): permissão para Nobi voltar por cima do YouTube Kids / Netflix ----
     function atualizarCardCinemaAndroid() {
       const os = window.AndroidOS;
       if (!os || typeof os.podeFecharVideo !== 'function') return;
@@ -3251,7 +3251,7 @@
       const faltando = [!apps.youtube_kids ? 'YouTube Kids' : '', !apps.netflix ? 'Netflix' : ''].filter(Boolean);
       const st = document.getElementById('adm-cinema-android-status');
       st.className = 'pp-aviso ' + (pode ? 'bom' : 'atencao');
-      st.textContent = (pode ? '✅ Permitido: Lumi volta quando o tempo acaba.' : '⚠️ Ainda não permitido: no fim do tempo Lumi só avisa por voz.') +
+      st.textContent = (pode ? '✅ Permitido: Nobi volta quando o tempo acaba.' : '⚠️ Ainda não permitido: no fim do tempo Nobi só avisa por voz.') +
         (faltando.length ? ` Falta instalar: ${faltando.join(' e ')}.` : '');
       mostrarEl('adm-cinema-android', true);
       mostrarEl('adm-cinema-android-btn', !pode);
@@ -3279,8 +3279,8 @@
       mostrarEl('brilho-liberar', noCelular);
       mostrarEl('brilho-auto-caixa', !!b.celular_inteiro);
       document.getElementById('brilho-falta-txt').textContent = noCelular
-        ? 'Por enquanto o brilho muda só no Lumi e nos apps que ele abre. Para valer no celular inteiro, libere uma vez no Android.'
-        : 'Por enquanto o brilho muda só no Lumi e nos apps que ele abre. Para valer no celular inteiro, abra este painel no celular da criança e toque em Liberar.';
+        ? 'Por enquanto o brilho muda só no Nobi e nos apps que ele abre. Para valer no celular inteiro, libere uma vez no Android.'
+        : 'Por enquanto o brilho muda só no Nobi e nos apps que ele abre. Para valer no celular inteiro, abra este painel no celular da criança e toque em Liberar.';
       document.getElementById('brilho-netflix').textContent = b.por_cima
         ? 'A Netflix também segue este brilho, mesmo que alguém mexa no controle de dentro dela.'
         : 'Para a Netflix seguir este brilho, libere "Aparecer por cima dos apps" em Travar Configurações e lojas.';
@@ -3295,7 +3295,7 @@
         const b = await res.json().catch(() => ({}));
         if (!res.ok || !b.ok) { showToast('⚠️ ' + (b.erro || 'O celular não deixou mudar o brilho.')); return; }
         desenharBrilhoCelular(b);
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
     // Enquanto o dedo arrasta, a tela já vai mudando (no máximo umas 6 vezes por segundo)
     function arrastarBrilhoCelular(n) {
@@ -3314,7 +3314,7 @@
     function liberarBrilhoCelular() {
       try {
         window.AndroidOS.pedirPermissaoBrilho();
-        showToast('Ligue a permissão para o Lumi Kids e volte.');
+        showToast('Ligue a permissão para o Nobi Kids e volte.');
       } catch (e) {}
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) carregarBrilhoCelular(); });
@@ -3487,7 +3487,7 @@
       if (appsAdminFiltro === 'liberados') {
         lista = appsAdminLiberadosCache.filter(a => a.ativo);
         vazio = appsAdminInstaladosCache.length ? 'Nenhum app liberado ainda. Toque em <b>Todos</b> e ligue os que a criança pode usar.'
-          : 'A lista de apps aparece depois que o Lumi for aberto uma vez no celular da criança.';
+          : 'A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.';
       } else if (appsAdminFiltro === 'ocultos') {
         lista = appsAdminInstaladosCache.filter(a => a.oculto);
         vazio = 'Nenhum app escondido.';
@@ -3496,7 +3496,7 @@
         appsAdminLiberadosCache.forEach(a => { liberado[a.pacote] = a.ativo; });
         lista = appsAdminInstaladosCache.filter(a => !a.oculto && (!semSistema || !a.sistema || liberado[a.pacote]) &&
           (!busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)));
-        vazio = appsAdminInstaladosCache.length ? 'Nenhum app com esse nome.' : 'A lista de apps aparece depois que o Lumi for aberto uma vez no celular da criança.';
+        vazio = appsAdminInstaladosCache.length ? 'Nenhum app com esse nome.' : 'A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.';
       }
       box.innerHTML = lista.length ? lista.map(a => linhaAppAdmin(appAdmin(a.pacote))).join('') : `<div class="pp-vazio">${vazio}</div>`;
     }
@@ -3521,7 +3521,7 @@
           : s.sempre_liberado ? `✅ ${a.nome} liberado, sem limite.` : `✅ ${a.nome}: ${s.limite_minutos || 20} minutos por dia. Toque no nome para mudar.`);
       } catch (e) {
         chave.checked = !chave.checked;
-        showToast('⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Lumi.' : e.message));
+        showToast('⚠️ ' + (e instanceof TypeError ? 'Sem conexão com o Nobi.' : e.message));
       }
       carregarAppsAndroidAdmin(false);
     }
@@ -3630,7 +3630,7 @@
         showToast(payload.sempre_liberado ? `✅ ${payload.nome || payload.pacote} liberado, sem limite.` : `✅ ${payload.nome || payload.pacote}: ${payload.limite_minutos} minutos por dia.`);
         await carregarAppsAndroidAdmin(false);
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -3654,7 +3654,7 @@
         definirFiltroAppsAdmin('liberados');
         await carregarAppsAndroidAdmin(false);
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -3669,7 +3669,7 @@
         if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Não consegui dar mais tempo.')); return; }
         showToast(`🎁 Mais ${minutes} minutos em ${d.app.nome}.`);
         await carregarAppsAndroidAdmin(false);
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function travarAppAndroidAdmin(pacote) {
@@ -3683,7 +3683,7 @@
         if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Não consegui travar.')); return; }
         showToast(`🚫 ${d.app.nome} travado por hoje.`);
         await carregarAppsAndroidAdmin(false);
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function destravarAppAndroidAdmin(pacote, zerarUso = false) {
@@ -3697,7 +3697,7 @@
         if (!res.ok || !d.ok) { showToast('⚠️ ' + (d.erro || 'Não consegui destravar.')); return; }
         showToast(`🔓 ${d.app.nome} liberado de novo.`);
         await carregarAppsAndroidAdmin(false);
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function removerAppAndroidAdmin(pacote) {
@@ -3714,9 +3714,9 @@
         sincronizarPacotesLockTaskPais(d.pacotes_ativos || []);
         showToast('App tirado da lista.');
         await carregarAppsAndroidAdmin(false);
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
-    // ---- Bloquear anúncios: dentro do Lumi e, pelo DNS privado do Android, no celular inteiro ----
+    // ---- Bloquear anúncios: dentro do Nobi e, pelo DNS privado do Android, no celular inteiro ----
     const NOMES_DNS = { 'family.adguard-dns.com': 'AdGuard Família', 'dns.adguard-dns.com': 'AdGuard', 'family.dns.mullvad.net': 'Mullvad Família' };
     function _renderizarStatusAdblock(st, noCelular) {
       const aviso = document.getElementById('adm-adblock-dns-status');
@@ -3725,14 +3725,14 @@
       const nome = NOMES_DNS[st.dns_host] || st.dns_host || '';
       aviso.className = 'pp-aviso ' + (ligado ? 'bom' : antigo ? '' : 'atencao');
       aviso.textContent = ligado ? `✅ Ligado no celular inteiro (${nome}).`
-        : antigo ? 'Este Android é antigo: dá para bloquear só dentro do Lumi.'
+        : antigo ? 'Este Android é antigo: dá para bloquear só dentro do Nobi.'
         : 'Ainda não está ligado no celular inteiro. Toque em uma das opções.';
       document.querySelectorAll('#adm-adblock-card [data-dns]').forEach(b => { b.querySelector('.pp-selo').hidden = !(ligado && b.dataset.dns === st.dns_host); });
       mostrarEl('adm-adblock-wv-toggle-wrap', noCelular);
       document.getElementById('adm-adblock-wv-chk').checked = st.webview_ativo !== false;
       const qtd = Number(st.bloqueados) || 0;
       document.getElementById('adm-adblock-webview-status').textContent = st.webview_ativo === false ? 'Desligado.' : qtd ? `${plural(qtd, 'anúncio barrado', 'anúncios barrados')} até agora.` : '';
-      if (window.PainelApp) window.PainelApp.resumo('anuncios', ligado ? `Ligado: ${nome}` : antigo ? 'Só dentro do Lumi' : 'Ainda não ligado no celular');
+      if (window.PainelApp) window.PainelApp.resumo('anuncios', ligado ? `Ligado: ${nome}` : antigo ? 'Só dentro do Nobi' : 'Ainda não ligado no celular');
     }
 
     async function atualizarCardAdblockAndroid() {
@@ -3830,7 +3830,7 @@
       mostrarEl('adm-trava-config-dica-restrita', 'trava_recentes' in st && !travaRec && Number(st.sdk) >= 33);
       const xiaomi = /xiaomi|redmi|poco/i.test(st.marca || '');
       mostrarEl('adm-trava-config-dica-xiaomi', xiaomi && !(travaRec && st.trava_recentes_conectada));
-      // Passos para o celular voltar ao Lumi (versões novas do app)
+      // Passos para o celular voltar ao Nobi (versões novas do app)
       const temVolta = 'tela_inicial' in st;
       const faltaPopup = xiaomi && st.popup_fundo === false;
       mostrarEl('adm-volta-lumi', temVolta);
@@ -3865,12 +3865,12 @@
         // Nada falso: sem o passo 3 o botão de telas abertas continua solto
         dizer('ruim', '⚠️ Falta o passo 3. Sem ele, pelo botão de telas abertas a criança ainda usa apps mesmo sem tempo.', 'Falta o passo 3');
       } else if ((permUso || st.protege) && travaRec && !st.trava_recentes_conectada) {
-        dizer('ruim', '⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Lumi Kids de novo.', 'Falta o passo 3');
+        dizer('ruim', '⚠️ O passo 3 está ligado, mas o Android parou o serviço. Em Acessibilidade, desligue e ligue o Nobi Kids de novo.', 'Falta o passo 3');
       } else if ((permUso || st.protege) && temVolta && !st.tela_inicial && faltaPopup) {
-        // Nada falso: sem isto o celular MIUI não deixa o Lumi voltar sozinho
-        dizer('ruim', '⚠️ O PIN está ativo, mas o celular pode não voltar para o Lumi quando o desenho acabar. Faça os passos 4 e 5.', 'Falta o passo 4');
+        // Nada falso: sem isto o celular MIUI não deixa o Nobi voltar sozinho
+        dizer('ruim', '⚠️ O PIN está ativo, mas o celular pode não voltar para o Nobi quando o desenho acabar. Faça os passos 4 e 5.', 'Falta o passo 4');
       } else if ((permUso || st.protege) && temVolta && !st.tela_inicial) {
-        dizer('atencao', '✅ O PIN está ativo. Faça o passo 4 para o botão de minimizar e o fim do desenho voltarem na hora para o Lumi.', 'Falta o passo 4');
+        dizer('atencao', '✅ O PIN está ativo. Faça o passo 4 para o botão de minimizar e o fim do desenho voltarem na hora para o Nobi.', 'Falta o passo 4');
       } else if (permUso || st.protege) {
         dizer('bom', '✅ Proteção ativa: Configurações, lojas e instalador pedem o PIN de vocês toda vez.', 'Ligada');
       } else {
@@ -3900,7 +3900,7 @@
         return;
       }
       // Pelo app dos pais: quem liga ou desliga é o celular da criança
-      let erro = 'Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo.';
+      let erro = 'Não consegui falar com o celular da criança. Abra o Nobi nele e tente de novo.';
       try {
         const d = await (await fetch('/api/admin/trava/definir', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo: !!ativo })
@@ -3928,7 +3928,7 @@
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoAcessoUso !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoAcessoUso();
-        showToast('Escolha "Lumi Kids" na lista, ligue a permissão e volte.');
+        showToast('Escolha "Nobi Kids" na lista, ligue a permissão e volte.');
       } catch (e) {}
     }
 
@@ -3940,7 +3940,7 @@
       if (el) { el.textContent = txt; el.style.color = cor || 'var(--text-muted)'; }
     }
 
-    // Apaga tudo o que o Lumi guardou neste aparelho (Google Play / LGPD). Pede para digitar APAGAR.
+    // Apaga tudo o que o Nobi guardou neste aparelho (Google Play / LGPD). Pede para digitar APAGAR.
     function abrirPoliticaPrivacidadeAdmin(ev) {
       if (window.location.protocol === 'file:') {
         if (ev) ev.preventDefault();
@@ -3997,8 +3997,8 @@
         const texto = JSON.stringify(d.backup);
         const ponte = [window.AndroidOS, window.JarvisPaisBridge].find(p => p && typeof p.salvarArquivoDownloads === 'function');
         if (!ponte && window.JarvisPaisBridge) {
-          // Lumi Pais antigo não consegue gravar arquivos: não fingir que salvou
-          throw new Error('Atualize o app Lumi Pais ou exporte pelo navegador do computador.');
+          // Nobi Pais antigo não consegue gravar arquivos: não fingir que salvou
+          throw new Error('Atualize o app Nobi Pais ou exporte pelo navegador do computador.');
         }
         if (ponte) {
           const onde = ponte.salvarArquivoDownloads(d.nome_arquivo, texto);
@@ -4024,7 +4024,7 @@
       input.value = '';
       let backup;
       try { backup = JSON.parse(await arquivo.text()); }
-      catch (e) { _statusBackup('Esse arquivo não é um backup do Lumi.', '#fca5a5'); return; }
+      catch (e) { _statusBackup('Esse arquivo não é um backup do Nobi.', '#fca5a5'); return; }
       try {
         const r1 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup }) });
         const d1 = await r1.json();
@@ -4191,7 +4191,7 @@
       }
     }
 
-    // ---- Google Play Billing (1 toque no app Lumi Pais) ----
+    // ---- Google Play Billing (1 toque no app Nobi Pais) ----
     async function _sincronizarStatusPlayNoServidor(st) {
       if (!st || typeof st !== 'object') return;
       try {
@@ -4245,7 +4245,7 @@
     }
     function assinarPlayBillingPais(sku) {
       if (!window.JarvisPaisBridge || typeof window.JarvisPaisBridge.assinarPlanoPlay !== 'function') {
-        _setPlanoStatus('Abra no app Lumi Pais da Google Play para assinar em 1 toque.', '#facc15');
+        _setPlanoStatus('Abra no app Nobi Pais da Google Play para assinar em 1 toque.', '#facc15');
         return;
       }
       _setPlanoStatus('Abrindo Google Play...', '#38bdf8');
@@ -4293,7 +4293,7 @@
             <div class="pp-item-txt"><span>${escHtml(it.origem_nome)} · ${escHtml(it.quando)}</span></div>
             <div class="pp-recado-txt pp-rola" style="max-height:9em; white-space:pre-wrap;">${escHtml(it.texto)}</div>
             <button type="button" class="btn btn-perigo" onclick="abrirDenunciaIa(${Number(it.id)})">🚩 Denunciar</button>
-          </div>`).join('') : '<div class="pp-vazio">Nenhuma resposta desde que o Lumi foi aberto.</div>';
+          </div>`).join('') : '<div class="pp-vazio">Nenhuma resposta desde que o Nobi foi aberto.</div>';
       } catch (e) {
         box.innerHTML = '<div class="pp-vazio">Não consegui carregar as respostas.</div>';
       }
@@ -4328,7 +4328,7 @@
           const d = await r.json().catch(() => ({}));
           showToast(d.mensagem || d.erro || (r.ok ? 'Denúncia enviada.' : 'Não consegui enviar.'));
           if (r.ok) fechar();
-        } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+        } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
         bEnviar.disabled = false;
       };
       document.body.appendChild(f);
@@ -4347,12 +4347,12 @@
       fundo.className = 'pp-folha';
       fundo.innerHTML = `
         <div class="pp-folha-card" role="dialog" aria-modal="true" aria-labelledby="pp-aviso-acess-tit">
-          <h2 id="pp-aviso-acess-tit">📵 Lumi Kids usa o serviço de Acessibilidade</h2>
-          <p>O Lumi Kids usa a API de Acessibilidade do Android como <b>controle dos pais</b>, para travar o botão de telas abertas (Recentes) e a tela inicial do celular da criança.</p>
-          <p><b>O que o Lumi lê:</b> apenas qual app ou tela abriu (o nome do app), no momento em que ele abre.</p>
-          <p><b>O que o Lumi faz com isso:</b> fecha a tela de Recentes, volta para o Lumi quando a criança abre a tela inicial ou um app que os pais não liberaram, e deixa abertos os apps e desenhos liberados.</p>
-          <p><b>O que o Lumi não faz:</b> não lê textos, mensagens nem senhas da tela, não guarda o que foi aberto e não envia nada para fora do aparelho.</p>
-          <p>Ao continuar, abriremos a tela de Acessibilidade do Android. Lá, toque em <b>Lumi Kids - Trava das telas abertas</b> e ative. Você pode desligar quando quiser.</p>
+          <h2 id="pp-aviso-acess-tit">📵 Nobi Kids usa o serviço de Acessibilidade</h2>
+          <p>O Nobi Kids usa a API de Acessibilidade do Android como <b>controle dos pais</b>, para travar o botão de telas abertas (Recentes) e a tela inicial do celular da criança.</p>
+          <p><b>O que o Nobi lê:</b> apenas qual app ou tela abriu (o nome do app), no momento em que ele abre.</p>
+          <p><b>O que o Nobi faz com isso:</b> fecha a tela de Recentes, volta para o Nobi quando a criança abre a tela inicial ou um app que os pais não liberaram, e deixa abertos os apps e desenhos liberados.</p>
+          <p><b>O que o Nobi não faz:</b> não lê textos, mensagens nem senhas da tela, não guarda o que foi aberto e não envia nada para fora do aparelho.</p>
+          <p>Ao continuar, abriremos a tela de Acessibilidade do Android. Lá, toque em <b>Nobi Kids - Trava das telas abertas</b> e ative. Você pode desligar quando quiser.</p>
           <div class="pp-botoes pp-coluna">
             <button type="button" class="btn btn-primary" data-acao="sim">Concordo e continuar</button>
             <button type="button" class="btn" data-acao="nao">Agora não</button>
@@ -4366,7 +4366,7 @@
         fechar();
         try {
           window.AndroidOS.pedirPermissaoAcessibilidade();
-          showToast('Em Acessibilidade, toque em "Lumi Kids - Trava das telas abertas" e ative.');
+          showToast('Em Acessibilidade, toque em "Nobi Kids - Trava das telas abertas" e ative.');
         } catch (e) {}
       });
       fundo.querySelector('[data-acao="sim"]').focus();
@@ -4377,7 +4377,7 @@
       if (!window.AndroidOS || typeof window.AndroidOS.pedirTelaInicial !== 'function') return;
       try {
         window.AndroidOS.pedirTelaInicial();
-        showToast('Escolha "Lumi Kids" como tela inicial e volte.');
+        showToast('Escolha "Nobi Kids" como tela inicial e volte.');
       } catch (e) {}
     }
 
@@ -4395,7 +4395,7 @@
       if (!window.AndroidOS || typeof window.AndroidOS.pedirPermissaoSobrepor !== 'function') return;
       try {
         window.AndroidOS.pedirPermissaoSobrepor();
-        showToast('Ligue a permissão para o Lumi Kids e volte.');
+        showToast('Ligue a permissão para o Nobi Kids e volte.');
       } catch (e) {}
     }
 
@@ -4425,7 +4425,7 @@
           showToast('⚠️ ' + (d.erro || 'Não consegui travar agora.'));
         }
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -4440,7 +4440,7 @@
           showToast('⚠️ ' + (d.erro || 'Não consegui mudar.'));
         }
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -4454,7 +4454,7 @@
 
     function notificarAppNativoLoginPais(pin) {
       if (!pin) return;
-      // Android app separado Lumi Pais
+      // Android app separado Nobi Pais
       try {
         if (window.JarvisPaisBridge && typeof window.JarvisPaisBridge.onLoginSucesso === 'function') {
           window.JarvisPaisBridge.onLoginSucesso(pin);
@@ -4624,7 +4624,7 @@
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       // Evita duplicar se ja estiver rodando dentro do app nativo Android/iOS com servico proprio
       if (window.JarvisPaisBridge || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais)) return;
-      const titulo = ev.titulo || 'Alerta Lumi Kids';
+      const titulo = ev.titulo || 'Alerta Nobi Kids';
       const opts = {
         body: ev.mensagem || '',
         icon: '/static/icons/pais-icon-192.png',
@@ -4729,7 +4729,7 @@
           if (t.sobrepor === false) faltam.push('Sobrepor apps');
           if (t.trava_recentes_conectada === false && t.trava_recentes === false) faltam.push('Acessibilidade');
           if (b && faltam.length > 0) {
-            if (tx) tx.textContent = 'Falta ativar no celular da criança: ' + faltam.join(', ') + '. Abra o Lumi no celular da criança → Painel dos Pais → Segurança para liberar.';
+            if (tx) tx.textContent = 'Falta ativar no celular da criança: ' + faltam.join(', ') + '. Abra o Nobi no celular da criança → Painel dos Pais → Segurança para liberar.';
             b.style.display = 'flex';
           } else if (b && faltam.length === 0) {
             b.style.display = 'none';
@@ -4770,7 +4770,7 @@
         const info = await res.json();
         if (!info || !info.ok) return;
         _ultimoSyncInfo = info;
-        // No app Lumi Pais: aprende o endereço de fora para continuar funcionando em outro Wi-Fi
+        // No app Nobi Pais: aprende o endereço de fora para continuar funcionando em outro Wi-Fi
         const ponte = window.JarvisPaisBridge;
         if (ponte && ponte.guardarEnderecoDeFora && info.url_remota) ponte.guardarEnderecoDeFora(info.url_remota);
         aplicarAdaptacaoDispositivo(info);
@@ -4892,7 +4892,7 @@
       }
       resumirPerfil();
     }
-    // O que aparece embaixo de cada linha da tela "Criança e Lumi"
+    // O que aparece embaixo de cada linha da tela "Criança e Nobi"
     function resumirPerfil() {
       if (!window.PainelApp) return;
       const texto = (id, valor) => {
@@ -5002,7 +5002,7 @@
         showToast(typeof aviso === 'string' ? aviso : '✅ Salvo.');
         await carregarEstadoGeral(true);
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -5026,12 +5026,12 @@
         await fetch('/api/clima/atual?forcar=1').catch(() => null);
         const geo = data.geo || {};
         showToast(geo.encontrada === false
-          ? `📍 ${cidade} salva. Ainda não achei o tempo desta cidade: Lumi tenta de novo depois.`
+          ? `📍 ${cidade} salva. Ainda não achei o tempo desta cidade: Nobi tenta de novo depois.`
           : `📍 ${geo.cidade || cidade} salva. A previsão do tempo já é a daqui.`);
         ['adm-geo-cidade', 'adm-geo-estado', 'adm-geo-pais'].forEach(id => { document.getElementById(id).dataset.modificado = 'false'; });
         await carregarEstadoGeral(true);
       } catch (e) {
-        showToast('⚠️ Não salvou: sem conexão com o Lumi.');
+        showToast('⚠️ Não salvou: sem conexão com o Nobi.');
       }
     }
 
@@ -5040,7 +5040,7 @@
       if (tipo === 'personalizado') {
         msg = (document.getElementById('txt-alarme-custom')?.value || '').trim();
         if (!msg) {
-          showToast('Escreva o que Lumi deve dizer.');
+          showToast('Escreva o que Nobi deve dizer.');
           return;
         }
       }
@@ -5053,7 +5053,7 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) { showToast('⚠️ ' + (data.erro || 'O chamado não foi enviado. Tente de novo.')); return; }
-        showToast('⏰ Pronto! Lumi já vai chamar a criança.');
+        showToast('⏰ Pronto! Nobi já vai chamar a criança.');
         if (tipo === 'personalizado') document.getElementById('txt-alarme-custom').value = '';
       } catch (e) {
         showToast('⚠️ Sem conexão com o aparelho da criança.');
@@ -5093,7 +5093,7 @@
       const nameEl = document.getElementById('adm-child-name');
       const prof = (profEl && profEl.value) || 'jarvis_antonio';
       const n = (nameEl && nameEl.value.trim()) || nomeDaCrianca();
-      const frase = `Oi${n ? ', ' + n : ''}! Eu sou Lumi. Vamos brincar?`;
+      const frase = `Oi${n ? ', ' + n : ''}! Eu sou Nobi. Vamos brincar?`;
       const prevBox = document.getElementById('adm-tts-preview-box');
       const prevMsg = document.getElementById('adm-tts-preview-msg');
       const player = document.getElementById('adm-tts-player');
@@ -5173,7 +5173,7 @@
     }
 
     async function zerarTempoCinema() {
-      if (!await perguntarPais({ titulo: 'Acabar o desenho de hoje?', texto: 'O vídeo fecha na hora, o celular volta para o Lumi e o tempo de hoje zera. Se mudar de ideia, dê mais 15 minutos.', sim: 'Acabar agora', perigo: true })) return;
+      if (!await perguntarPais({ titulo: 'Acabar o desenho de hoje?', texto: 'O vídeo fecha na hora, o celular volta para o Nobi e o tempo de hoje zera. Se mudar de ideia, dê mais 15 minutos.', sim: 'Acabar agora', perigo: true })) return;
       try {
         const res = await fetch('/api/admin/media/zerar', { method: 'POST' });
         const d = await res.json().catch(() => ({}));
@@ -5654,7 +5654,7 @@
       menuPais({ ico: b.cover_emoji || '📖', titulo: b.title, texto: b.moral || '', opcoes: [{ ico: '🗑️', texto: 'Apagar esta história', perigo: true, acao: () => excluirLivroAdmin(b.id) }] });
     }
 
-    // A história é montada pelo próprio Lumi (biblioteca_livros.gerar_historia_ia), com o nome do cadastro
+    // A história é montada pelo próprio Nobi (biblioteca_livros.gerar_historia_ia), com o nome do cadastro
     async function gerarLivroIaAdmin() {
       const btn = document.getElementById('btn-criar-historia');
       btn.disabled = true;
@@ -5670,7 +5670,7 @@
         if (emTelaDeApp()) window.PainelApp.fecharTela('nova_hist');
         carregarLivrosAdmin();
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       } finally {
         btn.disabled = false;
       }
@@ -5682,7 +5682,7 @@
         const res = await fetch('/api/livros/excluir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: bookId }) });
         const d = await res.json().catch(() => ({}));
         showToast(res.ok && d.ok ? 'História apagada.' : '⚠️ ' + (d.erro || 'Não consegui apagar.'));
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
       carregarLivrosAdmin();
     }
 
@@ -5959,7 +5959,7 @@
       try {
         const d = await chamarLojaAdmin('/api/admin/loja/produto', corpo);
         if (d && d.sucesso) { limparFormLoja(); carregarProdutosLojaAdmin(); }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
       btn.disabled = false;
     }
     async function alternarProdutoLoja(id, disponivel) {
@@ -6107,7 +6107,7 @@
           showToast(`⚠️ ${d.mensagem}`);
         }
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -6127,7 +6127,7 @@
           if (vF) vF.textContent = d.saldo;
         }
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Lumi.');
+        showToast('⚠️ Sem conexão com o Nobi.');
       }
     }
 
@@ -6207,7 +6207,7 @@
       const resumo = texto => { if (window.PainelApp) window.PainelApp.resumo('dominio', texto); };
       if (!dom.configurado) {
         const falta = data.disponivel === false && data.no_celular;
-        box.textContent = falta ? 'Esta versão do app não trouxe o programa do link. Atualize o Lumi Kids.' : 'Nenhum domínio configurado ainda.';
+        box.textContent = falta ? 'Esta versão do app não trouxe o programa do link. Atualize o Nobi Kids.' : 'Nenhum domínio configurado ainda.';
         box.className = 'pp-aviso' + (falta ? ' atencao' : '');
         hBox.style.display = 'none';
         resumo('Se vocês já têm um endereço');
@@ -6409,7 +6409,7 @@
         } else {
           showToast('⚠️ ' + (d.erro || 'Não consegui criar a missão.'));
         }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
       botao.disabled = false;
     }
 
@@ -6429,7 +6429,7 @@
         } else {
           showToast('⚠️ ' + (d.erro || d.mensagem || 'Não consegui aprovar.'));
         }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function reabrirMissaoAdmin(id) {
@@ -6444,7 +6444,7 @@
           showToast('↩️ A missão voltou para a lista de hoje.');
           carregarMissoesAdmin();
         }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function alternarTravaMissaoAdmin(id, trava) {
@@ -6459,7 +6459,7 @@
           showToast(trava ? '🔒 A tela fica travada até vocês aprovarem esta missão.' : '🔓 Esta missão não trava mais a tela.');
           carregarMissoesAdmin();
         }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     async function excluirMissaoAdmin(id) {
@@ -6472,7 +6472,7 @@
           showToast('Missão apagada.');
           carregarMissoesAdmin();
         }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     // =========================================================================
@@ -6514,7 +6514,7 @@
       try {
         const d = await (await fetch(`/api/admin/arte/${id}`, { method: 'DELETE' })).json();
         if (d.ok) { showToast('Desenho apagado.'); carregarArteAdmin(); }
-      } catch (e) { showToast('⚠️ Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
     }
 
     // =========================================================================
@@ -6765,7 +6765,7 @@
       if (s) s.getTracks().forEach(t => t.stop());
       const p = window.LumiPermissoes ? await window.LumiPermissoes.informar() : null;
       if (p && p.camera && p.microfone) showToast('✅ Câmera e microfone liberados para as chamadas.');
-      else if (window.AndroidOS) showToast('Não ficou liberado. Dá para liberar depois nas Configurações do celular: Apps › Lumi Kids › Permissões.');
+      else if (window.AndroidOS) showToast('Não ficou liberado. Dá para liberar depois nas Configurações do celular: Apps › Nobi Kids › Permissões.');
       else showToast('Não ficou liberado. Libere a câmera e o microfone deste site nas configurações do navegador.');
       carregarFamiliaAdmin();
     }
@@ -6815,7 +6815,7 @@
         const d = await r.json();
         if (r.ok && d.ok !== false) { renderFamiliaAdmin(d); return true; }
         showToast(d.erro || 'Não deu certo. Tente de novo.');
-      } catch (e) { showToast('Sem conexão com o Lumi.'); }
+      } catch (e) { showToast('Sem conexão com o Nobi.'); }
       carregarFamiliaAdmin(); // volta os botões para o que vale de verdade
       return false;
     }
@@ -6883,44 +6883,44 @@
         funciona: 'Tudo aqui age na hora no aparelho da criança. Os números se atualizam sozinhos enquanto o painel está aberto.' },
       missoes: { ico: '📋', nome: 'Missões', resumo: 'Tarefas do dia a dia que valem moedas.',
         usar: ['Toque em Nova missão e escreva a tarefa (ex.: Escovar os dentes).', 'Escolha a figura e quantas moedas vale.', 'Quando a criança disser que já fez, toque em ✅ Aprovar.', 'Toque em uma missão para ver as opções: refazer, travar a tela ou apagar.'],
-        funciona: 'Assim que você cria, aparece um aviso grande no app da criança e Lumi lê a missão em voz alta. Ela faz a tarefa e toca em "✓ Fiz!". As moedas entram quando vocês aprovam. No dia seguinte a missão volta para a lista.' },
+        funciona: 'Assim que você cria, aparece um aviso grande no app da criança e Nobi lê a missão em voz alta. Ela faz a tarefa e toca em "✓ Fiz!". As moedas entram quando vocês aprovam. No dia seguinte a missão volta para a lista.' },
       tesouros: { ico: '🛍️', nome: 'Loja e moedas', resumo: 'O que a criança pode comprar com as moedas que ganha.',
         usar: ['Toque em Novo produto.', 'Dê um nome, um preço em moedas e escolha uma figura ou foto.', 'Pode ser uma coisa, um passeio ou tempo de tela.', 'Quando a criança comprar, o pedido aparece em cima: entregue e toque em ✅ Já entreguei.'],
         funciona: 'A criança ganha moedas com missões, jogos e leitura. Na Loja do app ela vê os seus produtos e compra sozinha: as moedas saem do saldo dela e você recebe um alerta 🔔. Tempo de tela entra na hora, sem você precisar fazer nada.' },
       midia: { ico: '⏱️', nome: 'Tempo de tela e apps', resumo: 'Quanto tempo de desenho e quais apps a criança pode usar.',
         usar: ['Em cima, dê mais 15 minutos ou acabe o desenho na hora.', 'Em Desenhos, escolha o horário e os minutos por dia.', 'Em Apps do celular, ligue os que a criança pode usar.', 'Em Brilho da tela, escolha de 5% a 100%: vale no celular inteiro.'],
-        funciona: 'Quando o tempo acaba, Lumi avisa em voz alta e volta para a tela da criança. Vocês também podem vender tempo na Loja.' },
+        funciona: 'Quando o tempo acaba, Nobi avisa em voz alta e volta para a tela da criança. Vocês também podem vender tempo na Loja.' },
       arte: { ico: '🎨', nome: 'Galeria', resumo: 'Os desenhos que a criança fez e mandou para vocês.',
         usar: ['Toque em um desenho para ver grande.', 'Ali mesmo dá para baixar ou apagar.'],
         funciona: 'Na lousa do app, quando a criança toca em "📸 Mandar desenho", o desenho é salvo aqui e você recebe um alerta.' },
       livros: { ico: '📚', nome: 'Histórias', resumo: 'Coleções de livros, histórias novas e a estante da criança.',
         usar: ['Ligue as coleções que a criança pode ver.', 'Em Todos os livros está tudo o que ela tem na estante.', 'Toque em Nova história para criar uma com o nome dela.'],
-        funciona: 'Lumi lê cada livro em voz alta. A história nova é montada na hora com o nome da criança e já aparece na estante.' },
-      perfil: { ico: '🧒', nome: 'Criança e Lumi', resumo: 'Nome, voz, bichinho, cores e cidade.',
-        usar: ['Em Nome, escreva do jeito que Lumi deve chamar.', 'Em Voz do Lumi, escolha quem fala e toque em Ouvir.', 'Em Bichinho e cores, toque no preferido: muda na hora.'],
-        funciona: 'Lumi chama a criança pelo nome, sem palavras de menino ou de menina. O bichinho e a cor mudam no aparelho dela em poucos segundos.' },
+        funciona: 'Nobi lê cada livro em voz alta. A história nova é montada na hora com o nome da criança e já aparece na estante.' },
+      perfil: { ico: '🧒', nome: 'Criança e Nobi', resumo: 'Nome, voz, bichinho, cores e cidade.',
+        usar: ['Em Nome, escreva do jeito que Nobi deve chamar.', 'Em Voz do Nobi, escolha quem fala e toque em Ouvir.', 'Em Bichinho e cores, toque no preferido: muda na hora.'],
+        funciona: 'Nobi chama a criança pelo nome, sem palavras de menino ou de menina. O bichinho e a cor mudam no aparelho dela em poucos segundos.' },
       ia: { ico: '🧠', nome: 'Inteligência (IA)', resumo: 'Quem responde quando a criança conversa.',
-        usar: ['Se não souber o que é, deixe na IA do próprio celular.', 'Para conversas melhores, toque em Google Gemini, crie a chave grátis e cole.', 'Toque em Usar esta IA: Lumi testa na hora.'],
-        funciona: 'A IA é usada nas conversas livres com Lumi. Jogos, missões, histórias e loja funcionam sem ela.' },
+        usar: ['Se não souber o que é, deixe na IA do próprio celular.', 'Para conversas melhores, toque em Google Gemini, crie a chave grátis e cole.', 'Toque em Usar esta IA: Nobi testa na hora.'],
+        funciona: 'A IA é usada nas conversas livres com Nobi. Jogos, missões, histórias e loja funcionam sem ela.' },
       remoto: { ico: '📡', nome: 'Acesso de outro aparelho', resumo: 'Usar o Painel no seu celular, em casa ou fora.',
         usar: ['Em casa: aponte a câmera do seu celular para o código QR e instale o app dos Pais.', 'De fora: ligue o link grátis (ou o domínio próprio) e use o código "De fora".', 'Antes, criem o PIN de vocês: o 1234 não entra de fora.'],
         funciona: 'No mesmo Wi-Fi o acesso é direto e não gasta internet. O link de fora tem cadeado (https) e funciona enquanto estiver ligado.' },
       hardware: { ico: '🔒', nome: 'Segurança e dados', resumo: 'PIN, backup e privacidade. No computador, também Wi-Fi e energia.',
-        usar: ['Criem o PIN de vocês.', 'Guardem um backup de vez em quando.', 'No computador do Lumi, ajustem Wi-Fi, som e brilho, ou desliguem.'],
+        usar: ['Criem o PIN de vocês.', 'Guardem um backup de vez em quando.', 'No computador do Nobi, ajustem Wi-Fi, som e brilho, ou desliguem.'],
         funciona: 'O PIN protege o Painel e as Configurações do celular. O backup leva tudo para outro aparelho.' },
       diag: { ico: '🛠️', nome: 'Problemas e registros', resumo: 'Para quando algo não funcionar.',
-        usar: ['Veja se há erros.', 'Se o Lumi não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
+        usar: ['Veja se há erros.', 'Se o Nobi não estiver ouvindo, teste o microfone.', 'Os registros ajudam a descobrir o problema.'],
         funciona: 'Nada aqui muda o que a criança vê. É só para conferir e consertar.' }
     };
     var CARTOES = {
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
-      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min de desenho: dá mais tempo agora.', 'Acabar o desenho: fecha o vídeo, volta para o Lumi e zera o tempo de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Lumi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
+      acoes: { t: '⚡ Ações rápidas', usar: ['+15 min de desenho: dá mais tempo agora.', 'Acabar o desenho: fecha o vídeo, volta para o Nobi e zera o tempo de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Nobi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
       familia: { t: '👪 Família de longe', recolher: true, usar: ['Vem tudo desligado. Ligue 💌 Recados da família se quiser que os parentes mandem recados.', 'Ligue o Domínio próprio (para funcionar fora de casa) e mande o convite pelo WhatsApp.', 'Cada parente entra com a chave e coloca o nome e o parentesco.', 'Se quiser chamadas, ligue 📞 Chamadas no celular da criança: ali mesmo vocês liberam a câmera e o microfone.'], funciona: 'Os recados chegam direto para a criança, que pode responder com um áudio. Só os parentes ligam; a criança só atende e nunca vê pergunta de câmera ou microfone. Desligou os recados: ninguém de fora manda mais nada e as moedas voltam para o lugar do botão 💌.' },
-      recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'Aparece um 💌 na tela da criança e Lumi avisa. Embaixo você vê se ela já abriu.' },
-      chamar: { t: '⏰ Chamar a criança', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, comer, dormir).', 'Ou escreva do seu jeito e toque em Chamar agora.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Lumi chama em voz alta.' },
+      recados: { t: '💌 Mandar recado', recolher: true, usar: ['Escolha quem manda (Papai, Mamãe…).', 'Escreva, grave um áudio ou um vídeo.', 'Toque em Enviar.'], funciona: 'Aparece um 💌 na tela da criança e Nobi avisa. Embaixo você vê se ela já abriu.' },
+      chamar: { t: '⏰ Chamar a criança', recolher: true, usar: ['Toque na rotina (escovar, guardar brinquedos, comer, dormir).', 'Ou escreva do seu jeito e toque em Chamar agora.'], funciona: 'Toca um alarme no aparelho da criança, abre um aviso grande e Nobi chama em voz alta.' },
       linha: { t: '🕒 O que a criança fez hoje', recolher: true, usar: ['Só olhar: a lista se atualiza sozinha.'], funciona: 'Lista o que aconteceu hoje: missões feitas, compras, livros e desenhos.' },
       habitos: { t: '📈 Hábitos de hoje', recolher: true, usar: ['Só olhar: muda sozinho.'], funciona: 'Conta os livros lidos, as missões feitas e as palavras treinadas nos jogos de falar. Amanhã começa de novo.' },
-      nova_missao: { t: '➕ Nova missão', usar: ['Escreva a tarefa e, se quiser, um detalhe curto.', 'Escolha a figura e as moedas.', 'Toque em Criar missão.'], funciona: 'A missão aparece no app da criança na hora, com um aviso grande e a voz de Lumi.' },
+      nova_missao: { t: '➕ Nova missão', usar: ['Escreva a tarefa e, se quiser, um detalhe curto.', 'Escolha a figura e as moedas.', 'Toque em Criar missão.'], funciona: 'A missão aparece no app da criança na hora, com um aviso grande e a voz de Nobi.' },
       missoes_hoje: { t: '📋 Missões de hoje', usar: ['As que esperam vocês ficam em cima: toque em ✅ Aprovar ou ↩️ Refazer.', 'Toque em uma missão para ver as opções.'], funciona: 'Quando a criança toca em "✓ Fiz!", vocês recebem um alerta. As moedas entram quando vocês aprovam.' },
       galeria: { t: '🎨 Desenhos da criança', usar: ['Toque em um desenho para ver grande.', 'Ali mesmo dá para baixar ou apagar.'], funciona: 'Os desenhos chegam quando a criança toca em "📸 Mandar desenho" na lousa.' },
       moedas: { t: '💰 Moedas da criança', usar: ['Veja o saldo.', 'Use os botões +5, +10 e +15 para dar moedas por algo bom que ela fez fora do app.'], funciona: 'As moedas são usadas na Loja do app para comprar o que vocês cadastrarem.' },
@@ -6929,39 +6929,39 @@
       produtos: { t: '🛍️ Produtos da loja', usar: ['Toque em Novo produto para cadastrar.', 'Toque em um produto para editar, esconder ou apagar.'], funciona: 'A criança vê os produtos com figura e preço na Loja do app. Os produtos escondidos não aparecem para ela.' },
       tempo_hoje: { t: '⏱️ Desenho hoje', usar: ['+15 minutos: dá mais tempo agora.', 'Acabar agora: zera os minutos de hoje.'], funciona: 'Mostra quanto a criança ainda pode assistir hoje e, se estiver fechado, por quê.' },
       desenhos: { t: '🎬 Desenhos', usar: ['Escolha se é YouTube Kids, Netflix ou os dois.', 'Escolha o horário e os minutos por dia.', 'Se quiser, peça uma leitura antes.', 'Toque em Salvar.'], funciona: 'Fora do horário ou sem minutos, os desenhos ficam trancados. Se a leitura estiver ligada, a criança precisa ler um livro antes.' },
-      brilho_celular: { t: '🔆 Brilho da tela', usar: ['Arraste a barra ou toque em um dos números.', 'Em Automático, o celular muda sozinho conforme a luz.', 'Na primeira vez o Android pede uma permissão: é só no celular da criança e uma vez só.'], funciona: 'Vale no celular inteiro: no Lumi, nos jogos, no YouTube Kids e na Netflix. A criança também pode pedir por voz: "Lumi, brilho em 5%".' },
-      apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Lumi avisa, e no fim volta para Lumi.' },
+      brilho_celular: { t: '🔆 Brilho da tela', usar: ['Arraste a barra ou toque em um dos números.', 'Em Automático, o celular muda sozinho conforme a luz.', 'Na primeira vez o Android pede uma permissão: é só no celular da criança e uma vez só.'], funciona: 'Vale no celular inteiro: no Nobi, nos jogos, no YouTube Kids e na Netflix. A criança também pode pedir por voz: "Nobi, brilho em 5%".' },
+      apps: { t: '📱 Apps do celular', usar: ['Em Todos, ligue os apps que a criança pode usar.', 'Toque no nome do app para escolher os minutos e o horário.', 'Ali mesmo dá para dar mais 15 minutos ou travar por hoje.'], funciona: 'Os apps liberados aparecem para a criança em Jogos → Brincar → Meus Apps. Faltando 2 minutos Nobi avisa, e no fim volta para Nobi.' },
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
-      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Lumi.' },
+      trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Nobi.' },
       jogos: { t: '🎮 Jogos', usar: ['Ligue quando a criança crescer.'], funciona: 'Libera Xadrez, Continhas, Naves, Blocos e Voar no app da criança.' },
-      nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Lumi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
+      nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Nobi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📖 Todos os livros', usar: ['Veja o que a criança tem para ler.', 'Toque em uma história criada por vocês para apagar.'], funciona: 'São os livros que ela vê em Ler → Histórias.' },
-      perfil: { t: '🧒 Nome, idade e idioma', usar: ['Escreva o nome da criança.', 'Escolha a idade e o idioma.', 'Toque em Salvar.'], funciona: 'Lumi passa a chamar a criança por esse nome. O idioma vale para o app dela e para este painel.' },
-      voz: { t: '🔊 Voz do Lumi', usar: ['Escolha quem fala: já fica salvo.', 'Toque em Ouvir esta voz.'], funciona: 'As vozes do Lumi são grátis e precisam de internet na primeira vez que falam uma frase. "Responder mais rápido" usa a voz que já vem no celular.' },
+      perfil: { t: '🧒 Nome, idade e idioma', usar: ['Escreva o nome da criança.', 'Escolha a idade e o idioma.', 'Toque em Salvar.'], funciona: 'Nobi passa a chamar a criança por esse nome. O idioma vale para o app dela e para este painel.' },
+      voz: { t: '🔊 Voz do Nobi', usar: ['Escolha quem fala: já fica salvo.', 'Toque em Ouvir esta voz.'], funciona: 'As vozes do Nobi são grátis e precisam de internet na primeira vez que falam uma frase. "Responder mais rápido" usa a voz que já vem no celular.' },
       aparencia: { t: '🐾 Bichinho e cores', usar: ['Toque no bichinho e na cor preferida: muda na hora.'], funciona: 'O bichinho e a cor mudam no aparelho da criança em poucos segundos.' },
-      cidade: { t: '📍 Onde a criança mora', usar: ['Escreva a cidade, o estado e o país.', 'Toque em Salvar.'], funciona: 'Lumi usa a cidade para dizer o tempo de hoje e para ensinar onde a criança mora.' },
-      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança e o PIN. Antes de importar, o Lumi guarda uma cópia do que estava no aparelho.' },
-      ia_denuncia: { t: '🚩 Respostas de Lumi', recolher: true, usar: ['Leia as últimas respostas da IA.', 'Na que tiver problema, toque em Denunciar e escolha o motivo.'], funciona: 'A denúncia vai para quem faz o Lumi melhorar os filtros. Vai só o texto da resposta e o motivo.' },
-      ia: { t: '🧠 Quem responde as perguntas', usar: ['Toque em uma opção para ver o que ela precisa.', 'Toque em Usar esta IA: Lumi testa na hora.'], funciona: 'A opção com "Em uso" é a que responde quando a criança conversa com Lumi.' },
-      ia_opcao: { t: '⚙️ Ajustes da IA', usar: ['Se pedir uma chave, crie no endereço que aparece e cole.', 'Toque em Usar esta IA.'], funciona: 'Lumi faz um teste de verdade. Se der errado, continua usando a que já estava.' },
+      cidade: { t: '📍 Onde a criança mora', usar: ['Escreva a cidade, o estado e o país.', 'Toque em Salvar.'], funciona: 'Nobi usa a cidade para dizer o tempo de hoje e para ensinar onde a criança mora.' },
+      backup: { t: '💾 Backup dos dados', recolher: true, usar: ['Toque em Exportar dados e guarde o arquivo.', 'No celular novo (ou depois de reinstalar), toque em Importar dados e escolha o arquivo.'], funciona: 'O arquivo leva os dados da criança e o PIN. Antes de importar, o Nobi guarda uma cópia do que estava no aparelho.' },
+      ia_denuncia: { t: '🚩 Respostas de Nobi', recolher: true, usar: ['Leia as últimas respostas da IA.', 'Na que tiver problema, toque em Denunciar e escolha o motivo.'], funciona: 'A denúncia vai para quem faz o Nobi melhorar os filtros. Vai só o texto da resposta e o motivo.' },
+      ia: { t: '🧠 Quem responde as perguntas', usar: ['Toque em uma opção para ver o que ela precisa.', 'Toque em Usar esta IA: Nobi testa na hora.'], funciona: 'A opção com "Em uso" é a que responde quando a criança conversa com Nobi.' },
+      ia_opcao: { t: '⚙️ Ajustes da IA', usar: ['Se pedir uma chave, crie no endereço que aparece e cole.', 'Toque em Usar esta IA.'], funciona: 'Nobi faz um teste de verdade. Se der errado, continua usando a que já estava.' },
       app_pais: { t: '📲 App dos Pais no seu celular', usar: ['Aponte a câmera do seu celular para o QR Code.', 'Abra o link e instale o app dos Pais.', 'Ative as notificações no sino 🔔.'], funciona: 'Com o app dos Pais você controla tudo e recebe alertas (compras, tempo esgotado, livros lidos) sem pegar o aparelho da criança.' },
       senha_rede: { t: '🔐 Senha de outros aparelhos', recolher: true, usar: ['Escreva uma senha (ou toque em Gerar uma senha).', 'Toque em Salvar senha.', 'Use essa senha no outro aparelho.'], funciona: 'Sem senha própria, vale o PIN dos pais. Depois de salvar, os outros aparelhos pedem a senha de novo.' },
       wifi_casa: { t: '🏠 Em casa (mesmo Wi-Fi)', recolher: true, usar: ['Conecte seu celular no mesmo Wi-Fi.', 'Toque em Copiar endereço e abra no navegador do seu celular.'], funciona: 'Acesso direto e rápido, sem gastar internet.' },
       tunel: { t: '🌍 Fora de casa (link grátis)', recolher: true, usar: ['Toque em Ligar o link.', 'Copie o link e abra no seu celular.', 'Toque em Desligar quando não precisar mais.'], funciona: 'Cria um endereço com cadeado (https) que funciona de qualquer lugar enquanto estiver ligado. De fora, entra só com o PIN de vocês.' },
-      dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Siga o passo a passo: token da Cloudflare, endereço aqui e, por último, trocar os servidores DNS onde comprou.'], funciona: 'Endereço fixo com cadeado HTTPS, sem abrir porta no roteador. O Lumi só mostra "no ar" depois de abrir o endereço de fora.' },
-      wifi: { t: '📶 Wi-Fi do computador', usar: ['Veja a rede conectada.', 'Toque em Procurar redes e depois na rede que quiser.'], funciona: 'Só aparece no computador onde o Lumi roda.' },
-      volume: { t: '🔊 Volume do computador', usar: ['Arraste a barra.', 'O botão de baixo tira ou devolve o som.'], funciona: 'Muda o volume do computador onde o Lumi roda.' },
+      dominio: { t: '🌐 Domínio próprio (avançado)', recolher: true, usar: ['Só use se você já tiver um domínio.', 'Siga o passo a passo: token da Cloudflare, endereço aqui e, por último, trocar os servidores DNS onde comprou.'], funciona: 'Endereço fixo com cadeado HTTPS, sem abrir porta no roteador. O Nobi só mostra "no ar" depois de abrir o endereço de fora.' },
+      wifi: { t: '📶 Wi-Fi do computador', usar: ['Veja a rede conectada.', 'Toque em Procurar redes e depois na rede que quiser.'], funciona: 'Só aparece no computador onde o Nobi roda.' },
+      volume: { t: '🔊 Volume do computador', usar: ['Arraste a barra.', 'O botão de baixo tira ou devolve o som.'], funciona: 'Muda o volume do computador onde o Nobi roda.' },
       brilho: { t: '💡 Brilho e luz noturna', usar: ['Arraste a barra de brilho.', 'À noite, ligue a luz noturna.'], funciona: 'A luz noturna deixa a tela mais amarelada e cansa menos os olhos.' },
       energia: { t: '⚙️ Manutenção e desligar', recolher: true, usar: ['Reiniciar ou desligar com segurança.', 'Liberar a área de trabalho só para manutenção.'], funciona: 'Liberar a área de trabalho fecha o modo criança até reiniciar.' },
-      saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja a bateria, os erros e a versão do Lumi.'], funciona: 'Se aparecer erro, veja os Registros.' },
+      saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja a bateria, os erros e a versão do Nobi.'], funciona: 'Se aparecer erro, veja os Registros.' },
       micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar o microfone.', 'Se estiver bloqueado, siga o passo que aparece.'], funciona: 'Testa o microfone do aparelho onde o Painel está aberto.' },
-      logs: { t: '📋 Registros', recolher: true, usar: ['Toque em Erros para ver só os problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Lumi. Serve para descobrir o que deu errado.' },
+      logs: { t: '📋 Registros', recolher: true, usar: ['Toque em Erros para ver só os problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Nobi. Serve para descobrir o que deu errado.' },
       pin: { t: '🔑 PIN dos pais', recolher: true, usar: ['Escreva o PIN novo duas vezes.', 'Toque em Salvar PIN.', 'Guarde bem: ele abre este Painel e as Configurações do celular.'], funciona: 'De 4 a 8 números. Depois de várias tentativas erradas, a entrada espera um tempo.' },
       privacidade: { t: '🔒 Privacidade e seus dados', recolher: true, usar: ['Leia a política de privacidade.', 'Para começar de novo, toque em Apagar todos os dados.'], funciona: 'Não há conta nem cadastro: tudo fica neste aparelho.' },
       whatsapp: { t: '📱 Resumo no WhatsApp', recolher: true, usar: ['Salve o número de vocês.', 'Toque em Resumo de hoje (ou Da semana).', 'Toque em Abrir no WhatsApp para enviar.'], funciona: 'O resumo sai com as missões, as moedas e o tempo de desenho.' },
-      codigo_aberto: { t: '🌍 Grátis e código aberto', recolher: true, usar: ['Não precisa fazer nada: tudo já vem liberado.'], funciona: 'O Lumi é gratuito e o código está no GitHub.' }
+      codigo_aberto: { t: '🌍 Grátis e código aberto', recolher: true, usar: ['Não precisa fazer nada: tudo já vem liberado.'], funciona: 'O Nobi é gratuito e o código está no GitHub.' }
     };
     var ORDEM_INICIO = ['resumo', 'acoes', 'recados', 'chamar', 'familia', 'linha', 'habitos'];
     var CHAVE = 'pp_cartoes_abertos';

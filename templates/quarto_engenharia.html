@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lumi Kids — Quarto de Engenharia</title>
+  <title>Nobi Kids — Quarto de Engenharia</title>
   <link rel="stylesheet" href="/static/libs/animate.min.css">
   <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css">
   <style>
@@ -373,7 +373,7 @@
       if (!list) return;
       list.innerHTML = '';
       if (programa.length === 0) {
-        list.innerHTML = '<div style="color:#64748b;text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar Lumi!</div>';
+        list.innerHTML = '<div style="color:#64748b;text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar Nobi!</div>';
         return;
       }
 
@@ -420,7 +420,7 @@
         }, 500);
       } else if (tipo === 'fala') {
         playTone(523, 100);
-        balao.textContent = '🗣️ Bloco de Voz de Lumi adicionado!';
+        balao.textContent = '🗣️ Bloco de Voz de Nobi adicionado!';
       } else if (tipo === 'som_dino') {
         playTone(180, 200, 'sawtooth');
         balao.textContent = '🦖 Rugido do T-Rex adicionado à sequência!';
@@ -499,11 +499,11 @@
         } else if (b.tipo === 'fala') {
           playTone(523, 120);
           head.textContent = '🤖';
-          balao.textContent = '🗣️ Passo ' + (i+1) + ': "Bip bip, sou Lumi! Muito bem, Estrela!"';
+          balao.textContent = '🗣️ Passo ' + (i+1) + ': "Bip bip, sou Nobi! Muito bem, Estrela!"';
           if ('speechSynthesis' in window) {
             try {
               window.speechSynthesis.cancel();
-              const u = new SpeechSynthesisUtterance('Bip bip, sou Lumi! Muito bem, Estrela!');
+              const u = new SpeechSynthesisUtterance('Bip bip, sou Nobi! Muito bem, Estrela!');
               u.lang = 'pt-BR';
               u.rate = 1.0;
               window.speechSynthesis.speak(u);

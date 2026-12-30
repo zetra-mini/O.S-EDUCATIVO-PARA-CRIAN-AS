@@ -1,8 +1,8 @@
 /*
- * Lumi Kids — Xadrez para 4 anos (celular)
+ * Nobi Kids — Xadrez para 4 anos (celular)
  * ---------------------------------------------
  * Primeiro contato com o xadrez, sem regras difíceis:
- *   👑 Peças      — toca na peça e vê para onde ela anda (Lumi explica)
+ *   👑 Peças      — toca na peça e vê para onde ela anda (Nobi explica)
  *   🔍 Qual é?    — "Toque no cavalo!"
  *   ⭐ Andar      — leva a peça até as estrelas (um nível para cada peça)
  *   🍎 Pegar      — pega os peões pretos (captura)

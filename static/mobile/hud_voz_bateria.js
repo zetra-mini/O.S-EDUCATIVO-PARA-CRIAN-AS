@@ -30,7 +30,7 @@
     }
     window.mostrarAvisoBateria = mostrarAvisoBateria;
 
-    // Fonte única da bateria do APARELHO (celular/tablet no app Lumi Kids).
+    // Fonte única da bateria do APARELHO (celular/tablet no app Nobi Kids).
     // Devolve { presente, porcentagem, carregando, status } ou null quando não há ponte nativa
     // (no netbook/navegador quem informa é o servidor, em /api/state -> bateria).
     function lerBateriaDoAparelho() {
@@ -129,7 +129,7 @@
       avisarBateriaMudou(bat);
     }
 
-    // Avisa quem mostra a bateria (ex.: a bateria do Lumi no topo da tela inicial)
+    // Avisa quem mostra a bateria (ex.: a bateria do Nobi no topo da tela inicial)
     function avisarBateriaMudou(bat) {
       window.lumiBateria = bat;
       try { window.dispatchEvent(new CustomEvent('lumi:bateria', { detail: bat })); } catch (e) {}
@@ -171,7 +171,7 @@
       const res = await fetch('/api/state');
       const data = await res.json();
       appState.config = data.config;
-      // Guarda o nome para a próxima abertura (antes do servidor responder Lumi já chama pelo nome certo)
+      // Guarda o nome para a próxima abertura (antes do servidor responder Nobi já chama pelo nome certo)
       try { if (data.config && data.config.child_name) localStorage.setItem('child_name', String(data.config.child_name)); } catch (e) {}
       aplicarAparencia(data.config);
       // Idioma escolhido pelos pais / na tela de boas-vindas (vale para tela, voz e IA)
@@ -231,7 +231,7 @@
           ollama: '🏠 IA LOCAL OLLAMA',
           offline: '🛡️ 100% OFFLINE'
         };
-        mBadge.textContent = `${provMap[data.config.active_provider] || 'Lumi'}`;
+        mBadge.textContent = `${provMap[data.config.active_provider] || 'Nobi'}`;
       }
 
       if (greet) {
@@ -359,7 +359,7 @@
         if (heroBtn) {
           heroBtn.classList.add('is-processing');
           if (heroIcon) heroIcon.textContent = '🧠';
-          if (heroLabel) heroLabel.textContent = 'Lumi pensando...';
+          if (heroLabel) heroLabel.textContent = 'Nobi pensando...';
         }
         if (rings) rings.style.display = 'none';
         if (speakWaves) speakWaves.style.display = 'none';
@@ -370,7 +370,7 @@
         if (heroBtn) {
           heroBtn.classList.add('is-speaking');
           if (heroIcon) heroIcon.textContent = '🔊';
-          if (heroLabel) heroLabel.textContent = 'Lumi falando... (Toque p/ parar)';
+          if (heroLabel) heroLabel.textContent = 'Nobi falando... (Toque p/ parar)';
         }
         if (rings) rings.style.display = 'none';
         if (speakWaves) speakWaves.style.display = 'block';
@@ -379,7 +379,7 @@
         // ESTADO IDLE: DESCANSO SEGURO COM MICROFONE DESLIGADO
         if (heroBtn) {
           if (heroIcon) heroIcon.textContent = '🎙️';
-          if (heroLabel) heroLabel.textContent = 'Falar com Lumi';
+          if (heroLabel) heroLabel.textContent = 'Falar com Nobi';
         }
         if (rings) rings.style.display = 'none';
         if (speakWaves) speakWaves.style.display = 'none';
@@ -397,7 +397,7 @@
         return;
       }
 
-      // 2. Se Lumi está falando: clicar silencia a fala
+      // 2. Se Nobi está falando: clicar silencia a fala
       if (voiceState === 'speaking') {
         stopCurrentSpeech();
         resetVoiceToIdle();
@@ -760,7 +760,7 @@
       // 5. EXPEDIÇÃO DOS BICHOS (ANIMAIS & SONS)
       else if (/animais|animal|bicho|bichos|som dos bichos|sons dos bichos|som dos animais|sons dos animais|reino animal/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = 'Expedição dos Bichos ativada! Vamos ouvir os sons dos animais com Lumi!';
+        replyLocal = 'Expedição dos Bichos ativada! Vamos ouvir os sons dos animais com Nobi!';
         acaoLocal = () => { closeModal(false); openAnimalSoundsGame(); };
       }
       // 6. SISTEMA SOLAR & ASTRONAUTA
@@ -865,7 +865,7 @@
       // 20. LOJA DO TESOURO & ARMÁRIO DO ROBÔ
       else if (/loja|armario|moeda|moedas|tesouro|comprar acessorio|vestir jarvis/i.test(cleanSpoken)) {
         matchedLocal = true;
-        replyLocal = 'Abrindo a Loja do Tesouro e o Armário de Lumi!';
+        replyLocal = 'Abrindo a Loja do Tesouro e o Armário de Nobi!';
         acaoLocal = () => { closeModal(false); abrirLojaTesouro(); };
       }
       // 21. QUARTEL-GENERAL DAS MISSÕES DO HERÓI
@@ -940,7 +940,7 @@
       else if (/(^|\s)(jogos|jogo|jogar|brincar|brincadeira|brincadeiras|atividades)($|\s)/i.test(cleanSpoken) || 
                /todos os jogos|menu de jogos|lista de jogos|ver jogos|abrir jogos/i.test(cleanSpoken)) {
         matchedLocal = true;
-        // "abre o jogo do Mario": um jogo que Lumi não tem. Diz a verdade e mostra os que existem.
+        // "abre o jogo do Mario": um jogo que Nobi não tem. Diz a verdade e mostra os que existem.
         // (nenhum jogo conhecido casou acima; sobrou um nome depois de "jogo"/"jogar")
         const restoDoPedido = (cleanSpoken.match(/\b(?:jogo|jogar)\b(.*)$/i) || ['', ''])[1];
         const pediuJogoQueNaoTem = !/todos os jogos|menu de jogos|lista de jogos/i.test(cleanSpoken)
@@ -1012,7 +1012,7 @@
       }
     }
 
-    // A criança pediu "abre a Netflix" e o desenho está liberado: depois que Lumi termina de falar,
+    // A criança pediu "abre a Netflix" e o desenho está liberado: depois que Nobi termina de falar,
     // abre direto o serviço pedido
     let servicoPedidoPorVoz = null;
     function abrirServicoPedidoPorVoz() {
@@ -1058,7 +1058,7 @@
         else if (acao === 'abrir_comida') openHealthyFoodGame();
         else if (acao === 'abrir_higiene') openPersonalHygieneGame();
         else if (acao === 'abrir_cinema' || acao === 'cinema_bloqueado') {
-          // Lumi já explicou por voz: a tela abre em silêncio (com os botões Historinha / Pintar quando bloqueado)
+          // Nobi já explicou por voz: a tela abre em silêncio (com os botões Historinha / Pintar quando bloqueado)
           servicoPedidoPorVoz = (acao === 'abrir_cinema' && dados && dados.servico) ? dados.servico : null;
           openCinemaStark({ silencioso: true });
         }
@@ -1144,11 +1144,11 @@
         });
         const data = await res.json();
         setVoiceVisualState('speaking');
-        document.getElementById('subtitle-bar').textContent = `🤖 Lumi: "${data.reply}"`;
+        document.getElementById('subtitle-bar').textContent = `🤖 Nobi: "${data.reply}"`;
         speak(data.reply, {
           onEnd: () => {
             resetVoiceToIdle();
-            document.getElementById('subtitle-bar').textContent = 'Toque em outro tema ou fale com Lumi!';
+            document.getElementById('subtitle-bar').textContent = 'Toque em outro tema ou fale com Nobi!';
           }
         });
       } catch (e) {

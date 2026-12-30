@@ -107,7 +107,7 @@ DEFAULT_CONFIG = {
 
 class JarvisBrain:
     """
-    Cérebro híbrido de Lumi Kids OS v2.2:
+    Cérebro híbrido de Nobi Kids OS v2.2:
     Suporta seleção dinâmica de provedores no Painel dos Pais:
     1. Google Gemini (gemini-3.8-flash) via google-genai Interactions API oficial.
     2. OpenAI ChatGPT (gpt-4o-mini / gpt-4o).
@@ -238,7 +238,7 @@ class JarvisBrain:
 
     @property
     def mascote_descricao(self) -> str:
-        """Como Lumi se apresenta, conforme o mascote escolhido pelos pais."""
+        """Como Nobi se apresenta, conforme o mascote escolhido pelos pais."""
         return {
             "gato": "um gatinho mágico",
             "dino": "um dinossaurinho amigo",
@@ -275,7 +275,7 @@ class JarvisBrain:
         em_nuvem = forcar_nuvem or (self.provider in self.PROVEDORES_NUVEM)
         nome = "Estrela" if em_nuvem else self.name
         return (
-            f"Você é Lumi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {nome} (4 a 10 anos).\n"
+            f"Você é Nobi, {self.mascote_descricao}, companhia carinhosa, animada e protetora da criança {nome} (4 a 10 anos).\n"
             f"Você ama dinossauros, animais, planetas, ciências, histórias, princesas, piratas e conhece super-heróis e super-heroínas "
             f"(Homem-Aranha, Mulher-Maravilha, Batman, Capitã Marvel, Hulk, Mulher-Aranha, Flash, Super-Homem).\n"
             f"REGRAS OBRIGATÓRIAS:\n"
@@ -332,7 +332,7 @@ class JarvisBrain:
         ]
         for p in padroes_tecnicos:
             if re.search(p, text, re.IGNORECASE):
-                return f"Que pergunta legal, {self.name}! Lumi adora conversar com você! Vamos brincar de adivinhar animais agora?"
+                return f"Que pergunta legal, {self.name}! Nobi adora conversar com você! Vamos brincar de adivinhar animais agora?"
 
         # Lista de Termos Sensíveis/Inadequados para Crianças (Blacklist de Segurança Infantil)
         termos_inapropriados = [
@@ -429,7 +429,7 @@ class JarvisBrain:
 
         # Remover wake words antes de analisar perguntas
         t_clean = re.sub(
-            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(jarvis|lumi)[\s,:\-!]*",
+            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(nobi|jarvis|lumi)[\s,:\-!]*",
             "",
             t,
         ).strip()
@@ -518,14 +518,14 @@ class JarvisBrain:
         """
         text_lower = (user_text or "").lower().strip()
         clean_text = re.sub(
-            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(jarvis|lumi)[\s,:\-!]*",
+            r"^((?:e[ií]|ok|ol[aá]|oi|rob[oô]|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(nobi|jarvis|lumi)[\s,:\-!]*",
             "",
             text_lower,
         ).strip()
         if not clean_text:
             clean_text = text_lower
 
-        # 0a. Brilho da tela por voz ("Lumi, brilho 30 por cento", "baixa a luminosidade")
+        # 0a. Brilho da tela por voz ("Nobi, brilho 30 por cento", "baixa a luminosidade")
         comando_brilho = self._comando_brilho(clean_text)
         if comando_brilho:
             return comando_brilho
@@ -596,7 +596,7 @@ class JarvisBrain:
         # 2. EXIGÊNCIA DE COMANDOS EXPLÍCITOS PARA JOGOS / ATIVIDADES:
         # Se a frase não contiver verbos de ação claros ou prefixos de comando de jogos/rotinas,
         # NUNCA abre jogos por menções isoladas a palavras como 'filme', 'livro', 'xadrez' ou 'dinossauro'!
-        # Todo o restante é direcionado para a IA inteligente de Lumi.
+        # Todo o restante é direcionado para a IA inteligente de Nobi.
         padrao_comando_jogo = (
             r"^(abrir|iniciar|come[cç]ar|jogar|quero\s+jogar|vamos\s+jogar|colocar|mostrar|ver|assistir|tocar|pintar|desenhar)\b|"
             r"^jogo\s+(d[oaes]\s+|de\s+)?|"
@@ -701,7 +701,7 @@ class JarvisBrain:
 
         # 2. Laboratório Musical / Piano / Bateria
         if any(w in clean_text for w in ["música", "musica", "piano", "tocar", "canção", "cancao", "bateria", "cantar"]):
-            reply = "Abrindo o Laboratório Musical de Lumi! Vamos tocar o piano mágico e soltar o som dos tambores!"
+            reply = "Abrindo o Laboratório Musical de Nobi! Vamos tocar o piano mágico e soltar o som dos tambores!"
             return {
                 "ok": True,
                 "intencao": "abrir_musica",
@@ -820,9 +820,9 @@ class JarvisBrain:
                 "dados": {},
             }
 
-        # 12.1 Fonoaudiologia & Dicção / Palavra Nova de Lumi
+        # 12.1 Fonoaudiologia & Dicção / Palavra Nova de Nobi
         if any(w in clean_text for w in ["palavra nova", "palavra mágica", "palavra magica", "nova palavra", "mostrar palavra", "sortear palavra"]):
-            reply = f"Bip bip, {self.name}! Lumi vai sortear agora mesmo uma palavra mágica novinha para você treinar a dicção!"
+            reply = f"Bip bip, {self.name}! Nobi vai sortear agora mesmo uma palavra mágica novinha para você treinar a dicção!"
             return {
                 "ok": True,
                 "intencao": "sortear_palavra_diccao",
@@ -832,7 +832,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["fono", "fonoaudiologia", "dicção", "diccao", "trava-língua", "trava lingua", "travalingua", "treinar fala", "aprender a falar"]):
-            reply = f"Abrindo a Academia de Dicção e Fonoaudiologia do Herói, {self.name}! Vamos treinar a boquinha com Lumi!"
+            reply = f"Abrindo a Academia de Dicção e Fonoaudiologia do Herói, {self.name}! Vamos treinar a boquinha com Nobi!"
             return {
                 "ok": True,
                 "intencao": "abrir_diccao",
@@ -936,7 +936,7 @@ class JarvisBrain:
             }
 
         if any(w in clean_text for w in ["animais", "animal", "sons dos animais", "som dos animais", "bicho", "bichos", "natureza"]):
-            reply = f"Expedição dos Bichos ativada, {self.name}! Vamos ouvir os sons dos animais e aprender sobre a natureza com Lumi!"
+            reply = f"Expedição dos Bichos ativada, {self.name}! Vamos ouvir os sons dos animais e aprender sobre a natureza com Nobi!"
             return {
                 "ok": True,
                 "intencao": "reino_animal",
@@ -1133,7 +1133,7 @@ class JarvisBrain:
             "numeros": [
                 "Vamos contar nas mãozinhas! Levante um dedinho: um! Mais um: dois! Mais um: três! Mais um: quatro! E a mãozinha cheia dando tchauzinho: cinco! Você é nota dez!",
                 "Você tem cinco dedinhos em uma mão e cinco na outra! Juntando as duas mãos abertas, temos dez dedinhos de superestrela!",
-                "Olhe para sua mãozinha! Cada dedinho tem um superpoder: polegar, indicador, médio, anelar e mindinho! Conte com Lumi de um até dez!",
+                "Olhe para sua mãozinha! Cada dedinho tem um superpoder: polegar, indicador, médio, anelar e mindinho! Conte com Nobi de um até dez!",
                 "Cinco dedinhos na mão esquerda mais cinco na mão direita! Cinco mais cinco é igual a dez! Parabéns, pequeno gênio!",
                 "Um foguete voando, dois coelhinhos pulando, três porquinhos cantando! Contar com os dedinhos é pura diversão!",
             ],
@@ -1156,13 +1156,13 @@ class JarvisBrain:
             "adivinha": [
                 "Vamos brincar de adivinhar! Eu sou amarelo, moro lá no alto do céu e deixo o dia bem quentinho. Quem sou eu?",
                 "Adivinha só quem eu sou! Tenho orelhas compridas, adoro pular e comer cenoura crocante! Você sabe qual bichinho é?",
-                "Desafio dLumi! Eu tenho muitas páginas coloridas e guardo histórias mágicas dentro de mim. Quem sou eu? Isso mesmo, o livro!",
+                "Desafio do Nobi! Eu tenho muitas páginas coloridas e guardo histórias mágicas dentro de mim. Quem sou eu? Isso mesmo, o livro!",
             ],
         }
 
     def get_greeting(self) -> str:
         greetings = [
-            f"Olá, {self.name}! Eu sou Lumi! Todos os sistemas educativos estão prontos para brincar!",
+            f"Olá, {self.name}! Eu sou Nobi! Todos os sistemas educativos estão prontos para brincar!",
             f"Reator Arc ligado, {self.name}! Quer abrir um livro mágico ou segurar o botão para conversar comigo?",
             f"Sistemas prontos, {self.name}! Escolha um botão colorido na tela para começarmos a aventura!",
         ]
@@ -1178,7 +1178,7 @@ class JarvisBrain:
             "dinossauros": f"Conte uma curiosidade divertida e amigável sobre dinossauros para {nome_prompt} (4 anos) e pergunte qual dinossauro gosta.",
             "numeros": f"Faça uma brincadeira curta e animada contando números com {nome_prompt} (4 anos).",
             "animais": f"Conte uma curiosidade fofa sobre um animal da natureza para {nome_prompt} (4 anos) e convide para imitar o som do bichinho.",
-            "heroi": f"Dê uma mensagem carinhosa estilo Lumi para {nome_prompt} (4 anos), elogiando a bondade e a leitura de livros.",
+            "heroi": f"Dê uma mensagem carinhosa estilo Nobi para {nome_prompt} (4 anos), elogiando a bondade e a leitura de livros.",
             "elogio": f"Faça um elogio super carinhoso e animado para {nome_prompt} (4 anos).",
             "adivinha": f"Faça uma brincadeira fácil e divertida de 'O que é, o que é?' sobre animais ou natureza para {nome_prompt} (4 anos) adivinhar!",
         }
@@ -1216,7 +1216,7 @@ class JarvisBrain:
         }
 
     def ask(self, question: str) -> tuple[str, str]:
-        """Método unificado de consulta ao cérebro de Lumi (retorna reply, engine_used)."""
+        """Método unificado de consulta ao cérebro de Nobi (retorna reply, engine_used)."""
         res = self.ask_custom_detailed(question)
         return res.get("reply", ""), res.get("engine_used", "offline")
 
@@ -1265,7 +1265,7 @@ class JarvisBrain:
             return "O Super-Homem veio do planeta Krypton! Ele voa lá no alto das nuvens, tem super força e uma capa vermelha linda!"
         if any(w in q_low for w in ["vingadores", "liga da justiça", "liga da justica", "super heroi", "super-heroi", "super herói", "super-herói", "super heroina", "super-heroina", "super heroína", "super-heroína"]):
             return "Os super-heróis e super-heroínas trabalham sempre em equipe com muito amor e coragem! Qual é a sua heroína ou o seu herói favorito?"
-        if any(w in q_low for w in ["stark", "ferro", "armadura", "jarvis", "lumi", "robô", "robo"]):
+        if any(w in q_low for w in ["stark", "ferro", "armadura", "nobi", "jarvis", "lumi", "robô", "robo"]):
             return self._pick_offline_topic("heroi")
         return f"Que legal o que você falou, {self.name}! Segure o botão para me contar mais ou toque num desenho colorido para brincarmos juntos!"
 
@@ -1735,10 +1735,10 @@ class JarvisBrain:
                 edge_engine.llama_model = model.strip()
             res = edge_engine.consultar_llama_local(test_prompt, nome_crianca=self.name, endpoint=ep, forcar_probe=True)
             if res.get("ok"):
-                return True, f"Lumi respondeu com o cérebro maior do celular: \"{res.get('reply', '')}\""
-            # Sem o llama-server aberto, Lumi responde com as conversas que já vêm no app
+                return True, f"Nobi respondeu com o cérebro maior do celular: \"{res.get('reply', '')}\""
+            # Sem o llama-server aberto, Nobi responde com as conversas que já vêm no app
             resposta_local = self.sanitizar_resposta_infantil(res.get("reply") or self._offline_conversational_fallback(test_prompt))
-            return True, f"Lumi respondeu com as conversas que já vêm no app: \"{resposta_local}\""
+            return True, f"Nobi respondeu com as conversas que já vêm no app: \"{resposta_local}\""
 
         if p == "opencode":
             cli = self.config.get("opencode_cli_path", "opencode")
@@ -1772,7 +1772,7 @@ class JarvisBrain:
                 incluir_historico=False,
             )
             if txt_rest:
-                return True, f"Lumi respondeu com o Google Gemini: \"{txt_rest}\""
+                return True, f"Nobi respondeu com o Google Gemini: \"{txt_rest}\""
             return False, self._explicar_falha_ia("O Google Gemini", rest_erro)
 
         elif p == "openai":
@@ -1797,7 +1797,7 @@ class JarvisBrain:
                 with urllib.request.urlopen(req, timeout=10) as res:
                     data = json.loads(res.read().decode("utf-8"))
                     txt = self._clean_llm_reply(data["choices"][0]["message"]["content"])
-                    return True, f"Lumi respondeu com o ChatGPT: \"{txt}\""
+                    return True, f"Nobi respondeu com o ChatGPT: \"{txt}\""
             except Exception as exc:
                 return False, self._explicar_falha_ia("O ChatGPT", exc)
 
@@ -1823,7 +1823,7 @@ class JarvisBrain:
                 with urllib.request.urlopen(req, timeout=10) as res:
                     data = json.loads(res.read().decode("utf-8"))
                     txt = self._clean_llm_reply(data["choices"][0]["message"]["content"])
-                    return True, f"Lumi respondeu com o Groq: \"{txt}\""
+                    return True, f"Nobi respondeu com o Groq: \"{txt}\""
             except Exception as exc:
                 return False, self._explicar_falha_ia("O Groq", exc)
 
@@ -1841,8 +1841,8 @@ class JarvisBrain:
                 chat_payload = json.dumps({
                     "model": target_model,
                     "messages": [
-                        {"role": "system", "content": f"Seu nome é Lumi, a companhia de brincadeiras de {self.name}. Dê um oi alegre em uma frase curta."},
-                        {"role": "user", "content": "Oi Lumi!"}
+                        {"role": "system", "content": f"Seu nome é Nobi, a companhia de brincadeiras de {self.name}. Dê um oi alegre em uma frase curta."},
+                        {"role": "user", "content": "Oi Nobi!"}
                     ],
                     "stream": False,
                     "options": {"num_predict": 45}
@@ -1851,7 +1851,7 @@ class JarvisBrain:
                 with urllib.request.urlopen(chat_req, timeout=12) as c_res:
                     c_data = json.loads(c_res.read().decode("utf-8"))
                     reply = self._clean_llm_reply((c_data.get("message") or {}).get("content", ""))
-                    return True, f"Lumi respondeu com o computador da casa ({target_model}): \"{reply}\""
+                    return True, f"Nobi respondeu com o computador da casa ({target_model}): \"{reply}\""
             except Exception:
                 falha_ignorada()
                 return False, f"Não achei o Ollama em {url}. Confira se ele está aberto nesse computador."

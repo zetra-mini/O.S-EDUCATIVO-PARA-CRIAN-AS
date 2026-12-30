@@ -6,9 +6,9 @@ Clima & Temperatura em Tempo Real|Live Weather & Temperature|Clima y Temperatura
 Nível de Bateria do Netbook|Battery Level|Nivel de Batería
 {n0} de {n1} missões pendentes hoje (+Moedas)|{n0} of {n1} missions left today (+Coins)|{n0} de {n1} misiones pendientes hoy (+Monedas)
 Missões ({n0})|Missions ({n0})|Misiones ({n0})
-Cuidar de Lumi|Take care of Lumi|Cuidar a Lumi
+Cuidar de Nobi|Take care of Nobi|Cuidar a Nobi
 Bateria Fraca! Chame o papai ou a mamãe para colocar o carregador na tomada!|Low battery! Ask mom or dad to plug in the charger!|¡Batería baja! ¡Llama a papá o a mamá para poner el cargador!
-Toque em Lumi para dar carinho!|Tap Lumi to give a cuddle!|¡Toca a Lumi para darle cariño!
+Toque em Nobi para dar carinho!|Tap Nobi to give a cuddle!|¡Toca a Nobi para darle cariño!
 Recado Secreto da Família!|Secret Family Message!|¡Mensaje Secreto de la Familia!
 💌 RECADO DO PAPAI!|💌 MESSAGE FROM DAD!|💌 ¡MENSAJE DE PAPÁ!
 Abrir Jogos & Atividades Educativas|Open Games & Learning Activities|Abrir Juegos y Actividades Educativas
@@ -58,30 +58,30 @@ Hora de escovar os dentinhos!|Time to brush your teeth!|¡Hora de cepillarse los
 Quanto é {n0} + {n1}?|What is {n0} + {n1}?|¿Cuánto es {n0} + {n1}?
 Resposta|Answer|Respuesta
 HORA DO LANCHE & REFEIÇÃO!|SNACK & MEAL TIME!|¡HORA DE LA MERIENDA Y LA COMIDA!
-Hora de recarregar os propulsores com uma comidinha saudável! Lumi volta a funcionar assim que o prato estiver limpo!|Time to recharge with some healthy food! Lumi comes back as soon as the plate is clean!|¡Hora de recargar energía con comida sana! ¡Lumi vuelve en cuanto el plato esté limpio!
+Hora de recarregar os propulsores com uma comidinha saudável! Nobi volta a funcionar assim que o prato estiver limpo!|Time to recharge with some healthy food! Nobi comes back as soon as the plate is clean!|¡Hora de recargar energía con comida sana! ¡Nobi vuelve en cuanto el plato esté limpio!
 Acordar|Wake up|Despertar
-Tirar a roupa de Lumi|Take off Lumi's clothes|Quitar la ropa de Lumi
+Tirar a roupa de Nobi|Take off Nobi's clothes|Quitar la ropa de Nobi
 Tirar a roupa|Take off clothes|Quitar la ropa
 Menu principal|Main menu|Menú principal
-Toque para conversar com Lumi|Tap to talk with Lumi|Toca para hablar con Lumi
+Toque para conversar com Nobi|Tap to talk with Nobi|Toca para hablar con Nobi
 Do que vamos brincar?|What shall we play?|¿A qué jugamos?
 {n0} livro(s)|{n0} book(s)|{n0} libro(s)
 Estou cheio de energia! Vamos brincar?|I'm full of energy! Let's play?|¡Estoy lleno de energía! ¿Jugamos?
 🔋 Estou cheio de energia! Vamos brincar?|🔋 I'm full of energy! Let's play?|🔋 ¡Estoy lleno de energía! ¿Jugamos?
 Outro ovo! Toque para chocar!|Another egg! Tap to hatch it!|¡Otro huevo! ¡Toca para que nazca!
-Coisas para Lumi!|Things for Lumi!|¡Cosas para Lumi!
+Coisas para Nobi!|Things for Nobi!|¡Cosas para Nobi!
 # ---------------- Painel dos Pais ----------------
 Acesso Restrito aos Pais|Parents Only|Acceso Solo para Padres
 Quanto é {n0} × {n1} ?|What is {n0} × {n1} ?|¿Cuánto es {n0} × {n1} ?
 Resposta ou PIN|Answer or PIN|Respuesta o PIN
 🔓 Entrar no Painel dos Pais|🔓 Enter Parents' Panel|🔓 Entrar al Panel de Padres
-◀ Voltar para Lumi|◀ Back to Lumi|◀ Volver a Lumi
+◀ Voltar para Nobi|◀ Back to Nobi|◀ Volver a Nobi
 PIN padrão: {n0} ou {n1}|Default PIN: {n0} or {n1}|PIN predeterminado: {n0} o {n1}
 Abrir menu|Open menu|Abrir menú
 ⚙️ Painel dos Pais|⚙️ Parents' Panel|⚙️ Panel de Padres
 Painel dos Pais|Parents' Panel|Panel de Padres
 Alertas em tempo real (iOS / Android / PC)|Live alerts (iOS / Android / PC)|Alertas en tiempo real (iOS / Android / PC)
-📲 Instale o app Lumi Pais neste aparelho|📲 Install the Lumi Pais app on this device|📲 Instala la app Lumi Pais en este dispositivo
+📲 Instale o app Nobi Pais neste aparelho|📲 Install the Nobi Pais app on this device|📲 Instala la app Nobi Pais en este dispositivo
 📲 Instalar App|📲 Install App|📲 Instalar App
 🔔 Alertas em Tempo Real|🔔 Live Alerts|🔔 Alertas en Tiempo Real
 🔔 Ativar Notificações no Celular|🔔 Turn on Phone Notifications|🔔 Activar Notificaciones en el Celular
@@ -145,21 +145,21 @@ Ou anexe um vídeo do smartphone / computador:|Or attach a video from your phone
 🗣️ Treino de fala|🗣️ Speech practice|🗣️ Práctica del habla
 🔒 Configurar PIN dos Pais|🔒 Set Parents' PIN|🔒 Configurar PIN de los Padres
 Inteligência (IA)|Intelligence (AI)|Inteligencia (IA)
-Qual "cérebro" Lumi usa para conversar.|Which "brain" Lumi uses to talk.|Qué "cerebro" usa Lumi para conversar.
-🧠 Cérebro de Lumi|🧠 Lumi's Brain|🧠 Cerebro de Lumi
-✅ Ativo em Lumi:|✅ Active in Lumi:|✅ Activo en Lumi:
+Qual "cérebro" Nobi usa para conversar.|Which "brain" Nobi uses to talk.|Qué "cerebro" usa Nobi para conversar.
+🧠 Cérebro de Nobi|🧠 Nobi's Brain|🧠 Cerebro de Nobi
+✅ Ativo em Nobi:|✅ Active in Nobi:|✅ Activo en Nobi:
 📱 IA Local Celular|📱 On-device AI|📱 IA Local en el Celular
 🏠 IA Local (Ollama)|🏠 Local AI (Ollama)|🏠 IA Local (Ollama)
 💾 Salvar Modelo Local|💾 Save Local Model|💾 Guardar Modelo Local
 🔄 Ver respostas recentes|🔄 See recent answers|🔄 Ver respuestas recientes
-Criança e Lumi|Child and Lumi|Niño y Lumi
+Criança e Nobi|Child and Nobi|Niño y Nobi
 🧒 Nome, voz, mascote e cores|🧒 Name, voice, mascot and colors|🧒 Nombre, voz, mascota y colores
-Nome da Criança (chamado por Lumi):|Child's Name (what Lumi calls them):|Nombre del Niño (como lo llama Lumi):
-🌐 Idioma do sistema (Lumi Kids e Lumi Pais):|🌐 System language (Lumi Kids and Lumi Pais):|🌐 Idioma del sistema (Lumi Kids y Lumi Pais):
+Nome da Criança (chamado por Nobi):|Child's Name (what Nobi calls them):|Nombre del Niño (como lo llama Nobi):
+🌐 Idioma do sistema (Nobi Kids e Nobi Pais):|🌐 System language (Nobi Kids and Nobi Pais):|🌐 Idioma del sistema (Nobi Kids y Nobi Pais):
 🎂 Idade da criança:|🎂 Child's age:|🎂 Edad del niño:
 Perfil de Voz Neural PT-BR (Ultra Fluida):|Voice profile:|Perfil de voz:
 🔊 Testar|🔊 Test|🔊 Probar
-🐾 Mascote de Lumi|🐾 Lumi's Mascot|🐾 Mascota de Lumi
+🐾 Mascote de Nobi|🐾 Nobi's Mascot|🐾 Mascota de Nobi
 Gatinho|Kitty|Gatito
 Dinossauro|Dinosaur|Dinosaurio
 🎨 Cor das telas da criança|🎨 Child's screen color|🎨 Color de las pantallas
@@ -223,7 +223,7 @@ Quantos minutos|How many minutes|Cuántos minutos
 {n0} minutos|{n0} minutes|{n0} minutos
 Vale para|Valid for|Vale para
 📺 Desenhos (Hora do Desenho)|📺 Cartoons (Cartoon Time)|📺 Dibujos (Hora de los Dibujos)
-Nome (Lumi fala para a criança)|Name (Lumi says it to the child)|Nombre (Lumi se lo dice al niño)
+Nome (Nobi fala para a criança)|Name (Nobi says it to the child)|Nombre (Nobi se lo dice al niño)
 Preço em moedas 🪙|Price in coins 🪙|Precio en monedas 🪙
 Figura|Picture|Figura
 Emoji do produto|Product emoji|Emoji del producto
@@ -394,15 +394,15 @@ Somar|Add|Sumar
 Tirar|Take away|Quitar
 Vezes|Times|Veces
 Repartir|Share|Repartir
-Lumi vê|Lumi sees|Lumi ve
+Nobi vê|Nobi sees|Nobi ve
 Responder com a mão|Answer with your hand|Responder con la mano
 Fechar câmera|Close camera|Cerrar cámara
 Outra|Another|Otra
 Ouvir|Listen|Escuchar
 Ligando a câmera...|Turning on the camera...|Encendiendo la cámara...
-Preparando os olhos do Lumi...|Getting Lumi's eyes ready...|Preparando los ojos de Lumi...
+Preparando os olhos do Nobi...|Getting Nobi's eyes ready...|Preparando los ojos de Nobi...
 Mostre a mãozinha para a câmera|Show your hand to the camera|Muestra tu manita a la cámara
-Lumi está vendo sua mão!|Lumi can see your hand!|¡Lumi está viendo tu mano!
+Nobi está vendo sua mão!|Nobi can see your hand!|¡Nobi está viendo tu mano!
 Mostre a resposta com os dedinhos para a câmera!|Show the answer with your fingers to the camera!|¡Muestra la respuesta con los deditos a la cámara!
 Quase! Conte de novo nos dedinhos da tela!|Almost! Count again on the fingers on the screen!|¡Casi! ¡Cuenta otra vez con los deditos de la pantalla!
 Você mostrou {n0}. Conte de novo!|You showed {n0}. Count again!|Mostraste {n0}. ¡Cuenta otra vez!
@@ -442,12 +442,12 @@ Quando os dois estão liberados:|When both are allowed:|Cuando los dos están pe
 Livre: a criança escolhe e pode trocar|Free: the child chooses and can switch|Libre: el niño elige y puede cambiar
 Dividir: metade do tempo no YouTube Kids, metade na Netflix|Split: half the time on YouTube Kids, half on Netflix|Dividir: mitad del tiempo en YouTube Kids, mitad en Netflix
 Alternar: cada liberação é um app (YouTube, depois Netflix...)|Alternate: each release is one app (YouTube, then Netflix...)|Alternar: cada liberación es una app (YouTube, luego Netflix...)
-Só passa a página depois que a Lumi terminar de ler (não dá para pular a história)|Only turn the page after Lumi finishes reading (no skipping the story)|Solo pasa la página cuando Lumi termine de leer (no se puede saltar la historia)
+Só passa a página depois que a Nobi terminar de ler (não dá para pular a história)|Only turn the page after Nobi finishes reading (no skipping the story)|Solo pasa la página cuando Nobi termine de leer (no se puede saltar la historia)
 # ---------------- Privacidade (Google Play) ----------------
 🔒 Privacidade e seus dados|🔒 Privacy and your data|🔒 Privacidad y tus datos
 📄 Política de privacidade|📄 Privacy policy|📄 Política de privacidad
 🗑️ Apagar todos os dados|🗑️ Delete all data|🗑️ Borrar todos los datos
-O Lumi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.|Lumi has no sign-up or account: everything stays on this device. Read what is stored and where each thing goes.|Lumi no tiene registro ni cuenta: todo queda guardado en este dispositivo. Lee qué se guarda y adónde va cada cosa.
+O Nobi não tem cadastro nem conta: tudo fica guardado neste aparelho. Leia o que é guardado e para onde vai cada coisa.|Nobi has no sign-up or account: everything stays on this device. Read what is stored and where each thing goes.|Nobi no tiene registro ni cuenta: todo queda guardado en este dispositivo. Lee qué se guarda y adónde va cada cosa.
 # ---------------- Painel dos Pais em cara de aplicativo (6.18) ----------------
 Só para adultos. Responda a conta ou digite o PIN dos pais:|For adults only. Solve the sum or type the parents' PIN:|Solo para adultos. Resuelvan la cuenta o escriban el PIN de los padres:
 🔒 Conexão protegida|🔒 Protected connection|🔒 Conexión protegida
@@ -514,7 +514,7 @@ Texto · {n0}|Text · {n0}|Texto · {n0}
 Visto {n0}|Seen {n0}|Visto {n0}
 ⏰ Chamar a criança|⏰ Call the child|⏰ Llamar al niño
 Como usar: ⏰ Chamar a criança|How to use: ⏰ Call the child|Cómo usar: ⏰ Llamar al niño
-Toca um alarme no aparelho da criança e Lumi chama em voz alta.|An alarm rings on the child's device and Lumi calls out loud.|Suena una alarma en el aparato del niño y Lumi lo llama en voz alta.
+Toca um alarme no aparelho da criança e Nobi chama em voz alta.|An alarm rings on the child's device and Nobi calls out loud.|Suena una alarma en el aparato del niño y Nobi lo llama en voz alta.
 Guardar os brinquedos|Put the toys away|Guardar los juguetes
 Hora de comer|Time to eat|Hora de comer
 Hora de dormir|Bedtime|Hora de dormir
@@ -577,19 +577,19 @@ As perguntas da criança vão para a empresa escolhida, sem o nome dela. Desliga
 ⚙️ Ajustes da IA|⚙️ AI settings|⚙️ Ajustes de la IA
 Como usar: ⚙️ Ajustes da IA|How to use: ⚙️ AI settings|Cómo usar: ⚙️ Ajustes de la IA
 Usar esta IA|Use this AI|Usar esta IA
-🚩 Respostas de Lumi|🚩 Lumi's answers|🚩 Respuestas de Lumi
-Como usar: 🚩 Respostas de Lumi|How to use: 🚩 Lumi's answers|Cómo usar: 🚩 Respuestas de Lumi
-Se alguma resposta for ofensiva, assustadora ou errada para a idade, toque em Denunciar. Vai para quem faz o Lumi só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.|If an answer is offensive, scary or wrong for the age, tap Report. Only the answer text and the reason go to the makers of Lumi, never the child's name or what was said by the child.|Si alguna respuesta es ofensiva, da miedo o no es apropiada para la edad, toquen Denunciar. A quien hace Lumi solo le llega el texto de la respuesta y el motivo, nunca el nombre del niño ni lo que dijo.
+🚩 Respostas de Nobi|🚩 Nobi's answers|🚩 Respuestas de Nobi
+Como usar: 🚩 Respostas de Nobi|How to use: 🚩 Nobi's answers|Cómo usar: 🚩 Respuestas de Nobi
+Se alguma resposta for ofensiva, assustadora ou errada para a idade, toque em Denunciar. Vai para quem faz o Nobi só o texto da resposta e o motivo, nunca o nome da criança nem o que ela falou.|If an answer is offensive, scary or wrong for the age, tap Report. Only the answer text and the reason go to the makers of Nobi, never the child's name or what was said by the child.|Si alguna respuesta es ofensiva, da miedo o no es apropiada para la edad, toquen Denunciar. A quien hace Nobi solo le llega el texto de la respuesta y el motivo, nunca el nombre del niño ni lo que dijo.
 🔄 Ver as últimas respostas|🔄 See the latest answers|🔄 Ver las últimas respuestas
-Respostas de Lumi|Lumi's answers|Respuestas de Lumi
+Respostas de Nobi|Nobi's answers|Respuestas de Nobi
 Veja e denuncie uma resposta ruim|See and report a bad answer|Ver y denunciar una respuesta mala
 Nome, voz, bichinho, cores e cidade.|Name, voice, pet, colors and city.|Nombre, voz, mascota, colores y ciudad.
 🧒 Nome, idade e idioma|🧒 Name, age and language|🧒 Nombre, edad e idioma
 Como usar: 🧒 Nome, idade e idioma|How to use: 🧒 Name, age and language|Cómo usar: 🧒 Nombre, edad e idioma
-Como Lumi deve chamar|What Lumi should call the child|Cómo debe llamarlo Lumi
-Idioma do Lumi e deste painel|Language of Lumi and this panel|Idioma de Lumi y de este panel
-🔊 Voz do Lumi|🔊 Lumi's voice|🔊 Voz de Lumi
-Como usar: 🔊 Voz do Lumi|How to use: 🔊 Lumi's voice|Cómo usar: 🔊 Voz de Lumi
+Como Nobi deve chamar|What Nobi should call the child|Cómo debe llamarlo Nobi
+Idioma do Nobi e deste painel|Language of Nobi and this panel|Idioma de Nobi y de este panel
+🔊 Voz do Nobi|🔊 Nobi's voice|🔊 Voz de Nobi
+Como usar: 🔊 Voz do Nobi|How to use: 🔊 Nobi's voice|Cómo usar: 🔊 Voz de Nobi
 Quem fala|Who speaks|Quién habla
 Antonio: alegre e amigo|Antonio: cheerful and friendly|Antonio: alegre y amigable
 Thalita: animada e carinhosa|Thalita: lively and sweet|Thalita: animada y cariñosa
@@ -611,17 +611,17 @@ Bichinho|Pet|Mascota
 Muda na hora no aparelho da criança.|Changes right away on the child's device.|Cambia al instante en el aparato del niño.
 📍 Onde a criança mora|📍 Where the child lives|📍 Dónde vive el niño
 Como usar: 📍 Onde a criança mora|How to use: 📍 Where the child lives|Cómo usar: 📍 Dónde vive el niño
-Lumi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.|Lumi uses it to tell today's weather and teach the names of the city, state and country.|Lumi lo usa para decir el tiempo de hoy y enseñar el nombre de la ciudad, del estado y del país.
+Nobi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.|Nobi uses it to tell today's weather and teach the names of the city, state and country.|Nobi lo usa para decir el tiempo de hoy y enseñar el nombre de la ciudad, del estado y del país.
 Ex.: Curitiba|E.g.: Curitiba|Ej.: Curitiba
 Ex.: Paraná|E.g.: Paraná|Ej.: Paraná
 Ex.: Brasil|E.g.: Brazil|Ej.: Brasil
 Nome, idade e idioma|Name, age and language|Nombre, edad e idioma
-Como Lumi chama a criança|What Lumi calls the child|Cómo llama Lumi al niño
+Como Nobi chama a criança|What Nobi calls the child|Cómo llama Nobi al niño
 Onde a criança mora|Where the child lives|Dónde vive el niño
 Para a previsão do tempo|For the weather forecast|Para el pronóstico del tiempo
 Bichinho e cores|Pet and colors|Mascota y colores
 Robô, gatinho, dinossauro ou unicórnio|Robot, kitten, dinosaur or unicorn|Robot, gatito, dinosaurio o unicornio
-Voz do Lumi|Lumi's voice|Voz de Lumi
+Voz do Nobi|Nobi's voice|Voz de Nobi
 Escolha quem fala|Choose who speaks|Elige quién habla
 ⏱️ Desenho hoje|⏱️ Cartoons today|⏱️ Dibujos de hoy
 Como usar: ⏱️ Desenho hoje|How to use: ⏱️ Cartoons today|Cómo usar: ⏱️ Dibujos de hoy
@@ -645,7 +645,7 @@ Hoje pede|Today it asks for|Hoy pide
 . Já liberou|. Already unlocked|. Ya liberó
 vez(es).|time(s).|vez (veces).
 Ouvir a página inteira|Listen to the whole page|Escuchar la página entera
-Só passa para a próxima quando Lumi terminar de ler.|Only moves to the next one when Lumi finishes reading.|Solo pasa a la siguiente cuando Lumi termina de leer.
+Só passa para a próxima quando Nobi terminar de ler.|Only moves to the next one when Nobi finishes reading.|Solo pasa a la siguiente cuando Nobi termina de leer.
 Quantos livros pede|How many books it asks for|Cuántos libros pide
 Sempre {n0} livro|Always {n0} book|Siempre {n0} libro
 Um a mais a cada vez ({n0}, {n1}, {n2}...)|One more each time ({n0}, {n1}, {n2}...)|Uno más cada vez ({n0}, {n1}, {n2}...)
@@ -659,11 +659,11 @@ Pede no máximo|Asks for at most|Pide como máximo
 {n0} livro por vez|{n0} book at a time|{n0} libro cada vez
 {n0} livros por vez|{n0} books at a time|{n0} libros cada vez
 Fechar o desenho no fim do tempo|Close the cartoon when time is up|Cerrar el dibujo al acabar el tiempo
-O YouTube Kids e a Netflix abrem nos apps de verdade, e Lumi conta o tempo. Para Lumi voltar sozinho, o Android pede a permissão de aparecer por cima dos outros apps. Em alguns celulares também é preciso liberar "abrir em segundo plano".|YouTube Kids and Netflix open in their real apps, and Lumi counts the time. For Lumi to come back on its own, Android asks for permission to appear on top of other apps. On some phones you also need to allow "open in the background".|YouTube Kids y Netflix se abren en sus aplicaciones reales, y Lumi cuenta el tiempo. Para que Lumi vuelva solo, Android pide permiso para aparecer encima de otras aplicaciones. En algunos teléfonos también hay que permitir "abrir en segundo plano".
-⚙️ Permissões do Lumi|⚙️ Lumi permissions|⚙️ Permisos de Lumi
+O YouTube Kids e a Netflix abrem nos apps de verdade, e Nobi conta o tempo. Para Nobi voltar sozinho, o Android pede a permissão de aparecer por cima dos outros apps. Em alguns celulares também é preciso liberar "abrir em segundo plano".|YouTube Kids and Netflix open in their real apps, and Nobi counts the time. For Nobi to come back on its own, Android asks for permission to appear on top of other apps. On some phones you also need to allow "open in the background".|YouTube Kids y Netflix se abren en sus aplicaciones reales, y Nobi cuenta el tiempo. Para que Nobi vuelva solo, Android pide permiso para aparecer encima de otras aplicaciones. En algunos teléfonos también hay que permitir "abrir en segundo plano".
+⚙️ Permissões do Nobi|⚙️ Nobi permissions|⚙️ Permisos de Nobi
 Mais opções|More options|Más opciones
 Janelinha da Netflix|Netflix mini window|Ventanita de Netflix
-No fim do tempo Lumi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.|When time is up Lumi pauses the video, even in the mini window that stays on top. If you prefer it not to appear at all, turn it off in Android.|Al acabar el tiempo, Lumi pausa el video, incluso en la ventanita que queda encima. Si prefieren que ni aparezca, desactívenla en Android.
+No fim do tempo Nobi pausa o vídeo, mesmo na janelinha que fica por cima. Se preferir que ela nem apareça, desligue no Android.|When time is up Nobi pauses the video, even in the mini window that stays on top. If you prefer it not to appear at all, turn it off in Android.|Al acabar el tiempo, Nobi pausa el video, incluso en la ventanita que queda encima. Si prefieren que ni aparezca, desactívenla en Android.
 Páginas que abrem no computador|Pages that open on the computer|Páginas que se abren en la computadora
 🔆 Brilho da tela|🔆 Screen brightness|🔆 Brillo de la pantalla
 Como usar: 🔆 Brilho da tela|How to use: 🔆 Screen brightness|Cómo usar: 🔆 Brillo de la pantalla
@@ -697,7 +697,7 @@ Bloqueia anúncios e sites impróprios. É o recomendado.|Blocks ads and unsuita
 Ligado|On|Activado
 Bloqueia só os anúncios.|Blocks ads only.|Bloquea solo los anuncios.
 Outra opção, se o AdGuard não funcionar na sua internet.|Another option, if AdGuard doesn't work on your internet.|Otra opción, si AdGuard no funciona con su internet.
-Dentro do Lumi|Inside Lumi|Dentro de Lumi
+Dentro do Nobi|Inside Nobi|Dentro de Nobi
 Bloquear anúncios nas páginas|Block ads on pages|Bloquear anuncios en las páginas
 Como usar: 🔐 Travar Configurações e lojas|How to use: 🔐 Lock Settings and stores|Cómo usar: 🔐 Bloquear Ajustes y tiendas
 Para abrir as Configurações do celular, a loja de apps ou instalar algo novo, o celular pede o PIN de vocês.|To open the phone's Settings, the app store or install something new, the phone asks for your PIN.|Para abrir los Ajustes del teléfono, la tienda de aplicaciones o instalar algo nuevo, el teléfono pide su PIN.
@@ -709,7 +709,7 @@ No Android chama "Acesso ao uso".|In Android it's called "Usage access".|En Andr
 Aparecer por cima dos apps|Appear on top of apps|Aparecer encima de las aplicaciones
 É assim que a tela do PIN abre na frente.|That's how the PIN screen opens in front.|Así la pantalla del PIN se abre delante.
 Travar o botão de telas abertas|Lock the recent apps button|Bloquear el botón de aplicaciones abiertas
-A criança só troca de app pelo Lumi.|The child only switches apps through Lumi.|El niño solo cambia de aplicación desde Lumi.
+A criança só troca de app pelo Nobi.|The child only switches apps through Nobi.|El niño solo cambia de aplicación desde Nobi.
 🔓 Liberar por {n0} minutos|🔓 Unlock for {n0} minutes|🔓 Liberar por {n0} minutos
 🔒 Voltar a pedir o PIN agora|🔒 Ask for the PIN again now|🔒 Volver a pedir el PIN ahora
 Horário e minutos por dia|Schedule and minutes per day|Horario y minutos por día
@@ -728,7 +728,7 @@ Desligue as coleções que a criança não deve ver.|Turn off the collections th
 Como usar: 📖 Todos os livros|How to use: 📖 All books|Cómo usar: 📖 Todos los libros
 ✨ Nova história|✨ New story|✨ Cuento nuevo
 Como usar: ✨ Nova história|How to use: ✨ New story|Cómo usar: ✨ Cuento nuevo
-Lumi monta uma história curta com o nome da criança e coloca na estante. Escolha o assunto:|Lumi makes up a short story with the child's name and puts it on the shelf. Choose the topic:|Lumi arma un cuento corto con el nombre del niño y lo pone en el estante. Elijan el tema:
+Nobi monta uma história curta com o nome da criança e coloca na estante. Escolha o assunto:|Nobi makes up a short story with the child's name and puts it on the shelf. Choose the topic:|Nobi arma un cuento corto con el nombre del niño y lo pone en el estante. Elijan el tema:
 O castelo de blocos caiu. E agora?|The block castle fell down. Now what?|Se cayó el castillo de bloques. ¿Y ahora?
 A sombra que parecia assustadora no quarto.|The shadow that looked scary in the bedroom.|La sombra que daba miedo en el cuarto.
 A sementinha que demora para virar flor.|The little seed that takes a while to become a flower.|La semillita que tarda en convertirse en flor.
@@ -748,7 +748,7 @@ Avisos|Warnings|Avisos
 🧹 Limpar registros|🧹 Clear records|🧹 Borrar registros
 🗑️ Apagar históricos...|🗑️ Delete histories...|🗑️ Borrar historiales...
 Consertar|Fix|Arreglar
-Ver se o Lumi consegue ouvir|See if Lumi can hear|Ver si Lumi puede oír
+Ver se o Nobi consegue ouvir|See if Nobi can hear|Ver si Nobi puede oír
 Erros e avisos do sistema|System errors and warnings|Errores y avisos del sistema
 💰 Moedas da criança|💰 Child's coins|💰 Monedas del niño
 Como usar: 💰 Moedas da criança|How to use: 💰 Child's coins|Cómo usar: 💰 Monedas del niño
@@ -787,7 +787,7 @@ Um link com cadeado (https) que abre o Painel de qualquer lugar, enquanto estive
 📋 Copiar link|📋 Copy link|📋 Copiar enlace
 Como usar: 🌐 Domínio próprio (avançado)|How to use: 🌐 Own domain (advanced)|Cómo usar: 🌐 Dominio propio (avanzado)
 Se vocês têm um endereço na internet (ex.:|If you have an address on the internet (e.g.:|Si tienen una dirección en internet (ej.:
-), o Lumi pode usar ele, com cadeado. Sem abrir nada no roteador.|), Lumi can use it, with a padlock. Without opening anything on the router.|), Lumi puede usarla, con candado. Sin abrir nada en el router.
+), o Nobi pode usar ele, com cadeado. Sem abrir nada no roteador.|), Nobi can use it, with a padlock. Without opening anything on the router.|), Nobi puede usarla, con candado. Sin abrir nada en el router.
 Os dois servidores da Cloudflare|The two Cloudflare servers|Los dos servidores de Cloudflare
 entre em hpanel.hostinger.com › Domínios › toque no seu domínio › DNS / Nameservers › Alterar nameservers › escolha nameservers personalizados › apague os da Hostinger, cole os dois de cima › Salvar.|go to hpanel.hostinger.com › Domains › tap your domain › DNS / Nameservers › Change nameservers › choose custom nameservers › delete Hostinger's, paste the two above › Save.|entren en hpanel.hostinger.com › Dominios › toquen su dominio › DNS / Nameservers › Cambiar nameservers › elijan nameservers personalizados › borren los de Hostinger, peguen los dos de arriba › Guardar.
 Configurar o domínio (uma vez só)|Set up the domain (only once)|Configurar el dominio (una sola vez)
@@ -938,8 +938,8 @@ Lições · {n0} páginas|Lessons · {n0} pages|Lecciones · {n0} páginas
 Contos · {n0} páginas|Tales · {n0} pages|Cuentos · {n0} páginas
 Escola · {n0} páginas|School · {n0} pages|Escuela · {n0} páginas
 Bíblia · {n0} páginas|Bible · {n0} pages|Biblia · {n0} páginas
-Nenhuma resposta desde que o Lumi foi aberto.|No answer since Lumi was opened.|Ninguna respuesta desde que se abrió Lumi.
-Este aparelho não deixa o Lumi mudar o volume. Use os botões de volume dele.|This device doesn't let Lumi change the volume. Use its volume buttons.|Este aparato no deja que Lumi cambie el volumen. Usen sus botones de volumen.
+Nenhuma resposta desde que o Nobi foi aberto.|No answer since Nobi was opened.|Ninguna respuesta desde que se abrió Nobi.
+Este aparelho não deixa o Nobi mudar o volume. Use os botões de volume dele.|This device doesn't let Nobi change the volume. Use its volume buttons.|Este aparato no deja que Nobi cambie el volumen. Usen sus botones de volumen.
 Sem controle por aqui|No control from here|Sin control desde aquí
 Sem Wi-Fi|No Wi-Fi|Sin Wi-Fi
 Toque em Procurar redes para conectar.|Tap Look for networks to connect.|Toquen Buscar redes para conectar.
@@ -1014,11 +1014,11 @@ Apagar os recados?|Delete the messages?|¿Borrar los mensajes?
 Apagar|Delete|Borrar
 Pedindo o microfone...|Asking for the microphone...|Pidiendo el micrófono...
 Por este endereço o navegador não deixa usar o microfone.|At this address the browser doesn't allow the microphone.|En esta dirección el navegador no deja usar el micrófono.
-Abra o Painel no próprio aparelho do Lumi, ou pelo endereço com cadeado (https).|Open the panel on Lumi's own device, or through the padlock address (https).|Abran el panel en el propio aparato de Lumi o en la dirección con candado (https).
+Abra o Painel no próprio aparelho do Nobi, ou pelo endereço com cadeado (https).|Open the panel on Nobi's own device, or through the padlock address (https).|Abran el panel en el propio aparato de Nobi o en la dirección con candado (https).
 ✅ O microfone está funcionando neste aparelho.|✅ The microphone works on this device.|✅ El micrófono funciona en este aparato.
 Este aparelho não tem microfone disponível.|This device has no microphone available.|Este aparato no tiene micrófono disponible.
 O microfone está bloqueado.|The microphone is blocked.|El micrófono está bloqueado.
-No celular: Configurações › Apps › Lumi Kids › Permissões › Microfone › Permitir.|On the phone: Settings › Apps › Lumi Kids › Permissions › Microphone › Allow.|En el teléfono: Ajustes › Aplicaciones › Lumi Kids › Permisos › Micrófono › Permitir.
+No celular: Configurações › Apps › Nobi Kids › Permissões › Microfone › Permitir.|On the phone: Settings › Apps › Nobi Kids › Permissions › Microphone › Allow.|En el teléfono: Ajustes › Aplicaciones › Nobi Kids › Permisos › Micrófono › Permitir.
 No navegador: toque no ícone ao lado do endereço e mude Microfone para Permitir.|In the browser: tap the icon next to the address and set Microphone to Allow.|En el navegador: toquen el ícono junto a la dirección y cambien Micrófono a Permitir.
 Criada ✅|Created ✅|Creada ✅
 Usando o PIN dos pais|Using the parents' PIN|Usando el PIN de los padres

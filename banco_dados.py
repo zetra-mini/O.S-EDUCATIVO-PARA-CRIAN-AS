@@ -227,7 +227,7 @@ class DatabaseManager:
             """
         )
 
-        # 2. LOJA DO TESOURO REAL & ACESSÓRIOS VIRTUAIS DO Lumi
+        # 2. LOJA DO TESOURO REAL & ACESSÓRIOS VIRTUAIS DO Nobi
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS recompensas_loja (
@@ -275,7 +275,7 @@ class DatabaseManager:
             """
         )
 
-        # 2.1 INVENTÁRIO DE ACESSÓRIOS VESTÍVEIS REAIS DO Lumi (ARMÁRIO)
+        # 2.1 INVENTÁRIO DE ACESSÓRIOS VESTÍVEIS REAIS DO Nobi (ARMÁRIO)
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS inventario_acessorios (
@@ -291,7 +291,7 @@ class DatabaseManager:
             """
         )
 
-        # 3. STATUS DO BICHINHO VIRTUAL (POU / B-BOT Lumi)
+        # 3. STATUS DO BICHINHO VIRTUAL (POU / B-BOT Nobi)
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS bixinho_status (
@@ -689,11 +689,11 @@ class DatabaseManager:
             [(i[1], i[2], i[0]) for i in itens_loja],
         )
 
-        # POPULAR ACESSÓRIOS VESTÍVEIS, COMIDINHAS & SKINS DO Lumi (INSERT OR IGNORE)
+        # POPULAR ACESSÓRIOS VESTÍVEIS, COMIDINHAS & SKINS DO Nobi (INSERT OR IGNORE)
         acessorios = [
-            # COMIDINHAS & RECARGA DE ENERGIA DO Lumi (Consumíveis de alta tecnologia - 2 a 4 moedas)
-            ("bateria_plasma", "Bateria Quântica de Plasma", "Super carga de íons de plasma que recarrega a bateria de Lumi instantaneamente!", 2, "🔋", "comida", 0, 0),
-            ("reator_arc_mini", "Célula de Energia Brilhante", "Energia limpinha que faz o coração de luz de Lumi brilhar!", 3, "💠", "comida", 0, 0),
+            # COMIDINHAS & RECARGA DE ENERGIA DO Nobi (Consumíveis de alta tecnologia - 2 a 4 moedas)
+            ("bateria_plasma", "Bateria Quântica de Plasma", "Super carga de íons de plasma que recarrega a bateria de Nobi instantaneamente!", 2, "🔋", "comida", 0, 0),
+            ("reator_arc_mini", "Célula de Energia Brilhante", "Energia limpinha que faz o coração de luz de Nobi brilhar!", 3, "💠", "comida", 0, 0),
             ("picole_eletrico", "Picolé de Eletricidade Cósmica", "Picolé azul neon com faíscas cósmicas refrescantes para os circuitos!", 2, "⚡", "comida", 0, 0),
             ("oleo_turbo_stark", "Óleo Super Turbo", "Lubrificante de titânio de alta velocidade para engrenagens rodarem macias!", 3, "🛢️", "comida", 0, 0),
             ("biscoito_nanobots", "Biscoito Nanotec com Chocolate", "Biscoito crocante com nanobots inteligentes que reparam microchips!", 2, "🍪", "comida", 0, 0),
@@ -707,7 +707,7 @@ class DatabaseManager:
             ("oculos_stark", "Óculos Neon", "Lentes futuristas espelhadas de alta tecnologia!", 12, "🕶️", "olhos", 0, 0),
             ("oculos_pixel", "Óculos Pixelados Gamer", "Óculos escuros em cubinhos estilo Minecraft!", 14, "🕶️", "olhos", 0, 0),
             ("bone_heroi", "Boné Espacial de Estrela", "Boné estiloso de explorador do universo!", 15, "🧢", "cabeca", 0, 0),
-            ("orelhas_gato", "Orelhinhas de Gatinho Fofas", "Orelhas peludinhas e amigáveis para Lumi miar de alegria!", 12, "🐱", "cabeca", 0, 0),
+            ("orelhas_gato", "Orelhinhas de Gatinho Fofas", "Orelhas peludinhas e amigáveis para Nobi miar de alegria!", 12, "🐱", "cabeca", 0, 0),
             ("tiara_dino", "Tiara de Dinossauro Rex", "Chifrinhos verdes de dinossauro corajoso!", 14, "🦖", "cabeca", 0, 0),
             ("faixa_ninja", "Faixa de Mestre Ninja", "Faixa vermelha de agilidade e concentração!", 12, "🥋", "cabeca", 0, 0),
             ("chapeu_safari", "Chapéu de Aventureiro Safari", "Chapéu de explorador da selva e das savanas!", 15, "🤠", "cabeca", 0, 0),
@@ -729,7 +729,7 @@ class DatabaseManager:
             ("skate_hoverboard", "Skate Voador Hoverboard", "Prancha magnética que flutua a 1 metro do chão!", 35, "🛹", "pe", 0, 0),
 
             # ITENS ÉPICOS & TEMAS DE QUARTO (45 a 100 moedas - Metas de Longo Prazo!)
-            ("tema_quarto_espacial", "Quarto Estação Espacial", "Transforma o quarto de Lumi em uma cabine de nave cósmica!", 45, "🌌", "tema", 0, 0),
+            ("tema_quarto_espacial", "Quarto Estação Espacial", "Transforma o quarto de Nobi em uma cabine de nave cósmica!", 45, "🌌", "tema", 0, 0),
             ("tema_quarto_castelo", "Quarto Castelo dos Cavaleiros", "Paredes de pedra mágica e tochas medievais brilhantes!", 50, "🏰", "tema", 0, 0),
             ("tema_quarto_dino", "Quarto Floresta dos Dinossauros", "Cenário jurássico com folhagens e pegadas gigantes!", 50, "🌴", "tema", 0, 0),
             ("tema_quarto_corrida", "Quarto Garagem de Super Carros", "Pista de corrida neon e troféus de velocidade!", 45, "🏎️", "tema", 0, 0),
@@ -737,13 +737,13 @@ class DatabaseManager:
             ("laco_fofo", "Laço Fofo", "Um laço rosa bem bonito para a cabeça!", 12, "🎀", "cabeca", 0, 0),
             ("tiara_flores", "Tiara de Flores", "Coroinha de flores do jardim mágico!", 15, "🌸", "cabeca", 0, 0),
             ("oculos_coracao", "Óculos de Coração", "Óculos divertidos em forma de coração!", 14, "💖", "olhos", 0, 0),
-            ("skin_jarvis_diamante", "Skin Diamante Estelar Puro", "O maior troféu do jogo: Lumi esculpido em diamante cintilante!", 100, "💎", "skin", 0, 0),
+            ("skin_jarvis_diamante", "Skin Diamante Estelar Puro", "O maior troféu do jogo: Nobi esculpido em diamante cintilante!", 100, "💎", "skin", 0, 0),
         ]
         cursor.executemany(
             "INSERT OR IGNORE INTO inventario_acessorios (id, nome, descricao, custo_fichas, icone, categoria, comprado, equipado) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
             acessorios,
         )
-        # Lumi para todo mundo: instalações antigas recebem os nomes novos (sem Stark, Jarvis ou Campeão).
+        # Nobi para todo mundo: instalações antigas recebem os nomes novos (sem Stark, Jarvis ou Campeão).
         # Só troca o texto que ainda tem os nomes antigos; preço, compra e roupa vestida continuam iguais.
         _antigo = "(nome LIKE '%Stark%' OR nome LIKE '%Jarvis%' OR nome LIKE '%Campe%' OR nome LIKE '%Her_i%' " \
                   "OR descricao LIKE '%Stark%' OR descricao LIKE '%Jarvis%' OR descricao LIKE '%Campe%' OR descricao LIKE '%her_i%')"
@@ -796,7 +796,7 @@ class DatabaseManager:
                 ("almoço_forte", "🍽️ Almoço dos Superpoderes", "12:00", 10, "escolha_dirigida", "🍽️", "Qual verdura ou legume vamos provar hoje?", 2),
                 ("quarto_limpo", "🧸 Operação Quarto Limpo (Guardar Brinquedos)", "17:30", 5, "escolha_dirigida", "🧸", "Quer guardar os carrinhos ou os blocos primeiro?", 2),
                 ("banho_relax", "🛁 Hora do Banho Quentinho & Limpeza", "19:00", 5, "desafio_tempo", "🛁", "Lavar o corpo para recarregar as energias!", 2),
-                ("dormir_abajur", "🌙 Apagar o Abajur & Hora do Sono", "20:30", 5, "desafio_tempo", "🌙", "Puxar a cordinha do abajur de Lumi para dormir!", 3),
+                ("dormir_abajur", "🌙 Apagar o Abajur & Hora do Sono", "20:30", 5, "desafio_tempo", "🌙", "Puxar a cordinha do abajur de Nobi para dormir!", 3),
             ]
             cursor.executemany(
                 "INSERT INTO agenda_rotina_diaria (id, titulo, horario, aviso_previo_minutos, tipo_acao, icone, pergunta_escolha, recompensa_fichas) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
@@ -823,7 +823,7 @@ class DatabaseManager:
                     ("Guardar os Brinquedos", "Deixar o quarto organizado como um quartel-general!", 2, "🧸", "Organização"),
                     ("Beber Água Fresquinha", "Hidratação de superestrela para recarregar as forças!", 1, "💧", "Saúde"),
                     ("Comer Frutas ou Salada", "Alimentação forte com superpoderes e vitaminas!", 2, "🍎", "Saúde"),
-                    ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível em Lumi!", 3, "📚", "Estudos"),
+                    ("Ler 1 Livro na Biblioteca", "Ler ou ouvir uma história incrível em Nobi!", 3, "📚", "Estudos"),
                 ]
                 cursor.executemany(
                     "INSERT INTO missoes_rotina (titulo, descricao, recompensa_moedas, icone, categoria) VALUES (?, ?, ?, ?, ?);",
@@ -1158,7 +1158,7 @@ def sinalizar_missao_crianca(missao_id: int, data_dia: Optional[str] = None) -> 
         "titulo": m["titulo"],
         "trava_tela": bool(m.get("trava_tela")),
         "hora": hora,
-        "mensagem": f"Aviso enviado! Peça para o papai ou a mamãe confirmar '{m['titulo']}' no app Lumi Pais.",
+        "mensagem": f"Aviso enviado! Peça para o papai ou a mamãe confirmar '{m['titulo']}' no app Nobi Pais.",
     }
 
 

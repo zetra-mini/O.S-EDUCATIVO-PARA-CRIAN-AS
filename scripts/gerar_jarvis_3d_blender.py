@@ -1,5 +1,5 @@
 """
-Script Python para Blender (3.x / 4.x) — Gerador do Robô JARVIS Kids 3D.
+Script Python para Blender (3.x / 4.x) — Gerador do Robô Nobi Kids 3D.
 Como usar:
 1. Abra o Blender (blender.org) -> clique na aba "Scripting" no topo.
 2. Clique em "New" (ou "Open" e selecione este arquivo).

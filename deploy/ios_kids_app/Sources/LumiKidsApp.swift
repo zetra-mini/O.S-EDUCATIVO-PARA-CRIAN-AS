@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 import AVFoundation
 
-/// Wrapper WKWebView para a tela infantil do Lumi Kids no iPhone/iPad com tratamento seguro de erros.
+/// Wrapper WKWebView para a tela infantil do Nobi Kids no iPhone/iPad com tratamento seguro de erros.
 struct LumiKidsWebView: UIViewRepresentable {
     let url: URL
     @Binding var erroConexao: String?
@@ -57,7 +57,7 @@ struct LumiKidsWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             DispatchQueue.main.async {
-                self.erroConexao = "Não foi possível conectar ao servidor Lumi (\(error.localizedDescription))."
+                self.erroConexao = "Não foi possível conectar ao servidor Nobi (\(error.localizedDescription))."
             }
         }
 
@@ -96,7 +96,7 @@ struct LumiKidsApp: App {
     @State private var moedasDemo: Int = 15
 
     private let historiasDemo: [(titulo: String, texto: String)] = [
-        ("🌟 A Estrela Curiosa", "Era uma vez uma estrelinha chamada Lumi que adorava fazer perguntas sobre o céu, as cores e os números."),
+        ("🌟 A Estrela Curiosa", "Era uma vez uma estrelinha chamada Nobi que adorava fazer perguntas sobre o céu, as cores e os números."),
         ("📚 Missão de Leitura", "Cada página lida com calma dá moedas no pote e ensina palavras novas com diversão e segurança."),
         ("🎨 Hora de Criar", "Depois de completar as missões do dia, a criança ganha tempo saudável para desenhar, ouvir histórias ou descansar.")
     ]
@@ -176,10 +176,10 @@ struct LumiKidsApp: App {
     private var telaConexao: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text("🤖 Lumi Kids (iOS)")
+                Text("🤖 Nobi Kids (iOS)")
                     .font(.title2.bold())
                     .foregroundColor(Color(red: 0.22, green: 0.74, blue: 0.97))
-                Text("Conecte ao servidor Lumi da família ou explore imediatamente o modo educativo offline:")
+                Text("Conecte ao servidor Nobi da família ou explore imediatamente o modo educativo offline:")
                     .font(.subheadline)
                     .foregroundColor(.gray)
                     .multilineTextAlignment(.center)
@@ -190,7 +190,7 @@ struct LumiKidsApp: App {
                     .padding(12)
                     .background(Color(red: 0.06, green: 0.1, blue: 0.2))
                     .cornerRadius(12)
-                Button("🚀 Abrir Servidor Lumi") {
+                Button("🚀 Abrir Servidor Nobi") {
                     var limpa = urlInput.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !limpa.isEmpty && !limpa.lowercased().hasPrefix("http") {
                         limpa = "http://" + limpa
@@ -236,7 +236,7 @@ struct LumiKidsApp: App {
         return ScrollView {
             VStack(spacing: 18) {
                 HStack {
-                    Text("🤖 Lumi Kids • Offline")
+                    Text("🤖 Nobi Kids • Offline")
                         .font(.headline.bold())
                         .foregroundColor(.cyan)
                     Spacer()
@@ -296,7 +296,7 @@ struct LumiKidsApp: App {
         NavigationView {
             List {
                 Section("Privacidade e Segurança Infantil") {
-                    Text("O Lumi Kids foi projetado para rodar localmente na rede da família, sem anúncios e sem venda de dados.")
+                    Text("O Nobi Kids foi projetado para rodar localmente na rede da família, sem anúncios e sem venda de dados.")
                         .font(.footnote)
                     Text("Câmera e microfone são usados apenas quando a criança ou os pais iniciam conversa por voz ou chamada de vídeo familiar.")
                         .font(.footnote)
@@ -305,7 +305,7 @@ struct LumiKidsApp: App {
                 }
                 Section("Documentos Legais") {
                     if let privUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md") {
-                        Link("📄 Política de Privacidade (Lumi Kids)", destination: privUrl)
+                        Link("📄 Política de Privacidade (Nobi Kids)", destination: privUrl)
                     }
                     if let termosUrl = URL(string: "https://github.com/zetra-mini/lumi-privacidade/blob/main/termos-de-uso.md") {
                         Link("📜 Termos de Uso", destination: termosUrl)

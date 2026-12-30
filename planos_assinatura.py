@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Lumi Kids OS — Gestão de Planos (Freemium + Pais PRO), Trial de 7 dias,
+Nobi Kids OS — Gestão de Planos (Freemium + Pais PRO), Trial de 7 dias,
 Licenciamento Assimétrico RSA-2048 Offline (anti-keygen / anti-tamper)
 e Resumo para WhatsApp dos Pais.
 
@@ -27,7 +27,7 @@ TRIAL_DIAS_PADRAO = 7
 # Projeto 100% Gratuito e de Código Aberto (MIT): todos os recursos liberados sem assinatura.
 MODO_CODIGO_ABERTO_GRATUITO = True
 
-# Chave PÚBLICA RSA-2048 oficial do Lumi Kids (segura para ir no APK; somente verifica)
+# Chave PÚBLICA RSA-2048 oficial do Nobi Kids (segura para ir no APK; somente verifica)
 PUBLIC_KEY_N_HEX = (
     "0xaca78c7038e016aea2de1ece5345c228e7f5dfffaead5aeb7c17910cc3e159130d25a8b23d1aa210"
     "31cbb549326fa144c1a9b7e93d4dfca11526f537421e82fcd1751af354a14ff994fb0f61f8f70635"
@@ -59,13 +59,13 @@ PRECOS_OFICIAIS = {
 PRODUTO_PLAY_MENSAL = "lumi_pais_pro_mensal"
 PRODUTO_PLAY_ANUAL = "lumi_pais_pro_anual"
 PRODUTO_PLAY_VITALICIO = "lumi_pais_pro_vitalicio"   # produto de compra única (não é assinatura)
-# Quantos dias o Lumi da criança aceita sem o app dos pais reconfirmar com a Google Play
+# Quantos dias o Nobi da criança aceita sem o app dos pais reconfirmar com a Google Play
 PLAY_JANELA_DIAS_ASSINATURA = 14
 PLAY_JANELA_DIAS_VITALICIO = 90
 
 # ------------------------------------------------------------------------------
 # Recibo da Google Play (anti-fraude)
-# Cada compra vem com um recibo (JSON) assinado pela Google com RSA/SHA1. O Lumi da criança
+# Cada compra vem com um recibo (JSON) assinado pela Google com RSA/SHA1. O Nobi da criança
 # só libera o PRO se a assinatura bater com a CHAVE DE LICENÇA do app no Play Console
 # (Play Console > o app > Monetização > Configuração da monetização > Licenciamento).
 # Essa chave é pública (pode ir no APK e no GitHub). Cole aqui o texto base64 inteiro:
@@ -111,10 +111,10 @@ def verificar_recibo_play(
     """Confere o recibo assinado pela Google Play (RSA PKCS#1 v1.5 com SHA1), 100% offline."""
     chave = PLAY_CHAVE_LICENCA_B64 if chave_b64 is None else chave_b64
     if not chave.strip():
-        return False, ("A chave de licença da Google Play ainda não foi configurada no Lumi "
+        return False, ("A chave de licença da Google Play ainda não foi configurada no Nobi "
                        "(PLAY_CHAVE_LICENCA_B64). Compra não confirmada.")
     if not recibo_json or not assinatura_b64:
-        return False, "Recibo da Google Play ausente. Atualize o app Lumi Pais e toque em Restaurar compra."
+        return False, "Recibo da Google Play ausente. Atualize o app Nobi Pais e toque em Restaurar compra."
     try:
         n, e = chave_publica_de_spki_b64(chave)
         tam = (n.bit_length() + 7) // 8
@@ -581,7 +581,7 @@ def montar_resumo_whatsapp(
         return f"{horas} h {resto} min" if horas else f"{resto} min"
 
     linhas = [
-        f"🤖 *Lumi Kids: {'os últimos 7 dias' if semanal else 'o dia'} de {crianca}*",
+        f"🤖 *Nobi Kids: {'os últimos 7 dias' if semanal else 'o dia'} de {crianca}*",
         "",
         f"✅ Missões feitas: *{feitas}*" + ("" if semanal or not lista else f" de {max(feitas, len(lista))}"),
         f"📚 Histórias lidas: *{int(livros_lidos or 0)}*",

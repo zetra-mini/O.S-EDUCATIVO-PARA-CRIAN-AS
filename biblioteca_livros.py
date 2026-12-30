@@ -259,7 +259,7 @@ DEFAULT_DEVELOPMENT_BOOKS = [
                 "word": "INVENTAR",
                 "tap_hint": "Toque nos circuitos brilhantes da bancada!",
                 "tap_sound": "twinkle",
-                "text": "No laboratório de Lumi, o pequeno cientista adorava INVENTAR máquinas para ajudar as pessoas e cuidar dos animais."
+                "text": "No laboratório de Nobi, o pequeno cientista adorava INVENTAR máquinas para ajudar as pessoas e cuidar dos animais."
             },
             {
                 "scene": "question_mark",
@@ -278,9 +278,9 @@ DEFAULT_DEVELOPMENT_BOOKS = [
             {
                 "scene": "robot_applause",
                 "word": "GENIAL",
-                "tap_hint": "Toque em Lumi aplaudindo!",
+                "tap_hint": "Toque em Nobi aplaudindo!",
                 "tap_sound": "party",
-                "text": "Lumi comemorou com luzes neon: 'Que ideia GENIAL! A sua curiosidade vai transformar o mundo!'"
+                "text": "Nobi comemorou com luzes neon: 'Que ideia GENIAL! A sua curiosidade vai transformar o mundo!'"
             }
         ]
     },
@@ -817,7 +817,7 @@ class DynamicLibraryManager:
                 "p1": ("ARRUMAR", f"A primeira vitória do dia foi ARRUMAR a caminha com capricho de herói.", "knock"),
                 "p2": ("ALIMENTAR", f"Na mesa, soube se ALIMENTAR com comidinha saudável para crescer forte.", "bell"),
                 "p3": ("ESTUDAR", f"Depois dedicou um tempinho para ESTUDAR as letrinhas e os números.", "twinkle"),
-                "p4": ("VITÓRIA", f"Lumi tocou uma fanfarra: é a grande VITÓRIA da dedicação e foco!", "party"),
+                "p4": ("VITÓRIA", f"Nobi tocou uma fanfarra: é a grande VITÓRIA da dedicação e foco!", "party"),
             }
         }
 

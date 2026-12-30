@@ -1,10 +1,10 @@
 /*
- * Lumi Kids — Meus Apps (Apps instalados no celular com temporizador)
+ * Nobi Kids — Meus Apps (Apps instalados no celular com temporizador)
  * ------------------------------------------------------------------------
  * Mostra para a criança de 4 anos apenas os aplicativos liberados pelos pais,
  * com o ícone real do app e quantos minutinhos restam hoje.
  * No Android APK, o tempo é controlado pelo serviço nativo em primeiro plano
- * (CinemaService em modo "app"), que avisa faltando 2 minutos e traz Lumi
+ * (CinemaService em modo "app"), que avisa faltando 2 minutos e traz Nobi
  * de volta para a frente quando o tempo termina.
  */
 (function () {

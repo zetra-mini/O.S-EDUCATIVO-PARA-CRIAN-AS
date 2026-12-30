@@ -14,19 +14,19 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Chamada da família e fim do desenho: o Lumi abre por cima mesmo com a tela apagada/bloqueada.
+    <!-- Chamada da família e fim do desenho: o Nobi abre por cima mesmo com a tela apagada/bloqueada.
          Sem Google Play por enquanto (decisão dos pais). Se um dia for para a Play, ela exige declarar
          esta permissão no Console (só aceita para apps de chamada ou alarme). -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Permite (se os pais autorizarem) trazer o Jarvis de volta quando o tempo do desenho acaba -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Brilho do celular inteiro pela voz e pelo Painel (os pais liberam uma vez; sem isso vale só no Lumi) -->
+    <!-- Brilho do celular inteiro pela voz e pelo Painel (os pais liberam uma vez; sem isso vale só no Nobi) -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Proteção com senha (PIN) das Configurações do Android, APKPure e Instalador de Pacotes -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Fecha apps externos liberados ao sair ou acabar o tempo para preservar RAM e bateria -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <!-- Traz o Lumi Kids imediatamente de volta se a criança tocar no botão de telas abertas (Recentes) -->
+    <!-- Traz o Nobi Kids imediatamente de volta se a criança tocar no botão de telas abertas (Recentes) -->
     <uses-permission android:name="android.permission.REORDER_TASKS" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -40,7 +40,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <!-- A tela inicial do celular: o Lumi precisa reconhecê-la (Android 11+) para voltar dela -->
+        <!-- A tela inicial do celular: o Nobi precisa reconhecê-la (Android 11+) para voltar dela -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />

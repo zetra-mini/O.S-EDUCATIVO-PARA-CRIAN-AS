@@ -1,5 +1,5 @@
 """
-Servidor Web Ultraleve ASGI / WSGI em Microdot para Lumi Kids OS v2.6.
+Servidor Web Ultraleve ASGI / WSGI em Microdot para Nobi Kids OS v2.6.
 Projetado especificamente para rodar com menos de 30 MB de RAM no Intel Atom N450:
 1. Micro-framework Microdot com suporte assíncrono nativo (substitui Flask/Django/FastAPI).
 2. Streaming de arquivos estáticos direto do disco em chunks (send_file com stream=True).
@@ -64,7 +64,7 @@ from microdot import Microdot, Request, Response, send_file
 Request.max_content_length = 30 * 1024 * 1024  # 30 MB
 Request.max_body_length = 30 * 1024 * 1024     # 30 MB
 
-# Importa módulos de negócio de Lumi Kids OS
+# Importa módulos de negócio de Nobi Kids OS
 from banco_dados import (
     adicionar_missao_rotina,
     cumprir_missao_rotina,
@@ -282,7 +282,7 @@ def _montar_sync_info(incluir_privados: bool = True) -> dict:
         "app": "jarvis-kids-os",
         "service": "jarvis-kids-os",
         "versao": ler_versao_sistema(),
-        "nome_crianca": brain.name if incluir_privados else "Lumi Kids (Protegido)",
+        "nome_crianca": brain.name if incluir_privados else "Nobi Kids (Protegido)",
         "dispositivo": tipo_dispositivo_atual(),
         "ip": ip_lan,
         "porta": porta_http,
@@ -368,7 +368,7 @@ def _disparar_alerta_overlay(titulo: str, mensagem: str, cor: str = "#00e5ff", t
     """Enfileira pop-up prioritário que sobresai sobre qualquer tela/app aberto na criança."""
     alerta = {
         "id": int(time.time() * 1000),
-        "titulo": str(titulo or "Aviso de Lumi")[:90],
+        "titulo": str(titulo or "Aviso de Nobi")[:90],
         "mensagem": str(mensagem or "")[:220],
         "cor": str(cor or "#00e5ff")[:16],
         "tipo": str(tipo or "alerta")[:32],
@@ -423,7 +423,7 @@ def get_local_ip() -> str:
 def json_response(data: Any, status_code: int = 200) -> Response:
     """Helper ultraleve para respostas JSON com serialização compacta e permissões de mídia seguras."""
     corpo = json.dumps(data, ensure_ascii=False)
-    # Lumi chama a criança pelo nome do Painel, nunca pelo padrão "Estrela" (ver nome_crianca.py)
+    # Nobi chama a criança pelo nome do Painel, nunca pelo padrão "Estrela" (ver nome_crianca.py)
     try:
         corpo = personalizar_json(corpo, brain.name)
     except Exception:
@@ -641,7 +641,7 @@ STATIC_PRIVADOS = ("/static/uploads_recados/", "/static/sounds/cache_tts/")
 @app.before_request
 def _de_fora_de_casa_so_com_pin(request: Request):
     """
-    O Lumi da criança é só dela, no aparelho dela. Quem chega pela internet (domínio/túnel ou IP público)
+    O Nobi da criança é só dela, no aparelho dela. Quem chega pela internet (domínio/túnel ou IP público)
     não vê nem lê nada (tela, estado, estatísticas, recados) sem o PIN dos pais.
     """
     if not _veio_de_fora_de_casa(request):
@@ -768,7 +768,7 @@ def _segredo_local_configurado() -> str:
 
 
 def _segredo_local_da_requisicao(request: Request) -> str:
-    valor = (request.headers.get("X-Lumi-Local") or "").strip()
+    valor = (request.headers.get("X-Nobi-Local") or "").strip()
     if valor:
         return valor
     for parte in (request.headers.get("Cookie") or "").split(";"):
@@ -783,7 +783,7 @@ def _requisicao_local_confiavel(request: Request) -> bool:
     Requisição do próprio aparelho que pode agir como os pais.
 
     No Android, qualquer app instalado alcança 127.0.0.1:8000; então, quando o app definiu o segredo
-    local, só a tela do Lumi (cookie) e as partes nativas do Lumi (cabeçalho) passam. No netbook/PC,
+    local, só a tela do Nobi (cookie) e as partes nativas do Nobi (cabeçalho) passam. No netbook/PC,
     onde não há segredo, o acesso físico no próprio aparelho continua liberado como antes.
     """
     try:
@@ -847,7 +847,7 @@ def esta_autenticado_admin(request: Request) -> bool:
     )
     totp_ativo = bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo"))
     if totp_ativo and not _is_loopback_request(request) and not eh_leitura_avisos:
-        cod_h = str(request.headers.get("X-Lumi-2FA") or "").strip()
+        cod_h = str(request.headers.get("X-Nobi-2FA") or "").strip()
         if not verificar_codigo_totp(str(brain.config.get("totp_segredo") or ""), cod_h):
             return False
     if de_fora and _obter_turnstile_site_key() and _obter_turnstile_secret_key() and not eh_leitura_avisos:
@@ -886,7 +886,7 @@ def _ir_para_o_painel_se_de_fora(request: Request):
 
 @app.route("/")
 def index(request: Request):
-    """Serve a interface principal de Lumi EXCLUSIVAMENTE em modo Kiosk."""
+    """Serve a interface principal de Nobi EXCLUSIVAMENTE em modo Kiosk."""
     desvio = _ir_para_o_painel_se_de_fora(request)
     if desvio:
         return desvio
@@ -1086,7 +1086,7 @@ def _resolver_url_painel_pais(request: Request) -> str:
 
 @app.route("/api/pais/ios-profile", methods=["GET"])
 def api_pais_ios_profile(request: Request):
-    """Perfil Apple Web Clip (.mobileconfig) para instalar Lumi Pais em tela cheia no iPhone/iPad."""
+    """Perfil Apple Web Clip (.mobileconfig) para instalar Nobi Pais em tela cheia no iPhone/iPad."""
     url_painel = _resolver_url_painel_pais(request)
     icone_bytes = None
     icone_path = os.path.join(STATIC_DIR, "icons", "pais-icon-180.png")
@@ -1248,7 +1248,7 @@ def api_state(request: Request):
                 "child_age": int(brain.config.get("child_age") or 0),
                 "boas_vindas_ok": bool(brain.config.get("boas_vindas_ok", True)),
             },
-            "greeting": f"Olá, {brain.name}! Eu sou Lumi! Seu companheiro de aventuras está pronto para brincar!",
+            "greeting": f"Olá, {brain.name}! Eu sou Nobi! Seu companheiro de aventuras está pronto para brincar!",
             "local_ip": local_ip,
             "remote_url": f"http://{local_ip}:{port}/pais",
             "remote_paused": REMOTE_STATE["paused"],
@@ -1280,7 +1280,7 @@ def api_state(request: Request):
 
 
 # ==============================================================================
-# ROTAS DO BICHINHO VIRTUAL (POU / B-BOT Lumi)
+# ROTAS DO BICHINHO VIRTUAL (POU / B-BOT Nobi)
 # ==============================================================================
 
 
@@ -1309,7 +1309,7 @@ def api_pet_brincar(request: Request):
         pontos = max(0, min(40, int(data.get("pontos", 20))))
     except (TypeError, ValueError):
         pontos = 20
-    jogo = str(data.get("jogo", "Bolinha de Lumi")).strip()[:60] or "Bolinha de Lumi"
+    jogo = str(data.get("jogo", "Bolinha de Nobi")).strip()[:60] or "Bolinha de Nobi"
     return json_response(pet_mgr.brincar(pontos=pontos, jogo_nome=jogo))
 
 
@@ -1743,7 +1743,7 @@ def _registrar_evento_familia(tipo: str, titulo: str, mensagem: str) -> None:
 
 
 def _tocar_chamada_no_aparelho(chamada: Dict[str, Any]) -> None:
-    """No celular (Android) a chamada toca e abre a tela mesmo com o Lumi fechado ou a tela apagada."""
+    """No celular (Android) a chamada toca e abre a tela mesmo com o Nobi fechado ou a tela apagada."""
     try:
         from java import jclass  # type: ignore  # Chaquopy: só existe dentro do app Android
     except ImportError:
@@ -1778,7 +1778,7 @@ def _parente_ou_erro(request: Request):
     if not parente:
         return None, json_response({"ok": False, "sair": True,
                                     "erro": "Entre de novo com a chave da família (ou os pais tiraram este acesso)."}, status_code=401)
-    if request.method != "GET" and request.headers.get("X-Lumi-Familia") != "1":
+    if request.method != "GET" and request.headers.get("X-Nobi-Familia") != "1":
         return None, json_response({"ok": False, "erro": "Pedido recusado."}, status_code=403)
     if not familia.recados_ligados():
         return None, json_response({"ok": False, "desligado": True,
@@ -1827,7 +1827,7 @@ def api_familia_eu(request: Request):
 
 @app.route("/api/familia/p/entrar", methods=["POST"])
 def api_familia_entrar(request: Request):
-    if request.headers.get("X-Lumi-Familia") != "1":
+    if request.headers.get("X-Nobi-Familia") != "1":
         return json_response({"ok": False, "erro": "Pedido recusado."}, status_code=403)
     data = request.json or {}
     res = familia.entrar(str(data.get("chave", "")), str(data.get("nome", "")), str(data.get("parentesco", "")),
@@ -2112,7 +2112,7 @@ def api_admin_trava_definir(request: Request):
         return json_response({"ok": False, "erro": "Diga se é para ligar ou desligar."}, status_code=400)
     status = _trava_no_aparelho(ligar)
     if status is None or bool(status.get("ativa")) != ligar:  # nada falso: só confirma o que o celular confirmou
-        erro = "Não consegui falar com o celular da criança. Abra o Lumi nele e tente de novo."
+        erro = "Não consegui falar com o celular da criança. Abra o Nobi nele e tente de novo."
         return json_response({"ok": False, "erro": erro}, status_code=503)
     return json_response({"ok": True, "status": status})
 
@@ -2131,7 +2131,7 @@ def api_admin_sistema_atualizar(request: Request):
     return json_response(
         {
             "status": "sucesso",
-            "mensagem": "Atualização remota iniciada! Puxando código do GitHub e reiniciando Lumi em 5 segundos...",
+            "mensagem": "Atualização remota iniciada! Puxando código do GitHub e reiniciando Nobi em 5 segundos...",
         }
     )
 
@@ -2287,7 +2287,7 @@ def api_idiomas_progresso(request: Request):
 
 
 # ==============================================================================
-# ROTAS DO CÉREBRO Lumi & ÁUDIO EXTERNO
+# ROTAS DO CÉREBRO Nobi & ÁUDIO EXTERNO
 # ==============================================================================
 
 
@@ -2380,7 +2380,7 @@ def api_comando_interpretar(request: Request):
             "dados": {},
         })
 
-    # "Lumi, quero assistir / abre a Netflix / quero ver no YouTube"
+    # "Nobi, quero assistir / abre a Netflix / quero ver no YouTube"
     if pedidos_desenho.eh_pedido_desenho(texto):
         try:
             return json_response(_responder_pedido_desenho(texto))
@@ -2402,7 +2402,7 @@ def api_comando_interpretar(request: Request):
 
 
 def _resposta_no_idioma(res: dict) -> dict:
-    """Respostas fixas do Lumi (escritas em português) saem no idioma escolhido. A IA já responde no idioma."""
+    """Respostas fixas do Nobi (escritas em português) saem no idioma escolhido. A IA já responde no idioma."""
     idioma = normalizar_idioma(brain.config.get("idioma", "pt"))
     if not isinstance(res, dict):
         return res
@@ -2927,7 +2927,7 @@ def api_admin_backup_importar(request: Request):
         logger.warning("Backup importado, mas a configuração não foi aplicada: %s", e)
     return json_response({
         "ok": True,
-        "mensagem": "Dados importados! O Lumi vai recarregar.",
+        "mensagem": "Dados importados! O Nobi vai recarregar.",
         "copia_anterior": os.path.basename(copia),
         "tabelas": len(res.get("tabelas") or []),
     })
@@ -2989,8 +2989,8 @@ def api_admin_apagar_tudo(request: Request):
         "ultimo_recado_visto": None,
         "alerta_overlay": None,
     })
-    logger.info("Pais apagaram todos os dados do Lumi (%d tabelas).", len(res.get("tabelas") or []))
-    return json_response({"ok": True, "mensagem": "Todos os dados foram apagados. O Lumi vai recomeçar do zero."})
+    logger.info("Pais apagaram todos os dados do Nobi (%d tabelas).", len(res.get("tabelas") or []))
+    return json_response({"ok": True, "mensagem": "Todos os dados foram apagados. O Nobi vai recomeçar do zero."})
 
 
 # ---- Denúncia de conteúdo da IA (política de IA generativa da Google Play) ----
@@ -3334,7 +3334,7 @@ def _verificar_2fa_na_entrada(request: Request, data: Dict[str, Any]) -> Optiona
         return None
     if not bool(brain.config.get("totp_ativo") and brain.config.get("totp_segredo")):
         return None
-    cod_2fa = str(data.get("totp_code") or request.headers.get("X-Lumi-2FA") or "").strip()
+    cod_2fa = str(data.get("totp_code") or request.headers.get("X-Nobi-2FA") or "").strip()
     if not cod_2fa:
         return json_response(
             {"ok": False, "precisa_2fa": True, "erro": "Digite o código de 6 dígitos do seu autenticador (2FA)."},
@@ -3497,7 +3497,7 @@ def api_eventos_registrar_local(request: Request):
     data = request.json or {}
     ev_id = eventos_mgr.registrar(
         tipo=data.get("tipo", "ALERTA"),
-        titulo=data.get("titulo", "Alerta de Lumi"),
+        titulo=data.get("titulo", "Alerta de Nobi"),
         mensagem=data.get("mensagem", ""),
         aba_destino=data.get("aba_destino", "midia"),
         dados=data.get("dados") if isinstance(data.get("dados"), dict) else {},
@@ -3519,7 +3519,7 @@ def api_admin_pin_validar_local(request: Request):
 
 @app.route("/api/admin/eventos", methods=["GET"])
 def api_admin_eventos(request: Request):
-    """Feed de notificações em tempo real consumido pelo app Lumi Pais (Android e PC)."""
+    """Feed de notificações em tempo real consumido pelo app Nobi Pais (Android e PC)."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     try:
@@ -3788,7 +3788,7 @@ def api_admin_2fa_status(request: Request):
     qr_svg = ""
     if not ativo and request.args.get("gerar") == "1":
         segredo_novo = gerar_segredo_totp()
-        uri = gerar_uri_totp(segredo_novo, conta=brain.name or "Pais", emissor="Lumi Kids")
+        uri = gerar_uri_totp(segredo_novo, conta=brain.name or "Pais", emissor="Nobi Kids")
         try:
             import pais_universal
             qr_svg = pais_universal.gerar_qr_svg(uri)
@@ -4118,7 +4118,7 @@ def api_missoes_kiosk(request: Request):
 def api_missoes_cumprir(request: Request):
     """
     Criança avisa no Kiosk que realizou uma missão -> entra em aguardando aprovação dos pais
-    e dispara notificação para o app Lumi Pais.
+    e dispara notificação para o app Nobi Pais.
     Somente pais autenticados (ou via /api/admin/missoes/aprovar) podem concluir e liberar tela/moedas.
     """
     data = request.json or {}
@@ -4400,7 +4400,7 @@ def api_admin_plano_ativar_licenca(request: Request):
 
 @app.route("/api/admin/plano/sincronizar_play", methods=["POST"])
 def api_admin_plano_sincronizar_play(request: Request):
-    """Sincroniza assinatura confirmada pelo Google Play Billing no app Lumi Pais."""
+    """Sincroniza assinatura confirmada pelo Google Play Billing no app Nobi Pais."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
     data = request.json or {}
@@ -4423,7 +4423,7 @@ def api_admin_plano_sincronizar_play(request: Request):
 
     if pro_ativo and len(token) >= 16:
         agora = planos_assinatura._agora_utc()
-        # Janela renovável offline entre conexões do Lumi Pais (o vitalício aceita mais tempo sem conferir;
+        # Janela renovável offline entre conexões do Nobi Pais (o vitalício aceita mais tempo sem conferir;
         # se a compra for reembolsada, a Google Play deixa de confirmar e a janela acaba)
         dias = (planos_assinatura.PLAY_JANELA_DIAS_VITALICIO if produto == planos_assinatura.PRODUTO_PLAY_VITALICIO
                 else planos_assinatura.PLAY_JANELA_DIAS_ASSINATURA)
@@ -4708,7 +4708,7 @@ def api_edge_pausar_llama(request: Request):
 
 @app.route("/api/edge/retomar_llama", methods=["POST"])
 def api_edge_retomar_llama(request: Request):
-    """Reativa o llama-server sob demanda ao voltar para Lumi."""
+    """Reativa o llama-server sob demanda ao voltar para Nobi."""
     if not (_is_loopback_request(request) or esta_autenticado_admin(request)):
         return json_response({"ok": False, "erro": "Permitido apenas localmente ou para pais."}, status_code=403)
     try:
@@ -4823,7 +4823,7 @@ if __name__ == "__main__":
         porta = int(os.environ["JARVIS_PORT"])
 
     print("==============================================================================")
-    print(f"[*] Lumi Kids v2.6 [Microdot Ultraleve]")
+    print(f"[*] Nobi Kids v2.6 [Microdot Ultraleve]")
     print(f"[*] Servidor ASGI rodando em http://0.0.0.0:{porta} (Memoria < 30 MB)")
     print(f"[*] Painel dos Pais: http://{get_local_ip()}:{porta}/pais")
     print(f"[*] Banco de dados: banco_educativo.db (Modo WAL + Single-Writer Ativo)")

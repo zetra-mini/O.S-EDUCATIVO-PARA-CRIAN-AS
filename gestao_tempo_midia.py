@@ -23,7 +23,7 @@ USAGE_PATH = os.path.join(DATA_DIR, "uso_diario.json")
 
 # Perfil separado só para o vídeo (YouTube Kids / Netflix). Assim o navegador do vídeo
 # roda num processo próprio, que pode ser fechado sem derrubar o Chromium do kiosk,
-# onde o próprio Lumi está aberto.
+# onde o próprio Nobi está aberto.
 CINEMA_PERFIL = os.path.join(tempfile.gettempdir(), "jarvis-cinema-perfil")
 
 
@@ -671,7 +671,7 @@ class MediaTimeManager:
         """
         O cronômetro diz se o vídeo continua. Enquanto continua, o livro já lido não emenda outra sessão sozinho,
         nem pela tela da criança nem pelo Painel (que perguntam o tempo a cada poucos segundos). O desenho acaba,
-        a criança volta para o Lumi e a leitura vale na próxima vez.
+        a criança volta para o Nobi e a leitura vale na próxima vez.
         """
         self._no_ar_ate = time.monotonic() + 20 if no_ar else 0.0
 
@@ -730,7 +730,7 @@ class MediaTimeManager:
         if platform.system().lower() == "linux" and shutil.which("pkill"):
             # Fecha só os processos do navegador do vídeo (perfil próprio).
             # Antes era "pkill -f firefox|chromium|falkon", que derrubava também o
-            # Chromium do kiosk e fechava Lumi sempre que uma atividade era fechada.
+            # Chromium do kiosk e fechava Nobi sempre que uma atividade era fechada.
             try:
                 subprocess.run(
                     ["pkill", "-f", CINEMA_PERFIL],
@@ -925,6 +925,6 @@ class CinemaStarkModal:
         self.os_app._add_star()
         self.os_app.say(
             f"O tempo de vídeo terminou, {self.os_app.brain.name}! Parabéns por respeitar o combinado! "
-            f"Agora Lumi preparou uma nova missão especial para você na Biblioteca de Livros!"
+            f"Agora Nobi preparou uma nova missão especial para você na Biblioteca de Livros!"
         )
         self.os_app.root.after(2500, self.os_app._open_book_library)

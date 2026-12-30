@@ -1,5 +1,5 @@
 # ==============================================================================
-# JARVIS Kids OS — Dependências Oficiais Ultraleves (Python 3.10+)
+# Nobi Kids OS — Dependências Oficiais Ultraleves (Python 3.10+)
 # Otimizado para consumo < 15 MB de RAM no Intel Atom N450 / 1GB RAM
 # ==============================================================================
 

@@ -44,7 +44,7 @@ def test_bateria_do_lumi_segue_a_bateria_do_celular():
     # no celular atualiza sozinho (sem depender do servidor) e quando a tela volta
     assert "setInterval(() => atualizarMonitorBateria(null), 30000)" in voz
     assert "visibilitychange" in voz
-    # a bateria do Lumi escuta o evento e mostra a porcentagem; não lê a ponte nativa por conta própria
+    # a bateria do Nobi escuta o evento e mostra a porcentagem; não lê a ponte nativa por conta própria
     assert "window.addEventListener('lumi:bateria', desenharBateria)" in shell
     assert "window.lerBateriaDoAparelho" in shell and "getNivelBateria" not in shell
     assert 'id="kid-bateria-pct"' in shell and "#kid-bateria-pct" in css

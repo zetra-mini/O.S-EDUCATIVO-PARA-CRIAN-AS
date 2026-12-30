@@ -1,5 +1,5 @@
 /* ============================================================================
-   Lumi KIDS OS — LOTE MUNDO, ROTINA & DESCOBERTAS (12 TELAS MOBILE)
+   Nobi Kids OS — LOTE MUNDO, ROTINA & DESCOBERTAS (12 TELAS MOBILE)
    Público: criança de 4 anos (não leitora) | Alvos >= 72px | 100% offline-first
    Telas: dinossauros, animais, biblioteca, pet, desenhos, rotinas,
           higiene, alimentacao, emocoes, idiomas, recados, engenharia
@@ -710,7 +710,7 @@
         activeBook = null;
         root.innerHTML = `
           <div class="jk-card" style="background:var(--jk-sky-container); border-color:var(--jk-primary);">
-            <div style="font-size:1.15rem; font-weight:900;">Escolha um livro para Lumi ler! 📖</div>
+            <div style="font-size:1.15rem; font-weight:900;">Escolha um livro para Nobi ler! 📖</div>
           </div>
           <div class="jk-grid-2">
             ${books.map((bk, i) => `
@@ -832,7 +832,7 @@
       };
 
       const body = Core.renderSubScreen(container, {
-        title: 'Meu Pet Lumi',
+        title: 'Meu Pet Nobi',
         badge: '🤖 Poupy',
         backTo: 'home',
         bodyHtml: `
@@ -1644,7 +1644,7 @@
   const FALLBACK_RECADO = {
     id: 0,
     remetente: 'Papai e Mamãe',
-    texto: 'Oi estrela! Lembre-se que nós te amamos muito! Divirta-se brincando e aprendendo com Lumi!',
+    texto: 'Oi estrela! Lembre-se que nós te amamos muito! Divirta-se brincando e aprendendo com Nobi!',
   };
 
   Screens.recados = {

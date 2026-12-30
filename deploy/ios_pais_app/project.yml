@@ -15,7 +15,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.jarviskids.pais
-        PRODUCT_NAME: "JARVIS Pais"
+        PRODUCT_NAME: "Nobi Pais"
         MARKETING_VERSION: "6.19.3"
         CURRENT_PROJECT_VERSION: "61903"
         SWIFT_VERSION: "5.9"

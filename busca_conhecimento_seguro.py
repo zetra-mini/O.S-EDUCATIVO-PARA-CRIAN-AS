@@ -1,4 +1,4 @@
-"""Módulo de busca educativa segura (RAG curado) para potencializar a IA local de Lumi Kids OS.
+"""Módulo de busca educativa segura (RAG curado) para potencializar a IA local de Nobi Kids OS.
 
 Consulta apenas fontes estruturadas e livres de anúncios (Wikipédia PT-BR REST API),
 aplica filtragem rigorosa pré e pós-busca para público infantil (4+ anos), mantém
@@ -54,7 +54,7 @@ _HTTP_SESSION = _criar_sessao_http()
 
 # Frases introdutórias comuns de crianças ao perguntar por voz
 _PREFIXOS_PERGUNTA = (
-    r"^(?:ei|oi|ol[áa]|jarvis|lumi|rob[ôo]|amigo)\b[\s,!:.-]*",
+    r"^(?:ei|oi|ol[áa]|nobi|jarvis|lumi|rob[ôo]|amigo)\b[\s,!:.-]*",
     r"^(?:me\s+fala|me\s+diga|me\s+conta|me\s+explica|fale\s+sobre|conta\s+sobre)\b[\s,:-]*",
     r"^(?:voc[êe]\s+sabe|sabe\s+me\s+dizer|queria\s+saber)\b[\s,:-]*",
     r"^(?:o\s+que\s+[ée]|o\s+que\s+s[ãa]o|quem\s+[ée]|quem\s+foi|onde\s+fica|como\s+funciona|como\s+[ée]|como\s+s[ãa]o|por\s+que|porque|qual\s+[ée]|quais\s+s[ãa]o|de\s+onde\s+vem|para\s+que\s+serve)\b[\s,:-]*",

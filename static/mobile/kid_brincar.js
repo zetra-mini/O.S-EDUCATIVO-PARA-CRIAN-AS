@@ -1,10 +1,10 @@
 /*
- * Lumi Kids — 10 jogos novos para 4 anos
+ * Nobi Kids — 10 jogos novos para 4 anos
  * ----------------------------------------------------
  * Brincar:  🐹 Toupeira, 🎣 Pescaria, 🥚 Ovo Surpresa, 🧽 Lava-Jato, 🎶 Orquestra
  * Números:  🐸 Trilha do Sapo, 🍪 Lanche dos Bichos, 🚂 Trenzinho, ⭐ Liga-Pontos, 🃏 Memória dos Números
  *
- * Mesmas regras dos outros jogos: nada para ler, figuras grandes, Lumi fala,
+ * Mesmas regras dos outros jogos: nada para ler, figuras grandes, Nobi fala,
  * errar não tira nada e tudo termina com comemoração. Só emojis até a versão 11
  * (aparecem em Android antigo).
  */
@@ -234,7 +234,7 @@
     iniciar();
   }));
 
-  // 🎶 Orquestra: Lumi toca os bichinhos numa ordem; a criança repete
+  // 🎶 Orquestra: Nobi toca os bichinhos numa ordem; a criança repete
   K.registrar('orquestra', () => abrirTela('🎶 Orquestra', (root, ctx) => {
     const BANDA = [
       { e: '🐶', f: 392, n: 'cachorro' }, { e: '🐱', f: 523, n: 'gato' },

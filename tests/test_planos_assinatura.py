@@ -216,7 +216,7 @@ def test_endpoints_plano_e_resumo_whatsapp():
         # Gera resumo WhatsApp (trial inicial ativo permite)
         r_wpp = await client.get("/api/admin/resumo_whatsapp?periodo=diario")
         assert r_wpp.status_code == 200
-        assert "Lumi Kids" in r_wpp.json["resumo"]["texto"]
+        assert "Nobi Kids" in r_wpp.json["resumo"]["texto"]
 
     cfg_orig = dict(run_server.brain.config)
     chave_orig = pa.PLAY_CHAVE_LICENCA_B64

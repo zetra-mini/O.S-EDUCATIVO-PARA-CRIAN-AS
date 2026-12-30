@@ -1,5 +1,5 @@
 """
-Auditoria Automatizada Mobile (Criança de 4 Anos) — JARVIS Kids OS.
+Auditoria Automatizada Mobile (Criança de 4 Anos) — Nobi Kids OS.
 Verifica em viewports 360x800 (portrait) e 800x360 (landscape) via Playwright (quando disponível)
 e valida rotas HTTP, CSS mobile, lazy-loading e sintaxe JS quando executado em modo headless.
 """
@@ -105,7 +105,7 @@ def auditar_com_playwright(base_url: str = "http://127.0.0.1:8000") -> dict:
 
 
 def main():
-    print("=== Auditoria Mobile 4 Anos — JARVIS Kids OS ===")
+    print("=== Auditoria Mobile 4 Anos — Nobi Kids OS ===")
     res = validar_auditoria_estatica_e_http()
     print("Rotas HTTP:", res["rotas"])
     print("Checks Mobile UX:", res["checks"])

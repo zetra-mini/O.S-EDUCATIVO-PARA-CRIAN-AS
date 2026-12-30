@@ -65,7 +65,7 @@ class TestRevisaoSeguranca(unittest.TestCase):
             self.assertEqual(r.status_code, 401, rota)
             self.assertIn("app dos pais", r.json["erro"])
         self.assertEqual(token_mgr.obter_saldo(), saldo)
-        # de fora de casa nem ler passa sem o PIN (o Lumi é só da criança, no aparelho dela);
+        # de fora de casa nem ler passa sem o PIN (o Nobi é só da criança, no aparelho dela);
         # as rotas de entrar dos pais não são bloqueadas pela regra
         self.assertEqual(rodar(self.c.get("/api/livros", headers=PELO_TUNEL)).status_code, 401)
         r = rodar(self.c.post("/api/admin/login", body={"pin": "errado"}, headers=PELO_TUNEL))

@@ -1,4 +1,4 @@
-"""Segredo local: no Android, só a tela do Lumi e as partes nativas do Lumi agem como os pais pelo 127.0.0.1."""
+"""Segredo local: no Android, só a tela do Nobi e as partes nativas do Nobi agem como os pais pelo 127.0.0.1."""
 import asyncio
 import os
 import unittest
@@ -32,12 +32,12 @@ class TestSegredoLocal(unittest.TestCase):
         os.environ["LUMI_LOCAL_SECRET"] = "a" * 64
         r = _rodar(self.c.get(ROTA))
         self.assertEqual(r.status_code, 401)
-        r = _rodar(self.c.get(ROTA, headers={"X-Lumi-Local": "b" * 64}))
+        r = _rodar(self.c.get(ROTA, headers={"X-Nobi-Local": "b" * 64}))
         self.assertEqual(r.status_code, 401)
 
     def test_com_segredo_lumi_passa_por_cabecalho_ou_cookie(self):
         os.environ["LUMI_LOCAL_SECRET"] = "a" * 64
-        r = _rodar(self.c.get(ROTA, headers={"X-Lumi-Local": "a" * 64}))
+        r = _rodar(self.c.get(ROTA, headers={"X-Nobi-Local": "a" * 64}))
         self.assertEqual(r.status_code, 200)
         r = _rodar(self.c.get(ROTA, headers={"Cookie": "outro=1; lumi_local=" + "a" * 64}))
         self.assertEqual(r.status_code, 200)

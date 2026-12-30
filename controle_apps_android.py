@@ -22,7 +22,7 @@ from gestao_tempo_midia import segundos_ate_o_fim_da_janela
 _PACOTE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
 _HORA_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _ICONE_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
-# O próprio Lumi (id antigo do GitHub e id da Google Play) nunca entra na lista de apps
+# O próprio Nobi (id antigo do GitHub e id da Google Play) nunca entra na lista de apps
 _PACOTES_PROPRIOS = {"br.com.jarviskids.os", "br.com.lumikids.kids"}
 _MAX_ICONE_CHARS = 140_000
 _MAX_BONUS_DIA = 60
@@ -33,7 +33,7 @@ def validar_pacote(pacote: str) -> str:
     if not p or len(p) > 160 or not _PACOTE_RE.match(p):
         raise ValueError("Nome de pacote Android inválido.")
     if p in _PACOTES_PROPRIOS:
-        raise ValueError("O próprio Lumi Kids não precisa ser adicionado na lista.")
+        raise ValueError("O próprio Nobi Kids não precisa ser adicionado na lista.")
     return p
 
 

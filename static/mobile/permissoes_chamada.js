@@ -3,7 +3,7 @@
  * Quem LIBERA são os pais, no Painel aberto no aparelho da criança. Aqui só se LÊ o que já está
  * liberado, sem abrir pergunta nenhuma: a tela da criança nunca pergunta nada.
  *   LumiPermissoes.ler()      -> { camera, microfone }
- *   LumiPermissoes.informar() -> lê e conta ao Lumi (o Painel de fora de casa mostra o que falta)
+ *   LumiPermissoes.informar() -> lê e conta ao Nobi (o Painel de fora de casa mostra o que falta)
  */
 (function () {
   'use strict';

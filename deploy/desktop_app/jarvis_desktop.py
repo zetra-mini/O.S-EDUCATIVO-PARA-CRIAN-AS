@@ -1,5 +1,5 @@
 """
-Lançador Desktop Universal para o JARVIS Kids OS.
+Lançador Desktop Universal para o Nobi Kids OS.
 Funciona em Windows, Linux e macOS com detecção automática do navegador nativo
 em modo aplicação dedicada (Chrome, Edge, Brave, Chromium) ou navegador padrão.
 """

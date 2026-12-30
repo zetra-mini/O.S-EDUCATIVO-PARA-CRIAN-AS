@@ -48,7 +48,7 @@ def test_fluxo_pix_cria_aprova_e_entrega_licenca(monkeypatch):
         c = TestClient(app_mod.app)
         assert (await c.get("/healthz")).status_code == 200
         r = await c.get("/")
-        assert r.status_code == 200 and "Lumi" in r.text
+        assert r.status_code == 200 and "Nobi" in r.text
         r = await c.post("/api/checkout/criar", body={"email": "nao-e-email", "plano": "anual"})
         assert r.status_code == 400
         r = await c.post("/api/checkout/criar", body={"email": EMAIL, "plano": "premium"})
@@ -208,7 +208,7 @@ def test_seo_aio_ads_site_oficial_e_rotas_checkout():
 
     assert "OAI-SearchBot" in (site / "robots.txt").read_text(encoding="utf-8")
     assert "<urlset" in (site / "sitemap.xml").read_text(encoding="utf-8")
-    assert "Lumi Kids" in (site / "llms.txt").read_text(encoding="utf-8")
+    assert "Nobi Kids" in (site / "llms.txt").read_text(encoding="utf-8")
 
     js = (site / "checkout.js").read_text(encoding="utf-8")
     assert "utm_source" in js and "InitiateCheckout" in js and "Purchase" in js

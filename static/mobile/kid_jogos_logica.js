@@ -1,5 +1,5 @@
 /**
- * JOGOS DE LÓGICA E LINGUAGEM (originais do Lumi)
+ * JOGOS DE LÓGICA E LINGUAGEM (originais do Nobi)
  * Raciocínio: Quadrado Mágico, Balança, Siga as Setas, Qual Não É da Turma?
  * Linguagem:  Detetive (pistas), Palavras em Inglês (corpo, roupas, brinquedos, família, ações, natureza)
  * Todos usam o motor de quiz do kid_games.js (fases, estrelas, voz e moedas).

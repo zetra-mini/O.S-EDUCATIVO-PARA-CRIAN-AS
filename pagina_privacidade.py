@@ -91,7 +91,7 @@ def pagina_html(qual: str = "kids") -> str:
         corpo = (f"<h1>{titulo_pag}</h1><p>Leia o documento completo em "
                  f"<a href='{LINK_PUBLICO[qual]}'>{LINK_PUBLICO[qual]}</a>.</p>")
     outro = "kids" if qual == "pais" else "pais"
-    nome_outro = "Lumi Kids" if outro == "kids" else "Lumi Pais"
+    nome_outro = "Nobi Kids" if outro == "kids" else "Nobi Pais"
     return f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

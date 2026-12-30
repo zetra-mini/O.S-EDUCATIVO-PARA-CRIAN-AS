@@ -1,5 +1,5 @@
 """
-Módulo de Detecção da Palavra-Chave (Wake Word: 'Jarvis' no Porcupine; por voz a criança também pode dizer 'Lumi') e Vigilância de Áudio Leve.
+Módulo de Detecção da Palavra-Chave (Wake Word: 'Jarvis' no Porcupine; por voz a criança também pode dizer 'Nobi') e Vigilância de Áudio Leve.
 Projetado para rodar em thread separada sem consumir CPU excessiva do Intel Atom:
 1. Suporte a Picovoice Porcupine (se chave configurada).
 2. Fallback desacoplado para escuta Web (Web Speech API no navegador) e eventos leves.
@@ -31,7 +31,7 @@ def configurar_callback_wake(callback: Callable):
 
 
 def disparar_wake(origem: str = "manual") -> dict:
-    """Dispara um evento de ativação 'Lumi!' e notifica os ouvintes."""
+    """Dispara um evento de ativação 'Nobi!' e notifica os ouvintes."""
     global _last_wake_event
     with _wake_lock:
         evt = {

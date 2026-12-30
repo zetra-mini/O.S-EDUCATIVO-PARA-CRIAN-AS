@@ -1,4 +1,4 @@
-# Colocar o site do Lumi e o PIX no ar (Render + Mercado Pago)
+# Colocar o site do Nobi e o PIX no ar (Render + Mercado Pago)
 
 O site (`deploy/site_oficial`) e o checkout (`deploy/checkout_render/app.py`) rodam juntos em **um serviço grátis da Render**. Quando o PIX é aprovado, o servidor confere o pagamento direto no Mercado Pago e assina o código `LUMI2-...` com o **mesmo** `planos_assinatura.py` do app. O código aparece na tela na hora.
 
@@ -11,7 +11,7 @@ Tempo: uns 15 minutos.
 1. Entre em **mercadopago.com.br** com a conta que vai receber o dinheiro.
 2. Cadastre uma **chave PIX** na conta (Seu negócio → PIX), se ainda não tiver. Sem chave PIX, o Mercado Pago não gera o QR Code.
 3. Abra **mercadopago.com.br/developers** → **Suas integrações** → **Criar aplicação**:
-   - Nome: `Lumi Kids`
+   - Nome: `Nobi Kids`
    - Tipo de pagamento: **Pagamentos on-line** → **Checkout Transparente** (pagamento pela API).
 4. Na aplicação, abra **Credenciais de produção** e copie:
    - **Access Token** (começa com `APP_USR-`) → é o `MERCADO_PAGO_ACCESS_TOKEN`
@@ -57,7 +57,7 @@ Depois: **Apply**. Para mudar depois: serviço **lumi-kids-site → Environment 
 
 ## 4. Links de download dos APKs
 
-O repositório do Lumi é **privado**, então os APKs das releases dele **não abrem** para os pais. Escolha um lugar público:
+O repositório do Nobi é **privado**, então os APKs das releases dele **não abrem** para os pais. Escolha um lugar público:
 
 - **Mais simples:** crie um repositório **público** só para downloads (ex.: `lumi-downloads`), crie uma release e envie os dois APKs com nomes fixos `lumi-kids.apk` e `lumi-pais.apk`. Os links ficam:
   - `https://github.com/zetra-mini/lumi-downloads/releases/latest/download/lumi-kids.apk`
@@ -78,8 +78,8 @@ O site já entrega o código sozinho consultando o pagamento a cada 4 segundos; 
 
 1. Abra o site no celular, toque em **Pais PRO Mensal → Assinar com PIX**, digite seu e-mail e toque em **Gerar PIX**.
 2. Pague pelo app do seu banco (pode ser com outra conta sua). Em poucos segundos aparece **🎉 Pagamento aprovado!** com o código `LUMI2-...`.
-3. No celular com o **Lumi Pais** instalado, toque em **🚀 Ativar em 1 Toque no Lumi Pais**. O app avisa "Código Pais PRO recebido!". Conecte ao Lumi Kids e digite o PIN: o painel ativa sozinho e mostra **🎉 Licença Pais PRO ativada automaticamente!**
-4. Sem o Lumi Pais: copie o código e cole no Lumi Kids em **Painel dos Pais → Plano Pais PRO → Ativar**.
+3. No celular com o **Nobi Pais** instalado, toque em **🚀 Ativar em 1 Toque no Nobi Pais**. O app avisa "Código Pais PRO recebido!". Conecte ao Nobi Kids e digite o PIN: o painel ativa sozinho e mostra **🎉 Licença Pais PRO ativada automaticamente!**
+4. Sem o Nobi Pais: copie o código e cole no Nobi Kids em **Painel dos Pais → Plano Pais PRO → Ativar**.
 5. Se quiser o dinheiro de volta do teste: Mercado Pago → Atividade → o pagamento → **Devolver**.
 
 Perdeu o código? No site, **Perdeu o código?** → e-mail + número do pagamento (está no comprovante): o servidor confere no Mercado Pago e mostra o mesmo código de novo.

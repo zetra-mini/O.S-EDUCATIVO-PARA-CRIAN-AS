@@ -1,11 +1,11 @@
 ---
 name: mobile-kids-ux
-description: Regras obrigatórias de UX infantil mobile (criança de 4 anos) para o JARVIS Kids OS Android e Web.
+description: Regras obrigatórias de UX infantil mobile (criança de 4 anos) para o Nobi Kids OS Android e Web.
 ---
 
 # Skill Permanente — UX Infantil Mobile (Criança de 4 Anos)
 
-Sempre que criar, revisar ou alterar qualquer tela, jogo, modal, botão ou fluxo mobile no **JARVIS Kids OS**, aplique obrigatoriamente estas 5 regras:
+Sempre que criar, revisar ou alterar qualquer tela, jogo, modal, botão ou fluxo mobile no **Nobi Kids OS**, aplique obrigatoriamente estas 5 regras:
 
 1. **Zero dependência de leitura (Público: 4 anos):**
    - Toda ação principal deve ter ícone grande e claro, cores com alto contraste e feedback visual/sonoro/tátil imediato.

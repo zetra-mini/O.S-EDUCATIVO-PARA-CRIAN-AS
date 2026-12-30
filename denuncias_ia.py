@@ -1,7 +1,7 @@
 """
 Denúncia de conteúdo gerado pela IA (exigência da Google Play para apps com IA generativa).
 
-- Guarda na memória as últimas respostas da IA (conversa com Lumi e histórias geradas).
+- Guarda na memória as últimas respostas da IA (conversa com Nobi e histórias geradas).
 - Os pais denunciam uma delas pelo Painel dos Pais, sem sair do app.
 - A denúncia fica salva no aparelho e é enviada ao e-mail do desenvolvedor pelo FormSubmit
   (sem servidor próprio). Vai só o texto da IA, o motivo e a versão: nunca o nome da criança
@@ -30,7 +30,7 @@ MOTIVOS = {
     "errado": "Informação errada",
     "outro": "Outro motivo",
 }
-ORIGENS = {"conversa": "Conversa com Lumi", "historia": "História gerada"}
+ORIGENS = {"conversa": "Conversa com Nobi", "historia": "História gerada"}
 _MAX_RECENTES = 30
 _MAX_TEXTO = 4000
 _MAX_DETALHE = 500
@@ -108,14 +108,14 @@ def _versao() -> str:
 
 def _enviar(den: Dict[str, Any], timeout: float = 12.0) -> bool:
     corpo = {
-        "_subject": f"[Lumi Kids] Denúncia de conteúdo da IA: {MOTIVOS.get(den['motivo'], den['motivo'])}",
+        "_subject": f"[Nobi Kids] Denúncia de conteúdo da IA: {MOTIVOS.get(den['motivo'], den['motivo'])}",
         "_template": "table",
         "_captcha": "false",
         "Motivo": MOTIVOS.get(den["motivo"], den["motivo"]),
         "Onde": ORIGENS.get(den["origem"], den["origem"]),
         "Conteudo da IA": den["conteudo"],
         "Detalhe dos pais": den.get("detalhe") or "-",
-        "Versao do Lumi": _versao(),
+        "Versao do Nobi": _versao(),
         "Data": den["criado_em"],
     }
     dados = json.dumps(corpo).encode("utf-8")
@@ -182,7 +182,7 @@ def denunciar(rid: int, motivo: str, detalhe: str = "", database=db, em_segundo_
         _tarefa()
     return {
         "ok": True,
-        "mensagem": "Denúncia registrada e enviada ao desenvolvedor. Obrigado por ajudar a deixar o Lumi mais seguro!",
+        "mensagem": "Denúncia registrada e enviada ao desenvolvedor. Obrigado por ajudar a deixar o Nobi mais seguro!",
     }
 
 

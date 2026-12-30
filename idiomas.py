@@ -1,9 +1,9 @@
 """
-IDIOMAS DO LUMI (Lumi Kids + Lumi Pais) — fonte única no servidor.
+IDIOMAS DO LUMI (Nobi Kids + Nobi Pais) — fonte única no servidor.
 
 Como funciona (veja também docs/ARQUITETURA.md, seção Idiomas):
   1. O idioma fica em config["idioma"] ("pt", "en" ou "es"). Vale para a tela da
-     criança, o Painel dos Pais (também dentro do app Lumi Pais), a voz e a IA.
+     criança, o Painel dos Pais (também dentro do app Nobi Pais), a voz e a IA.
   2. Textos fixos mais usados: dicionários em static/i18n/<idioma>.json (instantâneo, sem internet).
   3. Todo o resto (falas e textos antigos escritos em português no código): traduzido uma vez
      pela IA configurada no Painel e GUARDADO na tabela `traducoes`. Da segunda vez em diante
@@ -83,7 +83,7 @@ _COMANDOS = {
 
 
 def comando_em_portugues(texto: str, idioma: str) -> str:
-    """'Lumi, open the games' -> 'Lumi, abrir the jogos' (só as palavras-chave; serve para achar a intenção)."""
+    """'Nobi, open the games' -> 'Nobi, abrir the jogos' (só as palavras-chave; serve para achar a intenção)."""
     idioma = normalizar_idioma(idioma)
     if idioma == "pt" or not texto:
         return texto

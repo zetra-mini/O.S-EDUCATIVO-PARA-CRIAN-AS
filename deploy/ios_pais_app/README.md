@@ -1,11 +1,11 @@
-# JARVIS Pais — Versão Universal para iPhone / iPad (iOS)
+# Nobi Pais — Versão Universal para iPhone / iPad (iOS)
 
-O **JARVIS Pais** funciona em qualquer iPhone ou iPad de **três formas oficiais**:
+O **Nobi Pais** funciona em qualquer iPhone ou iPad de **três formas oficiais**:
 
 ## 1. Instalação Instantânea via Safari (Sem Mac, Sem App Store e Sem Expirar — Recomendado)
 1. No aparelho da criança (ou em `/pais` → aba **🌐 Conexão Remota**), aponte a câmera do iPhone para o **QR Code** (ou abra `https://lumi-jwrr.onrender.com/pais` / `http://<IP-DA-CRIANCA>:8000/pais` no **Safari**).
 2. Escolha uma das duas opções:
-   - **PWA com Notificações Nativas (iOS 16.4+):** no Safari toque em **Compartilhar ⬆️ → Adicionar à Tela de Início → Adicionar**. Abra pelo ícone **Lumi Pais**, entre com o PIN e toque no sino **🔔 → Ativar Notificações**.
+   - **PWA com Notificações Nativas (iOS 16.4+):** no Safari toque em **Compartilhar ⬆️ → Adicionar à Tela de Início → Adicionar**. Abra pelo ícone **Nobi Pais**, entre com o PIN e toque no sino **🔔 → Ativar Notificações**.
    - **Apple Web Clip (`.mobileconfig` em 1 toque):** toque em **Baixar Web Clip iOS** (`/api/pais/ios-profile`) → vá em **Ajustes → Perfil Baixado → Instalar**.
 
 ## 2. Compilação e Instalação Nativa no Linux / Windows / macOS sem Xcode (`xtool-org/xtool`)

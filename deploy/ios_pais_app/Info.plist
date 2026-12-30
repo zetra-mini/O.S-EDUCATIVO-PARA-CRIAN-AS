@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>JARVIS Pais</string>
+    <string>Nobi Pais</string>
     <key>CFBundleIdentifier</key>
     <string>br.com.jarviskids.pais</string>
     <key>CFBundleName</key>
-    <string>JARVIS Pais</string>
+    <string>Nobi Pais</string>
     <key>CFBundleShortVersionString</key>
     <string>6.19.3</string>
     <key>CFBundleVersion</key>
@@ -15,7 +15,7 @@
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>O JARVIS Pais busca automaticamente o celular ou PC da crianca na sua rede Wi-Fi de casa (porta UDP 41234).</string>
+    <string>O Nobi Pais busca automaticamente o celular ou PC da crianca na sua rede Wi-Fi de casa (porta UDP 41234).</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

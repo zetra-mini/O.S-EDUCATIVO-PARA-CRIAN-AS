@@ -1211,7 +1211,7 @@
           ctx.restore();
         });
 
-        // Heroi Lumi com jetpack
+        // Heroi Nobi com jetpack
         ctx.save();
         if (state.invuln > 0 && Math.floor(state.invuln * 12) % 2 === 0) {
           ctx.globalAlpha = 0.45;
@@ -1221,7 +1221,7 @@
         ctx.beginPath();
         roundRectPath(ctx, 52, state.y - 10, 14, 24, 5);
         ctx.fill();
-        // Cabeca / capacete Lumi
+        // Cabeca / capacete Nobi
         ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#0057B9';
         ctx.lineWidth = 3;

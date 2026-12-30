@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-/// Dispositivo JARVIS Kids OS descoberto automaticamente na rede Wi-Fi.
+/// Dispositivo Nobi Kids OS descoberto automaticamente na rede Wi-Fi.
 struct DispositivoJarvis: Identifiable, Codable, Equatable {
     var id: String { urlLan }
     let nomeCrianca: String
@@ -128,7 +128,7 @@ enum LanDiscoveryIOS {
             let porta = (json["porta"] as? Int) ?? 8000
             let urlLan = "http://\(ipFinal):\(porta)"
             encontrados[urlLan] = DispositivoJarvis(
-                nomeCrianca: (json["nome_crianca"] as? String) ?? "JARVIS Kids",
+                nomeCrianca: (json["nome_crianca"] as? String) ?? "Nobi Kids",
                 dispositivo: (json["dispositivo"] as? String) ?? "aparelho",
                 versao: (json["versao"] as? String) ?? "",
                 ip: ipFinal,

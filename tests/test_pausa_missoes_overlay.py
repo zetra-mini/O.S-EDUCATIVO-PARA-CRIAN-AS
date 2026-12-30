@@ -67,7 +67,7 @@ def test_totp_2fa_offline_e_uri():
     assert len(cod) == 6 and cod.isdigit()
     assert verificar_codigo_totp(seg, cod, janela=1, timestamp=1_700_000_000)
     assert not verificar_codigo_totp(seg, "000000" if cod != "000000" else "111111", janela=0, timestamp=1_700_000_000)
-    uri = gerar_uri_totp(seg, conta="Pais", emissor="Lumi Kids")
+    uri = gerar_uri_totp(seg, conta="Pais", emissor="Nobi Kids")
     assert uri.startswith("otpauth://totp/") and f"secret={seg}" in uri
 
 

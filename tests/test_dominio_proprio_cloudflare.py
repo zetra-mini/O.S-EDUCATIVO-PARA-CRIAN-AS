@@ -85,7 +85,7 @@ def mgr(tmp_path, monkeypatch):
 
 
 def test_endereco_e_dominio_comprado():
-    assert cn.normalizar_endereco(" https://Lumi.MeuSite.com.br/admin ") == "lumi.meusite.com.br"
+    assert cn.normalizar_endereco(" https://Nobi.MeuSite.com.br/admin ") == "nobi.meusite.com.br"
     assert cn.normalizar_endereco("meusite.com") == "meusite.com"
     for ruim in ("", "lumi", "189.10.20.30", "lumi..com", "-a.com", "a b.com"):
         assert cn.normalizar_endereco(ruim) is None, ruim

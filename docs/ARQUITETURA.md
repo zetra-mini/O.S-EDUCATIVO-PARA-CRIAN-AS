@@ -1,4 +1,4 @@
-# Arquitetura do Lumi (Lumi Kids + Lumi Pais)
+# Arquitetura do Nobi (Nobi Kids + Nobi Pais)
 
 Este documento é o **mapa do sistema** e as **regras para mexer nele sem quebrar outra parte**.
 Vale para pessoas e para IAs (Claude, Antigravity etc.). Leia antes de mudar qualquer coisa.
@@ -8,7 +8,7 @@ Vale para pessoas e para IAs (Claude, Antigravity etc.). Leia antes de mudar qua
 ## 1. Como as peças se encaixam
 
 ```
-┌──────────────────────── Celular da criança (app Lumi Kids) ────────────────────────┐
+┌──────────────────────── Celular da criança (app Nobi Kids) ────────────────────────┐
 │  Java (deploy/android_app)                                                          │
 │   MainActivity ── WebView ──► http://127.0.0.1:8000/  (tela da criança)             │
 │   AndroidBridge (window.AndroidOS)  ◄── voz, brilho, idioma, bateria, apps         │
@@ -23,10 +23,10 @@ Vale para pessoas e para IAs (Claude, Antigravity etc.). Leia antes de mudar qua
 │                                                                                     │
 │  Tela (templates/ + static/)                                                        │
 │   templates/hud_jarvis.html ── static/mobile/*.js  (criança)                        │
-│   templates/painel_pais.html (Painel dos Pais, também dentro do Lumi Pais)         │
+│   templates/painel_pais.html (Painel dos Pais, também dentro do Nobi Pais)         │
 └─────────────────────────────────────────────────────────────────────────────────────┘
-┌──────── Celular dos pais (app Lumi Pais, deploy/android_pais_app) ────────┐
-│  Acha o Lumi Kids no Wi-Fi (LanDiscoveryClient) e abre o Painel dele.     │
+┌──────── Celular dos pais (app Nobi Pais, deploy/android_pais_app) ────────┐
+│  Acha o Nobi Kids no Wi-Fi (LanDiscoveryClient) e abre o Painel dele.     │
 │  window.JarvisPaisBridge: idioma, notificações, voz.                       │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -56,13 +56,13 @@ Hoje cada assunto tem **um** dono:
 | Família de longe (parentes, recados, chamadas) | `familia_recados.py` (`PARENTESCOS`, `FamiliaDeLonge`); recados na tabela `mensagens_familia`. Liga/desliga: `recados_ligados()` / `chamadas_ligadas()` (tudo **desligado de fábrica**, só os pais ligam no Painel). Relé das chamadas: `FamiliaDeLonge.ice_servers()` | outra lista de parentescos ou outra tabela de recados; a criança nunca liga (só os parentes); ligar algo da família sem passar pelos dois botões do Painel |
 | Câmera e microfone das chamadas | `static/mobile/permissoes_chamada.js` (`LumiPermissoes`: só **lê** o que está liberado; quem libera são os pais, no Painel aberto no aparelho da criança) | `getUserMedia` na tela da criança sem antes conferir `LumiPermissoes` (a criança nunca vê pergunta de câmera/microfone) |
 | Canto esquerdo do topo (celular) | moedas **ou** 💌: classe `kf-recados-no-topo` no `<html>`, posta por `kid_familia.js`; regra em `kid_familia.css` | mostrar os dois juntos ou esconder as moedas por outro caminho |
-| Olhar da Lumi (olhos do bichinho) | `atualizarOlharPou()` em `static/mobile/hud_principal.js`: vira para o toque e **fica** até o próximo toque | mexer nos olhos com mouse/arrasto ou por outro caminho |
+| Olhar da Nobi (olhos do bichinho) | `atualizarOlharPou()` em `static/mobile/hud_principal.js`: vira para o toque e **fica** até o próximo toque | mexer nos olhos com mouse/arrasto ou por outro caminho |
 | Brilho da tela | Android: `BrilhoTela.java` (celular inteiro, 5–100%, Netflix segue o celular). Voz: `_comando_brilho` em `jarvis_brain.py`. Painel: `/api/admin/hardware/brilho` (`config_hardware.py`) | mexer em `screenBrightness` em outra classe; pedir a permissão à criança (só os pais, no Painel) |
 | Painel dos Pais no celular (cara de aplicativo) | `templates/painel_pais.html` (conteúdo, sempre um só) + `static/mobile/painel_app.css` (visual, só com `html.pp-app`) + `static/mobile/painel_app.js` (`PLANO`: telas de cada aba, voltar, barra de baixo) | outra cópia do Painel para celular; regra de visual do celular fora de `painel_app.css` |
 | Perguntas e confirmações no Painel | `perguntarPais()` e `menuPais()` | `prompt()`, `confirm()`, `alert()` |
-| Links que saem do Lumi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Lumi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Lumi pelo site) |
+| Links que saem do Nobi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Nobi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Nobi pelo site) |
 | Entrada de fora de casa | `run_server.py`: `_veio_de_fora_de_casa`, `_de_fora_de_casa_so_com_pin` e `_fechado_para_fora` (PIN de fábrica não entra; erros avisam os pais) | rota nova respondendo a quem vem de fora sem passar por essas regras |
-| Lumi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
+| Nobi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
 
 ---
 

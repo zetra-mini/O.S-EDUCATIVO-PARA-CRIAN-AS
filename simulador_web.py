@@ -413,7 +413,7 @@ def api_save_config():
 
 if __name__ == "__main__":
     import time
-    print(f"Simulador Web Lumi Kids v2.2 ativo em http://127.0.0.1:5090 e na rede http://{get_local_ip()}:5090/pais")
+    print(f"Simulador Web Nobi Kids v2.2 ativo em http://127.0.0.1:5090 e na rede http://{get_local_ip()}:5090/pais")
     while True:
         try:
             app.run(host="0.0.0.0", port=5090, debug=False, threaded=True)

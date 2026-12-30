@@ -10,7 +10,7 @@ Como funciona:
 - Os recados vão direto para a criança (mesma tabela mensagens_familia dos recados dos pais).
   A criança pode responder com um áudio.
 - Chamadas: SEMPRE o parente liga; o celular da criança só toca e atende. A conversa vai direto entre
-  os aparelhos (WebRTC); o Lumi só faz a ponte do "alô" (oferta/resposta). Quando a ligação direta não
+  os aparelhos (WebRTC); o Nobi só faz a ponte do "alô" (oferta/resposta). Quando a ligação direta não
   passa (comum na internet do chip), entra o relé da Cloudflare, se os pais colaram a chave dele no Painel.
 - Câmera e microfone do aparelho da criança: só os pais liberam (no Painel). A tela da criança nunca pede;
   sem câmera liberada ela atende só com a voz.
@@ -42,7 +42,7 @@ AAD_TEXTO = "msg:familia"
 AAD_CHAVE = "familia:chave"
 ALFABETO_CHAVE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sem 0/O e 1/I, para ditar por telefone
 
-LIMITE_MIDIA = 28 * 1024 * 1024        # o Lumi aceita até 30 MB por pedido
+LIMITE_MIDIA = 28 * 1024 * 1024        # o Nobi aceita até 30 MB por pedido
 LIMITE_TEXTO = 1000
 LIMITE_SDP = 30000
 RECADOS_POR_HORA = 30

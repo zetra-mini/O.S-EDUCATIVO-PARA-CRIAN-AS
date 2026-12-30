@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Lumi Pais — Controle Parental (Web &amp; iPhone PWA)</title>
-  <meta name="description" content="Aplicativo Web PWA do Lumi Pais para iPhone (iOS), Android e PC. Instale na Tela de Início e controle o celular da criança em tempo real.">
+  <title>Nobi Pais — Controle Parental (Web &amp; iPhone PWA)</title>
+  <meta name="description" content="Aplicativo Web PWA do Nobi Pais para iPhone (iOS), Android e PC. Instale na Tela de Início e controle o celular da criança em tempo real.">
   <meta name="theme-color" content="#0b1326">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Lumi Pais">
+  <meta name="apple-mobile-web-app-title" content="Nobi Pais">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="/pais/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png">
@@ -147,9 +147,9 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <img src="/static/icons/pais-icon-180.png" alt="Lumi Pais" width="40" height="40">
+        <img src="/static/icons/pais-icon-180.png" alt="Nobi Pais" width="40" height="40">
         <div>
-          <h1>Lumi Pais</h1>
+          <h1>Nobi Pais</h1>
           <span id="status-pwa">100% Gratuito &amp; Código Aberto</span>
         </div>
       </div>
@@ -159,13 +159,13 @@
     <!-- BANNER DE INSTALAÇÃO PWA NO IPHONE / ANDROID -->
     <section class="card card-ios" id="box-instalar-pwa">
       <span class="selo">📲 Instalar Aplicativo no iPhone (PWA)</span>
-      <h2 id="titulo-instalar">Adicione o Lumi Pais à Tela de Início</h2>
-      <p id="desc-instalar">Tenha o ícone oficial do Lumi Pais em tela cheia no seu iPhone, sem precisar da App Store:</p>
-      <button type="button" class="btn btn-verde" id="btn-instalar-nativo" hidden>📲 Instalar Lumi Pais Agora</button>
+      <h2 id="titulo-instalar">Adicione o Nobi Pais à Tela de Início</h2>
+      <p id="desc-instalar">Tenha o ícone oficial do Nobi Pais em tela cheia no seu iPhone, sem precisar da App Store:</p>
+      <button type="button" class="btn btn-verde" id="btn-instalar-nativo" hidden>📲 Instalar Nobi Pais Agora</button>
       <ol class="passos-pwa" id="passos-ios">
         <li><span class="passo-ic">1</span><span>No <b>Safari</b> do iPhone, toque no botão <b>Compartilhar (⬆️)</b> na barra do navegador.</span></li>
         <li><span class="passo-ic">2</span><span>Role para baixo e toque em <b>Adicionar à Tela de Início (➕)</b>.</span></li>
-        <li><span class="passo-ic">3</span><span>Toque em <b>Adicionar</b> no canto superior direito — o app <b>Lumi Pais</b> aparecerá junto aos seus aplicativos!</span></li>
+        <li><span class="passo-ic">3</span><span>Toque em <b>Adicionar</b> no canto superior direito — o app <b>Nobi Pais</b> aparecerá junto aos seus aplicativos!</span></li>
       </ol>
     </section>
 
@@ -178,9 +178,9 @@
 
     <!-- CONECTAR AO CELULAR DA CRIANÇA -->
     <section class="card">
-      <span class="selo">🔗 Conectar ao Lumi Kids</span>
+      <span class="selo">🔗 Conectar ao Nobi Kids</span>
       <h2>Acessar o celular ou tablet da criança</h2>
-      <p>No celular Android da criança, abra <b>Painel dos Pais → App Lumi Pais</b> e veja o endereço de Wi-Fi (ex.: <code>192.168.0.15:8000</code>) ou o link remoto HTTPS:</p>
+      <p>No celular Android da criança, abra <b>Painel dos Pais → App Nobi Pais</b> e veja o endereço de Wi-Fi (ex.: <code>192.168.0.15:8000</code>) ou o link remoto HTTPS:</p>
       <form id="form-conectar" style="display:grid; gap:10px;">
         <label>Nome para identificar (opcional)
           <input type="text" id="inp-nome" placeholder="Ex.: Celular do Meu Filho">
@@ -268,7 +268,7 @@
         let u = String(bruto || '').trim();
         if (!u) return '';
         if (!/^https?:\/\//i.test(u)) {
-          // Se digitou apenas o IP (ex.: 192.168.0.15), adiciona porta 8000 padrão do Lumi Kids
+          // Se digitou apenas o IP (ex.: 192.168.0.15), adiciona porta 8000 padrão do Nobi Kids
           if (/^\d{1,3}(\.\d{1,3}){3}$/.test(u)) u += ':8000';
           u = 'http://' + u;
         }

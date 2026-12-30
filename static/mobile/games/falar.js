@@ -1,4 +1,4 @@
-/* MÓDULO 4 — FALAR COM Lumi */
+/* MÓDULO 4 — FALAR COM Nobi */
 (function (global) {
   'use strict';
   const R = global.MobileRouter;

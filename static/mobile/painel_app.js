@@ -67,10 +67,10 @@
     perfil: {
       listas: [
         { titulo: 'Criança', telas: [
-          { t: 'perfil', ico: '🧒', cor: 'azul', texto: 'Como Lumi chama a criança' },
+          { t: 'perfil', ico: '🧒', cor: 'azul', texto: 'Como Nobi chama a criança' },
           { t: 'cidade', ico: '📍', cor: 'verde', texto: 'Para a previsão do tempo' }
         ] },
-        { titulo: 'Lumi', telas: [
+        { titulo: 'Nobi', telas: [
           { t: 'aparencia', ico: '🐾', cor: 'rosa', texto: 'Robô, gatinho, dinossauro ou unicórnio' },
           { t: 'voz', ico: '🔊', cor: 'roxo', texto: 'Escolha quem fala' }
         ] }
@@ -112,7 +112,7 @@
     },
     diag: {
       listas: [{ titulo: 'Consertar', telas: [
-        { t: 'micro', ico: '🎙️', cor: 'roxo', texto: 'Ver se o Lumi consegue ouvir' },
+        { t: 'micro', ico: '🎙️', cor: 'roxo', texto: 'Ver se o Nobi consegue ouvir' },
         { t: 'logs', ico: '📋', cor: 'azul', texto: 'Erros e avisos do sistema' }
       ] }]
     }

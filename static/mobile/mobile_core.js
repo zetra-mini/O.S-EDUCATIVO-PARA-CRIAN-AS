@@ -1,5 +1,5 @@
 /* ============================================================================
-   Lumi KIDS OS — MOBILE CORE (ROTEADOR RIBs + HELPERS TÁTEIS)
+   Nobi Kids OS — MOBILE CORE (ROTEADOR RIBs + HELPERS TÁTEIS)
    ============================================================================ */
 
 (function (global) {
@@ -68,7 +68,7 @@
   }
 
   function renderSubScreen(container, opts) {
-    const title = esc(opts.title || 'Lumi');
+    const title = esc(opts.title || 'Nobi');
     const badge = opts.badge ? `<span class="jk-pill jk-pill-sun">${esc(opts.badge)}</span>` : '<span></span>';
     container.innerHTML = `
       <div class="jk-shell">

@@ -1,9 +1,9 @@
 /*
- * Lumi Kids — Mais jogos de 4 anos para o celular
+ * Nobi Kids — Mais jogos de 4 anos para o celular
  * ----------------------------------------------------
  * Versões simples dos jogos do HUD que eram carregados demais para o celular.
  * Mesmas regras de kid_games.js: nada para ler, uma tarefa por tela, figuras
- * grandes, Lumi fala, errar não tira nada e tudo termina com comemoração.
+ * grandes, Nobi fala, errar não tira nada e tudo termina com comemoração.
  * A versão completa de cada jogo continua no netbook (HUD de mesa).
  */
 (function () {
@@ -109,7 +109,7 @@
     });
   });
 
-  // 🗣️ Falar Bem: Lumi fala separando as sílabas e a criança repete.
+  // 🗣️ Falar Bem: Nobi fala separando as sílabas e a criança repete.
   // Fases: 2 sílabas → 3 sílabas → 4 sílabas → frases curtas → trava-línguas
   const FALA_FASES = [
     [{ p: 'Bola', s: ['bo', 'la'], e: '⚽' }, { p: 'Pato', s: ['pa', 'to'], e: '🦆' }, { p: 'Casa', s: ['ca', 'sa'], e: '🏠' },
@@ -219,7 +219,7 @@
   // 🌍 DESCOBRIR
   // ======================================================================
 
-  // 🪐 Planetas: toque no astro que Lumi pedir
+  // 🪐 Planetas: toque no astro que Nobi pedir
   const ASTROS = [
     { id: 'sol', nome: 'Sol', e: '☀️', art: 'no', fato: 'O Sol é uma estrela bem quentinha!' },
     { id: 'lua', nome: 'Lua', e: '🌙', art: 'na', fato: 'A Lua aparece de noite no céu!' },
@@ -274,7 +274,7 @@
     }
   }));
 
-  // ♻️ Reciclar: primeiro Lumi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
+  // ♻️ Reciclar: primeiro Nobi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
   const LIXEIRAS = {
     papel: { nome: 'Azul', cor: '#2563eb', o: 'papel', t: 'Papel', ic: '📰', ex: 'jornal, caderno velho e caixa de papelão', exc: 'jornal, caixa' },
     plastico: { nome: 'Vermelha', cor: '#dc2626', o: 'plástico', t: 'Plástico', ic: '🧴', ex: 'garrafinha, copinho e potinho de plástico', exc: 'garrafinha, copo' },
@@ -321,7 +321,7 @@
     const acender = k => {
       botoes.forEach(b => b.classList.toggle('kg-lix-on', b.dataset.k === k));
     };
-    // Lumi apresenta cada lixeira, uma de cada vez
+    // Nobi apresenta cada lixeira, uma de cada vez
     let atrasado = 1400;
     falar('Vamos conhecer as lixeiras! Cada cor guarda um tipo de lixo.');
     ORDEM_LIXEIRAS.forEach(k => {
@@ -605,7 +605,7 @@
       if (m) {
         root.querySelector('.kg-mus-ouvir').addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ouvir(aprender); });
         root.querySelector('.kg-mus-aprender').addEventListener('click', aprender);
-        // Primeiro Lumi toca a música inteira (as teclas acendem), depois a criança toca seguindo o brilho
+        // Primeiro Nobi toca a música inteira (as teclas acendem), depois a criança toca seguindo o brilho
         falar(`${m.n}! Escute primeiro.`);
         const s0 = sessao; // se a criança já tocou em Aprender/Ouvir, não começa de novo
         ctx.depois(1800, () => { if (s0 === sessao) ouvir(aprender); });
@@ -869,7 +869,7 @@
     });
   });
 
-  // 🔢 Números: toque no número que Lumi falar.
+  // 🔢 Números: toque no número que Nobi falar.
   // Fases: 1 a 5 → 1 a 9 → 1 a 10 com 4 opções → 10 a 20
   const NOME_NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez',
     'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
@@ -1080,7 +1080,7 @@
     iniciar();
   }));
   // ======================================================================
-  // 🎁 LOJA (4 anos): prêmios cadastrados pelos pais + coisas para Lumi
+  // 🎁 LOJA (4 anos): prêmios cadastrados pelos pais + coisas para Nobi
   // ======================================================================
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fotoSegura = u => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : '');
@@ -1126,14 +1126,14 @@
         </div>
         <div class="kg-abas">
           <button type="button" class="kg-aba${aba === 'premios' ? ' on' : ''}" data-aba="premios">🎁 <span>Prêmios</span></button>
-          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖'} <span>Lumi</span></button>
+          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖'} <span>Nobi</span></button>
         </div>`;
     }
     function ligarTopo() {
       root.querySelectorAll('.kg-aba').forEach(b => b.addEventListener('click', () => {
         if (aba === b.dataset.aba) return;
         aba = b.dataset.aba; pagina = 0; tom(700, 60);
-        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para Lumi!');
+        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para Nobi!');
         lista();
         carregar().then(() => { if (ctx.vivo()) lista(); }); // dados frescos (roupa vestida, saldo)
       }));
@@ -1147,7 +1147,7 @@
       const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
       const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
       root.innerHTML = topo() + (vestidos ? `
-        <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} de Lumi</span></button>` : '') + (itens.length ? `
+        <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} de Nobi</span></button>` : '') + (itens.length ? `
         <div class="kg-vitrine">
           ${pag.map((it, k) => {
             const pode = saldo >= it.custo_fichas;
@@ -1175,7 +1175,7 @@
       if (tt) tt.addEventListener('click', () => tirarRoupa(null, tt));
     }
 
-    // 👕 Tirar a roupa de Lumi (uma peça ou tudo): volta para o armário, pode vestir de novo depois
+    // 👕 Tirar a roupa de Nobi (uma peça ou tudo): volta para o armário, pode vestir de novo depois
     async function tirarRoupa(it, botao) {
       if (botao) botao.disabled = true;
       try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : {}); } catch (e) {}
@@ -1184,7 +1184,7 @@
       if (!ctx.vivo()) return;
       getJson('/api/pet/status').then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
       tom(660, 80); ctx.depois(90, () => tom(523, 120));
-      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Lumi está sem roupa nenhuma. As roupas ficam guardadas!');
+      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Nobi está sem roupa nenhuma. As roupas ficam guardadas!');
       lista();
     }
 
@@ -1213,7 +1213,7 @@
       ligarTopo();
       const nome = nomeFalado(it);
       const tempoTxt = it.tempo_minutos ? `${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}` : '';
-      if (jaTem) falar(it.equipado ? `Lumi está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir em Lumi?`);
+      if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir em Nobi?`);
       else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
       else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${it.custo_fichas} moedas. Faltam ${falta}! Vamos jogar para ganhar mais moedas!`);
       else if (pode) falar(`${cap(nome)} custa ${it.custo_fichas} moedas. Você tem ${saldo}. Quer comprar?`);
@@ -1270,8 +1270,8 @@
           falar(`É ${nomeCurto(it.titulo)}! Peça para o papai ou a mamãe te entregar!`);
         });
       } else if (it.tempo_minutos) falar(`Oba! Você ganhou ${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}! Já está liberado!`);
-      else if (ehComida) falar('Nham nham! Lumi adorou o lanchinho!');
-      else if (ehJarvis) falar('Que lindo! Lumi ficou cheio de estilo!');
+      else if (ehComida) falar('Nham nham! Nobi adorou o lanchinho!');
+      else if (ehJarvis) falar('Que lindo! Nobi ficou cheio de estilo!');
       else falar(`Você comprou ${nomeCurto(it.titulo)}! Agora peça para o papai ou a mamãe te entregar!`);
       const vp = root.querySelector('.kg-ver-pedidos');
       if (vp) vp.addEventListener('click', () => { tom(660, 60); verPedidos(); });
@@ -1321,7 +1321,7 @@
     });
   }
 
-  // 🎈 Balões de números: estoure o balão com o número que Lumi pedir
+  // 🎈 Balões de números: estoure o balão com o número que Nobi pedir
   // Fases: 1–5 · 1–9 · 1–10 (mais rápido) · 10–20
   const FASES_BALNUM = [[1, 5, 9], [1, 9, 10], [1, 10, 13], [10, 20, 11]];
   K.registrar('balao_num', () => abrirTela('🎈 Balões de Números', (root, ctx) => {
@@ -1497,7 +1497,7 @@
   }));
 
   // ======================================================================
-  // 📋 MISSÕES (4 anos): cartões grandes, Lumi lê, "✓ Fiz!" ganha moedas
+  // 📋 MISSÕES (4 anos): cartões grandes, Nobi lê, "✓ Fiz!" ganha moedas
   // ======================================================================
   // Missões que têm uma brincadeira ligada (ex.: escovar → jogo do Limpinho)
   const LIGACOES_MISSAO = [[/dente|escov/i, 'higiene'], [/fruta|salada|comer|prato/i, 'comer_bem'], [/livro|ler\b|leitura/i, 'historias']];

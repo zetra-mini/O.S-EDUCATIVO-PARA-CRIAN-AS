@@ -319,7 +319,7 @@ class EmotionsCenterModal:
 
         self.msg_box = tk.Label(
             self.body,
-            text="Toque em um rostinho colorido acima para contar para Lumi como você está!",
+            text="Toque em um rostinho colorido acima para contar para Nobi como você está!",
             fg="#e0f2fe",
             bg="#0b192c",
             font=("Arial", 15, "bold"),
@@ -766,7 +766,7 @@ class FingerCountingModal:
 
         tk.Button(
             top_frame,
-            text="🔊 Ouvir Lumi",
+            text="🔊 Ouvir Nobi",
             bg="#059669",
             fg="#ffffff",
             font=("Arial", 12, "bold"),
@@ -964,9 +964,9 @@ class FingerCountingModal:
         self.num_lbl.configure(text="?")
         self.title_lbl.configure(text="QUANTOS DEDINHOS?")
         self.items_lbl.configure(text="Conte os dedinhos levantados na tela!")
-        msg = f"Quantos dedinhos Lumi está levantando, {self.os_app.brain.name}?"
+        msg = f"Quantos dedinhos Nobi está levantando, {self.os_app.brain.name}?"
         self.feedback_lbl.configure(text=msg)
-        self.os_app.say(f"Quantos dedinhos Lumi está mostrando? Conte com a sua mãozinha e toque no número certo!")
+        self.os_app.say(f"Quantos dedinhos Nobi está mostrando? Conte com a sua mãozinha e toque no número certo!")
         self._draw_hands()
 
         opts = {self.quiz_target}

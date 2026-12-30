@@ -1,5 +1,5 @@
 /**
- * Fallback seguro para window.AndroidOS quando o JARVIS Kids OS roda no navegador desktop/PC.
+ * Fallback seguro para window.AndroidOS quando o Nobi Kids OS roda no navegador desktop/PC.
  */
 (function (global) {
   'use strict';

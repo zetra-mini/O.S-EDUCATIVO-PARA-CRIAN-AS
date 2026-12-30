@@ -1,4 +1,4 @@
-"""Testes do ecossistema v5.0.0: 2 Apps (JARVIS Kids + JARVIS Pais), LAN Sync, Eventos Push e Trava de Configuracoes."""
+"""Testes do ecossistema v5.0.0: 2 Apps (Nobi Kids + Nobi Pais), LAN Sync, Eventos Push e Trava de Configuracoes."""
 
 from __future__ import annotations
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
@@ -143,7 +143,7 @@ def test_estrutura_app_crianca_trava_e_app_pais_separado():
     assert "definirTravaConfig" in bridge
     assert "pedirPermissaoAcessoUso" in bridge
 
-    # App separado dos pais (JARVIS Pais)
+    # App separado dos pais (Nobi Pais)
     pais_dir = RAIZ / "deploy" / "android_pais_app"
     pais_gradle = (pais_dir / "app" / "build.gradle").read_text(encoding="utf-8")
     assert 'applicationId "br.com.lumikids.pais"' in pais_gradle

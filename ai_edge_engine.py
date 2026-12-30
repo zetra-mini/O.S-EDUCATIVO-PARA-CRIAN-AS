@@ -1,6 +1,6 @@
 """
 ==============================================================================
-Lumi Kids — AI Edge Engine (TensorFlow Lite & Micro Heuristics)
+Nobi Kids — AI Edge Engine (TensorFlow Lite & Micro Heuristics)
 Módulo de Inteligência Artificial de Borda (Edge AI) ultraleve
 Otimizado especificamente para CPUs restritas (Intel Atom N450 / 1GB RAM)
 Utiliza tflite-runtime com aceleração XNNPACK e rotinas inteiras INT8 sem GPU.
@@ -106,7 +106,7 @@ LLAMA_MODELOS_DISPONIVEIS = {
     },
 }
 LLAMA_SYSTEM_PROMPT_4ANOS = (
-    "Você é Lumi, uma companhia carinhosa para uma criança de 4 anos (pode ser menino ou menina). "
+    "Você é Nobi, uma companhia carinhosa para uma criança de 4 anos (pode ser menino ou menina). "
     "Responda em português do Brasil com palavras simples, alegres e seguras, em no máximo 2 frases curtas. "
     "Chame a criança pelo nome e use palavras sem gênero: nunca diga campeão, campeã, garoto, garota, herói ou heroína."
 )
@@ -125,7 +125,7 @@ except ImportError:
 
 
 class EdgeAIEngine:
-    """Motor de IA de borda ultraleve para Lumi Kids OS."""
+    """Motor de IA de borda ultraleve para Nobi Kids OS."""
 
     def __init__(self):
         self.tflite_ativo = TFLITE_AVAILABLE
@@ -277,7 +277,7 @@ class EdgeAIEngine:
         return {"ok": True, "llama_pausado": True}
 
     def retomar_llama_sob_demanda(self) -> dict:
-        """Reabilita consultas ao llama-server local quando a criança volta para Lumi."""
+        """Reabilita consultas ao llama-server local quando a criança volta para Nobi."""
         self.llama_pausado = False
         self._ultimo_down_ts = 0.0
         return {"ok": True, "llama_pausado": False}
@@ -546,7 +546,7 @@ class EdgeAIEngine:
                 "classe": "rabisco",
                 "emoji": "✨",
                 "titulo": "Toque Mágico",
-                "elogio": "Você começou a desenhar! Faça mais alguns traços para Lumi adivinhar!",
+                "elogio": "Você começou a desenhar! Faça mais alguns traços para Nobi adivinhar!",
                 "moedas": 1
             }
 
@@ -556,7 +556,7 @@ class EdgeAIEngine:
                 "classe": "sol",
                 "emoji": "☀️",
                 "titulo": "Sol Brilhante",
-                "elogio": "Bip bip, superestrela! Lumi viu que você desenhou um lindo Sol radiante e quentinho!",
+                "elogio": "Bip bip, superestrela! Nobi viu que você desenhou um lindo Sol radiante e quentinho!",
                 "moedas": 2
             },
             {
@@ -577,14 +577,14 @@ class EdgeAIEngine:
                 "classe": "foguete",
                 "emoji": "🚀",
                 "titulo": "Foguete Espacial",
-                "elogio": "Preparar para o lançamento! Lumi identificou um super foguete supersônico rumo às estrelas!",
+                "elogio": "Preparar para o lançamento! Nobi identificou um super foguete supersônico rumo às estrelas!",
                 "moedas": 2
             },
             {
                 "classe": "dinossauro",
                 "emoji": "🦖",
                 "titulo": "Super Dinossauro",
-                "elogio": "ROAAAR! Lumi detectou um Tiranossauro Rex gigante e muito forte do Parque dos Fósseis!",
+                "elogio": "ROAAAR! Nobi detectou um Tiranossauro Rex gigante e muito forte do Parque dos Fósseis!",
                 "moedas": 2
             },
             {

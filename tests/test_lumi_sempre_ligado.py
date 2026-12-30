@@ -1,4 +1,4 @@
-"""O Lumi volta sozinho quando o celular liga de novo (ex.: depois que a bateria acabou)."""
+"""O Nobi volta sozinho quando o celular liga de novo (ex.: depois que a bateria acabou)."""
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -23,7 +23,7 @@ def test_servico_em_primeiro_plano_mantem_o_lumi_ligado():
     assert 'android:name="br.com.jarviskids.os.LumiServidorService"' in MANIFESTO
     assert "START_STICKY" in servico and "EmbeddedPythonServer.ensureStarted" in servico
     assert "startForeground" in servico
-    # a tela do Lumi também passa pelo serviço (assim ele continua ligado quando a tela fecha)
+    # a tela do Nobi também passa pelo serviço (assim ele continua ligado quando a tela fecha)
     assert "LumiServidorService.iniciar" in (JAVA / "MainActivity.java").read_text(encoding="utf-8")
 
 

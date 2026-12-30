@@ -2,7 +2,7 @@
 
 ## 1. Oferta Comercial (Freemium B2C SaaS)
 
-- **Entrada sem atrito:** o app da criança (**Lumi Kids**) é **100% gratuito**, funciona offline com **IA 100% local** (custo zero de API) e já inicia com **7 dias grátis do Pais PRO** sem pedir cartão de crédito.
+- **Entrada sem atrito:** o app da criança (**Nobi Kids**) é **100% gratuito**, funciona offline com **IA 100% local** (custo zero de API) e já inicia com **7 dias grátis do Pais PRO** sem pedir cartão de crédito.
 - **Após os 7 dias (se o pai não assinar):**
   - A criança **não perde** o app nem os jogos nem a IA local.
   - O painel dos pais fica no **Plano Grátis** (até **3 missões ativas** e **1 app sempre liberado**).
@@ -27,7 +27,7 @@ Grave sempre **a tela real do celular** (30 a 45 segundos, ritmo rápido, legend
 
 ### Vídeo 1 — O Gancho da Briga pelo YouTube
 - **Gancho (0–3s):** *"Como eu fiz meu filho pedir para ler um livrinho antes de assistir YouTube — sem gritar nenhuma vez."*
-- **Meio (4–25s):** Mostrar criando a missão no Painel dos Pais com a opção **"Travar tela até aprovar"**, a criança cumprindo no Lumi Kids, o pai clicando em **Aprovar** e o aviso de **+15 min de desenho** aparecendo.
+- **Meio (4–25s):** Mostrar criando a missão no Painel dos Pais com a opção **"Travar tela até aprovar"**, a criança cumprindo no Nobi Kids, o pai clicando em **Aprovar** e o aviso de **+15 min de desenho** aparecendo.
 - **CTA (26–35s):** *"O app da criança é 100% grátis e funciona até sem internet. Comenta **LUMI** que eu te mando o link do teste grátis."*
 
 ### Vídeo 2 — Modo Kiosk (Fim do "Mexeu nas Configurações")
@@ -42,7 +42,7 @@ Grave sempre **a tela real do celular** (30 a 45 segundos, ritmo rápido, legend
 
 ### Vídeo 4 — Privacidade & IA 100% Offline no Celular
 - **Gancho (0–3s):** *"Eu não queria colocar meu filho de 4 anos conversando com internet aberta — então coloquei uma IA que roda 100% offline dentro do celular."*
-- **Meio (4–25s):** Colocar o celular no **Modo Avião** e conversar com o Lumi por voz mostrando ele respondendo em português com voz infantil segura.
+- **Meio (4–25s):** Colocar o celular no **Modo Avião** e conversar com o Nobi por voz mostrando ele respondendo em português com voz infantil segura.
 - **CTA (26–35s):** *"Sem anúncios, sem internet, sem risco. Comenta **LUMI**."*
 
 ### Vídeo 5 — Bastidores (História de Pai/Criador)
@@ -56,7 +56,7 @@ Grave sempre **a tela real do celular** (30 a 45 segundos, ritmo rápido, legend
 
 1. **Meta Semana 1–2:** publicar 10 vídeos curtos + recrutar **15–20 pais** para o Teste Fechado da Google Play (14 dias).
 2. **Meta Semana 3–4:** acompanhar:
-   - Quantos instalam o `Lumi Kids` + `Lumi Pais`.
+   - Quantos instalam o `Nobi Kids` + `Nobi Pais`.
    - Quantos criam pelo menos 2 missões nos primeiros 3 dias (sinal de ativação real).
    - Quantos assinam no Dia 8 após o fim do trial de 7 dias (meta saudável: **5% a 10%** de conversão).
 3. **Regra de ouro:** só investir em tráfego pago (Meta/TikTok Ads) depois que **os primeiros 10 pais orgânicos** pagarem pela assinatura.

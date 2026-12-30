@@ -1,8 +1,8 @@
 """
 Sincronização LAN (Descoberta Automática UDP sem decorar IP) e Feed de Eventos/Notificações
 para o ecossistema de 2 apps:
-  - App da Criança (Lumi Kids — celular/tablet/PC)
-  - App dos Pais (Lumi Pais — celular Android dos pais + controlador PC)
+  - App da Criança (Nobi Kids — celular/tablet/PC)
+  - App dos Pais (Nobi Pais — celular Android dos pais + controlador PC)
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def ler_versao_sistema() -> str:
 
 
 class EventosPaisManager:
-    """Persiste e entrega eventos em tempo real para o app Lumi Pais (Android e PC)."""
+    """Persiste e entrega eventos em tempo real para o app Nobi Pais (Android e PC)."""
 
     def __init__(self, database=db):
         self.db = database
@@ -70,7 +70,7 @@ class EventosPaisManager:
         dados: Optional[Dict[str, Any]] = None,
     ) -> int:
         t = (tipo or "INFO").strip().upper()[:40]
-        tit = (titulo or "Aviso de Lumi").strip()[:120]
+        tit = (titulo or "Aviso de Nobi").strip()[:120]
         msg = (mensagem or "").strip()[:300]
         aba = (aba_destino or "status").strip()[:32]
         dados_json = json.dumps(dados or {}, ensure_ascii=False)[:1000]
@@ -152,7 +152,7 @@ class EventosPaisManager:
 
 class LanDiscoveryResponder:
     """
-    Responde a descobertas UDP na rede Wi-Fi local (porta 41234) para que o app Lumi Pais
+    Responde a descobertas UDP na rede Wi-Fi local (porta 41234) para que o app Nobi Pais
     (no celular dos pais ou no PC) encontre o dispositivo da criança automaticamente sem decorar IP.
     """
 

@@ -1,5 +1,5 @@
 """
-Gerador da Fábrica Desktop / PC / Netbook — JARVIS Kids OS.
+Gerador da Fábrica Desktop / PC / Netbook — Nobi Kids OS.
 Extrai automaticamente os jogos reais de templates/hud_jarvis.html e as abas de templates/painel_pais.html
 e gera prompts prontos para uma NOVA CONVERSA SEPARADA no Google Stitch (Desktop 1280x800),
 preservando exatamente o robozinho JARVIS atual e o visual futurista neon espacial.
@@ -78,7 +78,7 @@ def main() -> None:
     for idx, j in enumerate(jogos, len(telas_core) + 1):
         prompts.append(f"### Tela PC {idx:02d} — {j['icone']} {j['nome']} (`{j['id']}`)")
         prompts.append("```text")
-        prompts.append(f"Mantendo exatamente o Design System Desktop (1280x800) do JARVIS Kids OS, crie a tela/modal do jogo '{j['nome']}'.")
+        prompts.append(f"Mantendo exatamente o Design System Desktop (1280x800) do Nobi Kids OS, crie a tela/modal do jogo '{j['nome']}'.")
         prompts.append(f"Descrição funcional: {j['desc']}.")
         prompts.append("Topo do modal com botão '⬅ Voltar' à esquerda, título com ícone no centro e placar de moedas/estrelas à direita.")
         prompts.append("Aproveite a largura widescreen (ex: área interativa/canvas à esquerda ou centro e botões grandes/painel de controles à direita ou embaixo, com suporte a mouse, teclado e toque). Zero sobreposição.")

@@ -1,6 +1,6 @@
-# Checklist para publicar o Lumi na Google Play sem reprovação
+# Checklist para publicar o Nobi na Google Play sem reprovação
 
-São 14 motivos comuns de reprovação ou de conta encerrada. Para cada um: o que já está resolvido no Lumi e o que só você pode fazer no Play Console.
+São 14 motivos comuns de reprovação ou de conta encerrada. Para cada um: o que já está resolvido no Nobi e o que só você pode fazer no Play Console.
 
 Legenda: ✅ resolvido no código · 👤 você faz no Play Console · ⚠️ risco que continua
 
@@ -23,7 +23,7 @@ Se alguém sair do teste (ou desinstalar e sair da lista), o número pode cair a
 
 ### 4. Testadores não abriram 👤
 A Google pergunta e verifica se o app foi **usado de verdade**. Peça para cada testador:
-- abrir o Lumi Kids **várias vezes** nos 14 dias (ler uma história, jogar, abrir o painel);
+- abrir o Nobi Kids **várias vezes** nos 14 dias (ler uma história, jogar, abrir o painel);
 - mandar pelo menos um comentário (o formulário pergunta como foi o teste).
 Guarde as respostas: no pedido de acesso à Produção a Google pergunta o que você aprendeu e mudou no teste.
 
@@ -32,21 +32,21 @@ Guarde as respostas: no pedido de acesso à Produção a Google pergunta o que v
 ## Revisão do app
 
 ### 5. Login com código no e-mail ✅ 👤
-O Lumi **não tem login, conta nem código por e-mail**. Em *Conteúdo do app → Acesso ao app*, marque que **há partes restritas** e escreva:
+O Nobi **não tem login, conta nem código por e-mail**. Em *Conteúdo do app → Acesso ao app*, marque que **há partes restritas** e escreva:
 
-> **Lumi Kids:** abra o app, siga a tela de boas-vindas (nome, idade, idioma). O Painel dos Pais fica no ícone de cadeado e usa o PIN **1234** (padrão de fábrica, a família troca depois).
-> **Lumi Pais:** é o controle remoto do Lumi Kids. Para testar imediatamente sem um segundo celular, toque em **"🧪 Ver Painel de Demonstração"** na tela inicial. Para controle real, instale o Lumi Kids em outro celular na mesma rede Wi-Fi, toque em "Buscar Aparelhos no Wi-Fi" e use o PIN **1234**.
+> **Nobi Kids:** abra o app, siga a tela de boas-vindas (nome, idade, idioma). O Painel dos Pais fica no ícone de cadeado e usa o PIN **1234** (padrão de fábrica, a família troca depois).
+> **Nobi Pais:** é o controle remoto do Nobi Kids. Para testar imediatamente sem um segundo celular, toque em **"🧪 Ver Painel de Demonstração"** na tela inicial. Para controle real, instale o Nobi Kids em outro celular na mesma rede Wi-Fi, toque em "Buscar Aparelhos no Wi-Fi" e use o PIN **1234**.
 
-✅ O **Lumi Pais** agora já traz **Modo Demonstração interativo offline** e **Política de Privacidade offline** direto na tela inicial — funciona na revisão da Google Play mesmo sem um segundo celular na rede.
+✅ O **Nobi Pais** agora já traz **Modo Demonstração interativo offline** e **Política de Privacidade offline** direto na tela inicial — funciona na revisão da Google Play mesmo sem um segundo celular na rede.
 
 ### 6. Fecha no celular barato 👤 ⚠️
-- O Lumi Kids roda em **Android 7 ou mais novo** (minSdk 24) e só em celulares **64 bits** (arm64). Celulares 32 bits (Android Go) nem conseguem instalar. Isso não é reprovação, só menos celulares.
+- O Nobi Kids roda em **Android 7 ou mais novo** (minSdk 24) e só em celulares **64 bits** (arm64). Celulares 32 bits (Android Go) nem conseguem instalar. Isso não é reprovação, só menos celulares.
 - No teste fechado, abra **Teste e lançamento → Relatório de pré-lançamento**: a Google roda o app em vários celulares de verdade e mostra travamentos. Corrija tudo que aparecer lá antes de pedir Produção.
-- Teste você mesmo em um celular simples com 2–3 GB de RAM (o Lumi Kids é grande: ~60 MB).
+- Teste você mesmo em um celular simples com 2–3 GB de RAM (o Nobi Kids é grande: ~60 MB).
 
 ### 7. Sem link para apagar conta ✅ 👤
-O Lumi **não tem conta**. No Play Console (*Segurança dos dados → Exclusão de dados*), responda que o app **não permite criar conta**.
-Mesmo assim, o Lumi já tem:
+O Nobi **não tem conta**. No Play Console (*Segurança dos dados → Exclusão de dados*), responda que o app **não permite criar conta**.
+Mesmo assim, o Nobi já tem:
 - botão **Painel dos Pais → 🔒 Privacidade e seus dados → Apagar todos os dados** (pede para digitar APAGAR);
 - seção "Como apagar os dados" nas duas políticas de privacidade.
 
@@ -54,16 +54,16 @@ Mesmo assim, o Lumi já tem:
 Os dois apps **não pedem** permissão de fotos (`READ_MEDIA_IMAGES`/`READ_EXTERNAL_STORAGE`). A foto do prêmio na loja usa o **seletor de arquivos do próprio Android** (o mesmo das fotos), que não precisa de permissão.
 
 ### 9. Site empacotado ⚠️
-A Google reprova apps que são só um site dentro de uma "janela" (WebView) sem nada de app de verdade. O Lumi Kids tem funções nativas reais (modo quiosque, bloqueio de apps, cronômetro do desenho, mini reprodutor, notificações, servidor local sem internet). O Lumi Pais tem notificações, compras da Google Play e busca do aparelho na rede.
+A Google reprova apps que são só um site dentro de uma "janela" (WebView) sem nada de app de verdade. O Nobi Kids tem funções nativas reais (modo quiosque, bloqueio de apps, cronômetro do desenho, mini reprodutor, notificações, servidor local sem internet). O Nobi Pais tem notificações, compras da Google Play e busca do aparelho na rede.
 Na descrição da loja e na *Declaração de acessibilidade/permissões*, **deixe claro o que é nativo** (controle de apps, quiosque, alertas). Evite frases como "acesse nosso site".
 
 ### 10. Dados para IA escondidos ✅ 👤
-- A conversa com IA na internet (Gemini, OpenAI, Groq, OpenCode) **só funciona depois que os pais aceitam um aviso** dizendo que as perguntas saem do aparelho. Sem aceitar, o Lumi usa a IA do próprio aparelho.
+- A conversa com IA na internet (Gemini, OpenAI, Groq, OpenCode) **só funciona depois que os pais aceitam um aviso** dizendo que as perguntas saem do aparelho. Sem aceitar, o Nobi usa a IA do próprio aparelho.
 - O **nome da criança não é enviado** para a IA na internet.
 - Tudo isso está na política de privacidade (tabela "Recursos que usam serviços externos").
-- 👤 Em *Segurança dos dados*, declare para o **Lumi Kids**:
+- 👤 Em *Segurança dos dados*, declare para o **Nobi Kids**:
   - **Mensagens no app / Outro conteúdo gerado pelo usuário**: coletado, compartilhado com terceiros (provedor de IA escolhido pelos pais), opcional, não é vendido.
-  - **Áudio (voz)**: processado pelo reconhecimento de fala do Android; não é guardado pelo Lumi.
+  - **Áudio (voz)**: processado pelo reconhecimento de fala do Android; não é guardado pelo Nobi.
   - **Localização aproximada**: não (a cidade é digitada pelos pais e vai só para o Open-Meteo para o clima — declare como "Informações do app" se a Google perguntar).
   - Criptografia em trânsito: sim. Pedido de exclusão: sim (botão no app).
 - 👤 Em *Conteúdo do app → Apps com IA generativa*: marque que o app usa IA generativa e que há **botão de denúncia** (Painel dos Pais → respostas da IA → Denunciar).
@@ -71,8 +71,8 @@ Na descrição da loja e na *Declaração de acessibilidade/permissões*, **deix
 ### 11. Link da política errado ✅ 👤
 - Dentro do app: **Painel dos Pais → 🔒 Privacidade e seus dados → Política de privacidade** (funciona sem internet).
 - Links públicos para colar no Play Console (*Conteúdo do app → Política de privacidade*):
-  - Lumi Kids: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md`
-  - Lumi Pais: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md`
+  - Nobi Kids: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-kids.md`
+  - Nobi Pais: `https://github.com/zetra-mini/lumi-privacidade/blob/main/lumi-pais.md`
 - 👤 Opcional (link mais bonito): no GitHub, repositório **lumi-privacidade → Settings → Pages → Deploy from a branch → main / (root) → Save**. Depois de uns minutos os links viram `https://zetra-mini.github.io/lumi-privacidade/lumi-kids` e `.../lumi-pais`. **Só troque no Play Console depois de abrir esses links e ver a página.**
 - Cada app tem **a sua** política (não use a do Kids no Pais).
 
@@ -90,5 +90,5 @@ Use **telas reais do app** (as de `docs/screenshots/` servem de base) com frases
 É a consequência de repetir os erros acima ou de tentar burlar a revisão. Para não perder a conta:
 - **Uma conta só**, com seus dados reais e verificados (documento e endereço).
 - Nunca envie de novo um app reprovado sem corrigir o motivo; responda à Google pelo formulário de apelação quando discordar.
-- O Lumi Kids é para crianças: inscreva no programa **Famílias** (*Público-alvo e conteúdo*: idade 3–5 e 6–8 anos), sem anúncios e sem SDKs fora da lista aprovada.
-- **Permissões especiais do Lumi Kids** precisam de declaração com vídeo: *Serviço de acessibilidade* (controle parental), *Acesso ao uso de apps*, *Sobrepor a outros apps* e *Administrador do dispositivo*. Grave um vídeo curto mostrando os pais ativando cada uma e o motivo (a política de privacidade já explica). ⚠️ O uso de Acessibilidade fora de apps de acessibilidade é o ponto mais sensível da revisão: explique que é **controle parental com consentimento dos pais**.
+- O Nobi Kids é para crianças: inscreva no programa **Famílias** (*Público-alvo e conteúdo*: idade 3–5 e 6–8 anos), sem anúncios e sem SDKs fora da lista aprovada.
+- **Permissões especiais do Nobi Kids** precisam de declaração com vídeo: *Serviço de acessibilidade* (controle parental), *Acesso ao uso de apps*, *Sobrepor a outros apps* e *Administrador do dispositivo*. Grave um vídeo curto mostrando os pais ativando cada uma e o motivo (a política de privacidade já explica). ⚠️ O uso de Acessibilidade fora de apps de acessibilidade é o ponto mais sensível da revisão: explique que é **controle parental com consentimento dos pais**.

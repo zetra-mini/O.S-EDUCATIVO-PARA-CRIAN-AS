@@ -1,5 +1,5 @@
 """
-Registro das falhas que o Lumi ignora para não travar (os antigos `except Exception: pass`).
+Registro das falhas que o Nobi ignora para não travar (os antigos `except Exception: pass`).
 
 Antes essas falhas sumiam sem rastro; agora vão para o histórico do Painel dos Pais
 (aba Problemas e registros) com o lugar exato e o erro, no máximo uma vez a cada 30 min

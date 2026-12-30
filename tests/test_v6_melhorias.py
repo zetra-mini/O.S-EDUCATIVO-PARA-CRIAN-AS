@@ -1,4 +1,4 @@
-"""Testes abrangentes das entregas da versão 6.0.0 do JARVIS Kids OS."""
+"""Testes abrangentes das entregas da versão 6.0.0 do Nobi Kids OS."""
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from fontes_hud import texto_hud  # noqa: E402
 import json

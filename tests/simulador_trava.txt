@@ -1,4 +1,4 @@
-// Celular de mentira para testar a trava do Lumi Kids sem aparelho (usado por test_trava_simulada.py).
+// Celular de mentira para testar a trava do Nobi Kids sem aparelho (usado por test_trava_simulada.py).
 // Os serviços LumiKioskAccessibilityService e AppLockMonitorService são compilados como estão no app;
 // o que é do Android (e o resto do app) vem daqui. Cada arquivo começa numa linha "//== caminho".
 
@@ -363,7 +363,7 @@ public class MainActivity {
     private static boolean pausaSemRetorno; // versões antigas: a pausa ficava até "Reativar"
     public static boolean isEmPrimeiroPlano() { return emPrimeiroPlano; }
     static int idDaTarefa() { return 7; }
-    /** onUserLeaveHint: a criança saiu do Lumi (início, minimizar, um aviso...). */
+    /** onUserLeaveHint: a criança saiu do Nobi (início, minimizar, um aviso...). */
     public static void usuarioSaiu() {
         boolean restrito = !isKioskPausado() && !CinemaService.contando && !AppLockMonitorService.isLiberadoTemporariamente()
                 && !AppLockMonitorService.temSessaoLivreAtiva() && !PinLockActivity.visivel;
@@ -388,7 +388,7 @@ public class MainActivity {
         emPrimeiroPlano = true;
         AppLockMonitorService.resetarSeRetornouDeManutencao();
         sim.Mundo.tentar(TRAVA, "aoVoltarAoLumi");
-        CinemaService.contando = false; // voltar ao Lumi encerra o cronômetro do desenho
+        CinemaService.contando = false; // voltar ao Nobi encerra o cronômetro do desenho
     }
 }
 
@@ -413,7 +413,7 @@ public class CinemaService {
     public static String getModoAtual() { return MODO_CINEMA; }
     public static void anotarMotivoDaVolta(String p) { }
     public static void encerrarAppEmSegundoPlano(Context c, String p) { }
-    /** Como terminar() do app: para de contar, chama o Lumi e confere se a criança saiu do app. */
+    /** Como terminar() do app: para de contar, chama o Nobi e confere se a criança saiu do app. */
     public static void tempoAcabou() {
         contando = false;
         sim.Mundo.startActivity(new Intent((Context) null, MainActivity.class));
@@ -518,7 +518,7 @@ public class Mundo {
     public static long agora = 1_000_000L;
     public static boolean telaLigada = true;
     public static boolean celularBarraAbertura; // MIUI sem "abrir janelas em segundo plano"
-    public static boolean lumiTelaInicial;      // os pais escolheram o Lumi como tela inicial
+    public static boolean lumiTelaInicial;      // os pais escolheram o Nobi como tela inicial
     public static boolean androidSegura5s;      // depois do botão Início, o Android segura aberturas por 5 s
     private static long inicioApertadoEm = -100_000L;
     public static boolean acessoAoUso = true;
@@ -582,7 +582,7 @@ public class Mundo {
         PinLockActivity.visivel = PIN_TELA.equals(tela);
         if (pinSaiu) tentar("br.com.jarviskids.os.AppLockMonitorService", "pinSaiuDaTela"); // o onStop da tela
         telas.add(new String[]{pacote, tela, String.valueOf(agora)});
-        // O Android avisa a tela do Lumi que a criança saiu (menos pelo botão de apps abertos)
+        // O Android avisa a tela do Nobi que a criança saiu (menos pelo botão de apps abertos)
         if (eraLumi && !ehLumi && !APPS_ABERTOS_TELA.equals(tela)) MainActivity.usuarioSaiu();
         if (eraLumi && !ehLumi) MainActivity.sistemaEscondeu();
         if (!eraLumi && ehLumi) MainActivity.sistemaMostrou();
@@ -839,9 +839,9 @@ public class Cenarios {
                 paisDigitamOPin();
                 avancar(6000);
                 exigir(AJUSTES.equals(frente), "com o PIN certo as Configurações não ficaram abertas");
-                abrir(LUMI, LUMI_TELA, "android.widget.FrameLayout"); // botão voltar até o Lumi
+                abrir(LUMI, LUMI_TELA, "android.widget.FrameLayout"); // botão voltar até o Nobi
                 avancar(3000);
-                pedeOPin("depois de voltar para o Lumi");
+                pedeOPin("depois de voltar para o Nobi");
                 paisDigitamOPin();
                 avancar(6000);
                 botaoInicio();
@@ -908,22 +908,22 @@ public class Cenarios {
                 modoDoAudio = 1;
                 abrir("com.android.incallui", "com.android.incallui.InCallActivity");
                 avancar(10000);
-                exigir("com.android.incallui".equals(frente), "o Lumi passou por cima da ligação");
+                exigir("com.android.incallui".equals(frente), "o Nobi passou por cima da ligação");
                 break;
             case "minimizar_volta_para_o_lumi":
                 botaoInicio();
                 avancar(9500);
-                exigir(LUMI.equals(frente), "o botão de minimizar deixou a criança fora do Lumi");
+                exigir(LUMI.equals(frente), "o botão de minimizar deixou a criança fora do Nobi");
                 break;
             case "tempo_acaba_volta_para_o_lumi":
                 desenho();
                 CinemaService.tempoAcabou();
                 avancar(10000);
-                exigir(LUMI.equals(frente), "o tempo acabou e o celular não voltou para o Lumi");
+                exigir(LUMI.equals(frente), "o tempo acabou e o celular não voltou para o Nobi");
                 break;
             case "apps_abertos_a_partir_do_lumi":
                 // MIUI: a tela de apps abertos se apresenta com um nome genérico
-                abrir(LUMI, LUMI_TELA); // o serviço já viu o Lumi na tela
+                abrir(LUMI, LUMI_TELA); // o serviço já viu o Nobi na tela
                 avancar(500);
                 abrir(INICIO, APPS_ABERTOS_TELA, "android.widget.FrameLayout");
                 avancar(3000);
@@ -936,15 +936,15 @@ public class Cenarios {
                 exigir(PIN_TELA.equals(frenteTela), "não pediu o PIN");
                 paisDigitamOPin();
                 avancar(10000);
-                exigir(AJUSTES.equals(frente), "o Lumi fechou o que os pais abriram");
+                exigir(AJUSTES.equals(frente), "o Nobi fechou o que os pais abriram");
                 break;
             case "configuracoes_pela_barra_de_avisos":
                 abrir(AJUSTES, AJUSTES_TELA);
                 avancar(10000);
-                exigir(PIN_TELA.equals(frenteTela), "o Lumi passou por cima da tela do PIN");
+                exigir(PIN_TELA.equals(frenteTela), "o Nobi passou por cima da tela do PIN");
                 break;
             case "desenho_nao_e_cortado":
-                tentar("br.com.jarviskids.os.VoltaAoLumi", "abriuDeProposito"); // o Lumi abriu o vídeo
+                tentar("br.com.jarviskids.os.VoltaAoLumi", "abriuDeProposito"); // o Nobi abriu o vídeo
                 CinemaService.contando = true;
                 CinemaService.pacote = KIDS;
                 abrir(KIDS, KIDS_TELA);

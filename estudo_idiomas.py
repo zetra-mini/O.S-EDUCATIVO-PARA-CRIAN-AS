@@ -1,5 +1,5 @@
 """
-Módulo de Estudo Lúdico de Idiomas (Inglês e Espanhol) — Lumi Kids
+Módulo de Estudo Lúdico de Idiomas (Inglês e Espanhol) — Nobi Kids
 Projetado especialmente para Superestrela (~4 anos).
 Foco pedagógico:
 1. Imersão visual e sonora com cards táteis e grandes.
@@ -960,7 +960,7 @@ def listar_palavras(idioma: str = "en", categoria: Optional[str] = None) -> List
 
 def gerar_quiz(idioma: str = "en", categoria: Optional[str] = None) -> Dict:
     """
-    Sorteia uma pergunta interativa de Lumi no idioma especificado.
+    Sorteia uma pergunta interativa de Nobi no idioma especificado.
     Retorna a palavra correta e 2 distratores para a criança escolher.
     """
     idioma = "es" if idioma.lower() == "es" else "en"

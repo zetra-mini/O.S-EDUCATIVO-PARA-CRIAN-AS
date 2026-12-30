@@ -229,7 +229,7 @@ def test_rotas_dos_parentes_de_fora_de_casa():
 
 def test_parente_entra_pelo_link_e_manda_recado(fam_servidor):
     c = TestClient(rs.app)
-    h = dict(DE_FORA, **{"X-Lumi-Familia": "1"})
+    h = dict(DE_FORA, **{"X-Nobi-Familia": "1"})
     # de fábrica: nada abre, e o nome da criança não aparece para quem não entrou
     eu = rodar(c.get("/api/familia/p/eu", headers=DE_FORA)).json
     assert eu["liberado"] is False and "crianca" not in eu
@@ -250,11 +250,11 @@ def test_parente_entra_pelo_link_e_manda_recado(fam_servidor):
         cookie = dict(h, Cookie=f"lumi_parente={token}")
         assert rodar(c.post("/api/familia/p/recado?tipo=texto", headers=cookie, body={"texto": "Oi!"})).json["ok"]
         # sem o cabeçalho da página (outro site tentando mandar em nome dela): recusado
-        sem = {k: v for k, v in cookie.items() if k not in ("X-Lumi-Familia", "Content-Length", "Content-Type")}
+        sem = {k: v for k, v in cookie.items() if k not in ("X-Nobi-Familia", "Content-Length", "Content-Type")}
         assert rodar(c.post("/api/familia/p/recado?tipo=texto", headers=sem, body={"texto": "x"})).status_code == 403
         # sem o acesso: recusado
         estranho = TestClient(rs.app)
-        assert rodar(estranho.post("/api/familia/p/recado?tipo=texto", headers=dict(DE_FORA, **{"X-Lumi-Familia": "1"}),
+        assert rodar(estranho.post("/api/familia/p/recado?tipo=texto", headers=dict(DE_FORA, **{"X-Nobi-Familia": "1"}),
                                    body={"texto": "x"})).status_code == 401
         conversa = rodar(c.get("/api/familia/p/conversa", headers=cookie)).json["recados"]
         assert conversa[-1]["texto"] == "Oi!"
@@ -299,7 +299,7 @@ def test_rele_so_salva_a_chave_que_a_cloudflare_aceitou(fam):
     assert fam.configurar_rele(f"{ID_RELE}")["ok"] is False                       # faltou o segredo
     assert fam.configurar_rele(f"{'c' * 32} {SEGREDO_RELE}")["ok"] is False      # ID de outra chave
     assert fam.rele_status()["ligado"] is False
-    # colou também o ID da conta (32 letras): o Lumi testa e guarda o ID que funcionou
+    # colou também o ID da conta (32 letras): o Nobi testa e guarda o ID que funcionou
     assert fam.configurar_rele(f"conta {'d' * 32}\nchave {ID_RELE}\n{SEGREDO_RELE}")["ok"]
     st = fam.rele_status()
     assert st["ligado"] and st["fim_id"] == ID_RELE[-4:] and st["testado_em"]

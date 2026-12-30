@@ -1,4 +1,4 @@
-/* Site oficial do Lumi: downloads + compra com PIX + entrega do código Pais PRO na tela. */
+/* Site oficial do Nobi: downloads + compra com PIX + entrega do código Pais PRO na tela. */
 (function () {
   'use strict';
 
@@ -40,7 +40,7 @@
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
       window.fbq('init', cfg.meta_pixel_id);
       window.fbq('track', 'PageView');
-      window.fbq('track', 'ViewContent', { content_name: 'Lumi Kids Landing' });
+      window.fbq('track', 'ViewContent', { content_name: 'Nobi Kids Landing' });
     }
     if (cfg.ga4_measurement_id && !window.gtag) {
       const s = document.createElement('script');
@@ -60,7 +60,7 @@
   function dispararEventoAds(evento, plano) {
     const val = VALORES[plano] || 0;
     try {
-      if (typeof window.fbq === 'function') window.fbq('track', evento, { value: val, currency: 'BRL', content_name: plano || 'Lumi' });
+      if (typeof window.fbq === 'function') window.fbq('track', evento, { value: val, currency: 'BRL', content_name: plano || 'Nobi' });
       if (typeof window.gtag === 'function') {
         const gaEv = evento === 'InitiateCheckout' ? 'begin_checkout' : (evento === 'Purchase' ? 'purchase' : evento);
         window.gtag('event', gaEv, { value: val, currency: 'BRL', items: [{ item_id: plano || 'pro', item_name: NOMES[plano] || 'Pais PRO' }] });
@@ -131,7 +131,7 @@
     ev.preventDefault();
     const nome = ($('esc-nome') && $('esc-nome').value || '').trim();
     const qtd = ($('esc-qtd') && $('esc-qtd').value || '').trim();
-    const msg = 'Olá! Quero conhecer a licença institucional do Lumi Kids para minha escola.'
+    const msg = 'Olá! Quero conhecer a licença institucional do Nobi Kids para minha escola.'
       + (nome ? '\n🏫 Instituição: ' + nome : '')
       + (qtd ? '\n📱 Aparelhos/Alunos: ' + qtd : '');
     const fone = (CONFIG_SITE.WHATSAPP_ESCOLA || '5593991540851').replace(/\D/g, '');
@@ -275,8 +275,8 @@
     const deepUrl = 'lumipais://licenca?codigo=' + encodeURIComponent(codigo);
     $('btn-ativar-app').href = deepUrl;
     $('btn-salvar-wpp').href = 'https://wa.me/?text=' + encodeURIComponent(
-      'Meu código Lumi Pais PRO (guarde!):\n' + codigo +
-      '\n\nPara ativar: Lumi Kids → Painel dos Pais → Plano Pais PRO → colar o código → Ativar.');
+      'Meu código Nobi Pais PRO (guarde!):\n' + codigo +
+      '\n\nPara ativar: Nobi Kids → Painel dos Pais → Plano Pais PRO → colar o código → Ativar.');
     $('modal-compra').hidden = false;
     mostrarEtapa('etapa-licenca');
     try {

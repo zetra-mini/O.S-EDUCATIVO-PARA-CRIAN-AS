@@ -1,4 +1,4 @@
-"""Lumi responde "quero assistir / abre a Netflix / quero ver no YouTube" e o +15 dos pais libera na hora."""
+"""Nobi responde "quero assistir / abre a Netflix / quero ver no YouTube" e o +15 dos pais libera na hora."""
 import asyncio
 import os
 import random
@@ -18,12 +18,12 @@ PRODUTO = {"titulo": "+15 min de Desenhos", "custo_fichas": 20}
 
 class TestReconhecerPedido(unittest.TestCase):
     def test_pedidos_reconhecidos(self):
-        for frase in ("Lumi quero assistir", "quero abrir a Netflix", "quero assistir no YouTube",
-                      "posso ver desenho?", "abre o iutubi", "Lumi, coloca um filminho", "quero ver netflix"):
+        for frase in ("Nobi quero assistir", "quero abrir a Netflix", "quero assistir no YouTube",
+                      "posso ver desenho?", "abre o iutubi", "Nobi, coloca um filminho", "quero ver netflix"):
             self.assertTrue(pd.eh_pedido_desenho(frase), frase)
 
     def test_nao_confunde_com_pintura_ou_perguntas(self):
-        for frase in ("quero desenhar", "vamos pintar", "qual é a capital do Brasil", "quero fazer um desenho na lousa", "oi Lumi"):
+        for frase in ("quero desenhar", "vamos pintar", "qual é a capital do Brasil", "quero fazer um desenho na lousa", "oi Nobi"):
             self.assertFalse(pd.eh_pedido_desenho(frase), frase)
 
     def test_servico(self):
@@ -134,7 +134,7 @@ class TestMaisQuinzeDosPais(unittest.TestCase):
         self.rs._ULTIMO_AVISO_PEDIDO_DESENHO["ts"] = 0
         c = TestClient(self.rs.app)
         antes = self.rs.eventos_mgr.ultimo_id()
-        r = asyncio.run(c.post("/api/comando/interpretar", body={"texto": "Lumi, quero abrir a Netflix"})).json
+        r = asyncio.run(c.post("/api/comando/interpretar", body={"texto": "Nobi, quero abrir a Netflix"})).json
         self.assertEqual(r["intencao"], "cinema_bloqueado")
         self.assertEqual(r["dados"]["servico"], "netflix")
         self.assertTrue(r["dados"]["pais_avisados"])

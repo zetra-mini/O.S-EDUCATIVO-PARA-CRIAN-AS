@@ -1,13 +1,13 @@
 """
 Acesso de fora de casa pelo túnel da Cloudflare (config_nuvem.py).
 
-O aparelho do Lumi faz só uma conexão de SAÍDA até a Cloudflare: nenhuma porta aberta no roteador,
+O aparelho do Nobi faz só uma conexão de SAÍDA até a Cloudflare: nenhuma porta aberta no roteador,
 nenhum IP exposto. Quem acessa de fora passa pela Cloudflare, que entrega o HTTPS com certificado.
 
 Dois modos:
 1. LINK GRÁTIS (trycloudflare.com): um clique, sem conta. O endereço muda a cada vez.
 2. DOMÍNIO PRÓPRIO: os pais digitam o endereço (ex.: lumi.meusite.com.br) e colam um token da API da
-   Cloudflare. O Lumi faz o resto sozinho: acha (ou adiciona) o domínio na conta, cria o túnel, aponta o
+   Cloudflare. O Nobi faz o resto sozinho: acha (ou adiciona) o domínio na conta, cria o túnel, aponta o
    endereço para ele (o registro DNS é criado aqui, ninguém digita CNAME), liga e testa se abriu de verdade.
    O certificado SSL é o da própria Cloudflare, automático e renovado por ela.
 
@@ -47,7 +47,7 @@ CF_API = "https://api.cloudflare.com/client/v4"
 QUICK_API = "https://api.trycloudflare.com"
 REGIOES_BORDA = ("region1.v2.argotunnel.com", "region2.v2.argotunnel.com")
 
-# Código deste aparelho: o teste do endereço só passa se a resposta vier DESTE Lumi (não de outro site).
+# Código deste aparelho: o teste do endereço só passa se a resposta vier DESTE Nobi (não de outro site).
 ECO = secrets.token_hex(12)
 
 # Diretório padrão de credenciais do cloudflared (modo antigo, com `cloudflared tunnel login`)
@@ -87,7 +87,7 @@ def get_local_ip() -> str:
 
 
 def normalizar_endereco(texto: str) -> Optional[str]:
-    """'https://Lumi.MeuSite.com.br/admin' -> 'lumi.meusite.com.br'. None se não for um endereço válido."""
+    """'https://Nobi.MeuSite.com.br/admin' -> 'lumi.meusite.com.br'. None se não for um endereço válido."""
     t = str(texto or "").strip().lower()
     t = re.sub(r"^[a-z]+://", "", t).split("/")[0].split("?")[0].split("#")[0].split(":")[0].strip(".")
     if not t:
@@ -267,7 +267,7 @@ class CloudflareTunnelManager:
 
     # ------------------------------------------------------------- cloudflared
     def verificar_cloudflared_instalado(self) -> Dict[str, Any]:
-        """Acha o cloudflared: o do APK (LUMI_CLOUDFLARED), o do sistema ou um ao lado do Lumi."""
+        """Acha o cloudflared: o do APK (LUMI_CLOUDFLARED), o do sistema ou um ao lado do Nobi."""
         if self._verif_cache and time.time() - self._verif_cache[0] < 120:
             return dict(self._verif_cache[1])
         r = self._verificar_cloudflared()
@@ -289,7 +289,7 @@ class CloudflareTunnelManager:
         if no_celular():
             return {"instalado": False, "caminho": None,
                     "instrucoes": "Esta versão do app não trouxe o programa do túnel para este celular. "
-                                  "Atualize o Lumi Kids (as versões novas para celular de 64 bits já trazem)."}
+                                  "Atualize o Nobi Kids (as versões novas para celular de 64 bits já trazem)."}
         if platform.system() == "Windows":
             return {"instalado": False, "caminho": None,
                     "comando_instalacao": "winget install --id Cloudflare.cloudflared",
@@ -441,7 +441,7 @@ class CloudflareTunnelManager:
                     "sucesso": False, "ativo": False, "indisponivel": True, "no_celular": no_celular(),
                     "erro": (
                         "No celular da criança o link de fora de casa ainda não funciona nesta versão do app. "
-                        "Use o app Lumi Pais no mesmo Wi-Fi da casa (Painel > Acesso de outro aparelho > Em casa)."
+                        "Use o app Nobi Pais no mesmo Wi-Fi da casa (Painel > Acesso de outro aparelho > Em casa)."
                         if no_celular() else
                         "Para o link de fora de casa, instale o cloudflared neste computador: "
                         + verif.get("comando_instalacao", "")
@@ -453,7 +453,7 @@ class CloudflareTunnelManager:
             if args is None:
                 return {"sucesso": False, "ativo": False, "erro": "Sem internet: não achei a Cloudflare. Confira o Wi-Fi."}
             if no_celular():
-                # O pedido do link passa pelo próprio Lumi (o cloudflared não acha o DNS no Android)
+                # O pedido do link passa pelo próprio Nobi (o cloudflared não acha o DNS no Android)
                 args += ["--quick-service", f"http://127.0.0.1:{int(porta_local)}/interno/cloudflared"]
             args += ["--url", f"http://127.0.0.1:{int(porta_local)}"]
             try:
@@ -569,7 +569,7 @@ class CloudflareTunnelManager:
             if not ja_certo:
                 cf.req("POST", f"/zones/{zona['id']}/dns_records", {
                     "type": "CNAME", "name": host, "content": destino, "proxied": True, "ttl": 1,
-                    "comment": "Lumi Kids: tunel de fora de casa"})
+                    "comment": "Nobi Kids: tunel de fora de casa"})
         except ErroCloudflare as e:
             if e.status == 0:
                 erro = "Sem conexão com a Cloudflare. Confira a internet do aparelho e tente de novo."
@@ -689,7 +689,7 @@ class CloudflareTunnelManager:
 
 
 def repassar_pedido_link_gratis(corpo: bytes, user_agent: str) -> tuple:
-    """Ponte do celular: o cloudflared pede o link grátis ao Lumi, que repassa à Cloudflare."""
+    """Ponte do celular: o cloudflared pede o link grátis ao Nobi, que repassa à Cloudflare."""
     req = urllib.request.Request(QUICK_API + "/tunnel", data=corpo or b"", method="POST",
                                  headers={"Content-Type": "application/json",
                                           "User-Agent": (user_agent or "cloudflared")[:80]})

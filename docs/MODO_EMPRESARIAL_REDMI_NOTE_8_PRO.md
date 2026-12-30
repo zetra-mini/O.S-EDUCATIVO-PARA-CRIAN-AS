@@ -1,4 +1,4 @@
-# 📱 JARVIS Kids OS — Modo Empresarial (Kiosk) no Redmi Note 8 Pro
+# 📱 Nobi Kids OS — Modo Empresarial (Kiosk) no Redmi Note 8 Pro
 
 Este guia explica como transformar o seu **Xiaomi Redmi Note 8 Pro (MIUI / Android)** em uma estação infantil dedicada com **Android Enterprise (Device Owner / Lock Task Mode)**, bloqueando saída para outros aplicativos, notificações, barra de status e botões do sistema.
 
@@ -39,8 +39,8 @@ O **Device Owner** é o modo corporativo oficial do Android que permite travar a
    - Ative **Instalar via USB**.
    - Ative **Depuração USB (Configurações de segurança)** *(exclusivo da MIUI; sem isso o comando `dpm` dá erro de permissão!)*.
 3. Vá em **Configurações → Contas e sincronização** e **Contas Mi / Google** e remova **temporariamente** todas as contas (Google, Xiaomi/Mi Account, WhatsApp/Work Profile). *O Android exige 0 contas cadastradas para promover um app a Device Owner; após concluir, você pode adicionar as contas de volta se desejar.*
-4. Conceda manualmente ao app **JARVIS Kids OS** em *Configurações → Apps → Permissões*: **Câmera**, **Microfone** e **Iniciar em segundo plano / Início automático**.
-5. Em *Economia de bateria* da MIUI para o app JARVIS Kids OS (e para o Termux, se usar local), marque **Sem restrições**.
+4. Conceda manualmente ao app **Nobi Kids OS** em *Configurações → Apps → Permissões*: **Câmera**, **Microfone** e **Iniciar em segundo plano / Início automático**.
+5. Em *Economia de bateria* da MIUI para o app Nobi Kids OS (e para o Termux, se usar local), marque **Sem restrições**.
 
 ### Passo 3.2 — Promover o app a Device Owner via computador (ADB)
 Conecte o Redmi Note 8 Pro ao computador via cabo USB, aceite a janela *"Permitir depuração USB"* na tela do celular e execute no terminal:
@@ -53,7 +53,7 @@ Se tudo estiver correto, o terminal exibirá:
 > `Success: Device owner set to package br.com.lumikids.kids`
 
 ### Passo 3.3 — Definir como Launcher (Tela Inicial)
-Ao pressionar o botão **Home**, selecione **JARVIS Kids OS** → **Sempre**. Sempre que o celular reiniciar (`BootReceiver`), ele voltará direto para o JARVIS travado em **Lock Task Mode**.
+Ao pressionar o botão **Home**, selecione **Nobi Kids OS** → **Sempre**. Sempre que o celular reiniciar (`BootReceiver`), ele voltará direto para o JARVIS travado em **Lock Task Mode**.
 
 ---
 
@@ -70,7 +70,7 @@ Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem d
    ```bash
    ~/iniciar_jarvis.sh
    ```
-4. No app **JARVIS Kids OS**, escolha **"📱 1. Este Celular Autônomo (Termux Local — 127.0.0.1:8000)"**.
+4. No app **Nobi Kids OS**, escolha **"📱 1. Este Celular Autônomo (Termux Local — 127.0.0.1:8000)"**.
 
 ---
 
@@ -129,5 +129,5 @@ Salve o arquivo `.gguf` **fora do APK**, na pasta de dados do app no armazenamen
 4. **Regra de ouro para economia de RAM e bateria na MIUI:**
    - No Painel dos Pais → aba **🤖 Motores de IA**, escolha **📱 IA Local no Celular (`llama.cpp 127.0.0.1:8081`)** e toque em **Testar**.
    - Antes de abrir **YouTube Kids**, **Netflix** ou qualquer jogo instalado, o JARVIS chama automaticamente `/api/edge/pausar_llama` para liberar memória e volta a consultar o `llama-server` sob demanda quando a criança retorna (se o `llama-server` estiver parado, responde instantaneamente com o fallback lúdico sem travar a tela).
-   - Em *Configurações → Apps → JARVIS Kids OS → Economia de bateria*, marque **Sem restrições**.
+   - Em *Configurações → Apps → Nobi Kids OS → Economia de bateria*, marque **Sem restrições**.
 

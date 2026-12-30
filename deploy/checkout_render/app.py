@@ -1,7 +1,7 @@
-"""Lumi — site oficial + checkout PIX (Mercado Pago) com entrega automática da licença Pais PRO.
+"""Nobi — site oficial + checkout PIX (Mercado Pago) com entrega automática da licença Pais PRO.
 
 Roda na Render (render.yaml na raiz do repositório). Assina as licenças com o PRÓPRIO
-planos_assinatura.py do app, então o código LUMI2-... é exatamente o que o Lumi valida.
+planos_assinatura.py do app, então o código LUMI2-... é exatamente o que o Nobi valida.
 
 Variáveis de ambiente (painel da Render → Environment; NUNCA no repositório):
   MERCADO_PAGO_ACCESS_TOKEN  token de produção do Mercado Pago (obrigatório para vender)
@@ -40,9 +40,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 
 MP_API = "https://api.mercadopago.com"
 PLANOS = {
-    "mensal": {"titulo": "Lumi Pais PRO Mensal", "valor": 24.90, "dias": 35},
-    "anual": {"titulo": "Lumi Pais PRO Anual", "valor": 179.00, "dias": 370},
-    "vitalicio": {"titulo": "Lumi Pais PRO Vitalício", "valor": 299.90, "dias": 0},
+    "mensal": {"titulo": "Nobi Pais PRO Mensal", "valor": 24.90, "dias": 35},
+    "anual": {"titulo": "Nobi Pais PRO Anual", "valor": 179.00, "dias": 370},
+    "vitalicio": {"titulo": "Nobi Pais PRO Vitalício", "valor": 299.90, "dias": 0},
 }
 TOLERANCIA_VALOR = 0.05
 _RE_EMAIL = re.compile(r"^[\x21-\x7e]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$")
@@ -311,9 +311,9 @@ def criar(request):
     if limite_excedido(request, 30, "criar"):
         return _json({"ok": False, "erro": "Muitas tentativas. Espere um minuto."}, 429)
     if planos_assinatura.MODO_CODIGO_ABERTO_GRATUITO:
-        # O Lumi é gratuito: nunca cobrar por algo que já está liberado para todos
+        # O Nobi é gratuito: nunca cobrar por algo que já está liberado para todos
         return _json({"ok": False, "gratuito": True,
-                      "erro": "O Lumi agora é 100% gratuito. Não precisa pagar nada!"}, 410)
+                      "erro": "O Nobi agora é 100% gratuito. Não precisa pagar nada!"}, 410)
     dados = request.json or {}
     email = email_valido(dados.get("email"))
     plano = str(dados.get("plano") or "")
@@ -470,5 +470,5 @@ def webhook(request):
 
 if __name__ == "__main__":
     porta = int(os.environ.get("PORT", "10000"))
-    logger.info("Lumi checkout na porta %d", porta)
+    logger.info("Nobi checkout na porta %d", porta)
     app.run(host="0.0.0.0", port=porta)

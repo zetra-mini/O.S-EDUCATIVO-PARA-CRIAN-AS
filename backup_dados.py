@@ -103,11 +103,11 @@ def resumo(backup: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def validar(backup: Any) -> Optional[str]:
-    """Retorna a mensagem de erro, ou None se o arquivo é um backup do Lumi."""
+    """Retorna a mensagem de erro, ou None se o arquivo é um backup do Nobi."""
     if not isinstance(backup, dict) or backup.get("formato") != FORMATO:
-        return "Esse arquivo não é um backup do Lumi."
+        return "Esse arquivo não é um backup do Nobi."
     if int(backup.get("versao_formato") or 0) > VERSAO_FORMATO:
-        return "Esse backup foi feito por uma versão mais nova do Lumi. Atualize o app e tente de novo."
+        return "Esse backup foi feito por uma versão mais nova do Nobi. Atualize o app e tente de novo."
     if not isinstance(backup.get("tabelas"), dict):
         return "O backup está incompleto."
     return None

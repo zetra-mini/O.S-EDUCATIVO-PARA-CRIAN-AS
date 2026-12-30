@@ -99,7 +99,7 @@ final class ParentMonitorIOS: NSObject, ObservableObject, UNUserNotificationCent
             for ev in eventos {
                 let evId = (ev["id"] as? Int) ?? 0
                 if evId > maxId { maxId = evId }
-                let tit = (ev["titulo"] as? String) ?? "Alerta JARVIS Kids"
+                let tit = (ev["titulo"] as? String) ?? "Alerta Nobi Kids"
                 let msg = (ev["mensagem"] as? String) ?? ""
                 let aba = (ev["aba_destino"] as? String) ?? "status"
                 dispararNotificacao(id: "ev-\(evId)", titulo: tit, mensagem: msg, aba: aba)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JARVIS Pais — Controlador Desktop (Windows / Linux / macOS)
+Nobi Pais — Controlador Desktop (Windows / Linux / macOS)
 
 Aplicativo leve (100% Python padrao, zero dependencias externas) para os pais
 acompanharem o celular ou netbook da crianca a partir do PC:
@@ -272,7 +272,7 @@ def salvar_config(cfg: Dict[str, Any]) -> None:
 def notificar_desktop(titulo: str, mensagem: str) -> None:
     """Exibe notificacao nativa do sistema operacional sem dependencias extras."""
     sistema = platform.system().lower()
-    t_limpo = (titulo or "JARVIS Pais").replace('"', "'").replace("\n", " ")[:100]
+    t_limpo = (titulo or "Nobi Pais").replace('"', "'").replace("\n", " ")[:100]
     m_limpa = (mensagem or "").replace('"', "'").replace("\n", " ")[:240]
 
     try:
@@ -411,7 +411,7 @@ class MonitorEventosPC:
                         ev_id = int(ev.get("id", 0) or 0)
                         if ev_id > self._last_id:
                             self._last_id = ev_id
-                        notificar_desktop(ev.get("titulo", "JARVIS Kids"), ev.get("mensagem", ""))
+                        notificar_desktop(ev.get("titulo", "Nobi Kids"), ev.get("mensagem", ""))
                         self._on_evento(ev)
                     self._on_status(f"🔒 AES-256-GCM • {url_usada} • Checagem {time.strftime('%H:%M:%S')}")
             else:
@@ -428,14 +428,14 @@ class MonitorEventosPC:
 
 
 def executar_cli(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
-    print("=== JARVIS Pais — Controlador PC (Modo Terminal) ===")
+    print("=== Nobi Pais — Controlador PC (Modo Terminal) ===")
     url = normalizar_base_url(url_arg)
     if not url:
-        print("Procurando aparelhos JARVIS Kids no Wi-Fi (UDP 41234)...")
+        print("Procurando aparelhos Nobi Kids no Wi-Fi (UDP 41234)...")
         achados = descobrir_dispositivos_lan()
         if achados:
             for i, d in enumerate(achados, 1):
-                print(f"  [{i}] {d.get('nome_crianca', 'JARVIS Kids')} ({d.get('dispositivo')}) -> {d.get('url_lan')}")
+                print(f"  [{i}] {d.get('nome_crianca', 'Nobi Kids')} ({d.get('dispositivo')}) -> {d.get('url_lan')}")
             url = achados[0]["url_lan"]
         else:
             url = normalizar_base_url(input("Nenhum aparelho encontrado. Digite IP ou URL (ex: 192.168.1.45:8000): "))
@@ -481,7 +481,7 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
         cfg["pin"] = pin_arg.strip()
 
     root = tk.Tk()
-    root.title("JARVIS Pais — Controle Parental (PC)")
+    root.title("Nobi Pais — Controle Parental (PC)")
     root.geometry("620x560")
     root.configure(bg="#060d1f")
 
@@ -498,7 +498,7 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
 
     header = ttk.Frame(root)
     header.pack(fill="x", padx=14, pady=(12, 6))
-    ttk.Label(header, text="JARVIS Pais — Central do PC", style="Title.TLabel").pack(anchor="w")
+    ttk.Label(header, text="Nobi Pais — Central do PC", style="Title.TLabel").pack(anchor="w")
     status_var = tk.StringVar(value="Pronto para descobrir o aparelho da crianca no Wi-Fi.")
     ttk.Label(header, textvariable=status_var, style="Sub.TLabel").pack(anchor="w", pady=(2, 0))
 
@@ -535,14 +535,14 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
     def abrir_painel(aba: str = "") -> None:
         base = normalizar_base_url(url_var.get()) or normalizar_base_url(remota_var.get())
         if not base:
-            messagebox.showwarning("JARVIS Pais", "Busque um aparelho no Wi-Fi ou digite o IP/URL primeiro.")
+            messagebox.showwarning("Nobi Pais", "Busque um aparelho no Wi-Fi ou digite o IP/URL primeiro.")
             return
         salvar_config({"url": base, "url_remota": normalizar_base_url(remota_var.get()), "pin": pin_var.get().strip()})
         destino = f"{base}/pais" + (f"#tab={aba}" if aba else "")
         webbrowser.open(destino)
 
     def buscar_lan() -> None:
-        status_var.set("Procurando aparelhos JARVIS Kids no Wi-Fi (UDP 41234 + varredura LAN)...")
+        status_var.set("Procurando aparelhos Nobi Kids no Wi-Fi (UDP 41234 + varredura LAN)...")
         dev_list.delete(0, tk.END)
         try:
             btn_scan.config(text="⏳ Buscando...", state="disabled")
@@ -574,7 +574,7 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
                     return
                 for d in achados:
                     cripto = f" • 🔒 {d.get('criptografia')}" if d.get("criptografia") else ""
-                    label = f"{d.get('nome_crianca', 'JARVIS Kids')} ({d.get('dispositivo', 'app')} v{d.get('versao', '')}){cripto} — {d.get('url_lan')}"
+                    label = f"{d.get('nome_crianca', 'Nobi Kids')} ({d.get('dispositivo', 'app')} v{d.get('versao', '')}){cripto} — {d.get('url_lan')}"
                     dev_list.insert(tk.END, label)
                 dev_list.selection_set(0)
                 if not url_var.get().strip():
@@ -604,7 +604,7 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
     def ativar_monitor() -> None:
         base = normalizar_base_url(url_var.get())
         if not base:
-            messagebox.showwarning("JARVIS Pais", "Informe o IP/URL do aparelho da crianca antes de ativar o monitor.")
+            messagebox.showwarning("Nobi Pais", "Informe o IP/URL do aparelho da crianca antes de ativar o monitor.")
             return
         url_var.set(base)
         salvar_config({"url": base, "url_remota": normalizar_base_url(remota_var.get()), "pin": pin_var.get().strip()})
@@ -667,12 +667,12 @@ def executar_gui(url_arg: str, pin_arg: str, url_remota_arg: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="JARVIS Pais — Controle Parental pelo PC")
+    parser = argparse.ArgumentParser(description="Nobi Pais — Controle Parental pelo PC")
     parser.add_argument("--url", default="", help="IP ou URL do dispositivo da crianca (ex: 192.168.1.45:8000)")
     parser.add_argument("--remota", default="", help="URL Cloudflare HTTPS opcional para acesso 4G")
     parser.add_argument("--pin", default="", help="PIN dos pais")
     parser.add_argument("--no-gui", action="store_true", help="Executa no terminal sem janela grafica")
-    parser.add_argument("--scan", action="store_true", help="Apenas lista aparelhos JARVIS Kids no Wi-Fi e sai")
+    parser.add_argument("--scan", action="store_true", help="Apenas lista aparelhos Nobi Kids no Wi-Fi e sai")
     args = parser.parse_args()
 
     if args.scan:

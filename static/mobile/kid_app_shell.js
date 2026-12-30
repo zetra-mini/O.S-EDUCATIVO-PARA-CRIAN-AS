@@ -1,9 +1,9 @@
 /*
- * Lumi Kids — Casca de Aplicativo para Celular (criança de 4 anos)
+ * Nobi Kids — Casca de Aplicativo para Celular (criança de 4 anos)
  * ---------------------------------------------------------------------
  * Ativa apenas em celulares. Reaproveita todos os jogos do HUD (JOGOS_KATALOGO).
  *
- *   Início (estilo bichinho virtual): só Lumi grande, os 4 cuidados no topo
+ *   Início (estilo bichinho virtual): só Nobi grande, os 4 cuidados no topo
  *   (comer, banho, brincar, dormir) e embaixo: Jogos · FALAR · Loja.
  *   Jogos → 6 categorias → até 7 atividades → jogo em tela cheia.
  *
@@ -178,7 +178,7 @@
   ];
   const tocar = (f, ms, atraso) => setTimeout(() => chamar('playTone', f, ms), atraso || 0);
 
-  // Partículas sobre Lumi (raios, brilhos, espuma)
+  // Partículas sobre Nobi (raios, brilhos, espuma)
   function efeito(simbolos, classe, qtd, duracao) {
     const palco = document.getElementById('pou-room-stage');
     if (!palco) return;
@@ -200,7 +200,7 @@
     setTimeout(() => m.classList.remove('kid-carregando'), ms);
   }
 
-  // 🔋 Carregar: raios entram no peito de Lumi e a bateria enche
+  // 🔋 Carregar: raios entram no peito de Nobi e a bateria enche
   let ocupado = false;
   function carregarRobo() {
     if (ocupado) return; ocupado = true;
@@ -242,7 +242,7 @@
     }, 1900);
   }
 
-  // 🔋 Bateria de Lumi (topo) = bateria REAL do celular (lida em hud_voz_bateria.js,
+  // 🔋 Bateria de Nobi (topo) = bateria REAL do celular (lida em hud_voz_bateria.js,
   // fonte única: lerBateriaDoAparelho / evento 'lumi:bateria'). Sem bateria conhecida
   // (ex.: computador na tomada), cai na média dos 4 cuidados, como antes.
   let bateriaAtual = 100;
@@ -276,8 +276,8 @@
     const pct = document.getElementById('kid-bateria-pct');
     if (pct) pct.textContent = aparelho ? bateriaAtual + '%' : '';
     b.setAttribute('aria-label', aparelho
-      ? `Bateria do Lumi: ${bateriaAtual}%${carregando ? ', carregando' : ''}. Toque para cuidar de Lumi`
-      : 'Cuidar de Lumi');
+      ? `Bateria do Nobi: ${bateriaAtual}%${carregando ? ', carregando' : ''}. Toque para cuidar de Nobi`
+      : 'Cuidar de Nobi');
   }
   function atualizarBateria(pet) {
     const ids = ['alimentacao', 'higiene', 'diversao', 'energia'];
@@ -312,17 +312,17 @@
     if (!topo || !palco || document.getElementById('kid-care')) return;
 
     // Topo: 🪙 moedas (ou 💌 recados no mesmo canto, com a família ligada pelos pais: kid_familia.js) ·
-    // 🔋 bateria de Lumi · 📋 missões com selo de quantas faltam.
+    // 🔋 bateria de Nobi · 📋 missões com selo de quantas faltam.
     topo.classList.add('kid-topo');
-    topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar de Lumi', onclick: () => abrirCuidar() },
+    topo.appendChild(el('button', { type: 'button', id: 'kid-bateria', 'aria-label': 'Cuidar de Nobi', onclick: () => abrirCuidar() },
       '<span class="kid-bateria-corpo"><span id="kid-bateria-fill"></span><span id="kid-bateria-pct"></span></span><span class="kid-bateria-ponta"></span><span class="kid-bateria-raio">⚡</span>'));
     desenharBateria();
     topo.appendChild(el('button', { type: 'button', id: 'kid-stars-pill', 'aria-label': 'Missões',
       onclick: () => { bip(659); abrirModalCom('📋 Missões', '#7c3aed', 'abrirModalMissoesHeroi'); } },
       '<span class="kid-missoes-ic">📋</span><span id="kid-stars-val" class="kid-selo">0</span>'));
 
-    // Os 4 cuidados ficam numa segunda tela ("Cuidar de Lumi"): abre tocando na
-    // bateria ou arrastando o Início para o lado. O Início fica só com Lumi.
+    // Os 4 cuidados ficam numa segunda tela ("Cuidar de Nobi"): abre tocando na
+    // bateria ou arrastando o Início para o lado. O Início fica só com Nobi.
     montarPaginaCuidar();
     let ini = null;
     palco.addEventListener('touchstart', e => { const t = e.touches[0]; ini = { x: t.clientX, y: t.clientY }; }, { passive: true });
@@ -332,7 +332,7 @@
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) abrirCuidar();
     }, { passive: true });
 
-    // Balão de fala de Lumi (o HUD usa estes ids em mostrarFalaPou)
+    // Balão de fala de Nobi (o HUD usa estes ids em mostrarFalaPou)
     if (!document.getElementById('pou-floating-bubble')) {
       const balao = el('div', { id: 'pou-floating-bubble', style: 'display:none;' }, '<span id="pou-bubble-text"></span>');
       const mascote = document.getElementById('pou-mascot');
@@ -345,24 +345,24 @@
     const pagina = el('section', { id: 'kid-page-cuidar', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0ea5e9; --cat-dark:#0369a1;' },
       `<header class="kid-page-header">
          <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
-         <div class="kid-page-title"><span class="kid-cuidar-ic">${MASCOTE_EMOJI[mascoteAtual()] || '🤖'}</span><span>Cuidar de Lumi</span></div>
+         <div class="kid-page-title"><span class="kid-cuidar-ic">${MASCOTE_EMOJI[mascoteAtual()] || '🤖'}</span><span>Cuidar de Nobi</span></div>
          <span class="kid-page-spacer"></span>
        </header>
-       <div id="kid-care" role="group" aria-label="Cuidar de Lumi"></div>`);
+       <div id="kid-care" role="group" aria-label="Cuidar de Nobi"></div>`);
     const grade = pagina.querySelector('#kid-care');
     CUIDADOS.forEach(c => {
       grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': c.nome,
         onclick: () => {
           bip(700);
-          // volta ao Início para a criança ver Lumi reagir
+          // volta ao Início para a criança ver Nobi reagir
           history.back();
           setTimeout(() => c.acao(), 380);
         } },
         `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${rotuloCuidado(c).emoji}</span></span>
          <span class="kid-care-nome">${rotuloCuidado(c).nome}</span>`));
     });
-    // 👕 Tirar a roupa de Lumi (só aparece quando ele está usando algum acessório)
-    const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa de Lumi',
+    // 👕 Tirar a roupa de Nobi (só aparece quando ele está usando algum acessório)
+    const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa de Nobi',
       onclick: () => {
         bip(660);
         fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
@@ -416,7 +416,7 @@
     b.classList.remove('kid-pop'); void b.offsetWidth; b.classList.add('kid-pop');
   }
 
-  // Níveis de Lumi (0 a 100, 100 = satisfeito)
+  // Níveis de Nobi (0 a 100, 100 = satisfeito)
   function atualizarCuidados(pet) {
     if (!pet) return;
     CUIDADOS.forEach(c => {
@@ -458,7 +458,7 @@
     copiar();
   }
 
-  // O que Lumi fala também aparece no balão (criança vê e ouve)
+  // O que Nobi fala também aparece no balão (criança vê e ouve)
   function envolverFala() {
     const original = window.speak;
     if (typeof original !== 'function' || original.__kid) return;
@@ -754,7 +754,7 @@
     ultimaRecusa = { fala, em: Date.now() };
     falar(fala);
   }
-  // Usado pela voz (hud_voz_bateria.js): se o jogo pedido não abriu, Lumi fala o motivo verdadeiro
+  // Usado pela voz (hud_voz_bateria.js): se o jogo pedido não abriu, Nobi fala o motivo verdadeiro
   function consumirRecusa() {
     const r = ultimaRecusa;
     ultimaRecusa = null;
