@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.14"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.15"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -716,8 +716,8 @@
   <script>
     (function () {
       var local = window.location.protocol === 'file:';
-      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.14") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.14") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.15") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.15") + '"></scr' + 'ipt>');
     })();
   </script>
 </head>
@@ -6172,7 +6172,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.14") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.15") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6444,15 +6444,14 @@
     var MAIS_USADAS = ['desenhos', 'apps', 'nova_missao', 'recados', 'brilho_celular', 'pin'];
 
     function itensDaBusca() {
-      var doOutroAparelho = !_dispositivoAlvo
-        ? (window.AndroidOS ? 'pp-so-pc' : '')
-        : (document.body.classList.contains('modo-dispositivo-android') ? 'pp-so-pc' : 'pp-so-android');
+      var ehAndroid = document.body.classList.contains('modo-dispositivo-android') || (!_dispositivoAlvo && !!window.AndroidOS);
+      var doOutroAparelho = ehAndroid ? 'pp-so-pc' : 'pp-so-android';
       var traduzido = function (t) { return window.LumiIdioma && LumiIdioma.atual() !== 'pt' ? ' ' + (LumiIdioma.t(t) || '') : ''; };
       var itens = [];
       Object.keys(CARTOES).forEach(function (k) {
         var card = document.querySelector('.card[data-ajuda="' + k + '"]');
         var pane = card && card.closest('.tab-pane');
-        if (!pane || SO_PELO_ITEM.indexOf(k) >= 0 || (doOutroAparelho && card.classList.contains(doOutroAparelho))) return;
+        if (!pane || SO_PELO_ITEM.indexOf(k) >= 0 || card.classList.contains(doOutroAparelho)) return;
         var aba = pane.id.replace('pane-', '');
         var nome = CARTOES[k].t.replace(/^\S+\s/, '');
         var naTela = traduzido(CARTOES[k].t).trim().replace(/^\S+\s/, '') || nome; // em inglês a tela tem outro nome: o resultado também
@@ -6570,7 +6569,7 @@
   })();
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.14") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.15") + '"></scr' + 'ipt>');
   </script>
 </body>
 </html>

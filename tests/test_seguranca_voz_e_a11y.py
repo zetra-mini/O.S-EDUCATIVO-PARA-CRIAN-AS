@@ -190,7 +190,7 @@ def test_correcoes_pos_auditoria_62113():
     painel = (RAIZ / "templates/painel_pais.html").read_text(encoding="utf-8")
     for arq in ("painel_app.css", "efeitos.js", "painel_app.js"):
         assert f"'{arq}'" in painel and f"/static/mobile/{arq}?v=" in painel
-    assert "!_dispositivoAlvo" in painel
+    assert "!_dispositivoAlvo && !!window.AndroidOS" in painel
 
     gradle = (RAIZ / "deploy/android_app/app/build.gradle").read_text(encoding="utf-8")
     sh = (RAIZ / "deploy/android_app/build_apk.sh").read_text(encoding="utf-8")
