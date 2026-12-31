@@ -53,6 +53,8 @@ Hoje cada assunto tem **um** dono:
 | Dinossauros | `static/mobile/dinos_dados.js` | criar outra lista de dinos |
 | Jogos da criança | `KidGames.registrar(id, fn)` + item no menu `kid_app_shell.js` | abrir jogo por outro caminho |
 | Configurações dos pais | whitelist em `run_server.py` (`/api/config`) + validação logo abaixo | aceitar campo sem validar |
+| Configurações na memória e no disco | `jarvis_brain.py`: `recarregar_se_mudou()` nas rotas que só leem (relê quando **outro** programa gravou) e `save_config()` (devolve `False` quando não deu para guardar) | `load_config()` numa rota que a tela pergunta a cada poucos segundos: desfaz a escolha dos pais que ainda está sendo guardada |
+| Chaves de ligar e desligar do Painel | `ligarNosDesenhos()` → `salvarSoIsto()`: valem **na hora**, na ordem dos toques. "Salvar" é só para horários e números | chave que só vale depois de tocar em Salvar |
 | Versão | `python3 construir.py versao X.Y.Z` | trocar `?v=` à mão |
 | Textos nativos Android | `Idioma.t(ctx, pt, en, es)` (`Idioma.java` nos dois apps) | texto fixo só em português |
 | Família de longe (parentes, recados, chamadas) | `familia_recados.py` (`PARENTESCOS`, `FamiliaDeLonge`); recados na tabela `mensagens_familia`. Liga/desliga: `recados_ligados()` / `chamadas_ligadas()` (tudo **desligado de fábrica**, só os pais ligam no Painel). Relé das chamadas: `FamiliaDeLonge.ice_servers()` | outra lista de parentescos ou outra tabela de recados; a criança nunca liga (só os parentes); ligar algo da família sem passar pelos dois botões do Painel |
@@ -66,7 +68,9 @@ Hoje cada assunto tem **um** dono:
 | Movimentos e combinado de UX | `static/mobile/efeitos.js` (`NobiEfeitos`) + `docs/UX.md` | animação nova direto na tela, sem respeitar "menos movimento" |
 | Links que saem do Nobi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Nobi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Nobi pelo site) |
 | Entrada de fora de casa | `run_server.py`: `_veio_de_fora_de_casa`, `_de_fora_de_casa_so_com_pin` e `_fechado_para_fora` (PIN de fábrica não entra; erros avisam os pais) | rota nova respondendo a quem vem de fora sem passar por essas regras |
-| Tela da criança em outro aparelho (Wi-Fi de casa) | `run_server.py`: `_na_rede_de_casa_so_com_pin` + `templates/aparelho_novo.html`. PIN dos pais **uma vez por aparelho** (cookie `nobi_casa`, 1 ano, renova ao abrir); trocar o PIN ou a senha desfaz. No aparelho da criança (127.0.0.1) nada é pedido. Tudo nasce fechado; o que abre sem PIN está em `LIVRE_EM_CASA_SEM_PIN` | confundir com o PIN do Painel, que continua pedido **toda vez**: `nobi_casa` nunca vale como `admin_token` |
+| Tela da criança: **só no aparelho dela** | Cada aparelho da criança tem o seu Nobi instalado; o de um nunca abre em outro, nem com o PIN. `run_server.py`: `_painel_em_outro_aparelho` manda qualquer outro aparelho (Wi-Fi de casa ou internet) para o Painel, e `_na_rede_de_casa_so_os_pais` fecha os dados dela sem o PIN (o que abre antes do PIN está em `LIVRE_EM_CASA_SEM_PIN`). No app Android, `rodaNesteCelular` | tela, cookie ou opção para abrir o Nobi da criança em outro aparelho; pedir PIN no aparelho dela |
+| Celular dos pais (códigos QR do primeiro uso e do Painel) | `apps_dos_pais.py` + `/api/pais/convite`: o Android baixa o Nobi Pais da última versão publicada, o iPhone abre o Painel. Quando houver loja, basta preencher `LOJA_ANDROID` e `LOJA_IPHONE`: código e instruções mudam sozinhos | endereço de download escrito numa tela; dois códigos ao mesmo tempo (a câmera lê o errado) |
+| Cores da tela que abre sem o CSS do app (`abertura.html`) | paleta de `docs/UX.md` (conferida por `tests/test_paleta_das_telas.py`) | cor nova só para uma tela |
 | Recados gravados e falas com o nome da criança | `STATIC_PRIVADOS` + `_static_livre` em `run_server.py`: confere o **arquivo** que o endereço abre | comparar o texto do endereço (`%75ploads` e `./` passavam) |
 | Nobi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
 
@@ -91,7 +95,9 @@ Hoje cada assunto tem **um** dono:
 | Onde | O que pega | Como rodar |
 |---|---|---|
 | `tests/` (≈230 testes) | regras, rotas, contratos entre arquivos, Java (texto) | `PYTHONPATH=<microdot>/src python3 -m pytest -q tests` (o `construir.py` já roda) |
-| `tests/test_aparelho_novo_em_casa.py` e `tests_e2e/test_aparelho_novo.py` | outro aparelho no Wi-Fi: sem o PIN nenhuma rota responde, com o PIN abre só a tela da criança; no aparelho dela nada muda | igual aos outros |
+| `tests/test_outro_aparelho_em_casa.py` e `tests_e2e/test_outro_aparelho.py` | outro aparelho no Wi-Fi: sem o PIN nenhuma rota responde, com o PIN abre só o Painel, nunca a tela da criança; no aparelho dela nada muda | igual aos outros |
+| `tests/test_escolha_dos_pais_fica.py` e `tests_e2e/test_escolha_dos_apps.py` | o que os pais ligam no Painel não se perde e aparece na tela da criança já aberta; figura da Netflix proporcional | igual aos outros |
+| `tests/test_celular_dos_pais.py` e `tests_e2e/test_celular_dos_pais.py` | os códigos QR abrem o endereço certo, cabem em qualquer tela e, sem Wi-Fi, a tela explica | igual aos outros |
 | `tests_e2e/test_painel_toque.py` e `test_dicas_ux.py` | toque, gestos, busca e lista de apps do Painel; o combinado de `docs/UX.md` na tela da criança | igual ao de baixo |
 | `tests_e2e/test_fumaca.py` | navegador de verdade: primeiro uso, **todos** os jogos abrem sem erro, aviso dos pais por cima de qualquer módulo, Painel (todas as abas + idioma), Música, seta do "desenho acabou" | `pip install playwright && python -m playwright install chromium && python -m pytest -q tests_e2e` |
 
@@ -114,4 +120,6 @@ Falhou qualquer um → o CI **não publica** a versão.
 ## 6. Primeiro uso
 
 `config["boas_vindas_ok"] = False` em instalação nova → `static/mobile/boas_vindas.js` pergunta
-idioma → personagem → cor → nome → idade e salva em `/api/boas-vindas`. Depois, só os pais mudam (Painel).
+idioma → personagem → cor → nome → idade → PIN dos adultos (só no próprio aparelho e enquanto vale o de fábrica) e
+salva em `/api/boas-vindas`. Já com tudo salvo, a última tela mostra aos adultos o código QR do celular deles
+(Android ou iPhone, um por vez); fechar o app ali não repete o cadastro. Depois, só os pais mudam (Painel).

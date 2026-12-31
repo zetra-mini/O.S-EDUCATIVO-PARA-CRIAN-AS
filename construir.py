@@ -148,8 +148,7 @@ def verificar_js() -> bool:
             linha = next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr.strip()[:200])
             erro(f"{arq.relative_to(RAIZ)}: {linha}")
     import tempfile
-    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html", "abertura.html",
-                    "aparelho_novo.html")
+    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html", "abertura.html")
     for nome in templates_js:
         arq_tpl = RAIZ / "templates" / nome
         if not arq_tpl.exists():

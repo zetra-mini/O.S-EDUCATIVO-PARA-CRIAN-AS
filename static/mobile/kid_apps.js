@@ -90,7 +90,7 @@
 
   function renderVazio(root, falaTexto) {
     root.innerHTML = `
-      <div class="ka-estado">
+      <div class="ka-estado" data-sem-apps>
         <div class="ka-estado-emoji">📱</div>
         <div class="ka-estado-titulo">Ainda não tem apps aqui</div>
         <div class="ka-estado-sub">Peça ao papai ou à mamãe para liberar seus jogos no Painel dos Pais!</div>
@@ -330,8 +330,28 @@
       }
     }
 
+    // Com a tela aberta, o que os pais ligam ou desligam no Painel aparece ou some em poucos segundos
+    const retrato = (apps) => JSON.stringify(apps.map(a => [a.pacote, a.nome, seloApp(a)]));
+    async function acompanharPainel() {
+      const naLista = () => ctx.vivo() && estadoAtual.root === root && root.querySelector('.ka-grid, [data-sem-apps]');
+      if (naLista() && !document.hidden) {
+        try {
+          const data = await (await fetch('/api/apps/permitidos', { cache: 'no-store' })).json();
+          const lista = (data && data.ok && data.apps) || null;
+          if (lista && naLista() && retrato(lista) !== retrato(estadoAtual.apps)) {
+            estadoAtual.apps = lista;
+            sincronizarLockTask(data.pacotes || []);
+            if (lista.length) renderGrade(root, lista, estadoAtual.pagina);
+            else renderVazio(root, '');
+          }
+        } catch (e) {}
+      }
+      ctx.depois(6000, acompanharPainel);
+    }
+
     estadoAtual.recarregar = carregar;
     carregar({ boasVindas: true });
+    ctx.depois(6000, acompanharPainel);
   }));
 
   window.abrirMeusApps = function () {

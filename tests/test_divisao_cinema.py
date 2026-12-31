@@ -73,6 +73,30 @@ class TestDivisaoCinema(unittest.TestCase):
         mgr.divisao_cinema()
         self.assertEqual(mgr._divisao_ler()["em_uso"], "")
 
+    def test_alternar_com_o_app_ligado_de_novo_a_crianca_escolhe_outra_vez(self):
+        """O YouTube foi desligado e ligado de novo no meio da liberação: antes ele só voltava na próxima."""
+        mgr = self.novo("alternar", cinema_youtube=False)
+        self.assertTrue(mgr.escolher_servico_cinema("netflix")["ok"])          # só tinha a Netflix
+        self.assertEqual(mgr.divisao_cinema()["permitidos"], ["netflix"])
+        mgr.brain.config["cinema_youtube"] = True                              # os pais ligaram de novo
+        self.assertEqual(sorted(mgr.divisao_cinema()["permitidos"]), ["netflix", "youtube"])
+        self.assertTrue(mgr.escolher_servico_cinema("youtube")["ok"])
+        # agora escolheu entre os dois: nesta liberação é o YouTube, e desligar e ligar o outro não muda isso
+        for netflix in (True, False, True):
+            mgr.brain.config["cinema_netflix"] = netflix
+            self.assertEqual(mgr.divisao_cinema()["permitidos"], ["youtube"])
+
+    def test_alternar_continua_alternando_depois_de_ligar_o_app_de_novo(self):
+        mgr = self.novo("alternar", cinema_youtube=False)
+        mgr.escolher_servico_cinema("netflix")
+        self.assistir(mgr, 10 * 60)
+        mgr.brain.config["cinema_youtube"] = True
+        self.assertEqual(len(mgr.divisao_cinema()["permitidos"]), 2)
+        self.assistir(mgr, 10 * 60)
+        self.assertFalse(mgr.check_permission()["allowed"])
+        mgr.grant_bonus_minutes(15)                                             # liberação nova
+        self.assertEqual(mgr.divisao_cinema()["permitidos"], ["youtube"])       # a última foi a Netflix
+
 
 if __name__ == "__main__":
     unittest.main()

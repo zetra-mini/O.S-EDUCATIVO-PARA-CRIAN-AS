@@ -1,7 +1,8 @@
 /**
  * TELA DE BOAS-VINDAS (primeiro uso do Nobi Kids)
  * Idioma -> personagem -> cor -> nome -> idade -> PIN dos adultos (só no próprio aparelho e enquanto
- * vale o de fábrica). Salva em /api/boas-vindas (fica no Painel dos Pais).
+ * vale o de fábrica). Salva em /api/boas-vindas (fica no Painel dos Pais) e, por último, mostra aos adultos
+ * os dois códigos QR para abrir o Painel no celular deles (apps_dos_pais.py).
  * Abre sozinha quando o servidor diz config.boas_vindas_ok === false (hud_principal.js > loadState).
  * Depois de feita, só os pais mudam essas escolhas (Painel > Criança e Nobi).
  */
@@ -22,9 +23,19 @@
     { c: 'roxo', cor: '#7c3aed', n: 'Roxo' }, { c: 'verde', cor: '#059669', n: 'Verde' }
   ];
 
+  var CELULARES = [{ c: 'android', n: '🤖 Android' }, { c: 'iphone', n: '🍎 iPhone' }];
+  var ENTRAR_PELO_APP = 'No mesmo Wi-Fi, abram o Nobi Pais, toquem em Abrir e digitem o PIN.';
+  var COMO_ABRIR = {
+    baixar: ['Apontem a câmera do celular para o código e baixem o Nobi Pais.', 'Abram o arquivo baixado, permitam se o celular perguntar e toquem em Instalar.', ENTRAR_PELO_APP],
+    loja: ['Apontem a câmera do celular para o código e instalem o Nobi Pais.', ENTRAR_PELO_APP],
+    painel: ['No mesmo Wi-Fi, apontem a câmera do iPhone para o código e digitem o PIN.', 'No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.']
+  };
+
   var escolha = { idioma: 'pt', mascote: 'robo', tema_cor: 'azul', nome: '', idade: 0, pin: '' };
   var pedirPin = false; // o servidor diz: é o aparelho da criança e o PIN ainda é o de fábrica
   var pin = { primeiro: '', digitado: '', aviso: '' };
+  var convite = null; // o que cada código abre (/api/pais/convite)
+  var celular = 'android';
   var raiz = null;
   var aberto = false;
 
@@ -121,8 +132,7 @@
     var idades = [2, 3, 4, 5, 6, 7, 8, 9, 10];
     tela(5, 'Quantos anos você tem?', '<div class="bv-grade bv-idades">' + idades.map(function (i) {
       return '<button type="button" class="bv-op bv-idade' + (escolha.idade === i ? ' sel' : '') + '" data-v="' + i + '"><span class="bv-num">' + i + '</span></button>';
-    }).join('') + '</div><button type="button" class="bv-seguir' + (pedirPin ? '' : ' bv-fim') + '">' +
-      esc(T(pedirPin ? 'Continuar' : 'Começar!')) + (pedirPin ? ' ➜' : ' 🚀') + '</button>', true);
+    }).join('') + '</div><button type="button" class="bv-seguir">' + esc(T('Continuar')) + ' ➜</button>', true);
     falar('Quantos anos você tem?');
     raiz.querySelectorAll('.bv-op').forEach(function (b) {
       b.onclick = function () { bip(659); escolha.idade = +b.getAttribute('data-v'); passoIdade(); };
@@ -182,9 +192,45 @@
     concluir();
   }
 
+  function buscarConvite() {
+    return fetch('/api/pais/convite').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) convite = d;
+    }).catch(function () {});
+  }
+
+  // Um código por vez e grande: com os dois na tela, a câmera lê o errado.
+  function passoCelularDosPais() {
+    var c = (convite && convite[celular]) || {};
+    tela(passos().length, 'Adultos: abram o Painel no celular de vocês',
+      '<div class="bv-abas" data-no-i18n>' + CELULARES.map(function (a) {
+        return '<button type="button" class="bv-aba' + (a.c === celular ? ' on' : '') + '" data-v="' + a.c + '" aria-pressed="' + (a.c === celular) + '">' + a.n + '</button>';
+      }).join('') + '</div>' +
+      '<div class="bv-codigo"><div class="bv-qr">' + (c.url
+        ? '<img src="/api/pais/qrcode.svg?url=' + encodeURIComponent(c.url) + '" alt="' + esc(T('Código QR para o celular dos pais')) + '">'
+        : '<p class="bv-dica">' + esc(T(convite ? 'Liguem o Wi-Fi deste aparelho: o código aparece aqui sozinho.' : 'Preparando o código...')) + '</p>') + '</div>' +
+      '<div><ol class="bv-como">' + (c.url ? COMO_ABRIR[c.tipo] : []).map(function (t) { return '<li>' + esc(T(t)) + '</li>'; }).join('') + '</ol>' +
+      '<button type="button" class="bv-seguir bv-fim">' + esc(T('Começar!')) + ' 🚀</button>' +
+      '<div class="bv-dica">' + esc(T('Estes códigos ficam no Painel dos Pais.')) + '</div></div></div>', false);
+    raiz.querySelector('.bv-caixa').classList.add('bv-dos-pais');
+    raiz.querySelectorAll('.bv-aba').forEach(function (b) {
+      b.onclick = function () { bip(659); celular = b.getAttribute('data-v'); passoCelularDosPais(); };
+    });
+    raiz.querySelector('.bv-seguir').onclick = comecar;
+  }
+
+  // O Wi-Fi pode ligar (ou trocar) com esta tela aberta: o código acompanha.
+  var _conviteTimer = null;
+  function acompanharConvite() {
+    _conviteTimer = setInterval(function () {
+      var antes = JSON.stringify(convite);
+      buscarConvite().then(function () { if (_conviteTimer && JSON.stringify(convite) !== antes) passoCelularDosPais(); });
+    }, 5000);
+  }
+
   function passos() {
     var lista = [passoIdioma, passoMascote, passoCor, passoNome, passoIdade];
-    return pedirPin ? lista.concat(passoPin) : lista;
+    if (pedirPin) lista.push(passoPin);
+    return lista.concat(passoCelularDosPais);
   }
 
   function concluir() {
@@ -199,15 +245,22 @@
       if (!d || !d.ok) throw new Error((d && d.erro) || 'erro');
       try { localStorage.setItem('child_name', escolha.nome); } catch (e) {}
       if (global.LumiIdioma) global.LumiIdioma.definirNome(escolha.nome);
-      fechar();
-      try { if (typeof global.loadState === 'function') global.loadState(false); } catch (e) {}
-      try { if (global.confetti) global.confetti({ particleCount: 120, spread: 80 }); } catch (e) {}
-      falar('Oba, ' + escolha.nome + '! Agora somos amigos! Vamos brincar?');
+      falar('Quase lá! Falta só o celular dos adultos.');
+      passoCelularDosPais();
+      acompanharConvite();
     }).catch(function () {
       if (btn) btn.disabled = false;
       bip(330);
       if (pedirPin && raiz) { pin = { primeiro: '', digitado: '', aviso: 'Não deu para salvar. Tentem de novo.' }; passoPin(); }
     });
+  }
+
+  // Já está tudo salvo: daqui em diante é a tela da criança.
+  function comecar() {
+    fechar();
+    try { if (typeof global.loadState === 'function') global.loadState(false); } catch (e) {}
+    try { if (global.confetti) global.confetti({ particleCount: 120, spread: 80 }); } catch (e) {}
+    falar('Oba, ' + escolha.nome + '! Agora somos amigos! Vamos brincar?');
   }
 
   function abrir() {
@@ -225,11 +278,14 @@
       escolha.idioma = (global.LumiIdioma && global.LumiIdioma.atual()) || 'pt';
       pedirPin = !!cfg.pedir_pin;
     } catch (e) {}
+    buscarConvite(); // já fica pronto para a última tela
     passoIdioma();
   }
 
   function fechar() {
     clearTimeout(_pinTimer);
+    clearInterval(_conviteTimer);
+    _conviteTimer = null;
     aberto = false;
     if (raiz && raiz.parentNode) raiz.parentNode.removeChild(raiz);
     raiz = null;

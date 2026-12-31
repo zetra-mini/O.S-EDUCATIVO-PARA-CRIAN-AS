@@ -19,6 +19,21 @@ Vale para o app da criança (4 anos, não lê) e para o Painel dos Pais. Tela no
 - O celular, o tablet ou o PC onde o Nobi roda é sempre **"aparelho"** nos textos. "Computador" só quando for um computador de verdade
   (a IA que roda num computador da casa). O que só funciona no PC leva `pp-so-pc` e não aparece no celular.
 
+**Cores (a paleta do sistema)**
+
+Tela nova usa só cores que já existem. A que abre sem o CSS do app (`abertura.html`)
+repete os valores daqui, e `tests/test_paleta_das_telas.py` confere.
+
+| Onde | Cor |
+|---|---|
+| Fundo da criança | `#0b1324` com luz `#1e3a6b` (`--t-fundo`, `--t-fundo2`: mudam com a cor que a criança escolheu) |
+| Botão principal | `#0284c7`, sombra `#075985` |
+| Detalhe e brilho do robô | `#38bdf8` e `#00f0ff` |
+| Fundo e cartão do Painel no celular | `#0b1220`, `#162136`, linha `#26354f` |
+| Texto e texto de apoio | `#f1f5f9` e `#a3b3c9` |
+| Escolhido, foco e estrelas | `#facc15` |
+| "Pode", "certo", "começar" | `#16a34a`, sombra `#166534` |
+
 ---
 
 ## 1. Dicas de design

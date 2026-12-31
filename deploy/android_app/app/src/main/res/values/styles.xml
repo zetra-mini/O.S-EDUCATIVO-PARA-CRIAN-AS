@@ -1,6 +1,6 @@
 <resources>
     <!-- Mesma cor do topo de templates/abertura.html (e de COR_ABERTURA no MainActivity) -->
-    <color name="abertura_fundo">#4F46E5</color>
+    <color name="abertura_fundo">#0B1324</color>
     <style name="Theme.Nobi.Abertura" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/abertura_fundo</item>
     </style>

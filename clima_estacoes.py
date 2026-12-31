@@ -93,13 +93,23 @@ class WeatherSeasonManager:
         self.estado = "São Paulo"
         self.geo_pendente = False
         self.geo_encontrada = True
+        self._cidade_pedida = None  # última cidade que já foi procurada
         self.pais = "Brasil"
         self.continente = "América do Sul"
         self.planeta = "Planeta Terra"
         self._atualiza_lock = threading.Lock()
 
+    def acompanhar_cidade(self, cidade: str, estado: str = "", pais: str = "Brasil", insistir: bool = False) -> None:
+        """Procura a cidade só quando ela mudou (ou, com insistir, quando ainda não foi achada).
+
+        Procurar pode ir à internet e levar segundos: ligar um app no Painel não espera por isso.
+        """
+        if (cidade, estado, pais) != self._cidade_pedida or (insistir and self.geo_pendente):
+            self.definir_localizacao(cidade, estado, pais)
+
     def definir_localizacao(self, cidade: str, estado: str = "", pais: str = "Brasil"):
         """Atualiza a localização geográfica e busca coordenadas com geocoding dinâmico."""
+        self._cidade_pedida = (cidade, estado, pais)
         antiga_cid = self.cidade
         antiga_lat = self.lat
         antiga_lon = self.lon

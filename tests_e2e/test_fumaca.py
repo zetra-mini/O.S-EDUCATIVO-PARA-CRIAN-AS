@@ -147,6 +147,10 @@ def test_01_primeiro_uso_boas_vindas(servidor, navegador):
     digitar(PIN_DOS_PAIS)
     digitar(PIN_DOS_PAIS)
     pg.wait_for_timeout(1500)
+    # por último, os adultos recebem o código para abrir o Painel no celular deles
+    assert pg.is_visible(".bv-dos-pais .bv-qr img")
+    pg.click(".bv-seguir")
+    pg.wait_for_timeout(500)
     assert not pg.is_visible("#lumi-boas-vindas")
     status = json.loads(urllib.request.urlopen(servidor + "/api/admin/pin/status").read())
     assert status["has_custom_pin"] is True

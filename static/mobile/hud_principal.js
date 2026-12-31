@@ -6633,7 +6633,8 @@
       netflix: { nome: 'Netflix', urlCfg: 'netflix_url', url: 'https://www.netflix.com/Kids' }
     };
     const CINEMA_LOGO_YT = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
-    const CINEMA_LOGO_NF = '<svg viewBox="0 0 111 160" aria-hidden="true"><path fill="#B1060E" d="M0 0h34.6v160H0z"/><path fill="#B1060E" d="M76.4 0H111v160H76.4z"/><path fill="#E50914" d="M0 0h34.6l41.8 160H41.8z"/></svg>';
+    // O N da Netflix nas medidas do desenho oficial (132 x 240): a faixa clara sai do alto da perna esquerda e termina no pé da direita
+    const CINEMA_LOGO_NF = '<svg viewBox="0 0 132 240" aria-hidden="true"><path fill="#b1060f" d="M0 0h47v236c-19 .9-28.3 1.7-47 4z"/><path fill="#b1060f" d="M85 0h47v240c-18.7-2.3-28-3.1-47-4z"/><path fill="#e50914" d="M0 0h47l85 240s-25-3.4-48.5-4z"/></svg>';
 
     function cinemaNativoDisponivel() {
       return !!(window.AndroidOS && typeof window.AndroidOS.iniciarCinema === 'function');
@@ -6806,11 +6807,25 @@
       return isCinemaModalAberto() ? document.getElementById('cinema-kid') : null;
     }
 
+    // Com quais escolhas dos pais a tela foi desenhada. Mudou no Painel (ou o app foi instalado), desenha de novo.
+    let _cinemaDesenhado = '';
+    function escolhasDoCinema() {
+      const cfg = appState.config || {};
+      const apps = cinemaAppsInstaladosNoCelular() || {};
+      return JSON.stringify([cfg.cinema_youtube !== false, cfg.cinema_netflix !== false, cfg.cinema_divisao || 'livre',
+        !!apps.youtube_kids, !!apps.netflix]);
+    }
+    function acompanharEscolhasDoCinema() {
+      if (!isCinemaModalAberto() || cinemaAssistindo() || !_cinemaDesenhado) return;
+      if (escolhasDoCinema() !== _cinemaDesenhado) renderCinemaKid({ silencioso: true });
+    }
+
     // Escolha do desenho (ou a explicação de por que ainda não pode)
     async function renderCinemaKid(opts = {}) {
       try { await loadState(false); } catch (e) {}
       const root = cinemaRoot();
       if (!root) return;
+      _cinemaDesenhado = escolhasDoCinema();
       const perm = appState.media_permission || {};
       const nome = cinemaNomeCrianca();
       if (!perm.allowed) {
@@ -14316,8 +14331,6 @@
         verificarMensagensSecretas();
         const res = await fetch('/api/state?leve=1');
         const data = await res.json();
-        // Tela aberta em outro aparelho e os pais trocaram o PIN: a página volta a pedir (no da criança nunca acontece)
-        if (data.aparelho_novo) { location.reload(); return; }
 
         // 1. SINCRONIZAÇÃO DE PERFIL DE VOZ E CONFIGURAÇÕES DO PAINEL DOS PAIS
         if (data.config) {
@@ -14330,7 +14343,7 @@
           const mudouNome = mudou('child_name');
           appState.config = Object.assign({}, antes, data.config);
           // repassa sempre ao app nativo (ele esquece quando o Android reinicia o processo)
-          try { cinemaServicosLiberados(); sincronizarAppsVideoNoServidor(); } catch (e) {}
+          try { cinemaServicosLiberados(); sincronizarAppsVideoNoServidor(); acompanharEscolhasDoCinema(); } catch (e) {}
           if (mudouNome && window.LumiIdioma) LumiIdioma.definirNome(data.config.child_name || '');
           if (mudouIdioma && window.LumiIdioma && data.config.idioma) LumiIdioma.definir(data.config.idioma);
           if (mudouJogos) {

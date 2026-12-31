@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.19"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.20"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -716,8 +716,8 @@
   <script>
     (function () {
       var local = window.location.protocol === 'file:';
-      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.19") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.19") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.20") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.20") + '"></scr' + 'ipt>');
     })();
   </script>
 </head>
@@ -814,6 +814,7 @@
           <li>Toque nos três pontinhos <b>⋮</b>, em cima.</li>
           <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
         </ol>
+        <div class="pp-dica">Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.</div>
       </div>
       <details class="pp-mais">
         <summary>Outro jeito no iPhone: baixar o atalho pronto</summary>
@@ -1235,11 +1236,11 @@
       <div class="pp-chaves">
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>YouTube Kids</b></span>
-          <input type="checkbox" class="pp-liga" id="adm-cine-yt" checked onchange="this.dataset.modificado='true'; avisoCinemaServicos()" />
+          <input type="checkbox" class="pp-liga" id="adm-cine-yt" checked onchange="ligarNosDesenhos('cinema_youtube', this, 'YouTube Kids')" />
         </label>
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>Netflix</b></span>
-          <input type="checkbox" class="pp-liga" id="adm-cine-nf" checked onchange="this.dataset.modificado='true'; avisoCinemaServicos()" />
+          <input type="checkbox" class="pp-liga" id="adm-cine-nf" checked onchange="ligarNosDesenhos('cinema_netflix', this, 'Netflix')" />
         </label>
       </div>
       <div id="adm-cine-aviso" class="pp-aviso atencao" style="display:none;">⚠️ Com os dois desligados, a criança não consegue assistir desenho.</div>
@@ -1247,12 +1248,13 @@
       <div id="adm-cine-faltando-app" class="pp-aviso atencao" style="display:none;"></div>
       <div class="pp-bloco" id="adm-cine-divisao-caixa">
         <label class="pp-campo">Com os dois ligados
-          <select id="adm-cine-divisao" onchange="this.dataset.modificado='true'">
+          <select id="adm-cine-divisao" onchange="ligarNosDesenhos('cinema_divisao', this)">
             <option value="livre">A criança escolhe e pode trocar</option>
             <option value="dividir">Metade do tempo em cada um</option>
             <option value="alternar">Um de cada vez: hoje um, depois o outro</option>
           </select>
         </label>
+        <div id="adm-cine-alternar-dica" class="pp-dica" style="display:none;">Depois que a criança escolhe um, o outro só aparece na próxima vez que o desenho for liberado.</div>
       </div>
 
       <div class="pp-sec">Quando e quanto</div>
@@ -1278,11 +1280,11 @@
       <div class="pp-chaves">
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>📚 O desenho só abre depois da leitura</b><span>Hoje pede <b id="adm-livros-meta-txt" class="pp-junto">1 livro</b>. Já liberou <b id="adm-ciclos-txt" class="pp-junto">0</b> vez(es).</span></span>
-          <input type="checkbox" class="pp-liga" id="adm-req-book" checked onchange="this.dataset.modificado='true'" />
+          <input type="checkbox" class="pp-liga" id="adm-req-book" checked onchange="ligarNosDesenhos('require_book_before_media', this)" />
         </label>
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>Ouvir a página inteira</b><span>Só passa para a próxima quando Nobi terminar de ler.</span></span>
-          <input type="checkbox" class="pp-liga" id="adm-leitura-ouvir" checked onchange="this.dataset.modificado='true'" />
+          <input type="checkbox" class="pp-liga" id="adm-leitura-ouvir" checked onchange="ligarNosDesenhos('leitura_exigir_ouvir', this)" />
         </label>
       </div>
       <div class="pp-bloco">
@@ -1300,14 +1302,14 @@
       <div class="pp-chaves">
         <label class="pp-chave">
           <span class="pp-chave-txt"><b>Ler de novo libera mais um pouco</b><span id="adm-leitura-resumo"></span></span>
-          <input type="checkbox" class="pp-liga" id="adm-leitura-libera" checked onchange="this.dataset.modificado='true'; mostrarEl('adm-leitura-regras', this.checked)" />
+          <input type="checkbox" class="pp-liga" id="adm-leitura-libera" checked onchange="ligarNosDesenhos('leitura_libera_sessao', this)" />
         </label>
       </div>
       <div id="adm-leitura-regras" class="pp-pilha">
         <div class="pp-chaves">
           <label class="pp-chave">
             <span class="pp-chave-txt"><b>Vale também fora do horário</b></span>
-            <input type="checkbox" class="pp-liga" id="adm-leitura-fora" checked onchange="this.dataset.modificado='true'" />
+            <input type="checkbox" class="pp-liga" id="adm-leitura-fora" checked onchange="ligarNosDesenhos('leitura_fora_do_horario', this)" />
           </label>
         </div>
         <div class="pp-bloco">
@@ -1773,17 +1775,20 @@
 
     <div data-ajuda="app_pais" class="card" id="adm-sync-pais-card">
       <div class="card-title">📲 App dos Pais no seu celular</div>
-      <div class="pp-dica">Aponte a câmera do <b>seu</b> celular para o código abaixo.</div>
+      <div class="pp-dica" id="adm-qr-dica-painel">Aponte a câmera do <b>seu</b> celular para o código abaixo.</div>
+      <div class="pp-dica" id="adm-qr-dica-android" style="display:none;">Aponte a câmera do seu celular Android e baixe o aplicativo Nobi Pais. Depois, no mesmo Wi-Fi, abra o app, toque em Abrir e digite o PIN.</div>
       <div class="pp-abas">
         <button type="button" class="media-tab-btn active" id="adm-qr-casa" onclick="escolherModoQrPais(false)">🏠 Em casa</button>
         <button type="button" class="media-tab-btn" id="adm-qr-fora" onclick="escolherModoQrPais(true)">🌍 De fora</button>
+        <button type="button" class="media-tab-btn" id="adm-qr-android" onclick="mostrarQrAndroid()" data-no-i18n>🤖 Android</button>
       </div>
       <div class="pp-qr"><img id="sync-pais-qr-img" src="/api/pais/qrcode.svg" alt="Código QR para abrir o Painel dos Pais no seu celular" /></div>
       <div class="pp-codigo" id="adm-sync-pais-box">
         <span id="sync-pais-nome">Carregando...</span>
         <b id="sync-pais-url">http://localhost:8000</b>
       </div>
-      <div class="pp-botoes"><button type="button" class="btn btn-primary" onclick="abrirGuiaIosPais()">📲 Como instalar no celular</button></div>
+      <div class="pp-botoes" id="adm-qr-guia"><button type="button" class="btn btn-primary" onclick="abrirGuiaIosPais()">📲 Como instalar no celular</button></div>
+      <div class="pp-botoes" id="adm-qr-baixar" style="display:none;"><a href="#" class="btn btn-primary" rel="noopener">⬇️ Baixar neste celular</a></div>
     </div>
 
     <div data-ajuda="wifi_casa" class="card">
@@ -1848,7 +1853,7 @@
 
     <div data-ajuda="senha_rede" class="card" id="adm-sync-aes-card">
       <div class="card-title">🔐 Senha de outros aparelhos</div>
-      <div class="pp-dica">Uma senha só para usar o Nobi em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.</div>
+      <div class="pp-dica">Uma senha só para abrir o Painel em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.</div>
       <div class="pp-aviso" id="adm-sync-aes-status">Conferindo...</div>
       <label class="pp-campo">Nova senha <input type="text" id="adm-sync-nova-senha" placeholder="6 letras ou números, ou mais" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
       <div class="pp-botoes">
@@ -2253,13 +2258,13 @@
     }
 
     // Botão de ligar e desligar que vale na hora: grava só aquele ajuste e volta atrás se não gravou
-    async function salvarSoIsto(ajuste, chave) {
+    async function salvarSoIsto(ajuste, chave, recado) {
       try {
         const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ajuste) });
         const d = await res.json().catch(() => ({}));
         if (!res.ok || !d.ok) throw new Error(d.erro || 'Não consegui salvar.');
         adminConfig = Object.assign({}, adminConfig, d.config || ajuste);
-        showToast('✅ Salvo.');
+        showToast(recado || '✅ Salvo.');
         return true;
       } catch (e) {
         if (chave && chave.type === 'checkbox') chave.checked = !chave.checked;
@@ -3102,7 +3107,6 @@
         if (podeAtualizar(chkCineYt)) chkCineYt.checked = adminConfig.cinema_youtube !== false;
         const chkCineNf = document.getElementById('adm-cine-nf');
         if (podeAtualizar(chkCineNf)) chkCineNf.checked = adminConfig.cinema_netflix !== false;
-        avisoCinemaServicos();
 
         const inpStart = document.getElementById('adm-start-time');
         if (podeAtualizar(inpStart)) inpStart.value = adminConfig.media_start_time || '16:00';
@@ -3126,6 +3130,7 @@
         if (podeAtualizar(chkOuvir)) chkOuvir.checked = adminConfig.leitura_exigir_ouvir !== false;
         const selDiv = document.getElementById('adm-cine-divisao');
         if (podeAtualizar(selDiv)) selDiv.value = adminConfig.cinema_divisao || 'livre';
+        avisoCinemaServicos();
         const chkIaCons = document.getElementById('adm-ia-consentimento');
         if (chkIaCons) chkIaCons.checked = !!adminConfig.ia_nuvem_consentimento;
         const chkFora = document.getElementById('adm-leitura-fora');
@@ -3912,9 +3917,9 @@
         lista = appsAdminInstaladosCache.filter(a => a.oculto);
         vazio = 'Nenhum app escondido.';
       } else {
-        const liberado = {};
-        appsAdminLiberadosCache.forEach(a => { liberado[a.pacote] = a.ativo; });
-        lista = appsAdminInstaladosCache.filter(a => !a.oculto && (!semSistema || !a.sistema || liberado[a.pacote]) &&
+        // O YouTube já vem de fábrica em muitos celulares: desligado, continua aqui para ligar de novo. E procurar acha todos.
+        const comRegra = new Set(appsAdminLiberadosCache.map(a => a.pacote));
+        lista = appsAdminInstaladosCache.filter(a => !a.oculto && (busca || !semSistema || !a.sistema || comRegra.has(a.pacote)) &&
           (!busca || (a.nome || '').toLowerCase().includes(busca) || (a.pacote || '').toLowerCase().includes(busca)));
         vazio = !appsAdminInstaladosCache.length ? 'A lista de apps aparece depois que o Nobi for aberto uma vez no celular da criança.'
           : busca ? 'Nenhum app com esse nome.' : 'Nenhum app neste filtro.';
@@ -5015,6 +5020,30 @@
       if (window.PainelApp) window.PainelApp.encerrarCamada('guia');
     }
 
+    function _marcarCodigoQr(qual) {
+      ['casa', 'fora', 'android'].forEach(c => document.getElementById('adm-qr-' + c).classList.toggle('active', c === qual));
+      const app = qual === 'android';
+      mostrarEl('adm-qr-dica-android', app);
+      mostrarEl('adm-qr-dica-painel', !app);
+      mostrarEl('adm-sync-pais-box', !app);
+      mostrarEl('adm-qr-guia', !app);
+      // o botão de baixar só serve para quem está com o Painel aberto no navegador do próprio Android
+      mostrarEl('adm-qr-baixar', app && /Android/.test(navigator.userAgent) && !window.AndroidOS && !window.JarvisPaisBridge);
+    }
+
+    // O mesmo código que os adultos veem no fim do primeiro uso (apps_dos_pais.py)
+    async function mostrarQrAndroid() {
+      try {
+        const d = await (await fetch('/api/pais/convite')).json();
+        if (!d.ok) throw new Error(d.erro);
+        document.getElementById('sync-pais-qr-img').src = '/api/pais/qrcode.svg?url=' + encodeURIComponent(d.android.url);
+        document.querySelector('#adm-qr-baixar a').href = d.android.url;
+        _marcarCodigoQr('android');
+      } catch (e) {
+        showToast('Sem conexão com o Nobi.');
+      }
+    }
+
     // O código QR muda conforme de onde o celular dos pais vai entrar: no Wi-Fi de casa ou de fora
     function escolherModoQrPais(deFora) {
       if (deFora && !(_ultimoSyncInfo && _ultimoSyncInfo.url_remota)) {
@@ -5022,8 +5051,7 @@
         deFora = false;
       }
       _qrModoRemoto = deFora;
-      document.getElementById('adm-qr-casa').classList.toggle('active', !deFora);
-      document.getElementById('adm-qr-fora').classList.toggle('active', deFora);
+      _marcarCodigoQr(deFora ? 'fora' : 'casa');
       document.getElementById('sync-pais-qr-img').src = '/api/pais/qrcode.svg' + (deFora ? '?modo=remoto&t=' : '?t=') + Date.now();
       document.getElementById('link-ios-profile-modal').href = '/api/pais/ios-profile' + (deFora ? '?modo=remoto' : '');
     }
@@ -5407,6 +5435,31 @@
       ia_denuncia: carregarRespostasIaAdmin, wifi: () => escanearWifiAdmin()
     };
 
+    // As chaves de Desenhos valem na hora, como todas as outras do Painel: o Salvar fica para os horários e os números.
+    // Uma de cada vez, na ordem dos toques, para a última escolha ser a que fica.
+    let _filaDesenhos = Promise.resolve();
+    function ligarNosDesenhos(campo, el, app) {
+      const agora = () => el.type === 'checkbox' ? el.checked : el.value;
+      el.dataset.modificado = 'true';
+      mostrarEscolhasDesenhos();
+      _filaDesenhos = _filaDesenhos.then(async () => {
+        const valor = agora();
+        // Faltando instalar, quem fala é o aviso que aparece embaixo das chaves
+        const aparece = app && !(valor && appsVideoFaltandoParaPais().faltando.includes(app));
+        const recado = aparece ? `✅ ${app} ${valor ? 'aparece' : 'não aparece mais'} para a criança.` : '';
+        const guardou = await salvarSoIsto({ [campo]: valor }, null, recado);
+        if (!guardou && el.type === 'checkbox') el.checked = adminConfig[campo] !== false;
+        else if (!guardou) el.value = adminConfig[campo];
+        if (!guardou || agora() === valor) el.dataset.modificado = 'false';
+        mostrarEscolhasDesenhos();
+      });
+      return _filaDesenhos;
+    }
+    function mostrarEscolhasDesenhos() {
+      mostrarEl('adm-leitura-regras', document.getElementById('adm-leitura-libera').checked);
+      avisoCinemaServicos();
+    }
+
     function avisoCinemaServicos() {
       const yt = document.getElementById('adm-cine-yt');
       const nf = document.getElementById('adm-cine-nf');
@@ -5414,6 +5467,7 @@
       if (!aviso || !yt || !nf) return;
       aviso.style.display = (!yt.checked && !nf.checked) ? 'block' : 'none';
       mostrarEl('adm-cine-divisao-caixa', yt.checked && nf.checked);
+      mostrarEl('adm-cine-alternar-dica', document.getElementById('adm-cine-divisao').value === 'alternar');
       atualizarAvisoAppsVideoPais();
     }
 
@@ -6254,7 +6308,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.19") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.20") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6363,7 +6417,7 @@
       saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja a bateria, os erros e a versão do Nobi.'], funciona: 'Se aparecer erro, veja os Registros.' },
       micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar o microfone.', 'Se estiver bloqueado, siga o passo que aparece.'], funciona: 'Testa o microfone do aparelho onde o Painel está aberto.' },
       logs: { t: '📋 Registros', recolher: true, usar: ['Toque em Erros para ver só os problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Nobi. Serve para descobrir o que deu errado.' },
-      pin: { t: '🔑 PIN dos pais', recolher: true, usar: ['Escreva o PIN novo duas vezes.', 'Toque em Salvar PIN.', 'Guarde bem: ele abre este Painel e as Configurações do celular.'], funciona: 'De 4 a 8 números. Depois de várias tentativas erradas, a entrada espera um tempo. Se alguém abrir a tela da criança em outro aparelho do Wi-Fi de casa, ela também pede este PIN, uma vez por aparelho.' },
+      pin: { t: '🔑 PIN dos pais', recolher: true, usar: ['Escreva o PIN novo duas vezes.', 'Toque em Salvar PIN.', 'Guarde bem: ele abre este Painel e as Configurações do celular.'], funciona: 'De 4 a 8 números. Depois de várias tentativas erradas, a entrada espera um tempo. A tela da criança só abre no aparelho dela, e lá não pede PIN: em qualquer outro abre só este Painel.' },
       privacidade: { t: '🔒 Privacidade e seus dados', recolher: true, usar: ['Leia a política de privacidade.', 'Para começar de novo, toque em Apagar todos os dados.'], funciona: 'Não há conta nem cadastro: tudo fica neste aparelho.' },
       whatsapp: { t: '📱 Resumo no WhatsApp', recolher: true, usar: ['Salve o número de vocês.', 'Toque em Resumo de hoje (ou Da semana).', 'Toque em Abrir no WhatsApp para enviar.'], funciona: 'O resumo sai com as missões, as moedas e o tempo de desenho.' },
       codigo_aberto: { t: '🌍 Grátis e código aberto', recolher: true, usar: ['Não precisa fazer nada: tudo já vem liberado.'], funciona: 'O Nobi é gratuito e o código está no GitHub.' }
@@ -6652,7 +6706,7 @@
   })();
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.19") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.20") + '"></scr' + 'ipt>');
   </script>
 </body>
 </html>

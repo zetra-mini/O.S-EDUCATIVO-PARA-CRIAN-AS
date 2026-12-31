@@ -94,6 +94,7 @@ from livros_colecoes import COLECOES as COLECOES_LIVROS, IDS_COLECOES
 import pedidos_desenho
 import denuncias_ia
 import backup_dados
+import apps_dos_pais
 import versao_nova
 import planos_assinatura
 
@@ -643,7 +644,7 @@ def _veio_de_fora_de_casa(request: Request) -> bool:
 # ------------------------------------------------------------------------------
 # Acesso de fora de casa (túnel/link https): é o caminho do app dos pais.
 # Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho,
-# e para ela nada muda. Outro aparelho no Wi-Fi de casa: _na_rede_de_casa_so_com_pin, logo abaixo.
+# e para ela nada muda. Outro aparelho no Wi-Fi de casa: _na_rede_de_casa_so_os_pais, logo abaixo.
 # ------------------------------------------------------------------------------
 ROTAS_ENTRADA_PAIS = frozenset({
     "/api/admin/login",
@@ -735,18 +736,14 @@ def _proteger_acesso_pelo_tunel(request: Request):
 
 
 # ------------------------------------------------------------------------------
-# Outro aparelho no Wi-Fi de casa (tablet, celular de visita): a tela da criança e os dados dela só abrem
-# depois do PIN dos pais, uma vez por aparelho. No aparelho da criança nada muda.
-# Quem libera ganha só a tela da criança: o Painel continua pedindo o PIN toda vez.
+# Outro aparelho no Wi-Fi de casa (celular dos pais, tablet, visita): só o Painel dos Pais, com o PIN.
+# Cada aparelho da criança tem o seu Nobi instalado: a tela dela nunca abre em outro (_painel_em_outro_aparelho).
 # ------------------------------------------------------------------------------
 LIVRE_EM_CASA_SEM_PIN = LIVRE_DE_FORA_SEM_PIN | {
-    "/api/sync/info", "/api/admin/pin/status",  # o que a tela do PIN e o app dos pais perguntam antes de entrar
+    "/api/sync/info", "/api/admin/pin/status",  # o que o Painel e o app dos pais perguntam antes do PIN
     "/sw.js", "/manifest.json", "/manifest-kiosk.json", "/indicar",
 }
 PAGINAS_DA_CRIANCA = ("/", "/mobile", "/mobile/", "/engenharia")
-COOKIE_APARELHO_DE_CASA = "nobi_casa"
-_SELO_APARELHO_DE_CASA = "nobi-aparelho-de-casa"  # diferente do selo dos pais: um nunca vale pelo outro
-_DIAS_APARELHO_DE_CASA = 365  # conta de novo a cada vez que a tela abre
 
 
 def _outro_aparelho_de_casa(request: Request) -> bool:
@@ -755,50 +752,19 @@ def _outro_aparelho_de_casa(request: Request) -> bool:
     return ip is not None and not ip.is_loopback and not _veio_de_fora_de_casa(request)
 
 
-def _aparelho_liberado(request: Request) -> bool:
-    """Os pais já digitaram o PIN neste aparelho. Trocar o PIN ou a senha de outros aparelhos desfaz."""
-    for parte in (request.headers.get("Cookie") or "").split(";"):
-        chave, _, valor = parte.strip().partition("=")
-        if chave == COOKIE_APARELHO_DE_CASA:
-            selo = descriptografar_json_aes256(valor.strip(), aad=_SELO_APARELHO_DE_CASA)
-            return (bool(selo) and int(selo.get("exp", 0)) > int(time.time())
-                    and hmac.compare_digest(str(selo.get("p", "")), _marca_do_pin_atual()))
-    return False
-
-
-def _liberar_aparelho(resp: Response) -> Response:
-    selo = {"p": _marca_do_pin_atual(), "exp": int(time.time()) + 60 * 60 * 24 * _DIAS_APARELHO_DE_CASA}
-    return _guardar_cookie(resp, COOKIE_APARELHO_DE_CASA, criptografar_json_aes256(selo, aad=_SELO_APARELHO_DE_CASA),
-                           _DIAS_APARELHO_DE_CASA)
-
-
-def _pagina_do_aparelho_novo() -> Response:
-    """A tela do PIN no lugar da tela da criança. O robô é o mesmo da abertura, aqui parado."""
-    robo = re.search(rb'<svg class="robo".*?</svg>', obter_template_cache("abertura.html"), re.S)
-    figura = re.sub(rb"<animate[^>]*/>", b"", robo.group(0)) if robo else b""
-    # 200 e não 401: o endereço é o da tela da criança, e o que o navegador guarda troca sozinho depois do PIN
-    return Response(body=obter_template_cache("aparelho_novo.html").replace(b"<!--ROBO-->", figura), status_code=200, headers={
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "X-Frame-Options": "SAMEORIGIN",
-    })
-
-
 @app.before_request
-def _na_rede_de_casa_so_com_pin(request: Request):
+def _na_rede_de_casa_so_os_pais(request: Request):
     if not _outro_aparelho_de_casa(request):
         return None
     caminho = request.path or "/"
+    if caminho in PAGINAS_DA_CRIANCA:
+        return None  # a própria página manda para o Painel
     if caminho in LIVRE_EM_CASA_SEM_PIN or caminho.startswith(LIVRE_DE_FORA_PREFIXOS) or _static_livre(caminho):
         return None
-    if _aparelho_liberado(request) or esta_autenticado_admin(request):
-        if caminho in PAGINAS_DA_CRIANCA:
-            request.after_request(lambda _pedido, resp: _liberar_aparelho(resp))
+    if esta_autenticado_admin(request):
         return None
-    if caminho in PAGINAS_DA_CRIANCA:
-        return _pagina_do_aparelho_novo()
-    msg = "Digite o PIN dos pais para usar o Nobi neste aparelho."
-    return json_response({"ok": False, "sucesso": False, "aparelho_novo": True, "erro": msg, "mensagem": msg}, status_code=401)
+    msg = "Digite o PIN dos pais para abrir o Painel neste aparelho."
+    return json_response({"ok": False, "sucesso": False, "erro": msg, "mensagem": msg}, status_code=401)
 
 
 def _erros_de_fora(agora: float) -> tuple:
@@ -985,9 +951,12 @@ def esta_autenticado_admin(request: Request) -> bool:
     return False
 
 
-def _ir_para_o_painel_se_de_fora(request: Request):
-    """De fora de casa (túnel/domínio ou IP público) quem chega são os pais: abre o Painel, não a tela da criança."""
-    if _veio_de_fora_de_casa(request):
+def _painel_em_outro_aparelho(request: Request):
+    """
+    A tela da criança só abre no aparelho em que o Nobi dela está instalado. Em qualquer outro, no Wi-Fi de casa
+    ou pela internet, quem chega são os pais: abre o Painel, mesmo para quem já digitou o PIN.
+    """
+    if _veio_de_fora_de_casa(request) or _outro_aparelho_de_casa(request):
         return Response.redirect("/pais", status_code=302)
     return None
 
@@ -995,7 +964,7 @@ def _ir_para_o_painel_se_de_fora(request: Request):
 @app.route("/")
 def index(request: Request):
     """Serve a interface principal de Nobi EXCLUSIVAMENTE em modo Kiosk."""
-    desvio = _ir_para_o_painel_se_de_fora(request)
+    desvio = _painel_em_outro_aparelho(request)
     if desvio:
         return desvio
     conteudo = obter_template_cache("hud_jarvis.html")
@@ -1014,7 +983,7 @@ def index(request: Request):
 @app.route("/mobile/")
 def mobile_home(request: Request):
     """Serve a interface mobile infantil limpa e modular (100dvh, zero sobreposição)."""
-    desvio = _ir_para_o_painel_se_de_fora(request)
+    desvio = _painel_em_outro_aparelho(request)
     if desvio:
         return desvio
     conteudo = obter_template_cache("mobile/index.html")
@@ -1103,6 +1072,9 @@ def redirect_pais(request: Request):
 @app.route("/engenharia")
 def quarto_engenharia(request: Request):
     """Serve a bancada de engenharia e programação visual Blockly."""
+    desvio = _painel_em_outro_aparelho(request)
+    if desvio:
+        return desvio
     conteudo = obter_template_cache("quarto_engenharia.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
@@ -1243,6 +1215,15 @@ def api_pais_qrcode_svg(request: Request):
     )
 
 
+@app.route("/api/pais/convite", methods=["GET"])
+def api_pais_convite(request: Request):
+    """O que o celular dos pais abre em cada código QR: Android e iPhone (apps_dos_pais.py)."""
+    painel = _resolver_url_painel_pais(request)
+    if urllib.parse.urlsplit(painel).hostname in ("127.0.0.1", "localhost"):
+        painel = ""  # sem Wi-Fi não existe endereço que outro celular consiga abrir
+    return json_response({"ok": True, **apps_dos_pais.convite(painel, _versao_app())})
+
+
 # ==============================================================================
 # ROTA DE ARQUIVOS ESTÁTICOS COM STREAMING EM CHUNKS (ZERO PRÉ-CARREGAMENTO)
 # ==============================================================================
@@ -1304,7 +1285,7 @@ def api_state(request: Request):
     # ?leve=1: a atualização automática (a cada poucos segundos) não precisa da lista de livros,
     # que é a maior parte da resposta. Economiza bateria e dados no celular.
     leve = request.args.get("leve") == "1"
-    brain.load_config()
+    brain.recarregar_se_mudou()
     perm = media_mgr.check_permission()
     local_ip = get_local_ip()
     port = request.headers.get("Host", "").split(":")[-1] or "8000"
@@ -2724,13 +2705,6 @@ def api_config(request: Request):
         brain.config["active_provider"] = p_val
         brain.config["mode"] = p_val
 
-    # Atualiza localização geográfica no clima
-    weather_mgr.definir_localizacao(
-        brain.config.get("geo_cidade", "São Paulo"),
-        brain.config.get("geo_estado", "São Paulo"),
-        brain.config.get("geo_pais", "Brasil")
-    )
-
     if "prefer_neural_voice" in brain.config:
         val_pn = brain.config["prefer_neural_voice"]
         if isinstance(val_pn, str):
@@ -2781,11 +2755,20 @@ def api_config(request: Request):
     if "groq_api_key" in data and str(data["groq_api_key"]).strip():
         brain.config["groq_api_key"] = str(data["groq_api_key"]).strip()
 
-    brain.save_config()
+    if brain.save_config() is False:
+        brain.load_config()  # não gravou: continua valendo o que estava, e o Painel mostra isso
+        return json_response({"ok": False, "erro": "Não consegui guardar. Veja se a memória do aparelho da criança está cheia."}, status_code=500)
     try:
         brain.sync_edge_llama_config()
     except Exception:
         falha_ignorada()
+    # A cidade vem depois de guardar: procurar uma nova pode ir à internet e demorar
+    weather_mgr.acompanhar_cidade(
+        brain.config.get("geo_cidade", "São Paulo"),
+        brain.config.get("geo_estado", "São Paulo"),
+        brain.config.get("geo_pais", "Brasil"),
+        insistir="geo_cidade" in data,
+    )
     if brain.provider == "gemini" and brain.get_effective_gemini_key():
         brain.preaquecer_conexao_gemini()
     gc.collect()
@@ -3913,20 +3896,16 @@ def _emitir_token_sessao_aes256(pin_salvo: str) -> str:
     )
 
 
-def _guardar_cookie(resp: Response, nome: str, valor: str, dias: int) -> Response:
-    resp.set_cookie(nome, valor, path="/", max_age=60 * 60 * 24 * dias, http_only=True)
-    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-        resp.headers["Set-Cookie"][-1] += "; SameSite=Lax"
-    return resp
-
-
 def _dar_sessao_dos_pais(resp: Response) -> Response:
     """
     Guarda no aparelho dos pais a sessão deles (30 dias). Trocar o PIN ou a senha de outros aparelhos encerra
     as sessões antigas; quem trocou recebe a nova aqui e continua dentro.
     """
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    return _guardar_cookie(resp, "admin_token", _emitir_token_sessao_aes256(pin_salvo), 30)
+    resp.set_cookie("admin_token", _emitir_token_sessao_aes256(pin_salvo), path="/", max_age=60 * 60 * 24 * 30, http_only=True)
+    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
+        resp.headers["Set-Cookie"][-1] += "; SameSite=Lax"
+    return resp
 
 
 TEXTO_RELOGIO = "O relógio deste aparelho está diferente do aparelho da criança. Acerte a hora e tente de novo."
@@ -3998,8 +3977,6 @@ def api_pin_verificar(request: Request):
                 "X-Content-Type-Options": "nosniff",
             },
         )
-        if data.get("so_tela_da_crianca"):
-            return _liberar_aparelho(resp)  # aparelho novo no Wi-Fi de casa: não é entrada no Painel
         return _dar_sessao_dos_pais(resp)
 
     _registrar_falha_admin(request, tentativa)

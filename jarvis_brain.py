@@ -122,6 +122,8 @@ class JarvisBrain:
 
     def __init__(self):
         self.config = dict(DEFAULT_CONFIG)
+        self._config_trava = threading.RLock()
+        self._config_lida = None  # carimbo do config.json que já está na memória
         self.last_gemini_interaction_id = None
         self.local_history = []
         self._http_session = self._criar_sessao_http()
@@ -167,7 +169,39 @@ class JarvisBrain:
         except Exception:
             falha_ignorada()
 
+    @staticmethod
+    def _carimbo_config():
+        """Data, tamanho e número do config.json: mudam sempre que alguém grava nele."""
+        try:
+            st = os.stat(CONFIG_PATH)
+            return (st.st_mtime_ns, st.st_size, st.st_ino)
+        except OSError:
+            return None
+
     def load_config(self):
+        """Troca as configurações da memória pelas que estão gravadas no disco."""
+        with self._config_trava:
+            self._config_lida = self._carimbo_config()
+            self._ler_config_do_disco()
+
+    def recarregar_se_mudou(self) -> bool:
+        """Relê o config.json só quando outro programa gravou nele.
+
+        A tela da criança pergunta o estado a cada poucos segundos. Relendo sempre, uma escolha que os pais
+        acabaram de fazer e ainda estava sendo gravada voltava ao valor antigo (o YouTube marcado de volta não voltava).
+        """
+        with self._config_trava:
+            carimbo = self._carimbo_config()
+            if carimbo is None or carimbo != self._config_lida:
+                self.load_config()
+                return True
+        try:
+            self.sync_edge_llama_config()  # um teste de IA que não deu certo não pode deixar o endereço trocado
+        except Exception:
+            falha_ignorada()
+        return False
+
+    def _ler_config_do_disco(self):
         if os.path.exists(CONFIG_PATH):
             try:
                 with open(CONFIG_PATH, "r", encoding="utf-8") as f:
@@ -233,28 +267,33 @@ class JarvisBrain:
         except Exception:
             falha_ignorada()
 
-    def save_config(self):
-        tmp_path = f"{CONFIG_PATH}.tmp"
-        try:
-            payload = dict(self.config)
-            for campo in CAMPOS_SENSIVEIS_CONFIG:
-                val = str(payload.get(campo, "") or "").strip()
-                payload[campo] = criptografar_texto_aes256(val, aad=f"cfg:{campo}") if val else ""
-            with open(tmp_path, "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2)
-            os.replace(tmp_path, CONFIG_PATH)
+    def save_config(self) -> bool:
+        """Grava as configurações no disco. Devolve False quando não deu (ex.: memória do aparelho cheia)."""
+        with self._config_trava:
+            tmp_path = f"{CONFIG_PATH}.tmp"
             try:
-                if sys.platform != "win32":
-                    os.chmod(CONFIG_PATH, 0o600)
+                payload = dict(self.config)
+                for campo in CAMPOS_SENSIVEIS_CONFIG:
+                    val = str(payload.get(campo, "") or "").strip()
+                    payload[campo] = criptografar_texto_aes256(val, aad=f"cfg:{campo}") if val else ""
+                with open(tmp_path, "w", encoding="utf-8") as f:
+                    json.dump(payload, f, ensure_ascii=False, indent=2)
+                os.replace(tmp_path, CONFIG_PATH)
+                try:
+                    if sys.platform != "win32":
+                        os.chmod(CONFIG_PATH, 0o600)
+                except Exception:
+                    falha_ignorada()
+                self._config_lida = self._carimbo_config()
+                self.gravar_resumo_pin()
+                return True
             except Exception:
-                falha_ignorada()
-            self.gravar_resumo_pin()
-        except Exception:
-            try:
-                if os.path.exists(tmp_path):
-                    os.remove(tmp_path)
-            except Exception:
-                falha_ignorada()
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except Exception:
+                    falha_ignorada()
+                return False
 
     def reset_conversation(self):
         self.last_gemini_interaction_id = None

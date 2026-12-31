@@ -6,10 +6,10 @@ Este guia explica como transformar o seu **Xiaomi Redmi Note 8 Pro (MIUI / Andro
 
 ## 1. Como funciona a arquitetura no Celular
 
-O aplicativo Android oficial (`deploy/android_app/`) funciona em dois modos de operação:
+O aplicativo Android oficial (`deploy/android_app/`) roda inteiro no próprio celular da criança:
 
 1. **Autônomo 100% no Próprio Celular (via Termux):** O backend Python leve (`run_server.py` + `seguranca_aes.py` com AES-256-GCM puro) roda diretamente no Redmi Note 8 Pro em `http://127.0.0.1:8000`, e o app WebView abre o sistema em tela cheia com câmera frontal MediaPipe e microfone.
-2. **Conectado ao Netbook / Servidor / Cloudflare Tunnel:** O celular apenas exibe a interface e se conecta pela rede Wi-Fi de casa (`http://192.168.X.X:8000`) ou pelo túnel HTTPS seguro (`https://...trycloudflare.com`). Na primeira vez, um adulto digita o PIN dos pais na tela do celular.
+2. **De outro aparelho, só o Painel dos Pais:** cada aparelho da criança tem o seu Nobi instalado. O endereço do celular dela no Wi-Fi de casa (`http://192.168.X.X:8000`) ou no túnel HTTPS abre o Painel, com o PIN, e nunca a tela da criança.
 
 ---
 
@@ -59,7 +59,7 @@ Ao pressionar o botão **Home**, selecione **Nobi Kids OS** → **Sempre**. Semp
 
 ## 4. Instalação do Servidor Local no Próprio Celular (Termux — Opcional)
 
-Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem depender do netbook ligado:
+O app já traz o servidor dentro dele e funciona sozinho, em casa ou na rua. O Termux é só para quem prefere rodar o servidor por fora do app:
 
 1. Instale o **Termux** (via F-Droid ou GitHub oficial, evite a versão antiga da Play Store) e opcionalmente o **Termux:Boot**.
 2. Abra o Termux e execute:
@@ -70,7 +70,7 @@ Se quiser que o Redmi Note 8 Pro funcione totalmente sozinho na rua/viagem sem d
    ```bash
    ~/iniciar_jarvis.sh
    ```
-4. No app **Nobi Kids OS**, escolha **"📱 1. Este Celular Autônomo (Termux Local — 127.0.0.1:8000)"**.
+4. No app **Nobi Kids OS**, abra o menu dos pais (seção 5) e toque em **"📱 Servidor Embutido (100% neste Celular)"**.
 
 ---
 

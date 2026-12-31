@@ -318,6 +318,7 @@ class MediaTimeManager:
         st.setdefault("servico", "")       # app escolhido nesta liberação
         st.setdefault("em_uso", "")        # app da sessão que está rodando (passa de uma liberação para outra)
         st.setdefault("ultimo_servico", "")
+        st.setdefault("sem_escolha", False)   # escolhido quando os pais tinham deixado um app só
         st.setdefault("outro_disponivel", True)
         return st
 
@@ -340,11 +341,17 @@ class MediaTimeManager:
             assistido = int(self._load_usage().get("seconds_watched", 0))
             restante = max(0, int(perm.get("remaining_sec", 0) or 0))
             fim = assistido + restante
+            # Só tinha um app para escolher e agora são dois (os pais ligaram o outro de novo): a criança escolhe outra vez
+            if st["sem_escolha"] and len(self._divisao_cfg()["liberados"]) == 2:
+                st.update({"servico": "", "sem_escolha": False})
+                self._divisao_gravar(st)
             if fim >= int(st["fim"]) + 60 or not st["quota"]:
                 # liberação nova: zera a divisão e lembra qual app foi o último
-                if st.get("servico"):
-                    st["ultimo_servico"] = st["servico"]
-                novo_em_uso = "" if self._divisao_cfg()["modo"] == "alternar" else st.get("em_uso", "")
+                alternar = self._divisao_cfg()["modo"] == "alternar"
+                usado = st.get("servico") or (st.get("em_uso") if alternar else "")
+                if usado:
+                    st["ultimo_servico"] = usado
+                novo_em_uso = "" if alternar else st.get("em_uso", "")
                 st.update({"fim": fim, "quota": restante, "uso": {}, "servico": "", "em_uso": novo_em_uso})
                 self._divisao_gravar(st)
             elif fim < int(st["fim"]):
@@ -393,9 +400,11 @@ class MediaTimeManager:
             st = self._divisao_atualizar(perm)
             st["outro_disponivel"] = bool(outro_disponivel)
             cfgd = self._divisao_cfg()
+            sem_escolha = len(cfgd["liberados"]) < 2
             # Sem o outro app no celular, dividir ou alternar não tem sentido: vale como livre
             if not outro_disponivel and cfgd["modo"] != "livre":
                 st["servico"] = st["em_uso"] = servico
+                st["sem_escolha"] = sem_escolha
                 self._divisao_gravar(st)
                 return {"ok": True, "servico": servico, "remaining_sec": int(perm.get("remaining_sec", 0))}
             info = self.divisao_cinema(perm)
@@ -410,6 +419,7 @@ class MediaTimeManager:
                 return {"ok": False, "motivo": "servico_bloqueado", "mensagem": msg, "divisao": info}
             st = self._divisao_ler()
             st["servico"] = st["em_uso"] = servico
+            st["sem_escolha"] = sem_escolha
             self._divisao_gravar(st)
             return {"ok": True, "servico": servico, "remaining_sec": int(info["restante_por_servico"].get(servico, 0))}
 
