@@ -232,26 +232,7 @@
   // ======================================================================
   const tx = banco => Id.noIdioma(banco);
   const dinheiro = v => `${Id.moeda()} ${Id.num(Number.isInteger(v) ? v : v.toFixed(2))}`;
-  const unicos = (certo, ideias, quantas = 3) => [...new Set(ideias.map(String))].filter(x => x !== String(certo)).slice(0, quantas);
-  // Respostas em botões (2 colunas). data-alvo fica no palco; "elogio" pode ser texto ou função
-  function respostas(j, opcoes, certa, elogio, dica, onde) {
-    const g = document.createElement('div');
-    g.className = 'kj-grade2';
-    g.innerHTML = opcoes.map(o => (typeof o === 'object' ? o : { v: o })).map(o =>
-      `<button type="button" class="kj-btn kj-resp${o.classe ? ' ' + o.classe : ''}" data-v="${Id.esc(o.v)}" data-no-i18n${o.rotulo ? ` aria-label="${Id.esc(o.rotulo)}"` : ''}>${o.html || Id.esc(o.v)}</button>`).join('');
-    (onde || j.palco).appendChild(g);
-    j.palco.dataset.alvo = certa;
-    g.querySelectorAll('.kj-resp').forEach(b => b.addEventListener('click', () => {
-      if (j.travado()) return;
-      if (b.dataset.v === String(certa)) {
-        b.classList.add('certo'); g.classList.add('kj-mostrar');
-        j.acertou(typeof elogio === 'function' ? elogio() : elogio, { pronto: true });
-      } else j.errou(b, dica, true);
-    }));
-    return g;
-  }
-  // enunciado: texto grande (com figura, se tiver)
-  const enunciado = (texto, figura) => `<div class="kj-enunciado" data-no-i18n>${figura || ''}<p>${texto}</p></div>`;
+  const { unicos, enunciado, respostas } = Id;
 
   // 🍕 FRAÇÕES: ver a parte pintada, achar na reta e comparar
   const PARTES = {

@@ -240,6 +240,21 @@ def _cruzadinha(pg):
         pg.evaluate("l => [...document.querySelectorAll('#modal-body .kj-cz-letra')].find(b => b.textContent === l).click()", falta[0])
 
 
+def _mapa(pg):
+    if pg.locator("#modal-body .kj-mapa:not(.pequeno)").count():
+        _clicar(pg, f'.kj-uf[data-uf="{pg.get_attribute("#modal-body .kj-palco", "data-alvo")}"]')
+    else:
+        _resposta(pg)
+
+
+def _em_ordem(pg):
+    if not pg.locator("#modal-body .kj-ordem").count():
+        _resposta(pg)
+        return
+    for v in sorted(pg.eval_on_selector_all("#modal-body .kj-cartao", "l => l.map(e => Number(e.dataset.v))")):
+        _clicar(pg, f'.kj-cartao[data-v="{v}"]')
+
+
 RESOLVER = {
     "quebra_cabeca": _quebra_cabeca, "torre_modelo": _torre, "rima": _quiz, "silabas": _silabas, "ritmo": _ritmo,
     "respirar": _so_esperar, "emocoes": _quiz, "esperar": _esperar,
@@ -250,6 +265,7 @@ RESOLVER = {
     # 9 a 12 anos
     "fracoes": _fracoes, "calculo": _resposta, "decimais": _resposta, "medidas": _resposta, "mesada": _mesada,
     "fabrica": _quiz, "cruzadinha": _cruzadinha, "qual_escreve": _quiz, "leia_descubra": _quiz,
+    "mapa_brasil": _mapa, "bandeiras": _resposta, "linha_tempo": _em_ordem, "natureza": _em_ordem, "internet_segura": _quiz,
 }
 # as fases seguintes de cada jogo: a chave em que a fase fica guardada
 CHAVE_FASE = {
@@ -259,12 +275,15 @@ CHAVE_FASE = {
     "gira": "Gira e Encaixa", "espelho": "Espelho", "sequencia": "Sequência",
     "fracoes": "Frações", "calculo": "Cálculo Mental", "decimais": "Porcentagem", "medidas": "Medidas", "mesada": "Mesada",
     "fabrica": "Fábrica de Palavras", "cruzadinha": "Cruzadinha", "qual_escreve": "Qual se escreve", "leia_descubra": "Leia e Descubra",
+    "mapa_brasil": "Mapa do Brasil", "bandeiras": "Bandeiras", "linha_tempo": "Linha do Tempo", "natureza": "Natureza",
+    "internet_segura": "Internet Segura",
 }
 FASES = {
     "quebra_cabeca": 3, "torre_modelo": 3, "rima": 2, "silabas": 3, "ritmo": 3, "tabuada": 3, "reta": 3, "dezenas": 3,
     "mercadinho": 3, "monte_palavra": 3, "caca_palavras": 3, "leia_responda": 2, "corpo": 3, "tangram": 3, "gira": 3,
     "espelho": 3, "sequencia": 3, "fracoes": 3, "calculo": 3, "decimais": 3, "medidas": 3, "mesada": 3,
-    "fabrica": 3, "cruzadinha": 3, "qual_escreve": 3, "leia_descubra": 2,
+    "fabrica": 3, "cruzadinha": 3, "qual_escreve": 3, "leia_descubra": 2, "mapa_brasil": 3, "bandeiras": 3, "linha_tempo": 3,
+    "natureza": 3, "internet_segura": 2,
 }
 
 

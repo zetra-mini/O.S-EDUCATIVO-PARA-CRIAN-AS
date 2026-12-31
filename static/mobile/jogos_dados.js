@@ -76,7 +76,11 @@ window.NOBI_CATEGORIAS = [
       { id: 'solar', kid: 'planetas', nome: 'Planetas', emoji: '🪐', serve: '6-8', falta: '9-12' },
       { id: 'clima', kid: 'tempo', nome: 'Clima', emoji: '⛅', serve: '6-8' },
       { id: 'reciclagem', kid: 'reciclar', nome: 'Reciclar', emoji: '♻️', serve: '6-8' },
-      { id: 'kid_corpo', kid: 'corpo', nome: 'Corpo Humano', emoji: '🦴', serve: '6-8', novo: true, apelidos: ['corpo'] }
+      { id: 'kid_corpo', kid: 'corpo', nome: 'Corpo Humano', emoji: '🦴', serve: '6-8', novo: true, apelidos: ['corpo'] },
+      { id: 'kid_brasil', kid: 'mapa_brasil', nome: 'Mapa do Brasil', emoji: '🗺️', serve: '9-12', novo: true, apelidos: ['estados', 'capitais'] },
+      { id: 'kid_paises', kid: 'bandeiras', nome: 'Bandeiras', emoji: '🚩', serve: '9-12', novo: true, apelidos: ['paises'] },
+      { id: 'kid_linha', kid: 'linha_tempo', nome: 'Linha do Tempo', emoji: '⏳', serve: '9-12', novo: true },
+      { id: 'kid_ciclos', kid: 'natureza', nome: 'Natureza', emoji: '🌱', serve: '9-12', novo: true, apelidos: ['cadeia alimentar', 'ciclo da agua'] }
     ] },
   { id: 'criar', nome: 'Criar', emoji: '🎨', cor: '#db2777', escura: '#be185d', fala: 'Vamos criar!',
     itens: [
@@ -101,7 +105,8 @@ window.NOBI_CATEGORIAS = [
       { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊', serve: '3-5 6-8 9-12' },
       { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦', serve: '3-5' },
       { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' },
-      { id: 'kid_respirar', kid: 'respirar', nome: 'Respirar', emoji: '🌬️', serve: '3-5', novo: true, apelidos: ['respirar com nobi'] }
+      { id: 'kid_respirar', kid: 'respirar', nome: 'Respirar', emoji: '🌬️', serve: '3-5', novo: true, apelidos: ['respirar com nobi'] },
+      { id: 'kid_internet', kid: 'internet_segura', nome: 'Internet Segura', emoji: '🛡️', serve: '9-12', novo: true, apelidos: ['detetive da internet', 'internet'] }
     ] },
   { id: 'brincar', nome: 'Brincar', emoji: '🎮', cor: '#dc2626', escura: '#b91c1c', fala: 'Hora de brincar!',
     itens: [

@@ -124,5 +124,53 @@
     });
   }
 
-  window.KidIdade = { idade, faixa, idioma, noIdioma, T, falar, falarPronto, num, moeda, entre, esc, opTexto, rodadas };
+  // ---------- peças de tela que vários jogos usam (o texto já vem no idioma da criança) ----------
+  const unicos = (certo, ideias, quantas = 3) => [...new Set(ideias.map(String))].filter(x => x !== String(certo)).slice(0, quantas);
+  const enunciado = (texto, figura) => `<div class="kj-enunciado" data-no-i18n>${figura || ''}<p>${texto}</p></div>`;
+  /**
+   * Respostas em botões (2 colunas). opcoes: texto ou {v, html, rotulo, classe}. "elogio" pode ser texto ou função.
+   * A certa fica em data-alvo no palco.
+   */
+  function respostas(j, opcoes, certa, elogio, dica) {
+    const g = document.createElement('div');
+    g.className = 'kj-grade2';
+    g.innerHTML = opcoes.map(o => (typeof o === 'object' ? o : { v: o })).map(o =>
+      `<button type="button" class="kj-btn kj-resp${o.classe ? ' ' + o.classe : ''}${!o.html && String(o.v).length > 8 ? ' kj-longo' : ''}" data-v="${esc(o.v)}" data-no-i18n${o.rotulo ? ` aria-label="${esc(o.rotulo)}"` : ''}>${o.html || esc(o.v)}</button>`).join('');
+    j.palco.appendChild(g);
+    j.palco.dataset.alvo = certa;
+    g.querySelectorAll('.kj-resp').forEach(b => b.addEventListener('click', () => {
+      if (j.travado()) return;
+      if (b.dataset.v === String(certa)) {
+        b.classList.add('certo'); g.classList.add('kj-mostrar');
+        j.acertou(typeof elogio === 'function' ? elogio() : elogio, { pronto: true });
+      } else j.errou(b, dica, true);
+    }));
+    return g;
+  }
+  /** Toque na ordem certa (menor "v" primeiro). itens: [{v, figura, texto, depois (aparece quando acerta)}] */
+  function emOrdem(j, itens, elogio, dica) {
+    const certos = itens.slice().sort((a, b) => a.v - b.v);
+    let feitos = 0;
+    const lista = document.createElement('div');
+    lista.className = 'kj-ordem';
+    lista.innerHTML = M.embaralhar(itens).map(x => `<button type="button" class="kj-btn kj-cartao" data-v="${x.v}" data-no-i18n>
+      <span class="kj-cartao-fig">${x.figura}</span><span class="kj-cartao-txt">${esc(x.texto)}<small></small></span><b></b></button>`).join('');
+    j.palco.appendChild(lista);
+    lista.querySelectorAll('.kj-cartao').forEach(b => b.addEventListener('click', () => {
+      if (j.travado() || b.disabled) return;
+      const certo = certos[feitos];
+      if (Number(b.dataset.v) !== certo.v) { j.errou(b, dica, true); return; }
+      feitos++;
+      b.querySelector('b').textContent = feitos;
+      if (certo.depois) b.querySelector('small').textContent = certo.depois;
+      b.disabled = true;
+      b.classList.add('certo');
+      tom(440 + feitos * 80, 90);
+      if (feitos === certos.length) j.acertou(elogio, { pronto: true });
+    }));
+    return lista;
+  }
+
+  window.KidIdade = { idade, faixa, idioma, noIdioma, T, falar, falarPronto, num, moeda, entre, esc, opTexto, rodadas,
+    unicos, enunciado, respostas, emOrdem };
 })();

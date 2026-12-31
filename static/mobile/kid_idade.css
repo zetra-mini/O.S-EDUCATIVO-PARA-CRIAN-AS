@@ -279,8 +279,17 @@
 .kj-pizza path { fill: rgba(255, 255, 255, 0.16); stroke: #fff; stroke-width: 1.6; }
 .kj-pizza path.cheia { fill: #f97316; }
 .kj-resp.kj-frase-curta { font-size: 1.3rem; line-height: 1.5; }
+.kj-resp.kj-longo { font-size: clamp(1.05rem, 5vmin, 1.4rem); padding: 8px 6px; }
 .kj-escolhas { display: flex; flex-direction: column; gap: 12px; width: min(84vw, 320px); }
 .kj-escolhas .kj-btn { min-height: 64px; font-size: 1.25rem; }
+.kj-ordem { display: flex; flex-direction: column; gap: 8px; width: min(94vw, 420px); }
+.kj-cartao { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 12px; text-align: left; font-size: clamp(0.95rem, 4.3vmin, 1.25rem); }
+.kj-cartao-fig { font-size: clamp(1.6rem, 8vmin, 2.4rem); line-height: 1; }
+.kj-cartao-txt { flex: 1 1 auto; line-height: 1.25; }
+.kj-cartao-txt small { display: block; font-size: 0.82em; color: #166534; }
+.kj-cartao b { flex: 0 0 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #e2e8f0; font-size: 1.1rem; }
+.kj-cartao.certo b { background: #16a34a; color: #fff; }
+.kj-cartao.certo:disabled { opacity: 1; }
 .kj-barrinha { display: block; visibility: hidden; width: 100%; height: 10px; margin-top: 6px; border-radius: 5px; background: #e2e8f0; overflow: hidden; }
 .kj-barrinha i { display: block; height: 100%; background: #f97316; }
 .kj-mostrar .kj-barrinha { visibility: visible; }
@@ -317,11 +326,30 @@
 .kj-cz-seta { flex: 0 0 56px; padding: 0; }
 .kj-cz-letra { min-width: 56px; font-size: 1.5rem; }
 
+/* ---------- Mapa do Brasil ---------- */
+.kj-mapa { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(44px, calc((100vh - 240px) / 9), 60px); gap: 3px; width: min(96vw, 372px); flex: 0 0 auto; }
+.kj-mapa.pequeno { grid-auto-rows: clamp(24px, calc((100vh - 420px) / 9), 36px); width: min(70vw, 240px); }
+.kj-uf { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 8px; color: #0f172a; font: 900 clamp(0.8rem, 4vmin, 1.05rem) system-ui, sans-serif; cursor: pointer; }
+.kj-mapa.pequeno .kj-uf { font-size: 0.75rem; }
+.kj-uf.r-N { background: #86efac; }
+.kj-uf.r-NE { background: #fdba74; }
+.kj-uf.r-CO { background: #fde047; }
+.kj-uf.r-SE { background: #93c5fd; }
+.kj-uf.r-S { background: #f9a8d4; }
+.kj-uf.aqui { box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ef4444; position: relative; }
+.kj-mapa.pequeno .kj-uf:not(.aqui) { opacity: 0.45; }
+.kj-uf.certo { background: #16a34a; color: #fff; }
+.kj-uf.dica { box-shadow: 0 0 0 4px #fff; animation: kgPulse 0.9s ease-in-out infinite; }
+
+/* ---------- Bandeiras ---------- */
+.kj-bandeira { font-size: clamp(5rem, 30vmin, 9rem); line-height: 1.1; }
+.kj-resp.kj-bandeira-btn { font-size: clamp(3rem, 16vmin, 4.4rem); line-height: 1.1; min-height: 92px; }
+
 /* ---------- Menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {
   .kj-nao, .kj-tambor.on { animation: none; }
   .kj-resp-bolha { transition: none; transform: none; }
-  .kj-reta-certa, .kj-quatro button.caiu { animation: none; }
+  .kj-reta-certa, .kj-quatro button.caiu, .kj-uf.dica { animation: none; }
 }
 
 /* ⏰ Relógio 6 a 12 anos */

@@ -16,7 +16,7 @@ São 30 jogos para cada faixa. As faixas seguem as lojas de aplicativos: até 5,
 |---|---|---|---|---|
 | 3 a 5 anos | 30 | 0 | 0 | 30 |
 | 6 a 8 anos | 30 | 0 | 0 | 30 |
-| 9 a 12 anos | 15 | 5 | 10 | 30 |
+| 9 a 12 anos | 20 | 5 | 5 | 30 |
 
 O Nobi de hoje é forte até os 5 anos. A partir dos 9, quase tudo precisa ser criado.
 
@@ -124,10 +124,10 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 16 | Blocos de Programar | repetir e decidir | 🆕 | [28] |
 | 17 | Vistas e Blocos em 3D | noção de espaço | 🆕 | [10] |
 | 18 | Mapa do Tesouro | coordenadas | 🆕 | [9] |
-| 19 | Mapa do Brasil | estados e capitais | 🆕 | — |
-| 20 | Países e Bandeiras | mundo | 🆕 | — |
-| 21 | Linha do Tempo | história | 🆕 | — |
-| 22 | Cadeia Alimentar e Ciclo da Água | ciências | 🆕 | — |
+| 19 | Mapa do Brasil | estados e capitais | ✅ | — |
+| 20 | Países e Bandeiras | mundo | ✅ | — |
+| 21 | Linha do Tempo | história | ✅ | — |
+| 22 | Cadeia Alimentar e Ciclo da Água | ciências | ✅ | — |
 | 23 | Planetas (avançado) | ciências | 🔧 | — |
 | 24 | Laboratório (misturas e experiências) | ciências | 🔧 | — |
 | 25 | Fábrica de Palavras | prefixos e sufixos | ✅ | [15] |
@@ -135,7 +135,7 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 27 | Qual se escreve? (s, ss, ç, x, ch) | ortografia | ✅ | [15] |
 | 28 | Leia e Descubra | interpretar texto | ✅ | — |
 | 29 | Inglês (conversa) | inglês | ✅ | — |
-| 30 | Detetive da Internet | segurança | 🆕 | [29] |
+| 30 | Detetive da Internet | segurança | ✅ | [29] |
 
 ## O que já existe e fica como diversão
 
