@@ -24,11 +24,11 @@
   ];
 
   var CELULARES = [{ c: 'android', n: '🤖 Android' }, { c: 'iphone', n: '🍎 iPhone' }];
-  var ENTRAR_PELO_APP = 'No mesmo Wi-Fi, abram o Nobi Pais, toquem em Abrir e digitem o PIN.';
+  var ENTRAR_PELO_APP = 'No mesmo Wi-Fi, abram o Nobi Pais e toquem em Abrir.';
   var COMO_ABRIR = {
     baixar: ['Apontem a câmera do celular para o código e baixem o Nobi Pais.', 'Abram o arquivo baixado, permitam se o celular perguntar e toquem em Instalar.', ENTRAR_PELO_APP],
     loja: ['Apontem a câmera do celular para o código e instalem o Nobi Pais.', ENTRAR_PELO_APP],
-    painel: ['No mesmo Wi-Fi, apontem a câmera do iPhone para o código e digitem o PIN.', 'No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.']
+    painel: ['No mesmo Wi-Fi, apontem a câmera do iPhone para o código.', 'No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.']
   };
 
   var escolha = { idioma: 'pt', mascote: 'robo', tema_cor: 'azul', nome: '', idade: 0, pin: '' };

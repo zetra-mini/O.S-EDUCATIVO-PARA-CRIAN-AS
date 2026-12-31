@@ -85,6 +85,7 @@ def test_a_ultima_etapa_tem_instrucao_para_cada_tipo_e_fala_os_tres_idiomas():
     for tipo in ("baixar", "loja", "painel"):
         assert re.search(rf"^    {tipo}: \['", trecho, flags=re.M), tipo
     passo = BOAS_VINDAS[BOAS_VINDAS.index("function passoCelularDosPais"):BOAS_VINDAS.index("function acompanharConvite")]
+    assert "PIN" not in trecho + passo, "os passos não falam do PIN: o app dos pais já pede ao abrir"
     textos = set(re.findall(r"'([A-ZÀ-Ú][^'<>\n]* [^'<>\n]*)'", trecho + passo)) | {"Quase lá! Falta só o celular dos adultos."}
     assert len(textos) >= 11 and all(t in BOAS_VINDAS for t in textos)
     painel = PAINEL[PAINEL.index('id="adm-qr-dica-android"'):PAINEL.index("</div>", PAINEL.index('id="adm-qr-dica-android"'))]

@@ -1234,8 +1234,8 @@ Adultos: abram o Painel no celular de vocês|Grown-ups: open the Panel on your o
 Apontem a câmera do celular para o código e baixem o Nobi Pais.|Point your phone's camera at the code and download Nobi Pais.|Apunten la cámara del teléfono al código y descarguen Nobi Pais.
 Apontem a câmera do celular para o código e instalem o Nobi Pais.|Point your phone's camera at the code and install Nobi Pais.|Apunten la cámara del teléfono al código e instalen Nobi Pais.
 Abram o arquivo baixado, permitam se o celular perguntar e toquem em Instalar.|Open the downloaded file, allow it if the phone asks, and tap Install.|Abran el archivo descargado, permítanlo si el teléfono pregunta y toquen Instalar.
-No mesmo Wi-Fi, abram o Nobi Pais, toquem em Abrir e digitem o PIN.|On the same Wi-Fi, open Nobi Pais, tap Open and type the PIN.|En el mismo Wi-Fi, abran Nobi Pais, toquen Abrir y escriban el PIN.
-No mesmo Wi-Fi, apontem a câmera do iPhone para o código e digitem o PIN.|On the same Wi-Fi, point the iPhone's camera at the code and type the PIN.|En el mismo Wi-Fi, apunten la cámara del iPhone al código y escriban el PIN.
+No mesmo Wi-Fi, abram o Nobi Pais e toquem em Abrir.|On the same Wi-Fi, open Nobi Pais and tap Open.|En el mismo Wi-Fi, abran Nobi Pais y toquen Abrir.
+No mesmo Wi-Fi, apontem a câmera do iPhone para o código.|On the same Wi-Fi, point the iPhone's camera at the code.|En el mismo Wi-Fi, apunten la cámara del iPhone al código.
 No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.|In Safari, tap Share ⬆️ and then Add to Home Screen.|En Safari, toquen Compartir ⬆️ y luego Agregar a inicio.
 Código QR para o celular dos pais|QR code for the parents' phone|Código QR para el teléfono de los padres
 Liguem o Wi-Fi deste aparelho: o código aparece aqui sozinho.|Turn on this device's Wi-Fi: the code shows up here by itself.|Activen el Wi-Fi de este aparato: el código aparece aquí solo.
