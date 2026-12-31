@@ -91,7 +91,12 @@
   function mascoteAtual() { return document.documentElement.getAttribute('data-mascote') || 'robo'; }
   function ehRobo() { return mascoteAtual() === 'robo' || !MASCOTE_EMOJI[mascoteAtual()]; }
   const CUIDADO_BICHO = { alimentacao: { emoji: '🍎', nome: 'Comer' }, higiene: { emoji: '🛁', nome: 'Banho' } };
-  function rotuloCuidado(c) { return (!ehRobo() && CUIDADO_BICHO[c.id]) || c; }
+  // 🌙/☀️ O botão diz o que vai acontecer: acordado, "Dormir"; dormindo, "Acordar" (o HUD avisa pelo evento 'nobi:sono')
+  const ACORDAR = { emoji: '☀️', nome: 'Acordar' };
+  function rotuloCuidado(c) {
+    if (c.id === 'energia') return document.documentElement.hasAttribute('data-dormindo') ? ACORDAR : c;
+    return (!ehRobo() && CUIDADO_BICHO[c.id]) || c;
+  }
 
   const CUIDADOS = [
     { id: 'alimentacao', emoji: '🔋', nome: 'Carregar', acao: () => carregarRobo() },
@@ -274,7 +279,7 @@
        <div id="kid-care" role="group" aria-label="Cuidar de Nobi"></div>`);
     const grade = pagina.querySelector('#kid-care');
     CUIDADOS.forEach(c => {
-      grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': c.nome,
+      grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': rotuloCuidado(c).nome,
         onclick: () => {
           bip(700);
           // volta ao Início para a criança ver Nobi reagir
@@ -288,7 +293,8 @@
     const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa de Nobi',
       onclick: () => {
         bip(660);
-        fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        // só a roupa: o quarto que a criança comprou continua
+        fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"so_roupa":true}' })
           .then(() => fetch('/api/pet/status', { cache: 'no-store' })).then(r => r.json())
           .then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
         history.back();
@@ -305,13 +311,12 @@
     const b = document.getElementById('kid-tirar-roupa');
     if (!b) return;
     fetch('/api/pet/acessorios', { cache: 'no-store' }).then(r => r.json())
-      .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado); })
+      .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado && a.categoria !== 'tema'); })
       .catch(() => { b.hidden = true; });
   }
-  // Se os pais trocaram o mascote, os botões de cuidado acompanham
+  // Se os pais trocaram o mascote, ou se ele dormiu ou acordou, os botões de cuidado acompanham
   function rotularCuidados() {
     CUIDADOS.forEach(c => {
-      if (c.id === 'energia') return;
       const b = document.querySelector(`.kid-care-btn[data-need="${c.id}"]`);
       if (!b) return;
       const r = rotuloCuidado(c);
@@ -323,6 +328,7 @@
     const ic = document.querySelector('#kid-page-cuidar .kid-cuidar-ic');
     if (ic) ic.textContent = MASCOTE_EMOJI[mascoteAtual()] || '🤖';
   }
+  window.addEventListener('nobi:sono', rotularCuidados);
   function abrirCuidar() {
     if (pilha[pilha.length - 1] === 'cuidar') return;
     bip(700);
@@ -351,14 +357,9 @@
       b.classList.toggle('medio', v >= 35 && v < 65);
     });
     atualizarBateria(pet);
-    const dormir = document.querySelector('.kid-care-btn[data-need="energia"] .kid-care-emoji');
-    if (dormir) dormir.textContent = pet.modo_dormir ? '☀️' : '🌙';
-    const nomeDormir = document.querySelector('.kid-care-btn[data-need="energia"]');
-    const rotulo = nomeDormir && nomeDormir.parentNode.querySelector('.kid-care-nome');
-    if (rotulo) rotulo.textContent = pet.modo_dormir ? 'Acordar' : 'Dormir';
   }
   function carregarCuidados() {
-    fetch('/api/pet/status').then(r => r.json()).then(atualizarCuidados).catch(() => {});
+    fetch('/api/pet/status', { cache: 'no-store' }).then(r => r.json()).then(p => chamar('atualizarStatusPou', p)).catch(() => {});
   }
   function envolverStatusPou() {
     const original = window.atualizarStatusPou;

@@ -163,21 +163,59 @@
     ];
 
     let comodoAtualIdx = 0;
-    let pouDormindo = false;
-    let acessorioAtualJarvis = null;
 
-    function atualizarAcessorioVisual(itemId) {
-      acessorioAtualJarvis = itemId;
-      const ids = [
-        'oculos_stark', 'coroa_ouro', 'bone_heroi', 'cachecol_espacial', 'headset_gamer', 'asas_foguete',
-        'capa_heroi', 'capacete_astronauta', 'escudo_vibranium', 'gravata_stark', 'mascara_ninja',
-        'chapeu_mago', 'espada_laser', 'oculos_pixel', 'laco_fofo', 'tiara_flores', 'oculos_coracao'
-      ];
-      ids.forEach(id => {
-        const el = document.getElementById(`robot-acc-${id}`);
-        if (el) el.style.display = (id === itemId) ? 'block' : 'none';
+    // SONO: quem sabe se Nobi está dormindo é o servidor. A tela só mostra (luz, touca e olhos), venha de onde vier: o botão,
+    // o app aberto de novo, outra tela. O botão do Cuidar acompanha pelo evento 'nobi:sono' (kid_app_shell.js).
+    let pouDormindo = false;
+    let sonoMudouEm = 0;
+    function mostrarSono(dormindo) {
+      dormindo = !!dormindo;
+      if (dormindo === pouDormindo) return;
+      pouDormindo = dormindo;
+      ['pou-room-stage', 'nobi-quarto'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.filter = dormindo ? 'brightness(0.35) contrast(1.15)' : 'none';
       });
+      const ver = (id, sim) => { const el = document.getElementById(id); if (el) el.style.display = sim ? 'block' : 'none'; };
+      ver('pou-nightcap', dormindo);
+      ver('pou-eyes-sleeping', dormindo);
+      ver('pou-pupil-left', !dormindo);
+      ver('pou-pupil-right', !dormindo);
+      if (dormindo) document.documentElement.setAttribute('data-dormindo', '');
+      else document.documentElement.removeAttribute('data-dormindo');
+      try { localStorage.setItem('nobi_dormindo', dormindo ? '1' : ''); } catch (e) {}
+      window.dispatchEvent(new Event('nobi:sono'));
     }
+    try { mostrarSono(localStorage.getItem('nobi_dormindo') === '1'); } catch (e) {} // ao abrir, já aparece como estava
+
+    // ROUPAS, ARMADURA E QUARTO DE Nobi. O servidor manda a lista do que ele está usando (uma peça por lugar do corpo).
+    // Todo item da Loja tem o seu desenho: roupas e brilhos em hud_jarvis.html (#robot-acc-<id> ou data-roupa="<id>"),
+    // cores das armaduras em kid_temas.css e quartos em static/mobile/quartos/<id>.svg.
+    // Item novo sem desenho não passa em tests/test_loja_bichinho.py: nada é vendido sem aparecer.
+    function atualizarAcessorioVisual(vestindo) {
+      if (vestindo === undefined) return; // a resposta não fala de roupa: fica como está
+      const usando = (Array.isArray(vestindo) ? vestindo : [vestindo]).filter(Boolean).map(String);
+      const boneco = document.getElementById('pou-svg');
+      if (boneco) {
+        let tapaAntena = false;
+        boneco.querySelectorAll('[id^="robot-acc-"], [data-roupa]').forEach(el => {
+          const id = el.getAttribute('data-roupa') || el.id.slice('robot-acc-'.length);
+          const sim = usando.includes(id);
+          el.style.display = sim ? 'block' : 'none';
+          if (sim && el.getAttribute('data-tapa') === 'antena') tapaAntena = true;
+        });
+        boneco.classList.toggle('sem-antena', tapaAntena);
+        boneco.setAttribute('data-armadura', usando.find(id => id.startsWith('skin_')) || '');
+      }
+      const quarto = usando.find(id => id.startsWith('tema_quarto_'));
+      const parede = document.getElementById('nobi-quarto');
+      if (parede) parede.style.backgroundImage = quarto ? `url("/static/mobile/quartos/${encodeURIComponent(quarto)}.svg")` : '';
+      if (quarto) document.documentElement.setAttribute('data-quarto', quarto);
+      else document.documentElement.removeAttribute('data-quarto');
+      try { localStorage.setItem('nobi_vestindo', JSON.stringify(usando)); } catch (e) {}
+    }
+    // Ao abrir, Nobi já aparece vestido (sem piscar); logo depois o servidor confirma
+    try { atualizarAcessorioVisual(JSON.parse(localStorage.getItem('nobi_vestindo') || '[]')); } catch (e) {}
 
     function trocarComodoPou(delta) {
       comodoAtualIdx = (comodoAtualIdx + delta + COMODOS_POU.length) % COMODOS_POU.length;
@@ -252,6 +290,7 @@
     function clicarNoJarvis(e) {
       if (e) e.stopPropagation();
       destravarAudioNavegador();
+      if (pouDormindo) return alternarAbajurSonoPou(); // tocou em Nobi dormindo: ele acorda de vez, com a luz acesa
 
       const mascot = document.getElementById('pou-mascot');
       if (mascot) {
@@ -264,8 +303,6 @@
       soltarCoracoes(e ? e.clientX : null, e ? e.clientY : null);
 
       const eyesHappy = document.getElementById('robot-eyes-happy');
-      const eyesSleep = document.getElementById('pou-eyes-sleeping');
-      if (eyesSleep) eyesSleep.style.display = 'none';
       if (eyesHappy) {
         eyesHappy.style.display = 'block';
         setTimeout(() => { if (voiceState !== 'speaking') eyesHappy.style.display = 'none'; }, 1600);
@@ -323,6 +360,7 @@
           mouthOpen.style.display = 'none';
         }
         if (eyesHappy) eyesHappy.style.display = 'none';
+        if (eyesSleep && pouDormindo) eyesSleep.style.display = 'block';
       }, 1400);
 
       speak(`Nhac! Adoro ${nome}! Bateria recarregada, ${nomeDaCrianca()}!`);
@@ -359,32 +397,15 @@
 
     // ABAJUR / RECARGA DO SONO (QUARTO)
     function alternarAbajurSonoPou() {
-      pouDormindo = !pouDormindo;
-      const stage = document.getElementById('pou-room-stage');
-      const nightcap = document.getElementById('pou-nightcap');
-      const eyesSleep = document.getElementById('pou-eyes-sleeping');
-      const eyeL = document.getElementById('pou-pupil-left');
-      const eyeR = document.getElementById('pou-pupil-right');
+      const dormir = !pouDormindo;
+      sonoMudouEm = Date.now();
+      mostrarSono(dormir);
+      mostrarFalaPou(dormir ? '🌙 Zzz... Modo de recarga ativo. Bons sonhos, ' + nomeDaCrianca() + '!'
+        : '☀️ Sistemas online! Bom dia, ' + nomeDaCrianca() + '! Pronto para aprender!');
+      tocarSomClick();
 
-      if (pouDormindo) {
-        if (stage) stage.style.filter = 'brightness(0.35) contrast(1.15)';
-        if (nightcap) nightcap.style.display = 'block';
-        if (eyesSleep) eyesSleep.style.display = 'block';
-        if (eyeL) eyeL.style.display = 'none';
-        if (eyeR) eyeR.style.display = 'none';
-        mostrarFalaPou('🌙 Zzz... Modo de recarga ativo. Bons sonhos, ' + nomeDaCrianca() + '!');
-        tocarSomClick();
-      } else {
-        if (stage) stage.style.filter = 'none';
-        if (nightcap) nightcap.style.display = 'none';
-        if (eyesSleep) eyesSleep.style.display = 'none';
-        if (eyeL) eyeL.style.display = 'block';
-        if (eyeR) eyeR.style.display = 'block';
-        mostrarFalaPou('☀️ Sistemas online! Bom dia, ' + nomeDaCrianca() + '! Pronto para aprender!');
-        tocarSomClick();
-      }
-
-      fetch('/api/pet/abajur', { method: 'POST' })
+      // manda o que a criança quer (dormir ou acordar), nunca "troque": assim os dois lados não ficam ao contrário
+      fetch('/api/pet/abajur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dormir }) })
         .then(r => r.json())
         .then(d => {
           if (d.status) atualizarStatusPou(d.status);
@@ -1092,9 +1113,9 @@
       if (fillFun) fillFun.style.height = `${inv(pet.diversao)}%`;
       if (fillEnergy) fillEnergy.style.height = `${inv(pet.energia)}%`;
 
-      if (pet.acessorio !== undefined) {
-        atualizarAcessorioVisual(pet.acessorio);
-      }
+      atualizarAcessorioVisual(pet.acessorios || pet.acessorio);
+      // logo depois do toque ainda pode chegar uma resposta pedida antes dele
+      if (pet.modo_dormir !== undefined && Date.now() - sonoMudouEm > 3000) mostrarSono(pet.modo_dormir);
     }
 
     function showToast(msg, isError = false) {
@@ -13600,6 +13621,9 @@
                 <button type="button" id="tab-btn-armario" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'armario' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="trocarAbaLoja('armario')">
                   👔 Armário de Nobi (Vestir/Tirar)
                 </button>
+                <button type="button" id="tab-btn-quartos" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'quartos' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="trocarAbaLoja('quartos')">
+                  🏠 Quartos de Nobi
+                </button>
                 <button type="button" id="tab-btn-real" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'real' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="trocarAbaLoja('real')">
                   🎁 Tesouro Real com a Família
                 </button>
@@ -13621,25 +13645,13 @@
     function trocarAbaLoja(aba) {
       abaLojaAtiva = aba;
       playTone(587, 70);
-      const btnA = document.getElementById('tab-btn-armario');
-      const btnR = document.getElementById('tab-btn-real');
-      if (btnA && btnR) {
-        if (aba === 'armario') {
-          btnA.style.background = 'var(--t-cor, #0284c7)';
-          btnA.style.border = '2px solid var(--t-neon, #00f0ff)';
-          btnA.style.opacity = '1';
-          btnR.style.background = 'var(--t-cartao2, #1e293b)';
-          btnR.style.border = 'none';
-          btnR.style.opacity = '0.8';
-        } else {
-          btnR.style.background = 'var(--t-cor, #0284c7)';
-          btnR.style.border = '2px solid var(--t-neon, #00f0ff)';
-          btnR.style.opacity = '1';
-          btnA.style.background = 'var(--t-cartao2, #1e293b)';
-          btnA.style.border = 'none';
-          btnA.style.opacity = '0.8';
-        }
-      }
+      ['armario', 'quartos', 'real'].forEach(a => {
+        const b = document.getElementById('tab-btn-' + a);
+        if (!b) return;
+        b.style.background = a === aba ? 'var(--t-cor, #0284c7)' : 'var(--t-cartao2, #1e293b)';
+        b.style.border = a === aba ? '2px solid var(--t-neon, #00f0ff)' : 'none';
+        b.style.opacity = a === aba ? '1' : '0.8';
+      });
       carregarConteudoAbaLoja();
     }
 
@@ -13653,14 +13665,17 @@
         const container = document.getElementById('loja-conteudo-aba');
         if (!container) return;
 
-        if (abaLojaAtiva === 'armario') {
+        if (abaLojaAtiva !== 'real') {
+          const soQuartos = abaLojaAtiva === 'quartos';
           const resAcc = await fetch('/api/pet/acessorios');
           const dataAcc = await resAcc.json();
-          const lista = dataAcc.acessorios || [];
+          const lista = (dataAcc.acessorios || []).filter(x => (x.categoria === 'tema') === soQuartos);
           const atual = dataAcc.acessorio_atual;
+          const quartoEmUso = soQuartos && lista.find(x => x.equipado == 1);
 
           const totalPags = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA_LOJA));
           if (paginaArmarioAtual > totalPags) paginaArmarioAtual = 1;
+          if (paginaArmarioAtual < 1) paginaArmarioAtual = totalPags;
 
           const inicio = (paginaArmarioAtual - 1) * ITENS_POR_PAGINA_LOJA;
           const itensPagina = lista.slice(inicio, inicio + ITENS_POR_PAGINA_LOJA);
@@ -13669,11 +13684,11 @@
             <!-- BOTÃO DE REMOVER TODOS OS ACESSÓRIOS DO ROBÔ EM DESTAQUE -->
             <div class="loja-action-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span style="font-size:0.9rem; color:var(--t-destaque, #38bdf8); font-weight:800;">
-                ✨ Toque para comprar, vestir ou tirar itens do seu robô:
+                ${soQuartos ? '✨ Toque para comprar ou trocar o quarto de Nobi:' : '✨ Toque para comprar, vestir ou tirar itens do seu robô:'}
               </span>
-              <button type="button" class="big-btn" style="background:#ef4444; border:1.5px solid #fca5a5; font-size:0.85rem; padding:6px 14px; font-weight:900;" onclick="desequiparTodosAcessorios()">
-                🚫 TIRAR ACESSÓRIOS DO Nobi
-              </button>
+              ${soQuartos && !quartoEmUso ? '' : `<button type="button" class="big-btn" style="background:#ef4444; border:1.5px solid #fca5a5; font-size:0.85rem; padding:6px 14px; font-weight:900;" onclick="${soQuartos ? `desequiparAcessorioArmario('${quartoEmUso.id}', '${quartoEmUso.nome}')` : 'desequiparTodosAcessorios()'}">
+                ${soQuartos ? '🏠 TIRAR O QUARTO' : '🚫 TIRAR ACESSÓRIOS DO Nobi'}
+              </button>`}
             </div>
 
             <!-- GRID 2x2: 4 ITENS POR TELA (ZERO SCROLL) -->
@@ -13708,21 +13723,22 @@
                 } else if (isEquipado) {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:#f97316; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="desequiparAcessorioArmario('${item.id}', '${item.nome}')">
-                      ✖️ Tirar de Nobi
+                      ✖️ ${item.categoria === 'tema' ? 'Tirar o quarto' : 'Tirar de Nobi'}
                     </button>
                   `;
                 } else {
                   btnHtml = `
                     <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); width:100%; font-size:0.88rem; padding:6px 10px;" onclick="equiparAcessorioArmario('${item.id}', '${item.nome}')">
-                      ✨ Vestir em Nobi
+                      ✨ ${item.categoria === 'tema' ? 'Usar este quarto' : 'Vestir em Nobi'}
                     </button>
                   `;
                 }
 
                 return `
                   <div class="toy-card" style="flex-direction:row; padding:10px 14px; align-items:center; gap:12px; border-color:${isEquipado ? '#facc15' : 'var(--t-toque, #334155)'}; position:relative; box-sizing:border-box;">
-                    ${isEquipado ? '<span style="position:absolute; top:6px; right:8px; background:#facc15; color:var(--t-poco, #0f172a); font-size:0.7rem; font-weight:900; padding:2px 6px; border-radius:999px;">⭐ VESTIDO</span>' : badgeCategoria}
-                    <div style="font-size:2.8rem; min-width:50px; text-align:center;">${item.icone}</div>
+                    ${isEquipado ? '<span style="position:absolute; top:6px; right:8px; background:#facc15; color:var(--t-poco, #0f172a); font-size:0.7rem; font-weight:900; padding:2px 6px; border-radius:999px;">' + (soQuartos ? '⭐ EM USO' : '⭐ VESTIDO') + '</span>' : badgeCategoria}
+                    ${soQuartos ? `<img src="/static/mobile/quartos/${encodeURIComponent(item.id)}.svg" alt="" style="width:44%; height:100%; max-height:168px; object-fit:cover; border-radius:10px;" />`
+                      : `<div style="font-size:2.8rem; min-width:50px; text-align:center;">${item.icone}</div>`}
                     <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px;">
                       <div style="font-size:1.02rem; font-weight:900; color:#fff;">${item.nome}</div>
                       <div style="font-size:0.76rem; color:var(--t-apoio, #94a3b8); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
@@ -13733,8 +13749,8 @@
               }).join('')}
             </div>
 
-            <!-- RODAPÉ TÁTIL DE PAGINAÇÃO DO ARMÁRIO -->
-            <div class="loja-pagination-bar" style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px;">
+            <!-- RODAPÉ TÁTIL DE PAGINAÇÃO DO ARMÁRIO (com uma página só, não aparece) -->
+            <div class="loja-pagination-bar" style="display:${totalPags > 1 ? 'flex' : 'none'}; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px;">
               <button type="button" class="big-btn loja-page-prev" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaArmario(-1)">
                 ◀ Itens Anteriores
               </button>
@@ -13754,6 +13770,7 @@
 
           const totalPags = Math.max(1, Math.ceil(listaReal.length / ITENS_POR_PAGINA_LOJA));
           if (paginaTesouroRealAtual > totalPags) paginaTesouroRealAtual = 1;
+          if (paginaTesouroRealAtual < 1) paginaTesouroRealAtual = totalPags;
 
           const inicio = (paginaTesouroRealAtual - 1) * ITENS_POR_PAGINA_LOJA;
           const itensPagina = listaReal.slice(inicio, inicio + ITENS_POR_PAGINA_LOJA);
@@ -13822,9 +13839,9 @@
         const res = await fetch('/api/pet/acessorio/desequipar', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ item_id: null })
+          body: JSON.stringify({ so_roupa: true }) // o quarto comprado fica: ele tem a aba dele
         });
-        atualizarAcessorioVisual(null);
+        atualizarAcessorioVisual((await res.json()).acessorios);
         showToast('Robô Nobi agora está sem nenhum acessório!');
         speak(`Prontinho, ${nomeDaCrianca()}! Tirei todos os acessórios de Nobi!`);
         carregarConteudoAbaLoja();
@@ -13962,12 +13979,13 @@
         if (d.sucesso) {
           playTone(880, 200);
           showToast(d.mensagem);
-          atualizarAcessorioVisual(d.acessorio_atual);
+          atualizarAcessorioVisual(d.acessorios);
           atualizarPoteVisual();
           if (d.comida || d.tipo === 'comida') {
             await animarJarvisComendoConsumivel(itemId, nome, icone);
           } else {
-            speak(`Uau, ${nomeDaCrianca()}! Eu adorei o ${nome}! Ficou incrível em mim!`);
+            speak(itemId.startsWith('tema_quarto_') ? `Uau, ${nomeDaCrianca()}! Adorei o meu quarto novo!`
+              : `Uau, ${nomeDaCrianca()}! Eu adorei o ${nome}! Ficou incrível em mim!`);
           }
           await carregarConteudoAbaLoja();
         } else {
@@ -13990,8 +14008,9 @@
         if (d.sucesso) {
           playTone(784, 160);
           showToast(d.mensagem);
-          atualizarAcessorioVisual(d.acessorio_atual);
-          speak(`Prontinho, ${nomeDaCrianca()}! Já vesti o ${nome}! O que achou?`);
+          atualizarAcessorioVisual(d.acessorios);
+          speak(itemId.startsWith('tema_quarto_') ? `Prontinho, ${nomeDaCrianca()}! Olha o meu quarto! O que achou?`
+            : `Prontinho, ${nomeDaCrianca()}! Já vesti o ${nome}! O que achou?`);
           await carregarConteudoAbaLoja();
         }
       } catch (e) {}
@@ -14008,7 +14027,7 @@
         if (d.sucesso) {
           playTone(523, 140);
           showToast(d.mensagem);
-          atualizarAcessorioVisual(null);
+          atualizarAcessorioVisual(d.acessorios);
           speak(`Tirei o ${nome} e guardei no meu armário, ${nomeDaCrianca()}!`);
           await carregarConteudoAbaLoja();
         }
@@ -15188,9 +15207,7 @@
         const data = await res.json();
         if (data.pet) {
           atualizarBarrasPet(data.pet);
-          if (data.pet.acessorio !== undefined) {
-            atualizarAcessorioVisual(data.pet.acessorio);
-          }
+          atualizarAcessorioVisual(data.pet.acessorios || data.pet.acessorio);
         }
         if (data.pote) {
           const el = document.getElementById('pote-fichas-val');

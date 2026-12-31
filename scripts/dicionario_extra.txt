@@ -61,6 +61,31 @@ HORA DO LANCHE & REFEIÇÃO!|SNACK & MEAL TIME!|¡HORA DE LA MERIENDA Y LA COMID
 Hora de recarregar os propulsores com uma comidinha saudável! Nobi volta a funcionar assim que o prato estiver limpo!|Time to recharge with some healthy food! Nobi comes back as soon as the plate is clean!|¡Hora de recargar energía con comida sana! ¡Nobi vuelve en cuanto el plato esté limpio!
 Acordar|Wake up|Despertar
 Tirar a roupa de Nobi|Take off Nobi's clothes|Quitar la ropa de Nobi
+Tirar o quarto de Nobi|Remove Nobi's room|Quitar el cuarto de Nobi
+Tirar tudo de Nobi|Take everything off Nobi|Quitarle todo a Nobi
+Vestir|Put on|Vestir
+Usar|Use|Usar
+✨ Vestir em Nobi|✨ Put on Nobi|✨ Vestir a Nobi
+✨ Usar este quarto|✨ Use this room|✨ Usar este cuarto
+✖️ Tirar de Nobi|✖️ Take off Nobi|✖️ Quitar a Nobi
+✖️ Tirar o quarto|✖️ Remove the room|✖️ Quitar el cuarto
+Que lindo! Nobi ficou cheio de estilo! Vamos ver?|How pretty! Nobi looks so stylish! Shall we look?|¡Qué lindo! ¡Nobi quedó con mucho estilo! ¿Vamos a ver?
+Que lindo! O quarto de Nobi mudou! Vamos ver?|How pretty! Nobi's room has changed! Shall we look?|¡Qué lindo! ¡El cuarto de Nobi cambió! ¿Vamos a ver?
+Ver Nobi|See Nobi|Ver a Nobi
+🏠 Quartos de Nobi|🏠 Nobi's Rooms|🏠 Cuartos de Nobi
+✨ Toque para comprar ou trocar o quarto de Nobi:|✨ Tap to buy or change Nobi's room:|✨ Toca para comprar o cambiar el cuarto de Nobi:
+🏠 TIRAR O QUARTO|🏠 REMOVE THE ROOM|🏠 QUITAR EL CUARTO
+⭐ EM USO|⭐ IN USE|⭐ EN USO
+Prêmios|Prizes|Premios
+Pedidos|Orders|Pedidos
+Comprar|Buy|Comprar
+Ganhar|Earn|Ganar
+Dar|Give|Dar
+Quartos|Rooms|Cuartos
+Quartos novos para Nobi!|New rooms for Nobi!|¡Cuartos nuevos para Nobi!
+Pronto! Tirei tudo de Nobi. Fica guardado no armário!|Done! I took everything off Nobi. It is kept in the closet!|¡Listo! Le quité todo a Nobi. ¡Queda guardado en el armario!
+Uau, {nome}! Adorei o meu quarto novo!|Wow, {nome}! I love my new room!|¡Guau, {nome}! ¡Me encanta mi cuarto nuevo!
+Prontinho, {nome}! Olha o meu quarto! O que achou?|All done, {nome}! Look at my room! What do you think?|¡Listo, {nome}! ¡Mira mi cuarto! ¿Qué te parece?
 Tirar a roupa|Take off clothes|Quitar la ropa
 Menu principal|Main menu|Menú principal
 Toque para conversar com Nobi|Tap to talk with Nobi|Toca para hablar con Nobi

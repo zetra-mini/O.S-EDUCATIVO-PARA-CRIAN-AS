@@ -239,13 +239,13 @@
   position: absolute; top: -4px; right: -4px; min-width: 26px; height: 26px; border-radius: 13px; padding: 0 6px;
   background: #ef4444; color: #fff; font-style: normal; font-size: 1rem; font-weight: 900; line-height: 26px; box-sizing: border-box;
 }
-.kg-abas { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kg-abas { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .kg-aba {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; font-family: inherit;
-  height: clamp(56px, 9vh, 76px); border-radius: 20px; background: rgba(255, 255, 255, 0.12); color: #fff;
-  font-size: clamp(1.5rem, 6.5vmin, 2.1rem); font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: clamp(56px, 9vh, 80px); border-radius: 20px; background: rgba(255, 255, 255, 0.12); color: #fff; line-height: 1.1;
+  font-size: clamp(1.5rem, 6.5vmin, 2.1rem); font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
-.kg-aba span { font-size: clamp(1.05rem, 4.6vmin, 1.5rem); }
+.kg-aba span { font-size: clamp(1rem, 4.2vmin, 1.4rem); }
 .kg-aba.on { background: #ffffff; color: #0f766e; box-shadow: 0 5px 0 #0d9488; }
 .kg-vitrine {
   flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
@@ -270,6 +270,13 @@ img.kg-produto-fig { width: 70%; height: 55%; object-fit: cover; border-radius: 
   font-size: clamp(1.1rem, 5vmin, 1.6rem); font-size: max(1rem, min(14cqh, 13cqw));
 }
 .kg-selo { position: absolute; top: 8px; right: 10px; color: #16a34a; font-weight: 900; font-size: 1.6rem; }
+/* Quartos: a foto do quarto de verdade, do jeito que ele fica atrás de Nobi no celular */
+.kg-so-quartos { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.kg-so-quartos .kg-produto { justify-content: flex-end; }
+.kg-so-quartos .kg-preco { margin-top: 0; padding: 2px 8px; white-space: nowrap; font-size: clamp(1.05rem, 4.6vmin, 1.5rem); }
+.kg-so-quartos .kg-selo { width: 34px; height: 34px; border-radius: 50%; background: #16a34a; color: #fff; line-height: 34px; text-align: center; }
+img.kg-quarto.kg-produto-fig { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; margin-bottom: 6px; }
+img.kg-quarto.kg-detalhe-img { width: min(60vw, 28vh); height: min(94vw, 44vh); }
 .kg-barra { position: absolute; left: 12px; right: 12px; bottom: 9px; height: 9px; border-radius: 5px; background: #e2e8f0; overflow: hidden; }
 .kg-barra span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #facc15, #22c55e); }
 .kg-surpresa { display: inline-block; animation: kgWiggle 1.4s ease-in-out infinite; }
@@ -303,6 +310,10 @@ img.kg-detalhe-img { width: min(70vw, 40vh); height: min(70vw, 40vh); object-fit
 .kg-ganhar { background: #8b5cf6; box-shadow: 0 6px 0 #6d28d9; }
 .kg-ver-pedidos { background: #f59e0b; box-shadow: 0 6px 0 #b45309; }
 .kg-comprou { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.kg-comprou .kg-end-actions { width: 100%; }
+.kg-comprou .kg-end-actions > :only-child { grid-column: 1 / -1; }
+.kg-ver-nobi { background: #22c55e; box-shadow: 0 6px 0 #15803d; }
+.kg-ver-nobi + .kg-again { background: #8b5cf6; box-shadow: 0 6px 0 #6d28d9; }
 .kg-comprou-fig { animation: kgBounce 0.8s ease 2; }
 .kg-comprou-fig.abrindo { animation: kgShake 0.42s ease infinite; }
 .kg-pedidos { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--kg-gap); }
@@ -316,12 +327,15 @@ img.kg-pedido-fig { width: 70%; height: 70%; object-fit: cover; border-radius: 1
   .kg-vitrine, .kg-pedidos { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .kg-detalhe { flex-direction: row; }
   img.kg-detalhe-img { width: 34vh; height: 34vh; }
+  .kg-so-quartos { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+  img.kg-quarto.kg-detalhe-img { width: 60vh; height: 44vh; }
 }
 /* Celular deitado: moedas e abas numa coluna à esquerda, os prêmios ficam com o resto (antes sobrava uma tirinha para eles) */
 @media (orientation: landscape) and (max-height: 520px) {
-  .kg-loja { display: grid; grid-template-columns: minmax(150px, 24%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .kg-loja { display: grid; grid-template-columns: minmax(212px, 27%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .kg-loja > .kg-loja-top { grid-area: 1 / 1; }
-  .kg-loja > .kg-abas { grid-area: 2 / 1; grid-template-columns: 1fr; }
+  .kg-loja > .kg-abas { grid-area: 2 / 1; gap: 6px; }
+  .kg-loja .kg-aba span { font-size: 0.85rem; }
   .kg-loja > .kg-tirar-tudo { grid-area: 3 / 1 / 5 / 2; align-self: start; font-size: 1rem; }
   .kg-loja > .kg-vitrine, .kg-loja > .kg-detalhe, .kg-loja > .kg-pedidos, .kg-loja > .kg-vazio { grid-area: 1 / 2 / 4 / 3; }
   .kg-loja > .kg-pager, .kg-loja > .kg-detalhe-acoes { grid-area: 4 / 2; }

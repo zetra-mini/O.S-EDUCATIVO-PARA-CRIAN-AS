@@ -2396,6 +2396,8 @@
 </head>
 <body>
   <div id="pou-app-container">
+    <!-- Quarto comprado na Loja: cobre o fundo do Início, atrás de Nobi (atualizarAcessorioVisual) -->
+    <div id="nobi-quarto" aria-hidden="true"></div>
     <!-- 1. TOP BAR FUTURISTA TRANSLÚCIDA CLEAN (LINHA ÚNICA, CENTRALIZADA) -->
     <header class="pou-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -2550,6 +2552,18 @@
           <path id="robot-body" class="m-contorno-s" d="M 72,130 C 66,185 82,204 120,204 C 158,204 174,185 168,130 C 158,124 82,124 72,130 Z" fill="url(#robotBodyGrad)" stroke="#0284c7" stroke-width="3" />
           <path id="robot-belly" d="M 82,134 C 80,172 92,192 120,192 C 148,192 160,172 158,134 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
 
+          <!-- ARMADURA DE DIAMANTE: facetas do corpo (as da cabeça ficam antes do visor) -->
+          <g data-roupa="skin_jarvis_diamante" style="display:none;">
+            <path d="M 72,130 L 96,128 L 82,160 Z" fill="#ffffff" opacity="0.75" />
+            <path d="M 96,128 L 120,126 L 108,150 L 82,160 Z" fill="#a5f3fc" opacity="0.6" />
+            <path d="M 144,128 L 168,130 L 158,160 Z" fill="#c4b5fd" opacity="0.7" />
+            <path d="M 144,128 L 120,126 L 132,150 L 158,160 Z" fill="#f5d0fe" opacity="0.65" />
+            <path d="M 75,164 L 92,192 L 108,178 L 82,160 Z" fill="#c7d2fe" opacity="0.75" />
+            <path d="M 165,164 L 148,192 L 132,178 L 158,160 Z" fill="#a5f3fc" opacity="0.65" />
+            <path d="M 92,192 L 108,178 L 132,178 L 148,192 L 120,204 Z" fill="#ffffff" opacity="0.7" />
+            <path d="M 72,130 L 82,160 L 108,150 L 120,126 L 132,150 L 158,160 L 168,130 M 82,160 L 75,164 L 92,192 L 108,178 L 132,178 L 148,192 L 165,164 L 158,160 M 108,150 L 108,178 M 132,150 L 132,178" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+          </g>
+
           <!-- CORAÇÃO DE LUZ NO PEITO DO ROBÔ (pulsa quando pensa) -->
           <g id="jarvis-arc-reactor" class="arc-reactor-group m-so-robo">
             <circle cx="120" cy="162" r="17" fill="#0f172a" class="m-contorno-s" stroke="#f59e0b" stroke-width="2.5" />
@@ -2567,8 +2581,8 @@
 
           <!-- ANTENINHA FUTURISTA COM ORBE CIANO PULSANTE -->
           <g class="m-so-robo">
-          <line x1="120" y1="42" x2="120" y2="24" class="m-contorno-s" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
-          <circle id="robot-antenna-orb" cx="120" cy="20" r="7.5" fill="#00f0ff" stroke="#0284c7" stroke-width="2" filter="url(#neonCyanGlow)" class="antenna-glow" />
+          <line x1="120" y1="42" x2="120" y2="24" class="m-contorno-s m-antena" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
+          <circle id="robot-antenna-orb" cx="120" cy="20" r="7.5" fill="#00f0ff" stroke="#0284c7" stroke-width="2" filter="url(#neonCyanGlow)" class="antenna-glow m-antena" />
 
           <!-- ORELHAS / FONES LATERAIS CIANO -->
           <rect class="m-escuro-f" x="52" y="72" width="14" height="34" rx="7" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
@@ -2579,6 +2593,16 @@
 
           <!-- CABEÇA DO ROBOZINHO (Perfeitamente arredondada e simpática) -->
           <rect id="robot-head" class="m-contorno-s" x="60" y="42" width="120" height="92" rx="46" fill="url(#robotBodyGrad)" stroke="#0284c7" stroke-width="3" />
+
+          <g data-roupa="skin_jarvis_diamante" style="display:none;">
+            <path d="M 62,78 L 82,49 L 104,43 L 92,60 L 72,78 Z" fill="#ffffff" opacity="0.85" />
+            <path d="M 104,43 L 136,43 L 146,60 L 92,60 Z" fill="#a5f3fc" opacity="0.7" />
+            <path d="M 136,43 L 160,50 L 178,78 L 168,80 L 146,60 Z" fill="#f5d0fe" opacity="0.8" />
+            <path d="M 178,78 L 176,106 L 156,128 L 150,120 L 168,96 Z" fill="#c4b5fd" opacity="0.75" />
+            <path d="M 62,78 L 64,106 L 84,128 L 90,120 L 72,96 Z" fill="#a5f3fc" opacity="0.75" />
+            <path d="M 84,128 L 100,134 L 140,134 L 156,128 L 150,120 L 90,120 Z" fill="#ffffff" opacity="0.75" />
+            <path d="M 62,78 L 82,49 M 104,43 L 92,60 M 136,43 L 146,60 M 160,50 L 168,80 M 178,78 L 166,86 M 176,106 L 162,104 M 156,128 L 148,120 M 84,128 L 92,120 M 64,106 L 78,104 M 62,78 L 74,86" fill="none" stroke="#ffffff" stroke-width="1.6" />
+          </g>
 
           <!-- VISOR ESCURO ESPELHADO DO ROBOZINHO -->
           <rect id="robot-visor" x="70" y="56" width="100" height="66" rx="33" fill="url(#robotVisorGrad)" style="stroke:var(--t-cartao2, #1e293b)" stroke-width="2" />
@@ -2660,7 +2684,7 @@
           </g>
 
           <!-- 1. ACESSÓRIO: ÓCULOS STARK NEON (OLHOS) -->
-          <g id="robot-acc-oculos_stark" style="display:none;">
+          <g id="robot-acc-oculos_stark" data-lugar="olhos" style="display:none;">
             <path d="M 76,75 L 114,75 L 120,79 L 126,75 L 164,75 L 164,95 L 126,95 L 120,91 L 114,95 L 76,95 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2" />
             <rect x="80" y="77" width="32" height="16" rx="4" fill="#f97316" opacity="0.9" />
             <line x1="84" y1="80" x2="94" y2="90" stroke="#ffffff" stroke-width="1.8" opacity="0.8" />
@@ -2671,14 +2695,14 @@
           </g>
 
           <!-- ACESSÓRIO: LAÇO FOFO (CABEÇA) -->
-          <g id="robot-acc-laco_fofo" style="display:none;">
+          <g id="robot-acc-laco_fofo" data-lugar="cabeca" style="display:none;">
             <path d="M 148,42 Q 128,22 134,48 Q 128,72 148,52 Z" fill="#f472b6" stroke="#be185d" stroke-width="2" stroke-linejoin="round" />
             <path d="M 152,42 Q 172,22 166,48 Q 172,72 152,52 Z" fill="#f472b6" stroke="#be185d" stroke-width="2" stroke-linejoin="round" />
             <circle cx="150" cy="47" r="6" fill="#ec4899" stroke="#be185d" stroke-width="2" />
           </g>
 
           <!-- ACESSÓRIO: TIARA DE FLORES (CABEÇA) -->
-          <g id="robot-acc-tiara_flores" style="display:none;">
+          <g id="robot-acc-tiara_flores" data-lugar="cabeca" style="display:none;">
             <path d="M 74,52 Q 120,24 166,52" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" />
             <g fill="#f9a8d4"><circle cx="82" cy="44" r="6" /><circle cx="101" cy="34" r="7" /><circle cx="139" cy="34" r="7" /><circle cx="158" cy="44" r="6" /></g>
             <circle cx="120" cy="30" r="8" fill="#fde047" />
@@ -2687,7 +2711,7 @@
           </g>
 
           <!-- ACESSÓRIO: ÓCULOS DE CORAÇÃO (OLHOS) -->
-          <g id="robot-acc-oculos_coracao" style="display:none;">
+          <g id="robot-acc-oculos_coracao" data-lugar="olhos" style="display:none;">
             <path d="M 95,98 C 72,86 78,66 95,76 C 112,66 118,86 95,98 Z" fill="#fb7185" fill-opacity="0.85" stroke="#be123c" stroke-width="2.5" />
             <path d="M 145,98 C 122,86 128,66 145,76 C 162,66 168,86 145,98 Z" fill="#fb7185" fill-opacity="0.85" stroke="#be123c" stroke-width="2.5" />
             <path d="M 113,80 Q 120,76 127,80" fill="none" stroke="#be123c" stroke-width="2.5" />
@@ -2695,7 +2719,7 @@
           </g>
 
           <!-- 2. ACESSÓRIO: COROA REAL DE OURO (CABEÇA) -->
-          <g id="robot-acc-coroa_ouro" style="display:none;">
+          <g id="robot-acc-coroa_ouro" data-lugar="cabeca" style="display:none;">
             <polygon points="86,44 92,20 106,32 120,12 134,32 148,20 154,44" fill="#facc15" stroke="#b45309" stroke-width="2" filter="url(#neonCyanGlow)" />
             <rect x="86" y="40" width="68" height="6" rx="2" fill="#eab308" stroke="#b45309" stroke-width="1.5" />
             <circle cx="92" cy="20" r="3" fill="#ef4444" />
@@ -2706,12 +2730,13 @@
             <circle cx="137" cy="43" r="2.5" fill="#10b981" />
           </g>
 
-          <!-- 3. ACESSÓRIO: BONÉ ESPACIAL DE CAMPEÃO (CABEÇA) -->
-          <g id="robot-acc-bone_heroi" style="display:none;">
-            <path d="M 72,46 Q 120,18 168,46 Q 164,30 120,26 Q 76,30 72,46 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
-            <path d="M 148,44 Q 192,42 186,54 Q 152,56 138,46 Z" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
-            <circle cx="120" cy="36" r="6" fill="#ffffff" />
-            <circle cx="120" cy="25" r="3" fill="#0284c7" />
+          <!-- 3. ACESSÓRIO: BONÉ ESPACIAL DE ESTRELA (CABEÇA) -->
+          <g id="robot-acc-bone_heroi" data-lugar="cabeca" data-tapa="antena" style="display:none;">
+            <path d="M 68,58 Q 66,14 120,12 Q 174,14 172,58 Q 120,38 68,58 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 98,14 Q 88,28 90,49 M 142,14 Q 152,28 150,49" fill="none" stroke="#991b1b" stroke-width="1.8" opacity="0.55" />
+            <path d="M 106,52 Q 160,38 208,58 Q 214,68 200,69 Q 156,54 106,60 Z" fill="#0284c7" stroke="#075985" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="120" cy="12" r="4.5" fill="#0284c7" stroke="#075985" stroke-width="1.5" />
+            <polygon points="120,19 123.4,26.6 131.6,27.4 125.4,32.9 127.2,41 120,36.8 112.8,41 114.6,32.9 108.4,27.4 116.6,26.6" fill="#ffffff" />
           </g>
 
           <!-- 4. ACESSÓRIO: CACHECÓL ESTELAR (PESCOÇO) -->
@@ -2725,7 +2750,7 @@
           </g>
 
           <!-- 5. ACESSÓRIO: HEADSET GAMER NEON PRO (CABEÇA) -->
-          <g id="robot-acc-headset_gamer" style="display:none;">
+          <g id="robot-acc-headset_gamer" data-lugar="cabeca" style="display:none;">
             <path d="M 52,82 Q 120,8 188,82" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round" />
             <path d="M 54,82 Q 120,12 186,82" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
             <rect x="42" y="70" width="18" height="36" rx="9" fill="#0f172a" stroke="#00f0ff" stroke-width="2.5" filter="url(#neonCyanGlow)" />
@@ -2737,7 +2762,7 @@
           </g>
 
           <!-- 6. ACESSÓRIO: CAPACETE DE ASTRONAUTA (CABEÇA) -->
-          <g id="robot-acc-capacete_astronauta" style="display:none;">
+          <g id="robot-acc-capacete_astronauta" data-lugar="cabeca" style="display:none;">
             <circle cx="120" cy="85" r="58" fill="none" stroke="#38bdf8" stroke-width="3.5" filter="url(#neonCyanGlow)" opacity="0.85" />
             <path d="M 70,82 Q 120,40 170,82 Q 170,118 120,122 Q 70,118 70,82 Z" fill="rgba(56,189,248,0.25)" stroke="#00f0ff" stroke-width="2" />
             <line x1="120" y1="27" x2="120" y2="10" stroke="#cbd5e1" stroke-width="3" />
@@ -2745,7 +2770,7 @@
           </g>
 
           <!-- 7. ACESSÓRIO: ESCUDO MÁGICO STARK (BRAÇO ESQUERDO) -->
-          <g id="robot-acc-escudo_vibranium" style="display:none;">
+          <g id="robot-acc-escudo_vibranium" class="acc-na-outra-mao" style="display:none;">
             <circle cx="48" cy="150" r="22" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
             <circle cx="48" cy="150" r="16" fill="#ffffff" />
             <circle cx="48" cy="150" r="11" fill="#ef4444" />
@@ -2755,13 +2780,14 @@
 
           <!-- 8. ACESSÓRIO: GRAVATA BORBOLETA ELEGANTE (PESCOÇO) -->
           <g id="robot-acc-gravata_stark" style="display:none;">
-            <polygon points="120,132 106,124 106,140" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" />
-            <polygon points="120,132 134,124 134,140" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" />
-            <ellipse cx="120" cy="132" rx="4" ry="4" fill="#facc15" stroke="#b45309" stroke-width="1" />
+            <path d="M 120,136 L 90,120 Q 84,136 90,152 Z" fill="#2563eb" stroke="#facc15" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 120,136 L 150,120 Q 156,136 150,152 Z" fill="#2563eb" stroke="#facc15" stroke-width="2.5" stroke-linejoin="round" />
+            <g fill="#facc15"><circle cx="95" cy="131" r="2.8" /><circle cx="95" cy="142" r="2.8" /><circle cx="105" cy="136" r="2.4" /><circle cx="145" cy="131" r="2.8" /><circle cx="145" cy="142" r="2.8" /><circle cx="135" cy="136" r="2.4" /></g>
+            <rect x="112" y="127" width="16" height="18" rx="6" fill="#facc15" stroke="#b45309" stroke-width="2" />
           </g>
 
           <!-- 9. ACESSÓRIO: MÁSCARA CIBERNÉTICA NINJA (OLHOS) -->
-          <g id="robot-acc-mascara_ninja" style="display:none;">
+          <g id="robot-acc-mascara_ninja" data-lugar="olhos" style="display:none;">
             <rect x="66" y="72" width="108" height="26" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
             <rect x="74" y="76" width="38" height="18" rx="4" fill="#0284c7" opacity="0.6" />
             <rect x="128" y="76" width="38" height="18" rx="4" fill="#0284c7" opacity="0.6" />
@@ -2769,28 +2795,141 @@
           </g>
 
           <!-- 10. ACESSÓRIO: CHAPÉU DE MAGO ESTELAR (CABEÇA) -->
-          <g id="robot-acc-chapeu_mago" style="display:none;">
+          <g id="robot-acc-chapeu_mago" data-lugar="cabeca" style="display:none;">
             <ellipse cx="120" cy="46" rx="48" ry="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
-            <polygon points="90,44 120,4 150,44" fill="#312e81" stroke="#818cf8" stroke-width="2" />
-            <path d="M 120,4 Q 132,-6 140,2" fill="none" stroke="#818cf8" stroke-width="2" />
-            <circle cx="140" cy="2" r="3.5" fill="#facc15" />
+            <polygon points="90,44 120,7 150,44" fill="#312e81" stroke="#818cf8" stroke-width="2" />
+            <path d="M 120,7 Q 132,-1 140,6" fill="none" stroke="#818cf8" stroke-width="2" />
+            <circle cx="140" cy="6" r="3.5" fill="#facc15" />
             <text x="115" y="32" font-size="12" fill="#facc15">★</text>
           </g>
 
-          <!-- 11. ACESSÓRIO: SABRE DE LUZ LASER NEON (BRAÇO DIREITO) -->
-          <g id="robot-acc-espada_laser" style="display:none;">
-            <rect x="188" y="152" width="8" height="18" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
-            <line x1="192" y1="152" x2="192" y2="88" stroke="#00f0ff" stroke-width="5" stroke-linecap="round" filter="url(#neonCyanGlow)" />
-            <line x1="192" y1="152" x2="192" y2="88" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-          </g>
+          <!-- 11. ACESSÓRIO: SABRE DE LUZ (BRAÇO DIREITO) — a lâmina é um retângulo: linha reta com filtro não aparece -->
+          <g id="robot-acc-espada_laser" class="acc-na-mao" style="display:none;"><g transform="rotate(14 192 164)">
+            <rect x="186.5" y="48" width="11" height="96" rx="5.5" fill="#00f0ff" filter="url(#neonCyanGlow)" />
+            <rect x="189.5" y="53" width="5" height="90" rx="2.5" fill="#ffffff" />
+            <rect x="182" y="141" width="20" height="6" rx="2.5" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+            <rect x="186.5" y="146" width="11" height="32" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.8" />
+            <path d="M 187,156 H 197 M 187,162 H 197 M 187,168 H 197" stroke="#cbd5e1" stroke-width="1.8" />
+          </g></g>
 
           <!-- 12. ACESSÓRIO: ÓCULOS PIXELADOS GAMER (OLHOS) -->
-          <g id="robot-acc-oculos_pixel" style="display:none;">
+          <g id="robot-acc-oculos_pixel" data-lugar="olhos" style="display:none;">
             <rect x="74" y="76" width="36" height="18" fill="#000000" stroke="#ffffff" stroke-width="2" />
             <rect x="130" y="76" width="36" height="18" fill="#000000" stroke="#ffffff" stroke-width="2" />
             <rect x="110" y="80" width="20" height="6" fill="#000000" stroke="#ffffff" stroke-width="1" />
             <rect x="78" y="78" width="6" height="6" fill="#ffffff" />
             <rect x="134" y="78" width="6" height="6" fill="#ffffff" />
+          </g>
+
+          <!-- 13. ORELHINHAS DE GATINHO (CABEÇA) -->
+          <g id="robot-acc-orelhas_gato" data-lugar="cabeca" style="display:none;">
+            <path d="M 62,72 L 67,14 Q 69,3 79,9 L 115,43 Q 84,46 62,72 Z" fill="#fb923c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 178,72 L 173,14 Q 171,3 161,9 L 125,43 Q 156,46 178,72 Z" fill="#fb923c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 73,56 L 76,22 L 100,42 Q 84,45 73,56 Z" fill="#fda4af" />
+            <path d="M 167,56 L 164,22 L 140,42 Q 156,45 167,56 Z" fill="#fda4af" />
+            <path d="M 63,70 Q 82,44 120,43 Q 158,44 177,70" fill="none" stroke="#9a3412" stroke-width="7" stroke-linecap="round" />
+            <path d="M 63,70 Q 82,44 120,43 Q 158,44 177,70" fill="none" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- 14. TIARA DE DINOSSAURO (CABEÇA) -->
+          <g id="robot-acc-tiara_dino" data-lugar="cabeca" data-tapa="antena" style="display:none;">
+            <g fill="#4ade80" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M 62,66 L 56,34 L 86,50 Z" /><path d="M 178,66 L 184,34 L 154,50 Z" />
+              <path d="M 80,53 L 84,12 L 108,44 Z" /><path d="M 160,53 L 156,12 L 132,44 Z" />
+              <path d="M 101,46 L 120,3 L 139,46 Z" />
+            </g>
+            <g fill="#bbf7d0"><path d="M 114,34 L 120,12 L 126,34 Z" /><path d="M 88,40 L 88,24 L 97,40 Z" /><path d="M 152,40 L 152,24 L 143,40 Z" /></g>
+            <path d="M 62,72 Q 80,48 120,47 Q 160,48 178,72" fill="none" stroke="#14532d" stroke-width="13" stroke-linecap="round" />
+            <path d="M 62,72 Q 80,48 120,47 Q 160,48 178,72" fill="none" stroke="#22c55e" stroke-width="8.5" stroke-linecap="round" />
+            <g fill="#fde047"><circle cx="84" cy="54" r="2.8" /><circle cx="102" cy="48.6" r="2.8" /><circle cx="120" cy="47" r="2.8" /><circle cx="138" cy="48.6" r="2.8" /><circle cx="156" cy="54" r="2.8" /></g>
+          </g>
+
+          <!-- 15. FAIXA DE MESTRE NINJA (CABEÇA) -->
+          <g id="robot-acc-faixa_ninja" data-lugar="cabeca" style="display:none;">
+            <path d="M 176,64 Q 200,50 222,62 L 214,72 Q 196,66 180,76 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round" />
+            <path d="M 176,70 Q 202,74 214,96 L 202,99 Q 192,84 174,78 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round" />
+            <path d="M 63,71 Q 82,52 120,51 Q 158,52 177,71" fill="none" stroke="#7f1d1d" stroke-width="17" stroke-linecap="round" />
+            <path d="M 63,71 Q 82,52 120,51 Q 158,52 177,71" fill="none" stroke="#dc2626" stroke-width="12.5" stroke-linecap="round" />
+            <circle cx="178" cy="70" r="7" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2" />
+            <circle cx="120" cy="51" r="9" fill="#fde047" stroke="#b45309" stroke-width="2" />
+            <polygon points="120,44.5 122,49 126.8,49.3 123.1,52.4 124.3,57 120,54.4 115.7,57 116.9,52.4 113.2,49.3 118,49" fill="#dc2626" />
+          </g>
+
+          <!-- 16. CHAPÉU DE AVENTUREIRO SAFÁRI (CABEÇA) -->
+          <g id="robot-acc-chapeu_safari" data-lugar="cabeca" data-tapa="antena" style="display:none;">
+            <ellipse cx="120" cy="52" rx="70" ry="14" fill="#c89b5b" stroke="#7c4a1e" stroke-width="2.5" />
+            <path d="M 80,50 Q 76,12 104,8 Q 120,16 136,8 Q 164,12 160,50 Q 120,60 80,50 Z" fill="#e9c98f" stroke="#7c4a1e" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 120,15 Q 117,26 120,36" fill="none" stroke="#c89b5b" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 79,38 Q 120,49 161,38 L 160,50 Q 120,61 80,50 Z" fill="#7c4a1e" />
+            <path d="M 148,46 Q 158,18 176,8 Q 178,30 154,48 Z" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round" />
+            <path d="M 152,45 Q 162,26 173,13" fill="none" stroke="#14532d" stroke-width="1.6" />
+            <path d="M 50,52 Q 82,72 120,72 Q 158,72 190,52 Q 156,63 120,63 Q 84,63 50,52 Z" fill="#d9b071" stroke="#7c4a1e" stroke-width="2" stroke-linejoin="round" />
+          </g>
+
+          <!-- 17. ÓCULOS DE MERGULHO COM SNORKEL (OLHOS) -->
+          <g id="robot-acc-oculos_mergulho" data-lugar="olhos" style="display:none;">
+            <path d="M 72,82 L 58,78 M 168,82 L 182,78" stroke="#0f172a" stroke-width="8" stroke-linecap="round" />
+            <path d="M 134,120 Q 192,128 192,96 L 192,44" fill="none" stroke="#a16207" stroke-width="13" stroke-linecap="round" />
+            <path d="M 134,120 Q 192,128 192,96 L 192,44" fill="none" stroke="#facc15" stroke-width="8.5" stroke-linecap="round" />
+            <rect x="184" y="28" width="16" height="22" rx="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" />
+            <path d="M 88,61 H 152 Q 172,61 172,82 Q 172,106 150,106 Q 134,106 128,98 Q 120,90 112,98 Q 106,106 90,106 Q 68,106 68,82 Q 68,61 88,61 Z" fill="rgba(125,211,252,0.32)" stroke="#c2410c" stroke-width="8" stroke-linejoin="round" />
+            <path d="M 88,61 H 152 Q 172,61 172,82 Q 172,106 150,106 Q 134,106 128,98 Q 120,90 112,98 Q 106,106 90,106 Q 68,106 68,82 Q 68,61 88,61 Z" fill="none" stroke="#fb923c" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M 80,80 L 92,68 M 82,90 L 104,68" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+          </g>
+
+          <!-- 18. ANTENA DE RADAR (CABEÇA) -->
+          <g id="robot-acc-antena_radar" data-lugar="cabeca" data-tapa="antena" style="display:none;">
+            <path d="M 106,50 L 100,38" stroke="#475569" stroke-width="8" stroke-linecap="round" />
+            <ellipse cx="108" cy="50" rx="17" ry="6" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+            <g transform="rotate(-30 96 30)">
+              <path d="M 58,24 A 38,28 0 0 0 134,24 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" />
+              <ellipse cx="96" cy="24" rx="38" ry="9" fill="#f1f5f9" stroke="#334155" stroke-width="2.5" />
+              <path d="M 96,24 L 96,8" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="96" cy="6" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8" />
+            </g>
+            <path d="M 66,14 Q 58,18 56,27 M 54,7 Q 43,14 42,27" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" />
+          </g>
+
+          <!-- 19. BOTAS PROPULSORAS (PÉS) -->
+          <g id="robot-acc-botas_foguete" style="display:none;">
+            <path d="M 76,216 Q 80,234 90,240 Q 100,234 106,216 Z" fill="#f97316" /><path d="M 83,216 Q 86,228 91,232 Q 96,228 100,216 Z" fill="#fde047" />
+            <path d="M 134,216 Q 140,234 150,240 Q 160,234 164,216 Z" fill="#f97316" /><path d="M 140,216 Q 144,228 149,232 Q 154,228 157,216 Z" fill="#fde047" />
+            <path d="M 88,184 H 114 V 212 H 74 Q 66,212 68,204 Q 72,197 88,196 Z" fill="#7c3aed" stroke="#3b0764" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 152,184 H 126 V 212 H 166 Q 174,212 172,204 Q 168,197 152,196 Z" fill="#7c3aed" stroke="#3b0764" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="85" y="181" width="32" height="8" rx="4" fill="#fde047" stroke="#a16207" stroke-width="2" /><rect x="123" y="181" width="32" height="8" rx="4" fill="#fde047" stroke="#a16207" stroke-width="2" />
+            <rect x="66" y="210" width="50" height="8" rx="3" fill="#1e293b" /><rect x="124" y="210" width="50" height="8" rx="3" fill="#1e293b" />
+            <circle cx="102" cy="200" r="4.5" fill="#22d3ee" stroke="#ffffff" stroke-width="1.5" /><circle cx="138" cy="200" r="4.5" fill="#22d3ee" stroke="#ffffff" stroke-width="1.5" />
+          </g>
+
+          <!-- 20. SKATE VOADOR (PÉS) -->
+          <g id="robot-acc-skate_hoverboard" style="display:none;">
+            <ellipse cx="82" cy="228" rx="24" ry="7" fill="#22d3ee" opacity="0.55" filter="url(#neonCyanGlow)" /><ellipse cx="158" cy="228" rx="24" ry="7" fill="#22d3ee" opacity="0.55" filter="url(#neonCyanGlow)" />
+            <path d="M 36,198 Q 48,206 66,206 H 174 Q 192,206 204,198 Q 208,204 202,210 Q 190,221 172,221 H 68 Q 50,221 38,210 Q 32,204 36,198 Z" fill="#ec4899" stroke="#831843" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 46,207 Q 56,213 70,213 H 170 Q 184,213 194,207" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" />
+            <ellipse cx="82" cy="223" rx="15" ry="4.5" fill="#67e8f9" stroke="#0e7490" stroke-width="2" /><ellipse cx="158" cy="223" rx="15" ry="4.5" fill="#67e8f9" stroke="#0e7490" stroke-width="2" />
+          </g>
+
+          <!-- 21. MARTELO DO TROVÃO (BRAÇO DIREITO) -->
+          <g id="robot-acc-martelo_trovao" class="acc-na-mao" style="display:none;"><g transform="rotate(14 192 164)">
+            <rect x="187" y="106" width="10" height="76" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2" />
+            <path d="M 188,148 L 196,153 M 188,157 L 196,162 M 188,166 L 196,171" stroke="#fbbf24" stroke-width="2" />
+            <rect x="168" y="78" width="48" height="32" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5" />
+            <rect x="168" y="78" width="48" height="10" rx="5" fill="#e2e8f0" />
+            <path d="M 177,79 V 109 M 207,79 V 109" stroke="#475569" stroke-width="2.5" />
+            <polygon points="196,81 184,96 191,96 187,108 201,92 193,92" fill="#fde047" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M 176,71 L 170,63 L 178,61 L 172,51 M 203,71 L 210,63 L 202,60 L 208,49" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </g></g>
+
+          <!-- 22. ARMADURA DOURADA: as cores ficam em kid_temas.css; aqui, os brilhos -->
+          <g id="robot-acc-skin_jarvis_dourado" style="display:none;">
+            <path d="M 76,66 Q 88,49 110,47" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+            <path d="M 78,140 Q 77,160 82,176" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+            <g fill="#fffbe6" stroke="#f59e0b" stroke-width="1"><path d="M 46,44 L 50,56 L 62,60 L 50,64 L 46,76 L 42,64 L 30,60 L 42,56 Z" /><path d="M 196,28 L 199,37 L 208,40 L 199,43 L 196,52 L 193,43 L 184,40 L 193,37 Z" /><path d="M 212,182 L 215,190 L 223,193 L 215,196 L 212,204 L 209,196 L 201,193 L 209,190 Z" /></g>
+          </g>
+
+          <!-- 23. ARMADURA DE DIAMANTE: os brilhos (as facetas ficam no corpo e na cabeça) -->
+          <g id="robot-acc-skin_jarvis_diamante" style="display:none;">
+            <g fill="#ffffff" stroke="#a5b4fc" stroke-width="1"><path d="M 42,34 L 47,50 L 63,55 L 47,60 L 42,76 L 37,60 L 21,55 L 37,50 Z" /><path d="M 202,22 L 206,34 L 218,38 L 206,42 L 202,54 L 198,42 L 186,38 L 198,34 Z" /><path d="M 220,112 L 223,120 L 231,123 L 223,126 L 220,134 L 217,126 L 209,123 L 217,120 Z" /><path d="M 24,176 L 27,184 L 35,187 L 27,190 L 24,198 L 21,190 L 13,187 L 21,184 Z" /></g>
           </g>
         </svg>
 

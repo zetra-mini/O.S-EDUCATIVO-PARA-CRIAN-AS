@@ -96,3 +96,36 @@ html[data-mascote="gato"] #pou-svg #robot-eyes-happy path, html[data-mascote="di
 html[data-mascote="gato"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="dino"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="unicornio"] #pou-svg #pou-eyes-sleeping line,
 html[data-mascote="gato"] #pou-svg #robot-speaking-waves line, html[data-mascote="dino"] #pou-svg #robot-speaking-waves line, html[data-mascote="unicornio"] #pou-svg #robot-speaking-waves line { stroke: #334155; filter: none; }
 html[data-mascote="gato"] #pou-svg #pou-mouth-open, html[data-mascote="dino"] #pou-svg #pou-mouth-open, html[data-mascote="unicornio"] #pou-svg #pou-mouth-open { fill: #be123c; filter: none; }
+
+/* ---------- Roupas, armaduras e quartos comprados na Loja ----------
+ * Os desenhos ficam em hud_jarvis.html (#robot-acc-<id> ou data-roupa="<id>") e os quartos em
+ * static/mobile/quartos/<id>.svg. Quem liga e desliga é atualizarAcessorioVisual() (hud_principal.js). */
+#pou-svg.sem-antena .m-antena { display: none; }
+/* Dormindo: chapéu e óculos saem da frente da touca e dos olhos fechados; ao acordar, voltam */
+html[data-dormindo] #pou-svg [data-lugar] { display: none !important; }
+/* Peça de mão: os bichinhos seguram com a patinha, que fica mais perto do corpo que a mão do robô */
+html[data-mascote="gato"] #pou-svg .acc-na-mao,
+html[data-mascote="dino"] #pou-svg .acc-na-mao,
+html[data-mascote="unicornio"] #pou-svg .acc-na-mao { transform: translate(-32px, 12px) rotate(16deg); transform-origin: 192px 164px; }
+html[data-mascote="gato"] #pou-svg .acc-na-outra-mao,
+html[data-mascote="dino"] #pou-svg .acc-na-outra-mao,
+html[data-mascote="unicornio"] #pou-svg .acc-na-outra-mao { transform: translate(26px, 24px); }
+/* Armadura dourada e de diamante: mudam a cor do corpo inteiro, em qualquer bichinho */
+#pou-svg[data-armadura="skin_jarvis_dourado"] { --m-claro: #fef3c7; --m-corpo: #fcd34d; --m-corpo2: #f59e0b; --m-escuro: #92400e; }
+#pou-svg[data-armadura="skin_jarvis_diamante"] { --m-claro: #ffffff; --m-corpo: #dbeafe; --m-corpo2: #a5b4fc; --m-escuro: #6366f1; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop1 { stop-color: #fffbeb; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop2 { stop-color: #fcd34d; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop3 { stop-color: #d97706; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-corpo-f { fill: #fcd34d; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] #robot-belly { fill: #fde68a; stroke: #b45309; stroke-width: 1.5; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop1 { stop-color: #ffffff; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop2 { stop-color: #dbeafe; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop3 { stop-color: #a5b4fc; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-corpo-f { fill: #dbeafe; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] #robot-belly { fill: #eef2ff; stroke: none; }
+/* Quarto comprado: cobre o fundo do Início inteiro, atrás de Nobi (na versão de celular, sem o chão de sempre) */
+#nobi-quarto { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; background: center / cover no-repeat; pointer-events: none; transition: filter 0.4s; }
+html[data-quarto] #nobi-quarto { display: block; }
+html[data-quarto] .pou-room-floor { display: none; }
+html.kid-app[data-quarto] #pou-room-stage { background: transparent !important; }
+html.kid-app[data-quarto] #pou-room-stage::after { display: none; }

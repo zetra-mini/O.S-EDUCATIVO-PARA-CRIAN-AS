@@ -1443,7 +1443,7 @@ def api_pet_carinho(request: Request):
 
 @app.route("/api/pet/abajur", methods=["POST"])
 def api_pet_abajur(request: Request):
-    return json_response(pet_mgr.alternar_abajur())
+    return json_response(pet_mgr.alternar_abajur((request.json or {}).get("dormir")))
 
 
 @app.route("/api/pet/acessorios", methods=["GET"])
@@ -1469,7 +1469,7 @@ def api_pet_acessorio_equipar(request: Request):
 def api_pet_acessorio_desequipar(request: Request):
     data = request.json or {}
     item_id = data.get("item_id")
-    return json_response(pet_mgr.desequipar_acessorio(item_id))
+    return json_response(pet_mgr.desequipar_acessorio(item_id, so_roupa=bool(data.get("so_roupa"))))
 
 
 # ==============================================================================

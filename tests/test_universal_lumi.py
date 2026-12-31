@@ -67,5 +67,8 @@ def test_cuidados_e_acessorios_para_todos():
     assert "CUIDADO_BICHO = { alimentacao: { emoji: '🍎', nome: 'Comer' }, higiene: { emoji: '🛁', nome: 'Banho' } }" in SHELL
     banco = (RAIZ / "banco_dados.py").read_text(encoding="utf-8")
     for item in ("laco_fofo", "tiara_flores", "oculos_coracao"):
-        assert f'("{item}",' in banco and f'id="robot-acc-{item}"' in HUD and f"'{item}'" in HUD
+        assert f'("{item}",' in banco and f'id="robot-acc-{item}"' in HUD
+    # A tela mostra qualquer desenho do que Nobi está usando; não há mais uma segunda lista de itens no JS (era ela que
+    # deixava 15 itens à venda sem aparecer). Item por item: tests/test_loja_bichinho.py e tests_e2e/test_loja_bichinho.py.
+    assert """querySelectorAll('[id^="robot-acc-"], [data-roupa]')""" in HUD
     assert "UPDATE inventario_acessorios SET nome = ?, descricao = ?" in banco

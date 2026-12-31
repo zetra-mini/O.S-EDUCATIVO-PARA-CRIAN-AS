@@ -1080,7 +1080,9 @@
   // ======================================================================
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fotoSegura = u => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : '');
-  const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ');
+  // Três palavras, sem parar no meio: "Quarto Castelo dos Cavaleiros" vira "Quarto Castelo", e não "Quarto Castelo dos"
+  const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ')
+    .replace(/(\s+(de|do|da|dos|das|e|com|para|em|no|na|a|o|&))+$/i, '');
   // 🪙 não existe nos Android antigos (aparece um quadradinho com x): usa a moeda desenhada do topo
   const MOEDA = '<img class="kg-coin" src="/static/ui/star_coin.svg" alt="moedas" draggable="false" />';
   const getJson = url => fetch(url, { cache: 'no-store' }).then(r => {
@@ -1100,7 +1102,6 @@
     let aba = 'premios', pagina = 0, saldo = Number.isFinite(noTopo) ? noTopo : (_lojaSaldoUltimo || 0);
     let premios = _lojaPremiosUltimos.slice(), jarvis = _lojaJarvisUltimos.slice(), pedidos = _lojaPedidosUltimos.slice();
     let paginas = 1, saldoVisto = _lojaSaldoUltimo, erroRede = false;
-    const POR_PAGINA = 6;
     const FX = window.NobiEfeitos || null;
     const temPagina = lado => pagina + lado >= 0 && pagina + lado < paginas;
     function virar(lado) {
@@ -1112,12 +1113,18 @@
     if (FX) FX.virarComDedo(root, { alvo: () => root.querySelector('.kg-vitrine'), tem: temPagina, ir: virar });
     const quantoFalta = n => (n === 1 ? 'Falta só uma moeda!' : `Faltam ${n}!`);
 
+    // Três abas: prêmios dos pais, coisas de vestir (e lanches) e os quartos, que aparecem com a foto de verdade
+    const ehQuarto = it => it.categoria === 'tema';
+    const caraDeNobi = () => ({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖';
+    const porPagina = () => (aba === 'quartos' ? 4 : 6); // o quarto é uma foto grande
+    const itensDaAba = () => (aba === 'premios' ? premios : jarvis.filter(x => ehQuarto(x) === (aba === 'quartos')));
     function figura(item, classe) {
+      if (ehQuarto(item)) return `<img class="${classe} kg-foto kg-quarto" src="/static/mobile/quartos/${encodeURIComponent(item.id)}.svg" alt="" draggable="false" />`;
       if (item.surpresa && !item.revelado) return `<span class="${classe} kg-surpresa">🎁</span>`;
       const foto = fotoSegura(item.imagem);
       return foto ? `<img class="${classe} kg-foto" src="${foto}" alt="" draggable="false" />` : `<span class="${classe}">${escHtml(item.icone || '🎁')}</span>`;
     }
-    const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : (aba === 'jarvis' ? nomeCurto(it.nome) : nomeCurto(it.titulo));
+    const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : nomeCurto(aba === 'premios' ? it.titulo : it.nome);
 
     async function carregar() {
       const [st, p, j, r] = await Promise.allSettled([
@@ -1156,14 +1163,15 @@
         </div>
         <div class="kg-abas">
           <button type="button" class="kg-aba${aba === 'premios' ? ' on' : ''}" data-aba="premios">🎁 <span>Prêmios</span></button>
-          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖'} <span>Nobi</span></button>
+          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${caraDeNobi()} <span>Nobi</span></button>
+          <button type="button" class="kg-aba${aba === 'quartos' ? ' on' : ''}" data-aba="quartos">🏠 <span>Quartos</span></button>
         </div>`;
     }
     function ligarTopo() {
       root.querySelectorAll('.kg-aba').forEach(b => b.addEventListener('click', () => {
         if (aba === b.dataset.aba) return;
         aba = b.dataset.aba; pagina = 0; tom(700, 60);
-        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para Nobi!');
+        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : aba === 'quartos' ? 'Quartos novos para Nobi!' : 'Coisas para Nobi!');
         lista();
         carregar().then(() => { if (ctx.vivo()) lista(); }); // dados frescos (roupa vestida, saldo)
       }));
@@ -1173,24 +1181,26 @@
     }
 
     function lista() {
-      const itens = aba === 'premios' ? premios : jarvis;
-      const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+      const itens = itensDaAba();
+      const cabem = porPagina();
+      const total = Math.max(1, Math.ceil(itens.length / cabem));
       paginas = total;
       pagina = Math.max(0, Math.min(total - 1, pagina));
-      const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
-      const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
+      const pag = itens.slice(pagina * cabem, (pagina + 1) * cabem);
+      const usando = aba === 'premios' ? [] : itens.filter(x => x.equipado);
+      const rotuloTirar = aba === 'quartos' ? 'Tirar o quarto de Nobi' : (usando.length > 1 ? 'Tirar tudo de Nobi' : 'Tirar a roupa de Nobi');
       const avisoAcordando = erroRede ? `
         <div class="kg-vazio kg-acordando">
           <span>⏳</span>
           <b>Espera um pouquinho, estou acordando!</b>
           <button type="button" class="kg-big kg-tentar-novo"><span>🔄</span><span>Tentar de novo</span></button>
         </div>` : '';
-      root.innerHTML = topo() + avisoAcordando + (vestidos ? `
-        <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} de Nobi</span></button>` : '') + (itens.length ? `
-        <div class="kg-vitrine">
+      root.innerHTML = topo() + avisoAcordando + (usando.length ? `
+        <button type="button" class="kg-tirar-tudo"><span>${aba === 'quartos' ? '🏠' : '👕'}</span><span>${rotuloTirar}</span></button>` : '') + (itens.length ? `
+        <div class="kg-vitrine${aba === 'quartos' ? ' kg-so-quartos' : ''}">
           ${pag.map((it, k) => {
             const pode = saldo >= it.custo_fichas;
-            const vestido = aba === 'jarvis' && it.equipado;
+            const vestido = aba !== 'premios' && it.equipado;
             const quase = !pode && saldo >= it.custo_fichas * 0.75; // falta pouco: a barra chama para juntar o resto
             return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${quase ? ' quase' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
               ${figura(it, 'kg-produto-fig')}
@@ -1200,7 +1210,7 @@
               <span class="kg-barra"><span style="width:${Math.min(100, Math.round(saldo / it.custo_fichas * 100))}%"></span></span>
             </button>`;
           }).join('')}
-          ${'<span class="kg-produto-vazio"></span>'.repeat(POR_PAGINA - pag.length)}
+          ${'<span class="kg-produto-vazio"></span>'.repeat(cabem - pag.length)}
         </div>
         ${total > 1 ? `<div class="kg-pager">
           <button type="button" class="kg-pager-btn" data-d="-1" aria-label="Voltar" ${pagina === 0 ? 'disabled' : ''}>⬅️</button>
@@ -1228,26 +1238,26 @@
       }));
       root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => virar(+b.dataset.d)));
       const tt = root.querySelector('.kg-tirar-tudo');
-      if (tt) tt.addEventListener('click', () => tirarRoupa(null, tt));
+      if (tt) tt.addEventListener('click', () => tirarRoupa(aba === 'quartos' ? usando[0] : null, tt));
     }
 
-    // 👕 Tirar a roupa de Nobi (uma peça ou tudo): volta para o armário, pode vestir de novo depois
+    // 👕 Tirar uma peça, o quarto ou toda a roupa (o quarto fica): volta para o armário, pode usar de novo depois
     async function tirarRoupa(it, botao) {
       if (botao) botao.disabled = true;
-      try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : {}); } catch (e) {}
+      try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : { so_roupa: true }); } catch (e) {}
       if (!ctx.vivo()) return;
       await carregar();
       if (!ctx.vivo()) return;
       getJson('/api/pet/status').then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
       tom(660, 80); ctx.depois(90, () => tom(523, 120));
-      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Nobi está sem roupa nenhuma. As roupas ficam guardadas!');
+      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Tirei tudo de Nobi. Fica guardado no armário!');
       lista();
     }
 
     function detalhe(it) {
       const pode = saldo >= it.custo_fichas;
       const falta = it.custo_fichas - saldo;
-      const ehJarvis = aba === 'jarvis';
+      const ehJarvis = aba !== 'premios';
       const ehComida = ehJarvis && it.categoria === 'comida';
       const jaTem = ehJarvis && !ehComida && it.comprado;
       root.innerHTML = topo() + `
@@ -1261,7 +1271,7 @@
           ${jaTem
             ? (it.equipado
               ? `<button type="button" class="kg-big kg-tirar"><span>👋</span><span>Tirar</span></button>`
-              : `<button type="button" class="kg-big kg-comprar"><span>👕</span><span>Vestir</span></button>`)
+              : `<button type="button" class="kg-big kg-comprar"><span>${ehQuarto(it) ? '🏠' : '👕'}</span><span>${ehQuarto(it) ? 'Usar' : 'Vestir'}</span></button>`)
             : pode
               ? `<button type="button" class="kg-big kg-comprar"><span>${ehComida ? '🍽️' : '🛒'}</span><span>${ehComida ? 'Dar' : 'Comprar'}</span></button>`
               : `<button type="button" class="kg-big kg-ganhar"><span>🎮</span><span>Ganhar</span></button>`}
@@ -1269,7 +1279,7 @@
       ligarTopo();
       const nome = nomeFalado(it);
       const tempoTxt = it.tempo_minutos ? `${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}` : '';
-      if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir em Nobi?`);
+      if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : (ehQuarto(it) ? `Você já tem o ${nome}. Quer usar?` : `Você já tem ${nome}. Quer vestir em Nobi?`));
       else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
       else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. ${quantoFalta(falta)} Vamos jogar para ganhar mais moedas!`);
       else if (pode) falar(`${cap(nome)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
@@ -1286,7 +1296,7 @@
     async function comprar(it, botao) {
       if (botao.disabled) return;
       botao.disabled = true;
-      const ehJarvis = aba === 'jarvis';
+      const ehJarvis = aba !== 'premios';
       let r;
       try {
         r = ehJarvis ? await postJson('/api/pet/acessorio/comprar', { item_id: it.id })
@@ -1307,10 +1317,12 @@
     function comemorar(it, ehJarvis) {
       const revelado = Object.assign({}, it, { revelado: true });
       const ehComida = ehJarvis && it.categoria === 'comida';
+      const daParaVer = ehJarvis && !ehComida; // roupa e quarto aparecem no Início: um toque leva até lá
       root.innerHTML = `
         <div class="kg-comprou">
           <div class="kg-comprou-fig${it.surpresa ? ' abrindo' : ''}">${figura(it.surpresa ? it : revelado, 'kg-detalhe-img')}</div>
           <div class="kg-end-actions">
+            ${daParaVer ? `<button type="button" class="kg-big kg-ver-nobi"><span>${caraDeNobi()}</span><span>Ver Nobi</span></button>` : ''}
             ${ehJarvis || it.tempo_minutos ? '' : '<button type="button" class="kg-big kg-ver-pedidos"><span>📦</span><span>Pedidos</span></button>'}
             <button type="button" class="kg-big kg-again"><span>🛍️</span><span>Loja</span></button>
           </div>
@@ -1327,10 +1339,13 @@
         });
       } else if (it.tempo_minutos) falar(`Oba! Você ganhou ${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}! Já está liberado!`);
       else if (ehComida) falar('Nham nham! Nobi adorou o lanchinho!');
-      else if (ehJarvis) falar('Que lindo! Nobi ficou cheio de estilo!');
+      else if (ehJarvis && ehQuarto(it)) falar('Que lindo! O quarto de Nobi mudou! Vamos ver?');
+      else if (ehJarvis) falar('Que lindo! Nobi ficou cheio de estilo! Vamos ver?');
       else falar(`Você comprou ${nomeCurto(it.titulo)}! Agora peça para o papai ou a mamãe te entregar!`);
       const vp = root.querySelector('.kg-ver-pedidos');
       if (vp) vp.addEventListener('click', () => { tom(660, 60); verPedidos(); });
+      const vn = root.querySelector('.kg-ver-nobi');
+      if (vn) vn.addEventListener('click', () => { tom(784, 80); chamar('voltarTelaModal'); });
       root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 60); lista(); });
     }
 
