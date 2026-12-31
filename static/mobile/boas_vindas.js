@@ -218,8 +218,7 @@
         ? '<img src="/api/pais/qrcode.svg?url=' + encodeURIComponent(c.url) + '" alt="' + esc(T('Código QR para o celular dos pais')) + '">'
         : '<p class="bv-dica">' + esc(T(convite ? 'Liguem o Wi-Fi deste aparelho: o código aparece aqui sozinho.' : 'Preparando o código...')) + '</p>') + '</div>' +
       '<div><ol class="bv-como">' + (c.url ? COMO_ABRIR[c.tipo] : []).map(function (t) { return '<li>' + esc(T(t)) + '</li>'; }).join('') + '</ol>' +
-      '<button type="button" class="bv-seguir bv-fim">' + esc(T('Começar!')) + ' 🚀</button>' +
-      '<div class="bv-dica">' + esc(T('Estes códigos ficam no Painel dos Pais.')) + '</div></div></div>', false);
+      '<button type="button" class="bv-seguir bv-fim">' + esc(T('Começar!')) + ' 🚀</button></div></div>', false);
     raiz.querySelector('.bv-caixa').classList.add('bv-dos-pais');
     raiz.querySelectorAll('.bv-aba').forEach(function (b) {
       b.onclick = function () { bip(659); celular = b.getAttribute('data-v'); passoCelularDosPais(); };

@@ -1240,7 +1240,6 @@ No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.|In S
 Código QR para o celular dos pais|QR code for the parents' phone|Código QR para el teléfono de los padres
 Liguem o Wi-Fi deste aparelho: o código aparece aqui sozinho.|Turn on this device's Wi-Fi: the code shows up here by itself.|Activen el Wi-Fi de este aparato: el código aparece aquí solo.
 Preparando o código...|Getting the code ready...|Preparando el código...
-Estes códigos ficam no Painel dos Pais.|These codes stay in the Parents' Panel.|Estos códigos quedan en el Panel de Padres.
 Aponte a câmera do seu celular Android e baixe o aplicativo Nobi Pais. Depois, no mesmo Wi-Fi, abra o app, toque em Abrir e digite o PIN.|Point your Android phone's camera and download the Nobi Pais app. Then, on the same Wi-Fi, open the app, tap Open and type the PIN.|Apunta la cámara de tu teléfono Android y descarga la app Nobi Pais. Después, en el mismo Wi-Fi, abre la app, toca Abrir y escribe el PIN.
 Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.|Prefer the app? In Access from another device, tap Android.|¿Prefieres la app? En Acceso desde otro dispositivo, toca Android.
 ⬇️ Baixar neste celular|⬇️ Download on this phone|⬇️ Descargar en este teléfono
