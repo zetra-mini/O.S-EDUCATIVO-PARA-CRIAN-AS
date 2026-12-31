@@ -607,7 +607,8 @@ Usa a voz que já vem no celular, sem esperar a internet. É menos natural.|Uses
 🐾 Bichinho e cores|🐾 Pet and colors|🐾 Mascota y colores
 Como usar: 🐾 Bichinho e cores|How to use: 🐾 Pet and colors|Cómo usar: 🐾 Mascota y colores
 Bichinho|Pet|Mascota
-Muda na hora no aparelho da criança.|Changes right away on the child's device.|Cambia al instante en el aparato del niño.
+Cor do sistema|System color|Color del sistema
+A cor muda na hora no aparelho da criança e também aqui no Painel.|The color changes right away on the child's device and here in the Panel too.|El color cambia al instante en el aparato del niño y también aquí en el Panel.
 📍 Onde a criança mora|📍 Where the child lives|📍 Dónde vive el niño
 Como usar: 📍 Onde a criança mora|How to use: 📍 Where the child lives|Cómo usar: 📍 Dónde vive el niño
 Nobi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.|Nobi uses it to tell today's weather and teach the names of the city, state and country.|Nobi lo usa para decir el tiempo de hoy y enseñar el nombre de la ciudad, del estado y del país.

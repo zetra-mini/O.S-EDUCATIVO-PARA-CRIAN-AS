@@ -48,11 +48,11 @@
       }
     }
     :root {
-      --bg: #040914;
-      --panel: #0a1628;
-      --panel-hover: #132642;
-      --cyan: #00f0ff;
-      --cyan-dim: #0c4a6e;
+      --bg: var(--t-breu, #040914);
+      --panel: var(--t-poco, #0a1628);
+      --panel-hover: var(--t-cartao, #132642);
+      --cyan: var(--t-neon, #00f0ff);
+      --cyan-dim: var(--t-sombra, #0c4a6e);
       --gold: #fbbf24;
       --green: #10b981;
       --red: #ef4444;
@@ -91,8 +91,8 @@
     }
 
     body {
-      background: radial-gradient(circle at center, #091a35 0%, #040914 80%);
-      color: #f0f9ff;
+      background: radial-gradient(circle at center, var(--t-poco, #091a35) 0%, var(--t-breu, #040914) 80%);
+      color: var(--t-clarissimo, #f0f9ff);
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -101,7 +101,7 @@
 
     /* AWESOME ACCESSIBILITY: MODO ALTA NITIDEZ (TN LCD NETBOOK) */
     body.high-contrast-mode {
-      background: #00040a !important;
+      background: var(--t-breu, #00040a) !important;
       filter: contrast(120%) brightness(105%) !important;
     }
     body.high-contrast-mode * {
@@ -111,13 +111,13 @@
     body.high-contrast-mode .pou-weather-badge,
     body.high-contrast-mode .big-btn {
       border-width: 2.5px !important;
-      border-color: #00f0ff !important;
+      border-color: var(--t-neon, #00f0ff) !important;
     }
 
     /* TOP BAR INFANTIL */
     header {
       height: 56px;
-      background: #071120;
+      background: var(--t-noite, #071120);
       border-bottom: 2px solid var(--cyan-dim);
       display: flex;
       align-items: center;
@@ -156,16 +156,16 @@
     .mode-tag {
       font-family: Consolas, monospace;
       font-size: 0.8rem;
-      color: #38bdf8;
-      background: #0b1d36;
+      color: var(--t-destaque, #38bdf8);
+      background: var(--t-cartao, #0b1d36);
       padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid #1e3a5f;
+      border: 1px solid var(--t-linha, #1e3a5f);
     }
     .btn-parents {
-      background: #1e293b;
+      background: var(--t-cartao2, #1e293b);
       color: #f8fafc;
-      border: 2px solid #64748b;
+      border: 2px solid var(--t-apagado, #64748b);
       border-radius: 12px;
       padding: 7px 16px;
       font-weight: 900;
@@ -176,8 +176,8 @@
     .btn-parents:hover {
       border-color: var(--cyan);
       color: var(--cyan);
-      background: #0f2440;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      background: var(--t-cartao, #0f2440);
+      box-shadow: 0 0 15px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4);
     }
 
     /* GRID PRINCIPAL DE BRINQUEDOS EDUCATIVOS */
@@ -218,7 +218,7 @@
     .toy-card:hover, .toy-card:active {
       transform: scale(1.04);
       background: var(--panel-hover);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 28px rgba(var(--t-neon-rgb, 0, 240, 255), 0.55);
     }
     .toy-icon {
       font-size: 3.4rem;
@@ -254,8 +254,8 @@
 
     /* PÍLULAS DE PERGUNTAS RÁPIDAS COM ÁUDIO */
     .quick-pill {
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid #38bdf8;
+      background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.92);
+      border: 2px solid var(--t-destaque, #38bdf8);
       color: #f1f5f9;
       border-radius: 999px;
       padding: 6px 14px;
@@ -269,15 +269,15 @@
       user-select: none;
     }
     .quick-pill:hover, .quick-pill:active {
-      background: #0284c7;
+      background: var(--t-cor, #0284c7);
       transform: scale(1.08);
       border-color: #facc15;
     }
 
     /* ESTILOS DA ACADEMIA DE ALFABETIZAÇÃO INFANTIL */
     .letter-btn {
-      background: #1e293b;
-      border: 3px solid #38bdf8;
+      background: var(--t-cartao2, #1e293b);
+      border: 3px solid var(--t-destaque, #38bdf8);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
@@ -291,14 +291,14 @@
     }
     .letter-btn:hover, .letter-btn:active {
       transform: scale(1.1);
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 25px rgba(var(--t-brilho, 56, 189, 248), 0.85);
       border-color: #facc15;
     }
     .word-slot {
       width: 76px;
       height: 90px;
-      background: #0f172a;
-      border: 3px dashed #38bdf8;
+      background: var(--t-poco, #0f172a);
+      border: 3px dashed var(--t-destaque, #38bdf8);
       border-radius: 16px;
       display: flex;
       align-items: center;
@@ -331,7 +331,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 38px rgba(0, 240, 255, 0.38), inset 0 0 28px rgba(0, 240, 255, 0.3);
+      box-shadow: 0 0 38px rgba(var(--t-neon-rgb, 0, 240, 255), 0.38), inset 0 0 28px rgba(var(--t-neon-rgb, 0, 240, 255), 0.3);
       border: 3px solid var(--cyan);
       transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
     }
@@ -360,15 +360,15 @@
       width: 132px;
       height: 132px;
       border-radius: 50%;
-      border: 4px dashed #38bdf8;
+      border: 4px dashed var(--t-destaque, #38bdf8);
       animation: spinReverse 8s linear infinite;
     }
     .arc-core {
       width: 82px;
       height: 82px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 12%, #00f0ff 58%, #0284c7 100%);
-      box-shadow: 0 0 30px #00f0ff;
+      background: radial-gradient(circle, #ffffff 12%, var(--t-neon, #00f0ff) 58%, var(--t-cor, #0284c7) 100%);
+      box-shadow: 0 0 30px var(--t-neon, #00f0ff);
       transition: transform 0.2s, background 0.2s;
     }
     .arc-reactor.speaking .arc-core {
@@ -440,7 +440,7 @@
       cursor: wait;
     }
     .btn-hold-mic.speaking {
-      background: linear-gradient(135deg, #059669 0%, #0284c7 100%) !important;
+      background: linear-gradient(135deg, #059669 0%, var(--t-cor, #0284c7) 100%) !important;
       border-color: #a7f3d0 !important;
       box-shadow: 0 0 35px rgba(52, 211, 153, 0.8);
     }
@@ -458,9 +458,9 @@
 
     /* ESTILOS DO LABORATÓRIO MUSICAL EXPANDIDO */
     .music-tab-btn {
-      background: #1e293b;
+      background: var(--t-cartao2, #1e293b);
       color: #cbd5e1;
-      border: 2px solid #334155;
+      border: 2px solid var(--t-linha, #334155);
       border-radius: 12px;
       padding: 10px 18px;
       font-size: 1.05rem;
@@ -472,23 +472,23 @@
       transition: all 0.2s;
     }
     .music-tab-btn:hover {
-      background: #334155;
+      background: var(--t-toque, #334155);
       border-color: var(--cyan);
       color: #fff;
     }
     .music-tab-btn.active {
-      background: linear-gradient(135deg, #0284c7, #06b6d4);
-      border-color: #38bdf8;
+      background: linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-destaque, #06b6d4));
+      border-color: var(--t-destaque, #38bdf8);
       color: #fff;
-      box-shadow: 0 0 18px rgba(6, 182, 212, 0.6);
+      box-shadow: 0 0 18px rgba(var(--t-brilho, 6, 182, 212), 0.6);
       transform: scale(1.04);
     }
 
     /* BOTÕES DE SELEÇÃO DE CANÇÕES DO LABORATÓRIO MUSICAL (ALTO CONTRASTE SUAVE) */
     .song-pill-btn {
-      background: #0f1f38 !important;
+      background: var(--t-cartao, #0f1f38) !important;
       color: #f8fafc !important;
-      border: 2px solid #334155 !important;
+      border: 2px solid var(--t-linha, #334155) !important;
       border-radius: 999px;
       padding: 6px 14px;
       font-size: 0.95rem;
@@ -501,24 +501,24 @@
       user-select: none;
     }
     .song-pill-btn:hover {
-      background: #1e3a63 !important;
-      border-color: #38bdf8 !important;
+      background: var(--t-toque, #1e3a63) !important;
+      border-color: var(--t-destaque, #38bdf8) !important;
       color: #ffffff !important;
       transform: translateY(-1px);
     }
     .song-pill-btn.active {
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;
-      border-color: #38bdf8 !important;
+      background: linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-destaque, #06b6d4) 100%) !important;
+      border-color: var(--t-destaque, #38bdf8) !important;
       color: #ffffff !important;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6) !important;
+      box-shadow: 0 0 16px rgba(var(--t-brilho, 56, 189, 248), 0.6) !important;
       font-weight: 900;
     }
 
     /* PÍLULAS DE FILTRO DA BIBLIOTECA DE VIRTUDES (SEM SCROLLBAR FEIA) */
     .book-filter-btn {
-      background: #0f1f38 !important;
+      background: var(--t-cartao, #0f1f38) !important;
       color: #e2e8f0 !important;
-      border: 1.5px solid #334155 !important;
+      border: 1.5px solid var(--t-linha, #334155) !important;
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.84rem;
@@ -532,15 +532,15 @@
       user-select: none;
     }
     .book-filter-btn:hover {
-      background: #1e3a63 !important;
-      border-color: #38bdf8 !important;
+      background: var(--t-toque, #1e3a63) !important;
+      border-color: var(--t-destaque, #38bdf8) !important;
       color: #ffffff !important;
     }
     .book-filter-btn.active {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
-      border-color: #38bdf8 !important;
+      background: linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-cor2, #0369a1) 100%) !important;
+      border-color: var(--t-destaque, #38bdf8) !important;
       color: #ffffff !important;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4) !important;
+      box-shadow: 0 0 12px rgba(var(--t-brilho, 56, 189, 248), 0.4) !important;
       font-weight: 900;
     }
     .drum-pad {
@@ -566,7 +566,7 @@
       min-height: 52px;
       max-height: 74px;
       margin: 0 20px 8px;
-      background: #071324;
+      background: var(--t-noite, #071324);
       border: 2px solid var(--cyan);
       border-radius: 14px;
       display: flex;
@@ -577,19 +577,19 @@
       font-size: clamp(0.92rem, 1.7vw, 1.18rem);
       font-weight: 800;
       line-height: 1.35;
-      color: #f0f9ff;
+      color: var(--t-clarissimo, #f0f9ff);
       overflow-y: auto;
       word-break: break-word;
       overflow-wrap: break-word;
       scrollbar-width: thin;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 16px rgba(var(--t-neon-rgb, 0, 240, 255), 0.2);
     }
 
     /* MODAL DE ATIVIDADE FULLSCREEN RESPONSIVO (COMPATÍVEL COM ASUS ONE 1024x600 E COMPUTADORES) */
     .modal-overlay {
       position: fixed;
       top: 0; right: 0; bottom: 0; left: 0;
-      background: radial-gradient(circle at 50% 30%, #0c1a2e 0%, #030712 100%);
+      background: radial-gradient(circle at 50% 30%, var(--t-poco, #0c1a2e) 0%, var(--t-breu, #030712) 100%);
       z-index: 800;
       display: none;
       flex-direction: column;
@@ -599,8 +599,8 @@
     .modal-header {
       height: 50px;
       min-height: 50px;
-      background: rgba(7, 17, 32, 0.95);
-      border-bottom: 2px solid rgba(56, 189, 248, 0.4);
+      background: rgba(var(--t-noite-rgb, 7, 17, 32), 0.95);
+      border-bottom: 2px solid rgba(var(--t-brilho, 56, 189, 248), 0.4);
       display: flex;
       align-items: center;
       padding: 0 16px;
@@ -662,7 +662,7 @@
       width: 175px;
       height: 175px;
       border-radius: 50%;
-      background: #0f172a;
+      background: var(--t-poco, #0f172a);
       border: 5px solid #cbd5e1;
       box-shadow: 0 0 20px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(0, 0, 0, 0.85);
       display: grid;
@@ -682,8 +682,8 @@
       font-weight: 800;
       cursor: pointer;
       border: 2px solid transparent;
-      background: #1e293b;
-      color: #94a3b8;
+      background: var(--t-cartao2, #1e293b);
+      color: var(--t-apoio, #94a3b8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -693,13 +693,13 @@
     }
     .food-tab-btn.active {
       color: #ffffff;
-      border-color: #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+      border-color: var(--t-destaque, #38bdf8);
+      box-shadow: 0 0 14px rgba(var(--t-brilho, 56, 189, 248), 0.4);
       transform: scale(1.02);
     }
     .food-choice-card {
-      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid #334155;
+      background: linear-gradient(145deg, var(--t-cartao2, #1e293b) 0%, var(--t-poco, #0f172a) 100%);
+      border: 2px solid var(--t-linha, #334155);
       border-radius: 14px;
       padding: 8px 10px;
       display: flex;
@@ -713,15 +713,15 @@
     }
     .food-choice-card:hover, .food-choice-card:active {
       transform: scale(1.02);
-      border-color: #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+      border-color: var(--t-destaque, #38bdf8);
+      box-shadow: 0 0 14px rgba(var(--t-brilho, 56, 189, 248), 0.35);
     }
 
     /* DESAFIO MATEMÁTICO DOS PAIS (100% HTML) */
     .gate-backdrop {
       position: fixed;
       top: 0; right: 0; bottom: 0; left: 0;
-      background: rgba(2, 6, 23, 0.95);
+      background: rgba(var(--t-breu-rgb, 2, 6, 23), 0.95);
       z-index: 9999;
       display: none;
       align-items: center;
@@ -730,7 +730,7 @@
     }
     .gate-backdrop.open { display: flex; }
     .gate-card {
-      background: #0f172a;
+      background: var(--t-poco, #0f172a);
       border: 3px solid var(--cyan);
       border-radius: 22px;
       padding: 20px 24px;
@@ -738,7 +738,7 @@
       max-width: 95vw;
       max-height: 94vh;
       overflow-y: auto;
-      box-shadow: 0 0 50px rgba(0, 240, 255, 0.3);
+      box-shadow: 0 0 50px rgba(var(--t-neon-rgb, 0, 240, 255), 0.3);
       text-align: center;
       box-sizing: border-box;
     }
@@ -749,16 +749,16 @@
       margin-top: 14px;
     }
     .gate-key {
-      background: #1e293b;
+      background: var(--t-cartao2, #1e293b);
       color: #f8fafc;
-      border: 1px solid #334155;
+      border: 1px solid var(--t-linha, #334155);
       border-radius: 12px;
       padding: 14px 0;
       font-size: 1.35rem;
       font-weight: 900;
       cursor: pointer;
     }
-    .gate-key:hover { background: #334155; border-color: var(--cyan); }
+    .gate-key:hover { background: var(--t-toque, #334155); border-color: var(--cyan); }
 
     /* TOAST DE AVISO */
     .toast-banner {
@@ -836,7 +836,7 @@
     .lockdown-shield {
       position: fixed;
       top: 0; right: 0; bottom: 0; left: 0;
-      background: radial-gradient(circle, #7f1d1d 0%, #040914 85%);
+      background: radial-gradient(circle, #7f1d1d 0%, var(--t-breu, #040914) 85%);
       z-index: 10000;
       display: none;
       flex-direction: column;
@@ -849,7 +849,7 @@
     .shield-voltar {
       position: absolute; top: 14px; left: 14px;
       width: 64px; height: 64px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,0.85); background: rgba(15,23,42,0.75);
+      border: 3px solid rgba(255,255,255,0.85); background: rgba(var(--t-poco-rgb, 15,23,42),0.75);
       color: #fff; font-size: 2rem; font-weight: 900; line-height: 1;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
       box-shadow: 0 4px 14px rgba(0,0,0,0.45); z-index: 2;
@@ -967,8 +967,8 @@
       gap: 12px;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 23, 42, 0.85);
-      border: 2px solid #334155;
+      background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.85);
+      border: 2px solid var(--t-linha, #334155);
       border-radius: 999px;
       padding: 6px 14px;
       user-select: none;
@@ -1051,7 +1051,7 @@
     .standby-screen {
       position: fixed;
       top: 0; right: 0; bottom: 0; left: 0;
-      background: radial-gradient(circle at center, #0b2247 0%, #030814 85%);
+      background: radial-gradient(circle at center, var(--t-cartao, #0b2247) 0%, var(--t-breu, #030814) 85%);
       z-index: 7000;
       display: flex;
       flex-direction: column;
@@ -1082,7 +1082,7 @@
     .mascote-body-2d {
       width: 170px;
       height: 190px;
-      background: linear-gradient(145deg, #0f274a, #071324);
+      background: linear-gradient(145deg, var(--t-cartao, #0f274a), var(--t-noite, #071324));
       border: 4px solid var(--cyan);
       border-radius: 90px 90px 75px 75px;
       position: relative;
@@ -1090,7 +1090,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 35px rgba(0, 240, 255, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.25);
+      box-shadow: 0 0 35px rgba(var(--t-neon-rgb, 0, 240, 255), 0.45), inset 0 0 20px rgba(var(--t-neon-rgb, 0, 240, 255), 0.25);
     }
     .mascote-ears {
       position: absolute;
@@ -1103,47 +1103,47 @@
     .mascote-ear {
       width: 22px;
       height: 38px;
-      background: #0284c7;
+      background: var(--t-cor, #0284c7);
       border: 3px solid var(--cyan);
       border-radius: 12px;
-      box-shadow: 0 0 15px #00f0ff;
+      box-shadow: 0 0 15px var(--t-neon, #00f0ff);
     }
     .mascote-visor {
       width: 130px;
       height: 72px;
-      background: #030712;
-      border: 2px solid #38bdf8;
+      background: var(--t-breu, #030712);
+      border: 2px solid var(--t-destaque, #38bdf8);
       border-radius: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 22px;
-      box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.4);
+      box-shadow: inset 0 0 14px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4);
     }
     .mascote-eye {
       width: 26px;
       height: 26px;
-      background: #00f0ff;
+      background: var(--t-neon, #00f0ff);
       border-radius: 50%;
-      box-shadow: 0 0 16px #00f0ff;
+      box-shadow: 0 0 16px var(--t-neon, #00f0ff);
       animation: pulsarOlhos 2.8s ease-in-out infinite;
     }
     @keyframes pulsarOlhos {
-      0%, 100% { filter: drop-shadow(0 0 8px #00f0ff); transform: scale(1); }
-      50% { filter: drop-shadow(0 0 18px #00f0ff); transform: scale(1.08); }
+      0%, 100% { filter: drop-shadow(0 0 8px var(--t-neon, #00f0ff)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px var(--t-neon, #00f0ff)); transform: scale(1.08); }
     }
     .mascote-heart-chest {
       margin-top: 14px;
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff, #00f0ff 60%, #0369a1);
-      box-shadow: 0 0 20px #00f0ff;
+      background: radial-gradient(circle, #ffffff, var(--t-neon, #00f0ff) 60%, var(--t-cor2, #0369a1));
+      box-shadow: 0 0 20px var(--t-neon, #00f0ff);
       animation: spinReverse 6s linear infinite;
     }
     .mascote-bubble {
       margin-top: 24px;
-      background: #0f172a;
+      background: var(--t-poco, #0f172a);
       border: 2px solid var(--cyan);
       border-radius: 20px;
       padding: 12px 24px;
@@ -1157,21 +1157,21 @@
     .mascote-tap-label {
       margin-top: 14px;
       font-size: 0.95rem;
-      color: #94a3b8;
+      color: var(--t-apoio, #94a3b8);
       font-weight: 700;
       animation: pulseTap 1.8s infinite ease-in-out;
     }
     @keyframes pulseTap {
       0%, 100% { opacity: 0.6; transform: scale(0.98); }
-      50% { opacity: 1; transform: scale(1.03); color: #38bdf8; }
+      50% { opacity: 1; transform: scale(1.03); color: var(--t-destaque, #38bdf8); }
     }
 
     /* =========================================================================
        BICHINHO VIRTUAL ESTILO POU (4 BARRAS DE NECESSIDADES TÁTEIS)
        ========================================================================= */
     .pet-bar-container {
-      background: #081528;
-      border: 2px solid #1e3a5f;
+      background: var(--t-poco, #081528);
+      border: 2px solid var(--t-linha, #1e3a5f);
       border-radius: 16px;
       padding: 6px 14px;
       margin: 4px 18px 8px 18px;
@@ -1186,8 +1186,8 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      background: #0c1c36;
-      border: 1px solid #334155;
+      background: var(--t-cartao, #0c1c36);
+      border: 1px solid var(--t-linha, #334155);
       padding: 4px 10px;
       border-radius: 12px;
       transition: all 0.15s ease;
@@ -1196,15 +1196,15 @@
     .pet-need-item:hover, .pet-need-item:active {
       transform: scale(1.05);
       border-color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 12px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4);
     }
     .need-track {
       width: 70px;
       height: 12px;
-      background: #030712;
+      background: var(--t-breu, #030712);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid #475569;
+      border: 1px solid var(--t-borda, #475569);
     }
     .need-fill {
       height: 100%;
@@ -1251,21 +1251,21 @@
       cursor: pointer;
     }
     .badge-clima, .badge-bateria {
-      background: #0c1c36;
-      color: #38bdf8;
+      background: var(--t-cartao, #0c1c36);
+      color: var(--t-destaque, #38bdf8);
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 0.82rem;
-      border: 1px solid #334155;
+      border: 1px solid var(--t-linha, #334155);
       font-weight: 800;
       display: flex;
       align-items: center;
       gap: 5px;
     }
     .btn-home-standby {
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid #475569;
+      background: var(--t-cartao2, #1e293b);
+      color: var(--t-destaque, #38bdf8);
+      border: 1px solid var(--t-borda, #475569);
       border-radius: 10px;
       padding: 5px 10px;
       font-size: 1rem;
@@ -1290,16 +1290,16 @@
        ESTILO Nobi Kids — PROPORÇÃO PERFEITA ESTILO POU / APP VERTICAL
        ============================================================================== */
     :root {
-      --pou-border: #0284c7;
+      --pou-border: var(--t-cor, #0284c7);
       --pou-body: #ffffff;
-      --room-wall: radial-gradient(circle at 50% 32%, #183153 0%, #0c1a2e 90%);
-      --room-floor: linear-gradient(180deg, #112238 0%, #0a1422 100%);
+      --room-wall: radial-gradient(circle at 50% 32%, var(--t-cartao2, #183153) 0%, var(--t-poco, #0c1a2e) 90%);
+      --room-floor: linear-gradient(180deg, var(--t-cartao, #112238) 0%, var(--t-noite, #0a1422) 100%);
     }
 
     body {
       margin: 0;
       padding: 0;
-      background: #060d17;
+      background: var(--t-breu, #060d17);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -1331,13 +1331,13 @@
       min-height: 52px;
       width: 100%;
       box-sizing: border-box;
-      background: rgba(8, 17, 32, 0.94);
+      background: rgba(var(--t-noite-rgb, 8, 17, 32), 0.94);
       backdrop-filter: blur(12px);
       padding: 0 clamp(14px, 3.5vw, 42px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+      border-bottom: 2px solid rgba(var(--t-brilho, 56, 189, 248), 0.35);
       box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
       z-index: 100;
     }
@@ -1360,30 +1360,30 @@
     .pou-coin-badge:active { transform: scale(0.95); }
 
     .pou-weather-badge {
-      background: rgba(12, 74, 110, 0.85);
-      border: 2px solid #38bdf8;
+      background: rgba(var(--t-cor-rgb, 12, 74, 110), 0.85);
+      border: 2px solid var(--t-destaque, #38bdf8);
       border-radius: 18px;
       padding: 4px 12px;
       display: flex;
       align-items: center;
       gap: 6px;
       font-weight: 800;
-      color: #e0f2fe;
+      color: var(--t-clarissimo, #e0f2fe);
       font-size: 1.02rem;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 0 12px rgba(var(--t-brilho, 56, 189, 248), 0.3);
       cursor: pointer;
       transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
     }
     .pou-weather-badge:hover {
-      background: rgba(14, 116, 144, 0.95);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+      background: rgba(var(--t-cor-rgb, 14, 116, 144), 0.95);
+      box-shadow: 0 0 16px rgba(var(--t-brilho, 56, 189, 248), 0.55);
     }
     .pou-weather-badge:active { transform: scale(0.95); }
 
     .card-estacao-item:hover {
       transform: translateY(-4px) scale(1.02);
-      border-color: #38bdf8 !important;
-      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.4);
+      border-color: var(--t-destaque, #38bdf8) !important;
+      box-shadow: 0 10px 24px rgba(var(--t-brilho, 56, 189, 248), 0.4);
     }
     .card-estacao-item:active {
       transform: scale(0.97);
@@ -1400,11 +1400,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.9);
+      border: 2px solid rgba(var(--t-brilho, 56, 189, 248), 0.45);
       border-radius: 999px;
       padding: 3px 12px;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 12px rgba(var(--t-brilho, 56, 189, 248), 0.2);
       z-index: 5;
     }
 
@@ -1413,7 +1413,7 @@
       border: none;
       font-size: 1.25rem;
       font-weight: 900;
-      color: #38bdf8;
+      color: var(--t-destaque, #38bdf8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1422,13 +1422,13 @@
       transition: transform 0.1s, color 0.15s;
     }
     .btn-room-arrow:active { transform: scale(0.85); }
-    .btn-room-arrow:hover { color: #00f0ff; }
+    .btn-room-arrow:hover { color: var(--t-neon, #00f0ff); }
 
     .pou-room-title {
       font-size: 1.05rem;
       font-weight: 900;
-      color: #e0f2fe;
-      text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      color: var(--t-clarissimo, #e0f2fe);
+      text-shadow: 0 0 10px rgba(var(--t-brilho, 56, 189, 248), 0.6);
       letter-spacing: 0.4px;
       min-width: 140px;
       text-align: center;
@@ -1455,7 +1455,7 @@
       right: 0;
       height: 25%;
       background: var(--room-floor);
-      border-top: 3px solid rgba(56, 189, 248, 0.35);
+      border-top: 3px solid rgba(var(--t-brilho, 56, 189, 248), 0.35);
       box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.35);
       z-index: 1;
       transition: background 0.4s;
@@ -1529,12 +1529,12 @@
       50% { transform: scale(0.85); opacity: 0.14; }
     }
     @keyframes antennaPulse {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px #00f0ff); }
-      50% { transform: scale(1.15); filter: drop-shadow(0 0 10px #38bdf8); }
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--t-neon, #00f0ff)); }
+      50% { transform: scale(1.15); filter: drop-shadow(0 0 10px var(--t-destaque, #38bdf8)); }
     }
     @keyframes reactorPulse {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #00f0ff); }
-      50% { transform: scale(1.08); filter: drop-shadow(0 0 16px #38bdf8); }
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px var(--t-neon, #00f0ff)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 16px var(--t-destaque, #38bdf8)); }
     }
     @keyframes ringExpand {
       0% { r: 50; opacity: 0.8; }
@@ -1575,15 +1575,15 @@
       100% { transform: rotate(360deg); }
     }
     @keyframes fastAntennaPulse {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #00f0ff); }
-      50% { transform: scale(1.4); filter: drop-shadow(0 0 22px #00f0ff); }
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px var(--t-neon, #00f0ff)); }
+      50% { transform: scale(1.4); filter: drop-shadow(0 0 22px var(--t-neon, #00f0ff)); }
     }
     @keyframes goldenAntennaPulse {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #f59e0b); }
       50% { transform: scale(1.35); filter: drop-shadow(0 0 20px #fbbf24); }
     }
     @keyframes eyeThinkingGlow {
-      0%, 100% { filter: drop-shadow(0 0 6px #00f0ff); opacity: 1; }
+      0%, 100% { filter: drop-shadow(0 0 6px var(--t-neon, #00f0ff)); opacity: 1; }
       50% { filter: drop-shadow(0 0 16px #fbbf24); opacity: 0.88; }
     }
     @keyframes speechWaveBar1 { 0%, 100% { transform: scaleY(0.7); } 50% { transform: scaleY(2.2); } }
@@ -1593,14 +1593,14 @@
     /* 1. MODO OUVINDO (LISTENING) NO ROBOZINHO */
     .pou-mascot-box.is-listening .antenna-glow {
       animation: fastAntennaPulse 0.85s ease-in-out infinite !important;
-      fill: #00f0ff !important;
+      fill: var(--t-neon, #00f0ff) !important;
     }
     .pou-mascot-box.is-listening .arc-reactor-group {
       animation: reactorPulse 0.75s ease-in-out infinite !important;
-      filter: drop-shadow(0 0 22px #00f0ff) !important;
+      filter: drop-shadow(0 0 22px var(--t-neon, #00f0ff)) !important;
     }
     .pou-mascot-box.is-listening .robot-neon-eye {
-      filter: drop-shadow(0 0 16px #00f0ff) !important;
+      filter: drop-shadow(0 0 16px var(--t-neon, #00f0ff)) !important;
     }
 
     /* 2. MODO PROCESSANDO (PROCESSING / PENSANDO) NO ROBOZINHO */
@@ -1623,7 +1623,7 @@
     /* 3. MODO FALANDO (SPEAKING) NO ROBOZINHO */
     .pou-mascot-box.is-speaking .arc-reactor-group {
       animation: reactorPulse 1.1s ease-in-out infinite !important;
-      filter: drop-shadow(0 0 18px #38bdf8) !important;
+      filter: drop-shadow(0 0 18px var(--t-destaque, #38bdf8)) !important;
     }
     .pou-mascot-box.is-speaking #robot-speaking-waves {
       display: block !important;
@@ -1647,10 +1647,10 @@
       transform: translate3d(-50%, 0, 0);
       will-change: transform;
       z-index: 95;
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.95) 0%, rgba(3, 105, 161, 0.95) 100%);
+      background: linear-gradient(135deg, rgba(var(--t-cor-rgb, 2, 132, 199), 0.95) 0%, rgba(var(--t-cor-rgb, 3, 105, 161), 0.95) 100%);
       backdrop-filter: blur(12px);
       color: #ffffff;
-      border: 3px solid #38bdf8;
+      border: 3px solid var(--t-destaque, #38bdf8);
       border-radius: 999px;
       padding: 10px 26px;
       width: clamp(260px, 36vw, 420px);
@@ -1662,14 +1662,14 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 10px 26px rgba(0, 240, 255, 0.45);
+      box-shadow: 0 10px 26px rgba(var(--t-neon-rgb, 0, 240, 255), 0.45);
       animation: heroBtnFloat 3.2s ease-in-out infinite;
       transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
       letter-spacing: 0.3px;
     }
     .jarvis-talk-hero-btn:hover {
-      border-color: #00f0ff;
-      box-shadow: 0 12px 28px rgba(0, 240, 255, 0.6);
+      border-color: var(--t-neon, #00f0ff);
+      box-shadow: 0 12px 28px rgba(var(--t-neon-rgb, 0, 240, 255), 0.6);
     }
     .jarvis-talk-hero-btn:active {
       transform: translate3d(-50%, 0, 0) scale(0.95) !important;
@@ -1691,9 +1691,9 @@
       animation: none !important;
     }
     .jarvis-talk-hero-btn.is-speaking {
-      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%) !important;
-      border-color: #67e8f9 !important;
-      box-shadow: 0 0 28px rgba(6, 182, 212, 0.8) !important;
+      background: linear-gradient(135deg, var(--t-destaque, #06b6d4) 0%, var(--t-cor, #0284c7) 100%) !important;
+      border-color: var(--t-claro, #67e8f9) !important;
+      box-shadow: 0 0 28px rgba(var(--t-brilho, 6, 182, 212), 0.8) !important;
       animation: none !important;
     }
 
@@ -1701,7 +1701,7 @@
     .kitchen-food-tray {
       position: relative;
       z-index: 25;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.92);
       backdrop-filter: blur(8px);
       border: 2px solid #f59e0b;
       border-radius: 16px;
@@ -1726,8 +1726,8 @@
       gap: 6px;
     }
     .food-item-btn {
-      background: #1e293b;
-      border: 1.5px solid #475569;
+      background: var(--t-cartao2, #1e293b);
+      border: 1.5px solid var(--t-borda, #475569);
       border-radius: 10px;
       padding: 5px 3px;
       display: flex;
@@ -1739,8 +1739,8 @@
     }
     .food-item-btn:hover {
       transform: translateY(-2px) scale(1.05);
-      border-color: #38bdf8;
-      background: #0f172a;
+      border-color: var(--t-destaque, #38bdf8);
+      background: var(--t-poco, #0f172a);
     }
     .food-item-btn:active {
       transform: scale(0.92);
@@ -1765,9 +1765,9 @@
       min-height: 68px;
       width: 100%;
       box-sizing: border-box;
-      background: rgba(8, 17, 32, 0.94);
+      background: rgba(var(--t-noite-rgb, 8, 17, 32), 0.94);
       backdrop-filter: blur(12px);
-      border-top: 2px solid rgba(56, 189, 248, 0.35);
+      border-top: 2px solid rgba(var(--t-brilho, 56, 189, 248), 0.35);
       box-shadow: 0 -3px 16px rgba(0, 0, 0, 0.4);
       display: flex;
       align-items: center;
@@ -1791,26 +1791,26 @@
     .pou-btn-icon-box {
       width: 40px;
       height: 40px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid #0284c7;
+      background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.9);
+      border: 2px solid var(--t-cor, #0284c7);
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.55rem;
-      box-shadow: 0 0 10px rgba(2, 132, 199, 0.3);
+      box-shadow: 0 0 10px rgba(var(--t-cor-rgb, 2, 132, 199), 0.3);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .pou-bottom-btn:hover .pou-btn-icon-box {
-      border-color: #00f0ff;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+      border-color: var(--t-neon, #00f0ff);
+      box-shadow: 0 0 14px rgba(var(--t-neon-rgb, 0, 240, 255), 0.55);
     }
 
     .pou-btn-label {
       font-size: 0.85rem;
       font-weight: 800;
-      color: #e0f2fe;
-      text-shadow: 0 0 6px rgba(56, 189, 248, 0.5);
+      color: var(--t-clarissimo, #e0f2fe);
+      text-shadow: 0 0 6px rgba(var(--t-brilho, 56, 189, 248), 0.5);
     }
 
     /* FERRAMENTA CENTRAL DO CÔMODO */
@@ -1822,25 +1822,25 @@
     .tool-circle-btn {
       width: 52px;
       height: 52px;
-      background: radial-gradient(circle, #0369a1 0%, #0c213d 100%);
-      border: 2.5px solid #38bdf8;
+      background: radial-gradient(circle, var(--t-cor2, #0369a1) 0%, var(--t-cartao, #0c213d) 100%);
+      border: 2.5px solid var(--t-destaque, #38bdf8);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.8rem;
       cursor: pointer;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 16px rgba(var(--t-brilho, 56, 189, 248), 0.45);
       transition: transform 0.12s, box-shadow 0.2s;
     }
     .tool-circle-btn:hover {
       transform: scale(1.06);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.8);
+      box-shadow: 0 0 22px rgba(var(--t-neon-rgb, 0, 240, 255), 0.8);
     }
     .tool-circle-btn:active { transform: scale(0.92); }
     .tool-circle-btn:hover {
       transform: scale(1.06);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.85);
+      box-shadow: 0 0 28px rgba(var(--t-neon-rgb, 0, 240, 255), 0.85);
     }
     .tool-circle-btn:active { transform: scale(0.92); }
 
@@ -1852,9 +1852,9 @@
       bottom: 0;
       width: 360px;
       max-width: 86vw;
-      background: rgba(7, 17, 32, 0.97);
+      background: rgba(var(--t-noite-rgb, 7, 17, 32), 0.97);
       backdrop-filter: blur(16px);
-      border-right: 3px solid #38bdf8;
+      border-right: 3px solid var(--t-destaque, #38bdf8);
       z-index: 350;
       transform: translateX(-100%);
       transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1868,14 +1868,14 @@
 
     .drawer-header {
       padding: 16px;
-      background: #0f172a;
-      border-bottom: 2px solid #1e293b;
+      background: var(--t-poco, #0f172a);
+      border-bottom: 2px solid var(--t-cartao2, #1e293b);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .drawer-title {
-      color: #38bdf8;
+      color: var(--t-destaque, #38bdf8);
       font-size: 1.15rem;
       font-weight: 900;
     }
@@ -1908,8 +1908,8 @@
     /* BARRA DE PAGINAÇÃO TÁTIL (ZERO SCROLL PARA A CRIANÇA) */
     .drawer-pagination-footer {
       padding: 12px 14px;
-      background: #0b1324;
-      border-top: 2px solid #1e293b;
+      background: var(--t-noite, #0b1324);
+      border-top: 2px solid var(--t-cartao2, #1e293b);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1917,9 +1917,9 @@
     }
 
     .btn-drawer-page-nav {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      background: linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-cor2, #0369a1) 100%);
       color: #ffffff;
-      border: 2px solid #38bdf8;
+      border: 2px solid var(--t-destaque, #38bdf8);
       border-radius: 12px;
       padding: 10px 14px;
       font-size: 0.95rem;
@@ -1928,7 +1928,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      box-shadow: 0 4px 12px rgba(var(--t-cor-rgb, 2, 132, 199), 0.4);
       transition: transform 0.1s, box-shadow 0.15s;
       user-select: none;
     }
@@ -1946,22 +1946,22 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: #334155;
-      border: 2px solid #475569;
+      background: var(--t-toque, #334155);
+      border: 2px solid var(--t-borda, #475569);
       cursor: pointer;
       transition: all 0.2s;
     }
     .drawer-dot.active {
       width: 24px;
       border-radius: 10px;
-      background: #38bdf8;
-      border-color: #00f0ff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      background: var(--t-destaque, #38bdf8);
+      border-color: var(--t-neon, #00f0ff);
+      box-shadow: 0 0 10px rgba(var(--t-brilho, 56, 189, 248), 0.8);
     }
 
     .drawer-card-item {
-      background: #0f172a;
-      border: 2px solid #334155;
+      background: var(--t-poco, #0f172a);
+      border: 2px solid var(--t-linha, #334155);
       border-radius: 14px;
       padding: 9px 12px;
       display: flex;
@@ -1973,8 +1973,8 @@
     }
     .drawer-card-item:hover, .drawer-card-item:active {
       transform: translateX(6px);
-      border-color: #38bdf8;
-      background: #1e293b;
+      border-color: var(--t-destaque, #38bdf8);
+      background: var(--t-cartao2, #1e293b);
     }
     .drawer-card-icon {
       font-size: 1.9rem;
@@ -1988,7 +1988,7 @@
     }
     .drawer-card-desc {
       font-size: 0.75rem;
-      color: #94a3b8;
+      color: var(--t-apoio, #94a3b8);
       margin-top: 1px;
     }
 
@@ -2060,7 +2060,7 @@
       min-height: 280px;
     }
     .game-menu-card {
-      background: linear-gradient(145deg, #0d1e38 0%, #061122 100%);
+      background: linear-gradient(145deg, var(--t-cartao, #0d1e38) 0%, var(--t-noite, #061122) 100%);
       border-radius: 18px;
       padding: 12px 16px;
       display: flex;
@@ -2087,7 +2087,7 @@
     }
     .game-card-desc {
       font-size: 0.82rem;
-      color: #94a3b8;
+      color: var(--t-apoio, #94a3b8);
       line-height: 1.25;
     }
 
@@ -2382,12 +2382,8 @@
   <link rel="stylesheet" href="/static/mobile/kid_games_mais.css?v=6.21.20" />
   <link rel="stylesheet" href="/static/mobile/kid_xadrez.css?v=6.21.20" />
   <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.21.20" />
-  <script>
-    // Aplica na hora o mascote e a cor da última visita (antes de desenhar a tela)
-    (function () { try { var a = (localStorage.getItem('jk_aparencia') || '').split('|');
-      if (a[0]) document.documentElement.setAttribute('data-mascote', a[0]);
-      if (a[1]) document.documentElement.setAttribute('data-tema', a[1]); } catch (e) {} })();
-  </script>
+  <!-- O bichinho e a cor da última visita entram antes de desenhar a tela -->
+  <script src="/static/mobile/cor_do_sistema.js?v=6.21.20"></script>
   <link rel="stylesheet" href="/static/mobile/kid_apps.css?v=6.21.20" />
   <link rel="stylesheet" href="/static/mobile/boas_vindas.css?v=6.21.20" />
   <link rel="stylesheet" href="/static/mobile/continhas.css?v=6.21.20" />
@@ -2414,9 +2410,9 @@
           <span id="clima-val-top">--°C</span>
         </div>
         <!-- INDICADOR INTELIGENTE DE BATERIA DO NETBOOK / NOTEBOOK -->
-        <div id="top-battery-badge" class="pou-coin-badge" style="background:rgba(15,23,42,0.85); border-color:#38bdf8; display:none;" title="Nível de Bateria do Aparelho">
+        <div id="top-battery-badge" class="pou-coin-badge" style="background:rgba(var(--t-poco-rgb, 15,23,42),0.85); border-color:var(--t-destaque, #38bdf8); display:none;" title="Nível de Bateria do Aparelho">
           <span id="top-battery-icon">🔋</span>
-          <span id="top-battery-val" style="color:#e0f2fe; font-size:0.92rem; font-weight:800;">100%</span>
+          <span id="top-battery-val" style="color:var(--t-clarissimo, #e0f2fe); font-size:0.92rem; font-weight:800;">100%</span>
         </div>
         <!-- MISSÕES DO HERÓI (PILAR 1) -->
         <div id="top-missions-badge" class="pou-coin-badge" style="background:rgba(234,179,8,0.18); border-color:#eab308; cursor:pointer;" onclick="abrirModalMissoesHeroi()" title="Missões (+Moedas)">
@@ -2450,7 +2446,7 @@
       <div class="pou-mascot-box lucky-mascot-box" id="pou-mascot" onclick="clicarNoJarvis(event)" title="Toque em Nobi para dar carinho!">
 
         <!-- SVG VETORIAL DO ROBOZINHO Nobi (RESPONSIVO COM CLAMP) -->
-        <svg id="pou-svg" class="jarvis-robot-svg" viewBox="0 0 240 240" style="filter: drop-shadow(0 10px 18px rgba(2,132,199,0.35));">
+        <svg id="pou-svg" class="jarvis-robot-svg" viewBox="0 0 240 240" style="filter: drop-shadow(0 10px 18px rgba(var(--t-cor-rgb, 2,132,199),0.35));">
           <defs>
             <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop class="m-stop1" offset="0%" stop-color="#ffffff" />
@@ -2458,8 +2454,8 @@
               <stop class="m-stop3" offset="100%" stop-color="#cbd5e1" />
             </linearGradient>
             <linearGradient id="robotVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0f172a" />
-              <stop offset="100%" stop-color="#020617" />
+              <stop offset="0%" style="stop-color:var(--t-cartao, #0f172a)" />
+              <stop offset="100%" style="stop-color:var(--t-breu, #020617)" />
             </linearGradient>
             <radialGradient id="reactorGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#ffffff" />
@@ -2585,7 +2581,7 @@
           <rect id="robot-head" class="m-contorno-s" x="60" y="42" width="120" height="92" rx="46" fill="url(#robotBodyGrad)" stroke="#0284c7" stroke-width="3" />
 
           <!-- VISOR ESCURO ESPELHADO DO ROBOZINHO -->
-          <rect id="robot-visor" x="70" y="56" width="100" height="66" rx="33" fill="url(#robotVisorGrad)" stroke="#1e293b" stroke-width="2" />
+          <rect id="robot-visor" x="70" y="56" width="100" height="66" rx="33" fill="url(#robotVisorGrad)" style="stroke:var(--t-cartao2, #1e293b)" stroke-width="2" />
           <path class="m-so-robo" d="M 80,62 Q 120,54 160,62 Q 155,70 120,68 Q 85,70 80,62 Z" fill="#ffffff" opacity="0.16" />
 
           <!-- DETALHES DO ROSTO DOS BICHINHOS (bochechas, focinho, bigodes, chifre) -->
@@ -2823,10 +2819,10 @@
 
       <!-- BOTÃO FALAR COM Nobi (SUBSTITUI HISTÓRIAS NA BARRA INFERIOR) -->
       <button type="button" class="pou-bottom-btn" id="btn-hero-talk" onclick="toggleConversaComJarvis()" title="Toque para conversar com Nobi">
-        <div class="pou-btn-icon-box" id="hero-talk-icon-box" style="border-color:#00f0ff; background:rgba(2,132,199,0.35); box-shadow:0 0 14px rgba(0,240,255,0.4);">
+        <div class="pou-btn-icon-box" id="hero-talk-icon-box" style="border-color:var(--t-neon, #00f0ff); background:rgba(var(--t-cor-rgb, 2,132,199),0.35); box-shadow:0 0 14px rgba(var(--t-neon-rgb, 0,240,255),0.4);">
           <span id="hero-talk-icon" style="font-size:1.45rem; line-height:1;">🎙️</span>
         </div>
-        <span class="pou-btn-label" id="hero-talk-label" style="color:#00f0ff; font-weight:900;">Falar com Nobi</span>
+        <span class="pou-btn-label" id="hero-talk-label" style="color:var(--t-neon, #00f0ff); font-weight:900;">Falar com Nobi</span>
       </button>
 
       <!-- BOTÃO LOJA & ARMÁRIO (VESTIR ACESSÓRIOS & TESOURO REAL) -->
@@ -2849,7 +2845,7 @@
     </div>
     <div class="drawer-content" id="drawer-content">
       <!-- PÁGINA 1: LEITURA, LETRAS, NÚMEROS E IDIOMAS -->
-      <div class="drawer-card-item drawer-card-p1" style="background:linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(15, 23, 42, 0.8)); border:2px solid #eab308;" onclick="abrirAtividadeDrawer(abrirModalMissoesHeroi)">
+      <div class="drawer-card-item drawer-card-p1" style="background:linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(var(--t-poco-rgb, 15, 23, 42), 0.8)); border:2px solid #eab308;" onclick="abrirAtividadeDrawer(abrirModalMissoesHeroi)">
         <div class="drawer-card-icon" style="filter:drop-shadow(0 0 8px rgba(234, 179, 8, 0.6));">📋</div>
         <div>
           <div class="drawer-card-name" style="color:#fef08a; font-weight:900;">Quartel-General de Missões</div>
@@ -2973,7 +2969,7 @@
         <span class="drawer-dot active" id="drawer-dot-1" onclick="irParaPaginaDrawer(1)" title="Página 1"></span>
         <span class="drawer-dot" id="drawer-dot-2" onclick="irParaPaginaDrawer(2)" title="Página 2"></span>
         <span class="drawer-dot" id="drawer-dot-3" onclick="irParaPaginaDrawer(3)" title="Página 3"></span>
-        <span id="drawer-page-lbl" style="font-size:0.95rem; font-weight:900; color:#38bdf8; margin-left:4px;">1 de 3</span>
+        <span id="drawer-page-lbl" style="font-size:0.95rem; font-weight:900; color:var(--t-destaque, #38bdf8); margin-left:4px;">1 de 3</span>
       </div>
       <button type="button" class="btn-drawer-page-nav" onclick="mudarPaginaDrawer(1)" title="Próxima Página">
         PRÓXIMO ▶
@@ -2993,13 +2989,13 @@
   </div>
 
   <!-- OVERLAY DE ALARME HEROICO DE ROTINA -->
-  <div id="routine-alarm-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:900; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:linear-gradient(145deg, #0c2044 0%, #061126 100%); border:3px solid #f59e0b; border-radius:24px; padding:24px 20px; max-width:540px; width:100%; text-align:center; box-shadow:0 0 50px rgba(245,158,11,0.6); animation:pulseMic 1.4s infinite; display:flex; flex-direction:column; align-items:center; gap:12px;">
+  <div id="routine-alarm-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(var(--t-breu-rgb, 4,10,24),0.92); backdrop-filter:blur(14px); z-index:900; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:linear-gradient(145deg, var(--t-cartao, #0c2044) 0%, var(--t-noite, #061126) 100%); border:3px solid #f59e0b; border-radius:24px; padding:24px 20px; max-width:540px; width:100%; text-align:center; box-shadow:0 0 50px rgba(245,158,11,0.6); animation:pulseMic 1.4s infinite; display:flex; flex-direction:column; align-items:center; gap:12px;">
       <div id="alarm-icon" style="font-size:4.2rem; filter:drop-shadow(0 0 20px #facc15);">⏰</div>
       <div style="font-size:1.45rem; font-weight:900; color:#fde047; text-transform:uppercase; letter-spacing:1px;" id="alarm-title">
         Alarme de Rotina da criança!
       </div>
-      <div id="alarm-message" style="font-size:1.15rem; font-weight:800; color:#ffffff; line-height:1.4; background:rgba(15,23,42,0.7); border:2px solid #38bdf8; border-radius:16px; padding:12px 16px; width:100%; box-sizing:border-box;">
+      <div id="alarm-message" style="font-size:1.15rem; font-weight:800; color:#ffffff; line-height:1.4; background:rgba(var(--t-poco-rgb, 15,23,42),0.7); border:2px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:12px 16px; width:100%; box-sizing:border-box;">
         Hora de escovar os dentinhos!
       </div>
       <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:2px solid #34d399; font-size:1.2rem; padding:12px 28px; width:100%; font-weight:900; margin-top:6px;" onclick="dispensarAlarmeHeroico()">
@@ -3021,7 +3017,7 @@
         type="text"
         inputmode="numeric"
         placeholder="Resposta"
-        style="width: 100%; text-align: center; font-size: 1.6rem; font-weight: 900; padding: 10px; border-radius: 12px; background: #1e293b; color: #fff; border: 2px solid #38bdf8;"
+        style="width: 100%; text-align: center; font-size: 1.6rem; font-weight: 900; padding: 10px; border-radius: 12px; background: var(--t-cartao2, #1e293b); color: #fff; border: 2px solid var(--t-destaque, #38bdf8);"
       />
       <div id="gate-error" style="color: #fb7185; font-size: 0.95rem; font-weight: 700; min-height: 22px; margin-top: 6px;"></div>
       <div class="gate-keypad">
@@ -3036,9 +3032,9 @@
         <button type="button" class="gate-key" onclick="gateAppend('9')">9</button>
         <button type="button" class="gate-key" style="color:#fca5a5;" onclick="gateClear()">⌫</button>
         <button type="button" class="gate-key" onclick="gateAppend('0')">0</button>
-        <button type="button" class="gate-key" style="background:#10b981; color:#040914; border-color:#10b981;" onclick="verifyParentsGate()">OK</button>
+        <button type="button" class="gate-key" style="background:#10b981; color:var(--t-breu, #040914); border-color:#10b981;" onclick="verifyParentsGate()">OK</button>
       </div>
-      <button type="button" class="big-btn" style="background:#334155; width:100%; margin-top:14px; padding:10px;" onclick="closeParentsGate()">
+      <button type="button" class="big-btn" style="background:var(--t-toque, #334155); width:100%; margin-top:14px; padding:10px;" onclick="closeParentsGate()">
         Cancelar
       </button>
     </div>
@@ -3116,7 +3112,7 @@
   <script src="/static/mobile/leitor_dedos.js?v=6.21.20"></script>
   <script src="/static/mobile/continhas.js?v=6.21.20"></script>
   <!-- OVERLAY DE LIBERAÇÃO DE HORÁRIO DE CINEMA COM PERGUNTA AO USUÁRIO -->
-  <div id="media-time-release-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(4,10,24,0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
+  <div id="media-time-release-modal" style="display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(var(--t-breu-rgb, 4,10,24),0.92); backdrop-filter:blur(14px); z-index:910; align-items:center; justify-content:center; padding:16px;">
     <div class="cine-aviso">
       <div class="cine-aviso-emoji">📺🍿</div>
       <div class="cine-aviso-titulo">Chegou a hora do desenho!</div>
@@ -3127,7 +3123,7 @@
     </div>
   </div>
   <!-- TELA DE PAUSA REMOTA DOS PAIS (ALMOÇO / JANTAR) -->
-  <div id="remote-pause-screen" style="position:fixed; top:0; right:0; bottom:0; left:0; background:radial-gradient(circle, #78350f 0%, #040914 90%); z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;">
+  <div id="remote-pause-screen" style="position:fixed; top:0; right:0; bottom:0; left:0; background:radial-gradient(circle, #78350f 0%, var(--t-breu, #040914) 90%); z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;">
     <div style="font-size:6rem; margin-bottom:16px;">🍽️</div>
     <div style="font-size:2.6rem; font-weight:900; color:#facc15; margin-bottom:12px;" id="pause-title">HORA DO LANCHE & REFEIÇÃO!</div>
     <div style="font-size:1.5rem; color:#f1f5f9; max-width:680px; line-height:1.5; font-weight:700;" id="pause-desc">

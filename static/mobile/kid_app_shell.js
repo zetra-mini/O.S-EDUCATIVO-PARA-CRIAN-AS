@@ -414,7 +414,7 @@
   function montarPaginas() {
     if (document.getElementById('kid-page-jogos')) return;
 
-    const jogos = el('section', { id: 'kid-page-jogos', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0284c7; --cat-dark:#075985;' },
+    const jogos = el('section', { id: 'kid-page-jogos', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:var(--t-cor, #0284c7); --cat-dark:var(--t-sombra, #075985);' },
       `<header class="kid-page-header">
          <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
          <div class="kid-page-title"><span>🎮</span><span>Jogos</span></div>
@@ -1016,9 +1016,7 @@
 
   function iniciar() {
     definirCor(COR_PADRAO);
-    let meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) { meta = el('meta', { name: 'theme-color' }); document.head.appendChild(meta); }
-    meta.setAttribute('content', '#0b1324');
+    if (window.CorDoSistema) window.CorDoSistema.pintarBarra();
 
     instalarTravaVoltar();
     montarInicio();

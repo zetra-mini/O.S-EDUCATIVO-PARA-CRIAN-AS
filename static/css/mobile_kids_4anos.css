@@ -5,12 +5,12 @@
    ========================================================================== */
 
 :root {
-  --galio-primary: #38bdf8;
-  --galio-info: #0284c7;
+  --galio-primary: var(--t-destaque, #38bdf8);
+  --galio-info: var(--t-cor, #0284c7);
   --galio-success: #10b981;
   --galio-warning: #facc15;
   --galio-danger: #ef4444;
-  --galio-surface: #0b192e;
+  --galio-surface: var(--t-poco, #0b192e);
   --galio-radius: 18px;
 }
 
@@ -242,8 +242,8 @@ html, body {
     min-height: 64px !important;
     padding: 6px 4px !important;
     border-radius: 16px !important;
-    background: rgba(15, 23, 42, 0.72) !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+    background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.72) !important;
+    border: 1.5px solid rgba(var(--t-brilho, 56, 189, 248), 0.28) !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;

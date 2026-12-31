@@ -97,14 +97,14 @@ def pagina_html(qual: str = "kids") -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo_pag}</title>
 <style>
-body {{ font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 18px; line-height: 1.55; }}
+body {{ font-family: system-ui, sans-serif; background: var(--t-noite, #0f172a); color: #e2e8f0; margin: 0; padding: 18px; line-height: 1.55; }}
 main {{ max-width: 820px; margin: 0 auto; }}
-h1 {{ color: #7dd3fc; font-size: 1.5rem; }} h2 {{ color: #fde68a; font-size: 1.15rem; margin-top: 1.6em; }}
-a {{ color: #7dd3fc; }} code {{ background: #1e293b; padding: 1px 5px; border-radius: 4px; }}
+h1 {{ color: var(--t-claro, #7dd3fc); font-size: 1.5rem; }} h2 {{ color: #fde68a; font-size: 1.15rem; margin-top: 1.6em; }}
+a {{ color: var(--t-claro, #7dd3fc); }} code {{ background: var(--t-cartao2, #1e293b); padding: 1px 5px; border-radius: 4px; }}
 .tab {{ overflow-x: auto; }} table {{ border-collapse: collapse; width: 100%; font-size: 0.9rem; }}
-th, td {{ border: 1px solid #334155; padding: 6px 8px; vertical-align: top; text-align: left; }} th {{ background: #1e293b; }}
-.rodape {{ margin-top: 2em; font-size: 0.85rem; color: #94a3b8; }}
-.voltar {{ display: inline-block; padding: 12px 18px; border: 0; border-radius: 12px; background: #1e293b; color: #e2e8f0; font: inherit; font-weight: 700; }}
+th, td {{ border: 1px solid var(--t-linha, #334155); padding: 6px 8px; vertical-align: top; text-align: left; }} th {{ background: var(--t-cartao2, #1e293b); }}
+.rodape {{ margin-top: 2em; font-size: 0.85rem; color: var(--t-apoio, #94a3b8); }}
+.voltar {{ display: inline-block; padding: 12px 18px; border: 0; border-radius: 12px; background: var(--t-cartao2, #1e293b); color: #e2e8f0; font: inherit; font-weight: 700; }}
 .voltar[hidden] {{ display: none; }}
 </style></head><body><main>
 <button type="button" class="voltar" id="voltar" onclick="history.back()" hidden>⬅️ Voltar</button>

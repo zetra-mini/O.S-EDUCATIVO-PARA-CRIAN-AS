@@ -153,15 +153,7 @@
     // Mascote e cor escolhidos pelos pais (vale para menino e menina)
     const MASCOTES_LUMI = { robo: '🤖', gato: '🐱', dino: '🦖', unicornio: '🦄' };
     function aplicarAparencia(cfg) {
-      const raiz = document.documentElement;
-      const mascote = (cfg && MASCOTES_LUMI[cfg.mascote]) ? cfg.mascote : 'robo';
-      const tema = (cfg && ['azul', 'rosa', 'roxo', 'verde'].indexOf(cfg.tema_cor) >= 0) ? cfg.tema_cor : 'azul';
-      raiz.setAttribute('data-mascote', mascote);
-      raiz.setAttribute('data-tema', tema);
-      try { localStorage.setItem('jk_aparencia', mascote + '|' + tema); } catch (e) {}
-      const corTema = getComputedStyle(raiz).getPropertyValue('--t-fundo').trim();
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta && corTema) meta.setAttribute('content', corTema);
+      CorDoSistema.aplicar((cfg && cfg.tema_cor) || 'azul', (cfg && MASCOTES_LUMI[cfg.mascote]) ? cfg.mascote : 'robo');
     }
     function emojiMascote() {
       return MASCOTES_LUMI[document.documentElement.getAttribute('data-mascote')] || '🤖';

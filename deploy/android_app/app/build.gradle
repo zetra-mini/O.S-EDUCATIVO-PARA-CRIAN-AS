@@ -86,6 +86,8 @@ tasks.register("copiarPainelDosPais", Copy) {
     from file("../../../templates/painel_pais.html")
     from file("../../../templates/abertura.html")
     from file("../../../static/mobile/painel_secoes.js")
+    from file("../../../static/mobile/kid_temas.css")
+    from file("../../../static/mobile/cor_do_sistema.js")
     from file("../../../static/mobile/painel_app.css")
     from file("../../../static/mobile/painel_app.js")
     from file("../../../static/mobile/efeitos.js")

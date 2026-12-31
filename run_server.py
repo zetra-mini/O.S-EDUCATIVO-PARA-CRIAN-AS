@@ -533,6 +533,26 @@ def obter_template_cache(nome_arquivo: str) -> bytes:
     return _TEMPLATE_RAM_CACHE[nome_arquivo]
 
 
+def _cor_do_sistema() -> str:
+    """A cor escolhida no Painel: uma só para o sistema inteiro."""
+    cor = brain.config.get("tema_cor")
+    return cor if cor in TEMAS_COR else "azul"
+
+
+def _tela_na_cor(nome_arquivo: str) -> bytes:
+    """Tela da criança, Painel e engenharia: o <html> já sai do servidor com a cor escolhida, sem piscar em azul."""
+    return obter_template_cache(nome_arquivo).replace(
+        b'<html lang="pt-BR">', f'<html lang="pt-BR" data-tema="{_cor_do_sistema()}">'.encode("ascii"), 1)
+
+
+def _na_cor_do_sistema(html: str) -> str:
+    """Página solta (parentes, convite, 404, privacidade): já sai do servidor com a cor escolhida."""
+    html = html.replace('<html lang="pt-BR">', f'<html lang="pt-BR" data-tema="{_cor_do_sistema()}">', 1)
+    if "/static/mobile/kid_temas.css" in html:
+        return html
+    return html.replace("<style>", f'<link rel="stylesheet" href="/static/mobile/kid_temas.css?v={_versao_app()}">\n<style>', 1)
+
+
 # Estado entrelaçado de sessão e quota (BLA Stage 2 Crown-Jewel Entanglement)
 SESSION_LEDGER_STATE: Dict[str, Any] = {
     "epoch": int(time.time()) // 3600,
@@ -967,7 +987,7 @@ def index(request: Request):
     desvio = _painel_em_outro_aparelho(request)
     if desvio:
         return desvio
-    conteudo = obter_template_cache("hud_jarvis.html")
+    conteudo = _tela_na_cor("hud_jarvis.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
         "Permissions-Policy": "microphone=(self), camera=(self)",
@@ -1001,7 +1021,7 @@ def mobile_home(request: Request):
 @app.route("/admin")
 def painel_admin(request: Request):
     """Serve o painel dos pais com autenticação e entrega instantânea em RAM."""
-    conteudo = obter_template_cache("painel_pais.html")
+    conteudo = _tela_na_cor("painel_pais.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
         "Permissions-Policy": "microphone=(self), camera=(self)",
@@ -1075,7 +1095,7 @@ def quarto_engenharia(request: Request):
     desvio = _painel_em_outro_aparelho(request)
     if desvio:
         return desvio
-    conteudo = obter_template_cache("quarto_engenharia.html")
+    conteudo = _tela_na_cor("quarto_engenharia.html")
     headers = {
         "Content-Type": "text/html; charset=utf-8",
         "Permissions-Policy": "microphone=(self), camera=(self)",
@@ -1905,7 +1925,7 @@ def _link_da_familia() -> str:
 @app.route("/familia")
 @app.route("/familia/")
 def pagina_familia(request: Request):
-    conteudo = obter_template_cache("familia.html")
+    conteudo = _na_cor_do_sistema(obter_template_cache("familia.html").decode("utf-8"))
     return Response(body=conteudo, status_code=200, headers={
         "Content-Type": "text/html; charset=utf-8",
         "Permissions-Policy": "microphone=(self), camera=(self)",
@@ -2994,7 +3014,7 @@ def api_admin_backup_importar(request: Request):
 def pagina_privacidade_route(request: Request, qual: str = "kids"):
     """Política de privacidade dentro do app (sem precisar de internet)."""
     import pagina_privacidade
-    return Response(body=pagina_privacidade.pagina_html(qual), status_code=200,
+    return Response(body=_na_cor_do_sistema(pagina_privacidade.pagina_html(qual)), status_code=200,
                     headers={"Content-Type": "text/html; charset=utf-8"})
 
 
@@ -3002,7 +3022,7 @@ def pagina_privacidade_route(request: Request, qual: str = "kids"):
 def pagina_termos_route(request: Request):
     """Termos de uso dentro do app (sem precisar de internet)."""
     import pagina_privacidade
-    return Response(body=pagina_privacidade.pagina_html("termos"), status_code=200,
+    return Response(body=_na_cor_do_sistema(pagina_privacidade.pagina_html("termos")), status_code=200,
                     headers={"Content-Type": "text/html; charset=utf-8"})
 
 
@@ -3014,15 +3034,15 @@ def pagina_indicar_route(request: Request):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Indicar o Nobi Kids para Outras Famílias</title>
 <style>
-body { font-family: system-ui, sans-serif; background: #050914; color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; }
-main { max-width: 520px; width:100%; background:#0f172a; border:1px solid #1e293b; border-radius:20px; padding:24px; text-align:center; }
-h1 { color:#38bdf8; font-size:1.5rem; margin:0 0 10px; }
+body { font-family: system-ui, sans-serif; background: var(--t-breu, #050914); color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+main { max-width: 520px; width:100%; background:var(--t-poco, #0f172a); border:1px solid var(--t-linha, #1e293b); border-radius:20px; padding:24px; text-align:center; }
+h1 { color:var(--t-destaque, #38bdf8); font-size:1.5rem; margin:0 0 10px; }
 p { color:#cbd5e1; line-height:1.5; }
-.caixa { background:#1e293b; border-radius:12px; padding:14px; text-align:left; font-size:0.95rem; margin:16px 0; color:#f8fafc; }
+.caixa { background:var(--t-cartao2, #1e293b); border-radius:12px; padding:14px; text-align:left; font-size:0.95rem; margin:16px 0; color:#f8fafc; }
 .botoes { display:flex; flex-direction:column; gap:10px; }
 a.btn, button.btn { display:block; padding:13px 16px; border-radius:12px; border:none; font-weight:700; font-size:1rem; text-decoration:none; cursor:pointer; }
 .btn-prim { background:#10b981; color:#052e16; }
-.btn-sec { background:#1e293b; color:#e2e8f0; }
+.btn-sec { background:var(--t-cartao2, #1e293b); color:#e2e8f0; }
 </style></head><body><main>
 <h1>💌 Indique o Nobi Kids</h1>
 <p>Ajude outros pais a trocar a briga pelo celular por leitura e missões divertidas — 100% gratuito e sem anúncios.</p>
@@ -3033,7 +3053,7 @@ a.btn, button.btn { display:block; padding:13px 16px; border-radius:12px; border
 <a class="btn btn-sec" href="/pais">⬅️ Voltar ao Painel dos Pais</a>
 </div>
 </main></body></html>"""
-    return Response(body=html_ind, status_code=200, headers={"Content-Type": "text/html; charset=utf-8"})
+    return Response(body=_na_cor_do_sistema(html_ind), status_code=200, headers={"Content-Type": "text/html; charset=utf-8"})
 
 
 @app.errorhandler(404)
@@ -3047,15 +3067,15 @@ def pagina_nao_encontrada_404(request: Request):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Página não encontrada — Nobi Kids</title>
 <style>
-body { font-family: system-ui, sans-serif; background: #050914; color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
-main { max-width: 460px; width:100%; background:#0f172a; border:1px solid #1e293b; border-radius:20px; padding:28px 22px; }
-h1 { font-size:3rem; margin:0; color:#38bdf8; }
+body { font-family: system-ui, sans-serif; background: var(--t-breu, #050914); color: #e2e8f0; margin: 0; padding: 24px 16px; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
+main { max-width: 460px; width:100%; background:var(--t-poco, #0f172a); border:1px solid var(--t-linha, #1e293b); border-radius:20px; padding:28px 22px; }
+h1 { font-size:3rem; margin:0; color:var(--t-destaque, #38bdf8); }
 h2 { font-size:1.25rem; margin:8px 0 10px; }
-p { color:#94a3b8; line-height:1.5; margin-bottom:20px; }
+p { color:var(--t-apoio, #94a3b8); line-height:1.5; margin-bottom:20px; }
 .botoes { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 a { padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none; }
-.prim { background:#38bdf8; color:#082f49; }
-.sec { background:#1e293b; color:#e2e8f0; }
+.prim { background:var(--t-destaque, #38bdf8); color:var(--t-sobre, #082f49); }
+.sec { background:var(--t-cartao2, #1e293b); color:#e2e8f0; }
 </style></head><body><main>
 <h1>404</h1>
 <h2>Ops! Este caminho não existe no Nobi</h2>
@@ -3065,7 +3085,7 @@ a { padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none
 <a class="sec" href="/pais">👨‍👩‍👧 Painel dos Pais</a>
 </div>
 </main></body></html>"""
-    return Response(body=html_404, status_code=404, headers={"Content-Type": "text/html; charset=utf-8"})
+    return Response(body=_na_cor_do_sistema(html_404), status_code=404, headers={"Content-Type": "text/html; charset=utf-8"})
 
 
 @app.route("/api/admin/apagar_tudo", methods=["POST"])
@@ -3524,7 +3544,9 @@ def api_sync_info(request: Request):
     info["acesso_via_rede"] = not _is_loopback_request(request)
     info["de_fora"] = _veio_de_fora_de_casa(request)
     info["autenticado"] = bool(autorizado)
-    info["idioma"] = normalizar_idioma(brain.config.get("idioma", "pt"))  # a tela do PIN já aparece no idioma da casa
+    # a tela do PIN já aparece no idioma e na cor da casa
+    info["idioma"] = normalizar_idioma(brain.config.get("idioma", "pt"))
+    info["tema_cor"] = _cor_do_sistema()
     return json_response({"ok": True, **info})
 
 

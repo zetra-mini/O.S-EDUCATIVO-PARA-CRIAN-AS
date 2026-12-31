@@ -9,7 +9,7 @@
 #lumi-boas-vindas .bv-topo { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
 #lumi-boas-vindas .bv-voltar {
   width: 56px; height: 56px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.85);
-  background: rgba(15,23,42,0.6); color: #fff; font-size: 1.7rem; font-weight: 900; cursor: pointer;
+  background: rgba(var(--t-poco-rgb, 15,23,42),0.6); color: #fff; font-size: 1.7rem; font-weight: 900; cursor: pointer;
 }
 #lumi-boas-vindas .bv-pontos i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 4px; background: rgba(255,255,255,0.25); }
 #lumi-boas-vindas .bv-pontos i.on { background: var(--t-cor, #0284c7); box-shadow: 0 0 8px rgba(var(--t-brilho, 56,189,248), 0.9); }
@@ -20,7 +20,7 @@
 #lumi-boas-vindas .bv-grade { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
 #lumi-boas-vindas .bv-op {
   flex: 0 0 auto; width: 46%; max-width: 200px; margin: 6px; padding: 14px 8px;
-  border-radius: 22px; border: 3px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.55);
+  border-radius: 22px; border: 3px solid rgba(255,255,255,0.18); background: rgba(var(--t-poco-rgb, 15,23,42),0.55);
   color: #fff; font-size: 1.15rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; cursor: pointer;
 }
 #lumi-boas-vindas .bv-3 .bv-op { width: 30%; }
@@ -52,9 +52,9 @@
 #lumi-boas-vindas .bv-teclas { width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 #lumi-boas-vindas .bv-tecla {
   height: 64px; border: none; border-radius: 18px; background: #fff; color: #0f172a;
-  font-size: 1.8rem; font-weight: 900; box-shadow: 0 5px 0 #94a3b8; cursor: pointer;
+  font-size: 1.8rem; font-weight: 900; box-shadow: 0 5px 0 var(--t-apoio, #94a3b8); cursor: pointer;
 }
-#lumi-boas-vindas .bv-tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
+#lumi-boas-vindas .bv-tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--t-apoio, #94a3b8); }
 
 /* Celular dos pais: um código QR por vez; com a tela deitada, o passo a passo vai para o lado */
 #lumi-boas-vindas .bv-dos-pais { margin: auto; } /* mais alto que a tela? rola desde o começo, sem cortar o título */
@@ -62,7 +62,7 @@
 #lumi-boas-vindas .bv-dos-pais .bv-topo { min-height: 28px; }
 #lumi-boas-vindas .bv-dos-pais .bv-titulo { font-size: clamp(1.3rem, 5.4vmin, 2rem); margin-bottom: 12px; text-wrap: balance; }
 #lumi-boas-vindas .bv-dos-pais .bv-dica { font-size: 0.92rem; }
-#lumi-boas-vindas .bv-abas { display: flex; width: 100%; max-width: 340px; padding: 4px; border-radius: 18px; background: rgba(15,23,42,0.55); }
+#lumi-boas-vindas .bv-abas { display: flex; width: 100%; max-width: 340px; padding: 4px; border-radius: 18px; background: rgba(var(--t-poco-rgb, 15,23,42),0.55); }
 #lumi-boas-vindas .bv-aba {
   flex: 1 1 0; min-height: 48px; border: none; border-radius: 14px; background: none;
   color: #cbd5e1; font-size: 1.1rem; font-weight: 800; cursor: pointer;

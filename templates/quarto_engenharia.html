@@ -6,12 +6,14 @@
   <title>Nobi Kids — Quarto de Engenharia</title>
   <link rel="stylesheet" href="/static/libs/animate.min.css">
   <link rel="stylesheet" href="/static/css/mobile_kids_4anos.css">
+  <link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.21.20">
+  <script src="/static/mobile/cor_do_sistema.js?v=6.21.20"></script>
   <style>
     :root {
-      --bg: #030712;
-      --card-bg: #091326;
-      --border: #1e3a5f;
-      --cyan: #00f0ff;
+      --bg: var(--t-breu, #030712);
+      --card-bg: var(--t-noite, #091326);
+      --border: var(--t-toque, #1e3a5f);
+      --cyan: var(--t-neon, #00f0ff);
       --gold: #facc15;
       --green: #10b981;
       --text: #f8fafc;
@@ -37,7 +39,7 @@
 
     /* TOP BAR */
     header {
-      background: #0f172a;
+      background: var(--t-poco, #0f172a);
       border: 2px solid var(--cyan);
       border-radius: 14px;
       padding: 8px 16px;
@@ -58,9 +60,9 @@
       color: var(--cyan);
     }
     .btn-voltar {
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1.5px solid #38bdf8;
+      background: var(--t-cartao2, #1e293b);
+      color: var(--t-destaque, #38bdf8);
+      border: 1.5px solid var(--t-destaque, #38bdf8);
       border-radius: 10px;
       padding: 6px 14px;
       font-weight: 800;
@@ -72,7 +74,7 @@
       cursor: pointer;
     }
     .btn-voltar:hover {
-      background: #0284c7;
+      background: var(--t-cor, #0284c7);
       color: #fff;
     }
 
@@ -103,7 +105,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      border-bottom: 1.5px solid #1e293b;
+      border-bottom: 1.5px solid var(--t-cartao2, #1e293b);
       padding-bottom: 6px;
     }
 
@@ -120,7 +122,7 @@
       transition: transform 0.1s, box-shadow 0.15s;
     }
     .block-item:active { transform: scale(0.95); }
-    .block-item:hover { filter: brightness(1.15); box-shadow: 0 0 15px rgba(0,240,255,0.4); }
+    .block-item:hover { filter: brightness(1.15); box-shadow: 0 0 15px rgba(var(--t-neon-rgb, 0,240,255),0.4); }
 
     .block-fala { background: linear-gradient(135deg, #0284c7, #0369a1); border: 2px solid #38bdf8; color: #fff; }
     .block-luz { background: linear-gradient(135deg, #eab308, #ca8a04); border: 2px solid #fef08a; color: #000; }
@@ -130,8 +132,8 @@
 
     /* COLUNA 2: ÁREA DE MONTAGEM DO PROGRAMA */
     .program-canvas {
-      background: #060d1d;
-      border: 2px dashed #0284c7;
+      background: var(--t-breu, #060d1d);
+      border: 2px dashed var(--t-cor, #0284c7);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
@@ -146,8 +148,8 @@
       min-height: 120px;
     }
     .slot-item {
-      background: #0f1c36;
-      border: 2px solid #00f0ff;
+      background: var(--t-cartao, #0f1c36);
+      border: 2px solid var(--t-neon, #00f0ff);
       border-radius: 12px;
       padding: 10px 14px;
       display: flex;
@@ -160,7 +162,7 @@
     }
     .slot-item.executando {
       border-color: #facc15;
-      background: #1e3a5f;
+      background: var(--t-toque, #1e3a5f);
       box-shadow: 0 0 20px #facc15;
       transform: scale(1.02);
     }
@@ -188,7 +190,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      background: #081124;
+      background: var(--t-noite, #081124);
       border: 2px solid var(--border);
       border-radius: 16px;
       padding: 14px;
@@ -197,24 +199,24 @@
     .robot-head {
       width: 96px;
       height: 96px;
-      background: #0f172a;
+      background: var(--t-poco, #0f172a);
       border: 3.5px solid var(--cyan);
       border-radius: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 3.2rem;
-      box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 25px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4);
       transition: all 0.3s;
     }
     .robot-balao {
-      background: #1e293b;
+      background: var(--t-cartao2, #1e293b);
       border: 1.5px solid var(--cyan);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.85rem;
       font-weight: 800;
-      color: #38bdf8;
+      color: var(--t-destaque, #38bdf8);
       min-height: 52px;
       display: flex;
       align-items: center;
@@ -240,9 +242,9 @@
     .btn-executar:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-limpar {
-      background: #334155;
+      background: var(--t-toque, #334155);
       color: #cbd5e1;
-      border: 1.5px solid #475569;
+      border: 1.5px solid var(--t-borda, #475569);
       border-radius: 12px;
       padding: 10px;
       font-weight: 800;
@@ -373,7 +375,7 @@
       if (!list) return;
       list.innerHTML = '';
       if (programa.length === 0) {
-        list.innerHTML = '<div style="color:#64748b;text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar Nobi!</div>';
+        list.innerHTML = '<div style="color:var(--t-apagado, #64748b);text-align:center;padding:30px 10px;font-weight:700;">Clique nos blocos coloridos à esquerda para programar Nobi!</div>';
         return;
       }
 
@@ -415,8 +417,8 @@
         head.style.boxShadow = '0 0 35px #facc15';
         balao.textContent = '💡 Bloco de Luz Ark adicionado!';
         setTimeout(() => {
-          head.style.borderColor = '#00f0ff';
-          head.style.boxShadow = '0 0 25px rgba(0, 240, 255, 0.4)';
+          head.style.borderColor = 'var(--t-neon, #00f0ff)';
+          head.style.boxShadow = '0 0 25px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4)';
         }, 500);
       } else if (tipo === 'fala') {
         playTone(523, 100);
@@ -549,8 +551,8 @@
 
       // Fim da execução com sucesso
       head.textContent = '🤖';
-      head.style.borderColor = '#00f0ff';
-      head.style.boxShadow = '0 0 25px rgba(0, 240, 255, 0.4)';
+      head.style.borderColor = 'var(--t-neon, #00f0ff)';
+      head.style.boxShadow = '0 0 25px rgba(var(--t-neon-rgb, 0, 240, 255), 0.4)';
       balao.textContent = '⭐ Programa concluído com sucesso total! Parabéns, engenheiro!';
       playTone(523, 100);
       setTimeout(() => playTone(659, 100), 100);

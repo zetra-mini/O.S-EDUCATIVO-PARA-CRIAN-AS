@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
-        webView.setBackgroundColor(COR_ABERTURA); // sem piscar escuro antes de a abertura aparecer
+        webView.setBackgroundColor(CorDoSistema.cor(this, "noite", COR_ABERTURA)); // sem piscar escuro antes de a abertura aparecer
         setContentView(webView);
         registrarVoltarAndroidNovo();
 
@@ -614,9 +614,10 @@ public class MainActivity extends Activity {
             java.io.ByteArrayOutputStream saida = new java.io.ByteArrayOutputStream();
             byte[] pedaco = new byte[4096];
             for (int n = in.read(pedaco); n > 0; n = in.read(pedaco)) saida.write(pedaco, 0, n);
-            return saida.toString("UTF-8");
+            return saida.toString("UTF-8")
+                    .replace("<html lang=\"pt-BR\">", "<html lang=\"pt-BR\" data-tema=\"" + CorDoSistema.atual(this) + "\">");
         } catch (Exception e) {
-            return "<html><body style='margin:0;background:#0b1324'></body></html>";
+            return "<html><body style='margin:0;background:" + CorDoSistema.texto(this, "noite", "#0b1324") + "'></body></html>";
         }
     }
 

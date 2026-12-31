@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/efeitos.js',
   '/static/mobile/kid_games.css',
   '/static/mobile/kid_temas.css',
+  '/static/mobile/cor_do_sistema.js',
   '/static/mobile/kid_games.js',
   '/static/mobile/kid_ilustracoes.js',
   '/static/mobile/kid_jogos_classicos.js',

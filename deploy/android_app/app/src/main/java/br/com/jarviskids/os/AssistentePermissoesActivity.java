@@ -147,7 +147,7 @@ public class AssistentePermissoesActivity extends Activity {
     private void montarInterface() {
         float d = getResources().getDisplayMetrics().density;
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#050B18"));
+        scroll.setBackgroundColor(CorDoSistema.cor(this, "breu", "#050B18"));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -252,8 +252,8 @@ public class AssistentePermissoesActivity extends Activity {
         btnPular.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bgPular = new GradientDrawable();
         bgPular.setCornerRadius(12 * d);
-        bgPular.setColor(Color.parseColor("#0F172A"));
-        bgPular.setStroke(Math.round(1.5f * d), Color.parseColor("#334155"));
+        bgPular.setColor(CorDoSistema.cor(this, "poco", "#0F172A"));
+        bgPular.setStroke(Math.round(1.5f * d), CorDoSistema.cor(this, "linha", "#334155"));
         btnPular.setBackground(bgPular);
         LinearLayout.LayoutParams lpPular = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -315,7 +315,7 @@ public class AssistentePermissoesActivity extends Activity {
 
         TextView tvComo = new TextView(this);
         tvComo.setText("👉 " + comoFazer);
-        tvComo.setTextColor(Color.parseColor("#7DD3FC"));
+        tvComo.setTextColor(CorDoSistema.cor(this, "claro", "#7DD3FC"));
         tvComo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         LinearLayout.LayoutParams lpComo = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -330,7 +330,7 @@ public class AssistentePermissoesActivity extends Activity {
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bgBtn = new GradientDrawable();
-        bgBtn.setColor(Color.parseColor("#0284C7"));
+        bgBtn.setColor(CorDoSistema.cor(this, "cor", "#0284C7"));
         bgBtn.setCornerRadius(12 * d);
         btn.setBackground(bgBtn);
         btn.setPadding(pad, Math.round(10 * d), pad, Math.round(10 * d));
@@ -348,14 +348,15 @@ public class AssistentePermissoesActivity extends Activity {
     private void atualizarCard(PassoUI ui, boolean ativo, boolean opcional) {
         float d = getResources().getDisplayMetrics().density;
         GradientDrawable bgCard = new GradientDrawable();
-        bgCard.setColor(Color.parseColor(ativo ? "#071E19" : "#0D182D"));
+        bgCard.setColor(ativo ? Color.parseColor("#071E19") : CorDoSistema.cor(this, "cartao", "#0D182D"));
         bgCard.setCornerRadius(16 * d);
-        bgCard.setStroke(Math.round(2 * d), Color.parseColor(ativo ? "#10B981" : (opcional ? "#475569" : "#38BDF8")));
+        bgCard.setStroke(Math.round(2 * d), ativo ? Color.parseColor("#10B981")
+                : (opcional ? CorDoSistema.cor(this, "borda", "#475569") : CorDoSistema.cor(this, "destaque", "#38BDF8")));
         ui.card.setBackground(bgCard);
 
         GradientDrawable bgBadge = new GradientDrawable();
         bgBadge.setCornerRadius(99 * d);
-        bgBadge.setColor(Color.parseColor(ativo ? "#065F46" : (opcional ? "#334155" : "#78350F")));
+        bgBadge.setColor(opcional && !ativo ? CorDoSistema.cor(this, "toque", "#334155") : Color.parseColor(ativo ? "#065F46" : "#78350F"));
         ui.badge.setBackground(bgBadge);
         ui.badge.setTextColor(Color.parseColor(ativo ? "#6EE7B7" : (opcional ? "#CBD5E1" : "#FDE68A")));
         ui.badge.setText(ativo ? t("✅ Ativo", "✅ On", "✅ Activo")
@@ -379,7 +380,7 @@ public class AssistentePermissoesActivity extends Activity {
         float d = getResources().getDisplayMetrics().density;
         GradientDrawable bgConcluir = new GradientDrawable();
         bgConcluir.setCornerRadius(14 * d);
-        bgConcluir.setColor(Color.parseColor(pronto ? "#10B981" : "#1E293B"));
+        bgConcluir.setColor(pronto ? Color.parseColor("#10B981") : CorDoSistema.cor(this, "cartao2", "#1E293B"));
         btnConcluir.setBackground(bgConcluir);
         btnConcluir.setEnabled(pronto);
         btnConcluir.setAlpha(pronto ? 1.0f : 0.6f);

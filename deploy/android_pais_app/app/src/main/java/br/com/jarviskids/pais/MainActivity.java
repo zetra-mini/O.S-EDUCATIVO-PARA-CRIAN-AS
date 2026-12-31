@@ -55,7 +55,12 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 5102;
 
     private WebView webView;
+    private LinearLayout telaInteira;
+    private LinearLayout barraDeCima;
+    private TextView lblTitulo;
     private TextView lblSubtitulo;
+    private Button btnDispositivos;
+    private Button btnReload;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileUploadCallback;
     private int pedidoDoPainel = 0;
@@ -88,7 +93,6 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#0b1326"));
         root.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -96,7 +100,6 @@ public class MainActivity extends Activity {
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setBackgroundColor(Color.parseColor("#0b1326"));
         int padH = dp(12);
         int padV = dp(8);
         topBar.setPadding(padH, padV, padH, padV);
@@ -106,26 +109,24 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams twLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         titleWrap.setLayoutParams(twLp);
 
-        TextView lblTitulo = new TextView(this);
+        lblTitulo = new TextView(this);
         lblTitulo.setText("Nobi Pais");
-        lblTitulo.setTextColor(Color.parseColor("#38bdf8"));
         lblTitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         lblTitulo.setTypeface(Typeface.DEFAULT_BOLD);
         titleWrap.addView(lblTitulo);
 
         lblSubtitulo = new TextView(this);
         lblSubtitulo.setText(Idioma.t(this, "Selecione o aparelho da crianca", "Choose your child's device", "Elige el dispositivo del niño"));
-        lblSubtitulo.setTextColor(Color.parseColor("#94a3b8"));
         lblSubtitulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         titleWrap.addView(lblSubtitulo);
 
         topBar.addView(titleWrap);
 
-        Button btnDispositivos = criarBotaoBarra("Aparelhos", "#1d4ed8");
+        btnDispositivos = criarBotaoBarra("Aparelhos");
         btnDispositivos.setOnClickListener(v -> abrirTelaSeletor());
         topBar.addView(btnDispositivos);
 
-        Button btnReload = criarBotaoBarra("Atualizar", "#1e293b");
+        btnReload = criarBotaoBarra("Atualizar");
         LinearLayout.LayoutParams rlLp = (LinearLayout.LayoutParams) btnReload.getLayoutParams();
         rlLp.leftMargin = dp(6);
         btnReload.setOnClickListener(v -> {
@@ -139,6 +140,10 @@ public class MainActivity extends Activity {
 
         root.addView(topBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        telaInteira = root;
+        barraDeCima = topBar;
+        pintarComACorDoSistema();
 
         webView = new WebView(this);
         configurarWebView();
@@ -175,7 +180,20 @@ public class MainActivity extends Activity {
         }
     }
 
-    private Button criarBotaoBarra(String texto, String hexBg) {
+    /** A cor escolhida no Painel vale também na barra de cima do app e nas barras do celular. */
+    private void pintarComACorDoSistema() {
+        int fundo = CorDoSistema.cor(this, "noite", "#0b1326");
+        telaInteira.setBackgroundColor(fundo);
+        barraDeCima.setBackgroundColor(fundo);
+        lblTitulo.setTextColor(CorDoSistema.cor(this, "destaque", "#38bdf8"));
+        lblSubtitulo.setTextColor(CorDoSistema.cor(this, "apoio", "#94a3b8"));
+        ((GradientDrawable) btnDispositivos.getBackground()).setColor(CorDoSistema.cor(this, "cor", "#1d4ed8"));
+        ((GradientDrawable) btnReload.getBackground()).setColor(CorDoSistema.cor(this, "cartao2", "#1e293b"));
+        getWindow().setStatusBarColor(fundo);
+        getWindow().setNavigationBarColor(CorDoSistema.cor(this, "breu", "#060d1f"));
+    }
+
+    private Button criarBotaoBarra(String texto) {
         Button b = new Button(this);
         b.setText(texto);
         b.setAllCaps(false);
@@ -187,7 +205,6 @@ public class MainActivity extends Activity {
         b.setMinimumHeight(dp(34));
         b.setMinWidth(0);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor(hexBg));
         bg.setCornerRadius(dp(10));
         b.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -395,11 +412,11 @@ public class MainActivity extends Activity {
                 ? "Confira se o celular da crianca esta ligado e com internet. Por este endereco nao precisa ser o mesmo Wi-Fi."
                 : "Verifique se o aparelho da crianca esta ligado no mesmo Wi-Fi (ou se mudou de IP) e toque abaixo para redescobrir automaticamente.";
         String html = "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-                + "<style>body{background:#060d1f;color:#e2e8f0;font-family:sans-serif;padding:24px;margin:0;}"
-                + ".card{background:#0f172a;border:1.5px solid #1e3a5f;border-radius:16px;padding:20px;}"
-                + "h2{color:#fbbf24;margin-top:0;}p{color:#94a3b8;line-height:1.5;font-size:14px;}"
+                + "<style>" + CorDoSistema.css(this) + "body{background:var(--t-breu, #060d1f);color:#e2e8f0;font-family:sans-serif;padding:24px;margin:0;}"
+                + ".card{background:var(--t-poco, #0f172a);border:1.5px solid var(--t-linha, #1e3a5f);border-radius:16px;padding:20px;}"
+                + "h2{color:#fbbf24;margin-top:0;}p{color:var(--t-apoio, #94a3b8);line-height:1.5;font-size:14px;}"
                 + ".btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:15px;color:#fff;margin-top:10px;cursor:pointer;}"
-                + ".btn-pri{background:#0284c7;}.btn-sec{background:#7c3aed;}</style></head><body>"
+                + ".btn-pri{background:var(--t-cor, #0284c7);}.btn-sec{background:#7c3aed;}</style></head><body>"
                 + "<div class='card'><h2>📡 Nao foi possivel conectar</h2>"
                 + "<p>Endereco tentado: <code>" + safeUrl + "</code></p>"
                 + "<p>" + dica + "</p>"
@@ -615,6 +632,12 @@ public class MainActivity extends Activity {
                 if (nativeTts != null) nativeTts.setLanguage(Idioma.locale(MainActivity.this));
             } catch (Exception ignored) {
             }
+        }
+
+        /** Cor escolhida no Painel (cor_do_sistema.js): a barra deste app muda junto. */
+        @JavascriptInterface
+        public void definirCorDoSistema(String cor) {
+            if (CorDoSistema.definir(MainActivity.this, cor)) mainHandler.post(MainActivity.this::pintarComACorDoSistema);
         }
 
         @JavascriptInterface
@@ -850,22 +873,22 @@ public class MainActivity extends Activity {
     private String construirHtmlSeletor() {
         return "<!DOCTYPE html><html lang='" + Idioma.tag(this) + "'><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                + "<style>"
+                + "<style>" + CorDoSistema.css(this)
                 + "*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
-                + "body{margin:0;background:#060d1f;color:#e2e8f0;padding:14px;}"
-                + ".card{background:#0c172e;border:1.5px solid #1e3a5f;border-radius:16px;padding:16px;margin-bottom:14px;}"
-                + ".title{font-size:16px;font-weight:800;color:#38bdf8;margin:0 0 8px 0;}"
-                + ".muted{font-size:13px;color:#94a3b8;line-height:1.45;margin:0 0 12px 0;}"
+                + "body{margin:0;background:var(--t-breu, #060d1f);color:#e2e8f0;padding:14px;}"
+                + ".card{background:var(--t-poco, #0c172e);border:1.5px solid var(--t-linha, #1e3a5f);border-radius:16px;padding:16px;margin-bottom:14px;}"
+                + ".title{font-size:16px;font-weight:800;color:var(--t-destaque, #38bdf8);margin:0 0 8px 0;}"
+                + ".muted{font-size:13px;color:var(--t-apoio, #94a3b8);line-height:1.45;margin:0 0 12px 0;}"
                 + ".btn{width:100%;padding:13px 16px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;}"
-                + ".btn-pri{background:linear-gradient(135deg,#0284c7,#2563eb);}"
+                + ".btn-pri{background:linear-gradient(135deg,var(--t-cor, #0284c7),var(--t-cor2, #2563eb));}"
                 + ".btn-ok{background:#15803d;margin-top:8px;}"
                 + ".btn-red{background:#991b1b;padding:8px 12px;font-size:12px;width:auto;}"
-                + "input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #334155;background:#071120;color:#fff;font-size:14px;margin-bottom:10px;}"
-                + ".dev{background:#071120;border:1.5px solid #1d4ed8;border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}"
+                + "input{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--t-linha, #334155);background:var(--t-noite, #071120);color:#fff;font-size:14px;margin-bottom:10px;}"
+                + ".dev{background:var(--t-noite, #071120);border:1.5px solid var(--t-cor, #1d4ed8);border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}"
                 + ".dev-name{font-weight:800;color:#fff;font-size:14px;}"
-                + ".dev-sub{font-size:12px;color:#7dd3fc;margin-top:2px;word-break:break-all;}"
+                + ".dev-sub{font-size:12px;color:var(--t-claro, #7dd3fc);margin-top:2px;word-break:break-all;}"
                 + ".pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;}"
-                + ".pill-on{background:#14532d;color:#86efac;}.pill-off{background:#1e293b;color:#cbd5e1;}"
+                + ".pill-on{background:#14532d;color:#86efac;}.pill-off{background:var(--t-cartao2, #1e293b);color:#cbd5e1;}"
                 + "</style></head><body>"
                 + "<div style='text-align:center;margin-bottom:12px;font-size:28px;'>"
                 + "<a onclick=\"JarvisPaisBridge.definirIdioma('pt');JarvisPaisBridge.abrirSeletorDispositivos()\" style='margin:0 10px'>🇧🇷</a>"
@@ -898,7 +921,7 @@ public class MainActivity extends Activity {
                 + "  <div class='title'>🧪 Demonstracao & Privacidade</div>"
                 + "  <p class='muted'>Quer conhecer o painel antes de instalar no celular da crianca?</p>"
                 + "  <button class='btn btn-pri' style='margin-bottom:8px;' onclick='JarvisPaisBridge.abrirModoDemonstracao()'>🧪 Ver Painel de Demonstracao</button>"
-                + "  <button class='btn' style='background:#334155;' onclick='JarvisPaisBridge.abrirPoliticaPrivacidade()'>📄 Politica de Privacidade</button>"
+                + "  <button class='btn' style='background:var(--t-toque, #334155);' onclick='JarvisPaisBridge.abrirPoliticaPrivacidade()'>📄 Politica de Privacidade</button>"
                 + "</div>"
                 + "<script>"
                 + "var L=" + mapaTraducaoSeletor().toString() + ";"

@@ -185,7 +185,7 @@
   text-align: center;
   gap: 14px;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(var(--t-poco-rgb, 15, 23, 42), 0.55);
   border-radius: 26px;
   color: #ffffff;
 }

@@ -5,4 +5,16 @@
         <item name="android:windowBackground">@color/abertura_fundo</item>
         <item name="android:windowSplashScreenBackground">@color/abertura_fundo</item>
     </style>
+    <style name="Theme.Nobi.Abertura.Rosa">
+        <item name="android:windowBackground">@color/abertura_fundo_rosa</item>
+        <item name="android:windowSplashScreenBackground">@color/abertura_fundo_rosa</item>
+    </style>
+    <style name="Theme.Nobi.Abertura.Roxo">
+        <item name="android:windowBackground">@color/abertura_fundo_roxo</item>
+        <item name="android:windowSplashScreenBackground">@color/abertura_fundo_roxo</item>
+    </style>
+    <style name="Theme.Nobi.Abertura.Verde">
+        <item name="android:windowBackground">@color/abertura_fundo_verde</item>
+        <item name="android:windowSplashScreenBackground">@color/abertura_fundo_verde</item>
+    </style>
 </resources>

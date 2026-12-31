@@ -3,50 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#831843">
+<meta name="theme-color" content="#0b1324">
 <meta name="robots" content="noindex, nofollow">
 <title>Recados para a família · Nobi Kids</title>
+<!-- A cor é a que os pais escolheram: o servidor escreve data-tema no <html> (/familia em run_server.py) -->
+<link rel="stylesheet" href="/static/mobile/kid_temas.css?v=6.21.20">
+<script>
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--t-fundo').trim() || '#0b1324';
+</script>
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: #1e0b1a; color: #fdf2f8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html, body { margin: 0; padding: 0; background: var(--t-fundo, #0b1324); color: var(--t-clarissimo, #f0f9ff); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { min-height: 100vh; font-size: 18px; }
   .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
   h1 { font-size: 1.45rem; margin: 6px 0 4px; }
-  .sub { color: #f9a8d4; margin: 0 0 14px; font-size: 1rem; }
-  .card { background: #2a1024; border: 1px solid #6b2150; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .sub { color: var(--t-claro, #7dd3fc); margin: 0 0 14px; font-size: 1rem; }
+  .card { background: var(--t-fundo3, #0f1f3d); border: 1px solid var(--t-chao1, #2b4a7f); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
   label { display: block; font-weight: 800; margin: 10px 0 6px; }
-  input[type=text], textarea { width: 100%; font-family: inherit; font-size: 1.1rem; padding: 12px; border-radius: 12px; border: 2px solid #9d174d; background: #12060f; color: #fff; }
+  input[type=text], textarea { width: 100%; font-family: inherit; font-size: 1.1rem; padding: 12px; border-radius: 12px; border: 2px solid var(--t-cor, #0284c7); background: var(--t-breu, #050b16); color: #fff; }
   textarea { resize: vertical; min-height: 70px; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 900; color: #fff; background: #be185d; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 900; color: #fff; background: var(--t-cor, #0284c7); }
   button:disabled { opacity: .5; cursor: default; }
   .verde { background: #15803d; } .azul { background: #1d4ed8; } .roxo { background: #7e22ce; } .cinza { background: #475569; } .vermelho { background: #b91c1c; }
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-  .grade button { background: #3b1230; border: 2px solid #6b2150; text-align: left; padding: 10px 12px; }
-  .grade button.sel { border-color: #f9a8d4; background: #9d174d; }
+  .grade button { background: var(--t-chao2, #172a4d); border: 2px solid var(--t-chao1, #2b4a7f); text-align: left; padding: 10px 12px; }
+  .grade button.sel { border-color: var(--t-claro, #7dd3fc); background: var(--t-sombra, #075985); }
   .linha { display: flex; gap: 8px; flex-wrap: wrap; }
   .linha > button { flex: 1 1 150px; }
   .erro { color: #fecaca; background: #450a0a; border-radius: 10px; padding: 10px; margin-top: 10px; display: none; font-weight: 700; }
   .ok { color: #bbf7d0; background: #052e16; border-radius: 10px; padding: 10px; margin-top: 10px; display: none; font-weight: 700; }
   #conversa { display: flex; flex-direction: column; gap: 10px; height: 240px; max-height: 36vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px; }
-  .bolha { max-width: 88%; padding: 10px 12px; border-radius: 16px; background: #831843; align-self: flex-end; }
-  .bolha.dele { align-self: flex-start; background: #1e3a8a; }
-  .bolha .meta { font-size: .78rem; color: #fbcfe8; margin-top: 6px; }
-  .bolha.dele .meta { color: #bfdbfe; }
+  .bolha { max-width: 88%; padding: 10px 12px; border-radius: 16px; background: var(--t-sombra, #075985); align-self: flex-end; }
+  .bolha.dele { align-self: flex-start; background: var(--t-fundo2, #1e3a6b); }
+  .bolha .meta { font-size: .78rem; color: var(--t-clarinho, #bae6fd); margin-top: 6px; }
+  .bolha.dele .meta { color: var(--t-clarinho, #bfdbfe); }
   .bolha img, .bolha video { max-width: 100%; border-radius: 10px; display: block; }
   .bolha audio { width: 260px; max-width: 100%; }
-  .vazio { color: #f9a8d4; text-align: center; padding: 18px 6px; }
+  .vazio { color: var(--t-claro, #7dd3fc); text-align: center; padding: 18px 6px; }
   #gravador { display: none; text-align: center; }
   #gravador video { width: 100%; max-height: 45vh; background: #000; border-radius: 12px; }
   .tempo { font-size: 1.6rem; font-weight: 900; margin: 8px 0; }
-  .progresso { height: 10px; background: #3b1230; border-radius: 10px; overflow: hidden; margin-top: 8px; display: none; }
-  .progresso > div { height: 100%; width: 0; background: #f472b6; }
-  #tela-chamada { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #0b0710; display: none; flex-direction: column; z-index: 10; }
+  .progresso { height: 10px; background: var(--t-chao2, #172a4d); border-radius: 10px; overflow: hidden; margin-top: 8px; display: none; }
+  .progresso > div { height: 100%; width: 0; background: var(--t-destaque, #38bdf8); }
+  #tela-chamada { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: var(--t-breu, #050b16); display: none; flex-direction: column; z-index: 10; }
   #video-dele { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
-  #video-meu { position: absolute; width: 28%; max-width: 160px; right: 12px; top: 12px; border-radius: 12px; border: 2px solid #f9a8d4; background: #000; }
+  #video-meu { position: absolute; width: 28%; max-width: 160px; right: 12px; top: 12px; border-radius: 12px; border: 2px solid var(--t-claro, #7dd3fc); background: #000; }
   #chamada-status { text-align: center; font-size: 1.3rem; font-weight: 900; padding: 14px; }
   #chamada-botoes { display: flex; gap: 10px; justify-content: center; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); }
   #chamada-botoes button { min-width: 120px; }
-  .aviso { font-size: .9rem; color: #fbcfe8; }
+  .aviso { font-size: .9rem; color: var(--t-clarinho, #bae6fd); }
   .escondido { display: none !important; }
 </style>
 </head>
@@ -106,7 +112,7 @@
       </div>
       <input type="file" id="arquivo" accept="image/*,video/*" class="escondido">
 
-      <div id="gravador" class="card" style="margin-top:12px; background:#12060f;">
+      <div id="gravador" class="card" style="margin-top:12px; background:var(--t-breu, #050b16);">
         <video id="previa" playsinline muted></video>
         <audio id="previa-audio" controls class="escondido" style="width:100%;"></audio>
         <div class="tempo" id="grav-tempo">0:00</div>

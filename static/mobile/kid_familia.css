@@ -14,10 +14,10 @@ html.kid-app #kid-familia-btn {
 html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #db2777; }
 .kid-familia-ic { font-size: 1.9rem; line-height: 1; }
 
-/* Página "Família" */
+/* Página "Família": o topo rosa é a cor da seção (como Ler, Números…); o resto segue a cor do sistema */
 #kid-familia {
   position: fixed; left: 0; top: 0; width: 100%; height: 100%;
-  display: none; flex-direction: column; background: #1e0b1a; color: #fff;
+  display: none; flex-direction: column; background: var(--t-fundo, #0b1324); color: #fff;
   font-family: var(--kid-fonte, system-ui, sans-serif);
 }
 #kid-familia.aberta { display: flex; }
@@ -44,12 +44,12 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #kid-familia .kf-corpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 12px 28px; }
-#kid-familia .kf-vazio { text-align: center; font-size: 1.3rem; font-weight: 800; color: #f9a8d4; padding: 40px 10px; }
+#kid-familia .kf-vazio { text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--t-claro, #bae6fd); padding: 40px 10px; }
 #kid-familia .kf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 #kid-familia .kf-pessoa {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px;
-  border-radius: 22px; background: #3b1230; color: #fff; box-shadow: 0 5px 0 #6b2150;
+  border-radius: 22px; background: var(--t-chao2, #172a4d); color: #fff; box-shadow: 0 5px 0 var(--t-chao1, #2b4a7f);
 }
 #kid-familia .kf-pessoa.tem-novo { background: #be185d; box-shadow: 0 5px 0 #831843; }
 #kid-familia .kf-emoji { font-size: 3.4rem; line-height: 1; }
@@ -65,12 +65,12 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
 }
 #kid-familia .kf-responder.kf-gravando { background: #dc2626; box-shadow: 0 5px 0 #7f1d1d; }
 #kid-familia .kf-recado {
-  position: relative; background: #2a1024; border: 2px solid #6b2150; border-radius: 20px;
+  position: relative; background: var(--t-fundo3, #0f1f3d); border: 2px solid var(--t-chao1, #2b4a7f); border-radius: 20px;
   padding: 14px; margin-bottom: 12px;
 }
 #kid-familia .kf-recado.novo { border-color: #facc15; }
-#kid-familia .kf-recado.meu { background: #172554; border-color: #1d4ed8; }
-#kid-familia .kf-de { font-weight: 900; color: #bfdbfe; margin-bottom: 6px; }
+#kid-familia .kf-recado.meu { background: var(--t-fundo2, #1e3a6b); border-color: var(--t-cor, #0284c7); }
+#kid-familia .kf-de { font-weight: 900; color: var(--t-clarinho, #bfdbfe); margin-bottom: 6px; }
 #kid-familia .kf-texto { font-size: 1.35rem; font-weight: 800; line-height: 1.35; padding-right: 60px; white-space: pre-wrap; word-break: break-word; }
 #kid-familia .kf-ler {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; position: absolute; right: 10px; bottom: 10px;
@@ -78,7 +78,7 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
 }
 #kid-familia .kf-ouvir {
   -webkit-appearance: none; appearance: none; border: none; cursor: pointer; width: 100%;
-  padding: 18px 10px; border-radius: 18px; font-size: 1.35rem; font-weight: 900; background: #0284c7; color: #fff; box-shadow: 0 5px 0 #075985;
+  padding: 18px 10px; border-radius: 18px; font-size: 1.35rem; font-weight: 900; background: var(--t-cor, #0284c7); color: #fff; box-shadow: 0 5px 0 var(--t-sombra, #075985);
 }
 #kid-familia .kf-foto, #kid-familia .kf-video { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 14px; background: #000; }
 #kid-familia .kf-foto + .kf-texto, #kid-familia .kf-video + .kf-texto { margin-top: 10px; }
@@ -87,7 +87,7 @@ html.kid-app #kid-familia-btn:active { transform: translateY(3px); box-shadow: 0
 #lumi-chamada {
   position: fixed; left: 0; top: 0; width: 100%; height: 100%;
   display: none; flex-direction: column; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 35%, #be185d 0%, #3b0a2a 70%); color: #fff;
+  background: radial-gradient(circle at 50% 35%, var(--t-cor, #0284c7) 0%, var(--t-fundo, #0b1324) 70%); color: #fff;
   font-family: var(--kid-fonte, system-ui, sans-serif);
 }
 #lumi-chamada.aberta { display: flex; }

@@ -145,8 +145,8 @@
       {
         id: 'jogos',
         nome: 'Sala de Brincar',
-        wall: 'radial-gradient(circle at 50% 32%, #1c3a63 0%, #0d1f36 90%)',
-        floor: 'linear-gradient(180deg, #132c4d 0%, #0b1a2e 100%)',
+        wall: 'radial-gradient(circle at 50% 32%, var(--t-cartao2, #1c3a63) 0%, var(--t-poco, #0d1f36) 90%)',
+        floor: 'linear-gradient(180deg, var(--t-cartao, #132c4d) 0%, var(--t-noite, #0b1a2e) 100%)',
         toolIcon: '🎾',
         toolTitle: 'Jogar Bolinha com Nobi',
         toolAcao: brincarBolaPou
@@ -154,8 +154,8 @@
       {
         id: 'quarto',
         nome: 'Quarto de Dormir',
-        wall: 'radial-gradient(circle at 50% 32%, #211a47 0%, #0d0921 90%)',
-        floor: 'linear-gradient(180deg, #161131 0%, #080514 100%)',
+        wall: 'radial-gradient(circle at 50% 32%, var(--t-cartao, #211a47) 0%, var(--t-breu, #0d0921) 90%)',
+        floor: 'linear-gradient(180deg, var(--t-poco, #161131) 0%, var(--t-breu, #080514) 100%)',
         toolIcon: '🌙',
         toolTitle: 'Modo de Recarga de Nobi (Abajur)',
         toolAcao: alternarAbajurSonoPou
@@ -935,7 +935,7 @@
       pushModalScreen('⚙️ QUARTO DE ENGENHARIA (BLOCKLY)', (body) => {
         body.innerHTML = `
           <div style="height:100%; max-height:calc(100vh - 72px); width:100%; box-sizing:border-box;">
-            <iframe src="${engUrl}" id="iframe-quarto-engenharia" style="width:100%; height:100%; border:2px solid #1e3a5f; border-radius:12px; background:#030712;" allow="camera; microphone; autoplay"></iframe>
+            <iframe src="${engUrl}" id="iframe-quarto-engenharia" style="width:100%; height:100%; border:2px solid var(--t-linha, #1e3a5f); border-radius:12px; background:var(--t-breu, #030712);" allow="camera; microphone; autoplay"></iframe>
           </div>
         `;
       }, true);
@@ -967,11 +967,11 @@
         <div class="games-menu-wrapper">
           
           <!-- BANNER TOPO COMPACTO -->
-          <div class="games-top-banner" style="background:#09192f; border:1.5px solid #1e3a63; border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div style="font-size:1.02rem; font-weight:900; color:#38bdf8; display:flex; align-items:center; gap:8px;">
+          <div class="games-top-banner" style="background:var(--t-poco, #09192f); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="font-size:1.02rem; font-weight:900; color:var(--t-destaque, #38bdf8); display:flex; align-items:center; gap:8px;">
               <span>⭐ Escolha uma atividade para brincar:</span>
             </div>
-            <span style="font-size:0.85rem; font-weight:900; background:#1e293b; color:#fde047; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0;">
+            <span style="font-size:0.85rem; font-weight:900; background:var(--t-cartao2, #1e293b); color:#fde047; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0;">
               Página ${paginaJogosModalAtual} de ${totalPaginas}
             </span>
           </div>
@@ -991,17 +991,17 @@
           </div>
 
           <!-- RODAPÉ TÁTIL DE NAVEGAÇÃO DE PÁGINAS -->
-          <div class="games-nav-footer" style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:14px; padding:8px 14px;">
-            <button type="button" class="big-btn" style="background:#1e293b; border:1.5px solid #475569;" onclick="mudarPaginaMenuJogos(-1)">
+          <div class="games-nav-footer" style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:14px; padding:8px 14px;">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569);" onclick="mudarPaginaMenuJogos(-1)">
               ◀ Anterior
             </button>
             <div style="display:flex; align-items:center; gap:8px;">
               ${Array.from({length: totalPaginas}, (_, i) => i + 1).map(p => `
-                <span onclick="mudarPaginaMenuJogosDireto(${p})" style="width:14px; height:14px; border-radius:50%; background:${p === paginaJogosModalAtual ? '#38bdf8' : '#334155'}; cursor:pointer; box-shadow:${p === paginaJogosModalAtual ? '0 0 10px #38bdf8' : 'none'};"></span>
+                <span onclick="mudarPaginaMenuJogosDireto(${p})" style="width:14px; height:14px; border-radius:50%; background:${p === paginaJogosModalAtual ? 'var(--t-destaque, #38bdf8)' : 'var(--t-toque, #334155)'}; cursor:pointer; box-shadow:${p === paginaJogosModalAtual ? '0 0 10px var(--t-destaque, #38bdf8)' : 'none'};"></span>
               `).join('')}
-              <span style="font-size:0.95rem; font-weight:900; color:#38bdf8; margin-left:6px;">${paginaJogosModalAtual} / ${totalPaginas}</span>
+              <span style="font-size:0.95rem; font-weight:900; color:var(--t-destaque, #38bdf8); margin-left:6px;">${paginaJogosModalAtual} / ${totalPaginas}</span>
             </div>
-            <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8;" onclick="mudarPaginaMenuJogos(1)">
+            <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8);" onclick="mudarPaginaMenuJogos(1)">
               Próxima ▶
             </button>
           </div>
@@ -1865,9 +1865,9 @@
         <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:10px; height:100%; max-height:calc(100vh - 120px); box-sizing:border-box;">
           
           <!-- LADO ESQUERDO: CÂMERA DO ESPELHO MÁGICO -->
-          <div style="background:#020914; border:2.5px solid #00f0ff; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(0,240,255,0.25); position:relative; overflow:hidden;">
+          <div style="background:var(--t-breu, #020914); border:2.5px solid var(--t-neon, #00f0ff); border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(var(--t-neon-rgb, 0,240,255),0.25); position:relative; overflow:hidden;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center; margin-bottom:4px;">
-              <span style="font-size:0.82rem; font-weight:900; color:#38bdf8;">📸 CÂMERA AO VIVO</span>
+              <span style="font-size:0.82rem; font-weight:900; color:var(--t-destaque, #38bdf8);">📸 CÂMERA AO VIVO</span>
               <button type="button" class="btn" style="background:#ef4444; color:#fff; font-size:0.75rem; font-weight:900; padding:3px 10px; border-radius:6px;" onclick="desligarCameraEspelhoManualmente()">
                 🔴 Desligar Câmera
               </button>
@@ -1878,20 +1878,20 @@
               <canvas id="emo-mirror-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; transform:scaleX(-1);"></canvas>
             </div>
             
-            <div id="emo-detected-box" style="margin-top:6px; background:#0a192f; border:1.5px solid #38bdf8; border-radius:10px; padding:4px 10px; width:100%; text-align:center;">
+            <div id="emo-detected-box" style="margin-top:6px; background:var(--t-poco, #0a192f); border:1.5px solid var(--t-destaque, #38bdf8); border-radius:10px; padding:4px 10px; width:100%; text-align:center;">
               <span id="emo-detected-emoji" style="font-size:1.6rem; margin-right:8px;">🤖</span>
               <span id="emo-detected-text" style="font-size:0.95rem; font-weight:900; color:#ffffff;">Olhe para a câmera de Nobi...</span>
             </div>
           </div>
 
           <!-- LADO DIREITO: DESAFIO DA MÍMICA & MISSÃO (+2 🪙) -->
-          <div style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between; overflow-y:auto;">
+          <div style="background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between; overflow-y:auto;">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.82rem; font-weight:900; color:#38bdf8; text-transform:uppercase;">
+                <span style="font-size:0.82rem; font-weight:900; color:var(--t-destaque, #38bdf8); text-transform:uppercase;">
                   🎭 Desafio da Mímica Facial (+2 🪙)
                 </span>
-                <span style="font-size:0.75rem; background:#031326; color:#facc15; padding:2px 8px; border-radius:6px; font-weight:800;">
+                <span style="font-size:0.75rem; background:var(--t-noite, #031326); color:#facc15; padding:2px 8px; border-radius:6px; font-weight:800;">
                   10 Carinhas
                 </span>
               </div>
@@ -1901,16 +1901,16 @@
               <div style="font-size:2.8rem; text-align:center; margin:4px 0; animation:pulse 1.5s infinite;" id="emo-desafio-emoji">
                 ${emoDesafioAtual.emoji}
               </div>
-              <div style="font-size:0.85rem; color:#cbd5e1; line-height:1.3; background:#041426; padding:6px 10px; border-radius:8px; border:1px solid #1e3a63;" id="emo-desafio-dica">
+              <div style="font-size:0.85rem; color:#cbd5e1; line-height:1.3; background:var(--t-noite, #041426); padding:6px 10px; border-radius:8px; border:1px solid var(--t-linha, #1e3a63);" id="emo-desafio-dica">
                 ${emoDesafioAtual.dica}
               </div>
 
               <!-- BARRA DE SELEÇÃO RÁPIDA DAS 10 CARINHAS -->
               <div style="margin-top:6px;">
-                <div style="font-size:0.75rem; font-weight:800; color:#94a3b8; margin-bottom:3px;">👉 Toque para escolher qualquer carinha:</div>
+                <div style="font-size:0.75rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:3px;">👉 Toque para escolher qualquer carinha:</div>
                 <div style="display:flex; gap:4px; flex-wrap:wrap;">
                   ${LISTA_DESAFIOS_EMOCOES.map(op => `
-                    <button type="button" class="btn" style="background:${op.chave === emoDesafioAtual.chave ? '#0284c7' : '#1e293b'}; border:1.5px solid ${op.chave === emoDesafioAtual.chave ? '#00f0ff' : '#334155'}; font-size:1.15rem; padding:2px 7px; border-radius:6px; cursor:pointer;" onclick="selecionarDesafioEmocaoDireto('${op.chave}')" title="${op.nome}">
+                    <button type="button" class="btn" style="background:${op.chave === emoDesafioAtual.chave ? 'var(--t-cor, #0284c7)' : 'var(--t-cartao2, #1e293b)'}; border:1.5px solid ${op.chave === emoDesafioAtual.chave ? 'var(--t-neon, #00f0ff)' : 'var(--t-toque, #334155)'}; font-size:1.15rem; padding:2px 7px; border-radius:6px; cursor:pointer;" onclick="selecionarDesafioEmocaoDireto('${op.chave}')" title="${op.nome}">
                       ${op.emoji}
                     </button>
                   `).join('')}
@@ -1922,7 +1922,7 @@
               <button type="button" class="big-btn" id="btn-emo-confirmar" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-size:0.95rem; font-weight:900; padding:8px;" onclick="forcarSucessoEmocaoAtual()">
                 ✨ Estou Fazendo a Carinha! (Confirmar ${emoDesafioAtual.emoji})
               </button>
-              <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#fff; font-size:0.85rem; font-weight:900; padding:6px;" onclick="sortearNovoDesafioEmocao()">
+              <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-cor2, #0369a1) 100%); color:#fff; font-size:0.85rem; font-weight:900; padding:6px;" onclick="sortearNovoDesafioEmocao()">
                 🎲 Sortear Outra Carinha
               </button>
             </div>
@@ -2244,7 +2244,7 @@
         ];
 
         stage.innerHTML = `
-          <div style="background:#0b192e; border:3px solid #38bdf8; border-radius:20px; padding:12px; display:flex; flex-direction:column; align-items:center; flex:1; gap:10px;">
+          <div style="background:var(--t-poco, #0b192e); border:3px solid var(--t-destaque, #38bdf8); border-radius:20px; padding:12px; display:flex; flex-direction:column; align-items:center; flex:1; gap:10px;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center; flex-wrap:wrap; gap:8px;">
               <div style="font-size:1.15rem; font-weight:900; color:#fde047;" id="trace-title-msg">
                 ✍️ Passe o mouse ou o dedinho por cima da letrinha para acender o neon!
@@ -2252,13 +2252,13 @@
               <div style="display:flex; gap:6px; overflow-x:auto; max-width:640px; padding-bottom:4px; scrollbar-width:thin;" id="trace-char-buttons"></div>
             </div>
 
-            <div style="position:relative; width:100%; max-width:520px; height:260px; background:#040a17; border:3px dashed #38bdf8; border-radius:18px; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; box-shadow:inset 0 0 30px rgba(0,240,255,0.15);">
+            <div style="position:relative; width:100%; max-width:520px; height:260px; background:var(--t-breu, #040a17); border:3px dashed var(--t-destaque, #38bdf8); border-radius:18px; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; box-shadow:inset 0 0 30px rgba(var(--t-neon-rgb, 0,240,255),0.15);">
               <canvas id="trace-canvas" width="520" height="260" style="width:100%; height:100%; cursor:crosshair; touch-action:none;"></canvas>
               <div id="trace-star-guide" style="position:absolute; pointer-events:none; transition:all 0.3s ease;"></div>
             </div>
 
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center;">
-              <button type="button" class="big-btn" style="background:#0284c7; padding:8px 18px; font-size:1rem;" id="btn-clear-trace">🧹 Limpar Traço</button>
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:8px 18px; font-size:1rem;" id="btn-clear-trace">🧹 Limpar Traço</button>
               <button type="button" class="big-btn" style="background:#059669; padding:8px 18px; font-size:1rem;" id="btn-sound-trace">🔊 Ouvir Som</button>
               <button type="button" class="big-btn" style="background:#d97706; padding:8px 18px; font-size:1rem;" id="btn-next-trace">➡️ Próxima Letrinha</button>
             </div>
@@ -2271,7 +2271,7 @@
           b.type = 'button';
           b.className = 'big-btn';
           b.id = `trace-btn-${item.c}`;
-          b.style.cssText = `background:#1e293b; border:2px solid ${item.col}; padding:5px 12px; font-size:1.1rem; font-weight:900; color:#fff; min-width:38px;`;
+          b.style.cssText = `background:var(--t-cartao2, #1e293b); border:2px solid ${item.col}; padding:5px 12px; font-size:1.1rem; font-weight:900; color:#fff; min-width:38px;`;
           b.textContent = item.c;
           b.onclick = () => selectTraceChar(item.c);
           btnsBox.appendChild(b);
@@ -2317,7 +2317,7 @@
           guide.innerHTML = `
             <div style="display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -50%); pointer-events:none;">
               <span style="font-size:1.6rem; filter:drop-shadow(0 0 10px #22c55e); animation:pulseMic 1.2s infinite;">🟢</span>
-              <span style="background:rgba(15,23,42,0.92); border:1.5px solid #22c55e; border-radius:10px; padding:3px 10px; font-size:0.8rem; color:#4ade80; font-weight:900; white-space:nowrap; margin-top:2px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+              <span style="background:rgba(var(--t-poco-rgb, 15,23,42),0.92); border:1.5px solid #22c55e; border-radius:10px; padding:3px 10px; font-size:0.8rem; color:#4ade80; font-weight:900; white-space:nowrap; margin-top:2px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
                 Comece aqui! ${pt.dir}
               </span>
             </div>
@@ -2333,12 +2333,12 @@
           });
           const activeBtn = document.getElementById(`trace-btn-${char}`);
           if (activeBtn) {
-            activeBtn.style.boxShadow = '0 0 15px #00f0ff';
+            activeBtn.style.boxShadow = '0 0 15px var(--t-neon, #00f0ff)';
             activeBtn.style.transform = 'scale(1.15)';
           }
           const item = TRACE_CHARS.find(x => x.c === char) || { name: char };
           const title = document.getElementById('trace-title-msg');
-          if (title) title.innerHTML = `✍️ Traçando: <span style="color:#00f0ff; font-size:1.3rem;">${item.name}</span> — Siga o ponto verde!`;
+          if (title) title.innerHTML = `✍️ Traçando: <span style="color:var(--t-neon, #00f0ff); font-size:1.3rem;">${item.name}</span> — Siga o ponto verde!`;
           initCanvas();
           speak(`Vamos traçar ${item.name}! Comece no ponto verde e siga o caminho!`);
         }
@@ -2460,14 +2460,14 @@
         let selectedItem = ALPHABET_DATA[0];
 
         stage.innerHTML = `
-          <div id="letter-showcase" style="background:#0f172a; border:3px solid #38bdf8; border-radius:20px; padding:16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:16px;">
+          <div id="letter-showcase" style="background:var(--t-poco, #0f172a); border:3px solid var(--t-destaque, #38bdf8); border-radius:20px; padding:16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:16px;">
             <div style="font-size:7rem; font-weight:900; color:#ef4444; text-shadow:0 0 30px rgba(239,68,68,0.7);" id="showcase-letter">A</div>
             <div style="text-align:center;">
               <div style="font-size:5rem;" id="showcase-icon">🐝</div>
               <div style="font-size:2.2rem; font-weight:900; color:#facc15;" id="showcase-word">Abelha</div>
-              <div style="font-size:1.3rem; font-weight:700; color:#94a3b8;" id="showcase-sound">Som: /ááá/</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--t-apoio, #94a3b8);" id="showcase-sound">Som: /ááá/</div>
             </div>
-            <button type="button" class="big-btn" style="background:#0284c7; font-size:1.2rem; padding:14px 22px;" id="btn-repeat-letter">🔊 Ouvir Som da Letra</button>
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); font-size:1.2rem; padding:14px 22px;" id="btn-repeat-letter">🔊 Ouvir Som da Letra</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(13, 1fr); gap:8px; flex:1;" id="alpha-grid"></div>
         `;
@@ -2528,7 +2528,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'letter-btn';
-          btn.style.background = '#0b1528';
+          btn.style.background = 'var(--t-poco, #0b1528)';
           btn.style.borderColor = item.col;
           btn.innerHTML = `
             <span style="font-size:1.6rem; color:${item.col};">${item.letter}</span>
@@ -2559,7 +2559,7 @@
         const correctLetter = item.word[item.missingIdx];
 
         stage.innerHTML = `
-          <div style="background:#0f172a; border:3px solid #10b981; border-radius:20px; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:16px;">
+          <div style="background:var(--t-poco, #0f172a); border:3px solid #10b981; border-radius:20px; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:16px;">
             <div style="font-size:6rem;" id="word-draw">${item.icon}</div>
             <div id="word-instruction" style="font-size:1.6rem; font-weight:900; color:#facc15; text-align:center;">
               Qual letrinha falta para formar a palavra?
@@ -2583,7 +2583,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'big-btn';
-          btn.style.cssText = 'background:#1e293b; border:3px solid #38bdf8; font-size:2.4rem; padding:12px 28px; font-weight:900;';
+          btn.style.cssText = 'background:var(--t-cartao2, #1e293b); border:3px solid var(--t-destaque, #38bdf8); font-size:2.4rem; padding:12px 28px; font-weight:900;';
           btn.textContent = letter;
           btn.onclick = () => onLetterChosen(letter);
           choicesBox.appendChild(btn);
@@ -2602,7 +2602,7 @@
             setTimeout(() => playTone(784, 200), 200);
             addStar(1);
 
-            document.getElementById('word-instruction').innerHTML = `🏆 PARABÉNS! Você escreveu <span style="color:#38bdf8;">${item.word}</span>!`;
+            document.getElementById('word-instruction').innerHTML = `🏆 PARABÉNS! Você escreveu <span style="color:var(--t-destaque, #38bdf8);">${item.word}</span>!`;
             speak(`Muito bem, ${appState.config.child_name}! ${item.word}! Você escreveu certinho!`);
 
             setTimeout(() => {
@@ -2633,9 +2633,9 @@
         const q = LETTER_QUIZZES[quizIdx % LETTER_QUIZZES.length];
 
         stage.innerHTML = `
-          <div style="background:#0f172a; border:3px solid #8b5cf6; border-radius:20px; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:16px;">
+          <div style="background:var(--t-poco, #0f172a); border:3px solid #8b5cf6; border-radius:20px; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:16px;">
             <div style="font-size:1.8rem; font-weight:900; color:#facc15; text-align:center;">
-              Qual desenho começa com a letrinha <span style="font-size:3.5rem; color:#38bdf8;">${q.letter}</span>?
+              Qual desenho começa com a letrinha <span style="font-size:3.5rem; color:var(--t-destaque, #38bdf8);">${q.letter}</span>?
             </div>
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; width:100%; max-width:680px; margin-top:14px;" id="quiz-options"></div>
           </div>
@@ -2646,7 +2646,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'big-btn';
-          b.style.cssText = 'background:#1e293b; border:3px solid #475569; padding:20px; display:flex; flex-direction:column; align-items:center; gap:8px; border-radius:18px;';
+          b.style.cssText = 'background:var(--t-cartao2, #1e293b); border:3px solid var(--t-borda, #475569); padding:20px; display:flex; flex-direction:column; align-items:center; gap:8px; border-radius:18px;';
           b.innerHTML = `
             <span style="font-size:4.5rem;">${c.icon}</span>
             <span style="font-size:1.6rem; font-weight:900; color:#fff;">${c.name}</span>
@@ -2986,11 +2986,11 @@
         <div class="books-shelf-root" style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:8px; box-sizing:border-box; overflow:hidden;">
           
           <!-- TOPO COMPACTO: TÍTULO, BOTÃO CRIAR COM IA E VIRTUDES (SEM SCROLL) -->
-          <div style="background:#09192f; border:1.5px solid #1e3a63; border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; gap:6px;">
+          <div style="background:var(--t-poco, #09192f); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; gap:6px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
               <div style="font-size:1.05rem; font-weight:900; color:#ffffff; display:flex; align-items:center; gap:6px;">
                 <span>📖 Histórias de Virtudes da criança</span>
-                <span style="font-size:0.8rem; background:#1e293b; color:#7dd3fc; padding:2px 8px; border-radius:999px;">Lidos hoje: ${appState.books_read_today}</span>
+                <span style="font-size:0.8rem; background:var(--t-cartao2, #1e293b); color:var(--t-claro, #7dd3fc); padding:2px 8px; border-radius:999px;">Lidos hoje: ${appState.books_read_today}</span>
               </div>
               <button type="button" class="big-btn" style="background:linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); border:1.5px solid #c084fc; font-size:0.88rem; padding:6px 14px; display:flex; align-items:center; gap:6px;" onclick="abrirGeradorHistoriaModal()">
                 <span>✨ Criar Nova História com Nobi</span>
@@ -3011,14 +3011,14 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; flex:1; min-height:260px;" id="shelf-grid"></div>
 
           <!-- RODAPÉ TÁTIL DE PAGINAÇÃO DE LIVROS -->
-          <div style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:12px; padding:6px 14px;" id="shelf-pagination-footer">
-            <button type="button" class="big-btn" style="background:#1e293b; border:1.5px solid #475569; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaLivros(-1)">
+          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px;" id="shelf-pagination-footer">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaLivros(-1)">
               ◀ Livros Anteriores
             </button>
-            <span id="shelf-page-info" style="font-size:0.92rem; font-weight:900; color:#38bdf8;">
+            <span id="shelf-page-info" style="font-size:0.92rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
               Página 1 de 1
             </span>
-            <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaLivros(1)">
+            <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaLivros(1)">
               Mais Livros ▶
             </button>
           </div>
@@ -3076,7 +3076,7 @@
 
       if (!filtered.length) {
         grid.innerHTML = `
-          <div style="grid-column:1/-1; grid-row:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; color:#94a3b8; text-align:center;">
+          <div style="grid-column:1/-1; grid-row:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; color:var(--t-apoio, #94a3b8); text-align:center;">
             <div style="font-size:2.8rem; margin-bottom:6px;">📖✨</div>
             <div style="font-size:1.15rem; font-weight:800; color:#facc15;">Nenhum livro encontrado nesta virtude ainda!</div>
             <div style="font-size:0.9rem; margin-top:4px;">Toque no botão roxo acima para Nobi criar uma história inédita!</div>
@@ -3091,25 +3091,25 @@
       livrosPagina.forEach((b) => {
         const globalIdx = appState.books.indexOf(b);
         const card = document.createElement('div');
-        card.style.cssText = `background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid ${b.theme_color || '#38bdf8'}; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); transition:all 0.15s ease; box-sizing:border-box;`;
+        card.style.cssText = `background:linear-gradient(145deg, var(--t-cartao, #0d1e38) 0%, var(--t-noite, #061122) 100%); border:2px solid ${b.theme_color || 'var(--t-destaque, #38bdf8)'}; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); transition:all 0.15s ease; box-sizing:border-box;`;
         card.innerHTML = `
           <div style="display:flex; gap:10px; align-items:flex-start;">
             <span style="font-size:2.4rem; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.5));">${b.cover_emoji || '📘'}</span>
             <div style="flex:1; min-width:0;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px;">
-                <span style="background:rgba(15,23,42,0.9); border:1px solid ${b.theme_color || '#38bdf8'}; border-radius:999px; padding:2px 8px; font-size:0.7rem; font-weight:800; color:#bae6fd;">
+                <span style="background:rgba(var(--t-poco-rgb, 15,23,42),0.9); border:1px solid ${b.theme_color || 'var(--t-destaque, #38bdf8)'}; border-radius:999px; padding:2px 8px; font-size:0.7rem; font-weight:800; color:var(--t-clarinho, #bae6fd);">
                   ${b.category || 'Virtude'}
                 </span>
-                <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">${b.pages.length} págs</span>
+                <span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">${b.pages.length} págs</span>
               </div>
               <h3 style="font-size:1.02rem; font-weight:900; color:#ffffff; line-height:1.25; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                 ${escHud(b.title)}
               </h3>
             </div>
           </div>
-          ${b.moral ? `<div style="font-size:0.8rem; color:#93c5fd; font-style:italic; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; background:rgba(15,23,42,0.5); padding:3px 6px; border-radius:6px;">"${b.moral}"</div>` : ''}
+          ${b.moral ? `<div style="font-size:0.8rem; color:var(--t-claro, #93c5fd); font-style:italic; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; background:rgba(var(--t-poco-rgb, 15,23,42),0.5); padding:3px 6px; border-radius:6px;">"${b.moral}"</div>` : ''}
           <div style="display:flex; justify-content:flex-end;">
-            <button type="button" class="big-btn" style="background:${b.theme_color || '#0284c7'}; color:#ffffff; font-size:0.85rem; padding:5px 14px; font-weight:900; border-radius:8px; width:100%; text-align:center;">
+            <button type="button" class="big-btn" style="background:${b.theme_color || 'var(--t-cor, #0284c7)'}; color:#ffffff; font-size:0.85rem; padding:5px 14px; font-weight:900; border-radius:8px; width:100%; text-align:center;">
               ▶ Ler História Agora
             </button>
           </div>
@@ -3134,7 +3134,7 @@
 
         body.innerHTML = `
           <div style="max-width:760px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:16px;">
-            <div style="background:#09192f; border:2px solid #7c3aed; border-radius:18px; padding:16px; text-align:center;">
+            <div style="background:var(--t-poco, #09192f); border:2px solid #7c3aed; border-radius:18px; padding:16px; text-align:center;">
               <div style="font-size:2.8rem; margin-bottom:4px;">✨📖</div>
               <div style="font-size:1.4rem; font-weight:900; color:#c084fc;">Gerador de Histórias com o Robô Nobi</div>
               <div style="font-size:1.02rem; color:#e0e7ff; margin-top:4px;">
@@ -3144,17 +3144,17 @@
 
             <div style="display:grid; grid-template-columns:1fr; gap:10px;" id="virtudes-list">
               ${virtudes.map(v => `
-                <button type="button" class="big-btn" style="background:#0f1f38; border:2px solid #3b82f6; border-radius:14px; padding:14px 18px; text-align:left; display:flex; justify-content:space-between; align-items:center; transition:all 0.2s;" onclick="executarGeracaoHistoria('${v.id}')">
+                <button type="button" class="big-btn" style="background:var(--t-cartao, #0f1f38); border:2px solid var(--t-destaque, #3b82f6); border-radius:14px; padding:14px 18px; text-align:left; display:flex; justify-content:space-between; align-items:center; transition:all 0.2s;" onclick="executarGeracaoHistoria('${v.id}')">
                   <div>
                     <div style="font-size:1.2rem; font-weight:900; color:#facc15;">${v.nome}</div>
-                    <div style="font-size:0.9rem; color:#94a3b8; margin-top:2px;">${v.desc}</div>
+                    <div style="font-size:0.9rem; color:var(--t-apoio, #94a3b8); margin-top:2px;">${v.desc}</div>
                   </div>
-                  <span style="font-size:1.6rem; color:#38bdf8;">➔</span>
+                  <span style="font-size:1.6rem; color:var(--t-destaque, #38bdf8);">➔</span>
                 </button>
               `).join('')}
             </div>
 
-            <button type="button" class="big-btn" style="background:#334155; padding:10px 18px;" onclick="voltarTelaModal()">
+            <button type="button" class="big-btn" style="background:var(--t-toque, #334155); padding:10px 18px;" onclick="voltarTelaModal()">
               ⬅ Voltar para a Estante
             </button>
           </div>
@@ -3171,8 +3171,8 @@
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px; gap:18px; text-align:center;">
           <div style="font-size:4rem; animation:pulseMic 1.2s infinite;">🤖✨</div>
-          <div style="font-size:1.45rem; font-weight:900; color:#38bdf8;">Nobi está escrevendo e ilustrando uma história mágica inédita para ${childName}...</div>
-          <div style="font-size:1.05rem; color:#94a3b8;">Criando lição de vida, palavras mágicas e desafios ilustrados!</div>
+          <div style="font-size:1.45rem; font-weight:900; color:var(--t-destaque, #38bdf8);">Nobi está escrevendo e ilustrando uma história mágica inédita para ${childName}...</div>
+          <div style="font-size:1.05rem; color:var(--t-apoio, #94a3b8);">Criando lição de vida, palavras mágicas e desafios ilustrados!</div>
         </div>
       `;
 
@@ -3244,18 +3244,18 @@
 
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <button type="button" class="big-btn" style="background:#334155; padding:8px 16px; font-size:0.95rem;" id="btn-shelf">📚 Outras Histórias</button>
-          <span style="color:#38bdf8; font-weight:900; font-size:1.2rem;">${escHud(book.title)} — Página ${pageIdx + 1} de ${book.pages.length}</span>
+          <button type="button" class="big-btn" style="background:var(--t-toque, #334155); padding:8px 16px; font-size:0.95rem;" id="btn-shelf">📚 Outras Histórias</button>
+          <span style="color:var(--t-destaque, #38bdf8); font-weight:900; font-size:1.2rem;">${escHud(book.title)} — Página ${pageIdx + 1} de ${book.pages.length}</span>
         </div>
-        <div style="flex:1; background:#0b192c; border:3px solid ${book.theme_color}; border-radius:18px; display:grid; grid-template-columns:340px 1fr; gap:24px; padding:20px; align-items:center;">
-          <div style="background:#081221; border-radius:16px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; gap:14px; text-align:center;">
+        <div style="flex:1; background:var(--t-poco, #0b192c); border:3px solid ${book.theme_color}; border-radius:18px; display:grid; grid-template-columns:340px 1fr; gap:24px; padding:20px; align-items:center;">
+          <div style="background:var(--t-noite, #081221); border-radius:16px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; gap:14px; text-align:center;">
             <div id="interactive-scene" style="font-size:5.5rem; cursor:pointer; filter:drop-shadow(0 0 16px ${book.theme_color}); transition:transform 0.15s;" title="Toque no desenho para fuçar!">
               ${SCENE_ICONS[page.scene] || page.emoji || book.cover_emoji || '🌟'}
             </div>
-            <div style="color:#38bdf8; font-weight:800; font-size:0.95rem;">
+            <div style="color:var(--t-destaque, #38bdf8); font-weight:800; font-size:0.95rem;">
               👉 ${escHud(page.tap_hint || 'Toque no desenho para fuçar!')}
             </div>
-            <button type="button" class="big-btn" style="background:#facc15; color:#0f172a; font-size:1.6rem; padding:10px 22px;" id="btn-spell">
+            <button type="button" class="big-btn" style="background:#facc15; color:var(--t-poco, #0f172a); font-size:1.6rem; padding:10px 22px;" id="btn-spell">
               🔤 ${escHud(page.word)}
             </button>
           </div>
@@ -3264,11 +3264,11 @@
               ${escHud(page.text)}
             </div>
             ${page.decision ? `
-              <div id="decision-box" style="background:#071120; border:2px dashed #facc15; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+              <div id="decision-box" style="background:var(--t-noite, #071120); border:2px dashed #facc15; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px;">
                 <div style="font-size:1.25rem; font-weight:900; color:#facc15;">🤔 ${page.decision.question}</div>
                 <div style="display:flex; gap:14px; flex-wrap:wrap;">
                   ${page.decision.options.map((opt, i) => `
-                    <button type="button" class="big-btn btn-decision-opt" data-opt-idx="${i}" style="flex:1; background:#1e293b; border:3px solid #38bdf8; font-size:1.25rem; padding:12px; display:flex; align-items:center; justify-content:center; gap:10px;">
+                    <button type="button" class="big-btn btn-decision-opt" data-opt-idx="${i}" style="flex:1; background:var(--t-cartao2, #1e293b); border:3px solid var(--t-destaque, #38bdf8); font-size:1.25rem; padding:12px; display:flex; align-items:center; justify-content:center; gap:10px;">
                       <span style="font-size:2.2rem;">${opt.icon}</span> ${opt.label}
                     </button>
                   `).join('')}
@@ -3279,13 +3279,13 @@
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:16px;">
           <div>
-            ${pageIdx > 0 ? '<button type="button" class="big-btn" style="background:#475569; margin-right:10px;" id="btn-prev">⬅ Anterior</button>' : ''}
-            <button type="button" class="big-btn" style="background:#0284c7;" id="btn-repeat">🔊 Ouvir História</button>
+            ${pageIdx > 0 ? '<button type="button" class="big-btn" style="background:var(--t-borda, #475569); margin-right:10px;" id="btn-prev">⬅ Anterior</button>' : ''}
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7);" id="btn-repeat">🔊 Ouvir História</button>
           </div>
           <div>
             ${pageIdx < book.pages.length - 1
               ? '<button type="button" class="big-btn" style="background:#10b981; font-size:1.2rem; padding:14px 26px;" id="btn-next">Próxima Página ➡</button>'
-              : '<button type="button" class="big-btn" style="background:linear-gradient(135deg, #f59e0b, #d97706); border:3px solid #fef08a; color:#0f172a; font-size:1.3rem; font-weight:900; padding:14px 28px; border-radius:18px; box-shadow:0 0 22px rgba(245,158,11,0.55); animation:pulse 1.4s infinite; cursor:pointer;" id="btn-finish">🌟 CONCLUIR HISTÓRIA! (+2 ⭐)</button>'}
+              : '<button type="button" class="big-btn" style="background:linear-gradient(135deg, #f59e0b, #d97706); border:3px solid #fef08a; color:var(--t-poco, #0f172a); font-size:1.3rem; font-weight:900; padding:14px 28px; border-radius:18px; box-shadow:0 0 22px rgba(245,158,11,0.55); animation:pulse 1.4s infinite; cursor:pointer;" id="btn-finish">🌟 CONCLUIR HISTÓRIA! (+2 ⭐)</button>'}
           </div>
         </div>
       `;
@@ -3379,24 +3379,24 @@
               🎉 PARABÉNS, ${childName.toUpperCase()}!
             </div>
             <div style="font-size:1.25rem; font-weight:800; color:#ffffff; margin-top:4px;">
-              Você leu toda a história de <span style="color:#38bdf8;">${escHud(book.title)}</span>!
+              Você leu toda a história de <span style="color:var(--t-destaque, #38bdf8);">${escHud(book.title)}</span>!
             </div>
           </div>
 
           <!-- MEDALHA DE DUAS ESTRELAS DE LEITOR -->
-          <div style="display:flex; gap:14px; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(234,179,8,0.22), rgba(15,23,42,0.8)); border:2px solid #eab308; border-radius:24px; padding:10px 24px; box-shadow:0 4px 20px rgba(234,179,8,0.3);">
+          <div style="display:flex; gap:14px; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(234,179,8,0.22), rgba(var(--t-poco-rgb, 15,23,42),0.8)); border:2px solid #eab308; border-radius:24px; padding:10px 24px; box-shadow:0 4px 20px rgba(234,179,8,0.3);">
             <span style="font-size:2.8rem; animation:pulse 1s infinite;">⭐</span>
             <div style="text-align:left;">
               <div style="font-size:1.15rem; font-weight:900; color:#fef08a;">+2 ESTRELAS DE SUPER LEITOR!</div>
-              <div style="font-size:0.88rem; color:#bae6fd;">Total de histórias lidas hoje: <b style="color:#fff;">${appState.books_read_today}</b></div>
+              <div style="font-size:0.88rem; color:var(--t-clarinho, #bae6fd);">Total de histórias lidas hoje: <b style="color:#fff;">${appState.books_read_today}</b></div>
             </div>
             <span style="font-size:2.8rem; animation:pulse 1s infinite;">⭐</span>
           </div>
 
           <!-- MORAL DA HISTÓRIA NARRADA -->
           ${book.moral ? `
-            <div style="background:#09192f; border:2px solid #38bdf8; border-radius:18px; padding:12px 20px; max-width:640px; box-shadow:0 4px 16px rgba(56,189,248,0.2);">
-              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; letter-spacing:0.5px; margin-bottom:4px;">💡 LIÇÃO DE HOJE DO Nobi:</div>
+            <div style="background:var(--t-poco, #09192f); border:2px solid var(--t-destaque, #38bdf8); border-radius:18px; padding:12px 20px; max-width:640px; box-shadow:0 4px 16px rgba(var(--t-brilho, 56,189,248),0.2);">
+              <div style="font-size:0.85rem; font-weight:900; color:var(--t-destaque, #38bdf8); letter-spacing:0.5px; margin-bottom:4px;">💡 LIÇÃO DE HOJE DO Nobi:</div>
               <div style="font-size:1.12rem; font-weight:800; color:#ffffff; line-height:1.4;">
                 ${escHud(book.moral)}
               </div>
@@ -3405,7 +3405,7 @@
 
           <!-- BOTÕES GIGANTES TÁTEIS ADAPTADOS PARA UMA CRIANÇA DE 4 ANOS -->
           <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-            <button type="button" class="big-btn" style="background:#0284c7; border:3px solid #38bdf8; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(2,132,199,0.4);" onclick="voltarTelaModal()">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:3px solid var(--t-destaque, #38bdf8); color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(var(--t-cor-rgb, 2,132,199),0.4);" onclick="voltarTelaModal()">
               <span style="font-size:1.6rem;">📚</span> Outras Histórias
             </button>
             <button type="button" class="big-btn" style="background:#15803d; border:3px solid #86efac; color:#fff; font-size:1.18rem; font-weight:900; padding:12px 24px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(21,128,61,0.4);" onclick="reiniciarSessaoLeituraHud(${bookIdx}); openBookPage(document.getElementById('modal-body'), ${bookIdx}, 0)">
@@ -3886,9 +3886,9 @@
         <div style="display:grid; grid-template-columns: 195px 1fr; gap:10px; height:100%; max-height:calc(100vh - 72px); box-sizing:border-box;">
           
           <!-- SIDEBAR LATERAL ESQUERDA: SELETOR DE MODOS E FERRAMENTAS -->
-          <div style="background:#09192f; border:1.5px solid #1e3a63; border-radius:14px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <div style="background:var(--t-poco, #09192f); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
             <div style="display:flex; flex-direction:column; gap:6px;">
-              <div style="font-size:0.92rem; font-weight:900; color:#38bdf8; text-transform:uppercase; text-align:center; padding-bottom:4px; border-bottom:1px solid #1e3a63;">
+              <div style="font-size:0.92rem; font-weight:900; color:var(--t-destaque, #38bdf8); text-transform:uppercase; text-align:center; padding-bottom:4px; border-bottom:1px solid var(--t-linha, #1e3a63);">
                 🖐️ Modo de Estudo
               </div>
               <button type="button" class="music-tab-btn active" id="tab-fc-free" style="padding:8px 6px; font-size:0.82rem; font-weight:800; text-align:left; border-radius:10px;" onclick="switchFingerCountingMode('free')">
@@ -3906,9 +3906,9 @@
             </div>
 
             <!-- DICA DO ROBÔ NA SIDEBAR -->
-            <div style="background:#030b18; border:1px solid #1e293b; border-radius:10px; padding:6px 8px; text-align:center;">
+            <div style="background:var(--t-breu, #030b18); border:1px solid var(--t-cartao2, #1e293b); border-radius:10px; padding:6px 8px; text-align:center;">
               <div style="font-size:1.4rem;">🤖</div>
-              <div style="font-size:0.75rem; color:#7dd3fc; font-weight:800; margin-top:2px;">Toque na canção ou nos dedinhos!</div>
+              <div style="font-size:0.75rem; color:var(--t-claro, #7dd3fc); font-weight:800; margin-top:2px;">Toque na canção ou nos dedinhos!</div>
             </div>
           </div>
 
@@ -3918,24 +3918,24 @@
             <!-- WRAPPER DO MODO LIVRE, QUIZ & CANÇÃO -->
             <div id="fc-free-wrapper" style="display:flex; flex-direction:column; gap:6px; flex:1; justify-content:space-between;">
               <!-- PAINEL CENTRAL DE DESTAQUE DO NÚMERO -->
-              <div style="background:#0b192e; border:2px solid #38bdf8; border-radius:14px; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div style="background:var(--t-poco, #0b192e); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                 <div style="display:flex; align-items:center; gap:12px;">
                   <div id="fc-big-num" style="font-size:2.8rem; font-weight:900; color:#facc15; text-shadow:0 0 15px rgba(250, 204, 21, 0.6); line-height:1; min-width:50px; text-align:center;">0</div>
                   <div>
                     <div id="fc-word-title" style="font-size:1.25rem; font-weight:900; color:#ffffff; letter-spacing:1px;">ZERO</div>
-                    <div id="fc-concrete-items" style="font-size:0.92rem; color:#38bdf8; font-weight:700; margin-top:2px;">Mãozinhas fechadas! Nenhum dedinho levantado.</div>
+                    <div id="fc-concrete-items" style="font-size:0.92rem; color:var(--t-destaque, #38bdf8); font-weight:700; margin-top:2px;">Mãozinhas fechadas! Nenhum dedinho levantado.</div>
                   </div>
                 </div>
                 <button type="button" class="big-btn" style="background:#059669; font-size:0.85rem; padding:6px 12px;" onclick="speakCurrentNumberHint()">🔊 Ouvir Nobi</button>
               </div>
 
               <!-- PRATELEIRA VISUAL CONCRETA: FRUTINHAS GIGANTES -->
-              <div id="fc-concrete-shelf" style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; min-height:36px; padding:4px 10px; background:#040e1e; border:1.5px dashed #38bdf8; border-radius:12px;">
-                <span style="color:#94a3b8; font-size:0.92rem; font-weight:700;">Toque em um número para ver as frutinhas!</span>
+              <div id="fc-concrete-shelf" style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; min-height:36px; padding:4px 10px; background:var(--t-breu, #040e1e); border:1.5px dashed var(--t-destaque, #38bdf8); border-radius:12px;">
+                <span style="color:var(--t-apoio, #94a3b8); font-size:0.92rem; font-weight:700;">Toque em um número para ver as frutinhas!</span>
               </div>
 
               <!-- CONTAINER DO DIAGRAMA DAS MÃOS CARTOON NITIDAS -->
-              <div style="background:#061224; border:2px solid #1e293b; border-radius:14px; padding:6px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; position:relative;" id="fc-hands-container">
+              <div style="background:var(--t-noite, #061224); border:2px solid var(--t-cartao2, #1e293b); border-radius:14px; padding:6px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; position:relative;" id="fc-hands-container">
                 <svg viewBox="0 0 620 205" style="width:100%; max-width:520px; height:140px;" id="fc-hands-svg">
                   <defs>
                     <filter id="hand-glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -3969,13 +3969,13 @@
             </div>
 
             <!-- WRAPPER DO MODO CÂMERA (2 COLUNAS PROPORCIONAIS) -->
-            <div id="fc-cam-box" style="display:none; grid-template-columns: 1.4fr 1fr; gap:12px; align-items:stretch; background:#020617; border:2.5px solid #38bdf8; border-radius:16px; padding:10px 14px; box-shadow:0 0 25px rgba(56,189,248,0.3); flex:1; overflow:hidden;">
+            <div id="fc-cam-box" style="display:none; grid-template-columns: 1.4fr 1fr; gap:12px; align-items:stretch; background:var(--t-breu, #020617); border:2.5px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:10px 14px; box-shadow:0 0 25px rgba(var(--t-brilho, 56,189,248),0.3); flex:1; overflow:hidden;">
               
               <!-- COLUNA ESQUERDA: CÂMERA GIGANTE E NÍTIDA PARA A CRIANÇA SE VER BEM -->
               <div style="display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; width:100%;">
-                <div style="font-size:0.92rem; font-weight:800; color:#38bdf8; display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
+                <div style="font-size:0.92rem; font-weight:800; color:var(--t-destaque, #38bdf8); display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
                   <span>📸 Câmera Espelho IA</span>
-                  <select id="fc-engine-selector" style="background:#0284c7; color:#fff; font-size:0.75rem; padding:3px 8px; border-radius:8px; font-weight:900; border:1px solid #38bdf8; cursor:pointer;" onchange="trocarMotorCameraManualmente(this.value)">
+                  <select id="fc-engine-selector" style="background:var(--t-cor, #0284c7); color:#fff; font-size:0.75rem; padding:3px 8px; border-radius:8px; font-weight:900; border:1px solid var(--t-destaque, #38bdf8); cursor:pointer;" onchange="trocarMotorCameraManualmente(this.value)">
                     <option value="mediapipe" selected>🌟 Google MediaPipe (Oficial & Padrão)</option>
                     <option value="human">🤖 Human IA Local</option>
                     <option value="canvas">⚡ Motor Geométrico</option>
@@ -3983,12 +3983,12 @@
                 </div>
 
                 <!-- FEED DE VÍDEO EXPANDIDO E ESPELHADO -->
-                <div id="fc-video-wrapper" style="position:relative; width:100%; max-width:440px; height:260px; max-height:280px; border-radius:14px; overflow:hidden; border:2.5px solid #00f0ff; background:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(0,240,255,0.3);">
+                <div id="fc-video-wrapper" style="position:relative; width:100%; max-width:440px; height:260px; max-height:280px; border-radius:14px; overflow:hidden; border:2.5px solid var(--t-neon, #00f0ff); background:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(var(--t-neon-rgb, 0,240,255),0.3);">
                   <video id="fc-video-feed" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1); background:#000;"></video>
                   <canvas id="fc-canvas-overlay" width="320" height="240" style="position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; pointer-events:none; transform:scaleX(-1);"></canvas>
-                  <div id="fc-cam-badge" style="position:absolute; bottom:6px; left:6px; right:6px; background:rgba(15,23,42,0.92); color:#facc15; padding:5px 10px; border-radius:10px; font-weight:900; font-size:0.82rem; border:1.5px solid #eab308; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(6px);">
+                  <div id="fc-cam-badge" style="position:absolute; bottom:6px; left:6px; right:6px; background:rgba(var(--t-poco-rgb, 15,23,42),0.92); color:#facc15; padding:5px 10px; border-radius:10px; font-weight:900; font-size:0.82rem; border:1.5px solid #eab308; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(6px);">
                     <span id="fc-cam-badge-text">🖐️ Levante os dedinhos na câmera!</span>
-                    <span id="fc-cam-stability-bar" style="font-size:0.72rem; color:#38bdf8; font-weight:700;"></span>
+                    <span id="fc-cam-stability-bar" style="font-size:0.72rem; color:var(--t-destaque, #38bdf8); font-weight:700;"></span>
                   </div>
                 </div>
 
@@ -3998,20 +3998,20 @@
               </div>
 
               <!-- COLUNA DIREITA: NÚMERO DETECTADO GIGANTE E RETORNO EDUCATIVO -->
-              <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px;">
+              <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px;">
                 <div style="display:flex; align-items:center; gap:12px;">
                   <div id="fc-cam-big-num" style="font-size:3.8rem; font-weight:900; color:#facc15; text-shadow:0 0 20px rgba(250, 204, 21, 0.7); line-height:1; min-width:60px; text-align:center;">0</div>
                   <div>
                     <div id="fc-cam-word-title" style="font-size:1.4rem; font-weight:900; color:#ffffff; letter-spacing:1px;">ZERO</div>
-                    <div id="fc-cam-concrete-items" style="font-size:0.88rem; color:#38bdf8; font-weight:700; margin-top:2px;">Mãozinhas fechadas! Levante os dedinhos na frente da câmera!</div>
+                    <div id="fc-cam-concrete-items" style="font-size:0.88rem; color:var(--t-destaque, #38bdf8); font-weight:700; margin-top:2px;">Mãozinhas fechadas! Levante os dedinhos na frente da câmera!</div>
                   </div>
                 </div>
 
-                <div id="fc-cam-concrete-shelf" style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; min-height:44px; padding:6px 10px; background:#040e1e; border:2px dashed #38bdf8; border-radius:12px;">
-                  <span style="color:#94a3b8; font-size:0.85rem; font-weight:700;">Mostre 1, 2, 3, 4 ou 5 dedinhos!</span>
+                <div id="fc-cam-concrete-shelf" style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; min-height:44px; padding:6px 10px; background:var(--t-breu, #040e1e); border:2px dashed var(--t-destaque, #38bdf8); border-radius:12px;">
+                  <span style="color:var(--t-apoio, #94a3b8); font-size:0.85rem; font-weight:700;">Mostre 1, 2, 3, 4 ou 5 dedinhos!</span>
                 </div>
 
-                <div style="background:#071224; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px; text-align:center;">
+                <div style="background:var(--t-noite, #071224); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px; text-align:center;">
                   <span style="font-size:0.82rem; color:#fef08a; font-weight:800;">✨ Segure a mãozinha firme para Nobi contar!</span>
                 </div>
 
@@ -4142,7 +4142,7 @@
         target.setAttribute('data-current-num', String(num));
         target.innerHTML = '';
         if (num === 0) {
-          target.innerHTML = `<span style="color:#94a3b8; font-size:${isCam ? '0.85rem' : '1.05rem'}; font-weight:700;">✊ Mãozinhas fechadas!</span>`;
+          target.innerHTML = `<span style="color:var(--t-apoio, #94a3b8); font-size:${isCam ? '0.85rem' : '1.05rem'}; font-weight:700;">✊ Mãozinhas fechadas!</span>`;
           return;
         }
         for (let i = 1; i <= num; i++) {
@@ -4971,7 +4971,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'big-btn';
-        b.style.cssText = 'background:#2563eb; font-size:1.8rem; font-weight:900; padding:12px 28px; min-width:80px;';
+        b.style.cssText = 'background:var(--t-cor, #2563eb); font-size:1.8rem; font-weight:900; padding:12px 28px; min-width:80px;';
         b.textContent = opt;
         b.onclick = () => checkQuizAnswer(opt);
         quizBox.appendChild(b);
@@ -5079,27 +5079,27 @@
 
       body.innerHTML = `
         <!-- BARRA SUPERIOR UNIFICADA DE IDIOMAS (DESIGN LIMPO STARK) -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; background:#071224; border:1.5px solid #1e3a63; border-radius:12px; padding:6px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; background:var(--t-noite, #071224); border:1.5px solid var(--t-linha, #1e3a63); border-radius:12px; padding:6px 10px;">
           <!-- SELETOR DE IDIOMA -->
           <div style="display:flex; gap:4px; align-items:center;">
-            <span style="font-size:0.75rem; font-weight:900; color:#94a3b8; margin-right:2px;">IDIOMA:</span>
-            <button type="button" class="big-btn" id="btn-lang-en" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${idiomaAtivo === 'en' ? '#0284c7' : '#0f172a'}; border:1.5px solid ${idiomaAtivo === 'en' ? '#38bdf8' : '#334155'};" onclick="trocarIdiomaEstudo('en')">
+            <span style="font-size:0.75rem; font-weight:900; color:var(--t-apoio, #94a3b8); margin-right:2px;">IDIOMA:</span>
+            <button type="button" class="big-btn" id="btn-lang-en" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${idiomaAtivo === 'en' ? 'var(--t-cor, #0284c7)' : 'var(--t-poco, #0f172a)'}; border:1.5px solid ${idiomaAtivo === 'en' ? 'var(--t-destaque, #38bdf8)' : 'var(--t-toque, #334155)'};" onclick="trocarIdiomaEstudo('en')">
               🇺🇸 EN (Inglês)
             </button>
-            <button type="button" class="big-btn" id="btn-lang-es" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${idiomaAtivo === 'es' ? '#0284c7' : '#0f172a'}; border:1.5px solid ${idiomaAtivo === 'es' ? '#38bdf8' : '#334155'};" onclick="trocarIdiomaEstudo('es')">
+            <button type="button" class="big-btn" id="btn-lang-es" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${idiomaAtivo === 'es' ? 'var(--t-cor, #0284c7)' : 'var(--t-poco, #0f172a)'}; border:1.5px solid ${idiomaAtivo === 'es' ? 'var(--t-destaque, #38bdf8)' : 'var(--t-toque, #334155)'};" onclick="trocarIdiomaEstudo('es')">
               🇪🇸 ES (Espanhol)
             </button>
           </div>
 
           <!-- SELETOR DE MODO -->
           <div style="display:flex; gap:4px; align-items:center;">
-            <button type="button" class="big-btn" id="btn-modo-cards" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'cards' ? '#10b981' : '#0f172a'}; border:1.5px solid ${modoIdiomaAtivo === 'cards' ? '#34d399' : '#334155'};" onclick="trocarModoIdioma('cards')">
+            <button type="button" class="big-btn" id="btn-modo-cards" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'cards' ? '#10b981' : 'var(--t-poco, #0f172a)'}; border:1.5px solid ${modoIdiomaAtivo === 'cards' ? '#34d399' : 'var(--t-toque, #334155)'};" onclick="trocarModoIdioma('cards')">
               🃏 Cards
             </button>
-            <button type="button" class="big-btn" id="btn-modo-quiz" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'quiz' ? '#f59e0b' : '#0f172a'}; border:1.5px solid ${modoIdiomaAtivo === 'quiz' ? '#fbbf24' : '#334155'};" onclick="trocarModoIdioma('quiz')">
+            <button type="button" class="big-btn" id="btn-modo-quiz" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'quiz' ? '#f59e0b' : 'var(--t-poco, #0f172a)'}; border:1.5px solid ${modoIdiomaAtivo === 'quiz' ? '#fbbf24' : 'var(--t-toque, #334155)'};" onclick="trocarModoIdioma('quiz')">
               🎯 Quiz (+5 🪙)
             </button>
-            <button type="button" class="big-btn" id="btn-modo-paises" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'paises' ? '#8b5cf6' : '#0f172a'}; border:1.5px solid ${modoIdiomaAtivo === 'paises' ? '#a78bfa' : '#334155'};" onclick="trocarModoIdioma('paises')">
+            <button type="button" class="big-btn" id="btn-modo-paises" style="padding:5px 12px; font-size:0.85rem; font-weight:900; border-radius:8px; background:${modoIdiomaAtivo === 'paises' ? '#8b5cf6' : 'var(--t-poco, #0f172a)'}; border:1.5px solid ${modoIdiomaAtivo === 'paises' ? '#a78bfa' : 'var(--t-toque, #334155)'};" onclick="trocarModoIdioma('paises')">
               🌍 Países
             </button>
           </div>
@@ -5107,17 +5107,17 @@
 
         <!-- PÍLULAS DE CATEGORIAS (LINHA ÚNICA COMPACTA COM ROLAGEM SUAVE) -->
         <div style="display:flex; gap:5px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; scrollbar-width:none;" id="lang-cat-pills">
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'animais' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'animais' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('animais')">🐶 Animais</button>
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'cores' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'cores' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('cores')">🎨 Cores</button>
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'numeros' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'numeros' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('numeros')">🖐️ Números</button>
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'comidas' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'comidas' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('comidas')">🍎 Comidas</button>
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'saudacoes' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'saudacoes' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('saudacoes')">👋 Saudações</button>
-          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'familia' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'familia' ? 'background:#0284c7; color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('familia')">👨‍👩‍👧 Família</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'animais' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'animais' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('animais')">🐶 Animais</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'cores' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'cores' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('cores')">🎨 Cores</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'numeros' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'numeros' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('numeros')">🖐️ Números</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'comidas' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'comidas' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('comidas')">🍎 Comidas</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'saudacoes' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'saudacoes' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('saudacoes')">👋 Saudações</button>
+          <button type="button" class="quick-pill ${categoriaIdiomaAtiva === 'familia' ? 'active' : ''}" style="padding:4px 10px; font-size:0.8rem; font-weight:800; border-radius:999px; ${categoriaIdiomaAtiva === 'familia' ? 'background:var(--t-cor, #0284c7); color:#fff;' : ''}" onclick="filtrarCategoriaIdioma('familia')">👨‍👩‍👧 Família</button>
         </div>
 
         <!-- ÁREA DE CONTEÚDO PRINCIPAL (CARDS OU QUIZ) -->
         <div id="lang-stage" style="flex:1; display:flex; flex-direction:column; overflow-y:auto;">
-          <div style="text-align:center; color:#64748b; padding:20px;">Carregando vocabulário mágico...</div>
+          <div style="text-align:center; color:var(--t-apagado, #64748b); padding:20px;">Carregando vocabulário mágico...</div>
         </div>
       `;
 
@@ -5129,12 +5129,12 @@
       const btnEn = document.getElementById('btn-lang-en');
       const btnEs = document.getElementById('btn-lang-es');
       if (btnEn) {
-        btnEn.style.background = idiomaAtivo === 'en' ? '#0284c7' : '#1e293b';
-        btnEn.style.borderColor = idiomaAtivo === 'en' ? '#38bdf8' : '#334155';
+        btnEn.style.background = idiomaAtivo === 'en' ? 'var(--t-cor, #0284c7)' : 'var(--t-cartao2, #1e293b)';
+        btnEn.style.borderColor = idiomaAtivo === 'en' ? 'var(--t-destaque, #38bdf8)' : 'var(--t-linha, #334155)';
       }
       if (btnEs) {
-        btnEs.style.background = idiomaAtivo === 'es' ? '#0284c7' : '#1e293b';
-        btnEs.style.borderColor = idiomaAtivo === 'es' ? '#38bdf8' : '#334155';
+        btnEs.style.background = idiomaAtivo === 'es' ? 'var(--t-cor, #0284c7)' : 'var(--t-cartao2, #1e293b)';
+        btnEs.style.borderColor = idiomaAtivo === 'es' ? 'var(--t-destaque, #38bdf8)' : 'var(--t-linha, #334155)';
       }
       renderizarEstagioIdioma();
     }
@@ -5145,16 +5145,16 @@
       const btnQuiz = document.getElementById('btn-modo-quiz');
       const btnPaises = document.getElementById('btn-modo-paises');
       if (btnCards) {
-        btnCards.style.background = modoIdiomaAtivo === 'cards' ? '#10b981' : '#1e293b';
-        btnCards.style.borderColor = modoIdiomaAtivo === 'cards' ? '#34d399' : '#334155';
+        btnCards.style.background = modoIdiomaAtivo === 'cards' ? '#10b981' : 'var(--t-cartao2, #1e293b)';
+        btnCards.style.borderColor = modoIdiomaAtivo === 'cards' ? '#34d399' : 'var(--t-linha, #334155)';
       }
       if (btnQuiz) {
-        btnQuiz.style.background = modoIdiomaAtivo === 'quiz' ? '#f59e0b' : '#1e293b';
-        btnQuiz.style.borderColor = modoIdiomaAtivo === 'quiz' ? '#fbbf24' : '#334155';
+        btnQuiz.style.background = modoIdiomaAtivo === 'quiz' ? '#f59e0b' : 'var(--t-cartao2, #1e293b)';
+        btnQuiz.style.borderColor = modoIdiomaAtivo === 'quiz' ? '#fbbf24' : 'var(--t-linha, #334155)';
       }
       if (btnPaises) {
-        btnPaises.style.background = modoIdiomaAtivo === 'paises' ? '#8b5cf6' : '#1e293b';
-        btnPaises.style.borderColor = modoIdiomaAtivo === 'paises' ? '#a78bfa' : '#334155';
+        btnPaises.style.background = modoIdiomaAtivo === 'paises' ? '#8b5cf6' : 'var(--t-cartao2, #1e293b)';
+        btnPaises.style.borderColor = modoIdiomaAtivo === 'paises' ? '#a78bfa' : 'var(--t-linha, #334155)';
       }
       const pillsContainer = document.getElementById('lang-cat-pills');
       if (pillsContainer) {
@@ -5172,7 +5172,7 @@
         pills.forEach((p, idx) => {
           if (catList[idx] === cat) {
             p.classList.add('active');
-            p.style.background = '#0284c7';
+            p.style.background = 'var(--t-cor, #0284c7)';
             p.style.color = '#fff';
           } else {
             p.classList.remove('active');
@@ -5189,29 +5189,29 @@
       if (!stage) return;
 
       if (modoIdiomaAtivo === 'paises') {
-        stage.innerHTML = '<div style="text-align:center; color:#38bdf8; padding:20px;">Carregando Passaporte Mundial dos Países...</div>';
+        stage.innerHTML = '<div style="text-align:center; color:var(--t-destaque, #38bdf8); padding:20px;">Carregando Passaporte Mundial dos Países...</div>';
         try {
           const res = await fetch('/api/public/paises');
           const data = await res.json();
           const paises = data.paises || [];
           stage.innerHTML = `
-            <div style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:12px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-weight:900; color:#38bdf8; font-size:1rem;">🌍 PASSAPORTE GLOBAL STARK: ${paises.length} PAÍSES DO MUNDO</span>
+            <div style="background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:12px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:900; color:var(--t-destaque, #38bdf8); font-size:1rem;">🌍 PASSAPORTE GLOBAL STARK: ${paises.length} PAÍSES DO MUNDO</span>
               <span style="font-size:0.85rem; color:#facc15; font-weight:800;">Toque em qualquer país para ouvir a saudação nativa!</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; padding:2px;">
               ${paises.map(p => `
-                <div class="lang-word-card" onclick="falarSaudacaoPais('${escapeJs(p.nome)}', '${escapeJs(p.saudacao_nativa)}', '${p.codigo_fala}', '${escapeJs(p.capital)}')" style="background:#071224; border:2px solid #38bdf8; border-radius:14px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; cursor:pointer; min-height:160px; box-sizing:border-box;">
+                <div class="lang-word-card" onclick="falarSaudacaoPais('${escapeJs(p.nome)}', '${escapeJs(p.saudacao_nativa)}', '${p.codigo_fala}', '${escapeJs(p.capital)}')" style="background:var(--t-noite, #071224); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; cursor:pointer; min-height:160px; box-sizing:border-box;">
                   <div>
                     <div style="font-size:2.8rem; line-height:1; margin-bottom:4px;">${p.bandeira}</div>
                     <div style="font-size:1.15rem; font-weight:900; color:#ffffff;">${p.nome}</div>
-                    <div style="font-size:0.8rem; color:#38bdf8; font-weight:700;">🏛️ Capital: ${p.capital}</div>
+                    <div style="font-size:0.8rem; color:var(--t-destaque, #38bdf8); font-weight:700;">🏛️ Capital: ${p.capital}</div>
                   </div>
-                  <div style="margin-top:6px; background:#040c1a; border-radius:8px; padding:4px 6px;">
+                  <div style="margin-top:6px; background:var(--t-breu, #040c1a); border-radius:8px; padding:4px 6px;">
                     <div style="font-size:0.75rem; color:#fde047; font-weight:800;">🗣️ "${p.saudacao_nativa}"</div>
-                    <div style="font-size:0.72rem; color:#94a3b8;">${p.idioma_oficial}</div>
+                    <div style="font-size:0.72rem; color:var(--t-apoio, #94a3b8);">${p.idioma_oficial}</div>
                   </div>
-                  <button type="button" class="big-btn" style="width:100%; margin-top:6px; padding:4px; font-size:0.75rem; background:#0284c7; border-radius:6px;" onclick="event.stopPropagation(); falarSaudacaoPais('${escapeJs(p.nome)}', '${escapeJs(p.saudacao_nativa)}', '${p.codigo_fala}', '${escapeJs(p.capital)}')">
+                  <button type="button" class="big-btn" style="width:100%; margin-top:6px; padding:4px; font-size:0.75rem; background:var(--t-cor, #0284c7); border-radius:6px;" onclick="event.stopPropagation(); falarSaudacaoPais('${escapeJs(p.nome)}', '${escapeJs(p.saudacao_nativa)}', '${p.codigo_fala}', '${escapeJs(p.capital)}')">
                     🔊 Dizer Olá!
                   </button>
                 </div>
@@ -5223,30 +5223,30 @@
           stage.innerHTML = '<div style="text-align:center; color:#ef4444; padding:20px;">Não foi possível carregar os países no momento.</div>';
         }
       } else if (modoIdiomaAtivo === 'cards') {
-        stage.innerHTML = '<div style="text-align:center; color:#38bdf8; padding:20px;">Buscando cartões mágicos...</div>';
+        stage.innerHTML = '<div style="text-align:center; color:var(--t-destaque, #38bdf8); padding:20px;">Buscando cartões mágicos...</div>';
         try {
           const res = await fetch(`/api/idiomas/palavras?idioma=${idiomaAtivo}&categoria=${categoriaIdiomaAtiva}`);
           const palavras = await res.json();
 
           if (!palavras || palavras.length === 0) {
-            stage.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:20px;">Nenhuma palavra encontrada nesta categoria.</div>';
+            stage.innerHTML = '<div style="text-align:center; color:var(--t-apoio, #94a3b8); padding:20px;">Nenhuma palavra encontrada nesta categoria.</div>';
             return;
           }
 
           stage.innerHTML = `
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; padding:6px 2px;">
               ${palavras.map(p => `
-                <div class="lang-word-card" onclick="falarPalavraIdioma('${escapeJs(p.palavra)}', '${p.idioma}', '${escapeJs(p.pt)}')" style="background:#071224; border:2px solid #1e3a8a; border-radius:14px; padding:12px 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; cursor:pointer; min-height:205px; box-sizing:border-box; transition:transform 0.15s, border-color 0.15s; box-shadow:0 4px 14px rgba(0,0,0,0.35);">
+                <div class="lang-word-card" onclick="falarPalavraIdioma('${escapeJs(p.palavra)}', '${p.idioma}', '${escapeJs(p.pt)}')" style="background:var(--t-noite, #071224); border:2px solid var(--t-borda, #1e3a8a); border-radius:14px; padding:12px 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; cursor:pointer; min-height:205px; box-sizing:border-box; transition:transform 0.15s, border-color 0.15s; box-shadow:0 4px 14px rgba(0,0,0,0.35);">
                   <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
                     <div style="font-size:2.8rem; line-height:1; margin-bottom:4px;">${p.icone}</div>
-                    <div style="${p.palavra.length > 10 ? 'font-size:1.15rem;' : 'font-size:1.35rem;'} font-weight:900; color:#38bdf8; letter-spacing:0.3px; line-height:1.15; word-break:break-word;">${p.palavra}</div>
+                    <div style="${p.palavra.length > 10 ? 'font-size:1.15rem;' : 'font-size:1.35rem;'} font-weight:900; color:var(--t-destaque, #38bdf8); letter-spacing:0.3px; line-height:1.15; word-break:break-word;">${p.palavra}</div>
                     <div style="font-size:0.85rem; color:#facc15; font-style:italic; margin-top:2px;">"${p.pronuncia_som}"</div>
                     <div style="font-size:0.95rem; color:#e2e8f0; font-weight:bold; margin-top:3px;">${p.pt}</div>
                   </div>
                   
                   <div style="width:100%; margin-top:8px;">
-                    ${p.gesto ? `<div style="font-size:0.78rem; color:#94a3b8; line-height:1.3; background:#0f172a; padding:5px 8px; border-radius:8px; margin-bottom:6px; text-align:center; word-break:break-word;">👉 ${p.gesto}</div>` : ''}
-                    <button type="button" class="big-btn" style="width:100%; padding:6px; font-size:0.85rem; font-weight:800; background:#0284c7; border:1px solid #38bdf8; border-radius:8px;" onclick="event.stopPropagation(); falarPalavraIdioma('${escapeJs(p.palavra)}', '${p.idioma}', '${escapeJs(p.pt)}')">
+                    ${p.gesto ? `<div style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); line-height:1.3; background:var(--t-poco, #0f172a); padding:5px 8px; border-radius:8px; margin-bottom:6px; text-align:center; word-break:break-word;">👉 ${p.gesto}</div>` : ''}
+                    <button type="button" class="big-btn" style="width:100%; padding:6px; font-size:0.85rem; font-weight:800; background:var(--t-cor, #0284c7); border:1px solid var(--t-destaque, #38bdf8); border-radius:8px;" onclick="event.stopPropagation(); falarPalavraIdioma('${escapeJs(p.palavra)}', '${p.idioma}', '${escapeJs(p.pt)}')">
                       🔊 Ouvir
                     </button>
                   </div>
@@ -5276,12 +5276,12 @@
         speak(quizAtual.frase_jarvis);
 
         stage.innerHTML = `
-          <div style="background:#071224; border:3px solid #f59e0b; border-radius:18px; padding:16px; margin-bottom:14px; text-align:center;">
-            <div style="font-size:1.1rem; color:#94a3b8; font-weight:bold;">MISSÃO DE IDIOMAS DO Nobi</div>
+          <div style="background:var(--t-noite, #071224); border:3px solid #f59e0b; border-radius:18px; padding:16px; margin-bottom:14px; text-align:center;">
+            <div style="font-size:1.1rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">MISSÃO DE IDIOMAS DO Nobi</div>
             <div style="font-size:1.7rem; font-weight:900; color:#ffffff; margin:8px 0;">
               ${quizAtual.frase_jarvis}
             </div>
-            <button type="button" class="big-btn" style="background:#0284c7; padding:6px 14px; font-size:0.9rem;" onclick="speak('${escapeJs(quizAtual.frase_jarvis)}')">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:6px 14px; font-size:0.9rem;" onclick="speak('${escapeJs(quizAtual.frase_jarvis)}')">
               🔊 Repetir Pergunta
             </button>
           </div>
@@ -5289,10 +5289,10 @@
           <!-- OPÇÕES DE ESCOLHA -->
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:14px;" id="quiz-options-grid">
             ${quizAtual.opcoes.map(op => `
-              <div class="toy-card quiz-card-option" style="border-color:#38bdf8; background:#071733; padding:16px; min-height:120px; display:flex; flex-direction:column; justify-content:center; align-items:center;" onclick="responderQuizIdioma('${op.id}')">
+              <div class="toy-card quiz-card-option" style="border-color:var(--t-destaque, #38bdf8); background:var(--t-poco, #071733); padding:16px; min-height:120px; display:flex; flex-direction:column; justify-content:center; align-items:center;" onclick="responderQuizIdioma('${op.id}')">
                 <div style="font-size:3.2rem; margin-bottom:6px;">${op.icone}</div>
                 <div style="font-size:1.4rem; font-weight:900; color:#ffffff;">${op.palavra}</div>
-                <div style="font-size:0.9rem; color:#94a3b8; margin-top:2px;">(${op.pt})</div>
+                <div style="font-size:0.9rem; color:var(--t-apoio, #94a3b8); margin-top:2px;">(${op.pt})</div>
               </div>
             `).join('')}
           </div>
@@ -5395,26 +5395,26 @@
       pushModalScreen('🖐️ TREINO DE MOUSE, TECLADO & SCROLL', (body) => {
         body.innerHTML = `
           <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; justify-content:center;">
-            <button type="button" class="big-btn" style="background:#0284c7; padding:8px 16px; font-size:0.95rem; font-weight:900;" id="tab-mouse">🖱️ Treino do Mouse</button>
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:8px 16px; font-size:0.95rem; font-weight:900;" id="tab-mouse">🖱️ Treino do Mouse</button>
             <button type="button" class="big-btn" style="background:#7c3aed; color:#fff; padding:8px 16px; font-size:0.95rem; font-weight:900;" id="tab-kb">⌨️ Dedinhos no Teclado</button>
             <button type="button" class="big-btn" style="background:#059669; color:#fff; padding:8px 16px; font-size:0.95rem; font-weight:900;" id="tab-wheel">📜 Rodinha do Mouse (Scroll)</button>
           </div>
           <div id="tech-stage" style="flex:1; display:flex; flex-direction:column;"></div>
         `;
         document.getElementById('tab-mouse').onclick = () => {
-          document.getElementById('tab-mouse').style.border = '2px solid #00f0ff';
+          document.getElementById('tab-mouse').style.border = '2px solid var(--t-neon, #00f0ff)';
           document.getElementById('tab-kb').style.border = 'none';
           document.getElementById('tab-wheel').style.border = 'none';
           renderMouseStage();
         };
         document.getElementById('tab-kb').onclick = () => {
-          document.getElementById('tab-kb').style.border = '2px solid #00f0ff';
+          document.getElementById('tab-kb').style.border = '2px solid var(--t-neon, #00f0ff)';
           document.getElementById('tab-mouse').style.border = 'none';
           document.getElementById('tab-wheel').style.border = 'none';
           renderFingerTypingStage();
         };
         document.getElementById('tab-wheel').onclick = () => {
-          document.getElementById('tab-wheel').style.border = '2px solid #00f0ff';
+          document.getElementById('tab-wheel').style.border = '2px solid var(--t-neon, #00f0ff)';
           document.getElementById('tab-mouse').style.border = 'none';
           document.getElementById('tab-kb').style.border = 'none';
           renderMouseWheelStage();
@@ -5429,7 +5429,7 @@
 
       stage.innerHTML = `
         <!-- DIAGRAMA VISUAL DAS DUAS MÃOS COM DEDOS COLORIDOS -->
-        <div style="background:#0b192c; border:2px solid #38bdf8; border-radius:14px; padding:8px 12px; margin-bottom:8px; text-align:center;">
+        <div style="background:var(--t-poco, #0b192c); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:8px 12px; margin-bottom:8px; text-align:center;">
           <div id="finger-instruction" style="font-size:1.25rem; font-weight:900; color:#facc15; margin-bottom:6px;">
             Aperte a tecla indicada pelo dedinho brilhante!
           </div>
@@ -5499,7 +5499,7 @@
 
         const inst = document.getElementById('finger-instruction');
         if (inst) {
-          inst.innerHTML = `Use o <span style="color:#00f0ff; text-decoration:underline;">${f.label}</span> na tecla <strong>"${targetChar}"</strong>!`;
+          inst.innerHTML = `Use o <span style="color:var(--t-neon, #00f0ff); text-decoration:underline;">${f.label}</span> na tecla <strong>"${targetChar}"</strong>!`;
         }
         speak(`Use o ${f.label} para a tecla ${targetChar}!`);
       }
@@ -5554,10 +5554,10 @@
       let hits = 0;
 
       stage.innerHTML = `
-        <div id="mouse-instruction" style="text-align:center; font-size:1.25rem; font-weight:900; color:#38bdf8; margin-bottom:8px;">
+        <div id="mouse-instruction" style="text-align:center; font-size:1.25rem; font-weight:900; color:var(--t-destaque, #38bdf8); margin-bottom:8px;">
           Fase 1: Mova a setinha do mouse até encostar na estrelinha mágica!
         </div>
-        <div id="mouse-arena" style="flex:1; min-height:260px; background:#040c18; border:3px solid #0284c7; border-radius:18px; position:relative; overflow:hidden; touch-action:none; box-shadow:inset 0 0 30px rgba(0,240,255,0.15);"></div>
+        <div id="mouse-arena" style="flex:1; min-height:260px; background:var(--t-breu, #040c18); border:3px solid var(--t-cor, #0284c7); border-radius:18px; position:relative; overflow:hidden; touch-action:none; box-shadow:inset 0 0 30px rgba(var(--t-neon-rgb, 0,240,255),0.15);"></div>
       `;
       speak('Fase um do mouse: passe a setinha por cima da estrelinha mágica para pegar!');
 
@@ -5613,8 +5613,8 @@
           // FASE 3: ARRASTAR FRUTINHA ATÉ A BOQUINHA DO Nobi (COM POINTER EVENTS)
           const targetArea = document.createElement('div');
           targetArea.id = 'mouse-jarvis-mouth';
-          targetArea.style.cssText = `position:absolute; right:35px; top:50%; transform:translateY(-50%); width:130px; height:130px; border-radius:50%; background:#0c223f; border:4px dashed #00f0ff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:900; box-shadow:0 0 25px rgba(0,240,255,0.3);`;
-          targetArea.innerHTML = `<span style="font-size:3.5rem;">🤖</span><span style="font-size:0.85rem; color:#38bdf8;">SOLTE AQUI!</span>`;
+          targetArea.style.cssText = `position:absolute; right:35px; top:50%; transform:translateY(-50%); width:130px; height:130px; border-radius:50%; background:var(--t-cartao, #0c223f); border:4px dashed var(--t-neon, #00f0ff); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:900; box-shadow:0 0 25px rgba(var(--t-neon-rgb, 0,240,255),0.3);`;
+          targetArea.innerHTML = `<span style="font-size:3.5rem;">🤖</span><span style="font-size:0.85rem; color:var(--t-destaque, #38bdf8);">SOLTE AQUI!</span>`;
 
           const draggableApple = document.createElement('div');
           draggableApple.id = 'mouse-drag-apple';
@@ -5657,9 +5657,9 @@
               targetArea.style.background = '#064e3b';
               targetArea.innerHTML = `<span style="font-size:3.5rem;">😋</span><span style="font-size:0.85rem; color:#34d399;">DELÍCIA!</span>`;
             } else {
-              targetArea.style.borderColor = '#00f0ff';
-              targetArea.style.background = '#0c223f';
-              targetArea.innerHTML = `<span style="font-size:3.5rem;">🤖</span><span style="font-size:0.85rem; color:#38bdf8;">SOLTE AQUI!</span>`;
+              targetArea.style.borderColor = 'var(--t-neon, #00f0ff)';
+              targetArea.style.background = 'var(--t-cartao, #0c223f)';
+              targetArea.innerHTML = `<span style="font-size:3.5rem;">🤖</span><span style="font-size:0.85rem; color:var(--t-destaque, #38bdf8);">SOLTE AQUI!</span>`;
             }
           };
 
@@ -5732,42 +5732,42 @@
       let wheelProgress = 0; // 0 a 100
 
       stage.innerHTML = `
-        <div style="background:#09192f; border:2px solid #38bdf8; border-radius:14px; padding:10px 14px; margin-bottom:10px; text-align:center;">
+        <div style="background:var(--t-poco, #09192f); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:10px 14px; margin-bottom:10px; text-align:center;">
           <div id="wheel-instruction" style="font-size:1.2rem; font-weight:900; color:#fde047; margin-bottom:4px;">
             Fase 1: Gire a rodinha do mouse para CIMA para o foguete subir até a estrela!
           </div>
-          <div style="font-size:0.82rem; color:#94a3b8;">
+          <div style="font-size:0.82rem; color:var(--t-apoio, #94a3b8);">
             (Passe o mouse por cima do quadro abaixo e role a rodinha ou use dois dedos no touchpad)
           </div>
         </div>
 
-        <div id="wheel-arena" style="flex:1; min-height:280px; background:radial-gradient(circle at 50% 50%, #0c2144 0%, #030a17 100%); border:3px solid #38bdf8; border-radius:18px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:16px; box-sizing:border-box; user-select:none; cursor:ns-resize; touch-action:none;">
+        <div id="wheel-arena" style="flex:1; min-height:280px; background:radial-gradient(circle at 50% 50%, var(--t-cartao, #0c2144) 0%, var(--t-breu, #030a17) 100%); border:3px solid var(--t-destaque, #38bdf8); border-radius:18px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:16px; box-sizing:border-box; user-select:none; cursor:ns-resize; touch-action:none;">
           
           <!-- TOPO DA ARENA (ALVO DA FASE 1: ESTRELA) -->
-          <div id="wheel-target-top" style="display:flex; align-items:center; gap:8px; background:rgba(15,23,42,0.85); border:2px solid #facc15; border-radius:999px; padding:6px 18px;">
+          <div id="wheel-target-top" style="display:flex; align-items:center; gap:8px; background:rgba(var(--t-poco-rgb, 15,23,42),0.85); border:2px solid #facc15; border-radius:999px; padding:6px 18px;">
             <span style="font-size:2.2rem; filter:drop-shadow(0 0 12px #fde047);">⭐</span>
             <span style="font-size:1.05rem; font-weight:900; color:#fde047;">ESTRELA CÓSMICA</span>
           </div>
 
           <!-- PISTA VERTICAL DO OBJETO -->
-          <div style="width:100%; max-width:320px; height:130px; position:relative; border-left:3px dashed rgba(56,189,248,0.4); border-right:3px dashed rgba(56,189,248,0.4); margin:auto;">
-            <div id="wheel-vehicle" style="position:absolute; left:50%; transform:translateX(-50%); bottom:0%; font-size:3.5rem; filter:drop-shadow(0 0 15px #38bdf8); transition:bottom 0.15s ease-out; text-align:center;">
+          <div style="width:100%; max-width:320px; height:130px; position:relative; border-left:3px dashed rgba(var(--t-brilho, 56,189,248),0.4); border-right:3px dashed rgba(var(--t-brilho, 56,189,248),0.4); margin:auto;">
+            <div id="wheel-vehicle" style="position:absolute; left:50%; transform:translateX(-50%); bottom:0%; font-size:3.5rem; filter:drop-shadow(0 0 15px var(--t-destaque, #38bdf8)); transition:bottom 0.15s ease-out; text-align:center;">
               🚀
             </div>
           </div>
 
           <!-- BARRA DE PROGRESSO DO SCROLL -->
-          <div style="width:100%; max-width:360px; background:#0f172a; border:2px solid #334155; border-radius:999px; height:22px; overflow:hidden; position:relative; margin-top:6px;">
-            <div id="wheel-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, #0284c7 0%, #38bdf8 100%); border-radius:999px; transition:width 0.15s ease-out;"></div>
+          <div style="width:100%; max-width:360px; background:var(--t-poco, #0f172a); border:2px solid var(--t-linha, #334155); border-radius:999px; height:22px; overflow:hidden; position:relative; margin-top:6px;">
+            <div id="wheel-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--t-cor, #0284c7) 0%, var(--t-destaque, #38bdf8) 100%); border-radius:999px; transition:width 0.15s ease-out;"></div>
             <span id="wheel-progress-lbl" style="position:absolute; top:0; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:900; color:#ffffff;">0%</span>
           </div>
 
           <!-- BASE DA ARENA E CONTROLES TÁTEIS MOBILE -->
           <div style="display:flex; gap:10px; width:100%; max-width:360px; margin-top:8px;">
-            <button type="button" class="big-btn" id="btn-wheel-up" style="flex:1; background:#0284c7; padding:10px 8px; font-size:0.95rem;">⬆️ SUBIR FOGUETE</button>
-            <button type="button" class="big-btn" id="btn-wheel-down" style="flex:1; background:#0891b2; padding:10px 8px; font-size:0.95rem;">⬇️ MERGULHAR</button>
+            <button type="button" class="big-btn" id="btn-wheel-up" style="flex:1; background:var(--t-cor, #0284c7); padding:10px 8px; font-size:0.95rem;">⬆️ SUBIR FOGUETE</button>
+            <button type="button" class="big-btn" id="btn-wheel-down" style="flex:1; background:var(--t-cor2, #0891b2); padding:10px 8px; font-size:0.95rem;">⬇️ MERGULHAR</button>
           </div>
-          <div id="wheel-base-lbl" style="font-size:0.92rem; font-weight:800; color:#94a3b8; margin-top:6px;">
+          <div id="wheel-base-lbl" style="font-size:0.92rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-top:6px;">
             🌍 Base Espacial da Terra
           </div>
         </div>
@@ -5825,7 +5825,7 @@
               bar.style.width = '100%';
               lbl.textContent = '100%';
               inst.innerHTML = 'Fase 2: Agora gire a rodinha do mouse para BAIXO para o mergulhador descer até o baú!';
-              inst.style.color = '#38bdf8';
+              inst.style.color = 'var(--t-destaque, #38bdf8)';
               speak('Agora gire a rodinha para baixo para mergulhar até o baú do tesouro!');
             }, 1800);
           }
@@ -6257,23 +6257,23 @@
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; color:#fff; font-size:0.92rem; padding:6px 14px;" id="btn-toggle-beat">🥁 Batida Animada</button>
+              <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; font-size:0.92rem; padding:6px 14px;" id="btn-toggle-beat">🥁 Batida Animada</button>
               <button type="button" class="big-btn" style="background:#881337; border:1.5px solid #f43f5e; color:#fecdd3; font-size:0.92rem; padding:6px 14px;" id="btn-rec-start">🔴 Gravar</button>
               <button type="button" class="big-btn" style="background:#064e3b; border:1.5px solid #10b981; color:#a7f3d0; font-size:0.92rem; padding:6px 14px;" id="btn-rec-play">▶ Tocar Gravado</button>
-              <button type="button" class="big-btn" style="background:#1e293b; border:1.5px solid #475569; color:#94a3b8; font-size:0.92rem; padding:6px 12px;" id="btn-rec-clear">🗑️ Limpar</button>
+              <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); color:var(--t-apoio, #94a3b8); font-size:0.92rem; padding:6px 12px;" id="btn-rec-clear">🗑️ Limpar</button>
             </div>
           </div>
 
           <!-- SELEÇÃO RÁPIDA DE CANÇÕES INFANTIS (ALTO CONTRASTE SUAVE & SEM FUNDO BRANCO) -->
-          <div style="background:#071224; border:2px solid #1e293b; border-radius:12px; padding:8px 12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="background:var(--t-noite, #071224); border:2px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:8px 12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-weight:900; color:#38bdf8; font-size:0.95rem;">Canções:</span>
-              <button type="button" class="song-pill-btn active" id="song-estrela" style="background:linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); color:#ffffff !important; border:2px solid #facc15; box-shadow:0 0 16px rgba(56,189,248,0.7); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:900; cursor:pointer;">⭐ Estrelinha</button>
-              <button type="button" class="song-pill-btn" id="song-aranha" style="background:#0f1f38; color:#ffffff !important; border:2px solid #334155; border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🕷️ Dona Aranha</button>
-              <button type="button" class="song-pill-btn" id="song-balao" style="background:#0f1f38; color:#ffffff !important; border:2px solid #334155; border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎈 Cai Cai Balão</button>
-              <button type="button" class="song-pill-btn" id="song-parabens" style="background:#0f1f38; color:#ffffff !important; border:2px solid #334155; border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎂 Parabéns</button>
-              <button type="button" class="song-pill-btn" id="song-soldado" style="background:#0f1f38; color:#ffffff !important; border:2px solid #334155; border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🪖 Soldado</button>
-              <button type="button" class="song-pill-btn" id="song-ciranda" style="background:#0f1f38; color:#ffffff !important; border:2px solid #334155; border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎡 Ciranda</button>
+              <span style="font-weight:900; color:var(--t-destaque, #38bdf8); font-size:0.95rem;">Canções:</span>
+              <button type="button" class="song-pill-btn active" id="song-estrela" style="background:linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-destaque, #06b6d4) 100%); color:#ffffff !important; border:2px solid #facc15; box-shadow:0 0 16px rgba(var(--t-brilho, 56,189,248),0.7); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:900; cursor:pointer;">⭐ Estrelinha</button>
+              <button type="button" class="song-pill-btn" id="song-aranha" style="background:var(--t-cartao, #0f1f38); color:#ffffff !important; border:2px solid var(--t-linha, #334155); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🕷️ Dona Aranha</button>
+              <button type="button" class="song-pill-btn" id="song-balao" style="background:var(--t-cartao, #0f1f38); color:#ffffff !important; border:2px solid var(--t-linha, #334155); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎈 Cai Cai Balão</button>
+              <button type="button" class="song-pill-btn" id="song-parabens" style="background:var(--t-cartao, #0f1f38); color:#ffffff !important; border:2px solid var(--t-linha, #334155); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎂 Parabéns</button>
+              <button type="button" class="song-pill-btn" id="song-soldado" style="background:var(--t-cartao, #0f1f38); color:#ffffff !important; border:2px solid var(--t-linha, #334155); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🪖 Soldado</button>
+              <button type="button" class="song-pill-btn" id="song-ciranda" style="background:var(--t-cartao, #0f1f38); color:#ffffff !important; border:2px solid var(--t-linha, #334155); border-radius:999px; padding:6px 14px; font-size:0.95rem; font-weight:800; cursor:pointer;">🎡 Ciranda</button>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="big-btn" style="background:linear-gradient(135deg, #059669, #047857); border:1.5px solid #34d399; color:#ffffff; font-size:0.95rem; padding:7px 16px; font-weight:800;" id="btn-song-listen">▶️ Tocar com Instrumento</button>
@@ -6282,7 +6282,7 @@
           </div>
 
           <!-- CÉU MUSICAL COMPACTO E DESPOLUÍDO -->
-          <div id="music-sky" style="min-height:95px; max-height:115px; background:radial-gradient(ellipse at center, #091a38 0%, #030712 100%); border:2px solid var(--cyan); border-radius:14px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 14px; box-shadow:inset 0 0 25px rgba(0,240,255,0.2);">
+          <div id="music-sky" style="min-height:95px; max-height:115px; background:radial-gradient(ellipse at center, var(--t-poco, #091a38) 0%, var(--t-breu, #030712) 100%); border:2px solid var(--cyan); border-radius:14px; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 14px; box-shadow:inset 0 0 25px rgba(var(--t-neon-rgb, 0,240,255),0.2);">
             <div id="music-prompt" style="font-size:1.4rem; font-weight:900; color:#fde047; text-align:center; text-shadow:0 0 15px rgba(250,204,21,0.6); z-index:2;">
               Toque nas teclas ou tambores abaixo para fazer música!
             </div>
@@ -6353,8 +6353,8 @@
               btn.style.cssText = `background:${col}; font-size:1.2rem; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:2px solid #fff; border-radius:14px; min-height:130px;`;
               btn.innerHTML = `<span style="font-size:2rem;">${icon}</span><span>${name}</span><span style="font-size:0.8rem; opacity:0.9;">${label}</span>`;
             } else {
-              btn.style.cssText = `background:linear-gradient(180deg, #0f172a, ${col}); border:2px solid #38bdf8; font-size:1.3rem; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:0 0 15px ${col}88; border-radius:14px; min-height:130px;`;
-              btn.innerHTML = `<span>⚡ ${name}</span><span style="font-size:0.85rem; color:#a5f3fc;">LASER</span>`;
+              btn.style.cssText = `background:linear-gradient(180deg, var(--t-poco, #0f172a), ${col}); border:2px solid var(--t-destaque, #38bdf8); font-size:1.3rem; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-shadow:0 0 15px ${col}88; border-radius:14px; min-height:130px;`;
+              btn.innerHTML = `<span>⚡ ${name}</span><span style="font-size:0.85rem; color:var(--t-clarinho, #a5f3fc);">LASER</span>`;
             }
 
             btn.onclick = () => onScaleKeyTouch(name, freq, col, icon, label, animalKey);
@@ -6430,13 +6430,13 @@
             const isMatch = (k === key || (k === 'estrela' && key === 'estrelinha'));
             b.classList.toggle('active', isMatch);
             if (isMatch) {
-              b.style.background = 'linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)';
+              b.style.background = 'linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-destaque, #06b6d4) 100%)';
               b.style.borderColor = '#facc15';
               b.style.color = '#ffffff';
-              b.style.boxShadow = '0 0 16px rgba(56, 189, 248, 0.7)';
+              b.style.boxShadow = '0 0 16px rgba(var(--t-brilho, 56, 189, 248), 0.7)';
             } else {
-              b.style.background = '#0f1f38';
-              b.style.borderColor = '#334155';
+              b.style.background = 'var(--t-cartao, #0f1f38)';
+              b.style.borderColor = 'var(--t-linha, #334155)';
               b.style.color = '#ffffff';
               b.style.boxShadow = 'none';
             }
@@ -6444,7 +6444,7 @@
         });
 
         const instName = currentInstrument === 'bichinhos' ? 'Bichinhos Cantores' : currentInstrument === 'bateria' ? 'Bateria' : currentInstrument === 'laser' ? 'Laser' : 'Piano';
-        updateSkyPrompt(`Canção Escolhida: ⭐ ${song.title} (${instName})`, '#38bdf8');
+        updateSkyPrompt(`Canção Escolhida: ⭐ ${song.title} (${instName})`, 'var(--t-destaque, #38bdf8)');
         speak(`Vamos brincar com ${song.title} no ${instName}!`);
       }
 
@@ -6461,7 +6461,7 @@
         const song = MELODIES[selectedSongKey];
         const instLabel = currentInstrument === 'bichinhos' ? 'Bichinhos Cantores' : currentInstrument === 'bateria' ? 'Bateria' : currentInstrument === 'laser' ? 'Laser Espacial' : 'Piano Mágico';
         playSfxClick();
-        updateSkyPrompt(`🎶 Tocando: ${song.title} (${instLabel})...`, '#38bdf8');
+        updateSkyPrompt(`🎶 Tocando: ${song.title} (${instLabel})...`, 'var(--t-destaque, #38bdf8)');
 
         song.notes.forEach(([name, freq, col], i) => {
           safeSoundTimeout(() => {
@@ -6508,7 +6508,7 @@
         updateTabButtons();
         renderInstrumentUI();
         playTone(523, 120);
-        updateSkyPrompt('🎹 Piano Mágico ativado! Toque nas teclas coloridas!', '#38bdf8');
+        updateSkyPrompt('🎹 Piano Mágico ativado! Toque nas teclas coloridas!', 'var(--t-destaque, #38bdf8)');
       };
       document.getElementById('tab-bateria').onclick = () => {
         currentInstrument = 'bateria';
@@ -6544,7 +6544,7 @@
           btnBeat.textContent = '⏹ Parar Batida';
           btnBeat.style.background = '#e11d48';
           speak('Batida animada ligada! Acompanhe o ritmo!');
-          updateSkyPrompt('🥁 Batida Animada Tocando! Acompanhe o ritmo!', '#38bdf8');
+          updateSkyPrompt('🥁 Batida Animada Tocando! Acompanhe o ritmo!', 'var(--t-destaque, #38bdf8)');
 
           musicBeatInterval = setInterval(() => {
             if (musicBeatStep === 0) {
@@ -7269,15 +7269,15 @@
         <div class="plate-game-split">
           
           <!-- COLUNA ESQUERDA: O PRATO E AVALIAÇÃO (COMPACTO E ZERO SCROLL) -->
-          <div style="background:linear-gradient(145deg, #0b1528 0%, #050b14 100%); border:2px solid #38bdf8; border-radius:20px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; box-sizing:border-box;">
+          <div style="background:linear-gradient(145deg, var(--t-poco, #0b1528) 0%, var(--t-breu, #050b14) 100%); border:2px solid var(--t-destaque, #38bdf8); border-radius:20px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; box-sizing:border-box;">
             
             <!-- TOPO: STATUS E LIMPAR -->
             <div style="display:flex; align-items:center; justify-content:space-between;">
               <div style="font-size:1.05rem; font-weight:900; color:#fde047; display:flex; align-items:center; gap:6px;">
                 <span>🍽️ Prato da criança</span>
-                <span style="background:${totalGrupos === 4 ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.8rem; padding:2px 8px; border-radius:999px;">${totalGrupos}/4</span>
+                <span style="background:${totalGrupos === 4 ? '#10b981' : 'var(--t-cor, #0284c7)'}; color:#fff; font-size:0.8rem; padding:2px 8px; border-radius:999px;">${totalGrupos}/4</span>
               </div>
-              <button type="button" class="big-btn" style="background:#475569; padding:4px 10px; font-size:0.8rem;" onclick="limparPratoGame()">🗑️ Limpar</button>
+              <button type="button" class="big-btn" style="background:var(--t-borda, #475569); padding:4px 10px; font-size:0.8rem;" onclick="limparPratoGame()">🗑️ Limpar</button>
             </div>
 
             <!-- O PRATO REDONDO COM OS 4 QUADRANTES COLORIDOS -->
@@ -7316,7 +7316,7 @@
             </div>
 
             <!-- FALA RESUMIDA DO Nobi -->
-            <div id="prato-jarvis-fala" style="background:#040c18; border:1.5px solid #38bdf8; border-radius:12px; padding:6px 10px; text-align:center; font-size:0.86rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center; line-height:1.2;">
+            <div id="prato-jarvis-fala" style="background:var(--t-breu, #040c18); border:1.5px solid var(--t-destaque, #38bdf8); border-radius:12px; padding:6px 10px; text-align:center; font-size:0.86rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center; line-height:1.2;">
               ${ultimoAlimentoFalado ? `<span style="font-size:1.3rem; margin-right:6px;">${ultimoAlimentoFalado.emoji}</span> <span>${ultimoAlimentoFalado.fala}</span>` : 'Toque nos alimentos ao lado para abastecer o prato!'}
             </div>
 
@@ -7327,7 +7327,7 @@
           </div>
 
           <!-- COLUNA DIREITA: O BUFFET TÁTIL DE ALIMENTOS (ABAS + GRADE 2X2) -->
-          <div style="background:linear-gradient(145deg, #09172e 0%, #040d1a 100%); border:2px solid #1e293b; border-radius:20px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-sizing:border-box;">
+          <div style="background:linear-gradient(145deg, var(--t-poco, #09172e) 0%, var(--t-breu, #040d1a) 100%); border:2px solid var(--t-cartao2, #1e293b); border-radius:20px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-sizing:border-box;">
             
             <!-- 4 ABAS DE CATEGORIA SUPER TÁTEIS -->
             <div style="display:flex; gap:6px; width:100%;">
@@ -7353,14 +7353,14 @@
             </div>
 
             <!-- RODAPÉ TÁTIL: NAVEGAÇÃO DE CATEGORIAS -->
-            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:4px; border-top:1px solid #1e293b;">
-              <button type="button" class="big-btn" style="background:#334155; padding:6px 14px; font-size:0.88rem;" onclick="navegarAbaAlimento(-1)">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:4px; border-top:1px solid var(--t-cartao2, #1e293b);">
+              <button type="button" class="big-btn" style="background:var(--t-toque, #334155); padding:6px 14px; font-size:0.88rem;" onclick="navegarAbaAlimento(-1)">
                 ◀ Anterior
               </button>
-              <span style="font-size:0.85rem; font-weight:800; color:#7dd3fc;">
+              <span style="font-size:0.85rem; font-weight:800; color:var(--t-claro, #7dd3fc);">
                 Grupo: ${abasInfo.find(a => a.id === abaAlimentoAtiva).icone} ${abasInfo.find(a => a.id === abaAlimentoAtiva).label}
               </span>
-              <button type="button" class="big-btn" style="background:#334155; padding:6px 14px; font-size:0.88rem;" onclick="navegarAbaAlimento(1)">
+              <button type="button" class="big-btn" style="background:var(--t-toque, #334155); padding:6px 14px; font-size:0.88rem;" onclick="navegarAbaAlimento(1)">
                 Próximo ▶
               </button>
             </div>
@@ -7443,7 +7443,7 @@
       } else {
         playTone(523, 150);
         if (falaBox) {
-          falaBox.innerHTML = `💡 <span style="color:#7dd3fc; font-weight:900;">BOM COMEÇO!</span> Tente misturar verde com amarelo e vermelho para ficar super forte! (+5 Moedas 🪙)`;
+          falaBox.innerHTML = `💡 <span style="color:var(--t-claro, #7dd3fc); font-weight:900;">BOM COMEÇO!</span> Tente misturar verde com amarelo e vermelho para ficar super forte! (+5 Moedas 🪙)`;
         }
         speak(`Bom começo, ${childName}! Para ter superpoderes completos, lembre-se de misturar cores diferentes: verde dos legumes, azul das proteínas e amarelo dos carboidratos!`);
       }
@@ -7471,11 +7471,11 @@
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:16px; max-width:960px; margin:0 auto; padding-bottom:14px;">
           <!-- BANNER HERO -->
-          <div style="background:linear-gradient(135deg, #092635 0%, #04141d 100%); border:2px solid #06b6d4; border-radius:22px; padding:18px 22px; display:flex; align-items:center; gap:16px; box-shadow:0 8px 24px rgba(6,182,212,0.3);">
-            <span style="font-size:3.8rem; filter:drop-shadow(0 4px 10px rgba(6,182,212,0.6));">🦸‍♂️🧼</span>
+          <div style="background:linear-gradient(135deg, var(--t-cartao, #092635) 0%, var(--t-noite, #04141d) 100%); border:2px solid var(--t-destaque, #06b6d4); border-radius:22px; padding:18px 22px; display:flex; align-items:center; gap:16px; box-shadow:0 8px 24px rgba(var(--t-brilho, 6,182,212),0.3);">
+            <span style="font-size:3.8rem; filter:drop-shadow(0 4px 10px rgba(var(--t-brilho, 6,182,212),0.6));">🦸‍♂️🧼</span>
             <div>
-              <div style="font-size:1.45rem; font-weight:900; color:#22d3ee;">Treino Oficial de Autocuidado!</div>
-              <div style="font-size:1.02rem; color:#cffafe; margin-top:2px;">Complete as 4 missões de higiene com Nobi para manter seu corpo blindado, cheiroso e ganhar moedas de ouro!</div>
+              <div style="font-size:1.45rem; font-weight:900; color:var(--t-destaque, #22d3ee);">Treino Oficial de Autocuidado!</div>
+              <div style="font-size:1.02rem; color:var(--t-clarissimo, #cffafe); margin-top:2px;">Complete as 4 missões de higiene com Nobi para manter seu corpo blindado, cheiroso e ganhar moedas de ouro!</div>
             </div>
           </div>
 
@@ -7483,17 +7483,17 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
             
             <!-- MISSÃO 1: LAVAR AS MÃOS -->
-            <div class="card-estacao-item" onclick="iniciarMissaoLavarMaos()" style="background:linear-gradient(145deg, #0e2a47 0%, #071524 100%); border:2px solid #38bdf8; border-radius:20px; padding:18px 16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; cursor:pointer; transition:all 0.2s ease;">
+            <div class="card-estacao-item" onclick="iniciarMissaoLavarMaos()" style="background:linear-gradient(145deg, var(--t-cartao2, #0e2a47) 0%, var(--t-noite, #071524) 100%); border:2px solid var(--t-destaque, #38bdf8); border-radius:20px; padding:18px 16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; cursor:pointer; transition:all 0.2s ease;">
               <span style="font-size:3.5rem;">🧼🖐️</span>
               <div style="font-size:1.3rem; font-weight:900; color:#ffffff;">Lavar as Mãos</div>
-              <div style="font-size:0.92rem; color:#bae6fd; min-height:44px;">Xô bactérias e germes! Crie espuma mágica antes de comer e ao voltar da rua!</div>
-              <div style="background:#0284c7; color:#fff; font-weight:900; font-size:0.9rem; padding:6px 14px; border-radius:999px;">
+              <div style="font-size:0.92rem; color:var(--t-clarinho, #bae6fd); min-height:44px;">Xô bactérias e germes! Crie espuma mágica antes de comer e ao voltar da rua!</div>
+              <div style="background:var(--t-cor, #0284c7); color:#fff; font-weight:900; font-size:0.9rem; padding:6px 14px; border-radius:999px;">
                 +10 Moedas 🪙
               </div>
             </div>
 
             <!-- MISSÃO 2: ESCOVAR OS DENTES -->
-            <div class="card-estacao-item" onclick="iniciarMissaoEscovarDentes()" style="background:linear-gradient(145deg, #1e1b4b 0%, #0f0c29 100%); border:2px solid #818cf8; border-radius:20px; padding:18px 16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; cursor:pointer; transition:all 0.2s ease;">
+            <div class="card-estacao-item" onclick="iniciarMissaoEscovarDentes()" style="background:linear-gradient(145deg, var(--t-cartao, #1e1b4b) 0%, var(--t-noite, #0f0c29) 100%); border:2px solid #818cf8; border-radius:20px; padding:18px 16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; cursor:pointer; transition:all 0.2s ease;">
               <span style="font-size:3.5rem;">🪥✨</span>
               <div style="font-size:1.3rem; font-weight:900; color:#ffffff;">Escovar os Dentes</div>
               <div style="font-size:0.92rem; color:#c7d2fe; min-height:44px;">Trenzinho nos molares e vassourinha na frente! Xô cárie e sorriso de astro!</div>
@@ -7524,7 +7524,7 @@
 
           </div>
 
-          <div id="higiene-status-box" style="background:#040c18; border:2px solid #06b6d4; border-radius:16px; padding:12px 18px; text-align:center; font-size:1.15rem; font-weight:800; color:#ffffff; min-height:44px; display:flex; align-items:center; justify-content:center;">
+          <div id="higiene-status-box" style="background:var(--t-breu, #040c18); border:2px solid var(--t-destaque, #06b6d4); border-radius:16px; padding:12px 18px; text-align:center; font-size:1.15rem; font-weight:800; color:#ffffff; min-height:44px; display:flex; align-items:center; justify-content:center;">
             Toque em qualquer missão acima para iniciar o treino tátil de higiene!
           </div>
         </div>
@@ -7544,13 +7544,13 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; gap:16px; max-width:800px; margin:0 auto;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <button type="button" class="big-btn" style="background:#475569; padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
-              <div style="font-size:1.3rem; font-weight:900; color:#38bdf8;">🧼 Lavando as Mãozinhas</div>
+              <button type="button" class="big-btn" style="background:var(--t-borda, #475569); padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
+              <div style="font-size:1.3rem; font-weight:900; color:var(--t-destaque, #38bdf8);">🧼 Lavando as Mãozinhas</div>
               <div id="germes-count" style="background:#ef4444; color:#fff; font-weight:900; padding:6px 14px; border-radius:999px;">Germes: 4</div>
             </div>
 
             <!-- MÃOZINHAS COM MONSTRINHOS DE GERMES -->
-            <div style="position:relative; width:min(90vw, 420px); height:280px; background:radial-gradient(circle, #1e3a5f 0%, #0d1e33 90%); border:3px solid #38bdf8; border-radius:24px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <div style="position:relative; width:min(90vw, 420px); height:280px; background:radial-gradient(circle, var(--t-toque, #1e3a5f) 0%, var(--t-cartao, #0d1e33) 90%); border:3px solid var(--t-destaque, #38bdf8); border-radius:24px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
               <div style="font-size:7rem; user-select:none;">👐</div>
 
               <!-- MONSTRINHOS CLICÁVEIS -->
@@ -7560,7 +7560,7 @@
               <button type="button" id="germe-4" class="germe-btn" onclick="eliminarGerme('germe-4')" style="position:absolute; bottom:60px; right:90px; font-size:2.8rem; background:none; border:none; cursor:pointer; animation:pulseMic 0.9s infinite;" title="Eliminar Germe!">🦠</button>
             </div>
 
-            <div id="higiene-feedback-text" style="background:#040c18; border:2px solid #38bdf8; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
+            <div id="higiene-feedback-text" style="background:var(--t-breu, #040c18); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
               Toque nos monstrinhos nas mãozinhas para passar água e sabão!
             </div>
           </div>
@@ -7619,7 +7619,7 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; gap:16px; max-width:800px; margin:0 auto;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <button type="button" class="big-btn" style="background:#475569; padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
+              <button type="button" class="big-btn" style="background:var(--t-borda, #475569); padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
               <div style="font-size:1.3rem; font-weight:900; color:#818cf8;">🪥 Sorriso Brilhante</div>
               <div id="dentes-count" style="background:#4f46e5; color:#fff; font-weight:900; padding:6px 14px; border-radius:999px;">Etapas: 0/3</div>
             </div>
@@ -7627,13 +7627,13 @@
             <div style="width:min(90vw, 420px); height:260px; background:radial-gradient(circle, #2e1065 0%, #17072e 90%); border:3px solid #818cf8; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; position:relative;">
               <div style="font-size:5rem;">😁</div>
               <div style="display:flex; gap:10px;">
-                <button type="button" class="big-btn" id="btn-dente-1" style="background:#0284c7; padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-1', 'Dentes de Cima')">🦷 Cima (Vassourinha)</button>
-                <button type="button" class="big-btn" id="btn-dente-2" style="background:#0284c7; padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-2', 'Dentes de Baixo')">🦷 Baixo (Vassourinha)</button>
-                <button type="button" class="big-btn" id="btn-dente-3" style="background:#0284c7; padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-3', 'Molares do Fundo')">🚂 Fundo (Trenzinho)</button>
+                <button type="button" class="big-btn" id="btn-dente-1" style="background:var(--t-cor, #0284c7); padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-1', 'Dentes de Cima')">🦷 Cima (Vassourinha)</button>
+                <button type="button" class="big-btn" id="btn-dente-2" style="background:var(--t-cor, #0284c7); padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-2', 'Dentes de Baixo')">🦷 Baixo (Vassourinha)</button>
+                <button type="button" class="big-btn" id="btn-dente-3" style="background:var(--t-cor, #0284c7); padding:8px 14px; font-size:0.95rem;" onclick="escovarParteDente('btn-dente-3', 'Molares do Fundo')">🚂 Fundo (Trenzinho)</button>
               </div>
             </div>
 
-            <div id="dente-feedback-text" style="background:#040c18; border:2px solid #818cf8; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
+            <div id="dente-feedback-text" style="background:var(--t-breu, #040c18); border:2px solid #818cf8; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
               Toque nos botões para escovar cada parte do sorriso com a escovinha mágica!
             </div>
           </div>
@@ -7687,7 +7687,7 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; gap:16px; max-width:800px; margin:0 auto;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <button type="button" class="big-btn" style="background:#475569; padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
+              <button type="button" class="big-btn" style="background:var(--t-borda, #475569); padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
               <div style="font-size:1.3rem; font-weight:900; color:#34d399;">🚿 Super Banho</div>
               <div id="banho-count" style="background:#059669; color:#fff; font-weight:900; padding:6px 14px; border-radius:999px;">Etapas: 0/4</div>
             </div>
@@ -7695,14 +7695,14 @@
             <div style="width:min(90vw, 420px); height:260px; background:radial-gradient(circle, #064e3b 0%, #022c22 90%); border:3px solid #34d399; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; position:relative;">
               <div id="banho-icon-center" style="font-size:5rem;">🚿</div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:90%;">
-                <button type="button" class="big-btn" id="btn-banho-1" style="background:#0284c7; padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-1', '🚿 Água Morna Gostosa', 'A água quentinha relaxa todos os músculos!')">1. Água Morna</button>
-                <button type="button" class="big-btn" id="btn-banho-2" style="background:#0284c7; padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-2', '🧼 Sabonete no Corpo', 'Espuma cheirosa para limpar toda a poeirinha!')">2. Sabonete</button>
-                <button type="button" class="big-btn" id="btn-banho-3" style="background:#0284c7; padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-3', '🧴 Shampoo Cheiroso', 'Shampoo no cabelinho deixa fios macios e limpinhos!')">3. Shampoo</button>
-                <button type="button" class="big-btn" id="btn-banho-4" style="background:#0284c7; padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-4', '🦶 Secar os Dedinhos dos Pés', 'Secar bem os pezinhos evita frieiras e chulé!')">4. Secar Pezinhos</button>
+                <button type="button" class="big-btn" id="btn-banho-1" style="background:var(--t-cor, #0284c7); padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-1', '🚿 Água Morna Gostosa', 'A água quentinha relaxa todos os músculos!')">1. Água Morna</button>
+                <button type="button" class="big-btn" id="btn-banho-2" style="background:var(--t-cor, #0284c7); padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-2', '🧼 Sabonete no Corpo', 'Espuma cheirosa para limpar toda a poeirinha!')">2. Sabonete</button>
+                <button type="button" class="big-btn" id="btn-banho-3" style="background:var(--t-cor, #0284c7); padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-3', '🧴 Shampoo Cheiroso', 'Shampoo no cabelinho deixa fios macios e limpinhos!')">3. Shampoo</button>
+                <button type="button" class="big-btn" id="btn-banho-4" style="background:var(--t-cor, #0284c7); padding:8px 10px; font-size:0.9rem;" onclick="concluirEtapaBanho('btn-banho-4', '🦶 Secar os Dedinhos dos Pés', 'Secar bem os pezinhos evita frieiras e chulé!')">4. Secar Pezinhos</button>
               </div>
             </div>
 
-            <div id="banho-feedback-text" style="background:#040c18; border:2px solid #34d399; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
+            <div id="banho-feedback-text" style="background:var(--t-breu, #040c18); border:2px solid #34d399; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
               Toque nos 4 botões de banho para deixar o corpo relaxado e cheiroso!
             </div>
           </div>
@@ -7756,7 +7756,7 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; gap:16px; max-width:800px; margin:0 auto;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <button type="button" class="big-btn" style="background:#475569; padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
+              <button type="button" class="big-btn" style="background:var(--t-borda, #475569); padding:8px 16px;" onclick="voltarTelaModal()">⬅ Voltar às Missões</button>
               <div style="font-size:1.3rem; font-weight:900; color:#c084fc;">✂️ Estilo & Cuidado</div>
               <div id="unhas-count" style="background:#7c3aed; color:#fff; font-weight:900; padding:6px 14px; border-radius:999px;">Etapas: 0/2</div>
             </div>
@@ -7764,12 +7764,12 @@
             <div style="width:min(90vw, 420px); height:240px; background:radial-gradient(circle, #3b0764 0%, #1c053a 90%); border:3px solid #c084fc; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
               <div style="font-size:5rem;">💇‍♂️</div>
               <div style="display:flex; gap:14px;">
-                <button type="button" class="big-btn" id="btn-unha-1" style="background:#0284c7; padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-1', 'Unhas Limpinhas', 'Unhas curtinhas não guardam sujeira!')">✂️ Cortar & Limpar Unhas</button>
-                <button type="button" class="big-btn" id="btn-unha-2" style="background:#0284c7; padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-2', 'Penteado Caprichado', 'Cabelo penteado de verdadeira estrela!')">🪮 Pentear o Cabelo</button>
+                <button type="button" class="big-btn" id="btn-unha-1" style="background:var(--t-cor, #0284c7); padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-1', 'Unhas Limpinhas', 'Unhas curtinhas não guardam sujeira!')">✂️ Cortar & Limpar Unhas</button>
+                <button type="button" class="big-btn" id="btn-unha-2" style="background:var(--t-cor, #0284c7); padding:10px 18px; font-size:1rem;" onclick="concluirUnhasCabelo('btn-unha-2', 'Penteado Caprichado', 'Cabelo penteado de verdadeira estrela!')">🪮 Pentear o Cabelo</button>
               </div>
             </div>
 
-            <div id="unha-feedback-text" style="background:#040c18; border:2px solid #c084fc; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
+            <div id="unha-feedback-text" style="background:var(--t-breu, #040c18); border:2px solid #c084fc; border-radius:14px; padding:12px 20px; font-size:1.15rem; font-weight:800; color:#ffffff; text-align:center;">
               Toque nos botões para cuidar das unhas e do penteado!
             </div>
           </div>
@@ -7819,7 +7819,7 @@
       const isMobPaint = window.innerWidth <= 768;
       body.innerHTML = `
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; align-items:center;" id="paint-bar"></div>
-        <canvas id="paint-canvas" width="${isMobPaint ? 480 : 940}" height="${isMobPaint ? 420 : 400}" style="width:100%; max-width:940px; height:auto; background:#030712; border:3px solid var(--cyan); border-radius:14px; cursor:crosshair; align-self:center; touch-action:none;"></canvas>
+        <canvas id="paint-canvas" width="${isMobPaint ? 480 : 940}" height="${isMobPaint ? 420 : 400}" style="width:100%; max-width:940px; height:auto; background:var(--t-breu, #030712); border:3px solid var(--cyan); border-radius:14px; cursor:crosshair; align-self:center; touch-action:none;"></canvas>
       `;
       let color = '#00f0ff';
       const bar = document.getElementById('paint-bar');
@@ -7837,7 +7837,7 @@
         const cb = document.createElement('button');
         cb.type = 'button';
         cb.className = 'big-btn';
-        cb.style.cssText = 'padding:4px 8px; font-size:1.2rem; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; cursor:pointer;';
+        cb.style.cssText = 'padding:4px 8px; font-size:1.2rem; background:var(--t-cartao2, #1e293b); border:1px solid var(--t-destaque, #38bdf8); border-radius:8px; cursor:pointer;';
         cb.textContent = cr;
         cb.onclick = () => { carimboAtivo = cr; playTone(784, 80); showToast(`Carimbo ${cr} selecionado! Toque na tela para carimbar!`); };
         bar.appendChild(cb);
@@ -8077,7 +8077,7 @@
           <button type="button" class="music-tab-btn active" id="tab-emo-game" onclick="switchEmotionsTab('game')">🎮 Jogo do Amigo</button>
           <button type="button" class="music-tab-btn" id="tab-emo-wheel" onclick="switchEmotionsTab('wheel')">🎭 Sentimentos</button>
           <button type="button" class="music-tab-btn" id="tab-emo-breath" onclick="switchEmotionsTab('breath')">🌸 Flor da Calma</button>
-          <button type="button" class="music-tab-btn" id="tab-emo-mirror" onclick="switchEmotionsTab('mirror')" style="background:linear-gradient(135deg, #0284c7 0%, #00f0ff 100%); color:#030712; font-weight:900;">📸 Espelho Mágico IA</button>
+          <button type="button" class="music-tab-btn" id="tab-emo-mirror" onclick="switchEmotionsTab('mirror')" style="background:linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-neon, #00f0ff) 100%); color:var(--t-breu, #030712); font-weight:900;">📸 Espelho Mágico IA</button>
         </div>
 
         <div id="emotions-main-stage" style="flex:1; display:flex; flex-direction:column;"></div>
@@ -8116,8 +8116,8 @@
       const sit = EMOTION_SITUATIONS[emoCurrentRound % EMOTION_SITUATIONS.length];
 
       stage.innerHTML = `
-        <div style="background:#0a192f; border:3px solid #10b981; border-radius:18px; padding:18px; margin-bottom:14px; text-align:center;">
-          <div style="font-size:1.15rem; color:#38bdf8; font-weight:800; margin-bottom:6px;">🌟 DESAFIO DAS EMOÇÕES (Fase ${(emoCurrentRound % EMOTION_SITUATIONS.length) + 1} de ${EMOTION_SITUATIONS.length})</div>
+        <div style="background:var(--t-poco, #0a192f); border:3px solid #10b981; border-radius:18px; padding:18px; margin-bottom:14px; text-align:center;">
+          <div style="font-size:1.15rem; color:var(--t-destaque, #38bdf8); font-weight:800; margin-bottom:6px;">🌟 DESAFIO DAS EMOÇÕES (Fase ${(emoCurrentRound % EMOTION_SITUATIONS.length) + 1} de ${EMOTION_SITUATIONS.length})</div>
           <div style="font-size:1.45rem; font-weight:900; color:#ffffff; line-height:1.4;" id="emo-story-text">
             ${sit.story}
           </div>
@@ -8129,7 +8129,7 @@
 
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:14px;" id="emo-quiz-options"></div>
 
-        <div id="emo-game-feedback" style="background:#071224; border:2px solid #334155; border-radius:14px; padding:12px; font-size:1.2rem; font-weight:800; color:#f0f9ff; text-align:center; min-height:48px; display:flex; align-items:center; justify-content:center;">
+        <div id="emo-game-feedback" style="background:var(--t-noite, #071224); border:2px solid var(--t-linha, #334155); border-radius:14px; padding:12px; font-size:1.2rem; font-weight:800; color:var(--t-clarissimo, #f0f9ff); text-align:center; min-height:48px; display:flex; align-items:center; justify-content:center;">
           Escolha uma carinha acima!
         </div>
       `;
@@ -8188,14 +8188,14 @@
       ];
 
       stage.innerHTML = `
-        <div style="background:#0a192f; border:2px solid #38bdf8; border-radius:16px; padding:12px; margin-bottom:12px; text-align:center;">
+        <div style="background:var(--t-poco, #0a192f); border:2px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:12px; margin-bottom:12px; text-align:center;">
           <div style="font-size:1.35rem; font-weight:900; color:#facc15;">Como o seu coração está se sentindo agora, ${n}?</div>
-          <div style="font-size:1.05rem; color:#94a3b8; margin-top:2px;">Toque na carinha para ouvir o segredo mágico de cada emoção!</div>
+          <div style="font-size:1.05rem; color:var(--t-apoio, #94a3b8); margin-top:2px;">Toque na carinha para ouvir o segredo mágico de cada emoção!</div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:12px;" id="emo-feelings-grid"></div>
 
-        <div id="emo-feeling-detail" style="background:#071224; border:2px solid #38bdf8; border-radius:14px; padding:14px; font-size:1.25rem; font-weight:800; color:#ffffff; text-align:center; min-height:55px; display:flex; align-items:center; justify-content:center;">
+        <div id="emo-feeling-detail" style="background:var(--t-noite, #071224); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:14px; font-size:1.25rem; font-weight:800; color:#ffffff; text-align:center; min-height:55px; display:flex; align-items:center; justify-content:center;">
           Toque em uma emoção acima para ver a magia dela!
         </div>
       `;
@@ -8230,13 +8230,13 @@
         </div>
 
         <div style="flex:1; display:flex; align-items:center; justify-content:center; min-height:160px; position:relative;">
-          <div id="breath-orb" style="width:105px; height:105px; border-radius:50%; background:#10b981; border:6px solid #ffffff; box-shadow:0 0 45px #10b981; transition:all 3.8s ease-in-out; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.35rem; color:#040914; user-select:none;">
+          <div id="breath-orb" style="width:105px; height:105px; border-radius:50%; background:#10b981; border:6px solid #ffffff; box-shadow:0 0 45px #10b981; transition:all 3.8s ease-in-out; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.35rem; color:var(--t-breu, #040914); user-select:none;">
             INSPIRAR
           </div>
         </div>
 
         <div style="text-align:center; margin-top:8px;">
-          <button type="button" class="big-btn" style="background:#0284c7; padding:10px 24px; font-size:1.15rem;" onclick="switchEmotionsTab('breath')">🔄 Reiniciar Respiração</button>
+          <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:10px 24px; font-size:1.15rem;" onclick="switchEmotionsTab('breath')">🔄 Reiniciar Respiração</button>
         </div>
       `;
 
@@ -8311,7 +8311,7 @@
       speak(`Au au! Olá, ${nomeDaCrianca()}! Eu sou o Lucky, seu cachorrinho robô! Toque no microfone para falar comigo ou escolha uma brincadeira!`);
 
       body.innerHTML = `
-        <div style="background:#0a192f; border:3px solid #38bdf8; border-radius:18px; padding:12px 18px; font-size:clamp(0.98rem, 1.8vw, 1.25rem); font-weight:800; text-align:center; margin-bottom:12px; min-height:48px; max-height:105px; overflow-y:auto; word-break:break-word; line-height:1.35; display:flex; align-items:center; justify-content:center; scrollbar-width:thin;" id="jarvis-talk-reply">
+        <div style="background:var(--t-poco, #0a192f); border:3px solid var(--t-destaque, #38bdf8); border-radius:18px; padding:12px 18px; font-size:clamp(0.98rem, 1.8vw, 1.25rem); font-weight:800; text-align:center; margin-bottom:12px; min-height:48px; max-height:105px; overflow-y:auto; word-break:break-word; line-height:1.35; display:flex; align-items:center; justify-content:center; scrollbar-width:thin;" id="jarvis-talk-reply">
           🐶 Au au! Toque no botão verde abaixo para falar no microfone ou escolha um tema!
         </div>
 
@@ -8321,8 +8321,8 @@
             🎙️ FALAR NO MICROFONE AGORA
           </button>
           <div style="display:flex; gap:8px; flex:2; min-width:260px;">
-            <input type="text" id="modal-talk-input" placeholder="Ou digite sua pergunta aqui..." style="flex:1; background:#0f172a; border:2px solid #38bdf8; border-radius:12px; color:#ffffff; padding:10px 14px; font-size:1.1rem; outline:none;" onkeydown="if(event.key==='Enter') sendModalCustomTalk()">
-            <button type="button" class="big-btn" style="background:#2563eb; padding:10px 18px; font-size:1.1rem;" onclick="sendModalCustomTalk()">🚀 ENVIAR</button>
+            <input type="text" id="modal-talk-input" placeholder="Ou digite sua pergunta aqui..." style="flex:1; background:var(--t-poco, #0f172a); border:2px solid var(--t-destaque, #38bdf8); border-radius:12px; color:#ffffff; padding:10px 14px; font-size:1.1rem; outline:none;" onkeydown="if(event.key==='Enter') sendModalCustomTalk()">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #2563eb); padding:10px 18px; font-size:1.1rem;" onclick="sendModalCustomTalk()">🚀 ENVIAR</button>
           </div>
         </div>
 
@@ -9214,13 +9214,13 @@
           <!-- TOPO: ABAS DE CATEGORIA DE DICÇÃO + BOTÃO SURPRESA DO Nobi -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'silabas' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b; opacity:0.8;'}" onclick="alternarAbaDiccao('silabas')">
+              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'silabas' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="alternarAbaDiccao('silabas')">
                 🗣️ Sílabas & Sons (${TREINO_DICCAO_BANCO.silabas.length})
               </button>
-              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'palavras' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b; opacity:0.8;'}" onclick="alternarAbaDiccao('palavras')">
+              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'palavras' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="alternarAbaDiccao('palavras')">
                 ⭐ Palavras Poderosas (${TREINO_DICCAO_BANCO.palavras.length})
               </button>
-              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'travalinguas' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b; opacity:0.8;'}" onclick="alternarAbaDiccao('travalinguas')">
+              <button type="button" class="big-btn" style="padding:5px 12px; font-size:0.88rem; font-weight:800; ${abaDiccaoAtiva === 'travalinguas' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="alternarAbaDiccao('travalinguas')">
                 🎪 Trava-Línguas (${TREINO_DICCAO_BANCO.travalinguas.length})
               </button>
             </div>
@@ -9233,13 +9233,13 @@
           </div>
 
           <!-- ÁREA CENTRAL DO TREINO (CARD GIGANTE DE ALTO CONTRASTE) -->
-          <div style="background:linear-gradient(145deg, #0b1a33 0%, #060e1e 100%); border:3px solid ${item.cor}; border-radius:18px; padding:12px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; flex:1; min-height:220px; max-height:360px; box-shadow:0 0 28px ${item.cor}33; text-align:center; box-sizing:border-box; overflow:hidden;">
+          <div style="background:linear-gradient(145deg, var(--t-poco, #0b1a33) 0%, var(--t-noite, #060e1e) 100%); border:3px solid ${item.cor}; border-radius:18px; padding:12px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; flex:1; min-height:220px; max-height:360px; box-shadow:0 0 28px ${item.cor}33; text-align:center; box-sizing:border-box; overflow:hidden;">
             
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
               <span style="font-size:3rem; line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.5));">${item.icone}</span>
               <div>
                 <div style="display:flex; gap:6px; align-items:center; justify-content:center;">
-                  <span style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900;">${item.destaque}</span>
+                  <span style="background:var(--t-cartao2, #1e293b); color:var(--t-destaque, #38bdf8); border:1px solid var(--t-destaque, #38bdf8); padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900;">${item.destaque}</span>
                   ${palavraSurpresaAtiva ? `<span style="background:linear-gradient(135deg,#7c3aed,#ec4899); color:#ffffff; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900; border:1px solid #f472b6; animation:pulse 1.5s infinite;">✨ ESCOLHIDA PELO Nobi!</span>` : ''}
                 </div>
                 <div style="font-size:1.1rem; font-weight:900; color:#ffffff; margin-top:3px;">${item.titulo}</div>
@@ -9249,20 +9249,20 @@
             <!-- SÍLABAS EM DESTAQUE NEON GIGANTE -->
             <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin:2px 0;">
               ${item.silabas.map(s => `
-                <div style="background:#030712; border:2.5px solid ${item.cor}; color:#ffffff; font-size:1.85rem; font-weight:900; padding:6px 14px; border-radius:12px; box-shadow:0 0 14px ${item.cor}55; letter-spacing:1px;">
+                <div style="background:var(--t-breu, #030712); border:2.5px solid ${item.cor}; color:#ffffff; font-size:1.85rem; font-weight:900; padding:6px 14px; border-radius:12px; box-shadow:0 0 14px ${item.cor}55; letter-spacing:1px;">
                   ${s}
                 </div>
               `).join('')}
             </div>
 
             <!-- DICA FONOAUDIOLÓGICA DE FALA -->
-            <div style="background:rgba(15,23,42,0.85); border:1.5px solid #334155; border-radius:10px; padding:6px 14px; max-width:640px; color:#e2e8f0; font-size:0.88rem; font-weight:700; line-height:1.3;">
+            <div style="background:rgba(var(--t-poco-rgb, 15,23,42),0.85); border:1.5px solid var(--t-linha, #334155); border-radius:10px; padding:6px 14px; max-width:640px; color:#e2e8f0; font-size:0.88rem; font-weight:700; line-height:1.3;">
               💡 <strong>Dica da Boquinha:</strong> ${item.dica}
             </div>
 
             <!-- BOTÕES DE AÇÃO: OUVIR E FALAR COM Nobi -->
             <div style="display:flex; gap:8px; justify-content:center; width:100%; max-width:580px; margin-top:2px; flex-wrap:wrap;">
-              <button type="button" class="big-btn" style="flex:1; min-width:140px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border:2px solid #38bdf8; padding:8px 12px; font-size:0.92rem; font-weight:900;" onclick="ouvirJarvisFalarPalavra('${escapeJs(palavraNatural)}')">
+              <button type="button" class="big-btn" style="flex:1; min-width:140px; background:linear-gradient(135deg, var(--t-cor, #0284c7) 0%, var(--t-cor2, #0369a1) 100%); border:2px solid var(--t-destaque, #38bdf8); padding:8px 12px; font-size:0.92rem; font-weight:900;" onclick="ouvirJarvisFalarPalavra('${escapeJs(palavraNatural)}')">
                 🔊 Ouvir Nobi
               </button>
               <button type="button" class="big-btn" style="flex:1; min-width:140px; background:linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); border:2px solid #818cf8; padding:8px 12px; font-size:0.92rem; font-weight:900;" onclick="ouvirJarvisSilabaPorSilaba('${item.fala_silabas ? escapeJs(item.fala_silabas) : escapeJs(item.fala_lenta)}')">
@@ -9276,8 +9276,8 @@
           </div>
 
           <!-- RODAPÉ DE NAVEGAÇÃO TÁTIL & ATALHO ALEATÓRIO -->
-          <div style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:12px; padding:6px 14px; gap:8px;">
-            <button type="button" class="big-btn" style="background:#1e293b; border:1.5px solid #475569; padding:6px 14px; font-size:0.88rem; font-weight:900;" onclick="mudarItemDiccao(-1)">
+          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px; gap:8px;">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:6px 14px; font-size:0.88rem; font-weight:900;" onclick="mudarItemDiccao(-1)">
               ◀ Palavra Anterior
             </button>
             
@@ -9285,12 +9285,12 @@
               <button type="button" class="big-btn" style="background:linear-gradient(135deg,#0d9488,#0f766e); border:1.5px solid #2dd4bf; padding:5px 12px; font-size:0.85rem; font-weight:900;" onclick="sortearPalavraAleatoriaCategoria()">
                 🎲 Outra Palavra
               </button>
-              <span style="font-size:0.88rem; font-weight:900; color:#38bdf8;">
+              <span style="font-size:0.88rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
                 Item ${indiceDiccaoAtual + 1} de ${listaAtual.length}
               </span>
             </div>
 
-            <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; padding:6px 14px; font-size:0.88rem; font-weight:900;" onclick="mudarItemDiccao(1)">
+            <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); padding:6px 14px; font-size:0.88rem; font-weight:900;" onclick="mudarItemDiccao(1)">
               Próxima Palavra ▶
             </button>
           </div>
@@ -9451,8 +9451,8 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:16px;">
             <div style="font-size:3.5rem; animation:pulseMic 1s infinite;">🛰️</div>
-            <div style="font-size:1.4rem; font-weight:900; color:#38bdf8;">Conectando aos Satélites Meteorológicos de Nobi...</div>
-            <div style="font-size:1.05rem; color:#94a3b8;">Verificando nuvens, sol e temperatura lá fora!</div>
+            <div style="font-size:1.4rem; font-weight:900; color:var(--t-destaque, #38bdf8);">Conectando aos Satélites Meteorológicos de Nobi...</div>
+            <div style="font-size:1.05rem; color:var(--t-apoio, #94a3b8);">Verificando nuvens, sol e temperatura lá fora!</div>
           </div>
         `;
 
@@ -9553,74 +9553,74 @@
               
               <!-- ABAS DE NAVEGAÇÃO PROPORCIONAIS (SEM SCROLL) -->
               <div style="display:flex; gap:8px;">
-                <button type="button" id="tab-btn-clima" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:#0284c7; border:2px solid #00f0ff;" onclick="alternarAbaClimaModal('clima')">
+                <button type="button" id="tab-btn-clima" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);" onclick="alternarAbaClimaModal('clima')">
                   🌤️ Clima de Hoje
                 </button>
-                <button type="button" id="tab-btn-geo" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:#1e293b; opacity:0.8;" onclick="alternarAbaClimaModal('geo')">
+                <button type="button" id="tab-btn-geo" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:var(--t-cartao2, #1e293b); opacity:0.8;" onclick="alternarAbaClimaModal('geo')">
                   🧭 Meu Lugar no Mundo
                 </button>
-                <button type="button" id="tab-btn-estacoes" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:#1e293b; opacity:0.8;" onclick="alternarAbaClimaModal('estacoes')">
+                <button type="button" id="tab-btn-estacoes" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:var(--t-cartao2, #1e293b); opacity:0.8;" onclick="alternarAbaClimaModal('estacoes')">
                   🌸 As 4 Estações
                 </button>
-                <button type="button" id="tab-btn-lua" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:#1e293b; opacity:0.8;" onclick="alternarAbaClimaModal('lua')">
+                <button type="button" id="tab-btn-lua" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; background:var(--t-cartao2, #1e293b); opacity:0.8;" onclick="alternarAbaClimaModal('lua')">
                   🌔 Fase da Lua
                 </button>
               </div>
 
               <!-- PAINEL 1: CLIMA DE HOJE COMPACTO -->
               <div id="pane-clima-content" style="flex:1; min-height:280px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div class="clima-hoje-card" style="background:linear-gradient(135deg, #09172e 0%, #030a16 100%); border:2px solid #38bdf8; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
+                <div class="clima-hoje-card" style="background:linear-gradient(135deg, var(--t-poco, #09172e) 0%, var(--t-breu, #030a16) 100%); border:2px solid var(--t-destaque, #38bdf8); border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
                   <div class="clima-hoje-info" style="display:flex; align-items:center; gap:18px;">
-                    <span style="font-size:4.5rem; filter:drop-shadow(0 6px 14px rgba(56,189,248,0.5));">${clima.icone || '🌤️'}</span>
+                    <span style="font-size:4.5rem; filter:drop-shadow(0 6px 14px rgba(var(--t-brilho, 56,189,248),0.5));">${clima.icone || '🌤️'}</span>
                     <div>
                       <div style="font-size:2.8rem; font-weight:900; color:#ffffff; line-height:1;">${clima.temperatura}°C</div>
-                      <div style="font-size:1.3rem; font-weight:800; color:#38bdf8; margin-top:4px;">${clima.descricao || 'Clima Atual'}</div>
-                      <div style="font-size:0.95rem; color:#94a3b8; margin-top:4px;">Estação atual: <strong style="color:#fde047;">${estacoesData.estacao_atual}</strong></div>
+                      <div style="font-size:1.3rem; font-weight:800; color:var(--t-destaque, #38bdf8); margin-top:4px;">${clima.descricao || 'Clima Atual'}</div>
+                      <div style="font-size:0.95rem; color:var(--t-apoio, #94a3b8); margin-top:4px;">Estação atual: <strong style="color:#fde047;">${estacoesData.estacao_atual}</strong></div>
                     </div>
                   </div>
-                  <button type="button" class="big-btn" style="background:#0284c7; padding:12px 20px; font-size:1.05rem; display:flex; align-items:center; gap:8px;" onclick="falarPrevisaoClimaNovamente()">
+                  <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:12px 20px; font-size:1.05rem; display:flex; align-items:center; gap:8px;" onclick="falarPrevisaoClimaNovamente()">
                     <span>🔊</span>
                     <span>Ouvir Previsão</span>
                   </button>
                 </div>
-                <div class="clima-hoje-rodape" style="background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
+                <div class="clima-hoje-rodape" style="background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
                   ${badgeClima}
-                  <span style="font-size:0.92rem; color:#e0f2fe; font-weight:700;">📍 ${cidadeNome}, ${estadoNome} - ${paisNome}</span>
+                  <span style="font-size:0.92rem; color:var(--t-clarissimo, #e0f2fe); font-weight:700;">📍 ${cidadeNome}, ${estadoNome} - ${paisNome}</span>
                 </div>
               </div>
 
               <!-- PAINEL 2: MEU LUGAR NO MUNDO (GEOGRAFIA ENSINÁVEL) -->
               <div id="pane-geo-content" style="flex:1; min-height:280px; display:none; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#0b192e; border:1.5px solid #1e3a63; border-radius:12px; padding:8px 16px;">
-                  <span style="font-weight:900; color:#38bdf8; font-size:1rem;">📍 ONDE VOCÊ ESTÁ NO UNIVERSO:</span>
-                  <button type="button" class="big-btn" style="background:#0284c7; padding:6px 14px; font-size:0.9rem; display:flex; align-items:center; gap:6px;" onclick="falarGeografiaNovamente()">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:12px; padding:8px 16px;">
+                  <span style="font-weight:900; color:var(--t-destaque, #38bdf8); font-size:1rem;">📍 ONDE VOCÊ ESTÁ NO UNIVERSO:</span>
+                  <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:6px 14px; font-size:0.9rem; display:flex; align-items:center; gap:6px;" onclick="falarGeografiaNovamente()">
                     <span>🔊</span>
                     <span>Ouvir Onde Eu Moro</span>
                   </button>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; flex:1;">
-                  <div style="background:linear-gradient(135deg, rgba(2,132,199,0.2) 0%, rgba(15,23,42,0.8) 100%); border:1.5px solid #0284c7; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
+                  <div style="background:linear-gradient(135deg, rgba(var(--t-cor-rgb, 2,132,199),0.2) 0%, rgba(var(--t-poco-rgb, 15,23,42),0.8) 100%); border:1.5px solid var(--t-cor, #0284c7); border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
                     <div style="font-size:2.8rem;">🌍</div>
                     <div>
-                      <div style="font-size:0.75rem; font-weight:800; color:#7dd3fc; text-transform:uppercase;">Planeta</div>
+                      <div style="font-size:0.75rem; font-weight:800; color:var(--t-claro, #7dd3fc); text-transform:uppercase;">Planeta</div>
                       <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">Terra</div>
                     </div>
                   </div>
-                  <div style="background:linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(15,23,42,0.8) 100%); border:1.5px solid #10b981; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
+                  <div style="background:linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(var(--t-poco-rgb, 15,23,42),0.8) 100%); border:1.5px solid #10b981; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
                     <div style="font-size:2.8rem;">🇧🇷</div>
                     <div>
                       <div style="font-size:0.75rem; font-weight:800; color:#6ee7b7; text-transform:uppercase;">País</div>
                       <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">${paisNome}</div>
                     </div>
                   </div>
-                  <div style="background:linear-gradient(135deg, rgba(245,158,11,0.2) 0%, rgba(15,23,42,0.8) 100%); border:1.5px solid #f59e0b; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
+                  <div style="background:linear-gradient(135deg, rgba(245,158,11,0.2) 0%, rgba(var(--t-poco-rgb, 15,23,42),0.8) 100%); border:1.5px solid #f59e0b; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
                     <div style="font-size:2.8rem;">🗺️</div>
                     <div>
                       <div style="font-size:0.75rem; font-weight:800; color:#fde047; text-transform:uppercase;">Estado</div>
                       <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">${estadoNome}</div>
                     </div>
                   </div>
-                  <div style="background:linear-gradient(135deg, rgba(168,85,247,0.2) 0%, rgba(15,23,42,0.8) 100%); border:1.5px solid #a855f7; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
+                  <div style="background:linear-gradient(135deg, rgba(168,85,247,0.2) 0%, rgba(var(--t-poco-rgb, 15,23,42),0.8) 100%); border:1.5px solid #a855f7; border-radius:14px; padding:12px; display:flex; align-items:center; gap:12px;">
                     <div style="font-size:2.8rem;">🏙️</div>
                     <div>
                       <div style="font-size:0.75rem; font-weight:800; color:#d8b4fe; text-transform:uppercase;">Sua Cidade</div>
@@ -9636,29 +9636,29 @@
                   ${estacoesData.estacoes.map(est => {
                     const isCurrent = est.nome.toLowerCase() === (estacoesData.estacao_atual || '').toLowerCase();
                     return `
-                      <div onclick="tocarEstacaoAno('${est.nome}')" style="background:#0f1f38; border:2px solid ${isCurrent ? '#facc15' : '#334155'}; border-radius:14px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; cursor:pointer; position:relative;">
-                        ${isCurrent ? `<span style="position:absolute; top:-8px; background:#eab308; color:#0f172a; font-weight:900; font-size:0.65rem; padding:2px 8px; border-radius:999px;">⭐ HOJE</span>` : ''}
+                      <div onclick="tocarEstacaoAno('${est.nome}')" style="background:var(--t-cartao, #0f1f38); border:2px solid ${isCurrent ? '#facc15' : 'var(--t-toque, #334155)'}; border-radius:14px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; cursor:pointer; position:relative;">
+                        ${isCurrent ? `<span style="position:absolute; top:-8px; background:#eab308; color:var(--t-poco, #0f172a); font-weight:900; font-size:0.65rem; padding:2px 8px; border-radius:999px;">⭐ HOJE</span>` : ''}
                         <span style="font-size:2.8rem;">${est.icone}</span>
                         <div style="font-size:1.15rem; font-weight:900; color:#ffffff;">${est.nome}</div>
-                        <div style="font-size:0.72rem; color:#94a3b8; line-height:1.2;">👕 ${est.roupa_certa}</div>
+                        <div style="font-size:0.72rem; color:var(--t-apoio, #94a3b8); line-height:1.2;">👕 ${est.roupa_certa}</div>
                       </div>
                     `;
                   }).join('')}
                 </div>
-                <div id="estacao-explicacao-box" style="background:#071224; border:1.5px solid #38bdf8; border-radius:12px; padding:10px 14px; text-align:center; font-size:1rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center;">
+                <div id="estacao-explicacao-box" style="background:var(--t-noite, #071224); border:1.5px solid var(--t-destaque, #38bdf8); border-radius:12px; padding:10px 14px; text-align:center; font-size:1rem; font-weight:800; color:#ffffff; min-height:36px; display:flex; align-items:center; justify-content:center;">
                   Toque em uma das 4 estações acima para Nobi explicar os segredos!
                 </div>
               </div>
 
               <!-- PAINEL 4: FASE DA LUA EM TEMPO REAL & ASTRONOMIA INFANTIL (OFFLINE-FIRST) -->
               <div id="pane-lua-content" style="flex:1; min-height:280px; display:none; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div style="background:linear-gradient(135deg, #091224 0%, #020712 100%); border:2px solid #a855f7; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
+                <div style="background:linear-gradient(135deg, var(--t-noite, #091224) 0%, var(--t-breu, #020712) 100%); border:2px solid #a855f7; border-radius:18px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex:1;">
                   <div style="display:flex; align-items:center; gap:18px;">
                     <span id="lua-icone-grande" style="font-size:4.8rem; filter:drop-shadow(0 0 20px rgba(168,85,247,0.6));">🌔</span>
                     <div>
                       <div id="lua-nome-fase" style="font-size:2rem; font-weight:900; color:#ffffff; line-height:1.1;">Carregando Fase da Lua...</div>
                       <div id="lua-detalhe-fase" style="font-size:1.1rem; font-weight:800; color:#c084fc; margin-top:4px;">Iluminação: --%</div>
-                      <div id="lua-idade-fase" style="font-size:0.92rem; color:#94a3b8; margin-top:2px;">Ciclo lunar com base no meridiano astronômico</div>
+                      <div id="lua-idade-fase" style="font-size:0.92rem; color:var(--t-apoio, #94a3b8); margin-top:2px;">Ciclo lunar com base no meridiano astronômico</div>
                     </div>
                   </div>
                   <button type="button" class="big-btn" style="background:#7c3aed; border:1.5px solid #c084fc; padding:10px 18px; font-size:0.95rem; font-weight:900; display:flex; align-items:center; gap:8px;" onclick="falarFaseDaLuaNovamente()">
@@ -9666,7 +9666,7 @@
                     <span>Ouvir Segredo da Lua</span>
                   </button>
                 </div>
-                <div id="lua-curiosidade-box" style="background:#071224; border:1.5px solid #a855f7; border-radius:12px; padding:10px 16px; text-align:center; font-size:0.95rem; font-weight:800; color:#f3e8ff;">
+                <div id="lua-curiosidade-box" style="background:var(--t-noite, #071224); border:1.5px solid #a855f7; border-radius:12px; padding:10px 16px; text-align:center; font-size:0.95rem; font-weight:800; color:#f3e8ff;">
                   🌙 A Lua é a vizinha mais fiel da Terra! Ela brilha refletindo a luz dourada do Sol!
                 </div>
               </div>
@@ -9681,7 +9681,7 @@
             <div style="text-align:center; padding:32px;">
               <div style="font-size:3rem; margin-bottom:12px;">🌧️</div>
               <div style="font-size:1.2rem; color:#f87171; font-weight:800;">Não foi possível carregar a estação meteorológica no momento.</div>
-              <button type="button" class="big-btn" style="margin-top:16px; background:#0284c7;" onclick="openWeatherSeasonsModal()">Tentar Novamente</button>
+              <button type="button" class="big-btn" style="margin-top:16px; background:var(--t-cor, #0284c7);" onclick="openWeatherSeasonsModal()">Tentar Novamente</button>
             </div>
           `;
         }
@@ -9697,11 +9697,11 @@
         const pane = document.getElementById(`pane-${a}-content`);
         if (btn) {
           if (a === aba) {
-            btn.style.background = '#0284c7';
-            btn.style.border = '2px solid #00f0ff';
+            btn.style.background = 'var(--t-cor, #0284c7)';
+            btn.style.border = '2px solid var(--t-neon, #00f0ff)';
             btn.style.opacity = '1';
           } else {
-            btn.style.background = '#1e293b';
+            btn.style.background = 'var(--t-cartao2, #1e293b)';
             btn.style.border = 'none';
             btn.style.opacity = '0.7';
           }
@@ -9833,17 +9833,17 @@
       pushModalScreen('⚙️ PAINEL DOS PAIS & CONFIGURAÇÕES', (body) => {
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; height:calc(100vh - 110px); width:100%; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; background:#0b192e; border:1.5px solid #1e3a63; padding:8px 14px; border-radius:12px; flex-shrink:0;">
-              <span style="font-size:0.92rem; color:#38bdf8; font-weight:800;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); padding:8px 14px; border-radius:12px; flex-shrink:0;">
+              <span style="font-size:0.92rem; color:var(--t-destaque, #38bdf8); font-weight:800;">
                 🛡️ Configurações, Nuvem & Controle Parental
               </span>
               <div style="display:flex; gap:8px;">
-                <button type="button" class="big-btn" style="background:#1e293b; color:#38bdf8; border:1.5px solid #0284c7; font-size:0.88rem; padding:6px 18px; font-weight:900;" onclick="closeModal()">
+                <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); color:var(--t-destaque, #38bdf8); border:1.5px solid var(--t-cor, #0284c7); font-size:0.88rem; padding:6px 18px; font-weight:900;" onclick="closeModal()">
                   ✖ Voltar ao Robô
                 </button>
               </div>
             </div>
-            <iframe src="${adminUrl}" id="iframe-painel-pais" style="flex:1; width:100%; border:2px solid #1e3a5f; border-radius:14px; background:#030712;" allow="camera; microphone; autoplay"></iframe>
+            <iframe src="${adminUrl}" id="iframe-painel-pais" style="flex:1; width:100%; border:2px solid var(--t-linha, #1e3a5f); border-radius:14px; background:var(--t-breu, #030712);" allow="camera; microphone; autoplay"></iframe>
           </div>
         `;
       }, true);
@@ -10031,14 +10031,14 @@
         <div style="display:grid; grid-template-columns: 270px 1fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
           
           <!-- BARRA LATERAL ESQUERDA: LISTA EM 2 COLUNAS COMPACTAS (SEM SCROLL) -->
-          <div style="display:flex; flex-direction:column; gap:6px; background:#071224; border:1.5px solid #1e3a63; border-radius:14px; padding:10px; justify-content:space-between; overflow:hidden; box-sizing:border-box;">
+          <div style="display:flex; flex-direction:column; gap:6px; background:var(--t-noite, #071224); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px; justify-content:space-between; overflow:hidden; box-sizing:border-box;">
             <div>
-              <div style="font-size:0.86rem; font-weight:900; color:#38bdf8; text-transform:uppercase; margin-bottom:8px; text-align:center; letter-spacing:0.5px;">
+              <div style="font-size:0.86rem; font-weight:900; color:var(--t-destaque, #38bdf8); text-transform:uppercase; margin-bottom:8px; text-align:center; letter-spacing:0.5px;">
                 🪐 Astros & Planetas
               </div>
               <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; margin-bottom:8px;">
                 ${BANCO_SISTEMA_SOLAR.map((item, idx) => `
-                  <button type="button" class="big-btn" style="padding:6px 6px; font-size:0.78rem; font-weight:800; border-radius:8px; display:flex; align-items:center; gap:5px; text-align:left; ${idx === corpoSolarIdx ? `background:${item.cor}25; border:1.5px solid ${item.cor}; color:#fff; box-shadow:0 0 10px ${item.cor}40;` : 'background:#0f172a; border:1px solid #1e293b; color:#94a3b8;'}" onclick="selecionarCorpoSolar(${idx})">
+                  <button type="button" class="big-btn" style="padding:6px 6px; font-size:0.78rem; font-weight:800; border-radius:8px; display:flex; align-items:center; gap:5px; text-align:left; ${idx === corpoSolarIdx ? `background:${item.cor}25; border:1.5px solid ${item.cor}; color:#fff; box-shadow:0 0 10px ${item.cor}40;` : 'background:var(--t-poco, #0f172a); border:1px solid var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8);'}" onclick="selecionarCorpoSolar(${idx})">
                     <span style="font-size:1.1rem; line-height:1;">${item.icon}</span>
                     <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.nome.split(' ')[0]}</span>
                   </button>
@@ -10048,28 +10048,28 @@
 
             <!-- AÇÕES RÁPIDAS NO PAINEL LATERAL -->
             <div style="display:flex; flex-direction:column; gap:4px; margin-top:auto;">
-              <button type="button" class="big-btn" style="background:#0284c7; border:1.5px solid #38bdf8; color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px;" onclick="ouvirCuriosidadeSolar()">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px;" onclick="ouvirCuriosidadeSolar()">
                 🔊 Ouvir Curiosidade
               </button>
               <button type="button" class="big-btn" style="background:linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border:1.5px solid #a78bfa; color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px;" onclick="iniciarQuizAstronauta()">
                 🚀 Missão Espacial (+2 🪙)
               </button>
-              <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); border:1.5px solid #38bdf8; color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px;" onclick="abrirRadarEstacaoEspacialISS()">
+              <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-destaque, #0ea5e9) 0%, var(--t-cor2, #0369a1) 100%); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px;" onclick="abrirRadarEstacaoEspacialISS()">
                 🛰️ Radar da ISS (Ao Vivo)
               </button>
             </div>
           </div>
 
           <!-- PALCO PRINCIPAL DIREITO: PLANETA EM DESTAQUE (HARMONIOSO & SEM ROLAGEM) -->
-          <div style="background:radial-gradient(circle at center, #0f274a 0%, #030712 100%); border:2.5px solid ${p.cor}; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; box-shadow:0 0 35px ${p.cor}33; position:relative; overflow:hidden;">
+          <div style="background:radial-gradient(circle at center, var(--t-cartao, #0f274a) 0%, var(--t-breu, #030712) 100%); border:2.5px solid ${p.cor}; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; box-shadow:0 0 35px ${p.cor}33; position:relative; overflow:hidden;">
             
             <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
               <div style="font-size:4.4rem; line-height:1; filter:drop-shadow(0 0 24px ${p.cor}); animation:pulse 2.2s infinite;">${p.icon}</div>
               
               <div style="display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:2px;">
                 <span style="background:${p.cor}33; color:${p.cor}; border:1.5px solid ${p.cor}; padding:3px 12px; border-radius:999px; font-size:0.82rem; font-weight:900;">${p.tipo}</span>
-                <span style="background:#1e293b; color:#94a3b8; padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">🌡️ ${p.temp}</span>
-                <span style="background:#1e293b; color:#38bdf8; padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">📏 ${p.diametro}</span>
+                <span style="background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">🌡️ ${p.temp}</span>
+                <span style="background:var(--t-cartao2, #1e293b); color:var(--t-destaque, #38bdf8); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">📏 ${p.diametro}</span>
               </div>
               <div style="font-size:1.85rem; font-weight:900; color:#ffffff; letter-spacing:0.5px;">${p.nome}</div>
             </div>
@@ -10079,7 +10079,7 @@
             </div>
 
             <!-- ÁREA DO QUIZ ESPACIAL (SE ATIVO) -->
-            <div id="quiz-astronauta-box" style="display:none; background:#0f172a; border:2px solid #f59e0b; border-radius:12px; padding:12px; text-align:center; width:100%; max-width:620px;"></div>
+            <div id="quiz-astronauta-box" style="display:none; background:var(--t-poco, #0f172a); border:2px solid #f59e0b; border-radius:12px; padding:12px; text-align:center; width:100%; max-width:620px;"></div>
 
           </div>
 
@@ -10102,39 +10102,39 @@
           <div style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:10px; box-sizing:border-box;">
             
             <!-- CABEÇALHO COM TELEMETRIA AO VIVO -->
-            <div style="background:linear-gradient(135deg, #09192f 0%, #030712 100%); border:2px solid #00f0ff; border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="background:linear-gradient(135deg, var(--t-poco, #09192f) 0%, var(--t-breu, #030712) 100%); border:2px solid var(--t-neon, #00f0ff); border-radius:14px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div style="display:flex; align-items:center; gap:12px;">
-                <span style="font-size:2.8rem; filter:drop-shadow(0 0 14px #00f0ff); animation:pulse 1.8s infinite;">🛰️</span>
+                <span style="font-size:2.8rem; filter:drop-shadow(0 0 14px var(--t-neon, #00f0ff)); animation:pulse 1.8s infinite;">🛰️</span>
                 <div>
                   <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">ISS — Estação Espacial Internacional</div>
-                  <div id="iss-coords-txt" style="font-size:0.9rem; font-weight:800; color:#38bdf8;">Conectando telemetria orbital da NASA...</div>
+                  <div id="iss-coords-txt" style="font-size:0.9rem; font-weight:800; color:var(--t-destaque, #38bdf8);">Conectando telemetria orbital da NASA...</div>
                 </div>
               </div>
               <div style="display:flex; gap:12px; align-items:center;">
-                <div style="background:#031326; border:1px solid #1e3a63; border-radius:10px; padding:6px 12px; text-align:center;">
-                  <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">VELOCIDADE</div>
+                <div style="background:var(--t-noite, #031326); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 12px; text-align:center;">
+                  <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:800;">VELOCIDADE</div>
                   <div style="font-size:1.15rem; font-weight:900; color:#22c55e;">27.600 km/h</div>
                 </div>
-                <div style="background:#031326; border:1px solid #1e3a63; border-radius:10px; padding:6px 12px; text-align:center;">
-                  <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">ALTITUDE</div>
+                <div style="background:var(--t-noite, #031326); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 12px; text-align:center;">
+                  <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:800;">ALTITUDE</div>
                   <div style="font-size:1.15rem; font-weight:900; color:#fde047;">~408 km</div>
                 </div>
-                <button type="button" class="big-btn" style="background:#0284c7; padding:8px 14px; font-size:0.85rem;" onclick="falarCuriosidadeISS()">
+                <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:8px 14px; font-size:0.85rem;" onclick="falarCuriosidadeISS()">
                   🔊 Ouvir Segredo
                 </button>
               </div>
             </div>
 
             <!-- MAPA ORBITAL 2D ULTRA-LEVE (CANVAS OTIMIZADO PARA INTEL ATOM) -->
-            <div style="flex:1; background:#020617; border:1.5px solid #1e3a63; border-radius:14px; position:relative; overflow:hidden; min-height:180px; display:flex; align-items:center; justify-content:center;">
+            <div style="flex:1; background:var(--t-breu, #020617); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; position:relative; overflow:hidden; min-height:180px; display:flex; align-items:center; justify-content:center;">
               <canvas id="iss-radar-canvas" width="600" height="220" style="width:100%; height:100%; object-fit:contain;"></canvas>
             </div>
 
             <!-- TRIPULAÇÃO ASTRONAUTA A BORDO -->
-            <div id="iss-crew-container" style="background:#091428; border:1px solid #1e293b; border-radius:12px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div id="iss-crew-container" style="background:var(--t-poco, #091428); border:1px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div style="font-size:0.85rem; font-weight:900; color:#cbd5e1;">👨‍🚀 Astronautas em Órbita:</div>
               <div id="iss-crew-pills" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <span style="background:#1e293b; color:#38bdf8; font-size:0.8rem; padding:3px 10px; border-radius:999px; font-weight:800;">Rastreando cosmonautas...</span>
+                <span style="background:var(--t-cartao2, #1e293b); color:var(--t-destaque, #38bdf8); font-size:0.8rem; padding:3px 10px; border-radius:999px; font-weight:800;">Rastreando cosmonautas...</span>
               </div>
             </div>
 
@@ -10170,7 +10170,7 @@
       const crewPills = document.getElementById('iss-crew-pills');
       if (crewPills && data.astronautas) {
         crewPills.innerHTML = data.astronautas.slice(0, 5).map(a => `
-          <span style="background:#0f2744; border:1px solid #38bdf8; color:#e0f2fe; font-size:0.78rem; padding:2px 8px; border-radius:999px; font-weight:800;">
+          <span style="background:var(--t-cartao, #0f2744); border:1px solid var(--t-destaque, #38bdf8); color:var(--t-clarissimo, #e0f2fe); font-size:0.78rem; padding:2px 8px; border-radius:999px; font-weight:800;">
             🚀 ${a.name}
           </span>
         `).join('');
@@ -10283,7 +10283,7 @@
       speak(fala);
 
       box.innerHTML = `
-        <div style="font-size:1.15rem; font-weight:900; color:#38bdf8;">🦘 SIMULADOR DE GRAVIDADE EM ${p.nome.toUpperCase()}</div>
+        <div style="font-size:1.15rem; font-weight:900; color:var(--t-destaque, #38bdf8);">🦘 SIMULADOR DE GRAVIDADE EM ${p.nome.toUpperCase()}</div>
         <div style="font-size:1.8rem; margin:8px 0; animation:pulse 0.8s infinite;">🚀 💨 👨‍🚀</div>
         <div style="font-size:1.1rem; color:#facc15; font-weight:900;">Altura do seu pulo: ${alturaPulo}</div>
         <div style="font-size:0.9rem; color:#e2e8f0; margin-top:4px;">${fala}</div>
@@ -10317,7 +10317,7 @@
         <div style="font-size:1.05rem; font-weight:900; color:#c084fc; margin-bottom:8px;">🚀 MISSÃO ASTRONAUTA: ${quiz.q}</div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
           ${quiz.opcoes.map(op => `
-            <button type="button" class="big-btn" style="padding:8px 16px; background:#1e293b; border:2px solid #38bdf8; color:#fff; border-radius:10px; font-weight:800; cursor:pointer;" onclick="responderQuizAstronauta('${op}', '${quiz.correta}')">
+            <button type="button" class="big-btn" style="padding:8px 16px; background:var(--t-cartao2, #1e293b); border:2px solid var(--t-destaque, #38bdf8); color:#fff; border-radius:10px; font-weight:800; cursor:pointer;" onclick="responderQuizAstronauta('${op}', '${quiz.correta}')">
               ${op}
             </button>
           `).join('')}
@@ -10484,7 +10484,7 @@
             </button>
 
             <!-- ÁREA DO DESAFIO DO OUVIDO -->
-            <div id="desafio-bicho-box" style="display:none; background:#0f172a; border:2px solid #f59e0b; border-radius:12px; padding:12px; text-align:center; width:100%; max-width:600px;"></div>
+            <div id="desafio-bicho-box" style="display:none; background:var(--t-poco, #0f172a); border:2px solid #f59e0b; border-radius:12px; padding:12px; text-align:center; width:100%; max-width:600px;"></div>
 
           </div>
 
@@ -10651,12 +10651,12 @@
       box.style.display = 'block';
       box.innerHTML = `
         <div style="font-size:1.05rem; font-weight:900; color:#fde047; margin-bottom:6px;">🎧 OUÇA O SOM E ADIVINHE QUAL É O BICHO:</div>
-        <button type="button" class="big-btn" style="background:#0284c7; border:2px solid #38bdf8; color:#fff; padding:6px 14px; border-radius:10px; font-weight:900; margin-bottom:8px;" onclick="tocarSomAnimalStark('${correto.id}', false)">
+        <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8); color:#fff; padding:6px 14px; border-radius:10px; font-weight:900; margin-bottom:8px;" onclick="tocarSomAnimalStark('${correto.id}', false)">
           🔊 Tocar o Som Novamente
         </button>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
           ${opcoes.map(op => `
-            <button type="button" class="big-btn" style="padding:8px 14px; background:#1e293b; border:2px solid #38bdf8; color:#fff; border-radius:12px; font-weight:800; cursor:pointer;" onclick="responderDesafioBicho('${op.id}', '${correto.id}')">
+            <button type="button" class="big-btn" style="padding:8px 14px; background:var(--t-cartao2, #1e293b); border:2px solid var(--t-destaque, #38bdf8); color:#fff; border-radius:12px; font-weight:800; cursor:pointer;" onclick="responderDesafioBicho('${op.id}', '${correto.id}')">
               <span style="font-size:1.4rem;">${op.icon}</span> ${op.nome.split(' ')[0]}
             </button>
           `).join('')}
@@ -10760,18 +10760,18 @@
               <span style="font-size:2rem;">${periodoIcon}</span>
               <div>
                 <div style="font-size:1.02rem; font-weight:900;">${periodoTitulo}</div>
-                <div style="font-size:0.75rem; color:#f0f9ff;">${periodoDesc}</div>
+                <div style="font-size:0.75rem; color:var(--t-clarissimo, #f0f9ff);">${periodoDesc}</div>
               </div>
             </div>
             <!-- DISPLAY DIGITAL NEON -->
-            <div style="background:#030712; border:2px solid #38bdf8; border-radius:10px; padding:4px 14px; font-size:1.6rem; font-weight:900; color:#38bdf8; font-family:monospace; box-shadow:0 0 14px rgba(56,189,248,0.5);">
+            <div style="background:var(--t-breu, #030712); border:2px solid var(--t-destaque, #38bdf8); border-radius:10px; padding:4px 14px; font-size:1.6rem; font-weight:900; color:var(--t-destaque, #38bdf8); font-family:monospace; box-shadow:0 0 14px rgba(var(--t-brilho, 56,189,248),0.5);">
               ${horaStr}:${minStr}
             </div>
           </div>
 
           <!-- ÁREA DO RELÓGIO ANALÓGICO VETORIAL INTERATIVO -->
           <div style="display:flex; justify-content:center; align-items:center; flex:1; position:relative;">
-            <svg viewBox="0 0 220 220" style="width:210px; height:210px; filter:drop-shadow(0 0 16px rgba(56,189,248,0.35)); user-select:none;">
+            <svg viewBox="0 0 220 220" style="width:210px; height:210px; filter:drop-shadow(0 0 16px rgba(var(--t-brilho, 56,189,248),0.35)); user-select:none;">
               <!-- Borda Externa -->
               <circle cx="110" cy="110" r="102" fill="#0f172a" stroke="#38bdf8" stroke-width="6" />
               <circle cx="110" cy="110" r="94" fill="#020617" stroke="#1e293b" stroke-width="2" />
@@ -10808,45 +10808,45 @@
 
           <!-- ATALHOS DE ROTINA INFANTIL (1 CLIQUE) -->
           <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #38bdf8; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(7, 0)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid var(--t-destaque, #38bdf8); color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(7, 0)">
               🌅 07:00 Acordar
             </button>
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #facc15; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(8, 0)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid #facc15; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(8, 0)">
               🥣 08:00 Café
             </button>
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #22c55e; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(12, 0)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid #22c55e; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(12, 0)">
               ☀️ 12:00 Almoço
             </button>
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #a855f7; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(15, 30)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid #a855f7; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(15, 30)">
               🎨 15:30 Brincar
             </button>
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #06b6d4; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(19, 0)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid var(--t-destaque, #06b6d4); color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(19, 0)">
               🛁 19:00 Banho
             </button>
-            <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #818cf8; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(20, 30)">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid #818cf8; color:#fff; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:800;" onclick="definirHoraMinuto(20, 30)">
               🌙 20:30 Dormir
             </button>
           </div>
 
           <!-- BOTÕES DE AJUSTE FINO (+/-) -->
           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="big-btn" style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarHoraRelogio(-1)">
+            <button type="button" class="big-btn" style="background:var(--t-poco, #0f172a); border:1px solid var(--t-destaque, #38bdf8); color:var(--t-destaque, #38bdf8); padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarHoraRelogio(-1)">
               -1 Hora
             </button>
-            <button type="button" class="big-btn" style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarHoraRelogio(1)">
+            <button type="button" class="big-btn" style="background:var(--t-poco, #0f172a); border:1px solid var(--t-destaque, #38bdf8); color:var(--t-destaque, #38bdf8); padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarHoraRelogio(1)">
               +1 Hora
             </button>
-            <button type="button" class="big-btn" style="background:#0f172a; border:1px solid #facc15; color:#facc15; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarMinutoRelogio(-15)">
+            <button type="button" class="big-btn" style="background:var(--t-poco, #0f172a); border:1px solid #facc15; color:#facc15; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarMinutoRelogio(-15)">
               -15 Min
             </button>
-            <button type="button" class="big-btn" style="background:#0f172a; border:1px solid #facc15; color:#facc15; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarMinutoRelogio(15)">
+            <button type="button" class="big-btn" style="background:var(--t-poco, #0f172a); border:1px solid #facc15; color:#facc15; padding:5px 12px; border-radius:10px; font-weight:800;" onclick="ajustarMinutoRelogio(15)">
               +15 Min
             </button>
           </div>
 
           <!-- AÇÕES DO JOGO: FALAR A HORA & MISSÃO DA ROTINA -->
           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:2px;">
-            <button type="button" class="big-btn" style="background:#0284c7; border:2px solid #38bdf8; color:#fff; padding:7px 14px; border-radius:12px; font-weight:900;" onclick="ouvirHoraRelogio()">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8); color:#fff; padding:7px 14px; border-radius:12px; font-weight:900;" onclick="ouvirHoraRelogio()">
               🔊 Nobi Fala as Horas
             </button>
             <button type="button" class="big-btn" style="background:linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); border:2px solid #c084fc; color:#fff; padding:7px 14px; border-radius:12px; font-weight:900;" onclick="iniciarMissaoRotinaRelogio()">
@@ -10858,7 +10858,7 @@
           </div>
 
           <!-- BOX DA MISSÃO ATIVA -->
-          <div id="missao-relogio-box" style="display:none; background:#0f172a; border:2px solid #a855f7; border-radius:12px; padding:10px; text-align:center;"></div>
+          <div id="missao-relogio-box" style="display:none; background:var(--t-poco, #0f172a); border:2px solid #a855f7; border-radius:12px; padding:10px; text-align:center;"></div>
         </div>
       `;
     }
@@ -11029,17 +11029,17 @@
                 <button type="button" class="big-btn" style="background:#f59e0b; border:2px solid #fde047; color:#000; font-weight:900; padding:6px 14px; border-radius:10px; font-size:0.88rem;" onclick="reiniciarJogoDetetive()">
                   🔄 Jogar de Novo
                 </button>
-                <button type="button" class="big-btn" style="background:#0284c7; border:2px solid #38bdf8; color:#fff; font-weight:900; padding:6px 14px; border-radius:10px; font-size:0.88rem;" onclick="voltarTelaModal()">
+                <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8); color:#fff; font-weight:900; padding:6px 14px; border-radius:10px; font-size:0.88rem;" onclick="voltarTelaModal()">
                   🏠 Outro Jogo
                 </button>
               </div>
             </div>
           ` : `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:6px 14px; border-radius:12px; border:1px solid #334155;">
-              <div style="font-size:0.95rem; font-weight:900; color:#38bdf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--t-poco, #0f172a); padding:6px 14px; border-radius:12px; border:1px solid var(--t-linha, #334155);">
+              <div style="font-size:0.95rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
                 🔍 Erros Encontrados: <span style="color:#22c55e;">${errosDetetiveEncontrados.length}</span> / 7
               </div>
-              <button type="button" class="big-btn" style="background:#0284c7; border:1px solid #38bdf8; color:#fff; padding:4px 12px; border-radius:8px; font-size:0.85rem; font-weight:800;" onclick="darDicaDetetive()">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1px solid var(--t-destaque, #38bdf8); color:#fff; padding:4px 12px; border-radius:8px; font-size:0.85rem; font-weight:800;" onclick="darDicaDetetive()">
                 💡 Pedir Dica para Nobi
               </button>
             </div>
@@ -11049,8 +11049,8 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1;">
             
             <!-- CENA A (ORIGINAL - TAMBÉM CLICÁVEL) -->
-            <div id="cena-erros-a" style="background:#020617; border:2px solid #38bdf8; border-radius:14px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; user-select:none;">
-              <span style="position:absolute; top:6px; left:8px; background:#0284c7; color:#fff; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:6px; z-index:5;">Cena A (Toque Aqui ou na Cena B)</span>
+            <div id="cena-erros-a" style="background:var(--t-breu, #020617); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; user-select:none;">
+              <span style="position:absolute; top:6px; left:8px; background:var(--t-cor, #0284c7); color:#fff; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:6px; z-index:5;">Cena A (Toque Aqui ou na Cena B)</span>
               
               <!-- Robô ao fundo -->
               <div style="position:absolute; left:50%; top:45%; transform:translate(-50%, -50%); font-size:5rem; line-height:1; pointer-events:none; z-index:1;">🤖</div>
@@ -11070,7 +11070,7 @@
             </div>
 
             <!-- CENA B (COM ERROS PARA CLICAR) -->
-            <div id="cena-erros-b" style="background:#020617; border:2px solid #a855f7; border-radius:14px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; user-select:none;">
+            <div id="cena-erros-b" style="background:var(--t-breu, #020617); border:2px solid #a855f7; border-radius:14px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; user-select:none;">
               <span style="position:absolute; top:6px; left:8px; background:#7c3aed; color:#fff; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:6px; z-index:5;">Cena B (Clique nos 7 Erros Aqui!)</span>
               
               <!-- Robô ao fundo sem interceptar cliques -->
@@ -11165,37 +11165,37 @@
         <div style="display:grid; grid-template-columns: 200px 1fr; height:100%; max-height:calc(100vh - 72px); gap:10px; box-sizing:border-box; overflow:hidden;">
           
           <!-- BARRA LATERAL ESQUERDA: AS 4 ABAS DE EXPERIMENTOS -->
-          <div style="display:flex; flex-direction:column; gap:6px; background:#071224; border:1.5px solid #1e3a63; border-radius:14px; padding:8px; justify-content:space-between;">
+          <div style="display:flex; flex-direction:column; gap:6px; background:var(--t-noite, #071224); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:8px; justify-content:space-between;">
             <div>
-              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; text-transform:uppercase; margin-bottom:6px; text-align:center;">
+              <div style="font-size:0.85rem; font-weight:900; color:var(--t-destaque, #38bdf8); text-transform:uppercase; margin-bottom:6px; text-align:center;">
                 🔬 Experimentos
               </div>
               <div style="display:flex; flex-direction:column; gap:5px;">
-                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'cores' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b;'}" onclick="alternarAbaCiencia('cores')">
+                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'cores' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b);'}" onclick="alternarAbaCiencia('cores')">
                   <span>🎨</span> <span>Mistura Cores</span>
                 </button>
-                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'vulcao' ? 'background:#dc2626; border:2px solid #f87171;' : 'background:#1e293b;'}" onclick="alternarAbaCiencia('vulcao')">
+                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'vulcao' ? 'background:#dc2626; border:2px solid #f87171;' : 'background:var(--t-cartao2, #1e293b);'}" onclick="alternarAbaCiencia('vulcao')">
                   <span>🌋</span> <span>Vulcão Lava</span>
                 </button>
-                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'agua' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b;'}" onclick="alternarAbaCiencia('agua')">
+                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'agua' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b);'}" onclick="alternarAbaCiencia('agua')">
                   <span>🧊</span> <span>Estados Água</span>
                 </button>
-                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'ima' ? 'background:#0284c7; border:2px solid #38bdf8;' : 'background:#1e293b;'}" onclick="alternarAbaCiencia('ima')">
+                <button type="button" class="big-btn" style="padding:8px 8px; font-size:0.82rem; font-weight:800; border-radius:8px; text-align:left; display:flex; align-items:center; gap:6px; ${abaCienciaAtiva === 'ima' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-cartao2, #1e293b);'}" onclick="alternarAbaCiencia('ima')">
                   <span>🧲</span> <span>O Super Ímã</span>
                 </button>
               </div>
             </div>
 
             <!-- NOTAS DO CIENTISTA STARK -->
-            <div style="background:#020a14; border:1px solid #1e3a63; border-radius:10px; padding:8px; text-align:center;">
-              <div style="font-size:0.72rem; color:#94a3b8; font-weight:bold;">LABORATÓRIO STARK</div>
+            <div style="background:var(--t-breu, #020a14); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:8px; text-align:center;">
+              <div style="font-size:0.72rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">LABORATÓRIO STARK</div>
               <div style="font-size:0.75rem; color:#86efac; font-weight:800; margin-top:2px;">🧪 100% Interativo</div>
               <div style="font-size:0.68rem; color:#cbd5e1; margin-top:2px;">Aprenda ciência brincando!</div>
             </div>
           </div>
 
           <!-- PALCO PRINCIPAL DIREITO: EXPERIMENTO ATIVO -->
-          <div style="background:#030712; border:2.5px solid #38bdf8; border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; overflow-y:auto;">
+          <div style="background:var(--t-breu, #030712); border:2.5px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; overflow-y:auto;">
             ${abaCienciaAtiva === 'cores' ? renderExperimentoCores() : (abaCienciaAtiva === 'vulcao' ? renderExperimentoVulcao() : (abaCienciaAtiva === 'agua' ? renderExperimentoAgua() : renderExperimentoIma()))}
           </div>
 
@@ -11262,7 +11262,7 @@
           <!-- TÍTULO & INSTRUÇÃO DINÂMICA -->
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%; flex-wrap:wrap; gap:6px;">
             <div style="text-align:left;">
-              <div style="font-size:1.25rem; font-weight:900; color:#38bdf8; display:flex; align-items:center; gap:6px;">
+              <div style="font-size:1.25rem; font-weight:900; color:var(--t-destaque, #38bdf8); display:flex; align-items:center; gap:6px;">
                 <span>🧪 O Caldeirão Mágico de Cores</span>
               </div>
               <div id="caldeirao-instrucao" style="font-size:0.86rem; color:#fde047; font-weight:800; margin-top:2px;">
@@ -11270,10 +11270,10 @@
               </div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="big-btn" style="background:#0284c7; border:1px solid #38bdf8; color:#fff; padding:5px 12px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="iniciarDesafioMagoCaldeirao()">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1px solid var(--t-destaque, #38bdf8); color:#fff; padding:5px 12px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="iniciarDesafioMagoCaldeirao()">
                 🎯 Desafio do Mago
               </button>
-              <button type="button" class="big-btn" style="background:#334155; border:1px solid #64748b; color:#fff; padding:5px 12px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="limparCaldeiraoMágico(true)">
+              <button type="button" class="big-btn" style="background:var(--t-toque, #334155); border:1px solid var(--t-apagado, #64748b); color:#fff; padding:5px 12px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="limparCaldeiraoMágico(true)">
                 🧹 Limpar
               </button>
             </div>
@@ -11283,20 +11283,20 @@
           <div style="display:flex; align-items:center; justify-content:center; gap:16px; margin:4px 0; flex-wrap:wrap;">
             
             <!-- SLOT 1 -->
-            <div id="slot-cor-1" style="min-width:90px; height:64px; background:#071224; border:2px dashed #38bdf8; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 8px; transition:all 0.2s ease;">
+            <div id="slot-cor-1" style="min-width:90px; height:64px; background:var(--t-noite, #071224); border:2px dashed var(--t-destaque, #38bdf8); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 8px; transition:all 0.2s ease;">
               <span style="font-size:1.4rem;">⚪</span>
-              <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">1ª Cor</span>
+              <span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">1ª Cor</span>
             </div>
 
-            <div style="font-size:1.6rem; font-weight:900; color:#38bdf8;">+</div>
+            <div style="font-size:1.6rem; font-weight:900; color:var(--t-destaque, #38bdf8);">+</div>
 
             <!-- SLOT 2 -->
-            <div id="slot-cor-2" style="min-width:90px; height:64px; background:#071224; border:2px dashed #38bdf8; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 8px; transition:all 0.2s ease;">
+            <div id="slot-cor-2" style="min-width:90px; height:64px; background:var(--t-noite, #071224); border:2px dashed var(--t-destaque, #38bdf8); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 8px; transition:all 0.2s ease;">
               <span style="font-size:1.4rem;">⚪</span>
-              <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">2ª Cor</span>
+              <span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">2ª Cor</span>
             </div>
 
-            <div style="font-size:1.6rem; font-weight:900; color:#38bdf8;">=</div>
+            <div style="font-size:1.6rem; font-weight:900; color:var(--t-destaque, #38bdf8);">=</div>
 
             <!-- O CALDEIRÃO MÁGICO VETORIAL INTERATIVO -->
             <div id="caldeirao-box" style="position:relative; width:130px; height:105px; display:flex; align-items:center; justify-content:center; transition:transform 0.25s ease;">
@@ -11329,7 +11329,7 @@
           </div>
 
           <!-- BANNER DE RESULTADO DA POÇÃO MÁGICA -->
-          <div id="caldeirao-resultado-banner" style="width:100%; min-height:44px; background:rgba(30,41,59,0.7); border:2px solid #334155; border-radius:12px; padding:6px 14px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.02rem; font-weight:900; color:#cbd5e1; box-sizing:border-box; transition:all 0.25s ease;">
+          <div id="caldeirao-resultado-banner" style="width:100%; min-height:44px; background:rgba(var(--t-cartao2-rgb, 30,41,59),0.7); border:2px solid var(--t-linha, #334155); border-radius:12px; padding:6px 14px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.02rem; font-weight:900; color:#cbd5e1; box-sizing:border-box; transition:all 0.25s ease;">
             Toque nos tubos coloridos abaixo para fazer sua poção!
           </div>
 
@@ -11343,8 +11343,8 @@
           </div>
 
           <!-- LIVRO DE FEITIÇOS & RECEITAS RÁPIDAS -->
-          <div style="width:100%; background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:12px; padding:8px 12px; box-sizing:border-box;">
-            <div style="font-size:0.78rem; font-weight:800; color:#38bdf8; text-transform:uppercase; margin-bottom:6px; text-align:center;">
+          <div style="width:100%; background:rgba(var(--t-poco-rgb, 15,23,42),0.85); border:1px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:8px 12px; box-sizing:border-box;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--t-destaque, #38bdf8); text-transform:uppercase; margin-bottom:6px; text-align:center;">
               📖 Livro de Poções Mágicas das Estrelas:
             </div>
             <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
@@ -11413,16 +11413,16 @@
           s1.innerHTML = `<span style="font-size:1.4rem;">${cor.icone}</span><span style="font-size:0.75rem; color:${cor.texto}; font-weight:900;">${cor.nome}</span>`;
         }
         if (s2) {
-          s2.style.background = '#071224';
-          s2.style.border = '2px dashed #38bdf8';
-          s2.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">2ª Cor</span>';
+          s2.style.background = 'var(--t-noite, #071224)';
+          s2.style.border = '2px dashed var(--t-destaque, #38bdf8)';
+          s2.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">2ª Cor</span>';
         }
         if (liquido) liquido.setAttribute('fill', cor.bg);
         if (instrucao) instrucao.textContent = `Você adicionou ${cor.nome}! Agora toque na 2ª cor para misturar!`;
         if (banner) {
-          banner.style.background = 'rgba(30,41,59,0.7)';
-          banner.style.borderColor = '#334155';
-          banner.style.color = '#94a3b8';
+          banner.style.background = 'rgba(var(--t-cartao2-rgb, 30,41,59),0.7)';
+          banner.style.borderColor = 'var(--t-linha, #334155)';
+          banner.style.color = 'var(--t-apoio, #94a3b8)';
           banner.textContent = `Aguardando segunda cor para misturar com ${cor.nome}...`;
         }
       } else {
@@ -11531,19 +11531,19 @@
       const instrucao = document.getElementById('caldeirao-instrucao');
 
       if (s1) {
-        s1.style.background = '#071224';
-        s1.style.border = '2px dashed #38bdf8';
-        s1.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">1ª Cor</span>';
+        s1.style.background = 'var(--t-noite, #071224)';
+        s1.style.border = '2px dashed var(--t-destaque, #38bdf8)';
+        s1.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">1ª Cor</span>';
       }
       if (s2) {
-        s2.style.background = '#071224';
-        s2.style.border = '2px dashed #38bdf8';
-        s2.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">2ª Cor</span>';
+        s2.style.background = 'var(--t-noite, #071224)';
+        s2.style.border = '2px dashed var(--t-destaque, #38bdf8)';
+        s2.innerHTML = '<span style="font-size:1.4rem;">⚪</span><span style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">2ª Cor</span>';
       }
       if (liquido) liquido.setAttribute('fill', '#1e293b');
       if (banner) {
-        banner.style.background = 'rgba(30,41,59,0.7)';
-        banner.style.borderColor = '#334155';
+        banner.style.background = 'rgba(var(--t-cartao2-rgb, 30,41,59),0.7)';
+        banner.style.borderColor = 'var(--t-linha, #334155)';
         banner.style.color = '#cbd5e1';
         banner.style.boxShadow = 'none';
         banner.textContent = 'Caldeirão limpinho! Toque nas cores para criar novas poções!';
@@ -11562,8 +11562,8 @@
       const txt = `🎯 MISSÃO DO MAGO: Misture duas cores para criar a cor ${desafioCaldeiraoAtual}!`;
       if (instrucao) instrucao.textContent = txt;
       if (banner) {
-        banner.style.background = '#1e3a8a';
-        banner.style.borderColor = '#38bdf8';
+        banner.style.background = 'var(--t-cartao2, #1e3a8a)';
+        banner.style.borderColor = 'var(--t-destaque, #38bdf8)';
         banner.style.color = '#fde047';
         banner.textContent = txt;
       }
@@ -11573,17 +11573,17 @@
     function renderExperimentoVulcao() {
       return `
         <div style="font-size:1.2rem; font-weight:900; color:#f97316;">🌋 O Vulcão Químico de Lava</div>
-        <div style="font-size:0.85rem; color:#94a3b8;">Clique nos 3 ingredientes ou aperte no botão vermelho para fazer o vulcão entrar em erupção!</div>
+        <div style="font-size:0.85rem; color:var(--t-apoio, #94a3b8);">Clique nos 3 ingredientes ou aperte no botão vermelho para fazer o vulcão entrar em erupção!</div>
 
         <!-- 3 INGREDIENTES CLICÁVEIS -->
         <div style="display:flex; gap:8px; margin:8px 0; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.bicarbonato ? 'background:#15803d; border:2px solid #86efac;' : 'background:#1e293b; border:1px solid #64748b;'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('bicarbonato')">
+          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.bicarbonato ? 'background:#15803d; border:2px solid #86efac;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-apagado, #64748b);'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('bicarbonato')">
             ${ingredientesVulcao.bicarbonato ? '✓ ⚪ Bicarbonato Adicionado' : '⚪ 1. Colocar Bicarbonato'}
           </button>
-          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.corante ? 'background:#15803d; border:2px solid #86efac;' : 'background:#1e293b; border:1px solid #64748b;'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('corante')">
+          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.corante ? 'background:#15803d; border:2px solid #86efac;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-apagado, #64748b);'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('corante')">
             ${ingredientesVulcao.corante ? '✓ 🔴 Corante Adicionado' : '🔴 2. Pingar Corante'}
           </button>
-          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.vinagre ? 'background:#15803d; border:2px solid #86efac;' : 'background:#1e293b; border:1px solid #64748b;'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('vinagre')">
+          <button type="button" class="big-btn" style="padding:8px 14px; border-radius:12px; ${ingredientesVulcao.vinagre ? 'background:#15803d; border:2px solid #86efac;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-apagado, #64748b);'} color:#fff; font-weight:800;" onclick="adicionarIngredienteVulcao('vinagre')">
             ${ingredientesVulcao.vinagre ? '✓ 🧪 Vinagre Adicionado' : '🧪 3. Despejar Vinagre'}
           </button>
         </div>
@@ -11667,11 +11667,11 @@
 
     function renderExperimentoAgua() {
       return `
-        <div style="font-size:1.2rem; font-weight:900; color:#38bdf8;">🧊 Os 3 Estados Físicos da Água</div>
-        <div style="font-size:0.9rem; color:#94a3b8;">Altere a temperatura para ver a água se transformar!</div>
+        <div style="font-size:1.2rem; font-weight:900; color:var(--t-destaque, #38bdf8);">🧊 Os 3 Estados Físicos da Água</div>
+        <div style="font-size:0.9rem; color:var(--t-apoio, #94a3b8);">Altere a temperatura para ver a água se transformar!</div>
 
         <div style="display:flex; gap:12px; margin:14px 0;">
-          <button type="button" class="big-btn" style="background:#0284c7; border:2px solid #38bdf8; color:#fff; padding:10px 16px; border-radius:12px; font-weight:800;" onclick="mudarEstadoAgua('gelo')">
+          <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:2px solid var(--t-destaque, #38bdf8); color:#fff; padding:10px 16px; border-radius:12px; font-weight:800;" onclick="mudarEstadoAgua('gelo')">
             ❄️ Congelante (Gelo)
           </button>
           <button type="button" class="big-btn" style="background:#059669; border:2px solid #34d399; color:#fff; padding:10px 16px; border-radius:12px; font-weight:800;" onclick="mudarEstadoAgua('liquido')">
@@ -11714,20 +11714,20 @@
 
     function renderExperimentoIma() {
       return `
-        <div style="font-size:1.2rem; font-weight:900; color:#38bdf8;">🧲 O Super Ímã Magnético</div>
-        <div style="font-size:0.9rem; color:#94a3b8;">Aperte nos objetos para ver se o ímã atrai ou não atrai!</div>
+        <div style="font-size:1.2rem; font-weight:900; color:var(--t-destaque, #38bdf8);">🧲 O Super Ímã Magnético</div>
+        <div style="font-size:0.9rem; color:var(--t-apoio, #94a3b8);">Aperte nos objetos para ver se o ímã atrai ou não atrai!</div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:10px; width:100%; max-width:550px; margin:14px 0;">
-          <button type="button" class="big-btn" style="background:#1e293b; border:2px solid #64748b; color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('prego', true)">
+          <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:2px solid var(--t-apagado, #64748b); color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('prego', true)">
             🔩 Parafuso (Metal)
           </button>
-          <button type="button" class="big-btn" style="background:#1e293b; border:2px solid #64748b; color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('moeda', true)">
+          <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:2px solid var(--t-apagado, #64748b); color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('moeda', true)">
             🪙 Moeda (Metal)
           </button>
-          <button type="button" class="big-btn" style="background:#1e293b; border:2px solid #64748b; color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('madeira', false)">
+          <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:2px solid var(--t-apagado, #64748b); color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('madeira', false)">
             🪵 Madeira
           </button>
-          <button type="button" class="big-btn" style="background:#1e293b; border:2px solid #64748b; color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('borracha', false)">
+          <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:2px solid var(--t-apagado, #64748b); color:#fff; padding:10px; border-radius:12px; font-weight:800;" onclick="testarIma('borracha', false)">
             🦆 Patinho de Borracha
           </button>
         </div>
@@ -11788,14 +11788,14 @@
         <div style="display:grid; grid-template-columns: 200px 1fr; height:100%; max-height:calc(100vh - 72px); gap:10px; box-sizing:border-box; overflow:hidden;">
           
           <!-- BARRA LATERAL ESQUERDA: AS 6 PEÇAS & DICAS -->
-          <div style="display:flex; flex-direction:column; gap:4px; background:#091222; border:1.5px solid #1e3a63; border-radius:14px; padding:8px; justify-content:space-between;">
+          <div style="display:flex; flex-direction:column; gap:4px; background:var(--t-noite, #091222); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:8px; justify-content:space-between;">
             <div>
-              <div style="font-size:0.85rem; font-weight:900; color:#38bdf8; text-transform:uppercase; margin-bottom:6px; text-align:center;">
+              <div style="font-size:0.85rem; font-weight:900; color:var(--t-destaque, #38bdf8); text-transform:uppercase; margin-bottom:6px; text-align:center;">
                 ♟️ Peças do Reino
               </div>
               <div style="display:flex; flex-direction:column; gap:4px;">
                 ${PECAS_XADREZ.map((item, idx) => `
-                  <button type="button" class="big-btn" style="padding:6px 8px; border-radius:8px; display:flex; align-items:center; gap:8px; ${idx === pecaXadrezIdx ? `background:#0284c7; border:1.5px solid #38bdf8;` : 'background:#0f172a; border:1px solid #1e293b;'}" onclick="selecionarPecaXadrez(${idx})">
+                  <button type="button" class="big-btn" style="padding:6px 8px; border-radius:8px; display:flex; align-items:center; gap:8px; ${idx === pecaXadrezIdx ? `background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8);` : 'background:var(--t-poco, #0f172a); border:1px solid var(--t-cartao2, #1e293b);'}" onclick="selecionarPecaXadrez(${idx})">
                     <span style="font-size:1.4rem; line-height:1; color:#fff;">${item.icon}</span>
                     <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">${item.nome.split(' ')[0]}</span>
                   </button>
@@ -11805,10 +11805,10 @@
 
             <!-- BOTÕES DE CONTROLE NO PAINEL LATERAL -->
             <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
-              <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #64748b; color:#fff; padding:6px 8px; border-radius:8px; font-size:0.78rem; font-weight:800;" onclick="reiniciarPosicaoXadrez()">
+              <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid var(--t-apagado, #64748b); color:#fff; padding:6px 8px; border-radius:8px; font-size:0.78rem; font-weight:800;" onclick="reiniciarPosicaoXadrez()">
                 🔄 Voltar ao Centro
               </button>
-              <button type="button" class="big-btn" style="background:#0284c7; border:1.5px solid #38bdf8; color:#fff; padding:6px 8px; border-radius:8px; font-size:0.78rem; font-weight:900;" onclick="ouvirDicaXadrez()">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; padding:6px 8px; border-radius:8px; font-size:0.78rem; font-weight:900;" onclick="ouvirDicaXadrez()">
                 🔊 Dica da Peça
               </button>
               <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:1.5px solid #86efac; color:#fff; padding:6px 8px; border-radius:8px; font-size:0.8rem; font-weight:900;" onclick="concluirDesafioXadrez()">
@@ -11818,23 +11818,23 @@
           </div>
 
           <!-- PALCO PRINCIPAL DIREITO: MINI-TABULEIRO 5x5 ESTILIZADO -->
-          <div style="background:#030712; border:2.5px solid ${p.cor}; border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; box-shadow:0 0 25px ${p.cor}22;">
+          <div style="background:var(--t-breu, #030712); border:2.5px solid ${p.cor}; border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; box-shadow:0 0 25px ${p.cor}22;">
             
             <div>
               <div style="font-size:1.25rem; font-weight:900; color:#fff; text-align:center;">
                 ${p.icon} ${p.nome} — <span style="color:#fde047;">${p.dica}</span>
               </div>
-              <div style="font-size:0.85rem; color:#38bdf8; text-align:center; margin-top:2px;">
+              <div style="font-size:0.85rem; color:var(--t-destaque, #38bdf8); text-align:center; margin-top:2px;">
                 ${p.movimento}
               </div>
             </div>
 
             <!-- TABULEIRO 5x5 ESTILIZADO (52px cada casa para toque fácil) -->
-            <div style="display:grid; grid-template-columns:repeat(5, 52px); grid-template-rows:repeat(5, 52px); gap:2px; background:#0f172a; padding:4px; border:2px solid #38bdf8; border-radius:10px; user-select:none;">
+            <div style="display:grid; grid-template-columns:repeat(5, 52px); grid-template-rows:repeat(5, 52px); gap:2px; background:var(--t-poco, #0f172a); padding:4px; border:2px solid var(--t-destaque, #38bdf8); border-radius:10px; user-select:none;">
               ${gerarCasasTabuleiroXadrez(p)}
             </div>
 
-            <div style="font-size:0.75rem; color:#94a3b8; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); text-align:center;">
               💡 Dica: Clique nas estrelinhas verdes ⭐ para mover sua peça pelo reino!
             </div>
           </div>
@@ -11848,7 +11848,7 @@
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
           const isPar = (r + c) % 2 === 0;
-          const bg = isPar ? '#1e293b' : '#0f172a';
+          const bg = isPar ? 'var(--t-cartao2, #1e293b)' : 'var(--t-poco, #0f172a)';
           const isPecaAtual = (r === posPecaXadrez.r && c === posPecaXadrez.c);
 
           let isValido = false;
@@ -12021,26 +12021,26 @@
         <div style="display:grid; grid-template-columns: 220px 1fr; height:100%; max-height:calc(100vh - 72px); gap:10px; box-sizing:border-box; overflow:hidden;">
           
           <!-- BARRA LATERAL ESQUERDA: MODOS, FERRAMENTAS & LISTA DOS 8 DINOSSAUROS -->
-          <div style="display:flex; flex-direction:column; gap:6px; background:#0b1322; border:1.5px solid #1e3a63; border-radius:14px; padding:8px; justify-content:space-between; overflow:hidden;">
+          <div style="display:flex; flex-direction:column; gap:6px; background:var(--t-noite, #0b1322); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:8px; justify-content:space-between; overflow:hidden;">
             
             <!-- SELETOR DE MODO (ESCAVAÇÃO / MUSEU) -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-              <button type="button" class="big-btn" style="padding:6px 4px; font-size:0.78rem; font-weight:900; border-radius:8px; ${modoDinoAtivo === 'escavacao' ? 'background:#b91c1c; border:1.5px solid #f87171;' : 'background:#1e293b; border:1px solid #334155;'}" onclick="alternarModoDino('escavacao')">
+              <button type="button" class="big-btn" style="padding:6px 4px; font-size:0.78rem; font-weight:900; border-radius:8px; ${modoDinoAtivo === 'escavacao' ? 'background:#b91c1c; border:1.5px solid #f87171;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-linha, #334155);'}" onclick="alternarModoDino('escavacao')">
                 ⛏️ Escavar
               </button>
-              <button type="button" class="big-btn" style="padding:6px 4px; font-size:0.78rem; font-weight:900; border-radius:8px; ${modoDinoAtivo === 'museu' ? 'background:#d97706; border:1.5px solid #fde047;' : 'background:#1e293b; border:1px solid #334155;'}" onclick="alternarModoDino('museu')">
+              <button type="button" class="big-btn" style="padding:6px 4px; font-size:0.78rem; font-weight:900; border-radius:8px; ${modoDinoAtivo === 'museu' ? 'background:#d97706; border:1.5px solid #fde047;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-linha, #334155);'}" onclick="alternarModoDino('museu')">
                 🏛️ Museu
               </button>
             </div>
 
             ${modoDinoAtivo === 'escavacao' ? `
               <!-- FERRAMENTAS DE PALEONTOLOGIA -->
-              <div style="background:#07101f; border:1px solid #1e293b; border-radius:8px; padding:4px 6px; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:0.7rem; color:#94a3b8; font-weight:bold;">Ferramenta:</span>
+              <div style="background:var(--t-noite, #07101f); border:1px solid var(--t-cartao2, #1e293b); border-radius:8px; padding:4px 6px; display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:0.7rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">Ferramenta:</span>
                 <div style="display:flex; gap:3px;">
-                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'martelo' ? 'background:#b45309; border:1.5px solid #fde047;' : 'background:#0f172a;'}" onclick="alternarFerramentaDino('martelo')" title="Martelo">🔨</button>
-                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'pincel' ? 'background:#0284c7; border:1.5px solid #38bdf8;' : 'background:#0f172a;'}" onclick="alternarFerramentaDino('pincel')" title="Pincel">🖌️</button>
-                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'lupa' ? 'background:#15803d; border:1.5px solid #86efac;' : 'background:#0f172a;'}" onclick="alternarFerramentaDino('lupa')" title="Lupa">🔍</button>
+                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'martelo' ? 'background:#b45309; border:1.5px solid #fde047;' : 'background:var(--t-poco, #0f172a);'}" onclick="alternarFerramentaDino('martelo')" title="Martelo">🔨</button>
+                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'pincel' ? 'background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8);' : 'background:var(--t-poco, #0f172a);'}" onclick="alternarFerramentaDino('pincel')" title="Pincel">🖌️</button>
+                  <button type="button" class="big-btn" style="padding:3px 6px; font-size:0.8rem; border-radius:6px; ${ferramentaDinoAtiva === 'lupa' ? 'background:#15803d; border:1.5px solid #86efac;' : 'background:var(--t-poco, #0f172a);'}" onclick="alternarFerramentaDino('lupa')" title="Lupa">🔍</button>
                 </div>
               </div>
             ` : ''}
@@ -12050,12 +12050,12 @@
               ${BANCO_DINOSSAUROS.map((item, idx) => {
                 const isSel = idx === dinoIdx;
                 return `
-                  <button type="button" class="big-btn" style="padding:5px 8px; border-radius:8px; display:flex; align-items:center; justify-content:space-between; ${isSel ? 'background:linear-gradient(135deg, #7f1d1d, #991b1b); border:1.5px solid #ef4444;' : 'background:#0f172a; border:1px solid #1e293b;'}" onclick="selecionarDino(${idx})">
+                  <button type="button" class="big-btn" style="padding:5px 8px; border-radius:8px; display:flex; align-items:center; justify-content:space-between; ${isSel ? 'background:linear-gradient(135deg, #7f1d1d, #991b1b); border:1.5px solid #ef4444;' : 'background:var(--t-poco, #0f172a); border:1px solid var(--t-cartao2, #1e293b);'}" onclick="selecionarDino(${idx})">
                     <div style="display:flex; align-items:center; gap:6px;">
                       <span style="font-size:1.15rem; line-height:1;">${item.icon}</span>
                       <span style="font-size:0.75rem; font-weight:800; color:#fff;">${item.rotulo}</span>
                     </div>
-                    <span style="font-size:0.68rem; color:${isSel ? '#fde047' : '#94a3b8'}; font-weight:bold;">
+                    <span style="font-size:0.68rem; color:${isSel ? '#fde047' : 'var(--t-apoio, #94a3b8)'}; font-weight:bold;">
                       ${(idx === dinoIdx && completo) ? '✓ Museu' : (idx === dinoIdx ? blocosDinoEscavadosSet.size + '/6' : '')}
                     </span>
                   </button>
@@ -12068,7 +12068,7 @@
               <button type="button" class="big-btn" style="background:#b91c1c; border:1.5px solid #f87171; color:#fff; padding:6px 8px; font-size:0.8rem; font-weight:900; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="tocarRugidoDinoStark('${d.id}')">
                 🔊 Rugido Selvagem
               </button>
-              <button type="button" class="big-btn" style="background:#0284c7; border:1.5px solid #38bdf8; color:#fff; padding:5px 8px; font-size:0.75rem; font-weight:800; border-radius:8px;" onclick="speak('${escapeJs(d.curiosidade)}')">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; padding:5px 8px; font-size:0.75rem; font-weight:800; border-radius:8px;" onclick="speak('${escapeJs(d.curiosidade)}')">
                 📖 Narrar Curiosidade
               </button>
             </div>
@@ -12087,7 +12087,7 @@
                   </div>
                   <div style="display:flex; gap:4px;">
                     <span style="background:#78350f; color:#fde047; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:900;">⏳ ${d.periodo}</span>
-                    <span style="background:#1e293b; color:#cbd5e1; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:800;">🥩 ${d.dieta}</span>
+                    <span style="background:var(--t-cartao2, #1e293b); color:#cbd5e1; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:800;">🥩 ${d.dieta}</span>
                   </div>
                 </div>
 
@@ -12135,7 +12135,7 @@
                   <button type="button" class="big-btn" style="background:#d97706; border:1.5px solid #fde047; color:#fff; padding:6px 14px; border-radius:8px; font-weight:900; font-size:0.85rem;" onclick="alternarModoDino('museu')">
                     🏛️ Ver na Galeria do Museu
                   </button>
-                  <button type="button" class="big-btn" style="background:#1e293b; border:1px solid #475569; color:#cbd5e1; padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.8rem;" onclick="blocosDinoEscavadosSet.clear(); const b = document.querySelector('.modal-body'); if (b) renderDinosaurFossilsBody(b);">
+                  <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1px solid var(--t-borda, #475569); color:#cbd5e1; padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.8rem;" onclick="blocosDinoEscavadosSet.clear(); const b = document.querySelector('.modal-body'); if (b) renderDinosaurFossilsBody(b);">
                     🔄 Re-escavar
                   </button>
                 </div>
@@ -12143,30 +12143,30 @@
               </div>
             ` : `
               <!-- MODO GALERIA DO MUSEU STARK -->
-              <div style="background:radial-gradient(circle at center, #0f172a 0%, #020617 100%); border:2.5px solid #38bdf8; border-radius:14px; padding:10px 16px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; box-shadow:0 0 25px rgba(56,189,248,0.25);">
+              <div style="background:radial-gradient(circle at center, var(--t-poco, #0f172a) 0%, var(--t-breu, #020617) 100%); border:2.5px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:10px 16px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; box-shadow:0 0 25px rgba(var(--t-brilho, 56,189,248),0.25);">
                 
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                  <span style="background:#0284c7; color:#fff; font-size:0.72rem; font-weight:900; padding:2px 10px; border-radius:999px;">🏛️ EXPOSIÇÃO PALEONTOLÓGICA OFICIAL</span>
+                  <span style="background:var(--t-cor, #0284c7); color:#fff; font-size:0.72rem; font-weight:900; padding:2px 10px; border-radius:999px;">🏛️ EXPOSIÇÃO PALEONTOLÓGICA OFICIAL</span>
                   <div style="font-size:1.4rem; font-weight:900; color:#fff;">${d.icon} ${d.nome}</div>
                 </div>
 
                 <!-- IMAGEM HD DO MUSEU -->
                 <div style="display:flex; justify-content:center; align-items:center; max-height:160px; width:100%; margin:2px 0;">
-                  <img src="${getDinoImgSrc(d.img)}" style="max-height:155px; width:auto; max-width:90%; border-radius:12px; object-fit:contain; border:2px solid #38bdf8; box-shadow:0 0 25px rgba(56,189,248,0.3);" alt="${d.nome}">
+                  <img src="${getDinoImgSrc(d.img)}" style="max-height:155px; width:auto; max-width:90%; border-radius:12px; object-fit:contain; border:2px solid var(--t-destaque, #38bdf8); box-shadow:0 0 25px rgba(var(--t-brilho, 56,189,248),0.3);" alt="${d.nome}">
                 </div>
 
                 <!-- DADOS CIENTÍFICOS DO MUSEU EM 3 CARDS -->
                 <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; width:100%; max-width:580px;">
-                  <div style="background:#071224; border:1px solid #1e3a8a; border-radius:8px; padding:4px 6px;">
-                    <div style="font-size:0.65rem; color:#94a3b8; font-weight:bold;">PERÍODO</div>
-                    <div style="font-size:0.75rem; font-weight:900; color:#38bdf8;">${d.periodo}</div>
+                  <div style="background:var(--t-noite, #071224); border:1px solid var(--t-borda, #1e3a8a); border-radius:8px; padding:4px 6px;">
+                    <div style="font-size:0.65rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">PERÍODO</div>
+                    <div style="font-size:0.75rem; font-weight:900; color:var(--t-destaque, #38bdf8);">${d.periodo}</div>
                   </div>
-                  <div style="background:#071224; border:1px solid #1e3a8a; border-radius:8px; padding:4px 6px;">
-                    <div style="font-size:0.65rem; color:#94a3b8; font-weight:bold;">ALIMENTAÇÃO</div>
+                  <div style="background:var(--t-noite, #071224); border:1px solid var(--t-borda, #1e3a8a); border-radius:8px; padding:4px 6px;">
+                    <div style="font-size:0.65rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">ALIMENTAÇÃO</div>
                     <div style="font-size:0.75rem; font-weight:900; color:#22c55e;">${d.dieta}</div>
                   </div>
-                  <div style="background:#071224; border:1px solid #1e3a8a; border-radius:8px; padding:4px 6px;">
-                    <div style="font-size:0.65rem; color:#94a3b8; font-weight:bold;">PORTE</div>
+                  <div style="background:var(--t-noite, #071224); border:1px solid var(--t-borda, #1e3a8a); border-radius:8px; padding:4px 6px;">
+                    <div style="font-size:0.65rem; color:var(--t-apoio, #94a3b8); font-weight:bold;">PORTE</div>
                     <div style="font-size:0.75rem; font-weight:900; color:#facc15;">${d.tamanho}</div>
                   </div>
                 </div>
@@ -12179,7 +12179,7 @@
                   <button type="button" class="big-btn" style="background:#b91c1c; border:1.5px solid #f87171; color:#fff; padding:6px 16px; font-size:0.85rem; font-weight:900; border-radius:8px;" onclick="tocarRugidoDinoStark('${d.id}')">
                     🔊 Ouvir Rugido Selvagem
                   </button>
-                  <button type="button" class="big-btn" style="background:#0284c7; border:1.5px solid #38bdf8; color:#fff; padding:6px 16px; font-size:0.85rem; font-weight:900; border-radius:8px;" onclick="speak('${escapeJs(d.curiosidade)}')">
+                  <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; padding:6px 16px; font-size:0.85rem; font-weight:900; border-radius:8px;" onclick="speak('${escapeJs(d.curiosidade)}')">
                     📖 Narrar Curiosidade
                   </button>
                   <button type="button" class="big-btn" style="background:#d97706; border:1.5px solid #fde047; color:#fff; padding:6px 14px; font-size:0.85rem; font-weight:900; border-radius:8px;" onclick="alternarModoDino('escavacao')">
@@ -12508,12 +12508,12 @@
           </div>
 
           <!-- ESTEIRA COM O ITEM ATUAL EM DESTAQUE -->
-          <div style="background:#020a14; border:2.5px solid #38bdf8; border-radius:16px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; flex:1;">
-            <div style="font-size:0.85rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:1px;">
+          <div style="background:var(--t-breu, #020a14); border:2.5px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; flex:1;">
+            <div style="font-size:0.85rem; font-weight:800; color:var(--t-apoio, #94a3b8); text-transform:uppercase; letter-spacing:1px;">
               📦 Item para reciclar:
             </div>
 
-            <div style="font-size:3.5rem; line-height:1; filter:drop-shadow(0 4px 12px rgba(56,189,248,0.4)); animation:pulseMic 1.8s infinite ease-in-out;">
+            <div style="font-size:3.5rem; line-height:1; filter:drop-shadow(0 4px 12px rgba(var(--t-brilho, 56,189,248),0.4)); animation:pulseMic 1.8s infinite ease-in-out;">
               ${item.emoji}
             </div>
 
@@ -12521,7 +12521,7 @@
               ${item.nome}
             </div>
 
-            <button type="button" class="big-btn" style="background:#0284c7; font-size:0.82rem; padding:4px 12px; border-radius:8px;" onclick="speak('${item.nome}! Em qual lixeira colorida ele deve entrar?')">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); font-size:0.82rem; padding:4px 12px; border-radius:8px;" onclick="speak('${item.nome}! Em qual lixeira colorida ele deve entrar?')">
               🔊 Onde jogar este item?
             </button>
           </div>
@@ -12656,8 +12656,8 @@
         <div id="prato-alimentos-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
           Carregando alimentos...
         </div>
-        <div style="background:#0b1d36; border:2px dashed #38bdf8; border-radius:14px; padding:12px; margin-bottom:12px; text-align:center;">
-          <div style="font-size:0.95rem; color:#38bdf8; font-weight:800;">SEU PRATO:</div>
+        <div style="background:var(--t-cartao, #0b1d36); border:2px dashed var(--t-destaque, #38bdf8); border-radius:14px; padding:12px; margin-bottom:12px; text-align:center;">
+          <div style="font-size:0.95rem; color:var(--t-destaque, #38bdf8); font-weight:800;">SEU PRATO:</div>
           <div id="prato-selecao-display" style="font-size:1.8rem; min-height:42px; display:flex; gap:10px; justify-content:center; align-items:center;">
             (Toque nos alimentos acima)
           </div>
@@ -12676,7 +12676,7 @@
             <div class="toy-card" style="padding:10px; gap:8px; flex-direction:column; text-align:center; cursor:pointer;" onclick="toggleItemPrato('${f.id}', '${f.icone}')">
               <div style="font-size:2.4rem;">${f.icone}</div>
               <div style="font-size:0.95rem; font-weight:900; color:#fff;">${f.nome}</div>
-              <div style="font-size:0.75rem; color:#94a3b8;">${f.superpoder}</div>
+              <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8);">${f.superpoder}</div>
             </div>
           `).join('');
         }
@@ -12748,16 +12748,16 @@
         <div class="books-shelf-root" style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:8px; box-sizing:border-box; overflow:hidden;">
           
           <!-- SELETOR DE MODOS: IDENTIFICAR VS TANGRAM MAGNÉTICO -->
-          <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; background:#071326; border:1.5px solid #1e3a63; border-radius:12px; padding:6px 10px;">
+          <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; background:var(--t-noite, #071326); border:1.5px solid var(--t-linha, #1e3a63); border-radius:12px; padding:6px 10px;">
             <div style="display:flex; gap:6px;">
-              <button type="button" class="big-btn" id="btn-submodo-formas" style="padding:6px 14px; font-size:0.85rem; font-weight:900; background:${modoFormasAtual === 'formas' ? '#0284c7' : '#1e293b'}; border:2px solid ${modoFormasAtual === 'formas' ? '#00f0ff' : '#334155'};" onclick="alternarSubModoFormas('formas')">
+              <button type="button" class="big-btn" id="btn-submodo-formas" style="padding:6px 14px; font-size:0.85rem; font-weight:900; background:${modoFormasAtual === 'formas' ? 'var(--t-cor, #0284c7)' : 'var(--t-cartao2, #1e293b)'}; border:2px solid ${modoFormasAtual === 'formas' ? 'var(--t-neon, #00f0ff)' : 'var(--t-toque, #334155)'};" onclick="alternarSubModoFormas('formas')">
                 🎯 Identificar Formas
               </button>
-              <button type="button" class="big-btn" id="btn-submodo-tangram" style="padding:6px 14px; font-size:0.85rem; font-weight:900; background:${modoFormasAtual === 'tangram' ? '#7c3aed' : '#1e293b'}; border:2px solid ${modoFormasAtual === 'tangram' ? '#a78bfa' : '#334155'};" onclick="alternarSubModoFormas('tangram')">
+              <button type="button" class="big-btn" id="btn-submodo-tangram" style="padding:6px 14px; font-size:0.85rem; font-weight:900; background:${modoFormasAtual === 'tangram' ? '#7c3aed' : 'var(--t-cartao2, #1e293b)'}; border:2px solid ${modoFormasAtual === 'tangram' ? '#a78bfa' : 'var(--t-toque, #334155)'};" onclick="alternarSubModoFormas('tangram')">
                 🧩 Tangram Magnético
               </button>
             </div>
-            <span style="font-size:0.8rem; font-weight:800; color:#38bdf8;">Creative Coding 2D (60 FPS)</span>
+            <span style="font-size:0.8rem; font-weight:800; color:var(--t-destaque, #38bdf8);">Creative Coding 2D (60 FPS)</span>
           </div>
 
           <div id="submodo-formas-stage" style="flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden;"></div>
@@ -12792,17 +12792,17 @@
       stage.innerHTML = `
         <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:8px;">
           <!-- TOPO: INSTRUÇÃO DO Nobi EM DESTAQUE -->
-          <div style="background:linear-gradient(135deg, #0f213d 0%, #081426 100%); border:2px solid #38bdf8; border-radius:14px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="background:linear-gradient(135deg, var(--t-cartao, #0f213d) 0%, var(--t-noite, #081426) 100%); border:2px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:2.4rem; animation:pulseMic 1.4s infinite;">🔷</span>
               <div>
-                <div style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">MISSÃO DO Nobi:</div>
+                <div style="font-size:0.75rem; font-weight:800; color:var(--t-destaque, #38bdf8); text-transform:uppercase;">MISSÃO DO Nobi:</div>
                 <div style="font-size:1.2rem; font-weight:900; color:#fde047;">
                   Toque no <span style="color:#ffffff; text-decoration:underline;">${formasAlvoAtual.forma} ${formasAlvoAtual.cor}</span>!
                 </div>
               </div>
             </div>
-            <button type="button" class="big-btn" style="background:#0284c7; padding:6px 12px; font-size:0.85rem;" onclick="speak('${escapeJs(promptFala)}')">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); padding:6px 12px; font-size:0.85rem;" onclick="speak('${escapeJs(promptFala)}')">
               🔊 Ouvir
             </button>
           </div>
@@ -12810,7 +12810,7 @@
           <!-- GRID 2x2 TÁTIL COM 4 FORMAS GRANDES -->
           <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; flex:1;" id="formas-grid">
             ${opcoes.map((item, idx) => `
-              <button type="button" class="big-btn" id="btn-forma-${idx}" style="background:#0b192e; border:3px solid #334155; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; padding:8px; box-sizing:border-box;" onclick="responderFormaCor('${item.id}', 'btn-forma-${idx}')">
+              <button type="button" class="big-btn" id="btn-forma-${idx}" style="background:var(--t-poco, #0b192e); border:3px solid var(--t-linha, #334155); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; padding:8px; box-sizing:border-box;" onclick="responderFormaCor('${item.id}', 'btn-forma-${idx}')">
                 <div style="min-height:55px; display:flex; align-items:center; justify-content:center;">
                   ${item.html}
                 </div>
@@ -12822,7 +12822,7 @@
           </div>
 
           <!-- RODAPÉ DE RECOMPENSA -->
-          <div style="background:#071224; border:1.5px solid #1e293b; border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.82rem; font-weight:800; color:#34d399;">
               ⭐ Cada acerto ganha uma moedinha!
             </span>
@@ -12883,7 +12883,7 @@
         speak('Quase lá! Olhe com atenção e tente de novo!');
         setTimeout(() => {
           if (btn) {
-            btn.style.borderColor = '#334155';
+            btn.style.borderColor = 'var(--t-linha, #334155)';
             btn.style.transform = 'scale(1)';
           }
         }, 800);
@@ -12987,7 +12987,7 @@
         <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; gap:6px;">
           
           <!-- BARRA DE CONTROLE SUPERIOR -->
-          <div style="background:linear-gradient(135deg, #09192f 0%, #030712 100%); border:1.5px solid #7c3aed; border-radius:12px; padding:6px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="background:linear-gradient(135deg, var(--t-poco, #09192f) 0%, var(--t-breu, #030712) 100%); border:1.5px solid #7c3aed; border-radius:12px; padding:6px 12px; display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.8rem;">${fig.icone}</span>
               <div>
@@ -13000,19 +13000,19 @@
               <button type="button" class="big-btn" style="background:#7c3aed; border:1px solid #c084fc; padding:5px 10px; font-size:0.8rem; font-weight:800;" onclick="girarPecaTangramSelecionada()">
                 🔄 Girar Peça (45°)
               </button>
-              <button type="button" class="big-btn" style="background:#0284c7; border:1px solid #38bdf8; padding:5px 10px; font-size:0.8rem; font-weight:800;" onclick="proximaFiguraTangram()">
+              <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); border:1px solid var(--t-destaque, #38bdf8); padding:5px 10px; font-size:0.8rem; font-weight:800;" onclick="proximaFiguraTangram()">
                 ✨ Próxima Figura
               </button>
             </div>
           </div>
 
           <!-- ÁREA DO CANVAS INTERATIVO 2D (520x260) -->
-          <div style="flex:1; background:#020617; border:2px solid #1e3a63; border-radius:14px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div style="flex:1; background:var(--t-breu, #020617); border:2px solid var(--t-linha, #1e3a63); border-radius:14px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
             <canvas id="tangram-canvas" width="540" height="260" style="width:100%; height:100%; object-fit:contain; cursor:pointer; touch-action:none;"></canvas>
-            <div id="tangram-win-overlay" style="display:none; position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(2,6,23,0.85); flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;">
+            <div id="tangram-win-overlay" style="display:none; position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(var(--t-breu-rgb, 2,6,23),0.85); flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:14px;">
               <div style="font-size:3.2rem; animation:pulse 0.8s infinite;">🌟 🏆 🌟</div>
               <div style="font-size:1.4rem; font-weight:900; color:#facc15;">MUITO BEM, CAMPEÃO!</div>
-              <div style="font-size:0.95rem; color:#bae6fd;">Figura concluída com encaixe magnético perfeito! +10 Moedas de Ouro!</div>
+              <div style="font-size:0.95rem; color:var(--t-clarinho, #bae6fd);">Figura concluída com encaixe magnético perfeito! +10 Moedas de Ouro!</div>
               <button type="button" class="big-btn" style="background:#10b981; padding:8px 18px; font-size:0.95rem; margin-top:6px;" onclick="proximaFiguraTangram()">
                 Próxima Figura ➡️
               </button>
@@ -13020,11 +13020,11 @@
           </div>
 
           <!-- DICA INFERIOR -->
-          <div style="background:#071224; border:1px solid #1e293b; border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.8rem; color:#94a3b8; font-weight:800;">
+          <div style="background:var(--t-noite, #071224); border:1px solid var(--t-cartao2, #1e293b); border-radius:10px; padding:4px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--t-apoio, #94a3b8); font-weight:800;">
               💡 Arraste as peças coloridas até a silhueta central pontilhada!
             </span>
-            <span id="tangram-status-txt" style="font-size:0.82rem; font-weight:900; color:#38bdf8;">
+            <span id="tangram-status-txt" style="font-size:0.82rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
               0 de 7 peças encaixadas
             </span>
           </div>
@@ -13233,9 +13233,9 @@
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:10px; box-sizing:border-box; overflow:hidden;">
             <!-- TOPO: TÍTULO E EXPLICAÇÃO LEITNER -->
-            <div style="display:flex; justify-content:space-between; align-items:center; background:#0b192e; border:2px solid #f59e0b; border-radius:14px; padding:8px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--t-poco, #0b192e); border:2px solid #f59e0b; border-radius:14px; padding:8px 16px;">
               <span style="font-weight:900; color:#fde047; font-size:1.05rem;">📦 O QUE TEM DENTRO DO BAÚ MÁGICO?</span>
-              <span style="font-size:0.85rem; color:#bae6fd; font-weight:700;">Repetição Espaçada Inteligente</span>
+              <span style="font-size:0.85rem; color:var(--t-clarinho, #bae6fd); font-weight:700;">Repetição Espaçada Inteligente</span>
             </div>
 
             <!-- ÁREA DO JOGO LEITNER (ZERO SCROLL) -->
@@ -13261,7 +13261,7 @@
           <button type="button" class="big-btn active" id="btn-tab-leitner" style="flex:1; background:#7c3aed; padding:10px; font-size:1.05rem;" onclick="carregarJogoLeitner()">
             📦 Baú do Conhecimento (Figurinhas & Animais)
           </button>
-          <button type="button" class="big-btn" id="btn-tab-semaforo" style="flex:1; background:#0284c7; padding:10px; font-size:1.05rem;" onclick="carregarJogoSemaforo()">
+          <button type="button" class="big-btn" id="btn-tab-semaforo" style="flex:1; background:var(--t-cor, #0284c7); padding:10px; font-size:1.05rem;" onclick="carregarJogoSemaforo()">
             🟢🔴 Desafio do Semáforo (Paciência)
           </button>
         </div>
@@ -13277,7 +13277,7 @@
     async function carregarJogoSemaforo() {
       const tabS = document.getElementById('btn-tab-semaforo');
       const tabL = document.getElementById('btn-tab-leitner');
-      if (tabS) tabS.style.border = '2px solid #00f0ff';
+      if (tabS) tabS.style.border = '2px solid var(--t-neon, #00f0ff)';
       if (tabL) tabL.style.border = 'none';
 
       try {
@@ -13319,7 +13319,7 @@
     async function carregarJogoLeitner() {
       const tabS = document.getElementById('btn-tab-semaforo');
       const tabL = document.getElementById('btn-tab-leitner');
-      if (tabL) tabL.style.border = '2px solid #00f0ff';
+      if (tabL) tabL.style.border = '2px solid var(--t-neon, #00f0ff)';
       if (tabS) tabS.style.border = 'none';
 
       try {
@@ -13340,21 +13340,21 @@
 
         area.innerHTML = `
           <!-- CABEÇALHO DO BAÚ COM AS 3 CAIXAS DE LEITNER -->
-          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; max-width:540px; margin-bottom:8px; background:#0b192e; border:2px solid #f59e0b; border-radius:12px; padding:6px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; max-width:540px; margin-bottom:8px; background:var(--t-poco, #0b192e); border:2px solid #f59e0b; border-radius:12px; padding:6px 14px;">
             <div style="font-size:0.95rem; color:#fde047; font-weight:900;">${caixaNome}</div>
             <div style="display:flex; gap:6px;">
-              <span style="font-size:0.85rem; padding:3px 8px; border-radius:6px; background:${card.caixa >= 1 ? '#059669' : '#334155'}; color:#fff; font-weight:800;">Caixa 1</span>
+              <span style="font-size:0.85rem; padding:3px 8px; border-radius:6px; background:${card.caixa >= 1 ? '#059669' : 'var(--t-toque, #334155)'}; color:#fff; font-weight:800;">Caixa 1</span>
               <span style="font-size:0.85rem; padding:3px 8px; border-radius:6px; background:${card.caixa >= 2 ? '#0284c7' : '#334155'}; color:#fff; font-weight:800;">Caixa 2</span>
-              <span style="font-size:0.85rem; padding:3px 8px; border-radius:6px; background:${card.caixa >= 3 ? '#d97706' : '#334155'}; color:#fff; font-weight:800;">Caixa 3</span>
+              <span style="font-size:0.85rem; padding:3px 8px; border-radius:6px; background:${card.caixa >= 3 ? '#d97706' : 'var(--t-toque, #334155)'}; color:#fff; font-weight:800;">Caixa 3</span>
             </div>
           </div>
 
           <!-- PERGUNTA GRANDE FALADA PELO Nobi -->
-          <div style="background:#071224; border:2px solid #38bdf8; border-radius:16px; padding:10px 16px; margin-bottom:12px; width:100%; max-width:540px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px;">
+          <div style="background:var(--t-noite, #071224); border:2px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:10px 16px; margin-bottom:12px; width:100%; max-width:540px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div style="font-size:1.3rem; font-weight:900; color:#ffffff; line-height:1.3;" id="leitner-pergunta-txt">
               ${card.pergunta}
             </div>
-            <button type="button" class="big-btn" style="background:#0284c7; font-size:0.9rem; padding:4px 14px; margin-top:2px;" onclick="speak('${escapeJs(card.pergunta)}')">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); font-size:0.9rem; padding:4px 14px; margin-top:2px;" onclick="speak('${escapeJs(card.pergunta)}')">
               🔊 Ouvir Pergunta
             </button>
           </div>
@@ -13366,8 +13366,8 @@
               const emoji = parts[0] || '⭐';
               const label = parts.slice(1).join(' ') || op;
               return `
-                <button type="button" class="big-btn leitner-opt-card" id="leitner-opt-${idx}" style="background:#0f213d; border:3px solid #38bdf8; border-radius:16px; padding:12px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; transition:all 0.15s ease;" onclick="responderLeitner(${card.id}, '${escapeJs(op)}', 'leitner-opt-${idx}')">
-                  <span style="font-size:3.6rem; line-height:1; filter:drop-shadow(0 2px 8px rgba(0,240,255,0.4));">${emoji}</span>
+                <button type="button" class="big-btn leitner-opt-card" id="leitner-opt-${idx}" style="background:var(--t-cartao, #0f213d); border:3px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:12px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; transition:all 0.15s ease;" onclick="responderLeitner(${card.id}, '${escapeJs(op)}', 'leitner-opt-${idx}')">
+                  <span style="font-size:3.6rem; line-height:1; filter:drop-shadow(0 2px 8px rgba(var(--t-neon-rgb, 0,240,255),0.4));">${emoji}</span>
                   <span style="font-size:1.15rem; font-weight:900; color:#fde047; text-align:center;">${label}</span>
                 </button>
               `;
@@ -13423,7 +13423,7 @@
     async function openDatasComemorativasModal() {
       pushModalScreen('🇧🇷 FESTAS & DATAS COMEMORATIVAS DO BRASIL', async (body) => {
         body.innerHTML = `
-          <div style="color:#38bdf8; text-align:center; padding:30px; font-size:1.2rem; font-weight:900;">
+          <div style="color:var(--t-destaque, #38bdf8); text-align:center; padding:30px; font-size:1.2rem; font-weight:900;">
             Carregando celebrações do Brasil...
           </div>
         `;
@@ -13459,14 +13459,14 @@
         <div style="display:flex; flex-direction:column; height:100%; max-height:calc(100vh - 72px); justify-content:space-between; gap:10px; box-sizing:border-box; overflow:hidden;">
           
           <!-- BANNER COMEMORATIVO -->
-          <div style="background:${eventoHoje ? 'linear-gradient(135deg, #1e3a8a 0%, #172554 100%)' : '#09192f'}; border:2px solid ${eventoHoje ? '#facc15' : '#1e3a63'}; border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="background:${eventoHoje ? 'linear-gradient(135deg, var(--t-toque, #1e3a8a) 0%, var(--t-cartao2, #172554) 100%)' : 'var(--t-poco, #09192f)'}; border:2px solid ${eventoHoje ? '#facc15' : 'var(--t-toque, #1e3a63)'}; border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:2rem;">${eventoHoje ? '🎉' : '📅'}</span>
               <div>
                 <div style="font-size:0.95rem; font-weight:900; color:#fde047;">
                   ${eventoHoje ? `HOJE É DIA DE FESTA: ${eventoHoje.titulo}!` : 'Calendário Oficial de Festas do Nosso Brasil'}
                 </div>
-                <div style="font-size:0.8rem; color:#bae6fd;">
+                <div style="font-size:0.8rem; color:var(--t-clarinho, #bae6fd);">
                   ${eventoHoje ? eventoHoje.mensagem_jarvis : 'Descubra a história e a alegria de cada época especial do ano com Nobi!'}
                 </div>
               </div>
@@ -13504,11 +13504,11 @@
               }
 
               return `
-                <div class="data-festa-card" onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, #0d1e38 0%, #061122 100%); border:2px solid #38bdf8; border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
+                <div class="data-festa-card" onclick="ouvirDataComemorativa(${item.id})" style="background:linear-gradient(145deg, var(--t-cartao, #0d1e38) 0%, var(--t-noite, #061122) 100%); border:2px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:10px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.4); box-sizing:border-box;">
                   <div style="font-size:3rem; min-width:55px; text-align:center;">${ico}</div>
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px;">
-                      <span style="background:#1e293b; color:#38bdf8; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:999px;">
+                      <span style="background:var(--t-cartao2, #1e293b); color:var(--t-destaque, #38bdf8); font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:999px;">
                         ${item.dia} de ${nomesMeses[item.mes] || ''}
                       </span>
                       <span style="font-size:0.75rem; color:#fde047; font-weight:800;">🪙 +${item.recompensa_fichas}</span>
@@ -13516,7 +13516,7 @@
                     <div style="font-size:1.05rem; font-weight:900; color:#ffffff; line-height:1.2; margin-bottom:2px;">
                       ${item.titulo}
                     </div>
-                    <div style="font-size:0.78rem; color:#94a3b8; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                    <div style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                       ${item.mensagem_jarvis}
                     </div>
                   </div>
@@ -13526,14 +13526,14 @@
           </div>
 
           <!-- RODAPÉ TÁTIL DE PAGINAÇÃO -->
-          <div style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:14px; padding:8px 14px;">
-            <button type="button" class="big-btn" style="background:#1e293b; border:1.5px solid #475569; padding:8px 18px; font-size:0.95rem; font-weight:900;" onclick="mudarPaginaDatas(-1)">
+          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:14px; padding:8px 14px;">
+            <button type="button" class="big-btn" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:8px 18px; font-size:0.95rem; font-weight:900;" onclick="mudarPaginaDatas(-1)">
               ◀ Datas Anteriores
             </button>
-            <span style="font-size:0.95rem; font-weight:900; color:#38bdf8;">
+            <span style="font-size:0.95rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
               Página ${paginaDatasAtual} de ${totalPags} • (${todasDatasComemorativas.length} Datas)
             </span>
-            <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; padding:8px 18px; font-size:0.95rem; font-weight:900;" onclick="mudarPaginaDatas(1)">
+            <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); padding:8px 18px; font-size:0.95rem; font-weight:900;" onclick="mudarPaginaDatas(1)">
               Mais Datas ▶
             </button>
           </div>
@@ -13591,16 +13591,16 @@
             
             <!-- TOPO: SALDO E ABAS DE NAVEGAÇÃO -->
             <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="loja-saldo-banner" style="display:flex; justify-content:space-between; align-items:center; background:#0b1d36; border:2px solid #f59e0b; border-radius:14px; padding:8px 16px;">
+              <div class="loja-saldo-banner" style="display:flex; justify-content:space-between; align-items:center; background:var(--t-cartao, #0b1d36); border:2px solid #f59e0b; border-radius:14px; padding:8px 16px;">
                 <span style="font-weight:900; color:#fde047; font-size:1.05rem;">SEU SALDO ATUAL:</span>
                 <span style="font-weight:900; color:#fde047; font-size:1.3rem;">⭐ <span id="loja-saldo-display">...</span> Moedas</span>
               </div>
 
               <div class="loja-tabs-row" style="display:flex; gap:8px;">
-                <button type="button" id="tab-btn-armario" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'armario' ? 'background:#0284c7; border:2px solid #00f0ff;' : 'background:#1e293b; opacity:0.8;'}" onclick="trocarAbaLoja('armario')">
+                <button type="button" id="tab-btn-armario" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'armario' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="trocarAbaLoja('armario')">
                   👔 Armário de Nobi (Vestir/Tirar)
                 </button>
-                <button type="button" id="tab-btn-real" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'real' ? 'background:#0284c7; border:2px solid #00f0ff;' : 'background:#1e293b; opacity:0.8;'}" onclick="trocarAbaLoja('real')">
+                <button type="button" id="tab-btn-real" class="big-btn" style="flex:1; padding:8px 12px; font-size:0.95rem; font-weight:900; ${abaLojaAtiva === 'real' ? 'background:var(--t-cor, #0284c7); border:2px solid var(--t-neon, #00f0ff);' : 'background:var(--t-cartao2, #1e293b); opacity:0.8;'}" onclick="trocarAbaLoja('real')">
                   🎁 Tesouro Real com a Família
                 </button>
               </div>
@@ -13608,7 +13608,7 @@
 
             <!-- ÁREA CENTRAL DE CONTEÚDO (GRID 2x2, ZERO SCROLL) -->
             <div id="loja-conteudo-aba" style="flex:1; min-height:280px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-              <div style="color:#94a3b8; padding:20px; text-align:center;">Carregando itens...</div>
+              <div style="color:var(--t-apoio, #94a3b8); padding:20px; text-align:center;">Carregando itens...</div>
             </div>
 
           </div>
@@ -13625,17 +13625,17 @@
       const btnR = document.getElementById('tab-btn-real');
       if (btnA && btnR) {
         if (aba === 'armario') {
-          btnA.style.background = '#0284c7';
-          btnA.style.border = '2px solid #00f0ff';
+          btnA.style.background = 'var(--t-cor, #0284c7)';
+          btnA.style.border = '2px solid var(--t-neon, #00f0ff)';
           btnA.style.opacity = '1';
-          btnR.style.background = '#1e293b';
+          btnR.style.background = 'var(--t-cartao2, #1e293b)';
           btnR.style.border = 'none';
           btnR.style.opacity = '0.8';
         } else {
-          btnR.style.background = '#0284c7';
-          btnR.style.border = '2px solid #00f0ff';
+          btnR.style.background = 'var(--t-cor, #0284c7)';
+          btnR.style.border = '2px solid var(--t-neon, #00f0ff)';
           btnR.style.opacity = '1';
-          btnA.style.background = '#1e293b';
+          btnA.style.background = 'var(--t-cartao2, #1e293b)';
           btnA.style.border = 'none';
           btnA.style.opacity = '0.8';
         }
@@ -13668,7 +13668,7 @@
           container.innerHTML = `
             <!-- BOTÃO DE REMOVER TODOS OS ACESSÓRIOS DO ROBÔ EM DESTAQUE -->
             <div class="loja-action-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <span style="font-size:0.9rem; color:#38bdf8; font-weight:800;">
+              <span style="font-size:0.9rem; color:var(--t-destaque, #38bdf8); font-weight:800;">
                 ✨ Toque para comprar, vestir ou tirar itens do seu robô:
               </span>
               <button type="button" class="big-btn" style="background:#ef4444; border:1.5px solid #fca5a5; font-size:0.85rem; padding:6px 14px; font-weight:900;" onclick="desequiparTodosAcessorios()">
@@ -13713,19 +13713,19 @@
                   `;
                 } else {
                   btnHtml = `
-                    <button type="button" class="big-btn" style="background:#0284c7; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="equiparAcessorioArmario('${item.id}', '${item.nome}')">
+                    <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); width:100%; font-size:0.88rem; padding:6px 10px;" onclick="equiparAcessorioArmario('${item.id}', '${item.nome}')">
                       ✨ Vestir em Nobi
                     </button>
                   `;
                 }
 
                 return `
-                  <div class="toy-card" style="flex-direction:row; padding:10px 14px; align-items:center; gap:12px; border-color:${isEquipado ? '#facc15' : '#334155'}; position:relative; box-sizing:border-box;">
-                    ${isEquipado ? '<span style="position:absolute; top:6px; right:8px; background:#facc15; color:#0f172a; font-size:0.7rem; font-weight:900; padding:2px 6px; border-radius:999px;">⭐ VESTIDO</span>' : badgeCategoria}
+                  <div class="toy-card" style="flex-direction:row; padding:10px 14px; align-items:center; gap:12px; border-color:${isEquipado ? '#facc15' : 'var(--t-toque, #334155)'}; position:relative; box-sizing:border-box;">
+                    ${isEquipado ? '<span style="position:absolute; top:6px; right:8px; background:#facc15; color:var(--t-poco, #0f172a); font-size:0.7rem; font-weight:900; padding:2px 6px; border-radius:999px;">⭐ VESTIDO</span>' : badgeCategoria}
                     <div style="font-size:2.8rem; min-width:50px; text-align:center;">${item.icone}</div>
                     <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px;">
                       <div style="font-size:1.02rem; font-weight:900; color:#fff;">${item.nome}</div>
-                      <div style="font-size:0.76rem; color:#94a3b8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
+                      <div style="font-size:0.76rem; color:var(--t-apoio, #94a3b8); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
                       ${btnHtml}
                     </div>
                   </div>
@@ -13734,14 +13734,14 @@
             </div>
 
             <!-- RODAPÉ TÁTIL DE PAGINAÇÃO DO ARMÁRIO -->
-            <div class="loja-pagination-bar" style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:12px; padding:6px 14px;">
-              <button type="button" class="big-btn loja-page-prev" style="background:#1e293b; border:1.5px solid #475569; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaArmario(-1)">
+            <div class="loja-pagination-bar" style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px;">
+              <button type="button" class="big-btn loja-page-prev" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaArmario(-1)">
                 ◀ Itens Anteriores
               </button>
-              <span class="loja-page-info" style="font-size:0.92rem; font-weight:900; color:#38bdf8;">
+              <span class="loja-page-info" style="font-size:0.92rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
                 Página ${paginaArmarioAtual} de ${totalPags} • (${lista.length} Acessórios)
               </span>
-              <button type="button" class="big-btn loja-page-next" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaArmario(1)">
+              <button type="button" class="big-btn loja-page-next" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaArmario(1)">
                 Mais Itens ▶
               </button>
             </div>
@@ -13776,8 +13776,8 @@
                   <div style="font-size:2.8rem; min-width:50px; text-align:center;">${item.icone}</div>
                   <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px;">
                     <div style="font-size:1.02rem; font-weight:900; color:#fff;">${item.titulo}</div>
-                    <div style="font-size:0.76rem; color:#94a3b8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
-                    <button type="button" class="big-btn" style="background:#0284c7; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="resgatarItemLoja('${item.id}', this)">
+                    <div style="font-size:0.76rem; color:var(--t-apoio, #94a3b8); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
+                    <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); width:100%; font-size:0.88rem; padding:6px 10px;" onclick="resgatarItemLoja('${item.id}', this)">
                       Resgatar por ⭐ ${item.custo_fichas}
                     </button>
                   </div>
@@ -13786,14 +13786,14 @@
             </div>
 
             <!-- RODAPÉ TÁTIL DE PAGINAÇÃO DO TESOURO REAL -->
-            <div class="loja-pagination-bar" style="display:flex; align-items:center; justify-content:space-between; background:#071224; border:1.5px solid #1e293b; border-radius:12px; padding:6px 14px;">
-              <button type="button" class="big-btn loja-page-prev" style="background:#1e293b; border:1.5px solid #475569; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaTesouroReal(-1)">
+            <div class="loja-pagination-bar" style="display:flex; align-items:center; justify-content:space-between; background:var(--t-noite, #071224); border:1.5px solid var(--t-cartao2, #1e293b); border-radius:12px; padding:6px 14px;">
+              <button type="button" class="big-btn loja-page-prev" style="background:var(--t-cartao2, #1e293b); border:1.5px solid var(--t-borda, #475569); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaTesouroReal(-1)">
                 ◀ Vales Anteriores
               </button>
-              <span class="loja-page-info" style="font-size:0.92rem; font-weight:900; color:#38bdf8;">
+              <span class="loja-page-info" style="font-size:0.92rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
                 Página ${paginaTesouroRealAtual} de ${totalPags} • (${listaReal.length} Recompensas)
               </span>
-              <button type="button" class="big-btn loja-page-next" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaTesouroReal(1)">
+              <button type="button" class="big-btn loja-page-next" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); padding:6px 16px; font-size:0.92rem;" onclick="mudarPaginaTesouroReal(1)">
                 Mais Vales ▶
               </button>
             </div>
@@ -13836,7 +13836,7 @@
         const overlay = document.createElement('div');
         overlay.id = 'jarvis-eating-overlay';
         overlay.style.cssText = `
-          position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(3, 7, 18, 0.94);
+          position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(var(--t-breu-rgb, 3, 7, 18), 0.94);
           backdrop-filter: blur(12px); z-index: 1000;
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           padding: 20px; text-align: center; border-radius: 16px;
@@ -13845,10 +13845,10 @@
         overlay.innerHTML = `
           <div style="position:relative; width:220px; height:200px; display:flex; align-items:center; justify-content:center;">
             <!-- Aura de Pulso Quântico -->
-            <div id="jarvis-eat-aura" style="position:absolute; width:160px; height:160px; border-radius:50%; background:radial-gradient(circle, rgba(0,240,255,0.45) 0%, rgba(0,240,255,0) 70%); animation:pulse 1s infinite;"></div>
+            <div id="jarvis-eat-aura" style="position:absolute; width:160px; height:160px; border-radius:50%; background:radial-gradient(circle, rgba(var(--t-neon-rgb, 0,240,255),0.45) 0%, rgba(var(--t-neon-rgb, 0,240,255),0) 70%); animation:pulse 1s infinite;"></div>
             
             <!-- Mascote Nobi em Destaque -->
-            <div style="font-size: 5.5rem; filter: drop-shadow(0 0 25px #00f0ff); transition: transform 0.3s;" id="jarvis-eat-robot">
+            <div style="font-size: 5.5rem; filter: drop-shadow(0 0 25px var(--t-neon, #00f0ff)); transition: transform 0.3s;" id="jarvis-eat-robot">
               🤖
             </div>
 
@@ -13864,7 +13864,7 @@
           </div>
 
           <div style="margin-top:14px;">
-            <div style="font-size:1.35rem; font-weight:900; color:#00f0ff; text-transform:uppercase; letter-spacing:1px;" id="jarvis-eat-title">
+            <div style="font-size:1.35rem; font-weight:900; color:var(--t-neon, #00f0ff); text-transform:uppercase; letter-spacing:1px;" id="jarvis-eat-title">
               ⚡ RECARGA DE ENERGIA STARK...
             </div>
             <div style="font-size:1rem; font-weight:800; color:#fde047; margin-top:4px;" id="jarvis-eat-desc">
@@ -13873,8 +13873,8 @@
           </div>
 
           <!-- Barra de Bateria Subindo para 100% -->
-          <div style="width:260px; height:22px; background:#0f172a; border:2px solid #00f0ff; border-radius:12px; margin-top:14px; overflow:hidden; position:relative;">
-            <div id="jarvis-eat-bar" style="width:25%; height:100%; background:linear-gradient(90deg, #38bdf8, #10b981); transition:width 1.1s ease-out;"></div>
+          <div style="width:260px; height:22px; background:var(--t-poco, #0f172a); border:2px solid var(--t-neon, #00f0ff); border-radius:12px; margin-top:14px; overflow:hidden; position:relative;">
+            <div id="jarvis-eat-bar" style="width:25%; height:100%; background:linear-gradient(90deg, var(--t-destaque, #38bdf8), #10b981); transition:width 1.1s ease-out;"></div>
           </div>
           <div style="font-size:0.85rem; font-weight:900; color:#34d399; margin-top:6px;" id="jarvis-eat-pct">
             Bateria Arc: 100% (CARGA MÁXIMA!)
@@ -14129,9 +14129,9 @@
           iconeModal = '🎤';
           tituloModal = `Mensagem de Voz do ${quem}:`;
           conteudoVisual = `
-            <div style="margin:12px auto; max-width:480px; width:100%; background:rgba(2,132,199,0.15); border:2px dashed #38bdf8; border-radius:16px; padding:14px; text-align:center; box-sizing:border-box;">
+            <div style="margin:12px auto; max-width:480px; width:100%; background:rgba(var(--t-cor-rgb, 2,132,199),0.15); border:2px dashed var(--t-destaque, #38bdf8); border-radius:16px; padding:14px; text-align:center; box-sizing:border-box;">
               <div style="font-size:2.8rem; margin-bottom:6px;">🎙️✨</div>
-              <div style="font-size:0.92rem; color:#7dd3fc; margin-bottom:8px; font-weight:700;">Toque no play para ouvir com carinho:</div>
+              <div style="font-size:0.92rem; color:var(--t-claro, #7dd3fc); margin-bottom:8px; font-weight:700;">Toque no play para ouvir com carinho:</div>
               <audio id="audio-recado-crianca" src="${msg.caminho_midia}" controls autoplay style="width:100%; height:44px;"></audio>
             </div>
             ${msg.conteudo_texto ? `<div style="font-size:1.05rem; font-weight:800; color:#fde047; margin:6px 0; line-height:1.3; max-width:480px;">"${msg.conteudo_texto}"</div>` : ''}
@@ -14149,7 +14149,7 @@
         }
 
         body.innerHTML = `
-          <div style="background:#0c1c36; border:2px solid #facc15; border-radius:16px; padding:12px 16px; text-align:center; max-width:500px; width:100%; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; align-items:center;">
+          <div style="background:var(--t-cartao, #0c1c36); border:2px solid #facc15; border-radius:16px; padding:12px 16px; text-align:center; max-width:500px; width:100%; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; align-items:center;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
               <span style="font-size:1.8rem;">${iconeModal}</span>
               <span style="font-size:1.05rem; color:#fde047; font-weight:800;">${tituloModal}</span>
@@ -14203,7 +14203,7 @@
       const body = openModal('🌤️ CLIMA & AS 4 ESTAÇÕES');
       playTone(523, 90);
       body.innerHTML = `
-        <div id="estacoes-content" style="text-align:center; padding:16px; color:#94a3b8;">
+        <div id="estacoes-content" style="text-align:center; padding:16px; color:var(--t-apoio, #94a3b8);">
           Carregando previsão do tempo e estações...
         </div>
       `;
@@ -14217,19 +14217,19 @@
         const est = await resE.json();
 
         body.innerHTML = `
-          <div style="background:#0f274a; border:2px solid #38bdf8; border-radius:16px; padding:14px; margin-bottom:14px; text-align:center;">
+          <div style="background:var(--t-cartao, #0f274a); border:2px solid var(--t-destaque, #38bdf8); border-radius:16px; padding:14px; margin-bottom:14px; text-align:center;">
             <div style="font-size:3.2rem;">${clima.icone}</div>
             <div style="font-size:1.4rem; font-weight:900; color:#fff;">${clima.temperatura}°C — ${clima.descricao}</div>
             <div style="font-size:1.05rem; color:#fde047; font-weight:800; margin-top:6px;">${clima.conselho_infantil}</div>
           </div>
-          <div style="font-size:1.1rem; color:#38bdf8; font-weight:800; margin-bottom:8px;">🌸 AS 4 ESTAÇÕES DO ANO:</div>
+          <div style="font-size:1.1rem; color:var(--t-destaque, #38bdf8); font-weight:800; margin-bottom:8px;">🌸 AS 4 ESTAÇÕES DO ANO:</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             ${(est.estacoes || []).map(e => `
-              <div class="toy-card" style="padding:10px; gap:8px; border-color:${e.nome === est.estacao_atual ? '#facc15' : '#334155'};">
+              <div class="toy-card" style="padding:10px; gap:8px; border-color:${e.nome === est.estacao_atual ? '#facc15' : 'var(--t-toque, #334155)'};">
                 <div style="font-size:2.2rem;">${e.icone}</div>
                 <div>
                   <div style="font-size:1.05rem; font-weight:900; color:#fff;">${e.nome} ${e.nome === est.estacao_atual ? '⭐ (Agora)' : ''}</div>
-                  <div style="font-size:0.75rem; color:#94a3b8;">${e.descricao}</div>
+                  <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8);">${e.descricao}</div>
                 </div>
               </div>
             `).join('')}
@@ -14250,7 +14250,9 @@
       window._ultimoPopUpId = alerta.id;
       const titulo = String(alerta.titulo || 'Aviso de Nobi');
       const mensagem = String(alerta.mensagem || '');
-      const cor = String(alerta.cor || '#00e5ff');
+      // Aviso sem cor própria (#00e5ff, a neutra) usa a do sistema; verde, amarelo e vermelho têm significado e ficam
+      const corPedida = String(alerta.cor || '#00e5ff');
+      const cor = (corPedida.toLowerCase() === '#00e5ff' && getComputedStyle(document.documentElement).getPropertyValue('--t-neon').trim()) || corPedida;
       // 1. Dispara overlay nativo Android TYPE_APPLICATION_OVERLAY (aparece por cima de YouTube, Netflix e jogos!)
       try {
         if (window.AndroidOS && typeof window.AndroidOS.mostrarAlertaGlobal === 'function') {
@@ -14724,8 +14726,8 @@
       body.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:240px; gap:14px; text-align:center;">
           <div style="font-size:3.5rem; animation:pulse 1.2s infinite;">📋</div>
-          <div style="font-size:1.3rem; font-weight:900; color:#38bdf8;">Abrindo o Quartel-General de Missões...</div>
-          <div style="font-size:0.95rem; color:#94a3b8;">Carregando suas tarefas e recompensas de ouro...</div>
+          <div style="font-size:1.3rem; font-weight:900; color:var(--t-destaque, #38bdf8);">Abrindo o Quartel-General de Missões...</div>
+          <div style="font-size:0.95rem; color:var(--t-apoio, #94a3b8);">Carregando suas tarefas e recompensas de ouro...</div>
         </div>
       `;
 
@@ -14739,7 +14741,7 @@
           <div style="text-align:center; padding:30px;">
             <div style="font-size:3.5rem;">⚠️</div>
             <div style="font-size:1.3rem; font-weight:900; color:#f87171; margin-top:8px;">Ops! Não conseguimos carregar as missões agora.</div>
-            <button type="button" class="big-btn" style="background:#0284c7; margin-top:16px; padding:8px 20px;" onclick="carregarERenderizarMissoesHeroi(document.getElementById('modal-body'))">
+            <button type="button" class="big-btn" style="background:var(--t-cor, #0284c7); margin-top:16px; padding:8px 20px;" onclick="carregarERenderizarMissoesHeroi(document.getElementById('modal-body'))">
               🔄 Tentar Novamente
             </button>
           </div>
@@ -14760,7 +14762,7 @@
       if (c.includes('saúde') || c.includes('saude') || c.includes('alimento') || c.includes('nutri')) return { badgeBg: '#16a34a', border: '#22c55e', glow: 'rgba(34,197,94,0.25)', corTexto: '#dcfce7', icone: '🍎' };
       if (c.includes('organiza') || c.includes('quarto') || c.includes('casa')) return { badgeBg: '#d97706', border: '#f59e0b', glow: 'rgba(245,158,11,0.25)', corTexto: '#fef3c7', icone: '🧸' };
       if (c.includes('estudo') || c.includes('leitura') || c.includes('escola')) return { badgeBg: '#9333ea', border: '#a855f7', glow: 'rgba(168,85,247,0.25)', corTexto: '#f3e8ff', icone: '📚' };
-      return { badgeBg: '#0284c7', border: '#38bdf8', glow: 'rgba(56,189,248,0.25)', corTexto: '#e0f2fe', icone: '⭐' };
+      return { badgeBg: 'var(--t-cor, #0284c7)', border: 'var(--t-destaque, #38bdf8)', glow: 'rgba(var(--t-brilho, 56,189,248),0.25)', corTexto: 'var(--t-clarissimo, #e0f2fe)', icone: '⭐' };
     }
 
     function obterAtalhoMissao(m) {
@@ -14812,7 +14814,7 @@
         <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:980px; margin:0 auto; box-sizing:border-box;">
           
           <!-- BARRA HEROICA COMPACTA: PROGRESSO, MOEDAS, FILTROS & LIMPEZA -->
-          <div style="background:linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(30,58,138,0.38) 100%); border:1.5px solid #38bdf8; border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; box-shadow:0 4px 18px rgba(56,189,248,0.15);">
+          <div style="background:linear-gradient(135deg, rgba(var(--t-poco-rgb, 15,23,42),0.92) 0%, rgba(var(--t-cartao2-rgb, 30,58,138),0.38) 100%); border:1.5px solid var(--t-destaque, #38bdf8); border-radius:14px; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; box-shadow:0 4px 18px rgba(var(--t-brilho, 56,189,248),0.15);">
             
             <!-- ESQUERDA: ÍCONE + PROGRESSO -->
             <div style="display:flex; align-items:center; gap:10px;">
@@ -14825,7 +14827,7 @@
                   <span style="background:rgba(234,179,8,0.22); color:#fef08a; border:1px solid #eab308; font-size:0.7rem; font-weight:900; padding:1px 6px; border-radius:6px;">${cumpridas}/${total} Concluídas</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
-                  <div style="width:110px; height:6px; background:#0f172a; border:1px solid #334155; border-radius:999px; overflow:hidden;">
+                  <div style="width:110px; height:6px; background:var(--t-poco, #0f172a); border:1px solid var(--t-linha, #334155); border-radius:999px; overflow:hidden;">
                     <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #f59e0b, #10b981); border-radius:999px; transition:width 0.4s ease;"></div>
                   </div>
                   <span style="font-size:0.75rem; font-weight:800; color:#fde047;">${pct}%</span>
@@ -14848,16 +14850,16 @@
 
             <!-- DIREITA: ABAS DE FILTRO + BOTÃO LIMPAR -->
             <div style="display:flex; align-items:center; gap:5px;">
-              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'todas' ? 'background:#0284c7; border:1.5px solid #38bdf8; color:#fff;' : 'background:#1e293b; border:1px solid #334155; color:#94a3b8;'}" onclick="alternarFiltroMissoesHeroi('todas')">
+              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'todas' ? 'background:var(--t-cor, #0284c7); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-linha, #334155); color:var(--t-apoio, #94a3b8);'}" onclick="alternarFiltroMissoesHeroi('todas')">
                 🎯 Todas (${total})
               </button>
-              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'pendentes' ? 'background:#d97706; border:1.5px solid #fde047; color:#fff;' : 'background:#1e293b; border:1px solid #334155; color:#94a3b8;'}" onclick="alternarFiltroMissoesHeroi('pendentes')">
+              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'pendentes' ? 'background:#d97706; border:1.5px solid #fde047; color:#fff;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-linha, #334155); color:var(--t-apoio, #94a3b8);'}" onclick="alternarFiltroMissoesHeroi('pendentes')">
                 ⏳ Fazer (${pendentes})
               </button>
-              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'concluidas' ? 'background:#15803d; border:1.5px solid #86efac; color:#fff;' : 'background:#1e293b; border:1px solid #334155; color:#94a3b8;'}" onclick="alternarFiltroMissoesHeroi('concluidas')">
+              <button type="button" class="big-btn" style="padding:5px 11px; font-size:0.8rem; font-weight:900; border-radius:8px; ${filtroMissoesHeroi === 'concluidas' ? 'background:#15803d; border:1.5px solid #86efac; color:#fff;' : 'background:var(--t-cartao2, #1e293b); border:1px solid var(--t-linha, #334155); color:var(--t-apoio, #94a3b8);'}" onclick="alternarFiltroMissoesHeroi('concluidas')">
                 ✅ Feitas (${cumpridas})
               </button>
-              <button type="button" class="big-btn" style="background:#0f172a; border:1px solid #475569; color:#cbd5e1; padding:5px 10px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="limparMissoesHeroiKiosk()" title="Limpar / Reiniciar missões cumpridas de hoje">
+              <button type="button" class="big-btn" style="background:var(--t-poco, #0f172a); border:1px solid var(--t-borda, #475569); color:#cbd5e1; padding:5px 10px; font-size:0.8rem; font-weight:800; border-radius:8px;" onclick="limparMissoesHeroiKiosk()" title="Limpar / Reiniciar missões cumpridas de hoje">
                 🧹 Limpar
               </button>
             </div>
@@ -14865,12 +14867,12 @@
 
           <!-- LISTA / GRID DE CARDS DAS MISSÕES -->
           ${missoesFiltradas.length === 0 ? `
-            <div style="background:#0b172a; border:2px dashed #334155; border-radius:14px; padding:28px 16px; text-align:center;">
+            <div style="background:var(--t-poco, #0b172a); border:2px dashed var(--t-linha, #334155); border-radius:14px; padding:28px 16px; text-align:center;">
               <div style="font-size:3rem; margin-bottom:6px;">${filtroMissoesHeroi === 'pendentes' ? '🎉' : '🌟'}</div>
               <div style="font-size:1.15rem; font-weight:900; color:#fff;">
                 ${filtroMissoesHeroi === 'pendentes' ? 'Nenhuma missão pendente!' : (filtroMissoesHeroi === 'concluidas' ? 'Nenhuma missão concluída ainda hoje.' : 'Nenhuma missão cadastrada!')}
               </div>
-              <div style="font-size:0.88rem; color:#94a3b8; max-width:440px; margin:4px auto 0;">
+              <div style="font-size:0.88rem; color:var(--t-apoio, #94a3b8); max-width:440px; margin:4px auto 0;">
                 ${filtroMissoesHeroi === 'pendentes' ? 'Você já fez todas as tarefas de hoje! Aproveite para brincar na sala de jogos!' : 'Realize as tarefas com o papai e a mamãe para registrar suas vitórias!'}
               </div>
             </div>
@@ -14886,7 +14888,7 @@
                     border:1.5px solid #22c55e;
                     box-shadow:0 3px 12px rgba(34, 197, 94, 0.12);
                   ` : `
-                    background:linear-gradient(145deg, #0b172a 0%, #030816 100%);
+                    background:linear-gradient(145deg, var(--t-poco, #0b172a) 0%, var(--t-breu, #030816) 100%);
                     border:1.5px solid ${estiloCat.border};
                     box-shadow:0 3px 12px ${estiloCat.glow};
                   `} border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; transition:all 0.25s ease;">
@@ -14911,7 +14913,7 @@
                         <div style="font-size:0.98rem; font-weight:900; color:#fff; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                           ${m.titulo}
                         </div>
-                        <div style="font-size:0.8rem; color:#94a3b8; margin-top:2px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                        <div style="font-size:0.8rem; color:var(--t-apoio, #94a3b8); margin-top:2px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                           ${m.descricao || 'Missão especial de rotina diária.'}
                         </div>
                       </div>
@@ -14929,7 +14931,7 @@
                             ${atalho.rotulo}
                           </button>
                         ` : ''}
-                        <button type="button" class="big-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1.5px solid #38bdf8; color:#fff; font-size:0.85rem; font-weight:900; padding:6px 12px; border-radius:8px; cursor:pointer; flex:1; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 3px 10px rgba(2, 132, 199, 0.35);" onclick="cumprirMissaoKiosk(${m.id})">
+                        <button type="button" class="big-btn" style="background:linear-gradient(135deg, var(--t-cor, #0284c7), var(--t-cor2, #0369a1)); border:1.5px solid var(--t-destaque, #38bdf8); color:#fff; font-size:0.85rem; font-weight:900; padding:6px 12px; border-radius:8px; cursor:pointer; flex:1; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 3px 10px rgba(var(--t-cor-rgb, 2, 132, 199), 0.35);" onclick="cumprirMissaoKiosk(${m.id})">
                           ⭐ Cumprir (+${m.recompensa_moedas} 🪙)
                         </button>
                       `}
@@ -15060,14 +15062,14 @@
           <div style="font-size:1.4rem; font-weight:900; color:#fff; margin-bottom:8px;">
             Escovando os Dentinhos com Nobi!
           </div>
-          <div style="font-size:1.1rem; color:#38bdf8; margin-bottom:16px;">
+          <div style="font-size:1.1rem; color:var(--t-destaque, #38bdf8); margin-bottom:16px;">
             Movimentos circulares em cima, embaixo e na linguinha!
           </div>
           <div id="cronometro-dente" style="font-size:3rem; font-weight:900; color:#facc15; font-family:monospace; margin-bottom:18px;">
             02:00
           </div>
-          <div style="width:100%; max-width:320px; height:18px; background:#1e293b; border-radius:9px; margin:0 auto 20px; overflow:hidden;">
-            <div id="progresso-dente" style="width:100%; height:100%; background:linear-gradient(90deg, #10b981, #38bdf8); transition:width 1s linear;"></div>
+          <div style="width:100%; max-width:320px; height:18px; background:var(--t-cartao2, #1e293b); border-radius:9px; margin:0 auto 20px; overflow:hidden;">
+            <div id="progresso-dente" style="width:100%; height:100%; background:linear-gradient(90deg, #10b981, var(--t-destaque, #38bdf8)); transition:width 1s linear;"></div>
           </div>
           <button type="button" class="big-btn" style="background:#10b981; font-size:1.2rem; padding:12px 28px;" onclick="concluirMissaoDente()">
             ✓ Dentinhos Limpos e Brilhando! (+10 🪙)
