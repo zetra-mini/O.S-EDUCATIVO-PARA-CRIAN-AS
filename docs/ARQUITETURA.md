@@ -66,6 +66,8 @@ Hoje cada assunto tem **um** dono:
 | Movimentos e combinado de UX | `static/mobile/efeitos.js` (`NobiEfeitos`) + `docs/UX.md` | animação nova direto na tela, sem respeitar "menos movimento" |
 | Links que saem do Nobi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Nobi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Nobi pelo site) |
 | Entrada de fora de casa | `run_server.py`: `_veio_de_fora_de_casa`, `_de_fora_de_casa_so_com_pin` e `_fechado_para_fora` (PIN de fábrica não entra; erros avisam os pais) | rota nova respondendo a quem vem de fora sem passar por essas regras |
+| Tela da criança em outro aparelho (Wi-Fi de casa) | `run_server.py`: `_na_rede_de_casa_so_com_pin` + `templates/aparelho_novo.html`. PIN dos pais **uma vez por aparelho** (cookie `nobi_casa`, 1 ano, renova ao abrir); trocar o PIN ou a senha desfaz. No aparelho da criança (127.0.0.1) nada é pedido. Tudo nasce fechado; o que abre sem PIN está em `LIVRE_EM_CASA_SEM_PIN` | confundir com o PIN do Painel, que continua pedido **toda vez**: `nobi_casa` nunca vale como `admin_token` |
+| Recados gravados e falas com o nome da criança | `STATIC_PRIVADOS` + `_static_livre` em `run_server.py`: confere o **arquivo** que o endereço abre | comparar o texto do endereço (`%75ploads` e `./` passavam) |
 | Nobi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
 
 ---
@@ -89,6 +91,7 @@ Hoje cada assunto tem **um** dono:
 | Onde | O que pega | Como rodar |
 |---|---|---|
 | `tests/` (≈230 testes) | regras, rotas, contratos entre arquivos, Java (texto) | `PYTHONPATH=<microdot>/src python3 -m pytest -q tests` (o `construir.py` já roda) |
+| `tests/test_aparelho_novo_em_casa.py` e `tests_e2e/test_aparelho_novo.py` | outro aparelho no Wi-Fi: sem o PIN nenhuma rota responde, com o PIN abre só a tela da criança; no aparelho dela nada muda | igual aos outros |
 | `tests_e2e/test_painel_toque.py` e `test_dicas_ux.py` | toque, gestos, busca e lista de apps do Painel; o combinado de `docs/UX.md` na tela da criança | igual ao de baixo |
 | `tests_e2e/test_fumaca.py` | navegador de verdade: primeiro uso, **todos** os jogos abrem sem erro, aviso dos pais por cima de qualquer módulo, Painel (todas as abas + idioma), Música, seta do "desenho acabou" | `pip install playwright && python -m playwright install chromium && python -m pytest -q tests_e2e` |
 

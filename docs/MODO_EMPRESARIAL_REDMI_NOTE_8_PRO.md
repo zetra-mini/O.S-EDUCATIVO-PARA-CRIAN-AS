@@ -9,7 +9,7 @@ Este guia explica como transformar o seu **Xiaomi Redmi Note 8 Pro (MIUI / Andro
 O aplicativo Android oficial (`deploy/android_app/`) funciona em dois modos de operação:
 
 1. **Autônomo 100% no Próprio Celular (via Termux):** O backend Python leve (`run_server.py` + `seguranca_aes.py` com AES-256-GCM puro) roda diretamente no Redmi Note 8 Pro em `http://127.0.0.1:8000`, e o app WebView abre o sistema em tela cheia com câmera frontal MediaPipe e microfone.
-2. **Conectado ao Netbook / Servidor / Cloudflare Tunnel:** O celular apenas exibe a interface e se conecta pela rede Wi-Fi de casa (`http://192.168.X.X:8000`) ou pelo túnel HTTPS seguro (`https://...trycloudflare.com`).
+2. **Conectado ao Netbook / Servidor / Cloudflare Tunnel:** O celular apenas exibe a interface e se conecta pela rede Wi-Fi de casa (`http://192.168.X.X:8000`) ou pelo túnel HTTPS seguro (`https://...trycloudflare.com`). Na primeira vez, um adulto digita o PIN dos pais na tela do celular.
 
 ---
 

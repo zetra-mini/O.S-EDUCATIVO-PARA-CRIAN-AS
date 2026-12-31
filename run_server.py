@@ -246,6 +246,17 @@ def _obter_senha_sync_efetiva() -> str:
     return pin or "1234"
 
 
+def _senhas_da_conversa_protegida(de_fora: bool = False) -> list:
+    """
+    O que abre o envelope que vem de outro aparelho: a senha de outros aparelhos (ou o PIN, sem ela) e, quando os
+    pais deixaram "o PIN dos pais também entra", o PIN junto. De fora de casa o PIN de fábrica nunca vale.
+    """
+    senhas = [_obter_senha_sync_efetiva()]
+    if _tem_senha_rede_exclusiva() and not _exige_senha_rede() and not (de_fora and _pin_de_fabrica()):
+        senhas.append(str(brain.config.get("parental_pin", "")).strip() or "1234")
+    return senhas
+
+
 def _validar_senha_rede_segura(tentativa: str, eh_rede: bool = True, de_fora: bool = False) -> Dict[str, Any]:
     """
     Valida credencial de rede/sincronização:
@@ -607,15 +618,21 @@ def _possui_headers_proxy_remoto(request: Request) -> bool:
     )
 
 
-def _vem_direto_da_internet(request: Request) -> bool:
-    """Chegou de um IP público sem túnel (porta aberta no roteador). Rede de casa e o próprio aparelho: False."""
+def _ip_da_conexao(request: Request):
+    """Endereço de quem abriu a conexão (None quando não dá para saber)."""
     ip = getattr(request, "client_addr", None)
     if isinstance(ip, (list, tuple)):
         ip = ip[0] if ip else ""
     try:
-        return ipaddress.ip_address(str(ip or "").split("%")[0]).is_global
+        return ipaddress.ip_address(str(ip or "").split("%")[0])
     except ValueError:
-        return False
+        return None
+
+
+def _vem_direto_da_internet(request: Request) -> bool:
+    """Chegou de um IP público sem túnel (porta aberta no roteador). Rede de casa e o próprio aparelho: False."""
+    ip = _ip_da_conexao(request)
+    return ip is not None and ip.is_global
 
 
 def _veio_de_fora_de_casa(request: Request) -> bool:
@@ -625,8 +642,8 @@ def _veio_de_fora_de_casa(request: Request) -> bool:
 
 # ------------------------------------------------------------------------------
 # Acesso de fora de casa (túnel/link https): é o caminho do app dos pais.
-# Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho
-# ou a rede de casa (sem cabeçalhos de proxy), e para ela nada muda.
+# Tudo o que muda alguma coisa exige o PIN dos pais. A criança usa o próprio aparelho,
+# e para ela nada muda. Outro aparelho no Wi-Fi de casa: _na_rede_de_casa_so_com_pin, logo abaixo.
 # ------------------------------------------------------------------------------
 ROTAS_ENTRADA_PAIS = frozenset({
     "/api/admin/login",
@@ -644,8 +661,26 @@ LIVRE_DE_FORA_SEM_PIN = frozenset({
 }) | ROTAS_ENTRADA_PAIS
 # Página dos parentes: cada rota confere o acesso do parente (chave da família) ou o PIN dos pais.
 LIVRE_DE_FORA_PREFIXOS = ("/privacidade/", "/api/familia/p/", "/familia/midia/")
-# Arquivos com coisas da criança (recados gravados, falas com o nome dela) nunca passam sem o PIN.
-STATIC_PRIVADOS = ("/static/uploads_recados/", "/static/sounds/cache_tts/")
+# Pastas de /static com coisas da criança (recados gravados, falas com o nome dela): nunca passam sem o PIN.
+STATIC_PRIVADOS = ("uploads_recados", "sounds/cache_tts")
+
+
+def _arquivo_de_static(pedido: str) -> str:
+    """O arquivo que um endereço /static/... abre de verdade, escrito do jeito que for (%75ploads, ./, ../)."""
+    return os.path.abspath(os.path.join(STATIC_DIR, urllib.parse.unquote(pedido)))
+
+
+def _static_livre(caminho: str) -> bool:
+    """Figuras, sons e telas: passam sem o PIN. As pastas da criança, não."""
+    if not caminho.startswith("/static/"):
+        return False
+    try:
+        arquivo = os.path.realpath(_arquivo_de_static(caminho[len("/static/"):]))
+    except ValueError:  # endereço com um caractere que nenhum arquivo tem
+        return False
+    # sem diferença de maiúsculas: no Windows e no Mac "Uploads_Recados" abre a mesma pasta
+    return not any(arquivo.lower().startswith(os.path.realpath(os.path.join(STATIC_DIR, pasta)).lower() + os.sep)
+                   for pasta in STATIC_PRIVADOS)
 
 
 @app.before_request
@@ -657,9 +692,7 @@ def _de_fora_de_casa_so_com_pin(request: Request):
     if not _veio_de_fora_de_casa(request):
         return None
     caminho = request.path or "/"
-    if caminho in LIVRE_DE_FORA_SEM_PIN or caminho.startswith(LIVRE_DE_FORA_PREFIXOS):
-        return None
-    if caminho.startswith("/static/") and not caminho.startswith(STATIC_PRIVADOS):
+    if caminho in LIVRE_DE_FORA_SEM_PIN or caminho.startswith(LIVRE_DE_FORA_PREFIXOS) or _static_livre(caminho):
         return None
     if esta_autenticado_admin(request):
         return None
@@ -699,6 +732,73 @@ def _proteger_acesso_pelo_tunel(request: Request):
          "mensagem": "Pelo link de fora de casa, só o app dos pais (com o PIN) pode fazer isso."},
         status_code=401,
     )
+
+
+# ------------------------------------------------------------------------------
+# Outro aparelho no Wi-Fi de casa (tablet, celular de visita): a tela da criança e os dados dela só abrem
+# depois do PIN dos pais, uma vez por aparelho. No aparelho da criança nada muda.
+# Quem libera ganha só a tela da criança: o Painel continua pedindo o PIN toda vez.
+# ------------------------------------------------------------------------------
+LIVRE_EM_CASA_SEM_PIN = LIVRE_DE_FORA_SEM_PIN | {
+    "/api/sync/info", "/api/admin/pin/status",  # o que a tela do PIN e o app dos pais perguntam antes de entrar
+    "/sw.js", "/manifest.json", "/manifest-kiosk.json", "/indicar",
+}
+PAGINAS_DA_CRIANCA = ("/", "/mobile", "/mobile/", "/engenharia")
+COOKIE_APARELHO_DE_CASA = "nobi_casa"
+_SELO_APARELHO_DE_CASA = "nobi-aparelho-de-casa"  # diferente do selo dos pais: um nunca vale pelo outro
+_DIAS_APARELHO_DE_CASA = 365  # conta de novo a cada vez que a tela abre
+
+
+def _outro_aparelho_de_casa(request: Request) -> bool:
+    """Chegou pelo Wi-Fi de casa e não é o próprio aparelho do Nobi."""
+    ip = _ip_da_conexao(request)
+    return ip is not None and not ip.is_loopback and not _veio_de_fora_de_casa(request)
+
+
+def _aparelho_liberado(request: Request) -> bool:
+    """Os pais já digitaram o PIN neste aparelho. Trocar o PIN ou a senha de outros aparelhos desfaz."""
+    for parte in (request.headers.get("Cookie") or "").split(";"):
+        chave, _, valor = parte.strip().partition("=")
+        if chave == COOKIE_APARELHO_DE_CASA:
+            selo = descriptografar_json_aes256(valor.strip(), aad=_SELO_APARELHO_DE_CASA)
+            return (bool(selo) and int(selo.get("exp", 0)) > int(time.time())
+                    and hmac.compare_digest(str(selo.get("p", "")), _marca_do_pin_atual()))
+    return False
+
+
+def _liberar_aparelho(resp: Response) -> Response:
+    selo = {"p": _marca_do_pin_atual(), "exp": int(time.time()) + 60 * 60 * 24 * _DIAS_APARELHO_DE_CASA}
+    return _guardar_cookie(resp, COOKIE_APARELHO_DE_CASA, criptografar_json_aes256(selo, aad=_SELO_APARELHO_DE_CASA),
+                           _DIAS_APARELHO_DE_CASA)
+
+
+def _pagina_do_aparelho_novo() -> Response:
+    """A tela do PIN no lugar da tela da criança. O robô é o mesmo da abertura, aqui parado."""
+    robo = re.search(rb'<svg class="robo".*?</svg>', obter_template_cache("abertura.html"), re.S)
+    figura = re.sub(rb"<animate[^>]*/>", b"", robo.group(0)) if robo else b""
+    # 200 e não 401: o endereço é o da tela da criança, e o que o navegador guarda troca sozinho depois do PIN
+    return Response(body=obter_template_cache("aparelho_novo.html").replace(b"<!--ROBO-->", figura), status_code=200, headers={
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "X-Frame-Options": "SAMEORIGIN",
+    })
+
+
+@app.before_request
+def _na_rede_de_casa_so_com_pin(request: Request):
+    if not _outro_aparelho_de_casa(request):
+        return None
+    caminho = request.path or "/"
+    if caminho in LIVRE_EM_CASA_SEM_PIN or caminho.startswith(LIVRE_DE_FORA_PREFIXOS) or _static_livre(caminho):
+        return None
+    if _aparelho_liberado(request) or esta_autenticado_admin(request):
+        if caminho in PAGINAS_DA_CRIANCA:
+            request.after_request(lambda _pedido, resp: _liberar_aparelho(resp))
+        return None
+    if caminho in PAGINAS_DA_CRIANCA:
+        return _pagina_do_aparelho_novo()
+    msg = "Digite o PIN dos pais para usar o Nobi neste aparelho."
+    return json_response({"ok": False, "sucesso": False, "aparelho_novo": True, "erro": msg, "mensagem": msg}, status_code=401)
 
 
 def _erros_de_fora(agora: float) -> tuple:
@@ -828,9 +928,7 @@ def esta_autenticado_admin(request: Request) -> bool:
         return False  # nem com uma sessão antiga: 1234 e a pergunta de adulto não são segredo
 
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    senha_sync = _obter_senha_sync_efetiva()
-    salt_sync = _obter_sync_salt()
-    pin_digest = derivar_compromisso_credencial(f"{pin_salvo or '1234'}:{senha_sync}:{salt_sync}", "jarvis-pin-bind")[:16]
+    pin_digest = _marca_do_pin_atual(pin_salvo)
     pin_digest_legado = derivar_compromisso_credencial(pin_salvo or "1234", "jarvis-pin-bind")[:16]
 
     cookie_str = request.headers.get("Cookie", "")
@@ -1155,7 +1253,7 @@ def static_files(request: Request, path: str):
     """Serve imagens, sons e sprites diretamente do disco com proteção estrita contra Path Traversal."""
     clean_path = urllib.parse.unquote(path)
     base_static = os.path.abspath(STATIC_DIR)
-    full_path = os.path.abspath(os.path.join(base_static, clean_path))
+    full_path = _arquivo_de_static(path)
     if os.path.commonpath([base_static, full_path]) != base_static:
         return Response("Acesso negado: fora do diretório permitido", status_code=403)
 
@@ -3443,6 +3541,7 @@ def api_sync_info(request: Request):
     info["acesso_via_rede"] = not _is_loopback_request(request)
     info["de_fora"] = _veio_de_fora_de_casa(request)
     info["autenticado"] = bool(autorizado)
+    info["idioma"] = normalizar_idioma(brain.config.get("idioma", "pt"))  # a tela do PIN já aparece no idioma da casa
     return json_response({"ok": True, **info})
 
 
@@ -3464,9 +3563,12 @@ def api_sync_parear(request: Request):
     if err_ts is not None:
         return err_ts
     envelope = data.get("envelope")
-    senha_efetiva = _obter_senha_sync_efetiva()
     salt_atual = _obter_sync_salt()
-    dec = descriptografar_envelope_rede_aes256(envelope, senha_efetiva, aad_esperado=SYNC_AAD_PADRAO)
+    dec = None
+    for senha_efetiva in _senhas_da_conversa_protegida(de_fora):  # a resposta vai com a mesma que abriu
+        dec = descriptografar_envelope_rede_aes256(envelope, senha_efetiva, aad_esperado=SYNC_AAD_PADRAO)
+        if dec:
+            break
     if not dec:
         _registrar_falha_admin(request)
         return json_response(
@@ -3798,14 +3900,24 @@ def api_pin_status(request: Request):
     return json_response({"has_pin": bool(pin), "has_custom_pin": tem_exclusivo})
 
 
+def _marca_do_pin_atual(pin_salvo: Optional[str] = None) -> str:
+    """Muda quando os pais trocam o PIN ou a senha de outros aparelhos: o que foi liberado antes deixa de valer."""
+    pin = str(brain.config.get("parental_pin", "") if pin_salvo is None else pin_salvo).strip() or "1234"
+    return derivar_compromisso_credencial(f"{pin}:{_obter_senha_sync_efetiva()}:{_obter_sync_salt()}", "jarvis-pin-bind")[:16]
+
+
 def _emitir_token_sessao_aes256(pin_salvo: str) -> str:
-    senha_sync = _obter_senha_sync_efetiva()
-    salt_sync = _obter_sync_salt()
-    pin_digest = derivar_compromisso_credencial(f"{pin_salvo or '1234'}:{senha_sync}:{salt_sync}", "jarvis-pin-bind")[:16]
     return criptografar_json_aes256(
-        {"p": pin_digest, "exp": int(time.time()) + (60 * 60 * 24 * 30)},
+        {"p": _marca_do_pin_atual(pin_salvo), "exp": int(time.time()) + (60 * 60 * 24 * 30)},
         aad="jarvis-session-aes256",
     )
+
+
+def _guardar_cookie(resp: Response, nome: str, valor: str, dias: int) -> Response:
+    resp.set_cookie(nome, valor, path="/", max_age=60 * 60 * 24 * dias, http_only=True)
+    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
+        resp.headers["Set-Cookie"][-1] += "; SameSite=Lax"
+    return resp
 
 
 def _dar_sessao_dos_pais(resp: Response) -> Response:
@@ -3814,10 +3926,7 @@ def _dar_sessao_dos_pais(resp: Response) -> Response:
     as sessões antigas; quem trocou recebe a nova aqui e continua dentro.
     """
     pin_salvo = str(brain.config.get("parental_pin", "")).strip()
-    resp.set_cookie("admin_token", _emitir_token_sessao_aes256(pin_salvo), path="/", max_age=60 * 60 * 24 * 30, http_only=True)
-    if isinstance(resp.headers.get("Set-Cookie"), list) and resp.headers["Set-Cookie"]:
-        resp.headers["Set-Cookie"][-1] += "; SameSite=Lax"
-    return resp
+    return _guardar_cookie(resp, "admin_token", _emitir_token_sessao_aes256(pin_salvo), 30)
 
 
 TEXTO_RELOGIO = "O relógio deste aparelho está diferente do aparelho da criança. Acerte a hora e tente de novo."
@@ -3845,11 +3954,11 @@ def api_pin_verificar(request: Request):
     usou_envelope_aes = False
 
     if isinstance(data.get("envelope"), dict):
-        dec = descriptografar_envelope_rede_aes256(
-            data["envelope"],
-            _obter_senha_sync_efetiva(),
-            aad_esperado=SYNC_AAD_PADRAO,
-        )
+        dec = None
+        for senha in _senhas_da_conversa_protegida(de_fora):
+            dec = descriptografar_envelope_rede_aes256(data["envelope"], senha, aad_esperado=SYNC_AAD_PADRAO)
+            if dec:
+                break
         if dec:
             ts_cli = dec.get("ts")
             ts_ok = True
@@ -3889,11 +3998,14 @@ def api_pin_verificar(request: Request):
                 "X-Content-Type-Options": "nosniff",
             },
         )
+        if data.get("so_tela_da_crianca"):
+            return _liberar_aparelho(resp)  # aparelho novo no Wi-Fi de casa: não é entrada no Painel
         return _dar_sessao_dos_pais(resp)
 
     _registrar_falha_admin(request, tentativa)
     if veredito["modo"] == "senha_rede_exclusiva":
-        msg_erro = "Senha incorreta! Use a senha de outros aparelhos que vocês criaram em Acesso."
+        msg_erro = ("Senha ou PIN incorreto." if len(_senhas_da_conversa_protegida(de_fora)) > 1
+                    else "Senha incorreta! Use a senha de outros aparelhos que vocês criaram em Acesso.")
     elif veredito["modo"] == "expirado":
         msg_erro = TEXTO_RELOGIO
     else:
