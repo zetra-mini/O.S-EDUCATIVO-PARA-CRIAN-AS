@@ -345,11 +345,38 @@
 .kj-bandeira { font-size: clamp(5rem, 30vmin, 9rem); line-height: 1.1; }
 .kj-resp.kj-bandeira-btn { font-size: clamp(3rem, 16vmin, 4.4rem); line-height: 1.1; min-height: 92px; }
 
+/* ---------- Vistas 3D ---------- */
+.kj-pilha { width: min(62vw, 250px); height: auto; max-height: 34vh; }
+.kj-grade3 { display: flex; justify-content: center; gap: 10px; width: min(94vw, 420px); }
+.kj-grade3 > .kj-resp.kj-vista { width: auto; flex: 1 1 0; min-width: 0; padding: 8px; }
+.kj-mini { width: 100%; max-width: 92px; height: auto; display: block; margin: 0 auto; }
+
+/* ---------- Programar ---------- */
+.kj-prog { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(96vw, 440px); }
+.kj-prog-missao { margin: 0; color: #fff; font-weight: 800; text-align: center; }
+.kj-prog-mapa { display: grid; grid-template-columns: repeat(var(--n), min(calc(80vw / var(--n)), calc(32vh / var(--n)))); grid-auto-rows: min(calc(80vw / var(--n)), calc(32vh / var(--n))); gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.12); }
+.kj-prog-casa { display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #f1f5f9; font-size: clamp(1.1rem, 6vmin, 1.8rem); line-height: 1; }
+.kj-prog-casa.parede { background: #b45309; }
+.kj-prog-robo { width: 84%; height: 84%; display: block; transition: transform 0.2s; }
+.kj-prog-robo svg { width: 100%; height: 100%; }
+.kj-prog-programa { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 4px; border-radius: 12px; border: 2px dashed rgba(255,255,255,0.4); }
+.kj-prog-programa em { color: #cbd5e1; font-style: normal; font-weight: 700; }
+.kj-prog-chip { display: inline-flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 10px; background: #fff; font-size: 1.3rem; line-height: 1.2; }
+.kj-prog-chip b { font-size: 0.95rem; color: #1c1917; }
+.kj-prog-chip.ativo { background: #fde047; transform: scale(1.12); }
+.kj-prog-blocos, .kj-prog-acoes { display: flex; justify-content: center; gap: 8px; width: 100%; }
+.kj-prog-bloco { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; min-height: 60px; padding: 4px 2px; font-size: 0.8rem; }
+.kj-prog-bloco span { font-size: 1.5rem; line-height: 1.2; }
+.kj-prog-acoes .kj-btn { min-height: 56px; padding: 6px 14px; font-size: 1rem; }
+.kj-prog-repetir[aria-pressed="true"] { background: #fde047; box-shadow: inset 0 0 0 3px #b45309; }
+.kj-prog-rodar { flex: 1 1 auto; max-width: 200px; background: #16a34a; color: #fff; }
+
 /* ---------- Menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {
   .kj-nao, .kj-tambor.on { animation: none; }
   .kj-resp-bolha { transition: none; transform: none; }
   .kj-reta-certa, .kj-quatro button.caiu, .kj-uf.dica { animation: none; }
+  .kj-prog-robo { transition: none; }
 }
 
 /* ⏰ Relógio 6 a 12 anos */

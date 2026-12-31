@@ -365,7 +365,7 @@
       [['📷', 'A stranger online asks for a photo of you.', "I don't send it and tell an adult", 'I send a nice one', 'I send it just this once'],
         ['🎁', 'A message says: YOU WON A PRIZE! Click here!', "I don't click and show an adult", 'I click fast', 'I type my address'],
         ['🏠', 'A game asks for your full name and where you live.', 'I ask an adult first', 'I type everything', 'I type the school address'],
-        ['🔑', 'A classmate asks for your password to play.', "I don't give it: it's secret", 'I give it, we are friends', 'I write it in their notebook'],
+        ['🔑', 'A classmate asks for your password to play.', "I don't give it: it's secret", 'I give it, we are friends', 'I write it on a paper for them'],
         ['😨', 'You get a message that scares you.', 'I tell a trusted adult', 'I keep it a secret', 'I answer with insults'],
         ['📸', 'You want to post a photo of a friend.', 'I ask if it is okay', 'I post without asking', 'I post it secretly'],
         ['👀', 'Your eyes hurt from looking at the screen.', 'I stop and rest', 'I keep going a bit', 'I turn the brightness up']],

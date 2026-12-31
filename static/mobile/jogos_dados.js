@@ -95,7 +95,9 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_ritmo', kid: 'ritmo', nome: 'Ritmo', emoji: '🥁', serve: '3-5', novo: true, apelidos: ['repita o ritmo'] },
       { id: 'kid_tangram', kid: 'tangram', nome: 'Tangram', emoji: '🔺', serve: '6-8', novo: true },
       { id: 'kid_gira', kid: 'gira', nome: 'Gira e Encaixa', emoji: '🔄', serve: '6-8', novo: true, apelidos: ['gira'] },
-      { id: 'kid_espelho', kid: 'espelho', nome: 'Espelho', emoji: '🦋', serve: '6-8', novo: true }
+      { id: 'kid_espelho', kid: 'espelho', nome: 'Espelho', emoji: '🦋', serve: '6-8', novo: true },
+      { id: 'kid_vistas', kid: 'vistas_3d', nome: 'Vistas 3D', emoji: '🏗️', serve: '9-12', novo: true, apelidos: ['cubos'] },
+      { id: 'kid_blocos', kid: 'programar', nome: 'Programar', emoji: '🤖', serve: '9-12', novo: true, apelidos: ['blocos de programar'] }
     ] },
   { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
     itens: [

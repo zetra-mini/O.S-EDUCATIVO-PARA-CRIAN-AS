@@ -29,6 +29,11 @@
 #lumi-boas-vindas .bv-bolinha { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; margin-bottom: 6px; }
 #lumi-boas-vindas .bv-idade { width: 22%; max-width: 96px; }
 #lumi-boas-vindas .bv-num { font-size: 2.4rem; font-weight: 900; }
+/* São 11 idades: em celular baixo, quatro por linha e sem o bichinho grande, para o botão caber */
+@media (max-height: 700px) {
+  #lumi-boas-vindas .bv-da-idade .bv-mascote { display: none; }
+  #lumi-boas-vindas .bv-da-idade .bv-idade { width: 21%; margin: 5px; padding: 10px 4px; }
+}
 #lumi-boas-vindas .bv-nome {
   width: 92%; max-width: 420px; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 14px;
   border-radius: 18px; border: 3px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.95); color: #0f172a;

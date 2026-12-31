@@ -210,4 +210,204 @@
       j.ctx.depois(contrario ? 2600 : 1200, mostrar);
     }
   }));
+
+  // ======================================================================
+  // 🏗️ VISTAS 3D: pilhas de cubos vistas de canto
+  // Fase 1: contar os cubos; fase 2: a vista de frente; fase 3: a vista de cima
+  // ======================================================================
+  const TW = 44, TH = 22, CH = 24, LADO = 3; // topo do cubo (losango), altura do cubo e lado da base
+  const centroTopo = (l, c, h) => [(c - l) * TW / 2, (c + l) * TH / 2 - h * CH]; // l: do fundo para a frente
+  const silhueta = (l, c, h) => {
+    const [x, y] = centroTopo(l, c, h), baixo = h * CH;
+    return [[x, y - TH / 2], [x + TW / 2, y], [x + TW / 2, y + baixo], [x, y + TH / 2 + baixo], [x - TW / 2, y + baixo], [x - TW / 2, y]];
+  };
+  // o topo de toda pilha (ou o chão vazio) aparece: nada fica escondido atrás de outra pilha
+  const tudoAVista = g => g.every((linha, l) => linha.every((h, c) => {
+    const [x, y] = centroTopo(l, c, h);
+    return [-6, 6].some(d => !g.some((ln, l2) => ln.some((h2, c2) => h2 > 0 && l2 + c2 > l + c && Motor.dentro([x + d, y], silhueta(l2, c2, h2)))));
+  }));
+  const cubos = g => g.reduce((t, l) => t + l.reduce((a, b) => a + b, 0), 0);
+  // para contar: as pilhas descem para a frente, então todo topo aparece e os de baixo estão só "segurando"
+  function pilhaDeContar() {
+    for (;;) {
+      const g = [];
+      for (let l = 0; l < LADO; l++) {
+        g.push([]);
+        for (let c = 0; c < LADO; c++) {
+          const teto = Math.min(l ? g[l - 1][c] : 3, c ? g[l][c - 1] : 3);
+          g[l].push(l || c ? entre(0, teto) : entre(2, 3));
+        }
+      }
+      if (cubos(g) >= 4 && cubos(g) <= 10) return g;
+    }
+  }
+  function pilhaDeVistas() {
+    for (let t = 0; t < 400; t++) {
+      const g = Array.from({ length: LADO }, () => Array.from({ length: LADO }, () => escolher([0, 0, 1, 1, 2, 3])));
+      if (cubos(g) >= 4 && cubos(g) <= 11 && tudoAVista(g)) return g;
+    }
+    return [[2, 1, 0], [1, 0, 0], [0, 0, 0]];
+  }
+  const vistaDeFrente = g => [0, 1, 2].map(c => Math.max(...g.map(l => l[c])));
+  const vistaDeCima = g => g.map(l => l.map(h => (h ? 1 : 0)));
+  const LADOS_CUBO = { topo: '#fde047', esquerda: '#f59e0b', direita: '#d97706' };
+  function desenharPilha(g, rotuloFrente) {
+    const pol = (pts, cor, traco) => `<polygon points="${emPontos(pts)}" fill="${cor}" stroke="${traco || '#7c2d12'}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    const losango = (x, y) => [[x, y - TH / 2], [x + TW / 2, y], [x, y + TH / 2], [x - TW / 2, y]];
+    const casas = [];
+    for (let l = 0; l < LADO; l++) for (let c = 0; c < LADO; c++) casas.push([l, c]);
+    casas.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1])); // de trás para a frente
+    let s = casas.map(([l, c]) => pol(losango(...centroTopo(l, c, 0)), 'none', '#94a3b8')).join('');
+    casas.forEach(([l, c]) => {
+      for (let z = 0; z < g[l][c]; z++) {
+        const [x, y] = centroTopo(l, c, z + 1);
+        s += pol([[x - TW / 2, y], [x, y + TH / 2], [x, y + TH / 2 + CH], [x - TW / 2, y + CH]], LADOS_CUBO.esquerda)
+          + pol([[x + TW / 2, y], [x, y + TH / 2], [x, y + TH / 2 + CH], [x + TW / 2, y + CH]], LADOS_CUBO.direita)
+          + pol(losango(x, y), LADOS_CUBO.topo);
+      }
+    });
+    if (rotuloFrente) s += `<path d="M -66 68 L -46 57 M -56 56 L -45 57 L -51 66" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="-68" y="82" fill="#fff" font-size="13" font-weight="800" font-family="system-ui, sans-serif">${rotuloFrente}</text>`;
+    return `<svg class="kj-pilha" viewBox="-70 -86 140 ${rotuloFrente ? 172 : 144}" data-no-i18n aria-hidden="true">${s}</svg>`;
+  }
+  const miniGrade = marcada => `<svg class="kj-mini" viewBox="-2 -2 52 52" aria-hidden="true">${[0, 1, 2].map(l => [0, 1, 2].map(c =>
+    `<rect x="${c * 16}" y="${l * 16}" width="16" height="16" fill="${marcada(l, c) ? '#f59e0b' : '#e2e8f0'}" stroke="#7c2d12"/>`).join('')).join('')}</svg>`;
+  function opcoesDeFrente(g) {
+    const certa = vistaDeFrente(g).join('');
+    const ideias = [certa.split('').reverse().join(''), g.map(l => Math.max(...l)).join('')];
+    for (let k = 0; k < 12; k++) {
+      const v = certa.split('').map(Number), i = entre(0, 2);
+      v[i] = Math.max(0, Math.min(3, v[i] + escolher([-1, 1])));
+      ideias.push(v.join(''));
+    }
+    return embaralhar([certa, ...sortear([...new Set(ideias)].filter(x => x !== certa && x !== '000'), 2)]);
+  }
+  const chaveGrade = m => m.map(l => l.join('')).join('|');
+  function opcoesDeCima(g) {
+    const m = vistaDeCima(g), certa = chaveGrade(m);
+    const ideias = [m.map(l => l.slice().reverse()), m.slice().reverse(), m[0].map((_, c) => m.map(l => l[c]))];
+    for (let k = 0; k < 8; k++) {
+      const n = m.map(l => l.slice()), l = entre(0, 2), c = entre(0, 2);
+      n[l][c] = n[l][c] ? 0 : 1;
+      ideias.push(n);
+    }
+    return embaralhar([certa, ...sortear([...new Set(ideias.map(chaveGrade))].filter(x => x !== certa && x.includes('1')), 2)]);
+  }
+  const TX_VISTAS = {
+    pt: { contar: 'Quantos cubos há nesta pilha?', frente: 'Olhando de FRENTE, como fica?', cima: 'Olhando de CIMA, como fica?', quantos: n => `Isso! São ${n} cubos!`, certo: 'Isso! É essa a vista!', dicaContar: 'Conte também os que estão escondidos embaixo.', dica: 'Imagine que você está olhando desse lado.', seta: 'frente' },
+    en: { contar: 'How many cubes are in this pile?', frente: 'From the FRONT, what does it look like?', cima: 'From the TOP, what does it look like?', quantos: n => `Yes! There are ${n} cubes!`, certo: "Yes! That's the view!", dicaContar: 'Count the hidden ones underneath too.', dica: 'Imagine looking from that side.', seta: 'front' },
+    es: { contar: '¿Cuántos cubos hay en esta pila?', frente: 'Mirando de FRENTE, ¿cómo se ve?', cima: 'Mirando desde ARRIBA, ¿cómo se ve?', quantos: n => `¡Sí! ¡Son ${n} cubos!`, certo: '¡Sí! ¡Esa es la vista!', dicaContar: 'Cuenta también los escondidos debajo.', dica: 'Imagina que miras desde ese lado.', seta: 'frente' }
+  };
+  K.registrar('vistas_3d', Id.rodadas({
+    titulo: '🏗️ Vistas 3D', nomeJogo: 'Vistas 3D', fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_VISTAS);
+      if (j.nivel === 0) {
+        const g = pilhaDeContar(), n = cubos(g);
+        j.palco.innerHTML = Id.enunciado(t.contar, desenharPilha(g));
+        Id.respostas(j, embaralhar([n, ...sortear([n - 2, n - 1, n + 1, n + 2], 2)]), n, t.quantos(n), t.dicaContar);
+        j.dizer(t.contar, true);
+        return;
+      }
+      const g = pilhaDeVistas(), deFrente = j.nivel === 1;
+      const pergunta = deFrente ? t.frente : t.cima;
+      j.palco.innerHTML = Id.enunciado(pergunta, desenharPilha(g, deFrente ? t.seta : ''));
+      const certa = deFrente ? vistaDeFrente(g).join('') : chaveGrade(vistaDeCima(g));
+      const desenho = v => (deFrente ? miniGrade((l, c) => 3 - l <= Number(v[c])) : miniGrade((l, c) => v.split('|')[l][c] === '1'));
+      Id.respostas(j, (deFrente ? opcoesDeFrente(g) : opcoesDeCima(g)).map((v, i) => ({ v, html: desenho(v), rotulo: `${i + 1}`, classe: 'kj-vista' })),
+        certa, t.certo, t.dica).classList.add('kj-grade3');
+      j.dizer(pergunta, true);
+    }
+  }));
+
+  // ======================================================================
+  // 🤖 PROGRAMAR: blocos que levam o robô até a estrela
+  // Fase 1: andar e virar; fase 2: repetir; fase 3: "se tiver parede, vira" (mapas em kid_motores.js)
+  // ======================================================================
+  const ROBO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 L29 11 H11 Z" fill="#22c55e"/><rect x="7" y="12" width="26" height="24" rx="8" fill="#e2e8f0" stroke="#27272a" stroke-width="2"/><circle cx="15" cy="22" r="3.4" fill="#27272a"/><circle cx="25" cy="22" r="3.4" fill="#27272a"/><rect x="14" y="29" width="12" height="3" rx="1.5" fill="#27272a"/></svg>';
+  const BLOCOS = { A: '⬆️', E: '↩️', D: '↪️', S: '🧱' };
+  const MAXIMO_BLOCOS = 10;
+  const TX_ROBO = {
+    pt: { missao: 'Leve o robô até a estrela!', A: 'Andar', E: 'Esquerda', D: 'Direita', S: 'Se parede', sLongo: 'Se tiver parede, vira à direita; senão, anda', repetir: 'Repetir', rodar: 'Rodar', apagar: 'Apagar', vazio: 'Toque nos blocos para montar', bateu: 'Ops, bateu na parede! Arrume o programa.', parou: 'O robô parou antes da estrela. Arrume o programa.', certo: 'Isso! O robô chegou na estrela!' },
+    en: { missao: 'Take the robot to the star!', A: 'Forward', E: 'Left', D: 'Right', S: 'If wall', sLongo: 'If there is a wall, turn right; else move forward', repetir: 'Repeat', rodar: 'Run', apagar: 'Erase', vazio: 'Tap the blocks to build', bateu: 'Oops, it hit the wall! Fix your program.', parou: 'The robot stopped before the star. Fix your program.', certo: 'Yes! The robot reached the star!' },
+    es: { missao: '¡Lleva el robot hasta la estrella!', A: 'Avanzar', E: 'Izquierda', D: 'Derecha', S: 'Si pared', sLongo: 'Si hay pared, gira a la derecha; si no, avanza', repetir: 'Repetir', rodar: 'Probar', apagar: 'Borrar', vazio: 'Toca los bloques para armar', bateu: '¡Uy, chocó con la pared! Arregla tu programa.', parou: 'El robot se detuvo antes de la estrella. Arregla tu programa.', certo: '¡Sí! ¡El robot llegó a la estrella!' }
+  };
+  let mapasDaVez = [];
+  K.registrar('programar', Id.rodadas({
+    titulo: '🤖 Programar', nomeJogo: 'Programar', rodadas: 3, fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_ROBO);
+      if (!j.rodada) mapasDaVez = embaralhar(Motor.MAPAS_ROBO[j.nivel]);
+      const desafio = mapasDaVez[j.rodada % mapasDaVez.length];
+      const mapa = Motor.lerMapa(desafio.mapa);
+      const comandos = j.nivel === 2 ? ['A', 'E', 'D', 'S'] : ['A', 'E', 'D'];
+      let programa = [], repetir = j.nivel === 2;
+      j.palco.dataset.alvo = desafio.sol;
+      j.palco.dataset.repetir = j.nivel > 0 ? '1' : '';
+      j.palco.innerHTML = `<div class="kj-prog" data-no-i18n>
+        <p class="kj-prog-missao">${t.missao}</p>
+        <div class="kj-prog-mapa" style="--n:${mapa.largura}">${desafio.mapa.map((linha, r) => [...linha].map((ch, c) =>
+          `<span class="kj-prog-casa${ch === '#' ? ' parede' : ''}" data-casa="${r},${c}">${ch === '*' ? '⭐' : ''}</span>`).join('')).join('')}</div>
+        <div class="kj-prog-programa" aria-live="polite"></div>
+        <div class="kj-prog-blocos">${comandos.map(c => `<button type="button" class="kj-btn kj-prog-bloco" data-c="${c}" aria-label="${c === 'S' ? t.sLongo : t[c]}"><span>${BLOCOS[c]}</span>${t[c]}</button>`).join('')}</div>
+        <div class="kj-prog-acoes">
+          ${j.nivel ? `<button type="button" class="kj-btn kj-prog-repetir" aria-pressed="${repetir}">🔁 ${t.repetir}</button>` : ''}
+          <button type="button" class="kj-btn kj-prog-apagar" aria-label="${t.apagar}">⌫</button>
+          <button type="button" class="kj-btn kj-prog-rodar">▶️ ${t.rodar}</button>
+        </div></div>`;
+      const $ = sel => j.palco.querySelector(sel);
+      const robo = document.createElement('span');
+      robo.className = 'kj-prog-robo';
+      robo.innerHTML = ROBO_SVG;
+      const posicionar = p => {
+        $(`[data-casa="${p.r},${p.c}"]`).appendChild(robo);
+        robo.style.transform = `rotate(${p.d * 90}deg)`;
+      };
+      posicionar(mapa.robo);
+      const desenharPrograma = ativo => {
+        $('.kj-prog-programa').innerHTML = programa.length
+          ? programa.map((b, i) => `<span class="kj-prog-chip${i === ativo ? ' ativo' : ''}">${BLOCOS[b.c]}${b.n > 1 ? `<b>×${b.n}</b>` : ''}</span>`).join('')
+          : `<em>${t.vazio}</em>`;
+      };
+      desenharPrograma();
+      j.palco.querySelectorAll('.kj-prog-bloco').forEach(botao => botao.addEventListener('click', () => {
+        if (j.travado()) return;
+        const c = botao.dataset.c, ultimo = programa[programa.length - 1];
+        if (ultimo && ultimo.c === c && ultimo.n < 6) ultimo.n++; // tocar de novo no mesmo bloco soma
+        else if (programa.length < MAXIMO_BLOCOS) programa.push({ c, n: 1 });
+        else return;
+        tom(520 + programa.length * 30, 60);
+        desenharPrograma();
+      }));
+      $('.kj-prog-apagar').addEventListener('click', () => {
+        if (j.travado() || !programa.length) return;
+        const ultimo = programa[programa.length - 1];
+        if (ultimo.n > 1) ultimo.n--; else programa.pop();
+        tom(360, 60);
+        desenharPrograma();
+      });
+      const chave = $('.kj-prog-repetir');
+      if (chave) chave.addEventListener('click', () => {
+        if (j.travado()) return;
+        repetir = !repetir;
+        chave.setAttribute('aria-pressed', repetir);
+        tom(repetir ? 700 : 400, 60);
+      });
+      $('.kj-prog-rodar').addEventListener('click', () => {
+        if (j.travado() || !programa.length) return;
+        j.travar(true);
+        const { passos, fim } = Motor.rodarRobo(mapa, programa, repetir);
+        const passo = k => {
+          posicionar(passos[k]);
+          desenharPrograma(passos[k].bloco);
+          if (k + 1 < passos.length) { tom(440 + (k % 6) * 40, 40); j.ctx.depois(260, () => passo(k + 1)); return; }
+          if (fim === 'chegou') { j.acertou(t.certo, { pronto: true, forcar: true }); return; }
+          j.errou($('.kj-prog-mapa'), fim === 'bateu' ? t.bateu : t.parou, true);
+          j.ctx.depois(1300, () => { posicionar(mapa.robo); desenharPrograma(); j.travar(false); });
+        };
+        passo(0);
+      });
+      j.dizer(t.missao, true);
+    }
+  }));
 })();

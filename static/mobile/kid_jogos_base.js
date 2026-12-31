@@ -134,8 +134,10 @@
   function respostas(j, opcoes, certa, elogio, dica) {
     const g = document.createElement('div');
     g.className = 'kj-grade2';
-    g.innerHTML = opcoes.map(o => (typeof o === 'object' ? o : { v: o })).map(o =>
-      `<button type="button" class="kj-btn kj-resp${o.classe ? ' ' + o.classe : ''}${!o.html && String(o.v).length > 8 ? ' kj-longo' : ''}" data-v="${esc(o.v)}" data-no-i18n${o.rotulo ? ` aria-label="${esc(o.rotulo)}"` : ''}>${o.html || esc(o.v)}</button>`).join('');
+    const todas = opcoes.map(o => (typeof o === 'object' ? o : { v: o }));
+    const longo = todas.some(o => !o.html && String(o.v).length > 8) ? ' kj-longo' : ''; // todas do mesmo tamanho
+    g.innerHTML = todas.map(o =>
+      `<button type="button" class="kj-btn kj-resp${o.classe ? ' ' + o.classe : ''}${longo}" data-v="${esc(o.v)}" data-no-i18n${o.rotulo ? ` aria-label="${esc(o.rotulo)}"` : ''}>${o.html || esc(o.v)}</button>`).join('');
     j.palco.appendChild(g);
     j.palco.dataset.alvo = certa;
     g.querySelectorAll('.kj-resp').forEach(b => b.addEventListener('click', () => {

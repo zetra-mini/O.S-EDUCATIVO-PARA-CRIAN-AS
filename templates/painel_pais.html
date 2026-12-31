@@ -1618,7 +1618,7 @@
           <input type="checkbox" class="pp-liga" id="adm-jogos-avancados" onchange="salvarSoIsto({ jogos_avancados: this.checked }, this).then(pintarJogosDosPais)" />
         </label>
       </div>
-      <div class="pp-dica">Aparecem os jogos da idade da criança. Toquem num jogo para ligar ou desligar; os apagados não aparecem.</div>
+      <div class="pp-dica">Já vêm liberados os jogos da idade da criança. Toquem num jogo apagado para liberar, mesmo de outra idade, ou num aceso para guardar.</div>
       <div class="pp-dica" id="adm-jogos-sem-idade" hidden>Digam a idade da criança para aparecerem os jogos certos.</div>
       <div id="adm-jogos-lista"></div>
     </div>
@@ -6487,7 +6487,7 @@
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
       trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Nobi.' },
-      jogos: { t: '🎮 Jogos', usar: ['A idade da criança escolhe os jogos.', 'Toquem num jogo para ligar ou desligar.'], funciona: 'Os jogos apagados somem do app da criança e a voz também não abre os guardados. Menos jogos de cada vez ajudam a escolher.' },
+      jogos: { t: '🎮 Jogos', usar: ['A idade da criança já libera os jogos certos.', 'Toquem num jogo apagado para liberar, mesmo de outra idade.'], funciona: 'Os jogos apagados somem do app da criança e a voz também não abre os guardados. Menos jogos de cada vez ajudam a escolher.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Nobi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📖 Todos os livros', usar: ['Veja o que a criança tem para ler.', 'Toque em uma história criada por vocês para apagar.'], funciona: 'São os livros que ela vê em Ler → Histórias.' },

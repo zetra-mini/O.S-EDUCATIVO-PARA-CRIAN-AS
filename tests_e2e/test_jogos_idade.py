@@ -255,6 +255,18 @@ def _em_ordem(pg):
         _clicar(pg, f'.kj-cartao[data-v="{v}"]')
 
 
+def _programar(pg):
+    """Monta o programa que o próprio mapa traz como solução e roda."""
+    repetir = pg.locator("#modal-body .kj-prog-repetir")
+    if repetir.count() and repetir.get_attribute("aria-pressed") != "true":
+        _clicar(pg, ".kj-prog-repetir")
+    for bloco in pg.get_attribute("#modal-body .kj-palco", "data-alvo").split():
+        for _ in range(int(bloco[1:] or 1)):
+            _clicar(pg, f'.kj-prog-bloco[data-c="{bloco[0]}"]')
+    _clicar(pg, ".kj-prog-rodar")
+    pg.clock.run_for(9000)
+
+
 RESOLVER = {
     "quebra_cabeca": _quebra_cabeca, "torre_modelo": _torre, "rima": _quiz, "silabas": _silabas, "ritmo": _ritmo,
     "respirar": _so_esperar, "emocoes": _quiz, "esperar": _esperar,
@@ -266,6 +278,7 @@ RESOLVER = {
     "fracoes": _fracoes, "calculo": _resposta, "decimais": _resposta, "medidas": _resposta, "mesada": _mesada,
     "fabrica": _quiz, "cruzadinha": _cruzadinha, "qual_escreve": _quiz, "leia_descubra": _quiz,
     "mapa_brasil": _mapa, "bandeiras": _resposta, "linha_tempo": _em_ordem, "natureza": _em_ordem, "internet_segura": _quiz,
+    "vistas_3d": _resposta, "programar": _programar,
 }
 # as fases seguintes de cada jogo: a chave em que a fase fica guardada
 CHAVE_FASE = {
@@ -276,14 +289,14 @@ CHAVE_FASE = {
     "fracoes": "Frações", "calculo": "Cálculo Mental", "decimais": "Porcentagem", "medidas": "Medidas", "mesada": "Mesada",
     "fabrica": "Fábrica de Palavras", "cruzadinha": "Cruzadinha", "qual_escreve": "Qual se escreve", "leia_descubra": "Leia e Descubra",
     "mapa_brasil": "Mapa do Brasil", "bandeiras": "Bandeiras", "linha_tempo": "Linha do Tempo", "natureza": "Natureza",
-    "internet_segura": "Internet Segura",
+    "internet_segura": "Internet Segura", "vistas_3d": "Vistas 3D", "programar": "Programar",
 }
 FASES = {
     "quebra_cabeca": 3, "torre_modelo": 3, "rima": 2, "silabas": 3, "ritmo": 3, "tabuada": 3, "reta": 3, "dezenas": 3,
     "mercadinho": 3, "monte_palavra": 3, "caca_palavras": 3, "leia_responda": 2, "corpo": 3, "tangram": 3, "gira": 3,
     "espelho": 3, "sequencia": 3, "fracoes": 3, "calculo": 3, "decimais": 3, "medidas": 3, "mesada": 3,
     "fabrica": 3, "cruzadinha": 3, "qual_escreve": 3, "leia_descubra": 2, "mapa_brasil": 3, "bandeiras": 3, "linha_tempo": 3,
-    "natureza": 3, "internet_segura": 2,
+    "natureza": 3, "internet_segura": 2, "vistas_3d": 3, "programar": 3,
 }
 
 
@@ -441,3 +454,58 @@ def test_nivel_da_idade(casa, navegador, jogo, idade):
         pg.context.close()
     finally:
         _api(casa, "/api/config", {"child_age": 4})
+
+
+def _menu(pg, categoria):
+    """Os jogos que a criança vê numa categoria (todas as páginas)."""
+    pg.evaluate(f"KidAppShell.abrirCategoria('{categoria}')")
+    pg.clock.run_for(600)
+    nomes = []
+    while True:
+        nomes += pg.eval_on_selector_all("#kid-cat-list .kid-act-name", "l => l.map(e => e.textContent)")
+        mais = pg.locator("#kid-cat-pager button[aria-label='Mais jogos']")
+        if not mais.count() or mais.is_disabled():
+            return nomes
+        mais.click()
+        pg.clock.run_for(600)
+
+
+def test_a_idade_libera_os_jogos_e_os_pais_liberam_outros(casa, navegador):
+    """A idade da primeira configuração (4 anos) já libera os jogos certos; no Painel os pais liberam mais."""
+    pg = _crianca(navegador, casa)
+    menu = _menu(pg, "descobrir")
+    assert menu and "Mapa do Brasil" not in menu  # de 9 a 12 não vem liberado aos 4
+    _fim(pg)
+    try:
+        pais = _celular(navegador, casa)
+        pais.evaluate("PainelApp.irParaAba('midia')")
+        pais.wait_for_timeout(300)
+        pais.evaluate("PainelApp.abrirTela('jogos')")
+        pais.wait_for_timeout(600)
+        botao = pais.locator('#adm-jogos-lista [data-jogo="kid_brasil"]')
+        assert botao.get_attribute("aria-pressed") == "false"
+        botao.scroll_into_view_if_needed()
+        botao.click()
+        pais.wait_for_timeout(900)
+        assert botao.get_attribute("aria-pressed") == "true"
+        _fim(pais)
+        pg = _crianca(navegador, casa)
+        assert "Mapa do Brasil" in _menu(pg, "descobrir")
+        _fim(pg)
+    finally:
+        _api(casa, "/api/config", {"jogos_extras": []})
+
+
+def test_programar_errado_bate_e_deixa_arrumar(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "programar")
+    for _ in range(6):
+        _clicar(pg, '.kj-prog-bloco[data-c="A"]')
+    assert pg.locator("#modal-body .kj-prog-chip").count() == 1  # tocar de novo no mesmo bloco soma
+    _clicar(pg, '.kj-prog-bloco[data-c="A"]')  # passou de 6: vira outro
+    _clicar(pg, ".kj-prog-rodar")
+    pg.clock.run_for(9000)
+    assert any("parede" in f or "antes da estrela" in f for f in pg.evaluate("window.__falas"))
+    assert pg.locator("#modal-body .kg-star.on").count() == 0
+    assert pg.locator("#modal-body .kj-prog-chip").count() == 2  # o programa continua lá para arrumar
+    _fim(pg)

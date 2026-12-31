@@ -133,16 +133,25 @@
     tela(5, 'Quantos anos você tem?', '<div class="bv-grade bv-idades">' + idades.map(function (i) {
       return '<button type="button" class="bv-op bv-idade' + (escolha.idade === i ? ' sel' : '') + '" data-v="' + i + '"><span class="bv-num">' + i + '</span></button>';
     }).join('') + '</div><button type="button" class="bv-seguir">' + esc(T('Continuar')) + ' ➜</button>', true);
+    raiz.querySelector('.bv-caixa').classList.add('bv-da-idade');
     falar('Quantos anos você tem?');
     raiz.querySelectorAll('.bv-op').forEach(function (b) {
       b.onclick = function () { bip(659); escolha.idade = +b.getAttribute('data-v'); passoIdade(); };
     });
-    raiz.querySelector('.bv-seguir').onclick = pedirPin ? function () {
+    raiz.querySelector('.bv-seguir').onclick = function () {
+      // é a idade que escolhe os jogos que já vêm liberados: sem ela, não segue
+      if (!escolha.idade) {
+        bip(330);
+        falar('Toque na sua idade!');
+        if (global.NobiEfeitos) global.NobiEfeitos.pulsar(raiz.querySelector('.bv-idades'));
+        return;
+      }
+      if (!pedirPin) { concluir(); return; }
       bip(784);
       pin = { primeiro: '', digitado: '', aviso: '' };
       falar('Agora é a vez dos adultos!');
       passoPin();
-    } : concluir;
+    };
   }
 
   // Os adultos criam o PIN deles: digitam e repetem. Sem isto valeria o 1234, que todo mundo conhece.

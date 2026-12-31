@@ -130,6 +130,8 @@ def test_01_primeiro_uso_boas_vindas(servidor, navegador):
     pg.click(".bv-seguir")
     pg.fill(".bv-nome", "Teste")
     pg.click(".bv-seguir")
+    pg.click(".bv-seguir")  # sem idade não segue: é ela que escolhe os jogos que já vêm liberados
+    assert pg.is_visible('.bv-op[data-v="5"]')
     pg.click('.bv-op[data-v="5"]')
     pg.click(".bv-seguir")
 

@@ -183,3 +183,17 @@ const parou = M.rodarRobo(m, [{ c: 'A' }]);
 console.log(JSON.stringify([certo.fim, bate.fim, parou.fim]));
 """)
     assert r == ["chegou", "bateu", "parou"]
+
+
+def test_todo_mapa_do_programar_tem_solucao():
+    r = node("""
+const ruins = [];
+M.MAPAS_ROBO.forEach((fase, f) => fase.forEach((x, i) => {
+  const blocos = M.lerPrograma(x.sol);
+  const fim = M.rodarRobo(M.lerMapa(x.mapa), blocos, f > 0).fim;
+  // o app aceita até 10 blocos; e da fase 2 em diante, sem repetir não dá
+  if (fim !== 'chegou' || blocos.length > 10) ruins.push([f, i, fim, blocos.length]);
+}));
+console.log(JSON.stringify([M.MAPAS_ROBO.map(f => f.length), ruins]));
+""")
+    assert r == [[4, 3, 3], []]

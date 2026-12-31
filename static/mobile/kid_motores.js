@@ -648,7 +648,30 @@
     return { passos, fim: 'parou' };
   }
 
+  // Mapas do jogo Programar, por fase, cada um com uma solução (o teste confere que ela chega na estrela)
+  const MAPAS_ROBO = [
+    [ // fase 1: os blocos em ordem, uma vez só
+      { mapa: ['....*', '.....', '.....', '.....', '>....'], sol: 'A4 E A4' },
+      { mapa: ['>....', '###..', '.....', '.....', '...*.'], sol: 'A3 D A4' },
+      { mapa: ['..*..', '.###.', '.....', '.....', '..^..'], sol: 'A2 E A2 D A2 D A2' },
+      { mapa: ['*....', '####.', '.....', '.####', '....<'], sol: 'A4 D A2 D A4 E A2 E A4' }
+    ],
+    [ // fase 2: repetir
+      { mapa: ['###.*', '##..#', '#..##', '..###', '^####'], sol: 'A D A E' },
+      { mapa: ['>.####', '#..###', '##..##', '###..#', '####..', '#####*'], sol: 'A D A E' },
+      { mapa: ['>....', '####.', '.....', '.####', '....*'], sol: 'A4 D A2 D A4 E A2 E' }
+    ],
+    [ // fase 3: "se tiver parede, vira"
+      { mapa: ['>....', '####.', '..*#.', '.###.', '.....'], sol: 'S' },
+      { mapa: ['.....', '.###.', '.###.', '.###.', '^#*..'], sol: 'S' },
+      { mapa: ['>.....', '#####.', '....#.', '..*.#.', '.####.', '......'], sol: 'S' }
+    ]
+  ];
+  // 'A4 D' -> [{ c: 'A', n: 4 }, { c: 'D', n: 1 }]
+  const lerPrograma = texto => texto.split(' ').filter(Boolean).map(b => ({ c: b[0], n: Number(b.slice(1)) || 1 }));
+
   const KidMotores = {
+    MAPAS_ROBO, lerPrograma,
     inteiro, mistura, caca, lerReta,
     FORMAS, normalForma, girar, espelhar, chaveForma, rotacoes, quiral,
     PECAS_TANGRAM, FIGURAS_TANGRAM, girarPontos, encostar, mesmaPosicao, areaPoligono, dentro,
