@@ -13,7 +13,7 @@
   'use strict';
   const K = window.KidGames;
   if (!K || !K.motor) return;
-  const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar } = K.motor;
+  const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar, faseDe, salvarFase } = K.motor;
 
   // ︎ pede o desenho de texto (sem virar emoji colorido no Android)
   const PECAS = {
@@ -274,6 +274,192 @@
   ], 'No xadrez, a gente pega as peças do amigo pulando em cima delas!'));
 
   // ======================================================================
+  // 9 A 12: partida inteira e xeque-mate em 1 (as regras ficam em kid_motores.js)
+  // ======================================================================
+  const Id = window.KidIdade, Motor = window.KidMotores;
+  const TIPO8 = { k: 'rei', q: 'rainha', r: 'torre', b: 'bispo', n: 'cavalo', p: 'peao' };
+  const peca8 = p => glifo(TIPO8[p.toLowerCase()], p === p.toUpperCase() ? 'branca' : 'preta');
+
+  // desenha o tabuleiro 8 x 8 e devolve a função que o atualiza
+  function tabuleiro8(caixa, aoTocar) {
+    caixa.innerHTML = `<div class="kx-tab8" role="grid">${Array.from({ length: 64 }, (_, i) =>
+      `<button type="button" class="kx-casa ${(Math.floor(i / 8) + i) % 2 ? 'escura' : 'clara'}" data-i="${i}" aria-label="${Motor.nomeCasa(i)}"></button>`).join('')}</div>`;
+    const casas = [...caixa.querySelectorAll('.kx-casa')];
+    casas.forEach((b, i) => b.addEventListener('click', () => aoTocar(i, b)));
+    return (est, { sel = -1, lances = [], marca = [] } = {}) => casas.forEach((b, i) => {
+      const pode = sel >= 0 && lances.some(m => m.de === sel && m.para === i);
+      b.innerHTML = est.b[i] ? peca8(est.b[i]) : '';
+      b.classList.toggle('eu', i === sel);
+      b.classList.toggle('pode', pode);
+      b.classList.toggle('alvo', pode && !!est.b[i]);
+      b.classList.toggle('kx-marca', marca.includes(i));
+    });
+  }
+  // toque numa casa: o lance pedido (lista, por causa da promoção) ou a peça escolhida
+  function tocar8(sel, i, lances) {
+    const pedido = sel >= 0 ? lances.filter(m => m.de === sel && m.para === i) : [];
+    return pedido.length ? { pedido } : { sel: lances.some(m => m.de === i) ? i : -1 };
+  }
+
+  const TX_PARTIDA = {
+    pt: { comecar: 'Você joga com as brancas. Dê xeque-mate no rei!', familia: 'Jogo para dois. As brancas começam!', sua: 'Sua vez!', pensa: 'Nobi está pensando...', brancas: 'Vez das brancas', pretas: 'Vez das pretas', xeque: 'Xeque! Proteja o rei!', parada: 'Essa peça não pode andar agora.', dica: 'Dica', voltar: 'Voltar', nova: 'Nova', nobi: 'Com Nobi', dois: 'Em família', venceu: 'Xeque-mate! Você venceu!', perdeu: 'Xeque-mate. O Nobi venceu. Vamos de novo?', ganhouB: 'Xeque-mate! As brancas venceram!', ganhouP: 'Xeque-mate! As pretas venceram!', empate: 'Deu empate! Boa partida!', boa: 'Boa partida!' },
+    en: { comecar: 'You play white. Checkmate the king!', familia: 'A game for two. White starts!', sua: 'Your turn!', pensa: 'Nobi is thinking...', brancas: "White's turn", pretas: "Black's turn", xeque: 'Check! Protect your king!', parada: "That piece can't move now.", dica: 'Hint', voltar: 'Undo', nova: 'New', nobi: 'With Nobi', dois: 'Family', venceu: 'Checkmate! You won!', perdeu: 'Checkmate. Nobi won. Play again?', ganhouB: 'Checkmate! White won!', ganhouP: 'Checkmate! Black won!', empate: "It's a draw! Good game!", boa: 'Good game!' },
+    es: { comecar: 'Juegas con las blancas. ¡Da jaque mate al rey!', familia: 'Juego para dos. ¡Empiezan las blancas!', sua: '¡Tu turno!', pensa: 'Nobi está pensando...', brancas: 'Turno de las blancas', pretas: 'Turno de las negras', xeque: '¡Jaque! ¡Protege al rey!', parada: 'Esa pieza no puede moverse ahora.', dica: 'Pista', voltar: 'Volver', nova: 'Nueva', nobi: 'Con Nobi', dois: 'En familia', venceu: '¡Jaque mate! ¡Ganaste!', perdeu: 'Jaque mate. Ganó Nobi. ¿Otra vez?', ganhouB: '¡Jaque mate! ¡Ganaron las blancas!', ganhouP: '¡Jaque mate! ¡Ganaron las negras!', empate: '¡Empate! ¡Buena partida!', boa: '¡Buena partida!' }
+  };
+  let contraNobi = true;
+  // nos primeiros níveis o Nobi se distrai às vezes: dá para ganhar
+  function lanceDoNobi(est, nivel) {
+    if (Math.random() < [0.45, 0.15, 0][nivel]) return escolher(Motor.jogadasXadrez(est));
+    return Motor.jogadaXadrez(est, nivel === 2 ? 2 : 1);
+  }
+
+  if (Id && Motor) K.registrar('xadrez_partida', () => abrirTela('♟️ Partida', (root, ctx) => {
+    let partida = 0;
+    function montar() {
+      const minha = ++partida, t = Id.noIdioma(TX_PARTIDA);
+      const nivel = Math.max(0, Math.min(2, faseDe('Xadrez Partida', 0)));
+      let est = Motor.deFen(Motor.FEN_INICIAL), sel = -1, ultimo = [], parado = false, semNovidade = 0;
+      const historia = [];
+      root.className = 'kg-root kx-root kj-root';
+      root.innerHTML = `
+        <div class="kg-top">
+          ${contraNobi ? `<div class="kg-fase" aria-label="Fase ${nivel + 1}"><span>🏅</span><b>${nivel + 1}</b></div>` : ''}
+          <span class="kj-vez" aria-live="polite" data-no-i18n></span>
+          <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
+        </div>
+        <div class="kx-area"></div>
+        <div class="kx-partida-botoes" data-no-i18n>
+          <button type="button" class="kj-btn kx-dica"><span>💡</span>${t.dica}</button>
+          <button type="button" class="kj-btn kx-voltar"><span>↩️</span>${t.voltar}</button>
+          <button type="button" class="kj-btn kx-nova"><span>🔄</span>${t.nova}</button>
+          <button type="button" class="kj-btn kx-modo8"><span>${contraNobi ? '🤖' : '👨‍👩‍👧'}</span>${contraNobi ? t.nobi : t.dois}</button>
+        </div>`;
+      const vez = root.querySelector('.kj-vez');
+      const regra = contraNobi ? t.comecar : t.familia;
+      const legais = () => Motor.jogadasXadrez(est);
+      const desenhar8 = tabuleiro8(root.querySelector('.kx-area'), i => {
+        if (parado) return;
+        const r = tocar8(sel, i, legais());
+        if (r.pedido) {
+          historia.push({ est, ultimo, semNovidade });
+          aplicar(r.pedido.find(m => m.promo === 'q') || r.pedido[0]);
+          return;
+        }
+        sel = r.sel;
+        if (sel >= 0) tom(600, 50);
+        else if (est.b[i] && Motor.corDe(est.b[i]) === est.vez) Id.falarPronto(t.parada);
+        desenhar();
+      });
+      const desenhar = (marca = ultimo) => desenhar8(est, { sel, lances: sel >= 0 ? legais() : [], marca });
+      const mostraVez = () => {
+        vez.textContent = contraNobi ? (est.vez === 'w' ? t.sua : t.pensa) : est.vez === 'w' ? t.brancas : t.pretas;
+      };
+      function aplicar(m) {
+        const comeu = !!est.b[m.para] || !!m.passante;
+        semNovidade = comeu || est.b[m.de].toLowerCase() === 'p' ? 0 : semNovidade + 1;
+        est = Motor.mover(est, m);
+        ultimo = [m.de, m.para];
+        sel = -1;
+        tom(comeu ? 880 : 520, 90);
+        const lances = legais();
+        const fim = semNovidade >= 100 ? 'empate' : Motor.fimXadrez(est, lances);
+        mostraVez();
+        desenhar();
+        if (fim) { acabar(fim); return; }
+        if (contraNobi && est.vez === 'b') {
+          parado = true;
+          ctx.depois(600, () => { if (minha === partida) { parado = false; aplicar(lanceDoNobi(est, nivel)); } });
+        } else if (Motor.emXeque(est)) Id.falarPronto(t.xeque);
+      }
+      function acabar(fim) {
+        parado = true;
+        const venceu = fim === 'mate' ? (est.vez === 'w' ? 'b' : 'w') : '';
+        const ganhou = contraNobi && venceu === 'w';
+        if (ganhou) { confete(); salvarFase('Xadrez Partida', Math.min(2, nivel + 1)); }
+        ctx.depois(1800, () => {
+          if (minha !== partida) return;
+          root.className = 'kg-root';
+          K.u.mostrarFim(root, {
+            jogo: 'Xadrez', estrelas: ganhou || (!contraNobi && venceu) ? 5 : venceu ? 2 : 3,
+            trofeu: ganhou || (!contraNobi && venceu) ? '🏆' : '🤝',
+            titulo: ganhou || (!contraNobi && venceu) ? undefined : t.boa,
+            fala: !venceu ? t.empate : !contraNobi ? (venceu === 'w' ? t.ganhouB : t.ganhouP) : ganhou ? t.venceu : t.perdeu,
+            aoRepetir: () => montar()
+          });
+        });
+      }
+      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); Id.falarPronto(regra); });
+      root.querySelector('.kx-dica').addEventListener('click', () => {
+        if (parado) return;
+        const m = Motor.jogadaXadrez(est, 2);
+        tom(880, 90);
+        sel = -1;
+        desenhar([m.de, m.para]);
+      });
+      root.querySelector('.kx-voltar').addEventListener('click', () => {
+        if (parado || !historia.length) return;
+        ({ est, ultimo, semNovidade } = historia.pop());
+        sel = -1;
+        tom(440, 90);
+        mostraVez();
+        desenhar();
+      });
+      root.querySelector('.kx-nova').addEventListener('click', () => { tom(523, 70); montar(); });
+      root.querySelector('.kx-modo8').addEventListener('click', () => { contraNobi = !contraNobi; tom(600, 70); montar(); });
+      mostraVez();
+      desenhar();
+      Id.falarPronto(regra);
+    }
+    montar();
+  }));
+
+  const TX_MATE = {
+    pt: { regra: 'Xeque-mate em um lance! Você joga com as brancas.', certo: 'Xeque-mate! Muito bem!', quase: 'Ainda não é mate. Pense: o que o rei preto pode fazer?', xeque: 'É xeque, mas as pretas ainda escapam.' },
+    en: { regra: 'Checkmate in one move! You play white.', certo: 'Checkmate! Well done!', quase: 'Not mate yet. Think: what can the black king do?', xeque: "That's check, but black can still escape." },
+    es: { regra: '¡Jaque mate en una jugada! Juegas con las blancas.', certo: '¡Jaque mate! ¡Muy bien!', quase: 'Todavía no es mate. Piensa: ¿qué puede hacer el rey negro?', xeque: 'Es jaque, pero las negras todavía escapan.' }
+  };
+  let filaMates = [];
+  if (Id && Motor) K.registrar('xadrez_mate', Id.rodadas({
+    titulo: '🎯 Xeque-mate', nomeJogo: 'Xeque-mate', fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_MATE);
+      if (!j.rodada) filaMates = embaralhar(Motor.MATES_EM_1[j.nivel]);
+      let fen = filaMates[j.rodada % filaMates.length];
+      if (Math.random() < 0.5) fen = Motor.espelharFEN(fen);
+      let est = Motor.deFen(fen), sel = -1, erros = 0;
+      const mates = Motor.matesEm1(est), lances = Motor.jogadasXadrez(est);
+      const igual = (a, b) => a.de === b.de && a.para === b.para && a.promo === b.promo;
+      const ajuda = () => (erros >= 2 ? [mates[0].de] : []); // depois de dois erros, mostra a peça
+      j.palco.classList.add('kj-polegar');
+      j.palco.dataset.alvo = `${mates[0].de}-${mates[0].para}`;
+      j.palco.innerHTML = `${Id.enunciado(t.regra)}<div class="kx-area"></div>`;
+      const desenhar = tabuleiro8(j.palco.querySelector('.kx-area'), (i, botao) => {
+        if (j.travado()) return;
+        const r = tocar8(sel, i, lances);
+        if (r.pedido) {
+          const mate = r.pedido.find(m => mates.some(x => igual(x, m)));
+          sel = -1;
+          if (mate) {
+            est = Motor.mover(est, mate);
+            desenhar(est, { marca: [mate.de, mate.para] });
+            j.acertou(t.certo, { pronto: true, espera: 2400 });
+            return;
+          }
+          erros++;
+          desenhar(est, { marca: ajuda() });
+          j.errou(botao, Motor.emXeque(Motor.mover(est, r.pedido[0])) ? t.xeque : t.quase, true);
+          return;
+        }
+        sel = r.sel;
+        if (sel >= 0) tom(600, 50);
+        desenhar(est, { sel, lances, marca: ajuda() });
+      });
+      desenhar(est);
+      j.dizer(t.regra, true);
+    }
+  }));
+
+  // ======================================================================
   // ♟️ Cantinho do Xadrez: escolhe um dos 4 jogos
   // ======================================================================
   const JOGOS_X = [
@@ -282,19 +468,25 @@
     { id: 'xadrez_andar', nome: 'Andar', e: '⭐', cor: '#22c55e', fala: 'Andar até as estrelas' },
     { id: 'xadrez_pegar', nome: 'Pegar', e: '🍎', cor: '#ef4444', fala: 'Pegar as peças' }
   ];
+  const JOGOS_X9 = [ // 9 anos ou mais: aparecem primeiro
+    { id: 'xadrez_partida', nome: 'Partida', e: '♟️', cor: '#7c3aed' },
+    { id: 'xadrez_mate', nome: 'Xeque-mate', e: '🎯', cor: '#0ea5e9' }
+  ];
   K.registrar('xadrez', () => {
+    const maior = !!Id && Id.faixa() === '9-12' && K.existe('xadrez_mate');
+    const lista = maior ? JOGOS_X9.concat(JOGOS_X) : JOGOS_X;
     // Tela simples, sem timers: ao voltar de um jogo ela é desenhada de novo
     chamar('pushModalScreen', '♞ Xadrez', (body) => {
       body.innerHTML = '';
       const root = document.createElement('div');
       root.className = 'kg-root kx-root';
-      root.innerHTML = `<div class="kx-hub">${JOGOS_X.map(j => `
+      root.innerHTML = `<div class="kx-hub${maior ? ' kx-hub6' : ''}">${lista.map(j => `
         <button type="button" class="kx-hub-btn" data-id="${j.id}" style="--c:${j.cor}" aria-label="${j.nome}">
           <span class="kx-hub-e">${j.e}</span><span class="kx-hub-n">${j.nome}</span>
         </button>`).join('')}</div>`;
       body.appendChild(root);
       root.querySelectorAll('.kx-hub-btn').forEach(b => b.addEventListener('click', () => {
-        const j = JOGOS_X.find(x => x.id === b.dataset.id);
+        const j = lista.find(x => x.id === b.dataset.id);
         tom(760, 60); K.abrir(j.id);
       }));
       falar('Vamos brincar de xadrez! Escolha uma brincadeira!');

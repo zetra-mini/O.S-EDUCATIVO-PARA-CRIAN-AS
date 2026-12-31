@@ -47,6 +47,7 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/kid_jogos_espaco.js',
   '/static/mobile/kid_jogos_mundo.js',
   '/static/mobile/kid_jogos_tabuleiro.js',
+  '/static/mobile/kid_jogos_maiores.js',
   '/static/mobile/kid_idade.css',
   '/static/mobile/kid_apps.css',
   '/static/mobile/kid_apps.js',

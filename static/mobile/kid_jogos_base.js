@@ -129,9 +129,9 @@
   const enunciado = (texto, figura) => `<div class="kj-enunciado" data-no-i18n>${figura || ''}<p>${texto}</p></div>`;
   /**
    * Respostas em botões (2 colunas). opcoes: texto ou {v, html, rotulo, classe}. "elogio" pode ser texto ou função.
-   * A certa fica em data-alvo no palco.
+   * A certa fica em data-alvo no palco. "espera": quanto ficar na tela depois do acerto (para ouvir uma explicação).
    */
-  function respostas(j, opcoes, certa, elogio, dica) {
+  function respostas(j, opcoes, certa, elogio, dica, espera) {
     const g = document.createElement('div');
     g.className = 'kj-grade2';
     const todas = opcoes.map(o => (typeof o === 'object' ? o : { v: o }));
@@ -144,7 +144,7 @@
       if (j.travado()) return;
       if (b.dataset.v === String(certa)) {
         b.classList.add('certo'); g.classList.add('kj-mostrar');
-        j.acertou(typeof elogio === 'function' ? elogio() : elogio, { pronto: true });
+        j.acertou(typeof elogio === 'function' ? elogio() : elogio, { pronto: true, espera });
       } else j.errou(b, dica, true);
     }));
     return g;
@@ -173,6 +173,9 @@
     return lista;
   }
 
+  // 9 a 12: os jogos de sempre abrem a versão difícil deles (kid_jogos_maiores.js)
+  const maior = id => faixa() === '9-12' && K.existe(id) && K.abrir(id);
+
   window.KidIdade = { idade, faixa, idioma, noIdioma, T, falar, falarPronto, num, moeda, entre, esc, opTexto, rodadas,
-    unicos, enunciado, respostas, emOrdem };
+    unicos, enunciado, respostas, emOrdem, maior };
 })();

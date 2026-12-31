@@ -218,3 +218,49 @@ M.FIGURAS_NONO.forEach((fase, f) => fase.forEach((x, i) => {
 console.log(JSON.stringify([M.FIGURAS_NONO.map(f => f.length), ruins]));
 """)
     assert r == [[4, 4, 4], []]
+
+
+def test_quadrado_magico_fecha_a_soma_e_da_para_achar_sem_chutar():
+    r = node("""
+const linhas = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const ruins = [];
+for (let nivel = 0; nivel < 3; nivel++) for (let k = 0; k < 300; k++) {
+  const q = M.quadradoMagico(nivel);
+  const soma = linhas.every(l => l.reduce((s, i) => s + q.resposta[i], 0) === q.soma);
+  const achou = M.completaPorLinhas(q.grade, q.soma).join() === q.resposta.join();
+  const vazias = q.grade.filter(v => !v).length;
+  const faltam = q.resposta.filter((v, i) => !q.grade[i]).every(v => q.fichas.includes(v));
+  const linhaCheia = q.mostraSoma || linhas.some(l => l.every(i => q.grade[i]));
+  if (!(soma && achou && vazias === 3 + nivel && faltam && linhaCheia && new Set(q.resposta).size === 9)) ruins.push({ nivel, q });
+}
+console.log(JSON.stringify(ruins.slice(0, 2)));
+""")
+    assert r == []
+
+
+def test_enigma_tem_uma_resposta_so_e_nenhuma_pista_sobrando():
+    r = node("""
+const ruins = [];
+for (const [n, tipos] of [[3, 1], [3, 2], [4, 2]]) for (let k = 0; k < 60; k++) {
+  const e = M.enigma(n, tipos);
+  const res = M.respostasDoEnigma(e.pistas, n, tipos);
+  const unica = res.length === 1 && JSON.stringify(res[0]) === JSON.stringify(e.solucao);
+  const semSobra = e.pistas.every((_, i) => M.respostasDoEnigma(e.pistas.filter((__, k2) => k2 !== i), n, tipos).length > 1);
+  if (!unica || !semSobra || e.pistas.filter(x => x.t === 'tem').length > 1) ruins.push({ n, tipos, e });
+}
+console.log(JSON.stringify(ruins.slice(0, 2)));
+""")
+    assert r == []
+
+
+def test_todo_problema_de_xeque_mate_tem_mate_em_um():
+    r = node("""
+const ruins = [];
+M.MATES_EM_1.forEach((nivel, n) => nivel.forEach(fen => [fen, M.espelharFEN(fen)].forEach(f => {
+  const e = M.deFen(f);
+  const reis = e.b.filter(p => p === 'K').length === 1 && e.b.filter(p => p === 'k').length === 1;
+  if (!reis || M.emXeque(Object.assign({}, e, { vez: 'b' })) || M.emXeque(e) || !M.matesEm1(e).length) ruins.push([n, f]);
+})));
+console.log(JSON.stringify([ruins, M.MATES_EM_1.map(n => n.length)]));
+""")
+    assert r == [[], [6, 6, 6]]

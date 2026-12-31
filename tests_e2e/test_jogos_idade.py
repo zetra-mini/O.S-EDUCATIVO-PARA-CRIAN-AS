@@ -347,11 +347,34 @@ def test_as_outras_fases_tambem_vao_ate_o_fim(casa, navegador, jogo, fase):
     pg.context.close()
 
 
+def _magico(pg):
+    for i, v in enumerate(pg.get_attribute("#modal-body .kj-palco", "data-alvo").split(",")):
+        if not pg.inner_text(f'#modal-body .kj-mag-casa[data-i="{i}"]').strip():
+            _clicar(pg, f'.kj-mag-casa[data-i="{i}"]')
+            _clicar(pg, f'.kj-mag-ficha[data-v="{v}"]')
+
+
+def _enigma(pg):
+    for c, linha in enumerate(pg.get_attribute("#modal-body .kj-palco", "data-alvo").split("|")):
+        for pessoa, coisa in enumerate(linha):
+            _clicar(pg, f'.kj-enigma-casa[data-c="{c}"][data-p="{pessoa}"]')
+            _clicar(pg, f'.kj-enigma-item[data-i="{coisa}"]')
+
+
+def _mate(pg):
+    for casa_ in pg.get_attribute("#modal-body .kj-palco", "data-alvo").split("-"):
+        _clicar(pg, f'.kx-casa[data-i="{casa_}"]')
+
+
 # os níveis que os jogos de sempre ganharam para quem tem 6 anos ou mais
 NIVEIS = [("relogio", 7, "Relógio6", range(2), _quiz), ("relogio", 10, "Relógio9", range(2), _quiz),
           ("robo", 7, "RobôMissão", range(3), _robo), ("letras", 7, "Letras6", range(3), _quiz),
           ("ingles", 7, "Inglês", range(11, 13), _quiz), ("ingles", 10, "Inglês", range(13, 15), _quiz),
-          ("tempo", 7, "Clima6", range(2), _quiz)]
+          ("tempo", 7, "Clima6", range(2), _quiz),
+          # 9 anos ou mais: a versão difícil do mesmo jogo
+          ("matriz", 10, "Quadrado Mágico 9", range(3), _magico), ("detetive", 10, "Detetive 9", range(3), _enigma),
+          ("planetas", 10, "Planetas 9", range(3), _em_ordem), ("misturas", 10, "Misturas 9", range(3), _resposta),
+          ("xadrez_mate", 10, "Xeque-mate", range(3), _mate)]
 
 
 @pytest.mark.parametrize("jogo,idade,chave,fase,resolver",
@@ -579,3 +602,100 @@ def test_mapa_do_tesouro_diz_onde_a_crianca_tocou(casa, navegador):
     nome = "A1" if errado == "0,0" else "B1"
     assert pg.inner_text(f'#modal-body .kj-tes-casa[data-p="{errado}"]').strip() == nome
     _fim(pg)
+
+
+@pytest.mark.parametrize("jogo,de_menor,de_maior", [
+    ("matriz", ".klg-grade", ".kj-magico"), ("detetive", ".klg-pistas", ".kj-pistas"),
+    ("planetas", ".kg-space", ".kj-ordem"), ("misturas", ".kg-mix", ".kj-lista")])
+def test_a_versao_dificil_so_abre_a_partir_dos_9(casa, navegador, jogo, de_menor, de_maior):
+    try:
+        for idade, ve, nao_ve in ((8, de_menor, de_maior), (9, de_maior, de_menor)):
+            _api(casa, "/api/config", {"child_age": idade})
+            pg = _crianca(navegador, casa)
+            _abrir(pg, jogo)
+            assert pg.locator("#modal-body " + ve).count() and not pg.locator("#modal-body " + nao_ve).count(), (jogo, idade)
+            assert not pg.erros, pg.erros
+            pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_partida_de_xadrez_contra_o_nobi_e_em_familia(casa, navegador):
+    _api(casa, "/api/config", {"child_age": 10})
+    try:
+        pg = _crianca(navegador, casa)
+        _abrir(pg, "xadrez")
+        assert pg.locator("#modal-body .kx-hub-btn").count() == 6
+        _clicar(pg, '.kx-hub-btn[data-id="xadrez_partida"]')
+        pg.clock.run_for(600)
+        tabuleiro = lambda: pg.eval_on_selector_all("#modal-body .kx-casa", "l => l.map(e => e.textContent)")
+        inicio = tabuleiro()
+        _clicar(pg, '.kx-casa[data-i="52"]')  # peão do rei
+        assert pg.locator("#modal-body .kx-casa.pode").count() == 2
+        _clicar(pg, '.kx-casa[data-i="36"]')
+        pg.clock.run_for(1500)  # o Nobi responde
+        depois = tabuleiro()
+        assert depois[:32] != inicio[:32] and pg.inner_text("#modal-body .kj-vez") == "Sua vez!"
+        _clicar(pg, ".kx-dica")
+        assert pg.locator("#modal-body .kx-casa.kx-marca").count() == 2
+        _clicar(pg, ".kx-voltar")
+        assert tabuleiro() == inicio
+        # em família: o mate mais curto do xadrez termina a partida
+        _clicar(pg, ".kx-modo8")
+        pg.clock.run_for(300)
+        for de, para in ((53, 45), (12, 28), (54, 38), (3, 39)):
+            _clicar(pg, f'.kx-casa[data-i="{de}"]')
+            _clicar(pg, f'.kx-casa[data-i="{para}"]')
+        pg.clock.run_for(2500)
+        assert _fim_do_jogo(pg) and not pg.erros, pg.erros
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_quem_tem_menos_de_9_nao_ve_partida_no_xadrez(casa, navegador):
+    _api(casa, "/api/config", {"child_age": 7})
+    try:
+        pg = _crianca(navegador, casa)
+        _abrir(pg, "xadrez")
+        assert pg.locator("#modal-body .kx-hub-btn").count() == 4
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_nos_desafios_o_erro_nao_passa(casa, navegador):
+    _api(casa, "/api/config", {"child_age": 10})
+    try:
+        pg = _crianca(navegador, casa)
+        # quadrado mágico: número errado não entra
+        _abrir(pg, "matriz")
+        alvo = pg.get_attribute("#modal-body .kj-palco", "data-alvo").split(",")
+        vaga = next(i for i in range(9) if not pg.inner_text(f'#modal-body .kj-mag-casa[data-i="{i}"]').strip())
+        errado = next(v for v in pg.eval_on_selector_all("#modal-body .kj-mag-ficha", "l => l.map(e => e.dataset.v)") if v != alvo[vaga])
+        _clicar(pg, f'.kj-mag-casa[data-i="{vaga}"]')
+        _clicar(pg, f'.kj-mag-ficha[data-v="{errado}"]')
+        assert not pg.inner_text(f'#modal-body .kj-mag-casa[data-i="{vaga}"]').strip()
+        # enigma: resposta trocada mostra a pista que não bate
+        _abrir(pg, "detetive")
+        certo = pg.get_attribute("#modal-body .kj-palco", "data-alvo")
+        trocado = certo[1] + certo[0] + certo[2:]
+        for pessoa, coisa in enumerate(trocado):
+            _clicar(pg, f'.kj-enigma-casa[data-p="{pessoa}"]')
+            _clicar(pg, f'.kj-enigma-item[data-i="{coisa}"]')
+        pg.clock.run_for(2500)
+        assert pg.locator("#modal-body .kj-pistas li.errada").count() == 1
+        assert not pg.locator("#modal-body .kg-star.on").count()
+        # xeque-mate: um lance que não é mate não mexe o tabuleiro
+        _abrir(pg, "xadrez_mate")
+        de, para = map(int, pg.get_attribute("#modal-body .kj-palco", "data-alvo").split("-"))
+        antes = pg.eval_on_selector_all("#modal-body .kx-casa", "l => l.map(e => e.textContent)")
+        _clicar(pg, f'.kx-casa[data-i="{de}"]')
+        outros = [i for i in pg.eval_on_selector_all("#modal-body .kx-casa.pode", "l => l.map(e => Number(e.dataset.i))") if i != para]
+        if outros:
+            _clicar(pg, f'.kx-casa[data-i="{outros[0]}"]')
+            assert pg.eval_on_selector_all("#modal-body .kx-casa", "l => l.map(e => e.textContent)") == antes
+        assert not pg.erros, pg.erros
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})

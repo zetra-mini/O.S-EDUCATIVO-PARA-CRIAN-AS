@@ -692,6 +692,114 @@
     ]
   ];
 
+  // ======================================================================
+  // Quadrado mágico 3x3: linhas, colunas e diagonais com a mesma soma. Cada espaço vazio sai de uma linha que já
+  // tem os outros dois, então há uma resposta só e dá para achar sem chutar.
+  // ======================================================================
+  const LINHAS_MAGICAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  function completaPorLinhas(grade, soma) {
+    const g = grade.slice();
+    for (let mudou = true; mudou;) {
+      mudou = false;
+      for (const l of LINHAS_MAGICAS) {
+        const vazias = l.filter(i => !g[i]);
+        if (vazias.length === 1) { g[vazias[0]] = soma - l.reduce((s, i) => s + g[i], 0); mudou = true; }
+      }
+    }
+    return g;
+  }
+  // nivel 0: números de 1 a 9; 1: números maiores; 2: sem dizer a soma
+  function quadradoMagico(nivel, rng) {
+    let q = [2, 7, 6, 9, 5, 1, 4, 3, 8];
+    for (let k = inteiro(4, rng); k > 0; k--) q = [q[6], q[3], q[0], q[7], q[4], q[1], q[8], q[5], q[2]]; // gira
+    if (inteiro(2, rng)) q = [q[2], q[1], q[0], q[5], q[4], q[3], q[8], q[7], q[6]]; // espelha
+    const vezes = nivel ? 1 + inteiro(nivel + 1, rng) : 1, mais = nivel ? 1 + inteiro(5 * nivel, rng) : 0;
+    const resposta = q.map(v => v * vezes + mais);
+    const soma = resposta[0] + resposta[1] + resposta[2], mostraSoma = nivel < 2;
+    let grade;
+    for (;;) {
+      const vazias = mistura([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).slice(0, 3 + nivel);
+      grade = resposta.map((v, i) => (vazias.includes(i) ? 0 : v));
+      // sem a soma, precisa de uma linha inteira para descobrir
+      if (!mostraSoma && !LINHAS_MAGICAS.some(l => l.every(i => grade[i]))) continue;
+      if (completaPorLinhas(grade, soma).every(Boolean)) break;
+    }
+    const faltam = resposta.filter((v, i) => !grade[i]);
+    const outros = [];
+    for (let v = Math.max(1, Math.min(...resposta) - 2); v <= Math.max(...resposta) + 2; v++) if (!resposta.includes(v)) outros.push(v);
+    return { grade, resposta, soma, mostraSoma, fichas: mistura(faltam.concat(mistura(outros, rng).slice(0, 2)), rng) };
+  }
+
+  // ======================================================================
+  // Enigma de lógica: cada pessoa tem uma coisa diferente de cada tipo. solucao[tipo][pessoa] = coisa.
+  // Pistas: 'tem' / 'nao' (a pessoa p e a coisa i do tipo c); 'junto' / 'longe' (quem tem i1 tem, ou não, i2).
+  // Só sai enigma com uma resposta e sem pista sobrando.
+  // ======================================================================
+  const permutacoes = n => (n === 1 ? [[0]] : permutacoes(n - 1).reduce((todas, p) => {
+    for (let i = 0; i <= p.length; i++) todas.push(p.slice(0, i).concat(n - 1, p.slice(i)));
+    return todas;
+  }, []));
+  function valePista(x, sol) {
+    if (x.t === 'tem') return sol[x.c][x.p] === x.i;
+    if (x.t === 'nao') return sol[x.c][x.p] !== x.i;
+    const tem = sol[x.c2][sol[x.c1].indexOf(x.i1)] === x.i2;
+    return x.t === 'junto' ? tem : !tem;
+  }
+  function respostasDoEnigma(pistasDadas, n, tipos) {
+    let todas = [[]];
+    const P = permutacoes(n);
+    for (let c = 0; c < tipos; c++) todas = todas.reduce((novas, s) => novas.concat(P.map(p => s.concat([p]))), []);
+    return todas.filter(s => pistasDadas.every(x => valePista(x, s)));
+  }
+  function enigma(n, tipos, rng) {
+    const indices = Array.from({ length: n }, (_, i) => i);
+    const solucao = Array.from({ length: tipos }, () => mistura(indices, rng));
+    const candidatas = [];
+    for (let c = 0; c < tipos; c++) indices.forEach(p => indices.forEach(i => candidatas.push({ t: solucao[c][p] === i ? 'tem' : 'nao', p, c, i })));
+    for (let c1 = 0; c1 < tipos; c1++) for (let c2 = 0; c2 < tipos; c2++) if (c1 !== c2) {
+      indices.forEach(i1 => indices.forEach(i2 => candidatas.push({ t: solucao[c2][solucao[c1].indexOf(i1)] === i2 ? 'junto' : 'longe', c1, i1, c2, i2 })));
+    }
+    // no máximo uma pista que já entrega a resposta
+    const diretas = mistura(candidatas.filter(x => x.t === 'tem'), rng).slice(0, 1);
+    const pool = candidatas.filter(x => x.t !== 'tem').concat(diretas);
+    let pistasFinais = [], restam = respostasDoEnigma([], n, tipos).length;
+    while (restam > 1) {
+      // entre algumas pistas sorteadas fica a que mais elimina: menos coisa para ler
+      let melhor = null, menos = restam, vistas = 0;
+      for (const x of mistura(pool, rng)) {
+        const q = respostasDoEnigma(pistasFinais.concat(x), n, tipos).length;
+        if (q < menos) { melhor = x; menos = q; }
+        if (q < restam && ++vistas === 16) break;
+      }
+      pistasFinais.push(melhor);
+      restam = menos;
+    }
+    for (let k = pistasFinais.length - 1; k >= 0; k--) {
+      const sem = pistasFinais.slice(0, k).concat(pistasFinais.slice(k + 1));
+      if (respostasDoEnigma(sem, n, tipos).length === 1) pistasFinais = sem;
+    }
+    return { solucao, pistas: pistasFinais };
+  }
+
+  // ======================================================================
+  // Xeque-mate em 1 (brancas jogam), do mais simples ao mais cheio de peças
+  // ======================================================================
+  const MATES_EM_1 = [
+    ['6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - -', '7k/8/5K2/8/8/8/8/6Q1 w - -', '6k1/R7/1R6/8/8/8/8/6K1 w - -',
+      '7k/8/6K1/8/8/8/8/5R2 w - -', '3k4/8/3K4/8/8/8/8/7R w - -', 'k7/8/1K6/8/8/8/8/2Q5 w - -'],
+    ['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -', '6rk/6pp/7N/8/8/8/8/6K1 w - -',
+      '7k/R7/5N2/8/8/8/8/6K1 w - -', '5rk1/5ppp/8/8/8/3B3Q/8/6K1 w - -', '2kr4/3p4/8/8/5B2/8/8/4KB2 w - -',
+      '7k/5P2/6K1/8/8/8/8/8 w - -'],
+    ['1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k -', 'r2q1bnr/ppp1kB1p/2np2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ -',
+      'rnbqkbnr/ppppp2p/5p2/6p1/4P3/3P4/PPP2PPP/RNBQKBNR w KQkq -', '8/4Nppk/8/4R3/8/8/8/6K1 w - -',
+      'r4rk1/ppp2ppp/8/8/8/6Q1/PB3PPP/6K1 w - -', '2r3k1/5ppp/8/8/8/8/2Q2PPP/2R3K1 w - -']
+  ];
+  // o mesmo problema visto no espelho (sem roque, que não tem espelho)
+  function espelharFEN(fen) {
+    const [linhas, vez] = fen.split(' ');
+    return `${linhas.split('/').map(l => [...l].reverse().join('')).join('/')} ${vez} - -`;
+  }
+
   const KidMotores = {
     MAPAS_ROBO, lerPrograma, FIGURAS_NONO,
     inteiro, mistura, caca, lerReta,
@@ -703,7 +811,8 @@
     sudoku, contarSudoku, candidatos, BLOCOS_SUDOKU,
     pistas, coluna, cruzadinha,
     FEN_INICIAL, deFen, casaDe, nomeCasa, corDe, jogadasXadrez, mover, perft, emXeque, fimXadrez, jogadaXadrez, matesEm1,
-    lerMapa, rodarRobo
+    lerMapa, rodarRobo,
+    quadradoMagico, completaPorLinhas, enigma, respostasDoEnigma, valePista, MATES_EM_1, espelharFEN
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = KidMotores;
   else global.KidMotores = KidMotores;

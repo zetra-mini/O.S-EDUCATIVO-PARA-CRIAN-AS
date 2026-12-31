@@ -78,6 +78,23 @@
   .kx-hub { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; }
 }
 
+/* ---------- 9 a 12: hub com 6 jogos, partida e xeque-mate ---------- */
+.kx-hub.kx-hub6 { grid-template-rows: 1fr 1fr 1fr; }
+.kx-hub6 .kx-hub-e { font-size: clamp(2.4rem, 11vmin, 4.5rem); }
+.kx-tab8 {
+  --kx-lado: min(calc(100vw - 30px), calc(100vh - 250px));
+  width: var(--kx-lado); height: var(--kx-lado); box-sizing: content-box;
+  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  border: 3px solid #78350f; border-radius: 8px; overflow: hidden;
+}
+.kx-tab8 .kx-casa { min-width: 0; min-height: 0; }
+.kx-tab8 .kx-peca { font-size: calc(var(--kx-lado) / 8 * 0.8); }
+.kx-casa.kx-marca { background: #93c5fd; }
+.kx-partida-botoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(96vw, 400px); margin: 0 auto 6px; flex: 0 0 auto; }
+.kx-partida-botoes button { min-width: 0; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; font-size: 0.85rem; }
+.kx-partida-botoes span { font-size: 1.35rem; line-height: 1.2; }
+@media (orientation: landscape) and (max-height: 520px) { .kx-hub.kx-hub6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; } }
+
 @keyframes kxSurge { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .kx-estrela, .kx-pula, .kx-casa.pode::after { animation: none; }

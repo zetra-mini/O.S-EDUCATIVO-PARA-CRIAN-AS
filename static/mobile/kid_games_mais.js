@@ -277,6 +277,7 @@
     { id: 'foguete', nome: 'Foguete', e: '🚀', art: 'no', fato: 'O foguete leva os astronautas para o espaço!' }
   ];
   K.registrar('planetas', () => {
+    if (window.KidIdade && window.KidIdade.maior('planetas_maiores')) return;
     let usados = [];
     abrirQuiz({
       titulo: '🪐 Planetas', nomeJogo: 'Planetas',
@@ -302,7 +303,7 @@
     ['branco', 'vermelho', 'rosa'], ['preto', 'branco', 'cinza']
   ];
   const corHtml = (n, cls) => `<span class="kg-color ${cls || ''}" style="--c:${C[n]}"></span>`;
-  K.registrar('misturas', () => quizBanco({
+  const misturarCores = () => quizBanco({
     titulo: '🧪 Misturas', nomeJogo: 'Misturas', banco: MISTURAS,
     montar: ([a, b, r]) => {
       const erradas = sortear(['verde', 'laranja', 'roxo', 'rosa', 'cinza'].filter(x => x !== r), 2);
@@ -319,7 +320,8 @@
         }
       };
     }
-  }));
+  });
+  K.registrar('misturas', () => { if (!(window.KidIdade && window.KidIdade.maior('laboratorio'))) misturarCores(); });
 
   // ♻️ Reciclar: primeiro Nobi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
   const LIXEIRAS = {

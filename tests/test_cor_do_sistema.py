@@ -125,7 +125,8 @@ TELAS = ("templates/painel_pais.html", "templates/hud_jarvis.html", "templates/q
          "static/mobile/painel_app.js", "static/mobile/painel_secoes.js", "static/mobile/boas_vindas.js", "run_server.py", "pagina_privacidade.py",
          "static/mobile/kid_idade.css", "static/mobile/kid_jogos_base.js", "static/mobile/kid_jogos_pequenos.js",
          "static/mobile/kid_motores.js", "static/mobile/kid_jogos_numeros.js", "static/mobile/kid_jogos_palavras.js",
-         "static/mobile/kid_jogos_espaco.js", "static/mobile/kid_jogos_mundo.js", "static/mobile/kid_jogos_tabuleiro.js")
+         "static/mobile/kid_jogos_espaco.js", "static/mobile/kid_jogos_mundo.js", "static/mobile/kid_jogos_tabuleiro.js",
+         "static/mobile/kid_jogos_maiores.js")
 
 
 def _azuis_soltos(texto):
