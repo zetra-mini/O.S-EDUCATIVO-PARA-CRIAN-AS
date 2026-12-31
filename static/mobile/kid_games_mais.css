@@ -66,6 +66,7 @@
 }
 .kg-light.red { background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 55%, #991b1b); }
 .kg-light.green { background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 55%, #166534); box-shadow: 0 10px 0 #111827, 0 0 60px #22c55e; animation: kgPulse 0.8s infinite; }
+.kg-light.purple { background: radial-gradient(circle at 35% 30%, #e9d5ff, #a855f7 55%, #6b21a8); box-shadow: 0 10px 0 #111827, 0 0 60px #a855f7; }
 .kg-light.ok { background: #facc15; }
 .kg-light.kg-shake { animation: kgShake 0.42s ease; }
 

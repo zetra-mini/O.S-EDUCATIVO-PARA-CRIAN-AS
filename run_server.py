@@ -217,10 +217,10 @@ def _exige_senha_rede() -> bool:
 
 
 def _ids_de_jogos(valor) -> list:
-    """Jogos guardados pelos pais: só ids no formato do menu, sem repetir."""
+    """Jogos que os pais desligaram ou ligaram: só ids no formato do menu, sem repetir."""
     if not isinstance(valor, list):
         return []
-    return list(dict.fromkeys(v for v in valor if isinstance(v, str) and re.fullmatch(r"[a-z0-9_]{1,40}", v)))[:100]
+    return list(dict.fromkeys(v for v in valor if isinstance(v, str) and re.fullmatch(r"[a-z0-9_]{1,40}", v)))[:200]
 
 
 def _pin_de_fabrica() -> bool:
@@ -1349,6 +1349,7 @@ def api_state(request: Request):
                 "leitura_sessoes_max_dia": int(brain.config.get("leitura_sessoes_max_dia", 3) if brain.config.get("leitura_sessoes_max_dia") is not None else 3),
                 "jogos_avancados": bool(brain.config.get("jogos_avancados", False)),
                 "jogos_ocultos": _ids_de_jogos(brain.config.get("jogos_ocultos")),
+                "jogos_extras": _ids_de_jogos(brain.config.get("jogos_extras")),
                 "mascote": brain.config.get("mascote", "robo") if brain.config.get("mascote") in MASCOTES else "robo",
                 "tema_cor": brain.config.get("tema_cor", "azul") if brain.config.get("tema_cor") in TEMAS_COR else "azul",
                 "voice_enabled": brain.config.get("voice_enabled", True),
@@ -2690,6 +2691,7 @@ def api_config(request: Request):
         "leitura_sessoes_max_dia",
         "jogos_avancados",
         "jogos_ocultos",
+        "jogos_extras",
         "mascote",
         "tema_cor",
         "netflix_url",
@@ -2708,6 +2710,11 @@ def api_config(request: Request):
             brain.config[key] = data[key]
 
     brain.config["jogos_ocultos"] = _ids_de_jogos(brain.config.get("jogos_ocultos"))
+    brain.config["jogos_extras"] = _ids_de_jogos(brain.config.get("jogos_extras"))
+    try:  # a idade escolhe os jogos: só 0 (não informada) a 12
+        brain.config["child_age"] = max(0, min(12, int(brain.config.get("child_age") or 0)))
+    except (TypeError, ValueError):
+        brain.config["child_age"] = 0
 
     # Mascote e cor só aceitam as opções conhecidas
     if brain.config.get("mascote") not in MASCOTES:

@@ -1614,11 +1614,12 @@
       <div class="card-title">🎮 Jogos</div>
       <div class="pp-chaves">
         <label class="pp-chave">
-          <span class="pp-chave-txt"><b>🎮 Jogos para crianças maiores</b><span>Continhas, Naves, Blocos e Voar. Desligado, eles não aparecem.</span></span>
+          <span class="pp-chave-txt"><b>🎮 Jogos para crianças maiores</b><span>Naves, Blocos, Voar e, antes dos 6 anos, Continhas. Desligado, eles não aparecem.</span></span>
           <input type="checkbox" class="pp-liga" id="adm-jogos-avancados" onchange="salvarSoIsto({ jogos_avancados: this.checked }, this).then(pintarJogosDosPais)" />
         </label>
       </div>
-      <div class="pp-dica">Toquem num jogo para guardar ou devolver. Os apagados não aparecem para a criança.</div>
+      <div class="pp-dica">Aparecem os jogos da idade da criança. Toquem num jogo para ligar ou desligar; os apagados não aparecem.</div>
+      <div class="pp-dica" id="adm-jogos-sem-idade" hidden>Digam a idade da criança para aparecerem os jogos certos.</div>
       <div id="adm-jogos-lista"></div>
     </div>
   </div>
@@ -1673,7 +1674,7 @@
     </div>
     <div data-ajuda="jogos_idade" class="card">
       <div class="card-title">🎯 Jogos por idade</div>
-      <div class="pp-dica">É uma indicação, com base em estudos: nenhum jogo fica bloqueado pela idade. Para esconder um jogo, vão em Tempo de tela e apps, Jogos.</div>
+      <div class="pp-dica">A idade escolhe os jogos que aparecem, com base em estudos. Para ligar ou desligar um jogo, vão em Tempo de tela e apps, Jogos.</div>
       <div id="pp-idades" data-no-i18n></div>
     </div>
   </div>
@@ -3203,6 +3204,7 @@
         const chkAvancados = document.getElementById('adm-jogos-avancados');
         if (podeAtualizar(chkAvancados)) chkAvancados.checked = !!adminConfig.jogos_avancados;
         jogosGuardadosPais = new Set(Array.isArray(adminConfig.jogos_ocultos) ? adminConfig.jogos_ocultos : []);
+        jogosLigadosPais = new Set(Array.isArray(adminConfig.jogos_extras) ? adminConfig.jogos_extras : []);
         pintarJogosDosPais();
         if (typeof pintarInstrucoes === 'function') pintarInstrucoes();
 
@@ -3237,9 +3239,14 @@
       return { valor: '0 min', texto: porque[p.reason] || 'de desenho agora' };
     }
 
-    // ---- Quais jogos aparecem (lista única: static/mobile/jogos_dados.js) ----
+    // ---- Quais jogos aparecem (lista única e regra da idade: static/mobile/jogos_dados.js) ----
     let jogosGuardadosPais = new Set();
+    let jogosLigadosPais = new Set(); // ligados fora da idade
     let filaJogos = Promise.resolve();
+    const configDosJogos = () => Object.assign({}, adminConfig, {
+      jogos_avancados: !!document.getElementById('adm-jogos-avancados')?.checked,
+      jogos_ocultos: [...jogosGuardadosPais], jogos_extras: [...jogosLigadosPais]
+    });
     // "3 a 5 anos": idades em que o jogo serve (jogos_dados.js). Sem idade marcada, é só diversão
     function rotuloIdade(item) {
       const ids = `${item.serve || ''} ${item.falta || ''}`.split(' ');
@@ -3249,12 +3256,14 @@
 
     function pintarJogosDosPais() {
       const caixa = document.getElementById('adm-jogos-lista');
-      if (!caixa) return;
-      const maiores = !!document.getElementById('adm-jogos-avancados')?.checked;
+      if (!caixa || !window.nobiPorQueNao) return;
+      const cfg = configDosJogos();
+      const semGuardar = Object.assign({}, cfg, { jogos_ocultos: [] });
       caixa.textContent = '';
-      let apagados = 0;
+      let apagados = 0, pelaIdade = 0;
       (window.NOBI_CATEGORIAS || []).forEach(cat => {
-        const itens = cat.itens.filter(i => !i.fixo && (!i.avancado || maiores));
+        // "Para maiores" só entra na lista quando ligado, ou quando a idade da criança já o libera
+        const itens = cat.itens.filter(i => !i.fixo && (!i.avancado || cfg.jogos_avancados || !window.nobiPorQueNao(i, semGuardar)));
         if (!itens.length) return;
         const titulo = document.createElement('div');
         titulo.className = 'pp-sec';
@@ -3266,8 +3275,9 @@
           b.type = 'button';
           b.className = 'pp-jogo';
           b.dataset.jogo = it.id;
-          const aparece = !jogosGuardadosPais.has(it.id);
-          if (!aparece) apagados++;
+          const aparece = window.nobiAparece(it, cfg);
+          if (jogosGuardadosPais.has(it.id)) apagados++;
+          else if (!aparece) pelaIdade++;
           b.setAttribute('aria-pressed', aparece ? 'true' : 'false');
           b.innerHTML = '<span class="pp-jogo-ico"></span><span></span>';
           b.children[0].textContent = it.emoji;
@@ -3276,20 +3286,30 @@
           faixa.className = 'pp-jogo-idade';
           faixa.textContent = rotuloIdade(it);
           b.appendChild(faixa);
-          b.addEventListener('click', () => alternarJogo(it.id));
+          b.addEventListener('click', () => alternarJogo(it));
           grade.appendChild(b);
         });
         caixa.append(titulo, grade);
       });
-      if (window.PainelApp) window.PainelApp.resumo('jogos', apagados ? plural(apagados, 'jogo guardado', 'jogos guardados') : 'Todos aparecem');
+      const semIdade = document.getElementById('adm-jogos-sem-idade');
+      if (semIdade) semIdade.hidden = !!window.nobiFaixa(cfg.child_age);
+      if (window.PainelApp) window.PainelApp.resumo('jogos', apagados ? plural(apagados, 'jogo guardado', 'jogos guardados')
+        : pelaIdade ? 'Pela idade da criança' : 'Todos aparecem');
     }
     // Cada toque vale na hora; os envios vão em fila, sempre com a lista mais nova
-    function alternarJogo(id) {
-      if (jogosGuardadosPais.has(id)) jogosGuardadosPais.delete(id); else jogosGuardadosPais.add(id);
+    function alternarJogo(item) {
+      if (window.nobiAparece(item, configDosJogos())) {
+        jogosGuardadosPais.add(item.id);
+        jogosLigadosPais.delete(item.id);
+      } else {
+        jogosGuardadosPais.delete(item.id);
+        if (!window.nobiAparece(item, configDosJogos())) jogosLigadosPais.add(item.id); // fora da idade: os pais mandam
+      }
       pintarJogosDosPais();
       filaJogos = filaJogos.then(async () => {
-        if (!(await salvarSoIsto({ jogos_ocultos: [...jogosGuardadosPais] }))) {
+        if (!(await salvarSoIsto({ jogos_ocultos: [...jogosGuardadosPais], jogos_extras: [...jogosLigadosPais] }))) {
           jogosGuardadosPais = new Set(adminConfig.jogos_ocultos || []);
+          jogosLigadosPais = new Set(adminConfig.jogos_extras || []);
           pintarJogosDosPais();
         }
       });
@@ -6445,7 +6465,7 @@
     var CARTOES = {
       voz_como: { t: '🎤 Como falar com o Nobi', usar: ['No app da criança, ela toca em Falar e diz o pedido.'], funciona: 'O microfone só liga depois do toque em Falar.' },
       voz_pedidos: { t: '🗣️ O que a criança pode pedir', usar: ['Leiam as frases com a criança e treinem juntos.'], funciona: 'A lista vale para o app dela. Começar com “Nobi” é opcional.' },
-      jogos_idade: { t: '🎯 Jogos por idade', usar: ['Vejam quais jogos combinam com a idade da criança.', 'Para esconder um jogo, vão em Tempo de tela e apps, Jogos.'], funciona: 'É uma indicação: nenhum jogo fica bloqueado pela idade.' },
+      jogos_idade: { t: '🎯 Jogos por idade', usar: ['Vejam quais jogos combinam com cada idade.', 'Para ligar ou desligar um jogo, vão em Tempo de tela e apps, Jogos.'], funciona: 'O app da criança mostra os jogos da idade dela. Os pais podem ligar qualquer um.' },
       resumo: { t: '📊 Hoje', usar: ['Só olhar: os números mudam sozinhos.'], funciona: 'Mostra livros lidos hoje, minutos de desenho que sobram, moedas, bateria e palavras treinadas.' },
       acoes: { t: '⚡ Ações rápidas', usar: ['+15 min de desenho: dá mais tempo agora.', 'Acabar o desenho: fecha o vídeo, volta para o Nobi e zera o tempo de hoje.', 'Pausar a tela: trava a tela da criança (toque de novo para voltar).', 'Modo sono: deixa Nobi em modo noite (toque de novo para sair).'], funciona: 'Cada botão age na hora no aparelho da criança.' },
       familia: { t: '👪 Família de longe', recolher: true, usar: ['Vem tudo desligado. Ligue 💌 Recados da família se quiser que os parentes mandem recados.', 'Ligue o Domínio próprio (para funcionar fora de casa) e mande o convite pelo WhatsApp.', 'Cada parente entra com a chave e coloca o nome e o parentesco.', 'Se quiser chamadas, ligue 📞 Chamadas no celular da criança: ali mesmo vocês liberam a câmera e o microfone.'], funciona: 'Os recados chegam direto para a criança, que pode responder com um áudio. Só os parentes ligam; a criança só atende e nunca vê pergunta de câmera ou microfone. Desligou os recados: ninguém de fora manda mais nada e as moedas voltam para o lugar do botão 💌.' },
@@ -6467,7 +6487,7 @@
       app_editor: { t: '⚙️ Regras do app', usar: ['Escolha os minutos por dia.', 'Se quiser, escolha também o horário e uma leitura antes.', 'Toque em Salvar e liberar.'], funciona: 'Cada app tem o próprio tempo. Com "Sempre liberado" não há limite nenhum.' },
       anuncios: { t: '🛡️ Bloquear anúncios', recolher: true, usar: ['No celular da criança, toque em AdGuard Família.', 'Siga os três passos que aparecem.'], funciona: 'O celular passa a usar um endereço de internet que não carrega anúncios nem sites impróprios. Vale para todos os apps e jogos.' },
       trava: { t: '🔐 Travar Configurações e lojas', recolher: true, usar: ['Deixe sempre ligada. Dá para ligar e desligar também pelo app dos pais.', 'No celular da criança, faça os passos que estiverem com "Falta".', 'Precisa mexer no celular? Nele, toque em Liberar por 5 minutos.'], funciona: 'Toda vez que abrem as Configurações, uma loja de apps ou o instalador, o celular pede o PIN de vocês. Com o passo 3, sem tempo ou sem permissão a criança não usa nenhum outro app, nem pelo botão de telas abertas. Com o passo 4, o botão de minimizar volta na hora para o Nobi.' },
-      jogos: { t: '🎮 Jogos', usar: ['Toquem num jogo para guardar ou devolver.', 'Ligue "crianças maiores" quando a criança crescer.'], funciona: 'Os jogos guardados somem do app da criança e a voz também não abre. Menos jogos de cada vez ajudam a escolher.' },
+      jogos: { t: '🎮 Jogos', usar: ['A idade da criança escolhe os jogos.', 'Toquem num jogo para ligar ou desligar.'], funciona: 'Os jogos apagados somem do app da criança e a voz também não abre os guardados. Menos jogos de cada vez ajudam a escolher.' },
       nova_hist: { t: '✨ Nova história', usar: ['Toque em um assunto.', 'Toque em Criar a história.'], funciona: 'Nobi monta uma história curta, de quatro páginas, com o nome da criança. Ela aparece na hora na estante.' },
       colecoes: { t: '📚 Coleções da estante', usar: ['Ligue as coleções que a criança pode ver.', 'Desligue para esconder (ex.: Bíblia ou Escola).', 'Pelo menos uma fica sempre ligada.'], funciona: 'Na estante do app, cada coleção vira um botão grande: Lições, Contos (Três Porquinhos, Chapeuzinho...), Escola e Bíblia. Todas as páginas têm desenho: a criança toca nos personagens e eles se mexem e falam.' },
       estante: { t: '📖 Todos os livros', usar: ['Veja o que a criança tem para ler.', 'Toque em uma história criada por vocês para apagar.'], funciona: 'São os livros que ela vê em Ler → Histórias.' },

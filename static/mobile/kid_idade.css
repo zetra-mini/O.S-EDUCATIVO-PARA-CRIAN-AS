@@ -1,0 +1,135 @@
+/*
+ * Jogos por idade (kid_jogos_*.js). Mesmo jeito de kid_games.css: tudo cabe sem rolar, alvos de 56px ou mais,
+ * só transform e opacity se movem, e as cores de tela seguem a cor do sistema (var(--t-...)).
+ */
+
+/* ---------- Base ---------- */
+.kj-root .kj-palco {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kg-gap);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.kj-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 18px;
+  background: #fff;
+  color: #0f172a;
+  font: 900 clamp(1.05rem, 4.6vmin, 1.5rem) / 1.2 "Nunito", "Baloo 2", system-ui, sans-serif;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.kj-btn:active { transform: translateY(3px); box-shadow: none; }
+.kj-btn:disabled { opacity: 0.45; }
+.kj-btn.sel { background: #fde047; }
+.kj-btn.certo { background: #86efac; }
+.kj-btn.verde { background: #16a34a; color: #fff; box-shadow: 0 5px 0 #166534; }
+.kj-linha { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--kg-gap); }
+.kj-nao { animation: kjNao 0.45s ease; }
+.kj-dica { outline: 5px solid #facc15; outline-offset: -2px; }
+@keyframes kjNao { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+.kj-destaque { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kj-destaque .kg-big-emoji { font-size: clamp(4rem, 22vmin, 9rem); }
+.kj-destaque b { font-size: clamp(1.6rem, 8vmin, 3rem); letter-spacing: 1px; }
+.kj-pergunta {
+  margin: 0;
+  max-width: 100%;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(1.15rem, 5.4vmin, 2rem);
+  line-height: 1.25;
+}
+/* Respostas escritas do motor de perguntas (para quem já lê) */
+.kg-opt.kj-texto { container-type: normal; font-weight: 900; font-size: clamp(1.05rem, 4.6vmin, 1.7rem); line-height: 1.2; padding: 8px; color: #0f172a; }
+.kg-opt.kj-texto span { display: block; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.kg-main.kg-n3 .kg-opt.kj-texto, .kg-main.kg-n4 .kg-opt.kj-texto { aspect-ratio: auto; max-height: none; min-height: 64px; }
+/* Uma resposta embaixo da outra, para frases */
+.kg-main.kj-lista { grid-template-rows: minmax(0, 1fr) auto; }
+.kg-main.kj-lista .kg-options { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; align-content: end; }
+.kg-main.kj-lista .kg-opt { aspect-ratio: auto; max-height: none; height: auto; min-height: 64px; }
+/* Cena + pergunta escrita, dentro do quadro da pergunta */
+.kj-escolha { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; overflow-y: auto; }
+.kj-escolha .kg-big-emoji { font-size: min(30cqh, 30cqw); }
+.kj-escolha .kj-pergunta { font-size: clamp(1.1rem, 6.5cqmin, 2rem); }
+@media (orientation: landscape) {
+  .kg-main.kj-lista { grid-template-rows: minmax(0, 1fr); }
+  .kg-main.kj-lista .kg-options { align-content: center; overflow-y: auto; }
+}
+
+/* ---------- Quebra-cabeça ---------- */
+.kj-qc {
+  display: grid;
+  grid-template-columns: repeat(var(--c), 1fr);
+  grid-template-rows: repeat(var(--r), 1fr);
+  width: min(84vw, 44vh);
+  height: min(84vw, 44vh);
+  gap: 3px;
+  padding: 5px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  flex: 0 0 auto;
+}
+.kj-qc-lugar { position: relative; min-width: 0; min-height: 0; padding: 0; border: 2px dashed rgba(255, 255, 255, 0.55); border-radius: 8px; background: transparent; overflow: hidden; cursor: pointer; }
+.kj-qc-lugar svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.kj-qc-lugar.com-guia:not(.cheio) svg { opacity: 0.22; }
+.kj-qc-lugar.cheio { border: none; }
+.kj-bandeja { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kj-qc-peca { padding: 0; border: 3px solid #fff; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer;
+  width: calc(min(84vw, 44vh) / var(--c) * 0.62); height: calc(min(84vw, 44vh) / var(--r) * 0.62); min-width: 56px; min-height: 56px; }
+.kj-qc-peca svg { display: block; width: 100%; height: 100%; }
+.kj-qc-peca.sel { border-color: #facc15; transform: scale(1.14); }
+
+/* ---------- Monte a Torre ---------- */
+.kj-torres { display: flex; align-items: flex-end; justify-content: center; gap: clamp(24px, 10vw, 80px); }
+.kj-torre { display: flex; flex-direction: column-reverse; gap: 3px; padding: 6px; border-bottom: 8px solid #a16207; }
+.kj-torre-modelo { border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
+.kj-bloco, .kj-vaga { display: flex; align-items: center; justify-content: center; width: clamp(58px, 17vmin, 110px); height: clamp(34px, 8vh, 62px); border-radius: 8px; box-sizing: border-box; }
+.kj-bloco { background: var(--c); color: #fff; font-size: 1.5rem; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2); }
+.kj-vaga { border: 2px dashed rgba(255, 255, 255, 0.45); }
+.kj-paleta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.kj-bloco-btn { padding: 6px; background: rgba(255, 255, 255, 0.14); }
+.kj-bloco-btn .kj-bloco { width: 62px; height: 46px; }
+
+/* ---------- Sílabas ---------- */
+.kj-palmas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 2.6rem; font-size: 2.2rem; }
+.kj-palmar { width: clamp(96px, 30vmin, 170px); height: clamp(96px, 30vmin, 170px); border-radius: 50%; font-size: clamp(2.8rem, 14vmin, 5rem); }
+.kj-ok { width: 84px; height: 84px; border-radius: 50%; font-size: 2.4rem; background: #16a34a; }
+
+/* ---------- Respirar ---------- */
+.kj-resp-bolha {
+  display: flex; align-items: center; justify-content: center;
+  width: min(62vw, 40vh); height: min(62vw, 40vh);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a5f3fc, #22d3ee 60%, #0891b2);
+  font-size: clamp(3rem, 14vmin, 6rem);
+  transform: scale(0.55);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+.kj-resp-bolha.cheia { transform: scale(1); }
+.kj-resp-dica { font-size: clamp(3rem, 13vmin, 5rem); }
+
+/* ---------- Ritmo ---------- */
+.kj-ritmo-pontos { display: flex; gap: 10px; }
+.kj-ritmo-pontos i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.kj-ritmo-pontos i.on { background: #facc15; }
+.kj-ritmo { display: grid; grid-template-columns: repeat(var(--c), 1fr); gap: 16px; }
+.kj-tambor { width: clamp(100px, 30vmin, 170px); height: clamp(100px, 30vmin, 170px); border-radius: 50%; font-size: clamp(3rem, 14vmin, 5rem); background: var(--c); opacity: 0.85; }
+.kj-tambor.on { animation: kjBatida 0.3s ease; opacity: 1; }
+@keyframes kjBatida { 40% { transform: scale(1.16); } }
+
+/* ---------- Menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .kj-nao, .kj-tambor.on { animation: none; }
+  .kj-resp-bolha { transition: none; transform: none; }
+}

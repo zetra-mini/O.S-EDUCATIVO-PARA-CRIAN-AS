@@ -27,7 +27,7 @@
 #lumi-boas-vindas .bv-op.sel { border-color: #facc15; background: rgba(var(--t-brilho, 56,189,248), 0.25); transform: scale(1.04); }
 #lumi-boas-vindas .bv-emoji { font-size: 3rem; line-height: 1.2; }
 #lumi-boas-vindas .bv-bolinha { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; margin-bottom: 6px; }
-#lumi-boas-vindas .bv-idade { width: 28%; max-width: 110px; }
+#lumi-boas-vindas .bv-idade { width: 22%; max-width: 96px; }
 #lumi-boas-vindas .bv-num { font-size: 2.4rem; font-weight: 900; }
 #lumi-boas-vindas .bv-nome {
   width: 92%; max-width: 420px; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 14px;

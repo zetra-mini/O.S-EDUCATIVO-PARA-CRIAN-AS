@@ -91,6 +91,8 @@ DEFAULT_CONFIG = {
     "jogos_avancados": False,
     # Jogos que os pais guardaram (ids do menu em static/mobile/jogos_dados.js): não aparecem para a criança
     "jogos_ocultos": [],
+    # Jogos que os pais ligaram mesmo fora da idade da criança
+    "jogos_extras": [],
     # Aparência escolhida pelos pais (vale para menino e menina)
     "mascote": "robo",  # 'robo', 'gato', 'dino', 'unicornio'
     "tema_cor": "azul",  # 'azul', 'rosa', 'roxo', 'verde'

@@ -12,6 +12,7 @@
   const K = window.KidGames;
   const M = K.motor;
   const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar, paginar } = M;
+  const Id = window.KidIdade; // idade e idioma (kid_jogos_base.js)
 
   const opt = (id, nome, emoji, extra) => ({ id, nome, html: `<span class="kg-emoji">${emoji}</span><span class="kg-label">${nome}</span>`, ...(extra || {}) });
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -29,7 +30,9 @@
           const banco = typeof def.banco === 'function' ? def.banco(nivel || 0) : def.banco;
           fila = def.emOrdem ? banco.slice() : embaralhar(banco);
         }
-        return def.montar(fila[i % fila.length], i, nivel || 0);
+        const r = def.montar(fila[i % fila.length], i, nivel || 0);
+        if (def.lista) r.lista = true;
+        return r;
       }
     });
   }
@@ -377,8 +380,9 @@
     });
   });
 
-  // 😊 Emoções: como o amigo está se sentindo
-  const ROSTOS = { feliz: ['Feliz', '😊'], triste: ['Triste', '😢'], bravo: ['Bravo', '😠'], medo: ['Medo', '😨'] };
+  // 😊 Emoções: como o amigo está se sentindo (3 a 5); E se fosse você? (6 a 8); O que você faria? (9 a 12)
+  const ROSTOS = { feliz: ['Feliz', '😊'], triste: ['Triste', '😢'], bravo: ['Bravo', '😠'], medo: ['Medo', '😨'],
+                   surpreso: ['Surpreso', '😮'], sono: ['Com sono', '😴'] };
   const CENAS = [
     { cena: '🎁', fala: 'O Tito ganhou um presente! Como ele está?', s: 'feliz', ajuda: 'Isso! Ele está feliz!' },
     { cena: '🍦', fala: 'O sorvete do Tito caiu no chão. Como ele está?', s: 'triste', ajuda: 'Isso, ele está triste. Um abraço ajuda!' },
@@ -387,54 +391,172 @@
     { cena: '🐶', fala: 'O Tito ganhou um cachorrinho! Como ele está?', s: 'feliz', ajuda: 'Isso! Ele está muito feliz!' },
     { cena: '👋', fala: 'O amigo do Tito foi embora. Como ele está?', s: 'triste', ajuda: 'Isso, ele está triste. Amanhã eles brincam de novo!' }
   ];
-  K.registrar('emocoes', () => quizBanco({
-    titulo: '😊 Emoções', nomeJogo: 'Emoções', banco: CENAS,
-    montar: (q) => ({
-      fala: q.fala, elogio: q.ajuda,
-      prompt: `<div class="kg-scene"><span>🦖</span><span>${q.cena}</span></div>`,
-      certa: q.s, cols: 3,
-      opcoes: embaralhar([q.s, ...sortear(Object.keys(ROSTOS).filter(k => k !== q.s), 2)]).map(k => opt(k, ROSTOS[k][0], ROSTOS[k][1]))
-    })
-  }));
+  // fase 2: mais situações, com susto e sono
+  const CENAS_MAIS = CENAS.concat([
+    { cena: '🎈', fala: 'Um balão estourou bem pertinho do Tito! Como ele está?', s: 'surpreso', ajuda: 'Isso! Ele levou um susto e ficou surpreso!' },
+    { cena: '🎂', fala: 'Fizeram uma festa surpresa para o Tito! Como ele está?', s: 'surpreso', ajuda: 'Isso! Que surpresa boa!' },
+    { cena: '🛏️', fala: 'Já é muito tarde e o Tito está bocejando. Como ele está?', s: 'sono', ajuda: 'Isso! Ele está com sono. Hora de dormir!' },
+    { cena: '🤗', fala: 'A vovó deu um abraço apertado no Tito. Como ele está?', s: 'feliz', ajuda: 'Isso! Um abraço deixa a gente feliz!' },
+    { cena: '🌧️', fala: 'Está chovendo e o Tito não pode brincar lá fora. Como ele está?', s: 'triste', ajuda: 'Isso. Dá para brincar dentro de casa!' },
+    { cena: '✋', fala: 'Pegaram o brinquedo do Tito sem pedir. Como ele está?', s: 'bravo', ajuda: 'Isso. Ele pode dizer: eu estava brincando!' },
+    { cena: '🌑', fala: 'A luz apagou de repente! Como o Tito está?', s: 'medo', ajuda: 'Isso. Chamar um adulto ajuda!' }
+  ]);
+  const quizRosto = (q, dif) => ({
+    fala: q.fala, elogio: q.ajuda,
+    prompt: `<div class="kg-scene"><span>🦖</span><span>${q.cena}</span></div>`,
+    certa: q.s, cols: 3,
+    opcoes: embaralhar([q.s, ...sortear(Object.keys(ROSTOS).filter(k => k !== q.s && dif.includes(k)), 2)]).map(k => opt(k, ROSTOS[k][0], ROSTOS[k][1]))
+  });
+  // [cena, pergunta, resposta boa, duas que não ajudam, o que Nobi diz ao acertar]
+  const EMPATIA = {
+    pt: [
+      ['🥪', 'Seu amigo esqueceu o lanche. E se fosse você?', 'Dividir o meu lanche', ['Rir dele', 'Comer escondido'], 'Dividir deixa os dois felizes!'],
+      ['⚽', 'Um colega quer jogar, mas o time está cheio. O que ajuda?', 'Chamar para entrar na próxima', ['Dizer: vá embora', 'Fingir que não viu'], 'Ninguém gosta de ficar de fora!'],
+      ['🖍️', 'Você quebrou sem querer o lápis da sua amiga. E agora?', 'Pedir desculpa e emprestar o meu', ['Esconder o lápis', 'Dizer que foi outra pessoa'], 'Pedir desculpa conserta a amizade!'],
+      ['😢', 'Sua irmã está chorando. O que você faz?', 'Perguntar o que aconteceu', ['Rir alto', 'Sair correndo'], 'Perguntar mostra que você se importa!'],
+      ['🎮', 'É a vez do seu amigo, mas você quer jogar mais. E agora?', 'Entregar o controle na vez dele', ['Jogar escondido', 'Desligar o jogo'], 'Esperar a vez é ser um bom amigo!'],
+      ['🗣️', 'Alguém fala o tempo todo e você quer falar. O que faz?', 'Esperar uma pausa e falar', ['Gritar por cima', 'Puxar a roupa'], 'Cada um tem a sua vez de falar!'],
+      ['👓', 'Um colega chegou de óculos novos e está com vergonha. O que dizer?', 'Ficaram bem em você!', ['Que óculos esquisitos!', 'Não dizer nada e rir'], 'Uma palavra gentil muda o dia!'],
+      ['🏆', 'Você ganhou o jogo e seu amigo ficou chateado. E agora?', 'Dizer que jogou muito bem', ['Zombar dele', 'Repetir que você ganhou'], 'Saber ganhar também é respeito!'],
+      ['🐶', 'Um cachorro de rua está com sede. O que fazer?', 'Pedir a um adulto para dar água', ['Jogar uma pedra', 'Assustar o cachorro'], 'Cuidar dos animais é respeito!'],
+      ['🚪', 'Você quer entrar no quarto do seu irmão. O que faz?', 'Bater na porta e esperar', ['Entrar sem avisar', 'Chutar a porta'], 'Pedir licença é respeitar o outro!']
+    ],
+    en: [
+      ['🥪', 'Your friend forgot their snack. What if it were you?', 'Share my snack', ['Laugh at them', 'Eat it hidden'], 'Sharing makes both of you happy!'],
+      ['⚽', 'A classmate wants to play, but the team is full. What helps?', 'Invite them for the next round', ['Say: go away', 'Pretend not to see'], 'Nobody likes being left out!'],
+      ['🖍️', "You broke your friend's pencil by accident. What now?", 'Say sorry and lend mine', ['Hide the pencil', 'Say someone else did it'], 'Saying sorry fixes friendships!'],
+      ['😢', 'Your sister is crying. What do you do?', 'Ask what happened', ['Laugh loudly', 'Run away'], 'Asking shows that you care!'],
+      ['🎮', "It's your friend's turn, but you want to keep playing. What now?", 'Hand over the controller', ['Play in secret', 'Turn the game off'], 'Waiting for your turn is being a good friend!'],
+      ['🗣️', 'Someone keeps talking and you want to speak. What do you do?', 'Wait for a pause and speak', ['Shout over them', 'Pull their clothes'], 'Everyone gets a turn to talk!'],
+      ['👓', 'A classmate has new glasses and feels shy. What do you say?', 'They look good on you!', ['What weird glasses!', 'Say nothing and laugh'], 'A kind word changes someone’s day!'],
+      ['🏆', 'You won the game and your friend is upset. What now?', 'Say they played really well', ['Make fun of them', 'Keep saying you won'], 'Winning kindly is respect too!'],
+      ['🐶', 'A stray dog is thirsty. What should you do?', 'Ask an adult to give water', ['Throw a stone', 'Scare the dog'], 'Caring for animals is respect!'],
+      ['🚪', "You want to go into your brother's room. What do you do?", 'Knock and wait', ['Walk in without asking', 'Kick the door'], 'Asking first is respecting others!']
+    ],
+    es: [
+      ['🥪', 'Tu amigo olvidó la merienda. ¿Y si fueras tú?', 'Compartir mi merienda', ['Reírme de él', 'Comer a escondidas'], '¡Compartir hace felices a los dos!'],
+      ['⚽', 'Un compañero quiere jugar, pero el equipo está lleno. ¿Qué ayuda?', 'Invitarlo a la próxima partida', ['Decirle: vete', 'Hacer como si no lo viera'], '¡A nadie le gusta quedarse fuera!'],
+      ['🖍️', 'Rompiste sin querer el lápiz de tu amiga. ¿Y ahora?', 'Pedir perdón y prestarle el mío', ['Esconder el lápiz', 'Decir que fue otra persona'], '¡Pedir perdón cuida la amistad!'],
+      ['😢', 'Tu hermana está llorando. ¿Qué haces?', 'Preguntar qué pasó', ['Reírme fuerte', 'Salir corriendo'], '¡Preguntar muestra que te importa!'],
+      ['🎮', 'Es el turno de tu amigo, pero quieres seguir jugando. ¿Y ahora?', 'Darle el control en su turno', ['Jugar a escondidas', 'Apagar el juego'], '¡Esperar el turno es ser buen amigo!'],
+      ['🗣️', 'Alguien habla todo el tiempo y quieres hablar. ¿Qué haces?', 'Esperar una pausa y hablar', ['Gritar encima', 'Jalarle la ropa'], '¡Cada uno tiene su turno para hablar!'],
+      ['👓', 'Un compañero llegó con lentes nuevos y le da vergüenza. ¿Qué dices?', '¡Te quedan bien!', ['¡Qué lentes raros!', 'No decir nada y reírme'], '¡Una palabra amable cambia el día!'],
+      ['🏆', 'Ganaste el juego y tu amigo se molestó. ¿Y ahora?', 'Decirle que jugó muy bien', ['Burlarme de él', 'Repetir que gané'], '¡Saber ganar también es respeto!'],
+      ['🐶', 'Un perro de la calle tiene sed. ¿Qué hacer?', 'Pedir a un adulto que le dé agua', ['Tirarle una piedra', 'Asustarlo'], '¡Cuidar a los animales es respeto!'],
+      ['🚪', 'Quieres entrar al cuarto de tu hermano. ¿Qué haces?', 'Tocar la puerta y esperar', ['Entrar sin avisar', 'Patear la puerta'], '¡Pedir permiso es respetar al otro!']
+    ]
+  };
+  const DILEMAS = {
+    pt: [
+      ['🧑‍🤝‍🧑', 'Um colega novo está sozinho no recreio. O que você faria?', 'Chamar para brincar junto', ['Esperar ele vir sozinho', 'Comentar com os outros sobre ele'], 'Um convite faz diferença para quem chegou agora.'],
+      ['📱', 'Um grupo está zombando de alguém em uma conversa. O que você faria?', 'Não participar e avisar um adulto', ['Mandar uma figurinha rindo', 'Encaminhar para mais gente'], 'Quem avisa protege a pessoa. Isso é coragem.'],
+      ['📝', 'Um amigo pede para copiar sua prova. O que você faria?', 'Oferecer estudar juntos depois', ['Deixar copiar escondido', 'Contar rindo para a turma'], 'Ajudar a aprender é mais amizade do que deixar copiar.'],
+      ['😠', 'Você está com muita raiva do seu irmão. O que ajuda primeiro?', 'Respirar fundo e sair um pouco', ['Empurrar', 'Gritar até ele chorar'], 'Primeiro se acalmar, depois conversar.'],
+      ['💸', 'Você achou dinheiro no chão da escola. O que faria?', 'Entregar para um adulto', ['Guardar e não contar', 'Gastar na hora'], 'Alguém deve estar procurando esse dinheiro.'],
+      ['🎤', 'Um colega errou na apresentação e a turma riu. O que faria?', 'Dizer depois que ele foi corajoso', ['Rir junto', 'Imitar o erro'], 'Apoiar quem errou faz todo mundo se sentir seguro.'],
+      ['🤫', 'Uma amiga conta um segredo que coloca ela em perigo. O que faria?', 'Contar para um adulto de confiança', ['Guardar para sempre', 'Espalhar na turma'], 'Segredo que machuca não se guarda: um adulto pode ajudar.'],
+      ['🏃', 'Você prometeu ajudar, mas apareceu um passeio. O que faria?', 'Avisar e combinar outro horário', ['Sumir sem avisar', 'Inventar uma desculpa'], 'Cumprir o combinado, ou avisar, gera confiança.'],
+      ['🧠', 'Você não entendeu a aula. O que faria?', 'Perguntar ao professor', ['Fingir que entendeu', 'Desistir da matéria'], 'Perguntar é como o cérebro aprende.'],
+      ['🧍', 'Alguém quer que você faça algo errado para entrar no grupo. O que faria?', 'Dizer não e procurar outros amigos', ['Fazer para ser aceito', 'Obrigar outro a fazer'], 'Amigo de verdade não exige coisa errada.']
+    ],
+    en: [
+      ['🧑‍🤝‍🧑', 'A new classmate is alone at recess. What would you do?', 'Invite them to play', ['Wait for them to come', 'Talk about them with others'], 'An invitation matters to someone new.'],
+      ['📱', 'A group chat is making fun of someone. What would you do?', 'Stay out and tell an adult', ['Send a laughing sticker', 'Forward it to more people'], 'Speaking up protects the person. That takes courage.'],
+      ['📝', 'A friend asks to copy your test. What would you do?', 'Offer to study together later', ['Let them copy secretly', 'Tell the class and laugh'], 'Helping them learn is better friendship than copying.'],
+      ['😠', 'You are very angry with your brother. What helps first?', 'Breathe deeply and step away', ['Push him', 'Shout until he cries'], 'Calm down first, then talk.'],
+      ['💸', 'You found money on the school floor. What would you do?', 'Give it to an adult', ['Keep it quietly', 'Spend it right away'], 'Someone is probably looking for it.'],
+      ['🎤', 'A classmate made a mistake presenting and people laughed. What would you do?', 'Tell them later they were brave', ['Laugh too', 'Copy the mistake'], 'Supporting each other makes everyone feel safe.'],
+      ['🤫', 'A friend tells you a secret that puts them in danger. What would you do?', 'Tell a trusted adult', ['Keep it forever', 'Spread it in class'], 'A harmful secret is not kept: an adult can help.'],
+      ['🏃', 'You promised to help, but a trip came up. What would you do?', 'Say so and set another time', ['Disappear', 'Make up an excuse'], 'Keeping your word, or warning, builds trust.'],
+      ['🧠', 'You did not understand the lesson. What would you do?', 'Ask the teacher', ['Pretend you understood', 'Give up on the subject'], 'Asking is how the brain learns.'],
+      ['🧍', 'Someone wants you to do something wrong to join the group. What would you do?', 'Say no and find other friends', ['Do it to fit in', 'Make someone else do it'], 'A real friend never asks for something wrong.']
+    ],
+    es: [
+      ['🧑‍🤝‍🧑', 'Un compañero nuevo está solo en el recreo. ¿Qué harías?', 'Invitarlo a jugar', ['Esperar que venga solo', 'Hablar de él con otros'], 'Una invitación importa mucho a quien llega.'],
+      ['📱', 'En un chat se burlan de alguien. ¿Qué harías?', 'No participar y avisar a un adulto', ['Mandar un sticker riéndome', 'Reenviarlo a más gente'], 'Avisar protege a la persona. Eso es valentía.'],
+      ['📝', 'Un amigo pide copiar tu examen. ¿Qué harías?', 'Ofrecer estudiar juntos después', ['Dejarlo copiar a escondidas', 'Contarlo riéndome'], 'Ayudar a aprender es más amistad que copiar.'],
+      ['😠', 'Estás muy enojado con tu hermano. ¿Qué ayuda primero?', 'Respirar hondo y alejarme un poco', ['Empujarlo', 'Gritar hasta que llore'], 'Primero calmarse, después conversar.'],
+      ['💸', 'Encontraste dinero en la escuela. ¿Qué harías?', 'Entregarlo a un adulto', ['Guardarlo sin decir nada', 'Gastarlo enseguida'], 'Seguramente alguien lo está buscando.'],
+      ['🎤', 'Un compañero se equivocó al exponer y se rieron. ¿Qué harías?', 'Decirle después que fue valiente', ['Reírme también', 'Imitar el error'], 'Apoyar a quien se equivoca hace que todos se sientan seguros.'],
+      ['🤫', 'Una amiga cuenta un secreto que la pone en peligro. ¿Qué harías?', 'Contarlo a un adulto de confianza', ['Guardarlo para siempre', 'Contarlo en la clase'], 'Un secreto que lastima no se guarda: un adulto puede ayudar.'],
+      ['🏃', 'Prometiste ayudar, pero salió un paseo. ¿Qué harías?', 'Avisar y acordar otro horario', ['Desaparecer', 'Inventar una excusa'], 'Cumplir, o avisar, genera confianza.'],
+      ['🧠', 'No entendiste la clase. ¿Qué harías?', 'Preguntar al profesor', ['Fingir que entendí', 'Dejar la materia'], 'Preguntar es como aprende el cerebro.'],
+      ['🧍', 'Alguien quiere que hagas algo malo para entrar al grupo. ¿Qué harías?', 'Decir que no y buscar otros amigos', ['Hacerlo para encajar', 'Obligar a otro a hacerlo'], 'Un amigo de verdad no pide cosas malas.']
+    ]
+  };
+  const quizEscolha = ([cena, pergunta, boa, ruins, elogio]) => ({
+    jaTraduzido: true, fala: pergunta, elogio,
+    prompt: `<div class="kj-escolha"><span class="kg-big-emoji">${cena}</span><p class="kj-pergunta">${pergunta}</p></div>`,
+    certa: boa, cols: 1,
+    opcoes: embaralhar([boa, ...ruins]).map(t => Id.opTexto(t, t))
+  });
+  K.registrar('emocoes', () => {
+    const faixa = Id.faixa();
+    if (faixa === '3-5') {
+      quizBanco({ titulo: '😊 Emoções', nomeJogo: 'Emoções', fases: 2, banco: n => (n ? CENAS_MAIS : CENAS),
+                  montar: (q, i, nivel) => quizRosto(q, nivel ? Object.keys(ROSTOS) : ['feliz', 'triste', 'bravo', 'medo']) });
+      return;
+    }
+    const banco = Id.noIdioma(faixa === '6-8' ? EMPATIA : DILEMAS);
+    quizBanco({ titulo: faixa === '6-8' ? '😊 E se fosse você?' : '😊 O que você faria?', nomeJogo: 'Emoções',
+                banco, montar: quizEscolha, lista: true });
+  });
 
-  // 🚦 Esperar: só toca quando a luz ficar verde
+  // 🚦 Esperar: só toca quando a luz ficar verde. Fase 2: no meio do jogo a regra muda (agora é no roxo)
   K.registrar('esperar', () => abrirTela('🚦 Esperar', (root, ctx) => {
-    const TOTAL = 5;
-    let acertos = 0, verde = false, timer = null;
-    const instr = 'Espere a luz ficar verde. Quando ficar verde, toque!';
+    const TOTAL = 6;
+    let nivel = Math.max(0, Math.min(1, M.faseDe('Esperar', Id.faixa() === '3-5' ? 0 : 1)));
+    let acertos = 0, pode = false, timer = null, regra = 'green';
+    const INSTR = { green: 'Espere a luz ficar verde. Quando ficar verde, toque!',
+                    purple: 'Agora mudou! Só toque quando a luz ficar roxa. No verde, espere!' };
     ctx.aoFechar(() => clearTimeout(timer));
     function iniciar() {
       clearTimeout(timer);
-      acertos = 0; verde = false;
+      acertos = 0; pode = false; regra = 'green';
+      const total = nivel ? TOTAL : 5;
       root.className = 'kg-root';
       root.innerHTML = `
         <div class="kg-top">
-          <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(TOTAL)}</div>
+          ${nivel ? '<div class="kg-fase" aria-label="Fase 2"><span>🏅</span><b>2</b></div>' : ''}
+          <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(total)}</div>
           <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
         </div>
         <div class="kg-light-wrap"><button type="button" class="kg-light red" aria-label="Luz"></button></div>`;
       const luz = root.querySelector('.kg-light');
-      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(instr); });
+      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(INSTR[regra]); });
       function vermelho() {
-        verde = false; luz.className = 'kg-light red';
+        pode = false; luz.className = 'kg-light red';
         clearTimeout(timer);
-        timer = ctx.depois(1800 + Math.random() * 2200, () => { verde = true; luz.className = 'kg-light green'; tom(880, 120); });
+        timer = ctx.depois(1800 + Math.random() * 2200, () => {
+          // com a regra mudada, às vezes vem o verde só para enganar
+          if (regra === 'purple' && Math.random() < 0.45) {
+            luz.className = 'kg-light green';
+            timer = ctx.depois(2000, vermelho);
+            return;
+          }
+          pode = true; luz.className = 'kg-light ' + regra; tom(880, 120);
+        });
       }
       luz.addEventListener('click', () => {
-        if (verde) {
-          acertos++; verde = false; luz.className = 'kg-light ok';
+        if (pode) {
+          acertos++; pode = false; luz.className = 'kg-light ok';
           root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < acertos));
           tom(523, 90); ctx.depois(100, () => tom(784, 140)); confete();
-          falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
-          ctx.depois(1500, () => (acertos >= TOTAL ? ctx.fim(root, { nomeJogo: 'Esperar', deNovo: iniciar }) : vermelho()));
-        } else if (luz.classList.contains('red')) {
+          const mudou = nivel && acertos === 3;
+          if (mudou) { regra = 'purple'; falar(INSTR.purple); } else falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
+          ctx.depois(mudou ? 3500 : 1500, () => {
+            if (acertos < total) { vermelho(); return; }
+            if (!nivel) { nivel = 1; M.salvarFase('Esperar', 1); }
+            ctx.fim(root, { nomeJogo: 'Esperar', estrelas: total, deNovo: iniciar });
+          });
+        } else if (!luz.classList.contains('ok')) {
           tom(220, 140); luz.classList.add('kg-shake');
           ctx.depois(450, () => luz.classList.remove('kg-shake'));
-          falar('Ainda não! Espere o verde.');
+          falar(regra === 'purple' ? 'Ainda não! Agora é só no roxo.' : 'Ainda não! Espere o verde.');
           vermelho();
         }
       });
-      falar(instr);
+      falar(INSTR.green);
       timer = ctx.depois(1500, vermelho);
     }
     iniciar();

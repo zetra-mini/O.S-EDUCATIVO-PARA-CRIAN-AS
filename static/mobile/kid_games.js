@@ -159,6 +159,11 @@
     memoriaFases[id] = n;
     try { localStorage.setItem('jk_fase_' + id, String(n)); } catch (e) {}
   }
+  // Fase guardada; sem nenhuma guardada, a que combina com a idade (jogos por idade)
+  function faseDe(id, inicial) {
+    try { if (localStorage.getItem('jk_fase_' + id) !== null) return lerFase(id); } catch (e) {}
+    return id in memoriaFases ? memoriaFases[id] : (inicial || 0);
+  }
 
   function abrirQuiz(def) {
     const minhaSessao = ++sessao;
@@ -178,7 +183,7 @@
       const TOTAL = def.rodadas || RODADAS;
       const FASES = def.fases || 1;
       const chaveFase = def.idFase || def.nomeJogo;
-      let nivel = Math.max(0, Math.min(FASES - 1, lerFase(chaveFase)));
+      let nivel = Math.max(0, Math.min(FASES - 1, faseDe(chaveFase, def.faseInicial)));
       let rodada = 0;
       let atual = null;
       let erros = 0;
@@ -202,22 +207,26 @@
             <div class="kg-stars" aria-label="Rodada ${rodada + 1} de ${TOTAL}">${estrelasHtml()}</div>
             <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
           </div>
-          <div class="kg-main kg-n${ops.length}">
+          <div class="kg-main kg-n${ops.length}${atual.lista ? ' kj-lista' : ''}">
             <div class="kg-prompt">${atual.prompt}</div>
             <div class="kg-options" style="--cols:${cols}">
               ${ops.map(o => `<button type="button" class="kg-opt ${o.classe || ''}" data-id="${o.id}" aria-label="${o.nome}">${o.html}</button>`).join('')}
             </div>
           </div>`;
+        if (atual.jaTraduzido) root.querySelector('.kg-main').setAttribute('data-no-i18n', ''); // já no idioma
         root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); perguntar(); });
         root.querySelectorAll('.kg-opt').forEach(b => b.addEventListener('click', () => tocar(b)));
         if (atual.aoMontar) atual.aoMontar(root);
         perguntar();
       }
 
+      // Conteúdo que já vem no idioma (palavras, rimas) não passa pelo tradutor
+      const dizer = t => chamar('speak', t, atual && atual.jaTraduzido ? { jaTraduzido: true } : undefined);
+
       function perguntar() {
         if (atual.perguntar) return atual.perguntar();
-        if (atual.som) tocarSom(atual.som, () => { if (vivo()) falar(atual.fala); });
-        else falar(atual.fala);
+        if (atual.som) tocarSom(atual.som, () => { if (vivo()) dizer(atual.fala); });
+        else dizer(atual.fala);
       }
 
       function tocar(botao) {
@@ -233,7 +242,7 @@
           if (FX()) FX().revelar(root.querySelectorAll('.kg-star')[rodada - 1], 'subir');
           tom(523, 90); depois(90, () => tom(659, 90)); depois(180, () => tom(784, 160));
           confete();
-          const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (falar(atual.elogio), 1900);
+          const espera = atual.aoAcertar ? atual.aoAcertar(root, falar, depois) : (dizer(atual.elogio), 1900);
           depois(espera, () => (rodada >= TOTAL ? fim() : montarRodada()));
         } else {
           erros++;
@@ -242,7 +251,8 @@
           setTimeout(() => { botao.classList.remove('kg-no'); botao.classList.add('kg-dim'); }, 450);
           // o jogo pode explicar o erro (ex.: "Essa é a lixeira do vidro...")
           const dica = typeof atual.dicaErro === 'function' ? atual.dicaErro(botao.dataset.id) : '';
-          falar(dica || escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
+          if (dica) dizer(dica);
+          else falar(escolher(['Quase! Tente outra vez!', 'Ops! Tenta de novo!', 'Hmm, não é esse. Tenta outro!']));
           if (erros >= 2) {
             const certo = root.querySelector(`.kg-opt[data-id="${atual.certa}"]`);
             if (certo) { certo.classList.add('kg-hint'); certo.parentNode.classList.add('kg-foco'); }
@@ -584,7 +594,7 @@
       ativa: s => s === sessao,
       encerrar: s => { if (s === sessao) { sessao++; pararSom(); } }
     },
-    motor: { lerFase, salvarFase, abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
+    motor: { lerFase, salvarFase, faseDe, abrirQuiz, abrirTela, telaFim, falar, tom, embaralhar, sortear, escolher, confete,
              recompensar, nomeCrianca, tocarSom, pararSom, chamar, paginar }
   };
 })();

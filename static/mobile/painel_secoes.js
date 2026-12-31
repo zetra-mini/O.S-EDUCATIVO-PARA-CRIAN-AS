@@ -1176,7 +1176,7 @@ function pintarPedidosPorVoz() {
   const caixa = document.getElementById('pp-voz-lista');
   const voz = window.NobiVoz;
   if (!caixa || !voz) return;
-  const jogo = voz.jogoDeExemplo(adminConfig.jogos_ocultos);
+  const jogo = voz.jogoDeExemplo(adminConfig);
   caixa.textContent = '';
   voz.doIdioma().forEach(c => {
     const corpo = blocoInstrucao('div');
@@ -1190,7 +1190,7 @@ function pintarPedidosPorVoz() {
   });
 }
 
-// A idade só informa: nenhum jogo é escondido nem bloqueado por ela
+// Os jogos de cada faixa de idade; quem escolhe o que a criança vê é a regra de jogos_dados.js
 function pintarJogosPorIdade() {
   const caixa = document.getElementById('pp-idades');
   const voz = window.NobiVoz;

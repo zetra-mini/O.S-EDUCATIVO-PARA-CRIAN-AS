@@ -14359,7 +14359,7 @@
           // ex.: "jogos para crianças maiores" só mudava ao reabrir o app)
           const antes = appState.config || {};
           const mudou = k => JSON.stringify(antes[k]) !== JSON.stringify(data.config[k]);
-          const mudouJogos = mudou('jogos_avancados') || mudou('jogos_ocultos');
+          const mudouJogos = mudou('jogos_avancados') || mudou('jogos_ocultos') || mudou('jogos_extras') || mudou('child_age');
           const mudouIdioma = mudou('idioma');
           const mudouNome = mudou('child_name');
           appState.config = Object.assign({}, antes, data.config);

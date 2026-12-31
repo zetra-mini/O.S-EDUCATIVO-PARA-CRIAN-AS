@@ -14,9 +14,9 @@ São 30 jogos para cada faixa. As faixas seguem as lojas de aplicativos: até 5,
 
 | Faixa | ✅ | 🔧 | 🆕 | Total |
 |---|---|---|---|---|
-| 3 a 5 anos | 22 | 2 | 6 | 30 |
-| 6 a 8 anos | 8 | 9 | 13 | 30 |
-| 9 a 12 anos | 0 | 9 | 21 | 30 |
+| 3 a 5 anos | 30 | 0 | 0 | 30 |
+| 6 a 8 anos | 9 | 8 | 13 | 30 |
+| 9 a 12 anos | 1 | 8 | 21 | 30 |
 
 O Nobi de hoje é forte até os 5 anos. A partir dos 9, quase tudo precisa ser criado.
 
@@ -48,23 +48,23 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 10 | Da Turma | separar por grupo | ✅ | — |
 | 11 | Sombras | olhar com atenção | ✅ | — |
 | 12 | Diferente | atenção | ✅ | — |
-| 13 | Quebra-cabeça | noção de espaço | 🆕 | [8] |
-| 14 | Monte a Torre (copiar o modelo) | noção de espaço | 🆕 | — |
+| 13 | Quebra-cabeça | noção de espaço | ✅ | [8] |
+| 14 | Monte a Torre (copiar o modelo) | noção de espaço | ✅ | — |
 | 15 | Letras | letras e sons | ✅ | [11] |
-| 16 | Rima com Rima | ouvir os sons das palavras | 🆕 | [11] [12] |
-| 17 | Palmas nas Sílabas | separar sílabas | 🆕 | [11] [12] |
+| 16 | Rima com Rima | ouvir os sons das palavras | ✅ | [11] [12] |
+| 17 | Palmas nas Sílabas | separar sílabas | ✅ | [11] [12] |
 | 18 | Sons dos Bichos | escutar | ✅ | — |
 | 19 | Falar Bem | fala | ✅ | — |
 | 20 | Histórias | vocabulário e compreensão | ✅ | [13] |
 | 21 | Inglês | primeiras palavras | ✅ | — |
-| 22 | Emoções (mais situações) | reconhecer o que o outro sente | 🔧 | [18] |
-| 23 | Respirar com Nobi | se acalmar | 🆕 | [20] |
-| 24 | Esperar (a regra muda no meio) | autocontrole | 🔧 | [17] [3] |
+| 22 | Emoções (mais situações) | reconhecer o que o outro sente | ✅ | [18] |
+| 23 | Respirar com Nobi | se acalmar | ✅ | [20] |
+| 24 | Esperar (a regra muda no meio) | autocontrole | ✅ | [17] [3] |
 | 25 | Limpinho | higiene | ✅ | — |
 | 26 | Comer Bem | alimentação | ✅ | — |
 | 27 | Pintar | criatividade e mão | ✅ | — |
 | 28 | Música | ouvido | ✅ | [16] |
-| 29 | Repita o Ritmo | memória e ouvido | 🆕 | [16] |
+| 29 | Repita o Ritmo | memória e ouvido | ✅ | [16] |
 | 30 | Memória (pares) | memória | ✅ | [3] |
 
 ## 6 a 8 anos (aprendendo a ler e a fazer contas)
@@ -97,7 +97,7 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 24 | Corpo Humano | ciências | 🆕 | — |
 | 25 | Reciclar | cuidado com o ambiente | ✅ | — |
 | 26 | Clima e Estações | natureza | 🔧 | — |
-| 27 | E se fosse você? | amizade e respeito | 🔧 | — |
+| 27 | E se fosse você? | amizade e respeito | ✅ | — |
 | 28 | Velha, Damas e Quatro em Linha (com a família) | estratégia e esperar a vez | 🆕 | [25] [26] |
 | 29 | Cobrinha | planejar e reagir | ✅ | — |
 | 30 | Música (tocar uma canção) | ouvido e memória | 🔧 | [16] |
@@ -112,7 +112,7 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 4 | Vírgula e Porcentagem | decimais | 🆕 | — |
 | 5 | Continhas com resto | dividir | 🔧 | — |
 | 6 | Área, Perímetro e Medidas | medir | 🆕 | — |
-| 7 | O que você faria? | emoções e convivência | 🔧 | [19] |
+| 7 | O que você faria? | emoções e convivência | ✅ | [19] |
 | 8 | Relógio (minutos e duração) | tempo | 🔧 | — |
 | 9 | Mesada | guardar e gastar | 🆕 | [30] |
 | 10 | Sudoku | lógica | 🆕 | [23] |

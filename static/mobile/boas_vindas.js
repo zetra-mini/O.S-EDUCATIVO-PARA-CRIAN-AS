@@ -129,7 +129,7 @@
   }
 
   function passoIdade() {
-    var idades = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+    var idades = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     tela(5, 'Quantos anos você tem?', '<div class="bv-grade bv-idades">' + idades.map(function (i) {
       return '<button type="button" class="bv-op bv-idade' + (escolha.idade === i ? ' sel' : '') + '" data-v="' + i + '"><span class="bv-num">' + i + '</span></button>';
     }).join('') + '</div><button type="button" class="bv-seguir">' + esc(T('Continuar')) + ' ➜</button>', true);

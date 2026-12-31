@@ -69,10 +69,11 @@
   function alvos() {
     // na versão de aparelho grande só abre o que existe no catálogo dele
     const doPC = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO.map(j => j.id) : [];
-    const lista = itens().filter(i => noCelular() || doPC.includes(i.id)).map(i => ({ id: i.id, nome: i.nome }));
+    const lista = itens().filter(i => noCelular() || doPC.includes(i.id)).map(i => ({ id: i.id, nome: i.nome, apelidos: i.apelidos }));
     // Em português "abrir a loja", "abrir missões"... o HUD já entende; em inglês e espanhol, é aqui
     if (idioma() !== 'pt') Object.keys(LUGARES).forEach(id => lista.push({ id, nome: LUGARES[id][0] }));
-    return lista.map(a => ({ id: a.id, nome: a.nome, chaves: [chave(a.nome), chave(texto(a.nome))] }));
+    return lista.map(a => ({ id: a.id, nome: a.nome,
+      chaves: [a.nome, texto(a.nome), ...(a.apelidos || []), ...(a.apelidos || []).map(texto)].map(chave) }));
   }
 
   const abrirAlvo = a => (a ? { tipo: 'abrir', id: a.id, nome: a.nome } : null);
@@ -113,9 +114,8 @@
   const frase = (s, jogo) => texto(s, jogo ? { jogo: texto(jogo) } : undefined);
 
   // Um jogo que a criança vê agora, para o exemplo "abrir ___"
-  function jogoDeExemplo(guardados) {
-    const fora = new Set(guardados || []);
-    const serve = i => i && !i.avancado && !fora.has(i.id);
+  function jogoDeExemplo(config) {
+    const serve = i => i && (window.nobiAparece ? window.nobiAparece(i, config) : true);
     const todos = itens();
     const item = ['kid_pescaria', 'kid_baloes', 'leitner', 'kid_formas', 'kid_contar', 'historias']
       .map(id => todos.find(i => i.id === id)).find(serve) || todos.find(serve);

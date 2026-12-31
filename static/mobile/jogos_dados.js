@@ -3,8 +3,13 @@
  * id = id do JOGOS_KATALOGO; nome = nome curto que a criança entende.
  * kid: jogo refeito para 4 anos (kid_games.js). avancado: só aparece se os pais liberarem.
  * fixo: tem controle próprio no Painel (tempo de desenho, apps liberados) e não entra na lista de guardar.
- * serve: idades em que o jogo é indicado; falta: serve, mas ainda pede um nível a mais (docs/JOGOS_POR_IDADE.md).
- *        Sem nenhum dos dois, é só diversão. A idade informa os pais: não esconde nem bloqueia jogo.
+ * serve: idades em que o jogo é indicado (docs/JOGOS_POR_IDADE.md). Sem ele, é só diversão.
+ * novo: jogo feito junto com a lista por idade: só aparece nas idades dele.
+ * apelidos: outros jeitos de pedir o jogo por voz.
+ *
+ * A IDADE ESCOLHE O QUE APARECE (nobiAparece, no fim deste arquivo). Jogo que já existia continua aparecendo para
+ * quem é menor e some só para quem já passou da idade. Os pais mandam por cima: desligam (jogos_ocultos) ou ligam
+ * fora da idade (jogos_extras).
  */
 window.NOBI_FAIXAS = [
   { id: '3-5', de: 3, ate: 5 },
@@ -19,7 +24,10 @@ window.NOBI_CATEGORIAS = [
       { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖', serve: '3-5', falta: '6-8' },
       { id: 'idiomas', kid: 'ingles', nome: 'Inglês', emoji: '🌎', serve: '3-5', falta: '6-8 9-12' },
       { id: 'diccao', kid: 'falar_bem', nome: 'Falar Bem', emoji: '🗣️', serve: '3-5' },
-      { id: 'leitner', kid: 'memoria', nome: 'Memória', emoji: '🎁', serve: '3-5' }
+      { id: 'leitner', kid: 'memoria', nome: 'Memória', emoji: '🎁', serve: '3-5' },
+      // Jogos por idade (docs/JOGOS_POR_IDADE.md): "novo" só aparece nas idades dele
+      { id: 'kid_rima', kid: 'rima', nome: 'Rima', emoji: '🎵', serve: '3-5', novo: true },
+      { id: 'kid_silabas', kid: 'silabas', nome: 'Sílabas', emoji: '👏', serve: '3-5', novo: true }
     ] },
   { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
     itens: [
@@ -60,16 +68,20 @@ window.NOBI_CATEGORIAS = [
       { id: 'ciencias', kid: 'misturas', nome: 'Misturas', emoji: '🧪', falta: '9-12' },
       { id: 'kid_carimbos', kid: 'carimbos', nome: 'Carimbos', emoji: '🌳' },
       { id: 'musica', kid: 'musica', nome: 'Música', emoji: '🎹', serve: '3-5', falta: '6-8' },
-      { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖', falta: '6-8' }
+      { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖', falta: '6-8' },
+      { id: 'kid_quebra', kid: 'quebra_cabeca', nome: 'Quebra-cabeça', emoji: '🧩', serve: '3-5', novo: true },
+      { id: 'kid_torre', kid: 'torre_modelo', nome: 'Monte a Torre', emoji: '🏗️', serve: '3-5', novo: true },
+      { id: 'kid_ritmo', kid: 'ritmo', nome: 'Ritmo', emoji: '🥁', serve: '3-5', novo: true, apelidos: ['repita o ritmo'] }
     ] },
   { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
     itens: [
       { id: 'relogio', kid: 'relogio', nome: 'Relógio', emoji: '⏰', falta: '6-8 9-12' },
       { id: 'higiene', kid: 'higiene', nome: 'Limpinho', emoji: '🧼', serve: '3-5' },
       { id: 'prato', kid: 'comer_bem', nome: 'Comer Bem', emoji: '🍎', serve: '3-5' },
-      { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊', falta: '3-5 6-8 9-12' },
-      { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦', falta: '3-5' },
-      { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' }
+      { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊', serve: '3-5 6-8 9-12' },
+      { id: 'semaforo', kid: 'esperar', nome: 'Esperar', emoji: '🚦', serve: '3-5' },
+      { id: 'datas', kid: 'festas', nome: 'Festas', emoji: '🎉' },
+      { id: 'kid_respirar', kid: 'respirar', nome: 'Respirar', emoji: '🌬️', serve: '3-5', novo: true, apelidos: ['respirar com nobi'] }
     ] },
   { id: 'brincar', nome: 'Brincar', emoji: '🎮', cor: '#dc2626', escura: '#b91c1c', fala: 'Hora de brincar!',
     itens: [
@@ -90,3 +102,37 @@ window.NOBI_CATEGORIAS = [
       { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🦸', avancado: true }
     ] }
 ];
+
+// ---------- A idade escolhe o que aparece: regra única (app da criança, voz e Painel dos Pais) ----------
+// '' = idade não informada. Menos de 3 conta como 3 a 5; mais de 12, como 9 a 12.
+window.nobiFaixa = idade => {
+  const n = Number(idade) || 0;
+  return n <= 0 ? '' : n <= 5 ? '3-5' : n <= 8 ? '6-8' : '9-12';
+};
+const nobiServe = item => String(item.serve || '').split(' ').filter(Boolean);
+// O jogo é desta idade, sem contar o que os pais ligaram ou desligaram
+window.nobiDaIdade = (item, idade) => {
+  const serve = nobiServe(item);
+  if (!serve.length) return true; // só diversão: toda idade
+  const faixa = window.nobiFaixa(idade);
+  // Idade não informada: os jogos de sempre, mais os novos que não pedem leitura
+  if (!faixa) return !item.novo || serve.includes('3-5');
+  if (serve.includes(faixa)) return true;
+  if (item.novo) return false;
+  const menor = Math.min(...window.NOBI_FAIXAS.filter(f => serve.includes(f.id)).map(f => f.de));
+  return Number(idade) < menor; // quem é menor continua vendo o que já via
+};
+// Por que o jogo não está no menu da criança: '' (está), 'guardado' (os pais desligaram), 'maiores' (é para
+// quando crescer) ou 'menor' (já passou da idade: sai do menu, mas abre se a criança ou o sistema pedir).
+window.nobiPorQueNao = (item, config) => {
+  const c = config || {};
+  const lista = v => (Array.isArray(v) ? v : []);
+  if (lista(c.jogos_ocultos).includes(item.id)) return 'guardado';
+  if (lista(c.jogos_extras).includes(item.id)) return '';
+  const faixa = window.nobiFaixa(c.child_age);
+  if (item.avancado && !c.jogos_avancados && !(faixa && nobiServe(item).includes(faixa))) return 'maiores';
+  if (window.nobiDaIdade(item, c.child_age)) return '';
+  const idade = Number(c.child_age) || 0;
+  return window.NOBI_FAIXAS.some(f => nobiServe(item).includes(f.id) && f.de > idade) ? 'maiores' : 'menor';
+};
+window.nobiAparece = (item, config) => !window.nobiPorQueNao(item, config);

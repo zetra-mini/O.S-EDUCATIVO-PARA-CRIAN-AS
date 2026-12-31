@@ -33,12 +33,11 @@
   // ---------- Organização das atividades ----------
   // Lista única em jogos_dados.js (o Painel dos Pais também lê de lá)
   const CATEGORIAS = window.NOBI_CATEGORIAS || [];
-  const AVANCADOS = CATEGORIAS.flatMap(c => c.itens.filter(i => i.avancado).map(i => i.id));
   // appState é um "let" global do HUD: não fica em window, mas é visível pelo nome entre scripts
   const estadoHud = () => (typeof appState !== 'undefined' ? appState : window.appState);
-  const avancadosLiberados = () => { const st = estadoHud(); return !!(st && st.config && st.config.jogos_avancados); };
-  // Jogos que os pais guardaram (Painel > Tempo de tela e apps > Jogos): não aparecem nem abrem por voz
-  const estaGuardado = id => { const st = estadoHud(); const v = st && st.config && st.config.jogos_ocultos; return Array.isArray(v) && v.includes(id); };
+  const configAtual = () => { const st = estadoHud(); return (st && st.config) || {}; };
+  // O que aparece e o que abre: regra única em jogos_dados.js (idade + o que os pais ligaram ou desligaram)
+  const porQueNao = item => (window.nobiPorQueNao ? window.nobiPorQueNao(item, configAtual()) : '');
 
   const COR_PADRAO = '#0284c7';
   let tituloFixo = null;      // título curto mostrado no cabeçalho do jogo
@@ -475,8 +474,7 @@
     const voz = window.NobiVoz;
     pagina.querySelector('.kid-ajuda-como').textContent = voz.frase('Toque em Falar e diga:');
     const grade = pagina.querySelector('.kid-ajuda-grade');
-    const st = estadoHud();
-    const jogo = voz.jogoDeExemplo(st && st.config && st.config.jogos_ocultos);
+    const jogo = voz.jogoDeExemplo(configAtual());
     grade.textContent = '';
     voz.doIdioma().filter(c => c.crianca).forEach(c => {
       const dito = voz.frase(c.frase, jogo);
@@ -523,11 +521,9 @@
   // Itens que a criança pode ver nesta categoria (jogos "para maiores" só se os pais liberaram)
   function itensDaCategoria(cat) {
     const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
-    const liberados = avancadosLiberados();
     return cat.itens
       .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
-      .filter(it => !it.avancado || liberados)
-      .filter(it => !estaGuardado(it.id));
+      .filter(it => !porQueNao(it));
   }
 
   function atualizarCategorias() {
@@ -662,7 +658,7 @@
   // JOGO EM TELA CHEIA: nome curto e cor da categoria
   // ======================================================================
   function abrirItem(cat, it) {
-    if (estaGuardado(it.id)) { recusar(FALA_GUARDADO); return; }
+    if (recusado(it)) return;
     bip(784);
     if (it.kid && window.KidGames) {
       definirCor(cat.cor);
@@ -688,12 +684,8 @@
     const original = window.acionarJogoMenu;
     if (typeof original !== 'function' || original.__kid) return;
     const f = function (id) {
-      if (estaGuardado(id)) { recusar(FALA_GUARDADO); return; }
-      // Jogos de criança maior ficam bloqueados até os pais liberarem
-      if (AVANCADOS.includes(id) && !avancadosLiberados()) {
-        recusar(FALA_PARA_MAIORES);
-        return;
-      }
+      const achado = acharNoMenu(id);
+      if (achado && recusado(achado.it)) return;
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
         if (!it) continue;
@@ -778,6 +770,14 @@
     ultimaRecusa = { fala, em: Date.now() };
     falar(fala);
   }
+  // Jogo guardado pelos pais ou para crianças maiores não abre nem por voz; quem já passou da idade ainda abre
+  function recusado(item) {
+    const motivo = porQueNao(item);
+    if (motivo === 'guardado') recusar(FALA_GUARDADO);
+    else if (motivo === 'maiores') recusar(FALA_PARA_MAIORES);
+    else return false;
+    return true;
+  }
   // Usado pela voz (hud_voz_bateria.js): se o jogo pedido não abriu, Nobi fala o motivo verdadeiro
   function consumirRecusa() {
     const r = ultimaRecusa;
@@ -806,8 +806,7 @@
           return;
         }
         const { cat, it } = achado;
-        if (it.avancado && !avancadosLiberados()) { recusar(FALA_PARA_MAIORES); return; }
-        if (estaGuardado(it.id)) { recusar(FALA_GUARDADO); return; }
+        if (recusado(it)) return;
         if (it.kid && window.KidGames && window.KidGames.existe(it.kid)) return abrirItem(cat, it);
         definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`;
         const r = original.apply(this, arguments);
