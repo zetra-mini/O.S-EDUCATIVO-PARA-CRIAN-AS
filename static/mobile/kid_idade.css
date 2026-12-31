@@ -327,8 +327,8 @@
 .kj-cz-letra { min-width: 56px; font-size: 1.5rem; }
 
 /* ---------- Mapa do Brasil ---------- */
-.kj-mapa { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(44px, calc((100vh - 240px) / 9), 60px); gap: 3px; width: min(96vw, 372px); flex: 0 0 auto; }
-.kj-mapa.pequeno { grid-auto-rows: clamp(24px, calc((100vh - 420px) / 9), 36px); width: min(70vw, 240px); }
+.kj-mapa { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(44px, calc((100vh - 240px) / 9), 60px); grid-auto-rows: clamp(44px, calc((100dvh - 240px) / 9), 60px); gap: 3px; width: min(96vw, 372px); flex: 0 0 auto; }
+.kj-mapa.pequeno { grid-auto-rows: clamp(24px, calc((100vh - 420px) / 9), 36px); grid-auto-rows: clamp(24px, calc((100dvh - 420px) / 9), 36px); width: min(70vw, 240px); }
 .kj-uf { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 8px; color: #0f172a; font: 900 clamp(0.8rem, 4vmin, 1.05rem) system-ui, sans-serif; cursor: pointer; }
 .kj-mapa.pequeno .kj-uf { font-size: 0.75rem; }
 .kj-uf.r-N { background: #86efac; }
@@ -399,7 +399,7 @@
 .kj-embaixo { margin-top: auto; margin-bottom: 6px; flex: 0 0 auto; }
 
 /* ---------- Sudoku ---------- */
-.kj-su { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 2px; width: min(94vw, 360px, calc(100vh - 290px)); aspect-ratio: 1; flex: 0 0 auto; margin-top: auto; }
+.kj-su { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 2px; width: min(94vw, 360px, calc(100vh - 290px)); width: min(94vw, 360px, calc(100dvh - 290px)); aspect-ratio: 1; flex: 0 0 auto; margin-top: auto; }
 .kj-su-casa { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 6px; background: #fff; color: #1c1917; font: 900 clamp(1.3rem, 7vmin, 2rem) system-ui, sans-serif; cursor: pointer; }
 .kj-su-casa.esq { margin-left: 4px; }
 .kj-su-casa.cima { margin-top: 4px; }
@@ -413,7 +413,7 @@
 @media (max-height: 700px) { .kj-su-numeros { grid-template-columns: repeat(6, 1fr); gap: 6px; } } /* baixo: uma linha só */
 
 /* ---------- Figura Escondida ---------- */
-.kj-nono { display: grid; grid-template-columns: 52px repeat(var(--n), 1fr); gap: 3px; width: min(94vw, 360px, calc(100vh - 300px)); margin-top: auto; flex: 0 0 auto; }
+.kj-nono { display: grid; grid-template-columns: 52px repeat(var(--n), 1fr); gap: 3px; width: min(94vw, 360px, calc(100vh - 300px)); width: min(94vw, 360px, calc(100dvh - 300px)); margin-top: auto; flex: 0 0 auto; }
 .kj-nono-pista { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.05rem; line-height: 1.1; }
 .kj-nono-pista b { font-weight: 900; }
 .kj-nono-pista.col { flex-direction: column; justify-content: flex-end; min-height: 40px; }
@@ -428,7 +428,7 @@
 .kj-btn.kj-nono-modo[aria-pressed="true"] { background: #fde047; box-shadow: inset 0 0 0 3px #b45309; }
 
 /* ---------- Mapa do Tesouro ---------- */
-.kj-tesouro { display: grid; grid-template-columns: 26px repeat(5, 1fr); gap: 4px; width: min(96vw, 380px, calc(100vh - 290px)); }
+.kj-tesouro { display: grid; grid-template-columns: 26px repeat(5, 1fr); gap: 4px; width: min(96vw, 380px, calc(100vh - 290px)); width: min(96vw, 380px, calc(100dvh - 290px)); }
 .kj-tes-eixo { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 1.05rem; }
 .kj-tes-casa { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 10px; background: #fde68a; color: #1c1917; font: 800 0.8rem system-ui, sans-serif; cursor: pointer; }
 .kj-tes-casa.meio { background: #fbbf24; }
@@ -437,7 +437,7 @@
 @media (max-height: 700px) { .kj-polegar .kj-enunciado p { font-size: 0.9rem; margin: 0; } .kj-polegar .kj-enunciado .kj-figura { display: none; } }
 
 /* ---------- 9 a 12: Quadrado Mágico, Detetive de Enigmas, Planetas e Laboratório ---------- */
-.kj-magico { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(82vw, 300px, calc(100vh - 380px)); min-width: 200px; margin-top: auto; flex: 0 0 auto; }
+.kj-magico { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(82vw, 300px, calc(100vh - 380px)); width: min(82vw, 300px, calc(100dvh - 380px)); min-width: 200px; margin-top: auto; flex: 0 0 auto; }
 .kj-mag-casa { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 14px; background: #fff; color: #1c1917; font: 900 clamp(1.6rem, 9vmin, 2.6rem) system-ui, sans-serif; cursor: pointer; }
 .kj-mag-casa.dada { background: #cbd5e1; }
 .kj-mag-casa.sel { background: #fde047; box-shadow: inset 0 0 0 4px #b45309; }

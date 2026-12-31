@@ -120,18 +120,11 @@ class JarvisPetManager:
 
     def _vestir(self, item_id: str, categoria: str) -> None:
         """Veste o item e guarda só o que estava no mesmo lugar: chapéu novo não tira óculos, capa nem quarto."""
-        self.db.executar_escrita(
-            "UPDATE inventario_acessorios SET equipado = 0 WHERE categoria = ?;",
-            (categoria,),
-        )
-        self.db.executar_escrita(
-            "UPDATE inventario_acessorios SET comprado = 1, equipado = 1 WHERE id = ?;",
-            (item_id,),
-        )
-        self.db.executar_escrita(
-            "UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;",
-            (item_id,),
-        )
+        self.db.executar_escrita_lote([
+            ("UPDATE inventario_acessorios SET equipado = 0 WHERE categoria = ?;", (categoria,)),
+            ("UPDATE inventario_acessorios SET comprado = 1, equipado = 1 WHERE id = ?;", (item_id,)),
+            ("UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;", (item_id,)),
+        ])
 
     def dar_banho(self) -> Dict[str, Any]:
         """Restaura higiene para 100%, dá 1 moeda justa e comemora."""

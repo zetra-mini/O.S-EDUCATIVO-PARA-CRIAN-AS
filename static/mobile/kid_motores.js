@@ -710,20 +710,22 @@
   }
   // nivel 0: números de 1 a 9; 1: números maiores; 2: sem dizer a soma
   function quadradoMagico(nivel, rng) {
+    const niv = Math.max(0, Math.min(2, Number(nivel) || 0));
     let q = [2, 7, 6, 9, 5, 1, 4, 3, 8];
     for (let k = inteiro(4, rng); k > 0; k--) q = [q[6], q[3], q[0], q[7], q[4], q[1], q[8], q[5], q[2]]; // gira
     if (inteiro(2, rng)) q = [q[2], q[1], q[0], q[5], q[4], q[3], q[8], q[7], q[6]]; // espelha
-    const vezes = nivel ? 1 + inteiro(nivel + 1, rng) : 1, mais = nivel ? 1 + inteiro(5 * nivel, rng) : 0;
+    const vezes = niv ? 1 + inteiro(niv + 1, rng) : 1, mais = niv ? 1 + inteiro(5 * niv, rng) : 0;
     const resposta = q.map(v => v * vezes + mais);
-    const soma = resposta[0] + resposta[1] + resposta[2], mostraSoma = nivel < 2;
-    let grade;
-    for (;;) {
-      const vazias = mistura([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).slice(0, 3 + nivel);
-      grade = resposta.map((v, i) => (vazias.includes(i) ? 0 : v));
+    const soma = resposta[0] + resposta[1] + resposta[2], mostraSoma = niv < 2;
+    let grade = null;
+    for (let tent = 0; tent < 400; tent++) {
+      const vazias = mistura([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).slice(0, 3 + niv);
+      const cand = resposta.map((v, i) => (vazias.includes(i) ? 0 : v));
       // sem a soma, precisa de uma linha inteira para descobrir
-      if (!mostraSoma && !LINHAS_MAGICAS.some(l => l.every(i => grade[i]))) continue;
-      if (completaPorLinhas(grade, soma).every(Boolean)) break;
+      if (!mostraSoma && !LINHAS_MAGICAS.some(l => l.every(i => cand[i]))) continue;
+      if (completaPorLinhas(cand, soma).every(Boolean)) { grade = cand; break; }
     }
+    if (!grade) grade = resposta.map((v, i) => ([3, 5, 7].includes(i) ? 0 : v));
     const faltam = resposta.filter((v, i) => !grade[i]);
     const outros = [];
     for (let v = Math.max(1, Math.min(...resposta) - 2); v <= Math.max(...resposta) + 2; v++) if (!resposta.includes(v)) outros.push(v);
@@ -771,6 +773,7 @@
         if (q < menos) { melhor = x; menos = q; }
         if (q < restam && ++vistas === 16) break;
       }
+      if (!melhor) break;
       pistasFinais.push(melhor);
       restam = menos;
     }

@@ -1,9 +1,19 @@
 /* Service Worker dedicado do PWA Universal Nobi Pais (iOS 16.4+ Safari, Android Chrome e Desktop) */
-const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.0';
+const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.1';
 const PAIS_ASSETS = [
+  '/pais',
   '/pais/manifest.json',
+  '/static/i18n/lumi_idioma.js',
   '/static/js/jarvis_aes256_gcm.js',
+  '/static/mobile/cor_do_sistema.js',
+  '/static/mobile/efeitos.js',
+  '/static/mobile/jogos_dados.js',
+  '/static/mobile/kid_temas.css',
+  '/static/mobile/painel_app.css',
+  '/static/mobile/painel_app.js',
   '/static/mobile/painel_secoes.js',
+  '/static/mobile/permissoes_chamada.js',
+  '/static/mobile/voz_comandos.js',
   '/static/icons/pais-icon-180.png',
   '/static/icons/pais-icon-192.png',
   '/static/icons/pais-icon-512.png'
@@ -37,13 +47,32 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
   if (url.pathname === '/pais' || url.pathname === '/admin') {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(PAIS_CACHE).then((cache) => cache.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || caches.match('/pais')))
     );
     return;
   }
   if (PAIS_ASSETS.includes(url.pathname)) {
     event.respondWith(
-      caches.match(req).then((cached) => cached || fetch(req))
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
+        const rede = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(PAIS_CACHE).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || rede;
+      })
     );
   }
 });

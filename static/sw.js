@@ -1,5 +1,5 @@
 // Service Worker Oficial do Nobi Kids OS - Suporte 100% Offline e PWA
-const CACHE_NAME = 'jarvis-kids-os-v6.22.0';
+const CACHE_NAME = 'jarvis-kids-os-v6.22.1';
 const ASSETS_TO_CACHE = [
   '/',
   '/pais',
@@ -37,7 +37,12 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/hud_telas_grandes.js',
   '/static/mobile/hud_jogos_arcade.js',
   '/static/mobile/hud_voz_bateria.js',
+  '/static/mobile/painel_app.css',
+  '/static/mobile/painel_app.js',
   '/static/mobile/painel_secoes.js',
+  '/static/mobile/permissoes_chamada.js',
+  '/static/mobile/kid_familia.css',
+  '/static/mobile/kid_familia.js',
   '/static/mobile/kid_xadrez.css',
   '/static/mobile/kid_xadrez.js',
   '/static/mobile/kid_jogos_base.js',
@@ -52,6 +57,11 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/kid_idade.css',
   '/static/mobile/kid_apps.css',
   '/static/mobile/kid_apps.js',
+  '/static/mobile/quartos/tema_quarto_castelo.svg',
+  '/static/mobile/quartos/tema_quarto_corrida.svg',
+  '/static/mobile/quartos/tema_quarto_dino.svg',
+  '/static/mobile/quartos/tema_quarto_espacial.svg',
+  '/static/ui/star_coin.svg',
   '/static/js/android_bridge_fallback.js',
   '/static/js/game_router_ribs.js',
   '/static/js/mobile_canvas_adapter.js',
@@ -114,14 +124,14 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
   // 3. Assets estaticos (/static/, WASM, icones, libs): Cache-First + atualizacao em background
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {

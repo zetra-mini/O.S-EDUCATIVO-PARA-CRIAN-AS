@@ -692,16 +692,23 @@ def _arquivo_de_static(pedido: str) -> str:
 
 
 def _static_livre(caminho: str) -> bool:
-    """Figuras, sons e telas: passam sem o PIN. As pastas da criança, não."""
+    """Figuras, sons e telas: passam sem o PIN. As pastas da criança e caminhos fora de /static, não."""
     if not caminho.startswith("/static/"):
         return False
     try:
+        base_real = os.path.realpath(STATIC_DIR)
         arquivo = os.path.realpath(_arquivo_de_static(caminho[len("/static/"):]))
-    except ValueError:  # endereço com um caractere que nenhum arquivo tem
+        if os.path.commonpath([base_real, arquivo]) != base_real:
+            return False
+    except ValueError:  # endereço com um caractere que nenhum arquivo tem ou caminho inválido
         return False
     # sem diferença de maiúsculas: no Windows e no Mac "Uploads_Recados" abre a mesma pasta
-    return not any(arquivo.lower().startswith(os.path.realpath(os.path.join(STATIC_DIR, pasta)).lower() + os.sep)
-                   for pasta in STATIC_PRIVADOS)
+    arq_l = arquivo.lower()
+    for pasta in STATIC_PRIVADOS:
+        priv_l = os.path.realpath(os.path.join(base_real, pasta)).lower()
+        if arq_l == priv_l or arq_l.startswith(priv_l + os.sep):
+            return False
+    return True
 
 
 @app.before_request
@@ -1177,14 +1184,15 @@ def service_worker_pais(request: Request):
     )
 
 
-def _resolver_url_painel_pais(request: Request) -> str:
+def _resolver_url_painel_pais(request: Request, *, permitir_url_externa: bool = False) -> str:
     modo = (request.args.get("modo", "") or "").strip().lower()
     info = _montar_sync_info()
     if modo == "remoto" and info.get("url_remota"):
         return f"{info['url_remota'].rstrip('/')}/pais"
-    url_custom = (request.args.get("url", "") or "").strip()
-    if url_custom.startswith(("http://", "https://")) and len(url_custom) <= 130:
-        return url_custom
+    if permitir_url_externa:
+        url_custom = (request.args.get("url", "") or "").strip()
+        if url_custom.startswith(("http://", "https://")) and len(url_custom) <= 130:
+            return url_custom
     host = (request.headers.get("Host") or "").strip()
     if host and not host.startswith(("127.0.0.1", "localhost")):
         proto = "https" if (request.headers.get("X-Forwarded-Proto") == "https" or host.endswith(".trycloudflare.com")) else "http"
@@ -1195,7 +1203,7 @@ def _resolver_url_painel_pais(request: Request) -> str:
 @app.route("/api/pais/ios-profile", methods=["GET"])
 def api_pais_ios_profile(request: Request):
     """Perfil Apple Web Clip (.mobileconfig) para instalar Nobi Pais em tela cheia no iPhone/iPad."""
-    url_painel = _resolver_url_painel_pais(request)
+    url_painel = _resolver_url_painel_pais(request, permitir_url_externa=False)
     icone_bytes = None
     icone_path = os.path.join(STATIC_DIR, "icons", "pais-icon-180.png")
     if os.path.isfile(icone_path):
@@ -1223,7 +1231,7 @@ def api_pais_ios_profile(request: Request):
 @app.route("/api/pais/qrcode.svg", methods=["GET"])
 def api_pais_qrcode_svg(request: Request):
     """QR Code SVG 100% offline para parear iPhone ou Android apontando a camera."""
-    url_painel = _resolver_url_painel_pais(request)
+    url_painel = _resolver_url_painel_pais(request, permitir_url_externa=True)
     svg = gerar_qr_svg(url_painel)
     return Response(
         svg,
@@ -1238,7 +1246,7 @@ def api_pais_qrcode_svg(request: Request):
 @app.route("/api/pais/convite", methods=["GET"])
 def api_pais_convite(request: Request):
     """O que o celular dos pais abre em cada código QR: Android e iPhone (apps_dos_pais.py)."""
-    painel = _resolver_url_painel_pais(request)
+    painel = _resolver_url_painel_pais(request, permitir_url_externa=False)
     if urllib.parse.urlsplit(painel).hostname in ("127.0.0.1", "localhost"):
         painel = ""  # sem Wi-Fi não existe endereço que outro celular consiga abrir
     return json_response({"ok": True, **apps_dos_pais.convite(painel, _versao_app())})
@@ -1252,11 +1260,13 @@ def api_pais_convite(request: Request):
 @app.route("/static/<path:path>")
 def static_files(request: Request, path: str):
     """Serve imagens, sons e sprites diretamente do disco com proteção estrita contra Path Traversal."""
-    clean_path = urllib.parse.unquote(path)
-    base_static = os.path.abspath(STATIC_DIR)
-    full_path = _arquivo_de_static(path)
-    if os.path.commonpath([base_static, full_path]) != base_static:
-        return Response("Acesso negado: fora do diretório permitido", status_code=403)
+    try:
+        base_static = os.path.realpath(STATIC_DIR)
+        full_path = os.path.realpath(_arquivo_de_static(path))
+        if os.path.commonpath([base_static, full_path]) != base_static:
+            return Response("Acesso negado: fora do diretório permitido", status_code=403)
+    except ValueError:
+        return Response("Acesso negado: caminho inválido", status_code=403)
 
     if not os.path.exists(full_path) or not os.path.isfile(full_path):
         return Response("Arquivo não encontrado", status_code=404)
@@ -1290,7 +1300,7 @@ def static_files(request: Request, path: str):
         ".woff2": "font/woff2",
     }
     content_type = mime_types.get(ext, "application/octet-stream")
-    norm_rel = clean_path.replace("\\", "/").lstrip("/")
+    norm_rel = os.path.relpath(full_path, base_static).replace("\\", "/")
     cache_secs = 86400 if norm_rel.startswith(("vendor/", "libs/", "icons/")) else 0
     return send_file(full_path, content_type=content_type, max_age=cache_secs)
 
