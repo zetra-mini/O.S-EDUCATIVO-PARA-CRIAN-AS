@@ -316,7 +316,10 @@
     }
     confete(); depois(500, confete);
     tom(523, 120); depois(140, () => tom(659, 120)); depois(280, () => tom(784, 120)); depois(420, () => tom(1047, 260));
-    falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Nobi ficou muito feliz!`);
+    // jaTraduzido: título e fala que o jogo já escreveu no idioma da criança não passam pelo tradutor
+    if (o.jaTraduzido && o.titulo) root.querySelector('.kg-end-title').setAttribute('data-no-i18n', '');
+    if (o.jaTraduzido && o.fala) chamar('speak', o.fala, { jaTraduzido: true });
+    else falar(o.fala || `Parabéns, ${nome}! Você ganhou ${estrelas === 1 ? 'uma estrela' : (numPorExtenso(estrelas, true) || 'muitas') + ' estrelas'}! Nobi ficou muito feliz!`);
     root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 80); if (o.aoRepetir) o.aoRepetir(); });
     root.querySelector('.kg-exit').addEventListener('click', () => { tom(523, 80); if (o.aoSair) o.aoSair(); else chamar('voltarTelaModal'); });
   }

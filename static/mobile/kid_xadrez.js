@@ -384,6 +384,7 @@
             trofeu: ganhou || (!contraNobi && venceu) ? '🏆' : '🤝',
             titulo: ganhou || (!contraNobi && venceu) ? undefined : t.boa,
             fala: !venceu ? t.empate : !contraNobi ? (venceu === 'w' ? t.ganhouB : t.ganhouP) : ganhou ? t.venceu : t.perdeu,
+            jaTraduzido: true,
             aoRepetir: () => montar()
           });
         });

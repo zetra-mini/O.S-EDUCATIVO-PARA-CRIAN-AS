@@ -426,9 +426,9 @@
       j.palco.innerHTML = `
         <div class="kj-cz" style="--col:${cz.colunas};--lin:${cz.linhas}" data-no-i18n></div>
         <div class="kj-cz-pista">
-          <button type="button" class="kj-btn kj-cz-seta" data-d="-1" aria-label="${t.antes}">◀</button>
+          <button type="button" class="kj-btn kj-cz-seta" data-d="-1" aria-label="${t.antes}" data-no-i18n>◀</button>
           <p class="kj-cz-dica" data-no-i18n></p>
-          <button type="button" class="kj-btn kj-cz-seta" data-d="1" aria-label="${t.depois}">▶</button>
+          <button type="button" class="kj-btn kj-cz-seta" data-d="1" aria-label="${t.depois}" data-no-i18n>▶</button>
         </div>
         <div class="kj-linha kj-cz-banco" data-no-i18n></div>`;
       const grade = j.palco.querySelector('.kj-cz'), dica = j.palco.querySelector('.kj-cz-dica'), caixa = j.palco.querySelector('.kj-cz-banco');

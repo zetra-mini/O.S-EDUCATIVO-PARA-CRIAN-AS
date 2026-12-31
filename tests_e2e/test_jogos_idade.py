@@ -699,3 +699,34 @@ def test_nos_desafios_o_erro_nao_passa(casa, navegador):
         pg.context.close()
     finally:
         _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_o_que_ja_sai_no_idioma_nao_volta_para_o_tradutor(casa, navegador):
+    """Figura Escondida, Cruzadinha e o fim do Xadrez já vêm no idioma: o app não pede tradução de novo."""
+    _api(casa, "/api/config", {"child_age": 10, "idioma": "en"})
+    try:
+        pg = _crianca(navegador, casa)
+        pedidas = []
+        pg.on("request", lambda r: r.url.endswith("/api/traduzir") and pedidas.extend(r.post_data_json["textos"]))
+        pg.evaluate("() => { window.__falas = []; window.speak = (t, o) => window.__falas.push([t, !!(o && o.jaTraduzido)]); }")
+        for jogo in ("figura_escondida", "cruzadinha"):
+            _abrir(pg, jogo)
+            pg.clock.run_for(1500)
+        assert pg.locator("#modal-body .kj-cz-seta").count() == 2
+        _abrir(pg, "xadrez")
+        _clicar(pg, '.kx-hub-btn[data-id="xadrez_partida"]')
+        pg.clock.run_for(600)
+        _clicar(pg, ".kx-modo8")
+        pg.clock.run_for(300)
+        for de, para in ((53, 45), (12, 28), (54, 38), (3, 39)):
+            _clicar(pg, f'.kx-casa[data-i="{de}"]')
+            _clicar(pg, f'.kx-casa[data-i="{para}"]')
+        pg.clock.run_for(2500)
+        pg.wait_for_timeout(800)  # o tradutor junta os pedidos antes de mandar
+        assert _fim_do_jogo(pg) and not pg.erros, pg.erros
+        fim = [pronto for texto, pronto in pg.evaluate("window.__falas") if "Black won" in texto]
+        assert fim == [True], fim
+        assert not {"Paint", "Empty", "Hint", "Previous clue", "Next clue", "Checkmate! Black won!"} & set(pedidas), pedidas
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4, "idioma": "pt"})

@@ -53,7 +53,9 @@ Hoje cada assunto tem **um** dono:
 | Dinossauros | `static/mobile/dinos_dados.js` | criar outra lista de dinos |
 | Jogos da criança | `KidGames.registrar(id, fn)` + item no menu `kid_app_shell.js` | abrir jogo por outro caminho |
 | Pedidos por voz (ajuda da criança e "Instruções de uso" no Painel) | `static/mobile/voz_comandos.js` (`NOBI_COMANDOS`, `NobiVoz`) | anunciar pedido que não passa em `tests_e2e/test_voz_comandos.py` ou escrever a lista de frases de novo |
-| Lista dos jogos e a idade indicada | `static/mobile/jogos_dados.js` (`serve`, `falta`, `NOBI_FAIXAS`), como em `docs/JOGOS_POR_IDADE.md`. A idade só informa os pais | outra lista de jogos; esconder jogo pela idade sem a família aprovar |
+| Lista dos jogos e a idade indicada | `static/mobile/jogos_dados.js` (`serve`, `NOBI_FAIXAS`), como em `docs/JOGOS_POR_IDADE.md` | outra lista de jogos |
+| Quais jogos aparecem para a criança | `nobiPorQueNao()` em `jogos_dados.js`: a idade escolhe (quem é menor continua vendo o que já via) e os pais mandam por cima (`jogos_ocultos`, `jogos_extras`) | esconder ou mostrar jogo por outro caminho |
+| Nível pela idade dentro do jogo | `KidIdade.faixa()` e `KidIdade.maior()` em `kid_jogos_base.js`; regras sem tela em `kid_motores.js` | perguntar a idade de outro jeito |
 | Configurações dos pais | whitelist em `run_server.py` (`/api/config`) + validação logo abaixo | aceitar campo sem validar |
 | Configurações na memória e no disco | `jarvis_brain.py`: `recarregar_se_mudou()` nas rotas que só leem (relê quando **outro** programa gravou) e `save_config()` (devolve `False` quando não deu para guardar) | `load_config()` numa rota que a tela pergunta a cada poucos segundos: desfaz a escolha dos pais que ainda está sendo guardada |
 | Chaves de ligar e desligar do Painel | `ligarNosDesenhos()` → `salvarSoIsto()`: valem **na hora**, na ordem dos toques. "Salvar" é só para horários e números | chave que só vale depois de tocar em Salvar |

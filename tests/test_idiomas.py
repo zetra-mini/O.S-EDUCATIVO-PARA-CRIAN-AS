@@ -24,6 +24,23 @@ def test_dicionarios_tem_as_mesmas_chaves_e_mantem_marcadores():
         assert en[pt].strip() and es[pt].strip(), pt
 
 
+def test_jogos_tem_nome_nos_outros_idiomas():
+    nomes = re.findall(r"nome: '([^']+)'", (RAIZ / "static" / "mobile" / "jogos_dados.js").read_text(encoding="utf-8"))
+    assert len(nomes) > 80
+    for cod in ("en", "es"):
+        # o app procura o texto com os números trocados por marcas: "Vistas 3D" -> "Vistas {n0}D"
+        assert not [n for n in nomes if re.sub(r"\d+", "{n0}", n) not in _dic(cod)], cod
+
+
+def test_o_jogo_de_ingles_continua_em_ingles():
+    # o que o jogo mostra em inglês não pode ir para o tradutor (no app em espanhol, "Dog" virava "Perro")
+    src = (RAIZ / "static" / "mobile" / "kid_games_mais.js").read_text(encoding="utf-8")
+    ingles = re.findall(r"\b(?:en|r): '([^'\\]+)'", src)
+    assert "Dog" in ingles and "Brush your teeth" in ingles
+    for cod in ("en", "es"):
+        assert not [w for w in ingles if _dic(cod).get(w) != w], cod
+
+
 def test_normaliza_idioma_e_voz():
     assert normalizar_idioma("en-US") == "en" and normalizar_idioma("Español") == "es" and normalizar_idioma("xx") == "pt"
     assert voz_edge_para("pt", "jarvis_antonio") is None

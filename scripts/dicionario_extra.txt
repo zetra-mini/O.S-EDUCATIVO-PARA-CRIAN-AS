@@ -1309,3 +1309,480 @@ Já temos, mas falta um nível para essa idade|We have them, but they still need
 Só diversão|Just for fun|Solo diversión
 diversão|for fun|diversión
 {n0} a {n1} anos|{n0} to {n1} years|{n0} a {n1} años
+# Jogos por idade (3 a 12 anos)
+A idade escolhe os jogos que aparecem, com base em estudos. Para ligar ou desligar um jogo, vão em Tempo de tela e apps, Jogos.|Age picks which games show up, based on studies. To turn a game on or off, go to Screen time and apps, Games.|La edad elige los juegos que aparecen, según estudios. Para activar o desactivar un juego, vayan a Tiempo de pantalla y apps, Juegos.
+A missão se repete! Monte um pedaço e use o botão de repetir.|The mission repeats! Build one piece and use the repeat button.|¡La misión se repite! Arma un tramo y usa el botón de repetir.
+Adicionar à Tela de Início|Add to Home Screen|Añadir a la pantalla de inicio
+Agora ao contrário: comece pelo último!|Now backwards: start with the last one!|¡Ahora al revés: empieza por el último!
+Agora sopre a velinha, soltando o ar devagarinho.|Now blow out the little candle, letting the air out slowly.|Ahora sopla la velita, soltando el aire despacito.
+Ajuda|Help|Ayuda
+Andar|Walk|Caminar
+Aponte a câmera do|Point the camera of|Apunta la cámara de
+Ar se mexendo|Moving air|Aire en movimiento
+Areia|Sand|Arena
+Arrumar|Tidy up|Ordenar
+As folhas ficam amarelas e caem. Que estação é essa?|The leaves turn yellow and fall. Which season is it?|Las hojas se ponen amarillas y caen. ¿Qué estación es?
+Bandeiras|Flags|Banderas
+Bater palma|Clap|Aplaudir
+Beber água|Drink water|Beber agua
+Bloco|Block|Bloque
+Boa espera!|Great waiting!|¡Muy bien esperado!
+Boa partida!|Good game!|¡Buena partida!
+Bravo|Angry|Enojado
+Casa|House|Casa
+Casa {n0}|Square {n0}|Casilla {n0}
+Caça-Palavras|Word Search|Sopa de Letras
+Chave manual:|Manual key:|Clave manual:
+Cheire a flor, puxando o ar bem devagar.|Smell the flower, breathing in very slowly.|Huele la flor, tomando aire muy despacio.
+Cidade|City|Ciudad
+Com a família|With the family|Con la familia
+Como usar: 🎤 Como falar com o Nobi|How to use: 🎤 How to talk to Nobi|Cómo usar: 🎤 Cómo hablar con Nobi
+Como usar: 🎯 Jogos por idade|How to use: 🎯 Games by age|Cómo usar: 🎯 Juegos por edad
+Como usar: 🗣️ O que a criança pode pedir|How to use: 🗣️ What the child can ask for|Cómo usar: 🗣️ Lo que el niño puede pedir
+Compartilhar ⬆️|Share ⬆️|Compartir ⬆️
+Complete o desenho do outro lado do espelho!|Finish the drawing on the other side of the mirror!|¡Completa el dibujo del otro lado del espejo!
+Contra o Nobi|Against Nobi|Contra Nobi
+Conversa em inglês! Escute a pergunta e toque na resposta.|English chat! Listen to the question and tap the answer.|¡Conversación en inglés! Escucha la pregunta y toca la respuesta.
+Corpo Humano|Human Body|Cuerpo Humano
+Correr no sol|Run in the sun|Correr bajo el sol
+Cruzadinha|Crossword|Crucigrama
+Cálculo Mental|Mental Math|Cálculo Mental
+Damas|Checkers|Damas
+Das nuvens|From the clouds|De las nubes
+Das pedras|From the stones|De las piedras
+Das árvores|From the trees|De los árboles
+De novo|Again|Otra vez
+De onde vem a chuva?|Where does rain come from?|¿De dónde viene la lluvia?
+Dentes|Teeth|Dientes
+Depois do inverno, qual estação vem?|Which season comes after winter?|¿Qué estación viene después del invierno?
+Depois do verão, qual estação vem?|Which season comes after summer?|¿Qué estación viene después del verano?
+Desligar {n0}FA|Turn off {n0}FA|Desactivar {n0}FA
+Deu empate! Boa partida!|It's a draw! Good game!|¡Empate! ¡Buena partida!
+Dezenas|Tens|Decenas
+Duas vezes|Twice|Dos veces
+Em qual estação o dia é mais comprido?|In which season is the day longest?|¿En qué estación el día es más largo?
+Escolha um jogo de tabuleiro!|Pick a board game!|¡Elige un juego de mesa!
+Escolher outro jogo|Choose another game|Elegir otro juego
+Escute o ritmo e toque igual!|Listen to the rhythm and tap it back!|¡Escucha el ritmo y tócalo igual!
+Escute!|Listen!|¡Escucha!
+Espelho|Mirror|Espejo
+Espere a luz ficar verde. Quando ficar verde, toque!|Wait for the light to turn green. When it does, tap!|Espera a que la luz se ponga verde. ¡Cuando esté verde, toca!
+Estado|State|Estado
+Fala|Speech|Habla
+Falta|Missing|Falta
+Fase {n0}|Level {n0}|Nivel {n0}
+Fase {n0} completa!|Level {n0} complete!|¡Nivel {n0} completado!
+Faz frio e a gente usa casaco e cachecol. Que estação é essa?|It is cold and we wear a coat and a scarf. Which season is it?|Hace frío y usamos abrigo y bufanda. ¿Qué estación es?
+Fazer|Make|Hacer
+Faça três em linha!|Get three in a row!|¡Haz tres en línea!
+Feliz|Happy|Feliz
+Ficou igualzinho no espelho!|Just like in the mirror!|¡Quedó igualito en el espejo!
+Figura Escondida|Hidden Picture|Figura Escondida
+Figura {n0}|Shape {n0}|Figura {n0}
+Frases em inglês! Escute e toque na figura!|English sentences! Listen and tap the picture!|¡Frases en inglés! ¡Escucha y toca la figura!
+Frações|Fractions|Fracciones
+Fumaça|Smoke|Humo
+Fábrica de Palavras|Word Factory|Fábrica de Palabras
+Gelo|Ice|Hielo
+Gira e Encaixa|Turn and Fit|Gira y Encaja
+Girar|Turn|Girar
+Hmm, não é esse. Tenta outro!|Hmm, not that one. Try another!|Mmm, ese no es. ¡Prueba otro!
+Idade|Age|Edad
+Instalar|Install|Instalar
+Instrumento|Instrument|Instrumento
+Internet Segura|Safe Internet|Internet Segura
+Inverno|Winter|Invierno
+Isso! A chuva cai das nuvens!|Yes! Rain falls from the clouds!|¡Sí! ¡La lluvia cae de las nubes!
+Isso! A água muito fria vira gelo!|Yes! Very cold water turns into ice!|¡Sí! ¡El agua muy fría se vuelve hielo!
+Isso! Aí fica o {n0}!|Yes! That is where {n0} goes!|¡Sí! ¡Ahí va el {n0}!
+Isso! Beber bastante água!|Yes! Drink plenty of water!|¡Sí! ¡Beber mucha agua!
+Isso! Depois do inverno vem a primavera!|Yes! Spring comes after winter!|¡Sí! ¡Después del invierno viene la primavera!
+Isso! Depois do verão vem o outono!|Yes! Autumn comes after summer!|¡Sí! ¡Después del verano viene el otoño!
+Isso! No inverno faz frio!|Yes! It is cold in winter!|¡Sí! ¡En invierno hace frío!
+Isso! No outono as folhas caem!|Yes! Leaves fall in autumn!|¡Sí! ¡En otoño caen las hojas!
+Isso! No verão o dia é mais comprido!|Yes! Days are longest in summer!|¡Sí! ¡En verano el día es más largo!
+Isso! O termômetro mede a temperatura!|Yes! The thermometer measures temperature!|¡Sí! ¡El termómetro mide la temperatura!
+Isso! O vento é o ar se mexendo!|Yes! Wind is moving air!|¡Sí! ¡El viento es aire en movimiento!
+Isso! Você esperou!|Yes! You waited!|¡Sí! ¡Supiste esperar!
+Isso! {n0} vezes {n1} é {n2}!|Yes! {n0} times {n1} is {n2}!|¡Sí! ¡{n0} por {n1} es {n2}!
+Isso! É a mesma, só girou!|Yes! It is the same one, just turned!|¡Sí! ¡Es la misma, solo girada!
+Isso! É o {n0}!|Yes! It is {n0}!|¡Sí! ¡Es el {n0}!
+Jogo da Velha|Tic-Tac-Toe|Tres en Raya
+Leia e Descubra|Read and Discover|Lee y Descubre
+Leia e Responda|Read and Answer|Lee y Responde
+Leitura|Reading|Lectura
+Liberados|Allowed|Permitidos
+Linha do Tempo|Timeline|Línea del Tiempo
+Lugar|Place|Lugar
+Luz|Light|Luz
+Luz do sol|Sunlight|Luz del sol
+Mais dez|Ten more|Diez más
+Mais frases em inglês! Escute e toque na figura!|More English sentences! Listen and tap the picture!|¡Más frases en inglés! ¡Escucha y toca la figura!
+Mais um|One more|Uno más
+Mapa do Brasil|Map of Brazil|Mapa de Brasil
+Mapa do Tesouro|Treasure Map|Mapa del Tesoro
+Medidas|Measures|Medidas
+Medo|Scared|Miedo
+Mercadinho|Little Market|Mercadito
+Mesada|Allowance|Mesada
+Missão|Mission|Misión
+Modelo|Model|Modelo
+Monte a Palavra|Build the Word|Arma la Palabra
+Monte a Torre|Build the Tower|Arma la Torre
+Monte a casa!|Build the house!|¡Arma la casa!
+Monte a torre igual ao modelo! Comece de baixo.|Build the tower like the model! Start from the bottom.|¡Arma la torre igual al modelo! Empieza desde abajo.
+Monte a árvore!|Build the tree!|¡Arma el árbol!
+Monte mais um!|Build one more!|¡Arma uno más!
+Monte o barco!|Build the boat!|¡Arma el barco!
+Monte o foguete!|Build the rocket!|¡Arma el cohete!
+Monte o número {n0}!|Build the number {n0}!|¡Arma el número {n0}!
+Monte o peixe!|Build the fish!|¡Arma el pez!
+Monte o programa igual à missão e aperte o play!|Build the program like the mission and press play!|¡Arma el programa igual que la misión y aprieta play!
+Monte o quadrado!|Build the square!|¡Arma el cuadrado!
+Natureza|Nature|Naturaleza
+Naves, Blocos, Voar e, antes dos {n0} anos, Continhas. Desligado, eles não aparecem.|Spaceships, Blocks, Fly and, before age {n0}, Sums. When off, they do not show up.|Naves, Bloques, Volar y, antes de los {n0} años, Cuentas. Si está apagado, no aparecen.
+Netflix|Netflix|Netflix
+Nobi|Nobi|Nobi
+Nobi Pais|Nobi Parents|Nobi Padres
+Nome|Name|Nombre
+Num dia muito quente, o que é bom fazer?|On a very hot day, what is good to do?|En un día muy caluroso, ¿qué conviene hacer?
+O que mede a temperatura?|What measures temperature?|¿Qué mide la temperatura?
+O que é o vento?|What is wind?|¿Qué es el viento?
+O robô cumpriu a missão!|The robot completed the mission!|¡El robot cumplió la misión!
+Olhe e toque na mesma ordem!|Look and tap in the same order!|¡Mira y toca en el mismo orden!
+Onde Fica?|Where Is It?|¿Dónde Va?
+Onde fica o número {n0}?|Where does the number {n0} go?|¿Dónde va el número {n0}?
+Ops! Tenta de novo!|Oops! Try again!|¡Ups! ¡Inténtalo otra vez!
+Outono|Autumn|Otoño
+Ouvir de novo|Listen again|Escuchar otra vez
+Parabéns, {nome}!|Well done, {nome}!|¡Felicidades, {nome}!
+Parabéns, {nome}! Você ganhou cinco estrelas! Nobi ficou muito feliz!|Well done, {nome}! You got five stars! Nobi is very happy!|¡Felicidades, {nome}! ¡Ganaste cinco estrellas! ¡Nobi está muy feliz!
+Parabéns, {nome}! Você passou para a fase dois! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level two! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel dos! Se pone un poquito más difícil. ¿Vamos?
+Parabéns, {nome}! Você passou para a fase três! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level three! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel tres! Se pone un poquito más difícil. ¿Vamos?
+Parabéns, {nome}! Você passou para a fase {n0}! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level {n0}! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel {n0}! Se pone un poquito más difícil. ¿Vamos?
+Partida|Match|Partida
+País|Country|País
+Pegar|Take|Tomar
+Pela idade da criança|By the child's age|Según la edad del niño
+Peça|Piece|Pieza
+Ponto|Point|Punto
+Porcentagem|Percentage|Porcentaje
+Primavera|Spring|Primavera
+Programar|Coding|Programar
+Quadrado {n0}|Square {n0}|Cuadrado {n0}
+Qual se escreve?|Which spelling is right?|¿Cómo se escribe?
+Qual é a mesma figura, só virada?|Which one is the same shape, just turned?|¿Cuál es la misma figura, solo girada?
+Quando a água fica muito gelada, ela vira o quê?|When water gets very cold, what does it turn into?|Cuando el agua está muy fría, ¿en qué se convierte?
+Quanto é {n0} vezes {n1}?|What is {n0} times {n1}?|¿Cuánto es {n0} por {n1}?
+Quase! Tente outra vez!|Almost! Try again!|¡Casi! ¡Inténtalo otra vez!
+Quatro em Linha|Four in a Row|Cuatro en Línea
+Que calma gostosa! Você respirou muito bem.|So calm! You breathed really well.|¡Qué calma tan rica! Respiraste muy bien.
+Que figura bonita! Você montou!|What a nice shape! You built it!|¡Qué figura tan bonita! ¡La armaste!
+Que memória boa!|What a great memory!|¡Qué buena memoria!
+Que número é este?|What number is this?|¿Qué número es este?
+Que ritmo! Muito bem!|What rhythm! Well done!|¡Qué ritmo! ¡Muy bien!
+Quebra-cabeça|Puzzle|Rompecabezas
+Regras|Rules|Reglas
+Repetir|Repeat|Repetir
+Respirar|Breathe|Respirar
+Rima|Rhyme|Rima
+Ritmo|Rhythm|Ritmo
+Régua|Ruler|Regla
+Sequência|Sequence|Secuencia
+Sua vez!|Your turn!|¡Tu turno!
+Sudoku|Sudoku|Sudoku
+Sílabas|Syllables|Sílabas
+Tabuada|Times Tables|Tablas de Multiplicar
+Tabuleiros|Board Games|Juegos de Mesa
+Tangram|Tangram|Tangram
+Termômetro|Thermometer|Termómetro
+Todas as fases, {nome}!|All levels done, {nome}!|¡Todos los niveles, {nome}!
+Todos|All|Todos
+Toque em|Tap on|Toca en
+Toque no|Tap the|Toca el
+Toque numa peça e depois no lugar dela!|Tap a piece and then its place!|¡Toca una pieza y luego su lugar!
+Torre igualzinha! Muito bem!|Same tower! Well done!|¡Torre igualita! ¡Muy bien!
+Triste|Sad|Triste
+Três vezes|Three times|Tres veces
+Uau, {nome}! Você terminou todas as fases! Você é uma estrela!|Wow, {nome}! You finished every level! You are a star!|¡Guau, {nome}! ¡Terminaste todos los niveles! ¡Eres una estrella!
+Vamos respirar juntos. Cheire a flor e depois sopre a velinha.|Let's breathe together. Smell the flower and then blow out the candle.|Vamos a respirar juntos. Huele la flor y luego sopla la velita.
+Verão|Summer|Verano
+Vestir casaco|Put on a coat|Ponerse abrigo
+Vez do Nobi|Nobi's turn|Turno de Nobi
+Virar a peça|Turn the piece|Girar la pieza
+Vistas {n0}D|{n0}D Views|Vistas {n0}D
+Você montou o quebra-cabeça!|You finished the puzzle!|¡Armaste el rompecabezas!
+Xeque-mate|Checkmate|Jaque mate
+YouTube Kids|YouTube Kids|YouTube Kids
+bateria|battery|batería
+desligado|off|apagado
+e depois|and then|y después
+e um|and one|y un
+em|in|en
+mesmo Wi-Fi|same Wi-Fi|mismo Wi-Fi
+ou|or|o
+seu|your|tu
+{n0} de {n1} livro|{n0} of {n1} book|{n0} de {n1} libro
+{n0} moeda|{n0} coin|{n0} moneda
+{n0} moedas|{n0} coins|{n0} monedas
+Água|Water|Agua
+Água caindo|Falling water|Agua cayendo
+⏰ Relógio|⏰ Clock|⏰ Reloj
+⏳ Linha do Tempo|⏳ Timeline|⏳ Línea del Tiempo
+♟️ Partida|♟️ Full game|♟️ Partida
+♟️ Tabuleiros|♟️ Board Games|♟️ Juegos de Mesa
+⚡ Cálculo Mental|⚡ Mental Math|⚡ Cálculo Mental
+⛅ Clima e Estações|⛅ Weather and Seasons|⛅ Clima y Estaciones
+✏️ Cruzadinha|✏️ Crossword|✏️ Crucigrama
+✖️ Tabuada|✖️ Times Tables|✖️ Tablas de Multiplicar
+🌈 Meu Dia|🌈 My Day|🌈 Mi Día
+🌍 Descobrir|🌍 Discover|🌍 Descubrir
+🌎 Inglês|🌎 English|🌎 Inglés
+🌬️ Respirar|🌬️ Breathe|🌬️ Respirar
+🌱 Natureza|🌱 Nature|🌱 Naturaleza
+🍕 Frações|🍕 Fractions|🍕 Fracciones
+🎨 Criar|🎨 Create|🎨 Crear
+🎮 Brincar|🎮 Play|🎮 Jugar
+🎯 Xeque-mate|🎯 Checkmate|🎯 Jaque mate
+🎵 Rima|🎵 Rhyme|🎵 Rima
+🏗️ Monte a Torre|🏗️ Build the Tower|🏗️ Arma la Torre
+🏗️ Vistas {n0}D|🏗️ {n0}D Views|🏗️ Vistas {n0}D
+🏭 Fábrica de Palavras|🏭 Word Factory|🏭 Fábrica de Palabras
+🐷 Mesada|🐷 Allowance|🐷 Mesada
+👋 Perfil criado|👋 Profile created|👋 Perfil creado
+👏 Sílabas|👏 Syllables|👏 Sílabas
+💯 Porcentagem|💯 Percentage|💯 Porcentaje
+📏 Onde Fica?|📏 Where Is It?|📏 ¿Dónde Va?
+📐 Medidas|📐 Measures|📐 Medidas
+📗 Leia e Responda|📗 Read and Answer|📗 Lee y Responde
+🔄 Gira e Encaixa|🔄 Turn and Fit|🔄 Gira y Encaja
+🔍 Caça-Palavras|🔍 Word Search|🔍 Sopa de Letras
+🔎 Leia e Descubra|🔎 Read and Discover|🔎 Lee y Descubre
+🔡 Qual se escreve?|🔡 Which spelling is right?|🔡 ¿Cómo se escribe?
+🔢 Sudoku|🔢 Sudoku|🔢 Sudoku
+🔤 Monte a Palavra|🔤 Build the Word|🔤 Arma la Palabra
+🔤 Som das Letras|🔤 Letter Sounds|🔤 Sonidos de las Letras
+🔭 Planetas|🔭 Planets|🔭 Planetas
+🔺 Tangram|🔺 Tangram|🔺 Tangram
+🕵️ Enigmas|🕵️ Riddles|🕵️ Acertijos
+🖼️ Figura Escondida|🖼️ Hidden Picture|🖼️ Figura Escondida
+🗑️ Limpar|🗑️ Clear|🗑️ Borrar
+🗺️ Mapa do Brasil|🗺️ Map of Brazil|🗺️ Mapa de Brasil
+🗺️ Mapa do Tesouro|🗺️ Treasure Map|🗺️ Mapa del Tesoro
+😊 Emoções|😊 Feelings|😊 Emociones
+🚦 Esperar|🚦 Waiting|🚦 Esperar
+🚩 Bandeiras|🚩 Flags|🚩 Banderas
+🛒 Mercadinho|🛒 Little Market|🛒 Mercadito
+🛡️ Internet Segura|🛡️ Safe Internet|🛡️ Internet Segura
+🤖 Programar|🤖 Coding|🤖 Programar
+🤖 Robô|🤖 Robot|🤖 Robot
+🥁 Ritmo|🥁 Rhythm|🥁 Ritmo
+🦋 Espelho|🦋 Mirror|🦋 Espejo
+🦴 Corpo Humano|🦴 Human Body|🦴 Cuerpo Humano
+🧠 Sequência|🧠 Sequence|🧠 Secuencia
+🧩 Quebra-cabeça|🧩 Puzzle|🧩 Rompecabezas
+🧪 Laboratório|🧪 Lab|🧪 Laboratorio
+🧱 Dezenas|🧱 Tens|🧱 Decenas
+Isso! A pergunta foi: como você está?|Yes! The question was: how are you?|¡Sí! La pregunta fue: ¿cómo estás?
+Isso! A pergunta foi: qual é o seu nome?|Yes! The question was: what is your name?|¡Sí! La pregunta fue: ¿cómo te llamas?
+Isso! A pergunta foi: quantos anos você tem?|Yes! The question was: how old are you?|¡Sí! La pregunta fue: ¿cuántos años tienes?
+Isso! A pergunta foi: de que cor é o céu?|Yes! The question was: what color is the sky?|¡Sí! La pregunta fue: ¿de qué color es el cielo?
+Isso! A pergunta foi: onde você mora?|Yes! The question was: where do you live?|¡Sí! La pregunta fue: ¿dónde vives?
+Isso! A pergunta foi: você tem um bichinho?|Yes! The question was: do you have a pet?|¡Sí! La pregunta fue: ¿tienes una mascota?
+Isso! A pergunta foi: obrigado!|Yes! The question was: thank you!|¡Sí! La frase fue: ¡gracias!
+Isso! A pergunta foi: o que você gosta de comer?|Yes! The question was: what do you like to eat?|¡Sí! La pregunta fue: ¿qué te gusta comer?
+Isso! A pergunta foi: que horas são?|Yes! The question was: what time is it?|¡Sí! La pregunta fue: ¿qué hora es?
+Isso! A pergunta foi: está chovendo?|Yes! The question was: is it raining?|¡Sí! La pregunta fue: ¿está lloviendo?
+Isso! A pergunta foi: você pode me ajudar?|Yes! The question was: can you help me?|¡Sí! La pregunta fue: ¿me puedes ayudar?
+Isso! A pergunta foi: onde está o livro?|Yes! The question was: where is the book?|¡Sí! La pregunta fue: ¿dónde está el libro?
+Isso! A pergunta foi: qual é o seu animal preferido?|Yes! The question was: what is your favorite animal?|¡Sí! La pregunta fue: ¿cuál es tu animal favorito?
+Isso! A pergunta foi: até amanhã!|Yes! The phrase was: see you tomorrow!|¡Sí! La frase fue: ¡hasta mañana!
+Isso! I like apples é eu gosto de maçã!|Yes! I like apples!|¡Sí! I like apples es me gustan las manzanas!
+Isso! The cat is sleeping é o gato está dormindo!|Yes! The cat is sleeping!|¡Sí! The cat is sleeping es el gato está durmiendo!
+Isso! The dog is running é o cachorro está correndo!|Yes! The dog is running!|¡Sí! The dog is running es el perro está corriendo!
+Isso! It is raining é está chovendo!|Yes! It is raining!|¡Sí! It is raining es está lloviendo!
+Isso! It is sunny é está fazendo sol!|Yes! It is sunny!|¡Sí! It is sunny es hace sol!
+Isso! I am happy é eu estou feliz!|Yes! I am happy!|¡Sí! I am happy es estoy feliz!
+Isso! The fish can swim é o peixe sabe nadar!|Yes! The fish can swim!|¡Sí! The fish can swim es el pez sabe nadar!
+Isso! I see a rainbow é eu vejo um arco-íris!|Yes! I see a rainbow!|¡Sí! I see a rainbow es veo un arcoíris!
+Isso! Open the door é abra a porta!|Yes! Open the door!|¡Sí! Open the door es abre la puerta!
+Isso! Close the book é feche o livro!|Yes! Close the book!|¡Sí! Close the book es cierra el libro!
+Isso! Wash your hands é lave as mãos!|Yes! Wash your hands!|¡Sí! Wash your hands es lávate las manos!
+Isso! Brush your teeth é escove os dentes!|Yes! Brush your teeth!|¡Sí! Brush your teeth es cepíllate los dientes!
+Isso! Go to bed é vá para a cama!|Yes! Go to bed!|¡Sí! Go to bed es vete a la cama!
+Isso! Drink some water é beba um pouco de água!|Yes! Drink some water!|¡Sí! Drink some water es bebe un poco de agua!
+Isso! Sit down é sente-se!|Yes! Sit down!|¡Sí! Sit down es siéntate!
+Isso! Stand up é levante-se!|Yes! Stand up!|¡Sí! Stand up es levántate!
+Apple|Apple|Apple
+Baby|Baby|Baby
+Ball|Ball|Ball
+Banana|Banana|Banana
+Bird|Bird|Bird
+Black|Black|Black
+Blocks|Blocks|Blocks
+Blue|Blue|Blue
+Book|Book|Book
+Bread|Bread|Bread
+Brush your teeth|Brush your teeth|Brush your teeth
+Bye! See you!|Bye! See you!|Bye! See you!
+Cake|Cake|Cake
+Can you help me?|Can you help me?|Can you help me?
+Car|Car|Car
+Cat|Cat|Cat
+Close the book|Close the book|Close the book
+Cow|Cow|Cow
+Dad|Dad|Dad
+Dance|Dance|Dance
+Do you have a pet?|Do you have a pet?|Do you have a pet?
+Dog|Dog|Dog
+Dress|Dress|Dress
+Drink some water|Drink some water|Drink some water
+Duck|Duck|Duck
+Ear|Ear|Ear
+Eat|Eat|Eat
+Egg|Egg|Egg
+Eye|Eye|Eye
+Fish|Fish|Fish
+Five|Five|Five
+Flower|Flower|Flower
+Foot|Foot|Foot
+Four|Four|Four
+Go to bed|Go to bed|Go to bed
+Grandma|Grandma|Grandma
+Grandpa|Grandpa|Grandpa
+Green|Green|Green
+Hand|Hand|Hand
+Hat|Hat|Hat
+Head|Head|Head
+House|House|House
+How are you?|How are you?|How are you?
+How old are you?|How old are you?|How old are you?
+I am happy|I am happy|I am happy
+I am ten years old.|I am ten years old.|I am ten years old.
+I like apples|I like apples|I like apples
+I like pasta.|I like pasta.|I like pasta.
+I live in Brazil.|I live in Brazil.|I live in Brazil.
+I love dolphins.|I love dolphins.|I love dolphins.
+I see a rainbow|I see a rainbow|I see a rainbow
+I'm fine, thank you!|I'm fine, thank you!|I'm fine, thank you!
+Is it raining?|Is it raining?|Is it raining?
+It is blue.|It is blue.|It is blue.
+It is on the table.|It is on the table.|It is on the table.
+It is raining|It is raining|It is raining
+It is sunny|It is sunny|It is sunny
+It is three o'clock.|It is three o'clock.|It is three o'clock.
+Milk|Milk|Milk
+Mom|Mom|Mom
+Moon|Moon|Moon
+Mouth|Mouth|Mouth
+My name is Sam.|My name is Sam.|My name is Sam.
+Nose|Nose|Nose
+One|One|One
+Open the door|Open the door|Open the door
+Pants|Pants|Pants
+Pink|Pink|Pink
+Rain|Rain|Rain
+Read|Read|Read
+Red|Red|Red
+Robot|Robot|Robot
+Run|Run|Run
+Sea|Sea|Sea
+See you tomorrow!|See you tomorrow!|See you tomorrow!
+Shirt|Shirt|Shirt
+Shoes|Shoes|Shoes
+Sit down|Sit down|Sit down
+Sleep|Sleep|Sleep
+Snow|Snow|Snow
+Socks|Socks|Socks
+Stand up|Stand up|Stand up
+Star|Star|Star
+Sun|Sun|Sun
+Sure, no problem!|Sure, no problem!|Sure, no problem!
+Swim|Swim|Swim
+Teddy bear|Teddy bear|Teddy bear
+Thank you!|Thank you!|Thank you!
+The cat is sleeping|The cat is sleeping|The cat is sleeping
+The dog is running|The dog is running|The dog is running
+The fish can swim|The fish can swim|The fish can swim
+Three|Three|Three
+Train|Train|Train
+Tree|Tree|Tree
+Two|Two|Two
+Wash your hands|Wash your hands|Wash your hands
+Water|Water|Water
+What color is the sky?|What color is the sky?|What color is the sky?
+What do you like to eat?|What do you like to eat?|What do you like to eat?
+What is your favorite animal?|What is your favorite animal?|What is your favorite animal?
+What is your name?|What is your name?|What is your name?
+What time is it?|What time is it?|What time is it?
+Where do you live?|Where do you live?|Where do you live?
+Where is the book?|Where is the book?|Where is the book?
+Yellow|Yellow|Yellow
+Yes, I have a cat.|Yes, I have a cat.|Yes, I have a cat.
+Yes, take an umbrella.|Yes, take an umbrella.|Yes, take an umbrella.
+You're welcome!|You're welcome!|You're welcome!
+Frases em inglês!|English sentences!|¡Frases en inglés!
+Mais frases em inglês!|More English sentences!|¡Más frases en inglés!
+Com sono|Sleepy|Con sueño
+Isso! Ele levou um susto e ficou surpreso!|Yes! He got a fright and was surprised!|¡Sí! ¡Se llevó un susto y quedó sorprendido!
+Um balão estourou bem pertinho do Tito! Como ele está?|A balloon popped right next to Tito! How does he feel?|¡Un globo explotó muy cerquita de Tito! ¿Cómo está?
+Fizeram uma festa surpresa para o Tito! Como ele está?|They threw a surprise party for Tito! How does he feel?|¡Le hicieron una fiesta sorpresa a Tito! ¿Cómo está?
+Isso! Que surpresa boa!|Yes! What a nice surprise!|¡Sí! ¡Qué linda sorpresa!
+Isso! Ele está com sono. Hora de dormir!|Yes! He is sleepy. Time for bed!|¡Sí! Tiene sueño. ¡Hora de dormir!
+Já é muito tarde e o Tito está bocejando. Como ele está?|It is very late and Tito is yawning. How does he feel?|Ya es muy tarde y Tito está bostezando. ¿Cómo está?
+A vovó deu um abraço apertado no Tito. Como ele está?|Grandma gave Tito a big hug. How does he feel?|La abuela le dio un abrazo fuerte a Tito. ¿Cómo está?
+Isso! Um abraço deixa a gente feliz!|Yes! A hug makes us happy!|¡Sí! ¡Un abrazo nos pone felices!
+Está chovendo e o Tito não pode brincar lá fora. Como ele está?|It is raining and Tito cannot play outside. How does he feel?|Está lloviendo y Tito no puede jugar afuera. ¿Cómo está?
+Isso. Dá para brincar dentro de casa!|Yes. You can play inside the house!|Sí. ¡Se puede jugar dentro de casa!
+Isso. Ele pode dizer: eu estava brincando!|Yes. He can say: I was playing with that!|Sí. Puede decir: ¡yo estaba jugando!
+Pegaram o brinquedo do Tito sem pedir. Como ele está?|Someone took Tito's toy without asking. How does he feel?|Le quitaron el juguete a Tito sin pedir. ¿Cómo está?
+A luz apagou de repente! Como o Tito está?|The lights went out all of a sudden! How does Tito feel?|¡La luz se apagó de repente! ¿Cómo está Tito?
+Isso. Chamar um adulto ajuda!|Yes. Calling a grown-up helps!|Sí. ¡Llamar a un adulto ayuda!
+😊 E se fosse você?|😊 What if it were you?|😊 ¿Y si fueras tú?
+😊 O que você faria?|😊 What would you do?|😊 ¿Qué harías?
+Agora mudou! Só toque quando a luz ficar roxa. No verde, espere!|Now it changed! Only tap when the light turns purple. On green, wait!|¡Ahora cambió! Toca solo cuando la luz se ponga morada. ¡Con el verde, espera!
+Ainda não! Agora é só no roxo.|Not yet! Now it is only on purple.|¡Todavía no! Ahora es solo con el morado.
+Quase! Escute de novo.|Almost! Listen again.|¡Casi! Escucha otra vez.
+Muito bem! Agora um pedaço maior.|Well done! Now a longer piece.|¡Muy bien! Ahora un tramo más largo.
+Escute e repita de cabeça!|Listen and repeat from memory!|¡Escucha y repite de memoria!
+Uma vez|Once|Una vez
+Quase! Olhe de novo a missão.|Almost! Look at the mission again.|¡Casi! Mira otra vez la misión.
+As flores aparecem e o jardim fica colorido. Que estação é essa?|Flowers come out and the garden gets colorful. Which season is it?|Salen las flores y el jardín se llena de color. ¿Qué estación es?
+Isso! A primavera é a estação das flores!|Yes! Spring is the season of flowers!|¡Sí! ¡La primavera es la estación de las flores!
+Faz muito calor e é bom ir à praia. Que estação é essa?|It is very hot and nice to go to the beach. Which season is it?|Hace mucho calor y es rico ir a la playa. ¿Qué estación es?
+Isso! No verão faz muito calor!|Yes! It is very hot in summer!|¡Sí! ¡En verano hace mucho calor!
+Isso! Sol e chuva juntos fazem o arco-íris!|Yes! Sun and rain together make a rainbow!|¡Sí! ¡El sol y la lluvia juntos forman el arcoíris!
+O que precisa para aparecer um arco-íris?|What is needed for a rainbow to appear?|¿Qué se necesita para que salga un arcoíris?
+Sol e chuva|Sun and rain|Sol y lluvia
+Só a noite|Only the night|Solo la noche
+Só o vento|Only the wind|Solo el viento
+A estrela|The star|La estrella
+Isso! Primeiro o raio, depois o trovão!|Yes! First the lightning, then the thunder!|¡Sí! ¡Primero el rayo, después el trueno!
+Na tempestade, o que brilha no céu antes do trovão?|In a storm, what flashes in the sky before the thunder?|En una tormenta, ¿qué brilla en el cielo antes del trueno?
+O arco-íris|The rainbow|El arcoíris
+Aí não encaixa. Tente outro lugar!|It does not fit there. Try another spot!|Ahí no encaja. ¡Prueba otro lugar!
+Vire a peça até ficar igual ao lugar!|Turn the piece until it matches the spot!|¡Gira la pieza hasta que quede igual que el lugar!
+Olhe no espelho: a mesma distância da linha!|Think of a mirror: the same distance from the line!|Mira como en un espejo: ¡la misma distancia de la línea!
+Quase! Olhe de novo.|Almost! Look again.|¡Casi! Mira otra vez.
+Mais para a direita!|More to the right!|¡Más a la derecha!
+Mais para a esquerda!|More to the left!|¡Más a la izquierda!
+Conte as barras de dez e os quadradinhos!|Count the bars of ten and the little squares!|¡Cuenta las barras de diez y los cuadraditos!
+Cada barra vale dez!|Each bar is worth ten!|¡Cada barra vale diez!
+Primeiro toque numa peça!|Tap a piece first!|¡Primero toca una pieza!
+Olhe a torre! Qual vem agora?|Look at the tower! Which comes next?|¡Mira la torre! ¿Cuál sigue?
+Faça quatro em linha! Toque numa coluna.|Get four in a row! Tap a column.|¡Haz cuatro en línea! Toca una columna.
+Ande na diagonal e coma as peças do outro!|Move diagonally and capture the other pieces!|¡Muévete en diagonal y come las fichas del otro!
+Dessa vez o Nobi venceu. Vamos de novo?|Nobi won this time. Shall we play again?|Esta vez ganó Nobi. ¿Jugamos otra vez?
+Você venceu! Que jogada!|You won! What a move!|¡Ganaste! ¡Qué jugada!
+Vez do|Turn of|Turno de
+A bolinha venceu!|The circle wins!|¡Ganó el círculo!
+O xis venceu!|The X wins!|¡Ganó la equis!
+Sua vez! 🔴|Your turn! 🔴|¡Tu turno! 🔴
+Vez do Nobi 🔵|Nobi's turn 🔵|Turno de Nobi 🔵
+Vez do 🔴|🔴 turn|Turno del 🔴
+Vez do 🔵|🔵 turn|Turno del 🔵
+O azul venceu!|Blue wins!|¡Ganó el azul!
+O vermelho venceu!|Red wins!|¡Ganó el rojo!
+Tem que comer!|You must capture!|¡Hay que comer!
+Essa peça não pode andar agora.|That piece cannot move right now.|Esa ficha no puede moverse ahora.
+Tem que comer! Escolha a peça que pode comer.|You must capture! Pick the piece that can capture.|¡Hay que comer! Elige la ficha que puede comer.

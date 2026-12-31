@@ -1,6 +1,6 @@
 # Jogos por idade (3 a 12 anos)
 
-**Situação: proposta para a família aprovar.** Nenhum jogo novo foi criado ainda.
+**Situação: aprovada pela família e criada.** Os 30 jogos de cada faixa estão no app.
 
 São 30 jogos para cada faixa. As faixas seguem as lojas de aplicativos: até 5, de 6 a 8 e de 9 a 12 anos [1] [2].
 
@@ -17,8 +17,6 @@ São 30 jogos para cada faixa. As faixas seguem as lojas de aplicativos: até 5,
 | 3 a 5 anos | 30 | 0 | 0 | 30 |
 | 6 a 8 anos | 30 | 0 | 0 | 30 |
 | 9 a 12 anos | 30 | 0 | 0 | 30 |
-
-O Nobi de hoje é forte até os 5 anos. A partir dos 9, quase tudo precisa ser criado.
 
 ## O que a ciência permite dizer
 
@@ -139,15 +137,16 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 
 ## O que já existe e fica como diversão
 
-Balões, Toupeira, Pescaria, Ovo Surpresa, Lava-Jato, Orquestra, Trenzinho, Liga-Pontos, Pares, Carimbos, Corrida, Dinos, Festas, Que Bicho É?, Começa com, Onde Mora?, Misturas e, se os pais ligarem, Naves, Blocos e Voar.
+Balões, Toupeira, Pescaria, Ovo Surpresa, Lava-Jato, Orquestra, Trenzinho, Liga-Pontos, Pares, Carimbos, Corrida, Dinos, Festas, Que Bicho É?, Começa com, Onde Mora? e, se os pais ligarem, Naves, Blocos e Voar.
+Misturas é diversão até os 8 anos; a partir dos 9 vira o Laboratório.
 
-## Antes de criar: a idade ainda não muda nada
+## Como a idade funciona no app
 
-Hoje o primeiro uso pergunta a idade (só de 2 a 10), mas os jogos são os mesmos para todos. A sugestão é, com a lista aprovada:
-
-1. A idade escolhe quais jogos aparecem e em que fase começam (aceitando até 12).
-2. Os pais continuam podendo ligar e desligar cada jogo.
-3. Criar primeiro o que mais faz falta: **Onde fica o número?**, **Rima e Sílabas**, **Quebra-cabeça**, **Tabuada** e **Frações**.
+- Na primeira configuração os pais informam a idade (de 2 a 12). Ela já libera os jogos certos.
+- Quem é menor continua vendo os jogos que já via; quem passou da idade deixa de ver os de pequenos.
+- No Painel dos Pais (Tempo de tela e apps › Jogos) dá para liberar ou guardar cada jogo, mesmo de outra idade.
+- Vários jogos começam num nível mais alto para os maiores. A partir dos 9 anos, Quadrado Mágico, Detetive,
+  Planetas, Misturas e Xadrez abrem a versão difícil.
 
 ## Fontes
 

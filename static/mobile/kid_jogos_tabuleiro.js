@@ -266,7 +266,7 @@
         <div class="kj-nono" style="--n:${n}" data-no-i18n><span></span>${colunas.map((p, c) => `<span class="kj-nono-pista col" data-c="${c}">${numeros(p)}</span>`).join('')}
           ${linhas.map((p, r) => `<span class="kj-nono-pista lin" data-r="${r}">${numeros(p)}</span>${g[r].map((_, c) =>
             `<button type="button" class="kj-nono-casa" data-i="${r * n + c}" aria-label="${t.casa} ${r * n + c + 1}" aria-pressed="false"></button>`).join('')}`).join('')}</div>
-        <div class="kj-embaixo kj-nono-botoes">
+        <div class="kj-embaixo kj-nono-botoes" data-no-i18n>
           <button type="button" class="kj-btn kj-nono-modo" data-m="pintar" aria-pressed="true"><span>⬛</span>${t.pintar}</button>
           <button type="button" class="kj-btn kj-nono-modo" data-m="vazio" aria-pressed="false"><span>✖️</span>${t.vazio}</button>
           <button type="button" class="kj-btn kj-nono-dica"><span>💡</span>${t.dica}</button>
