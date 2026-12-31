@@ -13680,13 +13680,13 @@
                 let btnHtml = '';
                 if (isComida) {
                   btnHtml = `
-                    <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981, #059669); border:1.5px solid #34d399; width:100%; font-size:0.88rem; padding:6px 10px; font-weight:900;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}', '${item.icone || '🔋'}')">
+                    <button type="button" class="big-btn" style="background:linear-gradient(135deg, #10b981, #059669); border:1.5px solid #34d399; width:100%; font-size:0.88rem; padding:6px 10px; font-weight:900;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}', '${item.icone || '🔋'}', this)">
                       ⚡ Recarregar Nobi (💰 ${item.custo_fichas})
                     </button>
                   `;
                 } else if (!isComprado) {
                   btnHtml = `
-                    <button type="button" class="big-btn" style="background:#10b981; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}')">
+                    <button type="button" class="big-btn" style="background:#10b981; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="comprarAcessorioArmario('${item.id}', '${item.nome}', '🔋', this)">
                       💰 Comprar (${item.custo_fichas} moedas)
                     </button>
                   `;
@@ -13762,7 +13762,7 @@
                   <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px;">
                     <div style="font-size:1.02rem; font-weight:900; color:#fff;">${item.titulo}</div>
                     <div style="font-size:0.76rem; color:#94a3b8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${item.descricao}</div>
-                    <button type="button" class="big-btn" style="background:#0284c7; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="resgatarItemLoja('${item.id}')">
+                    <button type="button" class="big-btn" style="background:#0284c7; width:100%; font-size:0.88rem; padding:6px 10px;" onclick="resgatarItemLoja('${item.id}', this)">
                       Resgatar por ⭐ ${item.custo_fichas}
                     </button>
                   </div>
@@ -13933,7 +13933,10 @@
       }, 500);
     }
 
-    async function comprarAcessorioArmario(itemId, nome, icone = '🔋') {
+    async function comprarAcessorioArmario(itemId, nome, icone = '🔋', btn = null) {
+      const botao = btn || (typeof event !== 'undefined' && event && (event.currentTarget || (event.target && event.target.closest && event.target.closest('button')))) || null;
+      if (botao && botao.disabled) return;
+      if (botao) botao.disabled = true;
       try {
         const res = await fetch('/api/pet/acessorio/comprar', {
           method: 'POST',
@@ -13956,7 +13959,9 @@
           showToast(d.mensagem, true);
           speak(d.mensagem);
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        if (botao) botao.disabled = false;
+      }
     }
 
     async function equiparAcessorioArmario(itemId, nome) {
@@ -13995,7 +14000,10 @@
       } catch (e) {}
     }
 
-    async function resgatarItemLoja(itemId) {
+    async function resgatarItemLoja(itemId, btn = null) {
+      const botao = btn || (typeof event !== 'undefined' && event && (event.currentTarget || (event.target && event.target.closest && event.target.closest('button')))) || null;
+      if (botao && botao.disabled) return;
+      if (botao) botao.disabled = true;
       try {
         const res = await fetch('/api/fichas/resgatar', {
           method: 'POST',
@@ -14014,7 +14022,9 @@
           showToast(d.mensagem, true);
           speak(d.mensagem);
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        if (botao) botao.disabled = false;
+      }
     }
 
     // =========================================================================

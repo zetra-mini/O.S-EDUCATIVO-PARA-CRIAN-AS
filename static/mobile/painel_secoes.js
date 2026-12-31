@@ -589,7 +589,27 @@ async function apagarHistoricos(zerarMoedas) {
 // PILAR 1: MISSÕES DE ROTINA & HÁBITOS (COM APROVAÇÃO E TRAVA DE TELA)
 // =========================================================================
 let missoesAdminCache = [];
+let missoesAnterioresCache = [];
 const missaoAdmin = id => missoesAdminCache.find(m => Number(m.id) === Number(id));
+function linhaMissaoAnteriorAdmin(m) {
+  const id = parseInt(m.id, 10) || 0;
+  const dia = String(m.data_dia || '');
+  const moedas = plural(Number(m.recompensa_moedas || 0), 'moeda', 'moedas');
+  const trava = m.trava_tela ? '<span class="pp-selo erro">🔒 Trava a tela</span>' : '';
+  const quando = m.etiqueta_quando || 'Feita ontem';
+  const hora = m.hora_sinalizada ? ` às ${escHtml(m.hora_sinalizada)}` : '';
+  return `
+    <div class="pp-item pp-em-coluna pp-espera" data-missao-anterior-dia="${escHtml(dia)}">
+      <div class="pp-item-cab">
+        <div class="pp-item-ico">${escHtml(m.icone || '⭐')}</div>
+        <div class="pp-item-txt"><b>${escHtml(m.titulo)}</b><span>${escHtml(moedas)}</span><div class="pp-selos" style="margin-top:6px;"><span class="pp-selo aviso">${escHtml(quando)}${hora}</span>${trava}</div></div>
+      </div>
+      <div class="pp-botoes">
+        <button type="button" class="btn btn-success" onclick="aprovarMissaoAdmin(${id}, '${escHtml(dia)}')">✅ Aprovar</button>
+        <button type="button" class="btn" onclick="reabrirMissaoAdmin(${id}, '${escHtml(dia)}')">↩️ Refazer</button>
+      </div>
+    </div>`;
+}
 function linhaMissaoAdmin(m) {
   const id = parseInt(m.id, 10) || 0;
   const moedas = plural(Number(m.recompensa_moedas || 0), 'moeda', 'moedas');
@@ -613,22 +633,26 @@ function linhaMissaoAdmin(m) {
       <span class="pp-pontos" aria-hidden="true">⋯</span>
     </button>`;
 }
-function desenharMissoesAdmin(missoes) {
+function desenharMissoesAdmin(missoes, anteriores) {
   missoesAdminCache = missoes || [];
+  if (anteriores !== undefined) missoesAnterioresCache = anteriores || [];
   const total = missoesAdminCache.length;
   const feitas = missoesAdminCache.filter(m => m.cumprida).length;
-  const espera = missoesAdminCache.filter(m => m.aguardando_aprovacao && !m.cumprida).length;
+  const esperaHoje = missoesAdminCache.filter(m => m.aguardando_aprovacao && !m.cumprida).length;
+  const espera = esperaHoje + missoesAnterioresCache.length;
   const pTit = document.getElementById('missoes-feitas');
   if (!pTit) return;
   pTit.textContent = total ? `${feitas} de ${plural(total, 'feita', 'feitas')}` : 'Nenhuma missão';
-  document.getElementById('missoes-resumo').textContent = !total ? 'Crie a primeira: a criança recebe um aviso na hora.'
+  document.getElementById('missoes-resumo').textContent = !total && !missoesAnterioresCache.length ? 'Crie a primeira: a criança recebe um aviso na hora.'
     : espera ? `${espera === 1 ? 'Uma missão espera' : espera + ' missões esperam'} vocês aprovarem`
     : feitas === total ? 'Tudo feito por hoje!' : 'Amanhã a lista começa de novo.';
   document.getElementById('missoes-barra').style.width = (total ? Math.round(feitas / total * 100) : 0) + '%';
   // As que esperam os pais ficam em cima; as feitas, embaixo
   const peso = m => m.cumprida ? 2 : m.aguardando_aprovacao ? 0 : 1;
   const lista = missoesAdminCache.slice().sort((a, b) => peso(a) - peso(b));
-  desenharSeMudou('missoes-admin-lista', lista, () => lista.map(linhaMissaoAdmin).join(''));
+  const chaveRender = { lista, anteriores: missoesAnterioresCache };
+  desenharSeMudou('missoes-admin-lista', chaveRender, () =>
+    missoesAnterioresCache.map(linhaMissaoAnteriorAdmin).join('') + lista.map(linhaMissaoAdmin).join(''));
 }
 function abrirMissaoAdmin(id) {
   const m = missaoAdmin(id);
@@ -650,7 +674,7 @@ function abrirMissaoAdmin(id) {
 async function carregarMissoesAdmin() {
   try {
     const data = await (await fetch('/api/admin/missoes')).json();
-    desenharMissoesAdmin(data.missoes || []);
+    desenharMissoesAdmin(data.missoes || [], data.missoes_aguardando_anteriores || []);
   } catch (e) {
     if (!missoesAdminCache.length) document.getElementById('missoes-admin-lista').innerHTML = '<div class="pp-vazio">Não consegui carregar as missões. Confira a conexão.</div>';
   }
@@ -693,18 +717,20 @@ async function criarNovaMissaoAdmin() {
   botao.disabled = false;
 }
 
-async function aprovarMissaoAdmin(id) {
+async function aprovarMissaoAdmin(id, dataDia) {
   try {
+    const payload = { missao_id: id };
+    if (dataDia) payload.data_dia = dataDia;
     const res = await fetch('/api/admin/missoes/aprovar', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ missao_id: id })
+      body: JSON.stringify(payload)
     });
     const d = await res.json();
     if (res.ok && d.ok) {
       const ganhou = d.recompensa ? ` ${aCrianca()} ganhou ${plural(d.recompensa, 'moeda', 'moedas')}.` : '';
       showToast(`🎉 Missão aprovada.${ganhou}${d.liberou_tela ? ' A tela foi liberada.' : ''}`);
-      carregarMissoesAdmin();
+      desenharMissoesAdmin(d.missoes || [], d.missoes_aguardando_anteriores || []);
       carregarEstadoGeral(true);
     } else {
       showToast('⚠️ ' + (d.erro || d.mensagem || 'Não consegui aprovar.'));
@@ -712,17 +738,19 @@ async function aprovarMissaoAdmin(id) {
   } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
 }
 
-async function reabrirMissaoAdmin(id) {
+async function reabrirMissaoAdmin(id, dataDia) {
   try {
+    const payload = { missao_id: id };
+    if (dataDia) payload.data_dia = dataDia;
     const res = await fetch('/api/admin/missoes/reabrir', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ missao_id: id })
+      body: JSON.stringify(payload)
     });
     const d = await res.json();
     if (res.ok && d.ok) {
-      showToast('↩️ A missão voltou para a lista de hoje.');
-      carregarMissoesAdmin();
+      showToast(dataDia ? '↩️ Pedido anterior recusado.' : '↩️ A missão voltou para a lista de hoje.');
+      desenharMissoesAdmin(d.missoes || [], d.missoes_aguardando_anteriores || []);
     }
   } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }
 }

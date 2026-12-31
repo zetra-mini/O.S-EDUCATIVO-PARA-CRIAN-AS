@@ -74,15 +74,10 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // 1. Rotas de API dinamicas: sempre rede primeiro com fallback JSON offline
+  // 1. Rotas de API dinamicas: sem rede devolve erro real (nunca resposta falsa)
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return new Response(
-          JSON.stringify({ ok: false, offline: true, error: 'Dispositivo operando em modo offline local' }),
-          { headers: { 'Content-Type': 'application/json' } }
-        );
-      })
+      fetch(event.request).catch(() => Response.error())
     );
     return;
   }

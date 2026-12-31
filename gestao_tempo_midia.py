@@ -6,6 +6,7 @@ import platform
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 try:
     import tkinter as tk
@@ -57,6 +58,7 @@ class MediaTimeManager:
     def __init__(self, brain, database=db):
         self.brain = brain
         self.db = database
+        self._lock = threading.RLock()
         self.browser_proc = None
         self.session_active = False
         self.warned_two_min = False
@@ -73,7 +75,7 @@ class MediaTimeManager:
         except Exception:
             falha_ignorada()
         for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao",
-                       "encerrado_pelos_pais"):
+                       "encerrado_pelos_pais", "segundos_assistidos_reais"):
             try:
                 self.db.executar_escrita(f"ALTER TABLE uso_tempo_midia ADD COLUMN {coluna} INTEGER NOT NULL DEFAULT 0;")
             except Exception:
@@ -89,7 +91,8 @@ class MediaTimeManager:
                 "SELECT data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, COALESCE(ciclos_liberados, 0) AS ciclos_liberados, "
                 "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg, COALESCE(sessoes_leitura, 0) AS sessoes_leitura, "
                 "COALESCE(leitura_ate_seg, 0) AS leitura_ate_seg, COALESCE(livros_desde_liberacao, 0) AS livros_desde_liberacao, "
-                "COALESCE(encerrado_pelos_pais, 0) AS encerrado_pelos_pais "
+                "COALESCE(encerrado_pelos_pais, 0) AS encerrado_pelos_pais, "
+                "COALESCE(segundos_assistidos_reais, 0) AS segundos_assistidos_reais "
                 "FROM uso_tempo_midia WHERE data_iso = ?;",
                 (today,),
             )
@@ -108,6 +111,7 @@ class MediaTimeManager:
             return {
                 "date": today,
                 "seconds_watched": int(row["segundos_assistidos"]),
+                "real_seconds_watched": int((row.get("segundos_assistidos_reais") if hasattr(row, "get") else 0) or 0),
                 "books_read": int(row["livros_lidos"]),
                 "book_ids": b_ids,
                 "bonus_minutes": int(row["minutos_bonus"]),
@@ -127,7 +131,7 @@ class MediaTimeManager:
             """,
             (today,),
         )
-        return {"date": today, "seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0,
+        return {"date": today, "seconds_watched": 0, "real_seconds_watched": 0, "books_read": 0, "book_ids": [], "bonus_minutes": 0, "cycles_unlocked": 0,
                 "pais_liberado_ate_seg": 0, "sessoes_leitura": 0, "leitura_ate_seg": 0, "livros_desde_liberacao": 0,
                 "encerrado_pelos_pais": 0}
 
@@ -147,8 +151,8 @@ class MediaTimeManager:
                 """
                 INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados,
                                              pais_liberado_ate_seg, sessoes_leitura, leitura_ate_seg, livros_desde_liberacao,
-                                             encerrado_pelos_pais, atualizado_em)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                                             encerrado_pelos_pais, segundos_assistidos_reais, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(data_iso) DO UPDATE SET
                     segundos_assistidos = excluded.segundos_assistidos,
                     livros_lidos = excluded.livros_lidos,
@@ -160,11 +164,13 @@ class MediaTimeManager:
                     leitura_ate_seg = excluded.leitura_ate_seg,
                     livros_desde_liberacao = excluded.livros_desde_liberacao,
                     encerrado_pelos_pais = excluded.encerrado_pelos_pais,
+                    segundos_assistidos_reais = excluded.segundos_assistidos_reais,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
                 base + (max(0, int(data.get("pais_liberado_ate_seg", 0))), max(0, int(data.get("sessoes_leitura", 0))),
                         max(0, int(data.get("leitura_ate_seg", 0))), max(0, int(data.get("livros_desde_liberacao", 0))),
-                        1 if data.get("encerrado_pelos_pais") else 0),
+                        1 if data.get("encerrado_pelos_pais") else 0,
+                        max(0, int(data.get("real_seconds_watched", 0)))),
             )
             return
         except Exception:
@@ -189,18 +195,19 @@ class MediaTimeManager:
             falha_ignorada()
 
     def record_book_read(self, book_id: str) -> int:
-        # Este livro é o que libera a sessão normal do dia (dentro do horário)? Então ele "gasta" aqui.
-        antes = self.check_permission()
-        data = self._load_usage()
-        data["books_read"] = int(data.get("books_read", 0)) + 1
-        if book_id not in data.get("book_ids", []):
-            data.setdefault("book_ids", []).append(book_id)
-        abriu_sessao_normal = antes.get("reason") == "need_book" and not antes.get("via_leitura")
-        if not abriu_sessao_normal:
-            data["livros_desde_liberacao"] = int(data.get("livros_desde_liberacao", 0)) + 1
-        self._save_usage(data)
-        self.ultima_sessao_ganha_lendo = 0 if abriu_sessao_normal else self._liberar_sessao_por_leitura()
-        return data["books_read"]
+        with self._lock:
+            # Este livro é o que libera a sessão normal do dia (dentro do horário)? Então ele "gasta" aqui.
+            antes = self.check_permission()
+            data = self._load_usage()
+            data["books_read"] = int(data.get("books_read", 0)) + 1
+            if book_id not in data.get("book_ids", []):
+                data.setdefault("book_ids", []).append(book_id)
+            abriu_sessao_normal = antes.get("reason") == "need_book" and not antes.get("via_leitura")
+            if not abriu_sessao_normal:
+                data["livros_desde_liberacao"] = int(data.get("livros_desde_liberacao", 0)) + 1
+            self._save_usage(data)
+            self.ultima_sessao_ganha_lendo = 0 if abriu_sessao_normal else self._liberar_sessao_por_leitura()
+            return data["books_read"]
 
     # ---- LIVRO LIDO LIBERA DESENHO (em qualquer horário, se os pais deixarem) ----
     # 1ª vez: 1 livro → poucos minutos. Acabou e quer mais: 1 + passo livros → mais minutos. E assim por diante,
@@ -254,13 +261,14 @@ class MediaTimeManager:
         return max(0, int(usage.get("leitura_ate_seg", 0)) - int(usage.get("seconds_watched", 0)))
 
     def _conceder_leitura(self, usage: dict) -> int:
-        c = self._config_leitura()
-        assistido = int(usage.get("seconds_watched", 0))
-        usage["leitura_ate_seg"] = max(assistido, int(usage.get("leitura_ate_seg", 0))) + c["minutos"] * 60
-        usage["sessoes_leitura"] = int(usage.get("sessoes_leitura", 0)) + 1
-        usage["livros_desde_liberacao"] = 0
-        self._save_usage(usage)
-        return c["minutos"]
+        with self._lock:
+            c = self._config_leitura()
+            assistido = int(usage.get("seconds_watched", 0))
+            usage["leitura_ate_seg"] = max(assistido, int(usage.get("leitura_ate_seg", 0))) + c["minutos"] * 60
+            usage["sessoes_leitura"] = int(usage.get("sessoes_leitura", 0)) + 1
+            usage["livros_desde_liberacao"] = 0
+            self._save_usage(usage)
+            return c["minutos"]
 
     def _liberar_sessao_por_leitura(self) -> int:
         """Depois de um livro: se isso liberou tempo de leitura, devolve os minutos (0 = nada)."""
@@ -324,23 +332,24 @@ class MediaTimeManager:
 
     def _divisao_atualizar(self, perm: dict) -> dict:
         """Percebe liberação nova e devolve o estado da divisão já atualizado (e gravado)."""
-        st = self._divisao_ler()
-        if not perm.get("allowed"):
+        with self._lock:
+            st = self._divisao_ler()
+            if not perm.get("allowed"):
+                return st
+            assistido = int(self._load_usage().get("seconds_watched", 0))
+            restante = max(0, int(perm.get("remaining_sec", 0) or 0))
+            fim = assistido + restante
+            if fim >= int(st["fim"]) + 60 or not st["quota"]:
+                # liberação nova: zera a divisão e lembra qual app foi o último
+                if st.get("servico"):
+                    st["ultimo_servico"] = st["servico"]
+                novo_em_uso = "" if self._divisao_cfg()["modo"] == "alternar" else st.get("em_uso", "")
+                st.update({"fim": fim, "quota": restante, "uso": {}, "servico": "", "em_uso": novo_em_uso})
+                self._divisao_gravar(st)
+            elif fim < int(st["fim"]):
+                st["fim"] = fim
+                self._divisao_gravar(st)
             return st
-        assistido = int(self._load_usage().get("seconds_watched", 0))
-        restante = max(0, int(perm.get("remaining_sec", 0) or 0))
-        fim = assistido + restante
-        if fim >= int(st["fim"]) + 60 or not st["quota"]:
-            # liberação nova: zera a divisão e lembra qual app foi o último
-            if st.get("servico"):
-                st["ultimo_servico"] = st["servico"]
-            novo_em_uso = "" if self._divisao_cfg()["modo"] == "alternar" else st.get("em_uso", "")
-            st.update({"fim": fim, "quota": restante, "uso": {}, "servico": "", "em_uso": novo_em_uso})
-            self._divisao_gravar(st)
-        elif fim < int(st["fim"]):
-            st["fim"] = fim
-            self._divisao_gravar(st)
-        return st
 
     def divisao_cinema(self, perm: Optional[dict] = None) -> dict:
         """Quais apps a criança pode escolher agora e quanto tempo cada um tem."""
@@ -375,44 +384,46 @@ class MediaTimeManager:
 
     def escolher_servico_cinema(self, servico: str, outro_disponivel: bool = True) -> dict:
         """A criança escolheu um app: confere se pode e devolve o tempo dele."""
-        servico = "netflix" if "netflix" in str(servico or "").lower() else "youtube"
-        perm = self.check_permission()
-        if not perm.get("allowed"):
-            return {"ok": False, "motivo": perm.get("reason", ""), "mensagem": perm.get("message", "")}
-        st = self._divisao_atualizar(perm)
-        st["outro_disponivel"] = bool(outro_disponivel)
-        cfgd = self._divisao_cfg()
-        # Sem o outro app no celular, dividir ou alternar não tem sentido: vale como livre
-        if not outro_disponivel and cfgd["modo"] != "livre":
+        with self._lock:
+            servico = "netflix" if "netflix" in str(servico or "").lower() else "youtube"
+            perm = self.check_permission()
+            if not perm.get("allowed"):
+                return {"ok": False, "motivo": perm.get("reason", ""), "mensagem": perm.get("message", "")}
+            st = self._divisao_atualizar(perm)
+            st["outro_disponivel"] = bool(outro_disponivel)
+            cfgd = self._divisao_cfg()
+            # Sem o outro app no celular, dividir ou alternar não tem sentido: vale como livre
+            if not outro_disponivel and cfgd["modo"] != "livre":
+                st["servico"] = st["em_uso"] = servico
+                self._divisao_gravar(st)
+                return {"ok": True, "servico": servico, "remaining_sec": int(perm.get("remaining_sec", 0))}
+            info = self.divisao_cinema(perm)
+            if servico not in info["permitidos"]:
+                nome = "a Netflix" if servico == "netflix" else "o YouTube Kids"
+                if servico not in info["liberados"]:
+                    msg = f"O papai e a mamãe não liberaram {nome}."
+                elif info["modo"] == "alternar":
+                    msg = info["mensagem"] or f"Agora não é a vez de {nome}."
+                else:
+                    msg = f"A parte de {nome} já acabou nesta vez."
+                return {"ok": False, "motivo": "servico_bloqueado", "mensagem": msg, "divisao": info}
+            st = self._divisao_ler()
             st["servico"] = st["em_uso"] = servico
             self._divisao_gravar(st)
-            return {"ok": True, "servico": servico, "remaining_sec": int(perm.get("remaining_sec", 0))}
-        info = self.divisao_cinema(perm)
-        if servico not in info["permitidos"]:
-            nome = "a Netflix" if servico == "netflix" else "o YouTube Kids"
-            if servico not in info["liberados"]:
-                msg = f"O papai e a mamãe não liberaram {nome}."
-            elif info["modo"] == "alternar":
-                msg = info["mensagem"] or f"Agora não é a vez de {nome}."
-            else:
-                msg = f"A parte de {nome} já acabou nesta vez."
-            return {"ok": False, "motivo": "servico_bloqueado", "mensagem": msg, "divisao": info}
-        st = self._divisao_ler()
-        st["servico"] = st["em_uso"] = servico
-        self._divisao_gravar(st)
-        return {"ok": True, "servico": servico, "remaining_sec": int(info["restante_por_servico"].get(servico, 0))}
+            return {"ok": True, "servico": servico, "remaining_sec": int(info["restante_por_servico"].get(servico, 0))}
 
     def registrar_uso_servico(self, segundos: int) -> None:
         """Conta os segundos assistidos no app escolhido (para a divisão)."""
         if segundos <= 0:
             return
-        st = self._divisao_ler()
-        serv = st.get("em_uso") or ""
-        if serv:
-            if not st.get("servico") and self._divisao_cfg()["modo"] != "alternar":
-                st["servico"] = serv   # continuou assistindo depois de uma liberação nova
-            st["uso"][serv] = int(st["uso"].get(serv, 0)) + int(segundos)
-            self._divisao_gravar(st)
+        with self._lock:
+            st = self._divisao_ler()
+            serv = st.get("em_uso") or ""
+            if serv:
+                if not st.get("servico") and self._divisao_cfg()["modo"] != "alternar":
+                    st["servico"] = serv   # continuou assistindo depois de uma liberação nova
+                st["uso"][serv] = int(st["uso"].get(serv, 0)) + int(segundos)
+                self._divisao_gravar(st)
 
     def aplicar_divisao(self, perm: dict) -> dict:
         """Limita o tempo restante ao do app em uso (usado pelo cronômetro do cinema)."""
@@ -457,10 +468,11 @@ class MediaTimeManager:
         return max(0, int(self._load_usage().get("cycles_unlocked", 0)))
 
     def reset_difficulty_today(self) -> dict:
-        data = self._load_usage()
-        data["cycles_unlocked"] = 0
-        self._save_usage(data)
-        return {"ok": True, "cycles_unlocked": 0, "books_required": self.get_required_books_now()}
+        with self._lock:
+            data = self._load_usage()
+            data["cycles_unlocked"] = 0
+            self._save_usage(data)
+            return {"ok": True, "cycles_unlocked": 0, "books_required": self.get_required_books_now()}
 
     def grant_bonus_minutes(self, minutes: int = 15, incrementar_dificuldade: bool = True,
                             liberar_agora: bool = False, teto: int = 45):
@@ -471,56 +483,58 @@ class MediaTimeManager:
         - liberar_agora (botão "+15 min" dos pais): esses minutos valem na hora, sem pedir livro.
           Quando a criança usa esses minutos, a meta de leitura volta a valer para o resto do dia.
         """
-        data = self._load_usage()
-        atual = max(0, int(data.get("bonus_minutes", 0)))
-        assistido = int(data.get("seconds_watched", 0))
-        ja_teve_liberacao = (atual > 0) or (assistido > 0)
-        novo_bonus = min(max(teto, atual), atual + max(0, int(minutes)))
-        ganho = novo_bonus - atual
-        data["bonus_minutes"] = novo_bonus
-        if incrementar_dificuldade and ja_teve_liberacao:
-            data["cycles_unlocked"] = max(0, int(data.get("cycles_unlocked", 0))) + 1
-        if liberar_agora and ganho > 0:
-            # marca até quantos segundos assistidos o tempo dos pais vale sem exigir livro
-            inicio = max(int(data.get("pais_liberado_ate_seg", 0)), assistido)
-            data["pais_liberado_ate_seg"] = inicio + ganho * 60
-        if liberar_agora:
-            data["encerrado_pelos_pais"] = 0
-        self._save_usage(data)
-        return novo_bonus
+        with self._lock:
+            data = self._load_usage()
+            atual = max(0, int(data.get("bonus_minutes", 0)))
+            assistido = int(data.get("seconds_watched", 0))
+            ja_teve_liberacao = (atual > 0) or (assistido > 0)
+            novo_bonus = min(max(teto, atual), atual + max(0, int(minutes)))
+            ganho = novo_bonus - atual
+            data["bonus_minutes"] = novo_bonus
+            if incrementar_dificuldade and ja_teve_liberacao:
+                data["cycles_unlocked"] = max(0, int(data.get("cycles_unlocked", 0))) + 1
+            if liberar_agora and ganho > 0:
+                # marca até quantos segundos assistidos o tempo dos pais vale sem exigir livro
+                inicio = max(int(data.get("pais_liberado_ate_seg", 0)), assistido)
+                data["pais_liberado_ate_seg"] = inicio + ganho * 60
+            if liberar_agora:
+                data["encerrado_pelos_pais"] = 0
+            self._save_usage(data)
+            return novo_bonus
 
     def revoke_all_media_time(self) -> dict:
         """
         "Acabar o desenho" dos pais: encerra por hoje. Nem o tempo do dia, nem o "+15 min" de antes, nem
         o que a criança ganhou lendo (ou um livro já lido) reabrem o desenho. Só um novo "+15 min" dos pais.
         """
-        data = self._load_usage()
-        data["bonus_minutes"] = 0
-        cfg = self.brain.config
-        daily_limit_min = int(cfg.get("media_daily_minutes", 25))
-        # Nunca diminui o que já foi assistido
-        data["seconds_watched"] = max(int(data.get("seconds_watched", 0)), daily_limit_min * 60)
-        data["pais_liberado_ate_seg"] = 0
-        data["leitura_ate_seg"] = 0
-        data["livros_desde_liberacao"] = 0
-        data["encerrado_pelos_pais"] = 1
-        self._save_usage(data)
+        with self._lock:
+            data = self._load_usage()
+            data["bonus_minutes"] = 0
+            cfg = self.brain.config
+            daily_limit_min = int(cfg.get("media_daily_minutes", 25))
+            # Nunca diminui o que já foi assistido (mas preserva segundos_assistidos_reais intacto)
+            data["seconds_watched"] = max(int(data.get("seconds_watched", 0)), daily_limit_min * 60)
+            data["pais_liberado_ate_seg"] = 0
+            data["leitura_ate_seg"] = 0
+            data["livros_desde_liberacao"] = 0
+            data["encerrado_pelos_pais"] = 1
+            self._save_usage(data)
 
-        # Encerra processo do navegador de mídia se estiver aberto
-        if self.browser_proc:
-            try:
-                self.browser_proc.terminate()
-            except Exception:
-                falha_ignorada()
-            self.browser_proc = None
-        self.session_active = False
+            # Encerra processo do navegador de mídia se estiver aberto
+            if self.browser_proc:
+                try:
+                    self.browser_proc.terminate()
+                except Exception:
+                    falha_ignorada()
+                self.browser_proc = None
+            self.session_active = False
 
-        return {
-            "ok": True,
-            "allowed": False,
-            "remaining_seconds": 0,
-            "message": "Cinema travado com sucesso! Todo o tempo liberado foi removido pelos pais."
-        }
+            return {
+                "ok": True,
+                "allowed": False,
+                "remaining_seconds": 0,
+                "message": "Cinema travado com sucesso! Todo o tempo liberado foi removido pelos pais."
+            }
 
     def check_permission(self) -> dict:
         """
@@ -676,12 +690,15 @@ class MediaTimeManager:
         self._no_ar_ate = time.monotonic() + 20 if no_ar else 0.0
 
     def add_watched_seconds(self, seconds: int) -> int:
-        usage = self._load_usage()
-        usage["seconds_watched"] = int(usage.get("seconds_watched", 0)) + seconds
-        self._save_usage(usage)
-        cfg = self.brain.config
-        total_allowed = (int(cfg.get("media_daily_minutes", 25)) + int(usage.get("bonus_minutes", 0))) * 60
-        return max(0, total_allowed - usage["seconds_watched"])
+        with self._lock:
+            usage = self._load_usage()
+            usage["seconds_watched"] = int(usage.get("seconds_watched", 0)) + seconds
+            if seconds > 0:
+                usage["real_seconds_watched"] = int(usage.get("real_seconds_watched", 0)) + seconds
+            self._save_usage(usage)
+            cfg = self.brain.config
+            total_allowed = (int(cfg.get("media_daily_minutes", 25)) + int(usage.get("bonus_minutes", 0))) * 60
+            return max(0, total_allowed - usage["seconds_watched"])
 
     def launch_streaming(self, url: str):
         """Abre Netflix Kids ou YouTube Kids em janela controlada e leve para RAM."""

@@ -26,6 +26,7 @@ public class BootReceiver extends BroadcastReceiver {
         // sem ninguém precisar abrir a tela.
         LumiServidorService.iniciar(context.getApplicationContext());
         if (atualizou) {
+            AppLockMonitorService.garantirEstado(context.getApplicationContext());
             return;
         }
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);

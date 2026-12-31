@@ -221,6 +221,7 @@ def registrar_rotas(rs):
         return rs.json_response({
             "ok": True,
             "missoes": rs.listar_missoes_rotina(),
+            "missoes_aguardando_anteriores": rs.listar_missoes_aguardando_anteriores(),
             "missao_bloqueante": rs.obter_missao_bloqueante_hoje(),
         })
 
@@ -274,7 +275,8 @@ def registrar_rotas(rs):
         missao_id = data.get("missao_id") or data.get("id")
         if not missao_id:
             return rs.json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
-        res = rs.cumprir_missao_rotina(int(missao_id))
+        data_dia_pedida = (str(data.get("data_dia") or "").strip()) or None
+        res = rs.cumprir_missao_rotina(int(missao_id), data_dia=data_dia_pedida) if data_dia_pedida else rs.cumprir_missao_rotina(int(missao_id))
         if res.get("ok"):
             comeco = "Tela liberada!" if res.get("liberou_tela") else "Parabéns!"
             msg = f"{comeco} Você ganhou {moedas_txt(res.get('recompensa'))}!"
@@ -285,6 +287,7 @@ def registrar_rotas(rs):
                 tipo="missao_aprovada",
             )
         res["missoes"] = rs.listar_missoes_rotina()
+        res["missoes_aguardando_anteriores"] = rs.listar_missoes_aguardando_anteriores()
         res["missao_bloqueante"] = rs.obter_missao_bloqueante_hoje()
         return rs.json_response(res)
 
@@ -298,10 +301,12 @@ def registrar_rotas(rs):
         missao_id = data.get("missao_id") or data.get("id")
         if not missao_id:
             return rs.json_response({"ok": False, "erro": "ID da missão obrigatório."}, status_code=400)
-        res = rs.reabrir_missao_rotina(int(missao_id))
+        data_dia_pedida = (str(data.get("data_dia") or "").strip()) or None
+        res = rs.reabrir_missao_rotina(int(missao_id), data_dia=data_dia_pedida) if data_dia_pedida else rs.reabrir_missao_rotina(int(missao_id))
         return rs.json_response({
             "ok": bool(res.get("ok")) if isinstance(res, dict) else bool(res),
             "missoes": rs.listar_missoes_rotina(),
+            "missoes_aguardando_anteriores": rs.listar_missoes_aguardando_anteriores(),
             "missao_bloqueante": rs.obter_missao_bloqueante_hoje(),
         })
 
@@ -405,6 +410,7 @@ def registrar_rotas(rs):
         return rs.json_response({
             "ok": True,
             "missoes": rs.listar_missoes_rotina(),
+            "missoes_aguardando_anteriores": rs.listar_missoes_aguardando_anteriores(),
             "missao_bloqueante": rs.obter_missao_bloqueante_hoje(),
         })
 
@@ -576,7 +582,7 @@ def registrar_rotas(rs):
         desde = (datetime.now().date() - timedelta(days=max(1, dias) - 1)).isoformat()
         missoes = rs.db.consultar_um("SELECT COUNT(*) AS n FROM missoes_cumpridas WHERE data_dia >= ?;", (desde,)) or {}
         midia = rs.db.consultar_um(
-            "SELECT COALESCE(SUM(segundos_assistidos), 0) AS seg, COALESCE(SUM(livros_lidos), 0) AS livros "
+            "SELECT COALESCE(SUM(segundos_assistidos_reais), 0) AS seg, COALESCE(SUM(livros_lidos), 0) AS livros "
             "FROM uso_tempo_midia WHERE data_iso >= ?;", (desde,)) or {}
         moedas = rs.db.consultar_um(  # data_hora é guardada na hora de Londres; o dia é o da casa
             "SELECT COALESCE(SUM(quantidade), 0) AS n FROM transacoes_fichas "

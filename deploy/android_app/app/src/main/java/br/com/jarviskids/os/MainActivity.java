@@ -173,6 +173,7 @@ public class MainActivity extends Activity {
 
     private static boolean usaServidorDesteCelular(String url) {
         return url == null || url.trim().isEmpty()
+                || url.trim().startsWith("file:")
                 || url.contains("novaflix.app.br")
                 || url.contains("127.0.0.1");
     }
@@ -1262,7 +1263,9 @@ public class MainActivity extends Activity {
                 url = base + "/pais";
             }
         }
-        prefs.edit().putString(KEY_SERVER_URL, url).apply();
+        if (!url.trim().startsWith("file:")) {
+            prefs.edit().putString(KEY_SERVER_URL, url).apply();
+        }
         webView.loadUrl(url);
     }
 

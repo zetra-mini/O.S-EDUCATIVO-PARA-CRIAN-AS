@@ -77,6 +77,7 @@ from banco_dados import (
     limpar_historico_completo,
     listar_galeria_arte,
     listar_linha_tempo,
+    listar_missoes_aguardando_anteriores,
     listar_missoes_rotina,
     limpar_missoes_cumpridas,
     obter_logs,
@@ -1296,6 +1297,7 @@ def api_state(request: Request):
             "ultimo_recado_visto": REMOTE_STATE.get("ultimo_recado_visto"),
             "bateria": bat,
             "missoes": listar_missoes_rotina(),
+            "missoes_aguardando_anteriores": listar_missoes_aguardando_anteriores(),
             "missao_bloqueante": obter_missao_bloqueante_hoje(),
         }
     )
@@ -2996,11 +2998,25 @@ def api_admin_apagar_tudo(request: Request):
     import mensagens_pais
     import gestao_tempo_midia as _gtm
     from jarvis_brain import DEFAULT_CONFIG as _DEF_CFG, CONFIG_PATH as _CFG_PATH
+    try:
+        tunnel_mgr.parar_tunnel()
+    except Exception:
+        falha_ignorada()
     res = backup_dados.apagar_tudo(
         db.db_path,
         pastas_extras=[mensagens_pais.UPLOADS_DIR, familia.midia_dir],
-        arquivos_extras=[_gtm.USAGE_PATH, familia.config_path],
+        arquivos_extras=[
+            _gtm.USAGE_PATH,
+            familia.config_path,
+            config_nuvem.CONFIG_NUVEM_FILE,
+            config_nuvem.LOG_TUNEL,
+        ],
     )
+    try:
+        tunnel_mgr.state.clear()
+        tunnel_mgr.state.update(tunnel_mgr._carregar_config())
+    except Exception:
+        falha_ignorada()
     familia.limpar_estado()
     brain.config.clear()
     brain.config.update(dict(_DEF_CFG))
@@ -3015,8 +3031,20 @@ def api_admin_apagar_tudo(request: Request):
     except Exception:
         falha_ignorada()
     _LEITURAS_ABERTAS.clear()
+    _ULTIMO_AVISO_PEDIDO_DESENHO["ts"] = 0.0
+    media_mgr._no_ar_ate = 0.0
+    media_mgr.session_active = False
+    media_mgr.warned_two_min = False
+    try:
+        media_mgr.close_streaming()
+    except Exception:
+        falha_ignorada()
     REMOTE_STATE.update({
         "paused": False,
+        "pause_message": _DEF_CFG.get(
+            "pause_message",
+            "Hora de recarregar as energias! Vamos fazer uma pausa para comer comidinha gostosa!",
+        ),
         "night_mode": False,
         "sos_action": None,
         "alarme": None,
@@ -3024,7 +3052,14 @@ def api_admin_apagar_tudo(request: Request):
         "ultimo_alarme_concluido": None,
         "ultimo_recado_visto": None,
         "alerta_overlay": None,
+        "trava_reset_seq": 0,
+        "desenho_encerrado_seq": 0,
+        "cinema_apps_instalados": None,
     })
+    try:
+        db.executar_escrita("PRAGMA wal_checkpoint(TRUNCATE);")
+    except Exception:
+        falha_ignorada()
     logger.info("Pais apagaram todos os dados do Nobi (%d tabelas).", len(res.get("tabelas") or []))
     return json_response({"ok": True, "mensagem": "Todos os dados foram apagados. O Nobi vai recomeçar do zero."})
 
@@ -3139,16 +3174,29 @@ def api_media_bonus(request: Request):
     except (TypeError, ValueError):
         return json_response({"ok": False, "erro": "Minutos inválidos."}, status_code=400)
     # Os pais liberaram: vale na hora, mesmo sem livro lido e fora do horário (até 3 h de extra no dia)
-    novo_bonus = media_mgr.grant_bonus_minutes(mins, liberar_agora=True, teto=180)
+    with media_mgr._lock:
+        bonus_antes = max(0, int(media_mgr._load_usage().get("bonus_minutes", 0)))
+        novo_bonus = media_mgr.grant_bonus_minutes(mins, liberar_agora=True, teto=180)
+        ganho = max(0, int(novo_bonus) - bonus_antes)
+    if ganho <= 0:
+        return json_response({
+            "ok": True,
+            "added": 0,
+            "total_bonus": novo_bonus,
+            "limite_atingido": True,
+            "mensagem": "Já deu o máximo de tempo extra de hoje.",
+            "livros_necessarios": media_mgr.get_required_books_now(),
+            "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),
+        })
     _disparar_alerta_overlay(
         "🎬 Tempo de Tela Liberado!",
-        f"Papai/Mamãe liberou +{mins} minutos de desenhos! Toque em Assistir para abrir o YouTube Kids ou a Netflix.",
+        f"Papai/Mamãe liberou +{ganho} minutos de desenhos! Toque em Assistir para abrir o YouTube Kids ou a Netflix.",
         cor="#00e5ff",
         tipo="tempo_liberado",
     )
     return json_response({
         "ok": True,
-        "added": mins,
+        "added": ganho,
         "total_bonus": novo_bonus,
         "livros_necessarios": media_mgr.get_required_books_now(),
         "ciclos_liberados": media_mgr.get_cycles_unlocked_today(),

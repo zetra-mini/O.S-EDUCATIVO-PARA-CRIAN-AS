@@ -5,9 +5,12 @@ Gerencia moedas, estrelas, histórico paginado (com gerador yield) e resgate de 
 
 import re
 import secrets
+import threading
 from typing import Any, Dict, Generator, List, Optional
 from banco_dados import db
 from registro_falhas import falha_ignorada
+
+_FICHAS_LOCK = threading.RLock()
 
 
 class TokenEconomyManager:
@@ -17,6 +20,7 @@ class TokenEconomyManager:
         # Ganchos do tempo de tela (definidos pelo servidor): {'pode': f(alvo, min) -> (bool, msg), 'aplicar': f(alvo, min)}
         self.tempo_tela = None
         self.db = database
+        self._lock = _FICHAS_LOCK
 
     def obter_status_pote(self) -> Dict[str, Any]:
         """Retorna saldo de fichas, total acumulado e estrelas."""
@@ -64,29 +68,30 @@ class TokenEconomyManager:
             "JOGO": 8,
             "RECADO": 5,
         }
-        if cat in limites and not self.pode_creditar_categoria(cat, limites[cat]):
+        with self._lock:
+            if cat in limites and not self.pode_creditar_categoria(cat, limites[cat]):
+                return self.obter_status_pote()
+
+            # Atualiza saldo e total acumulado
+            self.db.executar_escrita(
+                """
+                UPDATE pote_fichas
+                SET saldo = saldo + ?, total_acumulado = total_acumulado + ?, atualizado_em = CURRENT_TIMESTAMP
+                WHERE id = 1;
+                """,
+                (quantidade, quantidade),
+            )
+
+            # Registra transação no histórico
+            self.db.executar_escrita(
+                """
+                INSERT INTO transacoes_fichas (quantidade, tipo, categoria, descricao)
+                VALUES (?, 'GANHO', ?, ?);
+                """,
+                (quantidade, cat, motivo),
+            )
+
             return self.obter_status_pote()
-
-        # Atualiza saldo e total acumulado
-        self.db.executar_escrita(
-            """
-            UPDATE pote_fichas
-            SET saldo = saldo + ?, total_acumulado = total_acumulado + ?, atualizado_em = CURRENT_TIMESTAMP
-            WHERE id = 1;
-            """,
-            (quantidade, quantidade),
-        )
-
-        # Registra transação no histórico
-        self.db.executar_escrita(
-            """
-            INSERT INTO transacoes_fichas (quantidade, tipo, categoria, descricao)
-            VALUES (?, 'GANHO', ?, ?);
-            """,
-            (quantidade, cat, motivo),
-        )
-
-        return self.obter_status_pote()
 
     def creditar_estrela(self, quantidade: int = 1) -> int:
         """Adiciona estrelas por conquistas cognitivas/leitura."""
@@ -98,28 +103,36 @@ class TokenEconomyManager:
         return status["estrelas"]
 
     def debitar_fichas(self, quantidade: int, motivo: str) -> bool:
-        """Debita fichas caso o saldo seja suficiente."""
-        status = self.obter_status_pote()
-        if status["saldo"] < quantidade:
+        """Debita fichas caso o saldo seja suficiente, protegido contra corrida."""
+        if quantidade <= 0:
             return False
+        with self._lock:
+            status = self.obter_status_pote()
+            antes = int(status.get("saldo", 0))
+            if antes < quantidade:
+                return False
 
-        self.db.executar_escrita(
-            """
-            UPDATE pote_fichas
-            SET saldo = saldo - ?, atualizado_em = CURRENT_TIMESTAMP
-            WHERE id = 1;
-            """,
-            (quantidade,),
-        )
+            self.db.executar_escrita(
+                """
+                UPDATE pote_fichas
+                SET saldo = saldo - ?, atualizado_em = CURRENT_TIMESTAMP
+                WHERE id = 1 AND saldo >= ?;
+                """,
+                (quantidade, quantidade),
+            )
 
-        self.db.executar_escrita(
-            """
-            INSERT INTO transacoes_fichas (quantidade, tipo, categoria, descricao)
-            VALUES (?, 'RESGATE', 'LOJA', ?);
-            """,
-            (quantidade, motivo),
-        )
-        return True
+            depois = int(self.obter_status_pote().get("saldo", 0))
+            if depois > antes - quantidade:
+                return False
+
+            self.db.executar_escrita(
+                """
+                INSERT INTO transacoes_fichas (quantidade, tipo, categoria, descricao)
+                VALUES (?, 'RESGATE', 'LOJA', ?);
+                """,
+                (quantidade, motivo),
+            )
+            return True
 
     def listar_recompensas_loja(self) -> List[Dict[str, Any]]:
         """Retorna todos os itens disponíveis na Loja do Tesouro Real."""
@@ -222,49 +235,50 @@ class TokenEconomyManager:
 
     def resgatar_recompensa(self, item_id: str) -> Dict[str, Any]:
         """Resgata uma recompensa real ou virtual gastando fichas do pote."""
-        item = self.db.consultar_um(
-            "SELECT id, titulo, custo_fichas, tipo, icone, uma_vez, surpresa, imagem, tempo_minutos, tempo_alvo FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
-            (item_id,),
-        )
-        if not item:
-            return {"sucesso": False, "mensagem": "Item de recompensa não encontrado."}
+        with self._lock:
+            item = self.db.consultar_um(
+                "SELECT id, titulo, custo_fichas, tipo, icone, uma_vez, surpresa, imagem, tempo_minutos, tempo_alvo FROM recompensas_loja WHERE id = ? AND disponivel = 1;",
+                (item_id,),
+            )
+            if not item:
+                return {"sucesso": False, "mensagem": "Item de recompensa não encontrado."}
 
-        # Tempo de tela: confere ANTES de cobrar se ainda cabe tempo extra hoje
-        tempo_min = int(item.get("tempo_minutos") or 0)
-        if tempo_min:
-            if not self.tempo_tela:
-                return {"sucesso": False, "mensagem": "O tempo de tela não está disponível agora."}
-            pode, motivo = self.tempo_tela["pode"](item["tempo_alvo"], tempo_min)
-            if not pode:
-                return {"sucesso": False, "mensagem": motivo, "motivo": "tempo_limite"}
+            # Tempo de tela: confere ANTES de cobrar se ainda cabe tempo extra hoje
+            tempo_min = int(item.get("tempo_minutos") or 0)
+            if tempo_min:
+                if not self.tempo_tela:
+                    return {"sucesso": False, "mensagem": "O tempo de tela não está disponível agora."}
+                pode, motivo = self.tempo_tela["pode"](item["tempo_alvo"], tempo_min)
+                if not pode:
+                    return {"sucesso": False, "mensagem": motivo, "motivo": "tempo_limite"}
 
-        custo = int(item["custo_fichas"])
-        if not self.debitar_fichas(custo, f"Resgate: {item['titulo']}"):
-            return {
-                "sucesso": False,
-                "mensagem": f"Fichas insuficientes! Você precisa de {custo} moedas no Pote do Tesouro.",
-            }
+            custo = int(item["custo_fichas"])
+            if not self.debitar_fichas(custo, f"Resgate: {item['titulo']}"):
+                return {
+                    "sucesso": False,
+                    "mensagem": f"Fichas insuficientes! Você precisa de {custo} moedas no Pote do Tesouro.",
+                }
 
-        # "Só uma vez": depois de comprado, o produto sai da loja
-        self.db.executar_escrita(
-            "UPDATE recompensas_loja SET vezes_resgatado = vezes_resgatado + 1, "
-            "disponivel = CASE WHEN uma_vez = 1 THEN 0 ELSE disponivel END WHERE id = ?;",
-            (item_id,),
-        )
+            # "Só uma vez": depois de comprado, o produto sai da loja
+            self.db.executar_escrita(
+                "UPDATE recompensas_loja SET vezes_resgatado = vezes_resgatado + 1, "
+                "disponivel = CASE WHEN uma_vez = 1 THEN 0 ELSE disponivel END WHERE id = ?;",
+                (item_id,),
+            )
 
-        # Tempo de tela entra na hora (não precisa os pais entregarem)
-        if tempo_min:
-            self.tempo_tela["aplicar"](item["tempo_alvo"], tempo_min)
-        # Registra resgate na tabela para acompanhamento dos pais
-        self.db.executar_escrita(
-            """
-            INSERT INTO resgates_familia (item_id, titulo, icone, custo_fichas, status, solicitado_em, entregue_em)
-            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END);
-            """,
-            (item["id"], item["titulo"], item["icone"], custo, "ENTREGUE" if tempo_min else "PENDENTE", 1 if tempo_min else 0),
-        )
+            # Tempo de tela entra na hora (não precisa os pais entregarem)
+            if tempo_min:
+                self.tempo_tela["aplicar"](item["tempo_alvo"], tempo_min)
+            # Registra resgate na tabela para acompanhamento dos pais
+            self.db.executar_escrita(
+                """
+                INSERT INTO resgates_familia (item_id, titulo, icone, custo_fichas, status, solicitado_em, entregue_em)
+                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END);
+                """,
+                (item["id"], item["titulo"], item["icone"], custo, "ENTREGUE" if tempo_min else "PENDENTE", 1 if tempo_min else 0),
+            )
 
-        novo_status = self.obter_status_pote()
+            novo_status = self.obter_status_pote()
         return {
             "sucesso": True,
             "mensagem": f"Parabéns, Estrela! Você resgatou '{item['titulo']}'!",

@@ -97,7 +97,7 @@ jobs:
           mkdir -p "${DEB_DIR}/usr/share/applications"
 
           # Copia arquivos do sistema
-          cp -r ./* "${DEB_DIR}/opt/jarvis-kids-os/" 2>/dev/null || true
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C "${DEB_DIR}/opt/jarvis-kids-os/"
           rm -rf "${DEB_DIR}/opt/jarvis-kids-os/${DEB_DIR}"
 
           # Assegura permissões do utilitário pkg
@@ -159,7 +159,7 @@ jobs:
           VERSION="${VERSION:-3.9.6}"
           TAR_DIR="nobi-kids-os-${VERSION}-linux-desktop"
           mkdir -p "${TAR_DIR}"
-          cp -r ./* "${TAR_DIR}/" 2>/dev/null || true
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C "${TAR_DIR}/"
           rm -rf "${TAR_DIR}/${TAR_DIR}"
           rm -f "${TAR_DIR}"/*.deb "${TAR_DIR}"/*.tar.gz "${TAR_DIR}"/*.zip "${TAR_DIR}"/*.apk "${TAR_DIR}"/*.app.zip
           tar -czf "nobi-kids-os-${VERSION}-linux-desktop.tar.gz" "${TAR_DIR}"
@@ -170,7 +170,7 @@ jobs:
           VERSION="${VERSION:-3.9.6}"
           ZIP_DIR="nobi-kids-os-${VERSION}-windows-desktop"
           mkdir -p "${ZIP_DIR}"
-          cp -r ./* "${ZIP_DIR}/" 2>/dev/null || true
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C "${ZIP_DIR}/"
           rm -rf "${ZIP_DIR}/${ZIP_DIR}"
           rm -f "${ZIP_DIR}"/*.deb "${ZIP_DIR}"/*.tar.gz "${ZIP_DIR}"/*.zip "${ZIP_DIR}"/*.apk "${ZIP_DIR}"/*.app.zip
           zip -r "nobi-kids-os-${VERSION}-windows-desktop.zip" "${ZIP_DIR}"
@@ -270,7 +270,7 @@ jobs:
           
           # Copia código-fonte para dentro do Resources
           mkdir -p "${APP_DIR}/Contents/Resources/app"
-          cp -r ./* "${APP_DIR}/Contents/Resources/app/" 2>/dev/null || true
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C "${APP_DIR}/Contents/Resources/app/"
           rm -rf "${APP_DIR}/Contents/Resources/app/${APP_DIR}"
           rm -f "${APP_DIR}/Contents/Resources/app"/*.deb "${APP_DIR}/Contents/Resources/app"/*.tar.gz "${APP_DIR}/Contents/Resources/app"/*.zip "${APP_DIR}/Contents/Resources/app"/*.apk "${APP_DIR}/Contents/Resources/app"/*.aab "${APP_DIR}/Contents/Resources/app"/*.app.zip
           

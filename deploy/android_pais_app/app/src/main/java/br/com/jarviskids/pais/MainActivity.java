@@ -709,6 +709,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void onLoginSucesso(String pin) {
             if (pin == null || pin.trim().isEmpty()) return;
+            try { CookieManager.getInstance().flush(); } catch (Exception ignored) {}
             SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
             prefs.edit()
                     .putString(ParentMonitorService.KEY_MONITOR_PIN, pin.trim())

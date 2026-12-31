@@ -245,6 +245,8 @@ def test_historia_pela_metade_volta_na_pagina_certa(servidor, navegador):
 def test_selo_pula_quando_o_numero_muda_e_o_icone_troca_sem_deixar_resto(crianca):
     pg = crianca
     pg.wait_for_function("performance.now() > 7000", timeout=9000)
+    pg.evaluate("window.__sincronizar = sincronizarEstadoTempoRealHud; sincronizarEstadoTempoRealHud = () => {}")
+    pg.wait_for_timeout(500)
     assert pg.evaluate(SE_MEXENDO, "#top-coins-badge") == 0
     pg.evaluate("document.getElementById('pote-fichas-val').textContent = '99'")
     pg.wait_for_timeout(60)
@@ -260,6 +262,7 @@ def test_selo_pula_quando_o_numero_muda_e_o_icone_troca_sem_deixar_resto(crianca
     pg.evaluate("for (const e of ['🧠', '🔊', '🛑', '🎙️']) document.getElementById('hero-talk-icon').textContent = e")
     pg.wait_for_timeout(500)
     assert pg.evaluate(filhos) == antes and pg.evaluate("document.getElementById('hero-talk-icon').textContent") == "🎙️"
+    pg.evaluate("sincronizarEstadoTempoRealHud = window.__sincronizar")
 
 
 def test_acertou_so_a_resposta_certa_fica_acesa(crianca):

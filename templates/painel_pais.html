@@ -1789,7 +1789,7 @@
     <div data-ajuda="wifi_casa" class="card">
       <div class="card-title">🏠 Em casa (mesmo Wi-Fi)</div>
       <div class="pp-dica">Com o seu celular no <b>mesmo Wi-Fi</b> de casa, abra este endereço no navegador. Não gasta internet.</div>
-      <div class="pp-codigo"><span>Endereço de casa</span><b id="wifi-local-link">http://localhost:8000/admin</b></div>
+      <div class="pp-codigo"><span>Endereço de casa</span><b id="wifi-local-link">—</b></div>
       <div class="pp-botoes"><button type="button" class="btn btn-primary" onclick="copiarLinkLocal()">📋 Copiar endereço</button></div>
     </div>
 
@@ -2106,8 +2106,9 @@
     }
     // No aparelho da criança volta para o Nobi; no celular dos pais só tranca de novo com o PIN
     let _painelSeparado = false;
+    let _aparelhoCasaAutenticado = false;
     function sairDoPainel() {
-      if (_painelSeparado) retravarPainel(); else voltarAoJarvis();
+      if (_painelSeparado) retravarPainel(true); else voltarAoJarvis();
     }
 
     // ---- Links para fora (WhatsApp, chave da IA, loja) ----
@@ -2442,6 +2443,22 @@
         if (!info || !info.ok) return;
         _syncMetaRede = info;
         aplicarAdaptacaoDispositivo(info);
+        if (info.acesso_via_rede && !info.de_fora && info.autenticado) {
+          _aparelhoCasaAutenticado = true;
+          try { sessionStorage.setItem('jarvis_parental_unlocked', 'true'); } catch (e) {}
+          const modal = document.getElementById('parental-gate-modal');
+          const estavaAberto = modal && modal.style.display !== 'none';
+          if (modal) modal.style.display = 'none';
+          if (estavaAberto) {
+            iniciarMonitorAlertasUniversalPais();
+            setTimeout(ativarLicencaPendenteAuto, 900);
+            recarregarEstatisticasFala();
+            carregarInfoSyncPais();
+            carregarStatus2FAAdmin();
+            conferirVersaoNova();
+          }
+          return;
+        }
         const ehRede = Boolean(info.acesso_via_rede);
         mostrarEl('gate-aes-badge', ehRede && !!info.sync_salt);
         if (ehRede && info.tem_senha_rede_exclusiva) {
@@ -2510,8 +2527,10 @@
       return !!(window.parent && window.parent !== window);
     }
 
-    function retravarPainel() {
+    function retravarPainel(forcar = false) {
       if (painelDentroDeOutraTela()) return;
+      if (!forcar && _aparelhoCasaAutenticado) return;
+      _aparelhoCasaAutenticado = false;
       if (sessionStorage.getItem('jarvis_parental_unlocked') !== 'true') return;
       sessionStorage.removeItem('jarvis_parental_unlocked');
       const input = document.getElementById('gate-pin-input');
@@ -2614,52 +2633,71 @@
     }
 
     async function iniciarConfig2FA() {
+      const st = document.getElementById('adm-2fa-status');
       try {
         const r = await fetch('/api/admin/seguranca/2fa?gerar=1');
-        const d = await r.json();
-        if (!d || !d.ok || !d.segredo_temporario) return;
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d || !d.ok || !d.segredo_temporario) {
+          if (st) st.textContent = (d && d.erro) || 'Sem conexão com o Nobi.';
+          return;
+        }
         _segredo2faTemp = d.segredo_temporario;
         document.getElementById('adm-2fa-segredo').textContent = _segredo2faTemp;
         document.getElementById('adm-2fa-qr').innerHTML = d.qr_svg || '';
         document.getElementById('adm-2fa-setup').style.display = 'block';
-      } catch (e) {}
+        if (st) st.textContent = '';
+      } catch (e) {
+        if (st) st.textContent = 'Sem conexão com o Nobi.';
+      }
     }
 
     async function confirmarAtivar2FA() {
       const cod = (document.getElementById('adm-2fa-codigo')?.value || '').trim();
       const st = document.getElementById('adm-2fa-status');
-      const r = await fetch('/api/admin/seguranca/2fa/ativar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ segredo: _segredo2faTemp, codigo: cod })
-      });
-      const d = await r.json();
-      if (st) st.textContent = d.mensagem || d.erro || '';
-      if (d.ok) {
-        document.getElementById('adm-2fa-setup').style.display = 'none';
-        carregarStatus2FAAdmin();
+      try {
+        const r = await fetch('/api/admin/seguranca/2fa/ativar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ segredo: _segredo2faTemp, codigo: cod })
+        });
+        const d = await r.json().catch(() => null);
+        if (st) st.textContent = (d && (d.mensagem || d.erro)) || 'Sem conexão com o Nobi.';
+        if (r.ok && d && d.ok) {
+          document.getElementById('adm-2fa-setup').style.display = 'none';
+          carregarStatus2FAAdmin();
+        }
+      } catch (e) {
+        if (st) st.textContent = 'Sem conexão com o Nobi.';
       }
     }
 
     async function desativar2FA() {
       const st = document.getElementById('adm-2fa-status');
-      const r = await fetch('/api/admin/seguranca/2fa/desativar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const d = await r.json();
-      if (st) st.textContent = d.mensagem || d.erro || '';
-      carregarStatus2FAAdmin();
+      try {
+        const r = await fetch('/api/admin/seguranca/2fa/desativar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await r.json().catch(() => null);
+        if (st) st.textContent = (d && (d.mensagem || d.erro)) || 'Sem conexão com o Nobi.';
+        if (r.ok && d && d.ok) carregarStatus2FAAdmin();
+      } catch (e) {
+        if (st) st.textContent = 'Sem conexão com o Nobi.';
+      }
     }
 
     async function salvarTurnstileAdmin() {
       const site_key = (document.getElementById('adm-ts-site')?.value || '').trim();
       const secret_key = (document.getElementById('adm-ts-secret')?.value || '').trim();
       const st = document.getElementById('adm-2fa-status');
-      const r = await fetch('/api/admin/seguranca/turnstile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ site_key, secret_key })
-      });
-      const d = await r.json();
-      if (st) st.textContent = d.mensagem || d.erro || '';
+      try {
+        const r = await fetch('/api/admin/seguranca/turnstile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site_key, secret_key })
+        });
+        const d = await r.json().catch(() => null);
+        if (st) st.textContent = (d && (d.mensagem || d.erro)) || 'Sem conexão com o Nobi.';
+      } catch (e) {
+        if (st) st.textContent = 'Sem conexão com o Nobi.';
+      }
     }
 
     function checkParentalGate() {
@@ -2741,6 +2779,7 @@
         }
         if (data && data.ok) {
           _senhaSyncSessao = val;
+          if (meta && meta.acesso_via_rede && !meta.de_fora) _aparelhoCasaAutenticado = true;
           try { sessionStorage.setItem('jarvis_sync_pass', val); } catch (e) {}
           sincronizarQuotaSessaoPainel('gate_attest_ok', 2);
           sessionStorage.setItem('jarvis_parental_unlocked', 'true');
@@ -3001,6 +3040,7 @@
       if (!forcar && document.hidden) return;
       try {
         const res = await fetch('/api/state');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         adminConfig = data.config || {};
         _ultimoRemotePaused = Boolean(data.remote_paused);
@@ -3031,7 +3071,7 @@
         pintarAcao('btn-night-toggle', data.night_mode, data.night_mode ? '☀️' : '🌙', data.night_mode ? 'Sair do modo sono' : 'Modo sono');
         mostrarConfirmacoes(data);
         renderHabitosHoje(data);
-        desenharMissoesAdmin(data.missoes);
+        desenharMissoesAdmin(data.missoes, data.missoes_aguardando_anteriores || []);
 
         // Preenche campos apenas se o usuário não estiver editando (evita reverter select/checkbox no celular!)
         const podeAtualizar = (el) => el && document.activeElement !== el && el.dataset.modificado !== 'true';
@@ -3129,7 +3169,14 @@
         resumirPerfil();
         if (!currentAdminProvider) selecionarProvedorAdmin(provedorEmUso());
         atualizarPillMotorAtivo(provedorEmUso());
-      } catch (e) {}
+      } catch (e) {
+        ['val-cinema', 'val-fichas', 'val-books', 'val-diccao', 'val-bateria'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+        const lblC = document.getElementById('lbl-cinema');
+        if (lblC) lblC.textContent = 'Sem conexão com o Nobi';
+      }
     }
 
     // ===== Início: o resumo do dia (só números de verdade, vindos de /api/state) =====
@@ -3257,7 +3304,8 @@
           </div>
         </div>`).join('');
       const feitas = (data.missoes || []).filter(m => m.cumprida).length;
-      const esperando = (data.missoes || []).filter(m => m.aguardando_aprovacao && !m.cumprida).length;
+      const esperando = (data.missoes || []).filter(m => m.aguardando_aprovacao && !m.cumprida).length
+        + (data.missoes_aguardando_anteriores || []).length;
       if (window.PainelApp) {
         window.PainelApp.resumo('habitos', `${plural(lidos, 'livro', 'livros')} · ${feitas} de ${plural((data.missoes || []).length, 'missão', 'missões')} · ${plural(falaDeHoje.hoje, 'palavra', 'palavras')}`);
         window.PainelApp.conta('missoes', esperando);
@@ -4386,12 +4434,16 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ confirmar: 'APAGAR' })
         });
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'erro'), { servidor: true });
         if (st) { st.style.color = '#4ade80'; st.textContent = d.mensagem; }
         setTimeout(() => location.reload(), 1800);
       } catch (e) {
-        if (st) { st.style.color = '#f87171'; st.textContent = 'Não foi possível apagar: ' + (e.message || e); }
+        if (st) {
+          st.style.color = '#f87171';
+          st.textContent = e && e.servidor ? ('Não foi possível apagar: ' + (e.message || e)) : 'Sem conexão com o Nobi.';
+        }
       }
     }
 
@@ -4399,17 +4451,18 @@
       _statusBackup('Preparando o arquivo…');
       try {
         const r = await fetch('/api/admin/backup/exportar');
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'erro');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'erro'), { servidor: true });
         const texto = JSON.stringify(d.backup);
         const ponte = [window.AndroidOS, window.JarvisPaisBridge].find(p => p && typeof p.salvarArquivoDownloads === 'function');
         if (!ponte && window.JarvisPaisBridge) {
           // Nobi Pais antigo não consegue gravar arquivos: não fingir que salvou
-          throw new Error('Atualize o app Nobi Pais ou exporte pelo navegador.');
+          throw Object.assign(new Error('Atualize o app Nobi Pais ou exporte pelo navegador.'), { servidor: true });
         }
         if (ponte) {
           const onde = ponte.salvarArquivoDownloads(d.nome_arquivo, texto);
-          if (String(onde).startsWith('erro')) throw new Error(onde);
+          if (String(onde).startsWith('erro')) throw Object.assign(new Error(onde), { servidor: true });
           _statusBackup('✅ Backup salvo em ' + onde, '#4ade80');
         } else {
           const blob = new Blob([texto], { type: 'application/json' });
@@ -4421,7 +4474,7 @@
           _statusBackup('✅ Backup baixado: ' + d.nome_arquivo, '#4ade80');
         }
       } catch (e) {
-        _statusBackup('Não foi possível exportar. ' + (e.message || ''), '#fca5a5');
+        _statusBackup(e && e.servidor ? ('Não foi possível exportar. ' + (e.message || '')) : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
 
@@ -4434,8 +4487,9 @@
       catch (e) { _statusBackup('Esse arquivo não é um backup do Nobi.', '#fca5a5'); return; }
       try {
         const r1 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup }) });
-        const d1 = await r1.json();
-        if (!r1.ok || !d1.ok) throw new Error(d1.erro || 'erro');
+        const d1 = await r1.json().catch(() => null);
+        if (!d1) throw new Error('Sem conexão');
+        if (!r1.ok || !d1.ok) throw Object.assign(new Error(d1.erro || 'erro'), { servidor: true });
         const rs = d1.resumo || {};
         const quando = rs.criado_em ? new Date(rs.criado_em).toLocaleString('pt-BR') : 'data desconhecida';
         const _t = s => (window.LumiIdioma ? LumiIdioma.t(s) : s);
@@ -4449,12 +4503,13 @@
         });
         if (!ok) { _statusBackup('Importação cancelada.'); return; }
         const r2 = await fetch('/api/admin/backup/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup, confirmar: true }) });
-        const d2 = await r2.json();
-        if (!r2.ok || !d2.ok) throw new Error(d2.erro || 'erro');
+        const d2 = await r2.json().catch(() => null);
+        if (!d2) throw new Error('Sem conexão');
+        if (!r2.ok || !d2.ok) throw Object.assign(new Error(d2.erro || 'erro'), { servidor: true });
         _statusBackup('✅ ' + d2.mensagem, '#4ade80');
         setTimeout(() => location.reload(), 1800);
       } catch (e) {
-        _statusBackup('Não foi possível importar. ' + (e.message || ''), '#fca5a5');
+        _statusBackup(e && e.servidor ? ('Não foi possível importar. ' + (e.message || '')) : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
 
@@ -4521,12 +4576,13 @@
       _setPlanoStatus('Ativando teste grátis de 7 dias...');
       try {
         const r = await fetch('/api/admin/plano/iniciar_trial', { method: 'POST' });
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'Não foi possível ativar o teste.');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'Não foi possível ativar o teste.'), { servidor: true });
         _setPlanoStatus('✅ ' + d.mensagem, '#4ade80');
         carregarPlanoProAdmin();
       } catch (e) {
-        _setPlanoStatus(e.message || 'Erro ao ativar trial.', '#fca5a5');
+        _setPlanoStatus(e && e.servidor ? (e.message || 'Erro ao ativar trial.') : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
     async function ativarLicencaProAdmin() {
@@ -4540,13 +4596,14 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ codigo })
         });
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'Código inválido.');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'Código inválido.'), { servidor: true });
         if (inp) inp.value = '';
         _setPlanoStatus('✅ ' + d.mensagem, '#4ade80');
         carregarPlanoProAdmin();
       } catch (e) {
-        _setPlanoStatus('❌ ' + (e.message || 'Erro ao validar licença.'), '#fca5a5');
+        _setPlanoStatus(e && e.servidor ? ('❌ ' + (e.message || 'Erro ao validar licença.')) : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
     async function salvarConfigWhatsappAdmin() {
@@ -4559,11 +4616,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ whatsapp_pais_numero: numero, whatsapp_bridge_webhook: webhook })
         });
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'Erro ao salvar.');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'Erro ao salvar.'), { servidor: true });
         _setWppStatus('✅ ' + d.mensagem, '#4ade80');
       } catch (e) {
-        _setWppStatus('❌ ' + (e.message || 'Erro ao salvar.'), '#fca5a5');
+        _setWppStatus(e && e.servidor ? ('❌ ' + (e.message || 'Erro ao salvar.')) : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
     async function gerarResumoWhatsappAdmin(periodo) {
@@ -4571,8 +4629,9 @@
       _setWppStatus('Preparando o resumo...');
       try {
         const r = await fetch('/api/admin/resumo_whatsapp?periodo=' + encodeURIComponent(_ultimoPeriodoWpp));
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'Disponível no Pais PRO.');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'Disponível no Pais PRO.'), { servidor: true });
         const pre = document.getElementById('adm-wpp-preview');
         const acoes = document.getElementById('adm-wpp-acoes');
         const link = document.getElementById('adm-wpp-link');
@@ -4581,7 +4640,7 @@
         if (acoes) acoes.style.display = 'flex';
         _setWppStatus('✅ Resumo pronto. Toque em Abrir no WhatsApp.', '#4ade80');
       } catch (e) {
-        _setWppStatus(e.message || 'Não deu para preparar o resumo.', '#facc15');
+        _setWppStatus(e && e.servidor ? (e.message || 'Não deu para preparar o resumo.') : 'Sem conexão com o Nobi.', e && e.servidor ? '#facc15' : '#fca5a5');
       }
     }
     async function enviarResumoWhatsappAdmin() {
@@ -4592,11 +4651,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ periodo: _ultimoPeriodoWpp })
         });
-        const d = await r.json();
-        if (!r.ok || !d.ok) throw new Error(d.erro || 'Falha no envio.');
+        const d = await r.json().catch(() => null);
+        if (!d) throw new Error('Sem conexão');
+        if (!r.ok || !d.ok) throw Object.assign(new Error(d.erro || 'Falha no envio.'), { servidor: true });
         _setWppStatus('✅ ' + (d.mensagem || 'Enviado!'), '#4ade80');
       } catch (e) {
-        _setWppStatus('❌ ' + (e.message || 'Não foi possível enviar.'), '#fca5a5');
+        _setWppStatus(e && e.servidor ? ('❌ ' + (e.message || 'Não foi possível enviar.')) : 'Sem conexão com o Nobi.', '#fca5a5');
       }
     }
 
@@ -4821,20 +4881,28 @@
     }
 
     async function resetarTravaConfigRemoto() {
+      let travouLocal = false;
       try {
         if (window.AndroidOS && typeof window.AndroidOS.liberarManutencaoPais === 'function') {
           window.AndroidOS.liberarManutencaoPais(0);
           atualizarCardTravaConfigAndroid();
+          travouLocal = true;
         }
         const res = await fetch('/api/admin/trava/reset', { method: 'POST' });
         const d = await res.json().catch(() => ({}));
         if (res.ok && d.ok) {
           showToast('🔒 O celular da criança voltou a pedir o PIN.');
+        } else if (travouLocal) {
+          showToast('🔒 O celular voltou a pedir o PIN.');
         } else {
           showToast('⚠️ ' + (d.erro || 'Não consegui travar agora.'));
         }
       } catch (e) {
-        showToast('⚠️ Sem conexão com o Nobi.');
+        if (travouLocal) {
+          showToast('🔒 O celular voltou a pedir o PIN.');
+        } else {
+          showToast('Sem conexão com o Nobi.');
+        }
       }
     }
 
@@ -5601,15 +5669,21 @@
           showToast('⚠️ ' + (d.erro || 'Não autorizado. Entre com o PIN novamente.'));
           return;
         }
+        const ganho = Number(d.added || 0);
+        if (ganho <= 0) {
+          showToast('⚠️ ' + (d.mensagem || 'Já deu o máximo de tempo extra de hoje.'));
+          await carregarEstadoGeral(true);
+          return;
+        }
         const faltaInfo = appsVideoFaltandoParaPais();
         if (faltaInfo.conhecido && faltaInfo.todosFaltando) {
-          showToast(`⚠️ +${mins} min liberados, mas falta instalar ${faltaInfo.faltando.join(' e ')} no celular da criança.`);
+          showToast(`⚠️ +${ganho} min liberados, mas falta instalar ${faltaInfo.faltando.join(' e ')} no celular da criança.`);
         } else {
-          showToast(`🎁 Mais ${mins} minutos de desenho liberados.`);
+          showToast(`🎁 Mais ${ganho} minutos de desenho liberados.`);
         }
         await carregarEstadoGeral(true);
       } catch (e) {
-        showToast('⚠️ Erro de conexão ao liberar tempo.');
+        showToast('Sem conexão com o Nobi.');
       }
     }
 
@@ -6007,7 +6081,17 @@
     async function carregarStatusNuvemAdmin() {
       try {
         const data = await (await fetch('/api/admin/nuvem/status')).json();
-        if (data.rede_local) document.getElementById('wifi-local-link').textContent = data.rede_local.url_admin_local || 'http://localhost:8000/admin';
+        const wEl = document.getElementById('wifi-local-link');
+        const urlLocal = (data.rede_local && data.rede_local.url_admin_local) || '';
+        if (wEl) {
+          if (urlLocal && /^https?:\/\//i.test(urlLocal) && !/\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(urlLocal)) {
+            wEl.textContent = urlLocal;
+            wEl.dataset.real = '1';
+          } else {
+            wEl.textContent = '—';
+            wEl.dataset.real = '';
+          }
+        }
         mostrarLinkGratis(data);
         renderDominioAdmin(data);
       } catch (e) {}
@@ -6054,7 +6138,16 @@
       } catch (e) { showToast('Sem conexão com o aparelho.'); }
     }
 
-    function copiarLinkLocal() { copiarTexto(document.getElementById('wifi-local-link').textContent, 'Endereço copiado.'); }
+    function copiarLinkLocal() {
+      const el = document.getElementById('wifi-local-link');
+      const txt = (el && el.textContent || '').trim();
+      const real = el && el.dataset && el.dataset.real === '1';
+      if (!real || !/^https?:\/\//i.test(txt) || /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(txt)) {
+        showToast('Sem conexão com o Nobi.');
+        return;
+      }
+      copiarTexto(txt, 'Endereço copiado.');
+    }
     function copiarLinkNuvem() {
       const link = document.getElementById('quick-tunnel-url').textContent.trim();
       if (link) copiarTexto(link, 'Link copiado.');

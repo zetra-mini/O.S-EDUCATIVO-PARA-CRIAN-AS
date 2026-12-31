@@ -1000,12 +1000,29 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirMissoesNovas(); });
   }
 
+  let ultimoToqueVoltarMs = 0;
+  function instalarTravaVoltar() {
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest && ev.target.closest('.kid-page-back, #btn-modal-back');
+      if (!btn) return;
+      const agora = Date.now();
+      if (agora - ultimoToqueVoltarMs < 500) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        ev.stopPropagation();
+        return false;
+      }
+      ultimoToqueVoltarMs = agora;
+    }, true);
+  }
+
   function iniciar() {
     definirCor(COR_PADRAO);
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = el('meta', { name: 'theme-color' }); document.head.appendChild(meta); }
     meta.setAttribute('content', '#0b1324');
 
+    instalarTravaVoltar();
     montarInicio();
     montarPaginas();
     montarBarra();

@@ -1083,12 +1083,22 @@
   const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ');
   // 🪙 não existe nos Android antigos (aparece um quadradinho com x): usa a moeda desenhada do topo
   const MOEDA = '<img class="kg-coin" src="/static/ui/star_coin.svg" alt="moedas" draggable="false" />';
-  const getJson = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
+  const getJson = url => fetch(url, { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
   const postJson = (url, corpo) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }).then(r => r.json());
+  let _lojaSaldoUltimo = null;
+  let _lojaPremiosUltimos = [];
+  let _lojaJarvisUltimos = [];
+  let _lojaPedidosUltimos = [];
+  let _missoesUltimas = null;
 
   K.registrar('loja', () => abrirTela('🎁 Loja', (root, ctx) => {
     root.classList.add('kg-loja');
-    let aba = 'premios', pagina = 0, saldo = 0, premios = [], jarvis = [], pedidos = [], paginas = 1, saldoVisto = null;
+    let aba = 'premios', pagina = 0, saldo = _lojaSaldoUltimo !== null ? _lojaSaldoUltimo : 0;
+    let premios = _lojaPremiosUltimos.slice(), jarvis = _lojaJarvisUltimos.slice(), pedidos = _lojaPedidosUltimos.slice();
+    let paginas = 1, saldoVisto = _lojaSaldoUltimo, erroRede = false;
     const POR_PAGINA = 6;
     const FX = window.NobiEfeitos || null;
     const temPagina = lado => pagina + lado >= 0 && pagina + lado < paginas;
@@ -1109,18 +1119,31 @@
     const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : (aba === 'jarvis' ? nomeCurto(it.nome) : nomeCurto(it.titulo));
 
     async function carregar() {
-      const [st, p, j, r] = await Promise.all([
-        getJson('/api/fichas/status').catch(() => ({})),
-        getJson('/api/fichas/loja').catch(() => []),
-        getJson('/api/pet/acessorios').catch(() => ({})),
-        getJson('/api/familia/resgates').catch(() => [])
+      const [st, p, j, r] = await Promise.allSettled([
+        getJson('/api/fichas/status'),
+        getJson('/api/fichas/loja'),
+        getJson('/api/pet/acessorios'),
+        getJson('/api/familia/resgates')
       ]);
-      saldo = Number(st.saldo || 0);
-      premios = Array.isArray(p) ? p.filter(x => (x.tipo || 'REAL') === 'REAL') : [];
-      const ordem = { comida: 0 };
-      jarvis = ((j && j.acessorios) || []).slice().sort((a, b) => (ordem[a.categoria] ?? 1) - (ordem[b.categoria] ?? 1) || a.custo_fichas - b.custo_fichas);
-      pedidos = Array.isArray(r) ? r : [];
-      chamar('atualizarPoteVisual');
+      if (st.status === 'fulfilled' && st.value && st.value.saldo !== undefined) {
+        saldo = Number(st.value.saldo || 0);
+        _lojaSaldoUltimo = saldo;
+      }
+      if (p.status === 'fulfilled' && Array.isArray(p.value)) {
+        premios = p.value.filter(x => (x.tipo || 'REAL') === 'REAL');
+        _lojaPremiosUltimos = premios.slice();
+      }
+      if (j.status === 'fulfilled' && j.value && Array.isArray(j.value.acessorios)) {
+        const ordem = { comida: 0 };
+        jarvis = j.value.acessorios.slice().sort((a, b) => (ordem[a.categoria] ?? 1) - (ordem[b.categoria] ?? 1) || a.custo_fichas - b.custo_fichas);
+        _lojaJarvisUltimos = jarvis.slice();
+      }
+      if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+        pedidos = r.value.slice();
+        _lojaPedidosUltimos = pedidos.slice();
+      }
+      erroRede = [st, p, j].some(res => res.status !== 'fulfilled');
+      if (!erroRede) chamar('atualizarPoteVisual');
     }
 
     function topo() {
@@ -1155,7 +1178,13 @@
       pagina = Math.max(0, Math.min(total - 1, pagina));
       const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
       const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
-      root.innerHTML = topo() + (vestidos ? `
+      const avisoAcordando = erroRede ? `
+        <div class="kg-vazio kg-acordando">
+          <span>⏳</span>
+          <b>Espera um pouquinho, estou acordando!</b>
+          <button type="button" class="kg-big kg-tentar-novo"><span>🔄</span><span>Tentar de novo</span></button>
+        </div>` : '';
+      root.innerHTML = topo() + avisoAcordando + (vestidos ? `
         <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} de Nobi</span></button>` : '') + (itens.length ? `
         <div class="kg-vitrine">
           ${pag.map((it, k) => {
@@ -1176,9 +1205,20 @@
           <button type="button" class="kg-pager-btn" data-d="-1" aria-label="Voltar" ${pagina === 0 ? 'disabled' : ''}>⬅️</button>
           <div class="kg-pager-dots">${Array.from({ length: total }, (_, k) => `<span class="${k === pagina ? 'on' : ''}"></span>`).join('')}</div>
           <button type="button" class="kg-pager-btn" data-d="1" aria-label="Mais" ${pagina === total - 1 ? 'disabled' : ''}>➡️</button>
-        </div>` : ''}` : `
-        <div class="kg-vazio"><span>🎁</span><b>${aba === 'premios' ? 'Peça para o papai ou a mamãe colocar prêmios na loja!' : 'Nada aqui ainda.'}</b></div>`);
+        </div>` : ''}` : (erroRede ? '' : `
+        <div class="kg-vazio"><span>🎁</span><b>${aba === 'premios' ? 'Peça para o papai ou a mamãe colocar prêmios na loja!' : 'Nada aqui ainda.'}</b></div>`));
       ligarTopo();
+      const btnTentar = root.querySelector('.kg-tentar-novo');
+      if (btnTentar) btnTentar.addEventListener('click', () => {
+        btnTentar.disabled = true;
+        tom(660, 60);
+        carregar().then(() => {
+          if (!ctx.vivo()) return;
+          lista();
+          if (erroRede) falar('Espera um pouquinho, estou acordando!');
+          else falar(`Você tem ${moedas(saldo)}. Toque num prêmio!`);
+        });
+      });
       root.querySelectorAll('.kg-produto').forEach(b => b.addEventListener('click', () => {
         tom(760, 60);
         const deOnde = b.querySelector('.kg-produto-fig').getBoundingClientRect();
@@ -1312,7 +1352,7 @@
     carregar().then(() => {
       if (!ctx.vivo()) return;
       lista();
-      falar(`Boas-vindas à loja! Você tem ${moedas(saldo)}. Toque num prêmio!`);
+      falar(erroRede ? 'Espera um pouquinho, estou acordando!' : `Boas-vindas à loja! Você tem ${moedas(saldo)}. Toque num prêmio!`);
     });
   }));
   // ======================================================================
@@ -1518,7 +1558,8 @@
   const LIGACOES_MISSAO = [[/dente|escov/i, 'higiene'], [/fruta|salada|comer|prato/i, 'comer_bem'], [/livro|ler\b|leitura/i, 'historias']];
   K.registrar('missoes', () => abrirTela('📋 Missões', (root, ctx) => {
     root.classList.add('kg-missoes');
-    let missoes = [];
+    let missoes = Array.isArray(_missoesUltimas) ? _missoesUltimas.slice() : [];
+    let erroRede = false;
     function progresso() {
       const feitas = missoes.filter(m => m.cumprida).length;
       const abertas = missoes.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
@@ -1527,6 +1568,7 @@
       </div>`;
     }
     function atualizarSeloTopo() {
+      if (erroRede && !Array.isArray(_missoesUltimas)) return;
       const faltamAcao = missoes.filter(x => !x.cumprida && !x.aguardando_aprovacao).length;
       chamar('atualizarBadgeMissoesTop', faltamAcao, missoes.length);
       if (faltamAcao === 0) {
@@ -1537,7 +1579,13 @@
     function desenhar() {
       const todas = missoes.length && missoes.every(m => m.cumprida);
       atualizarSeloTopo();
-      root.innerHTML = progresso() + (missoes.length ? `
+      const avisoAcordando = erroRede ? `
+        <div class="kg-vazio kg-acordando">
+          <span>⏳</span>
+          <b>Espera um pouquinho, estou acordando!</b>
+          <button type="button" class="kg-big kg-tentar-novo"><span>🔄</span><span>Tentar de novo</span></button>
+        </div>` : '';
+      root.innerHTML = (erroRede && !missoes.length ? '' : progresso()) + avisoAcordando + (missoes.length ? `
         ${todas ? '<div class="kg-miss-todas">🏆 <b>Todas feitas! Você é demais!</b></div>' : ''}
         <div class="kg-miss-lista">${missoes.map((m, k) => {
           const jogo = (LIGACOES_MISSAO.find(([re]) => re.test(m.titulo || '')) || [])[1];
@@ -1553,7 +1601,17 @@
             </button>
             <span class="kg-miss-acoes">${m.cumprida ? '<span class="kg-miss-ok">✅</span>' : (esperando ? '<span class="kg-miss-espera">⏳</span>' : '<button type="button" class="kg-miss-fiz" aria-label="Fiz!">✓ <span>Fiz!</span></button>')}</span>
           </div>`;
-        }).join('')}</div>` : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>');
+        }).join('')}</div>` : (erroRede ? '' : '<div class="kg-vazio"><span>📋</span><b>Nenhuma missão hoje. Peça uma para o papai ou a mamãe!</b></div>'));
+      const btnTentar = root.querySelector('.kg-tentar-novo');
+      if (btnTentar) btnTentar.addEventListener('click', () => {
+        btnTentar.disabled = true;
+        tom(660, 60);
+        carregarMissoes().then(() => {
+          if (!ctx.vivo()) return;
+          desenhar();
+          if (erroRede) falar('Espera um pouquinho, estou acordando!');
+        });
+      });
       root.querySelectorAll('.kg-miss').forEach(card => {
         const m = missoes[+card.dataset.k];
         card.querySelector('.kg-miss-info').addEventListener('click', () => {
@@ -1600,10 +1658,16 @@
         if (!faltam) { confete(); ctx.depois(400, confete); }
       });
     }
+    function carregarMissoes() {
+      return getJson('/api/missoes')
+        .then(d => { erroRede = false; missoes = (d && d.missoes) || []; _missoesUltimas = missoes.slice(); })
+        .catch(() => { erroRede = true; if (Array.isArray(_missoesUltimas)) missoes = _missoesUltimas.slice(); });
+    }
     root.innerHTML = '<div class="kg-vazio"><span>📋</span></div>';
-    getJson('/api/missoes').then(d => { missoes = (d && d.missoes) || []; }).catch(() => { missoes = []; }).then(() => {
+    carregarMissoes().then(() => {
       if (!ctx.vivo()) return;
       desenhar();
+      if (erroRede) { falar('Espera um pouquinho, estou acordando!'); return; }
       const faltam = missoes.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
       falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já mandou todas as missões de hoje para os pais!');
     });
