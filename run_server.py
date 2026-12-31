@@ -1729,7 +1729,9 @@ def api_clima_atual(request: Request):
         f_val = request.args.get("forcar", "")
         if f_val in ("1", "true", "True", True) or "forcar" in request.args:
             forcar = True
-    return json_response(weather_mgr.obter_clima_atual(forcar=forcar))
+    clima = weather_mgr.obter_clima_atual(forcar=forcar)
+    clima["recente"] = weather_mgr.leitura_recente(clima)
+    return json_response(clima)
 
 
 @app.route("/api/clima/amanha", methods=["GET"])

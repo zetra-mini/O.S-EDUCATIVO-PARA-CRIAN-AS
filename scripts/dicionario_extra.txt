@@ -1786,3 +1786,26 @@ O vermelho venceu!|Red wins!|¡Ganó el rojo!
 Tem que comer!|You must capture!|¡Hay que comer!
 Essa peça não pode andar agora.|That piece cannot move right now.|Esa ficha no puede moverse ahora.
 Tem que comer! Escolha a peça que pode comer.|You must capture! Pick the piece that can capture.|¡Hay que comer! Elige la ficha que puede comer.
+# Tela do tempo (voz: "como está o tempo?")
+como está o tempo?|what's the weather like?|¿qué tiempo hace?
+vai chover hoje?|is it going to rain today?|¿va a llover hoy?
+Mostra se tem sol, chuva ou frio hoje e o que vestir.|Shows if it is sunny, rainy or cold today and what to wear.|Muestra si hoy hay sol, lluvia o frío y qué ponerse.
+🌦️ O Tempo Hoje|🌦️ Today's Weather|🌦️ El Tiempo Hoy
+Hoje está chovendo.|It's raining today.|Hoy está lloviendo.
+Hoje o céu tem nuvens.|There are clouds in the sky today.|Hoy hay nubes en el cielo.
+Hoje tem sol.|It's sunny today.|Hoy hace sol.
+O céu está limpo.|The sky is clear.|El cielo está despejado.
+Está frio: {g} graus.|It's cold: {g} degrees.|Hace frío: {g} grados.
+Está calor: {g} graus.|It's hot: {g} degrees.|Hace calor: {g} grados.
+Está gostoso: {g} graus.|It's nice out: {g} degrees.|Está agradable: {g} grados.
+Leve o guarda-chuva!|Take your umbrella!|¡Lleva el paraguas!
+Vista um casaco quentinho!|Put on a warm coat!|¡Ponte un abrigo calentito!
+Beba bastante água!|Drink plenty of water!|¡Bebe mucha agua!
+Que tal brincar?|How about playing?|¿Jugamos un rato?
+Guarda-chuva|Umbrella|Paraguas
+Casaco|Coat|Abrigo
+Meia|Socks|Calcetines
+Camiseta|T-shirt|Camiseta
+Brincar|Play|Jugar
+Olhe pela janela|Look out the window|Mira por la ventana
+Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?|I couldn't check the weather just now. Shall we look out the window with a grown-up?|No pude ver el tiempo ahora. ¿Miramos por la ventana con un adulto?

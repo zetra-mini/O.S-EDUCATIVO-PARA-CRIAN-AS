@@ -25,6 +25,8 @@
     { id: 'desenho', emoji: '📺', frase: 'quero assistir desenho', crianca: true,
       pais: 'Nobi confere o tempo de desenho. Se não puder agora, explica o que fazer.' },
     { id: 'horas', emoji: '🕐', frase: 'que horas são?', crianca: true, pais: 'Nobi diz a hora.' },
+    { id: 'tempo', emoji: '🌦️', frase: 'como está o tempo?', tambem: ['vai chover hoje?'], crianca: true,
+      pais: 'Mostra se tem sol, chuva ou frio hoje e o que vestir.' },
     { id: 'brilho', emoji: '🔆', frase: 'aumenta o brilho', tambem: ['diminui o brilho', 'brilho 5%'], crianca: true,
       pais: 'Muda o brilho do celular inteiro, de 5% a 100%.' },
     { id: 'boa_noite', emoji: '🌙', frase: 'boa noite', crianca: true, so: ['pt'], pais: 'Nobi se despede.' },
@@ -50,6 +52,22 @@
   const JOGO = /^(?:o |um |the |el |un )?(?:jogo|game|juego)(?: (?:de|da|do|das|dos|of|del))?(?: |$)/;
   const ARTIGO = /^(?:o|a|os|as|um|uma|meu|minha|meus|minhas|no|na|the|my|el|la|los|las|un|una|mi|mis) /;
   const SUFIXO = / game$/;
+
+  // "como está o tempo?" no celular abre a tela do tempo. Vale a frase inteira, para não pegar
+  // "o tempo de desenho" nem "vai chover amanhã" (a previsão quem responde é o servidor).
+  const TEMPO = new RegExp('^(?:' + [
+    'como (?:esta|ta|vai estar|vai ficar) o (?:tempo|clima)',
+    '(?:(?:qual(?: e| esta)?|como (?:esta|ta)) )?(?:a )?(?:temperatura|previsao(?: do (?:tempo|clima))?)',
+    '(?:(?:eu )?(?:quero|queria) )?(?:ver|mostra|mostrar|me mostra) (?:a )?(?:previsao(?: do tempo)?|temperatura)',
+    'quantos graus(?: (?:esta|ta|faz|esta fazendo|ta fazendo))?',
+    '(?:sera que )?(?:vai|esta|ta) (?:chover|chovendo)',
+    '(?:sera que )?(?:vai (?:fazer|estar|ficar)|esta fazendo|ta fazendo|faz|esta|ta) (?:frio|calor|sol)',
+    '(?:o )?clima', '(?:o )?tempo (?:hoje|la fora)',
+    '(?:what s|what is|how s|how is) the (?:weather|temperature)(?: like)?', '(?:the )?weather',
+    '(?:is it|will it)(?: going to| gonna)? (?:rain|raining)', 'is it (?:cold|hot|sunny)',
+    'que (?:tiempo (?:hace|va a hacer)|temperatura (?:hace|hay))', 'como esta el (?:tiempo|clima)',
+    'cuantos grados (?:hace|hay)', 'va a llover', 'esta lloviendo', 'hace (?:frio|calor|sol)'
+  ].join('|') + ')(?: (?:de hoje|para hoje|pra hoje|hoje|la fora|ai fora|na rua|today|outside|hoy|afuera))*$');
 
   // "o jogo das formas" -> "das formas", "formas"...: cada jeito é comparado com os nomes
   function variacoes(resto) {
@@ -78,11 +96,12 @@
 
   const abrirAlvo = a => (a ? { tipo: 'abrir', id: a.id, nome: a.nome } : null);
 
-  /** O que a frase pede: {tipo:'abrir', id, nome} | {tipo:'ajuda'} | {tipo:'desenho'} | null (segue o caminho de sempre) */
+  /** O que a frase pede: {tipo:'abrir', id, nome} | {tipo:'ajuda'} | {tipo:'tempo'} | {tipo:'desenho'} | null (segue o caminho de sempre) */
   function entender(frase) {
     const f = norm(frase).replace(FIM, '');
     if (!f) return null;
     if (AJUDA.test(f)) return { tipo: 'ajuda' };
+    if (TEMPO.test(f) && noCelular()) return { tipo: 'tempo' }; // no aparelho grande segue o caminho de sempre
     if (DESENHO.test(f)) return { tipo: 'desenho' };
     if (PINTAR.test(f)) return abrirAlvo(alvos().find(a => a.id === 'pintura'));
     const resto = VERBO.test(f) ? f.replace(VERBO, '') : (JOGO.test(f) ? f : '');

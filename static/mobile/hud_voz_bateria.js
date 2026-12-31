@@ -702,6 +702,7 @@
       let textoServidor = spoken;
       let replyNoIdioma = false; // já está no idioma da tela: speak() não traduz de novo
       let abriuPeloNome = false, falasAntes = 0;
+      let telaFalaSozinha = false;
 
       // PEDIDOS PELO NOME (static/mobile/voz_comandos.js): "abrir Pescaria", "ajuda".
       // Vêm antes das palavras soltas, que abriam outro jogo ou diziam "esse jogo eu ainda não tenho".
@@ -720,6 +721,10 @@
           const recusaDoPc = window.NobiVoz.abrir(pedido.id);
           if (recusaDoPc) { replyLocal = recusaDoPc; replyNoIdioma = false; }
         };
+      } else if (pedido && pedido.tipo === 'tempo') {
+        matchedLocal = true;
+        // no celular vira a tela simples do tempo, que fala quando a leitura chega
+        acaoLocal = () => { closeModal(false); openWeatherSeasonsModal(); telaFalaSozinha = true; };
       } else if (pedido && pedido.tipo === 'desenho') {
         textoServidor = 'quero assistir desenho'; // em inglês/espanhol: o servidor confere o tempo de tela
       }
@@ -978,6 +983,7 @@
           recusa = jogoRecusadoAgora();
           if (recusa) { replyLocal = recusa; replyNoIdioma = false; }
         }
+        if (telaFalaSozinha) { resetVoiceToIdle(); return; }
         // Aberto pelo nome, o que a tela já está dizendo (o jogo se apresentando, ou o motivo
         // de não abrir) não é cortado nem repetido
         if (abriuPeloNome && currentSpeechId !== falasAntes) { resetVoiceToIdle(); return; }

@@ -56,19 +56,21 @@ def test_no_celular_so_carrega_se_pedirem_e_as_telas_do_celular_continuam(navega
     assert not pg.evaluate(RODOU)
 
     # atividades que têm tela própria no celular: abrem a do celular, sem carregar o arquivo grande
-    antes = {n: pg.evaluate(ABRIR, n) for n in ("openBooksLibrary", "openStarkPaint", "openLiteracyAcademy")}
+    antes = {n: pg.evaluate(ABRIR, n)
+             for n in ("openBooksLibrary", "openStarkPaint", "openLiteracyAcademy", "openWeatherSeasonsModal")}
     assert all(r["aberto"] for r in antes.values()), antes
     assert not pg.evaluate(RODOU)
 
-    # o clima só existe na tela antiga (voz "como está o clima"): o arquivo vem na hora do pedido, uma vez só
-    pg.evaluate("() => { openWeatherSeasonsModal(); openWeatherSeasonsModal(); }")
-    pg.wait_for_function("() => /CLIMA/.test(document.getElementById('modal-title').textContent)")
+    # se algo pedir uma atividade que só existe na antiga, o arquivo vem na hora do pedido, uma vez só
+    pg.evaluate("() => { abrirModalLeitner(); abrirModalLeitner(); }")
+    pg.wait_for_function("() => /BAÚ/.test(document.getElementById('modal-title').textContent)")
     assert pg.evaluate(RODOU)
     assert pg.locator("script[src*='hud_telas_grandes']").count() == 1
     pg.evaluate("closeModal(false)")
 
     # carregar o arquivo não pode devolver as telas de tela grande ao lugar das do celular
-    assert pg.evaluate("() => ['openBooksLibrary', 'openStarkPaint', 'openLiteracyAcademy'].every(n => window[n].__kid)")
+    assert pg.evaluate("""() => ['openBooksLibrary', 'openStarkPaint', 'openLiteracyAcademy', 'openWeatherSeasonsModal']
+        .every(n => window[n].__kid)""")
     depois = {n: pg.evaluate(ABRIR, n) for n in antes}
     assert depois == antes
     _fim(pg)

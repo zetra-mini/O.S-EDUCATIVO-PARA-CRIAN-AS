@@ -712,7 +712,8 @@
     openChessAcademyGame: 'xadrez',
     abrirMeusApps: 'meus_apps',
     abrirLojaTesouro: 'loja',
-    abrirModalMissoesHeroi: 'missoes'
+    abrirModalMissoesHeroi: 'missoes',
+    openWeatherSeasonsModal: 'tempo_hoje' // o painel grande de clima vira a tela simples do tempo
   };
   function substituirJogosAntigos() {
     if (!window.KidGames) return;

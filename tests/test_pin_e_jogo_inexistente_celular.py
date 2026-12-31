@@ -69,7 +69,7 @@ def test_funcoes_da_tela_do_pc_passam_pelo_menu_de_4_anos():
     acoes = voz.split("function executarAcaoFrontendImediata", 1)[1].split("function aplicarBrilhoTela", 1)[0]
     chamadas |= set(re.findall(r"\) (open\w+|abrir\w+)\(", acoes))
     substitutos = set(re.findall(r"^\s+(\w+): '", shell.split("const SUBSTITUTOS = {", 1)[1].split("};", 1)[0], re.M))
-    livres = {"openCinemaStark", "openWeatherSeasonsModal", "abrirMeusApps"}  # telas próprias do celular
+    livres = {"openCinemaStark", "abrirMeusApps"}  # telas próprias do celular
     faltando = chamadas - set(mapa) - substitutos - livres
     assert not faltando, f"Abrem a tela do PC no celular: {sorted(faltando)}"
 

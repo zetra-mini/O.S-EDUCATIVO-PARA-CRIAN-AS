@@ -30,6 +30,8 @@ from seguranca_aes import (
     esta_criptografado_aes256,
 )
 
+SEM_LEITURA_DO_TEMPO = "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?"
+
 CAMPOS_SENSIVEIS_CONFIG = (
     "gemini_api_key",
     "openai_api_key",
@@ -645,6 +647,8 @@ class JarvisBrain:
                 cidade = clima.get("cidade", cidade_cfg)
                 conselho = clima.get("conselho_infantil", "Um ótimo dia para se divertir!")
                 reply = f"Em {cidade}, agora está fazendo {temp} graus com {desc}. {conselho}"
+                if not weather_mgr.leitura_recente(clima):
+                    reply = SEM_LEITURA_DO_TEMPO
                 return {
                     "ok": True,
                     "intencao": "clima",
@@ -934,6 +938,8 @@ class JarvisBrain:
                     cidade = prev.get("cidade", cidade_cfg)
                     conselho = prev.get("conselho_infantil", "Um ótimo dia pela frente!")
                     reply = f"Previsão do tempo para amanhã em {cidade}, {crianca}: teremos máxima de {t_max} graus e mínima de {t_min} graus, com {desc}. {conselho}"
+                    if not prev.get("data_amanha"):  # sem internet não há previsão: não inventa
+                        reply = SEM_LEITURA_DO_TEMPO
                     return {
                         "ok": True,
                         "intencao": "previsao_amanha",
@@ -949,6 +955,8 @@ class JarvisBrain:
                 cidade = clima.get("cidade", cidade_cfg)
                 conselho = clima.get("conselho_infantil", "Um lindo dia para se divertir!")
                 reply = f"Sistemas meteorológicos ativos, {crianca}! Em {cidade}, agora está fazendo {temp} graus com {desc}. {conselho}"
+                if not weather_mgr.leitura_recente(clima):
+                    reply = SEM_LEITURA_DO_TEMPO
                 return {
                     "ok": True,
                     "intencao": "clima",

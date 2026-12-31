@@ -84,6 +84,7 @@ class WeatherSeasonManager:
     """Gerencia clima, cache, geografia ensinável e aprendizado das 4 estações."""
 
     CACHE_TTL_SECONDS = 900  # 15 minutos de cache em tempo real
+    VALE_COMO_AGORA_SECONDS = 3 * 3600  # leitura mais velha que isso não é "o tempo de agora"
 
     def __init__(self, database=db, lat: float = DEFAULT_LAT, lon: float = DEFAULT_LON):
         self.db = database
@@ -194,6 +195,15 @@ class WeatherSeasonManager:
             return diff < 0 or diff >= self.CACHE_TTL_SECONDS
         except Exception:
             return True
+
+    def leitura_recente(self, clima: Dict[str, Any]) -> bool:
+        """True só para leitura de verdade e nova. A reserva sem internet não tem horário: nunca é apresentada como o tempo de agora."""
+        try:
+            tempo_str = str(clima["atualizado_em"]).split(".")[0]
+            quando = time.mktime(time.strptime(tempo_str, "%Y-%m-%d %H:%M:%S"))
+        except (KeyError, ValueError, TypeError, OverflowError):
+            return False
+        return abs(time.time() - quando) < self.VALE_COMO_AGORA_SECONDS
 
     def _atualizar_por_tras(self) -> None:
         lock = getattr(self, "_atualiza_lock", None)

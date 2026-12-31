@@ -1922,6 +1922,27 @@
   "O vermelho venceu!": "Red wins!",
   "Tem que comer!": "You must capture!",
   "Essa peça não pode andar agora.": "That piece cannot move right now.",
-  "Tem que comer! Escolha a peça que pode comer.": "You must capture! Pick the piece that can capture."
+  "Tem que comer! Escolha a peça que pode comer.": "You must capture! Pick the piece that can capture.",
+  "como está o tempo?": "what's the weather like?",
+  "vai chover hoje?": "is it going to rain today?",
+  "Mostra se tem sol, chuva ou frio hoje e o que vestir.": "Shows if it is sunny, rainy or cold today and what to wear.",
+  "🌦️ O Tempo Hoje": "🌦️ Today's Weather",
+  "Hoje está chovendo.": "It's raining today.",
+  "Hoje o céu tem nuvens.": "There are clouds in the sky today.",
+  "Hoje tem sol.": "It's sunny today.",
+  "O céu está limpo.": "The sky is clear.",
+  "Está frio: {g} graus.": "It's cold: {g} degrees.",
+  "Está calor: {g} graus.": "It's hot: {g} degrees.",
+  "Está gostoso: {g} graus.": "It's nice out: {g} degrees.",
+  "Leve o guarda-chuva!": "Take your umbrella!",
+  "Vista um casaco quentinho!": "Put on a warm coat!",
+  "Beba bastante água!": "Drink plenty of water!",
+  "Que tal brincar?": "How about playing?",
+  "Guarda-chuva": "Umbrella",
+  "Casaco": "Coat",
+  "Meia": "Socks",
+  "Camiseta": "T-shirt",
+  "Olhe pela janela": "Look out the window",
+  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "I couldn't check the weather just now. Shall we look out the window with a grown-up?"
  }
 }

@@ -1989,4 +1989,65 @@
       falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já mandou todas as missões de hoje para os pais!');
     });
   }));
+
+  // ======================================================================
+  // 🌦️ O TEMPO HOJE — pedido por voz ("como está o tempo?"); não é jogo.
+  // Uma figura do céu, os graus e o que vestir. Sem leitura de verdade e nova
+  // ("recente", do servidor), Nobi diz que não conseguiu ver: nunca inventa o tempo.
+  // ======================================================================
+  const lerTempo = forcar => fetch('/api/clima/atual' + (forcar ? '?forcar=1' : '')).then(r => r.json()).catch(() => null);
+
+  function tempoDeHoje(d) {
+    const t = Number(d.temperatura), g = Math.round(t);
+    const hora = new Date().getHours(), noite = hora >= 18 || hora < 6;
+    const chove = d.icone === '🌧️';
+    const ceu = chove ? 'Hoje está chovendo.' : d.icone === '⛅' ? 'Hoje o céu tem nuvens.' : noite ? 'O céu está limpo.' : 'Hoje tem sol.';
+    // os mesmos limites do servidor (clima_estacoes.py): frio abaixo de 18, calor acima de 26
+    const [sensacao, conselho, levar] = t < 18
+      ? ['Está frio: {g} graus.', 'Vista um casaco quentinho!', [['🧥', 'Casaco'], ['🧦', 'Meia']]]
+      : t > 26
+        ? ['Está calor: {g} graus.', 'Beba bastante água!', [['👕', 'Camiseta'], ['💧', 'Água']]]
+        : ['Está gostoso: {g} graus.', 'Que tal brincar?', [['👕', 'Camiseta'], ['⚽', 'Brincar']]];
+    return {
+      figura: d.icone === '☀️' && noite ? '🌙' : d.icone, // sem "sol" de noite
+      graus: `${g}°`,
+      levar: chove ? [['☂️', 'Guarda-chuva'], levar[0]] : levar,
+      frases: [ceu, sensacao, chove ? 'Leve o guarda-chuva!' : conselho],
+      vars: { g }
+    };
+  }
+
+  K.registrar('tempo_hoje', () => abrirTela('🌦️ O Tempo Hoje', (root, ctx) => {
+    let atual = null;
+    const dizer = () => {
+      if (!atual) return;
+      const tr = f => (window.NobiVoz ? window.NobiVoz.texto(f, atual.vars) : f.replace('{g}', atual.vars && atual.vars.g));
+      chamar('speak', atual.frases.map(tr).join(' '), { jaTraduzido: true });
+    };
+    root.innerHTML = `
+      <div class="kg-top"><span></span><button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button></div>
+      <div class="kg-main"><div class="kg-prompt"></div><div class="kg-options"></div></div>`;
+    const pintar = (figura, graus, cartoes) => {
+      root.querySelector('.kg-prompt').innerHTML = `<div class="kg-word"><span class="kg-big-emoji">${figura}</span><span class="kg-word-text">${graus}</span></div>`;
+      const caixa = root.querySelector('.kg-options');
+      caixa.style.setProperty('--cols', cartoes.length || 1);
+      caixa.innerHTML = cartoes.map(([emoji, nome]) => `<button type="button" class="kg-opt" data-nome="${nome}" aria-label="${nome}">${opt(nome, nome, emoji).html}</button>`).join('');
+      caixa.querySelectorAll('.kg-opt').forEach(b => b.addEventListener('click', () => { tom(660, 60); falar(b.dataset.nome); }));
+    };
+    root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); dizer(); });
+    pintar('⏳', '', []);
+    lerTempo(false)
+      .then(d => (d && d.recente ? d : lerTempo(true)))
+      .then(d => {
+        if (!ctx.vivo()) return;
+        if (d && d.recente && Number.isFinite(Number(d.temperatura))) {
+          atual = tempoDeHoje(d);
+          pintar(atual.figura, atual.graus, atual.levar);
+        } else {
+          atual = { frases: ['Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?'] };
+          pintar('🤔', '', [['👀', 'Olhe pela janela']]);
+        }
+        dizer();
+      });
+  }));
 })();

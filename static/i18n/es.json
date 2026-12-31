@@ -1922,6 +1922,27 @@
   "O vermelho venceu!": "¡Ganó el rojo!",
   "Tem que comer!": "¡Hay que comer!",
   "Essa peça não pode andar agora.": "Esa ficha no puede moverse ahora.",
-  "Tem que comer! Escolha a peça que pode comer.": "¡Hay que comer! Elige la ficha que puede comer."
+  "Tem que comer! Escolha a peça que pode comer.": "¡Hay que comer! Elige la ficha que puede comer.",
+  "como está o tempo?": "¿qué tiempo hace?",
+  "vai chover hoje?": "¿va a llover hoy?",
+  "Mostra se tem sol, chuva ou frio hoje e o que vestir.": "Muestra si hoy hay sol, lluvia o frío y qué ponerse.",
+  "🌦️ O Tempo Hoje": "🌦️ El Tiempo Hoy",
+  "Hoje está chovendo.": "Hoy está lloviendo.",
+  "Hoje o céu tem nuvens.": "Hoy hay nubes en el cielo.",
+  "Hoje tem sol.": "Hoy hace sol.",
+  "O céu está limpo.": "El cielo está despejado.",
+  "Está frio: {g} graus.": "Hace frío: {g} grados.",
+  "Está calor: {g} graus.": "Hace calor: {g} grados.",
+  "Está gostoso: {g} graus.": "Está agradable: {g} grados.",
+  "Leve o guarda-chuva!": "¡Lleva el paraguas!",
+  "Vista um casaco quentinho!": "¡Ponte un abrigo calentito!",
+  "Beba bastante água!": "¡Bebe mucha agua!",
+  "Que tal brincar?": "¿Jugamos un rato?",
+  "Guarda-chuva": "Paraguas",
+  "Casaco": "Abrigo",
+  "Meia": "Calcetines",
+  "Camiseta": "Camiseta",
+  "Olhe pela janela": "Mira por la ventana",
+  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "No pude ver el tiempo ahora. ¿Miramos por la ventana con un adulto?"
  }
 }

@@ -72,7 +72,7 @@ def _dizer(pg, frase):
 
 # Onde cada pedido da lista tem de chegar
 ABRE = {"jogo": "Pescaria", "jogos": "kid-page-jogos", "historias": "Hist", "pintar": "Pint", "loja": "🎁",
-        "missoes": "📋", "apps": "📱", "desenho": "📺", "ajuda": "kid-page-ajuda"}
+        "missoes": "📋", "apps": "📱", "desenho": "📺", "ajuda": "kid-page-ajuda", "tempo": "🌦️"}
 
 
 def test_todo_pedido_da_ajuda_funciona(casa, navegador):
@@ -117,6 +117,37 @@ def test_pergunta_nao_vira_ajuda_nem_jogo(casa_pt, navegador):
     for frase in ("me ajuda a amarrar o tênis", "por que o céu é azul?"):
         r = _dizer(pg, frase)
         assert r["abriu"] == "", (frase, r)
+    _fim(pg)
+
+
+# leitura do tempo de mentira: o teste não depende da internet de quem roda
+TEMPO = """dados => { const real = window.__fetchReal || (window.__fetchReal = window.fetch);
+  window.fetch = (u, o) => String(u).startsWith('/api/clima/atual')
+    ? Promise.resolve(new Response(JSON.stringify(dados), { headers: { 'Content-Type': 'application/json' } }))
+    : real(u, o); }"""
+NA_TELA = """() => [...document.querySelectorAll('.kg-root .kg-big-emoji, .kg-root .kg-word-text, .kg-root .kg-label')]
+  .map(e => e.textContent)"""
+
+
+def test_tempo_por_voz_abre_a_tela_simples(casa_pt, navegador):
+    # "como está o clima" virava conversa solta e "temperatura hoje" abria o painel grande do PC
+    pg = _crianca(navegador, casa_pt, 360, 740)
+    pg.evaluate(TEMPO, {"temperatura": 29.4, "icone": "☀️", "recente": True})
+    for frase in ("como está o clima", "Nobi, como está o tempo?", "temperatura hoje", "previsão do tempo",
+                  "vai chover?", "tá calor", "clima"):
+        r = _dizer(pg, frase)
+        assert "O Tempo Hoje" in r["abriu"] and "29 graus" in r["falas"], (frase, r)
+        assert "Abrindo" not in r["falas"], (frase, r)  # a tela fala sozinha, sem ninguém por cima
+    assert pg.evaluate(NA_TELA)[1:] == ["29°", "Camiseta", "Água"]
+    assert pg.evaluate("() => typeof BANCO_DINOSSAUROS === 'undefined'")  # o arquivo das telas grandes nem carrega
+    # sem leitura de verdade ele diz isso, e não os 20 graus da reserva
+    pg.evaluate(TEMPO, {"temperatura": 20.0, "icone": "⛅", "recente": False})
+    r = _dizer(pg, "como está o tempo?")
+    assert "Não consegui ver o tempo" in r["falas"] and "20" not in r["falas"], r
+    assert pg.evaluate(NA_TELA) == ["🤔", "", "Olhe pela janela"]
+    # "tempo de desenho" não é o tempo lá fora, e o jogo Clima continua abrindo pelo nome
+    assert "O Tempo Hoje" not in _dizer(pg, "como está o tempo de desenho")["abriu"]
+    assert _dizer(pg, "abrir clima")["abriu"] == "⛅ Clima"
     _fim(pg)
 
 
