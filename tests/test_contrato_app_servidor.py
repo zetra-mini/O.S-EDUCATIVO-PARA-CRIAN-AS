@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 import pytest
 from microdot.test_client import TestClient
@@ -97,7 +99,7 @@ def test_jogo_das_letras_acompanha_o_nome():
     nome, certa = re.search(r'nome do assistente (\w+)\?", "🤖 Letra (\w)"', fonte).groups()
     assert certa == nome[0].upper()
     palavras = re.search(r"TECH_WORDS_POOL = \[([^\]]+)\]",
-                         (RAIZ / "static" / "mobile" / "hud_principal.js").read_text(encoding="utf-8")).group(1)
+                         texto_principal()).group(1)
     for palavra in re.findall(r"'([^']+)'", palavras):
         assert palavra == palavra.upper(), f"{palavra}: o teclado do jogo só tem maiúsculas"
 

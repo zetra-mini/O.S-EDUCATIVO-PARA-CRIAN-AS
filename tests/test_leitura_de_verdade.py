@@ -2,6 +2,8 @@
 import asyncio
 import time
 from pathlib import Path
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -43,7 +45,7 @@ def test_leitores_travam_a_proxima_pagina_ate_ouvir():
     assert "if (paginaTravada()) { avisarTravado(); return; }" in kid
     assert "if (paginaTravada()) avisarTravado(); else irPara(pag + 1);" in kid   # arrastar também respeita
     assert "/api/book-started" in kid
-    hud = (RAIZ / "static/mobile/hud_principal.js").read_text(encoding="utf-8")
+    hud = texto_principal()
     assert "if (travada()) { avisoTravado(e.currentTarget); return; }" in hud
     assert "/api/book-started" in hud
     # o tempo mínimo do servidor por página nunca é maior que o do leitor (3 s por página)
@@ -81,6 +83,6 @@ def test_releitura_ja_premiada_conta_para_desenho_e_config_preservada_no_backup(
     asyncio.run(fluxo())
 
     # 3. Ouvir de novo reinicia sessão e b.animate tem guard para WebView antigo
-    hud = (RAIZ / "static/mobile/hud_principal.js").read_text(encoding="utf-8")
+    hud = texto_principal()
     assert "reiniciarSessaoLeituraHud(" in hud
     assert "typeof b.animate === 'function'" in hud

@@ -1,11 +1,13 @@
 """Apps externos liberados (ex.: Logic Like) e economia de bateria do kiosk."""
 from pathlib import Path
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 JAVA = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "java" / "br" / "com" / "jarviskids" / "os"
 MONITOR = (JAVA / "AppLockMonitorService.java").read_text(encoding="utf-8")
 ACESS = (JAVA / "LumiKioskAccessibilityService.java").read_text(encoding="utf-8")
-HUD = (RAIZ / "static" / "mobile" / "hud_principal.js").read_text(encoding="utf-8")
+HUD = texto_principal()
 CAMADAS = (RAIZ / "static" / "mobile" / "camadas.css").read_text(encoding="utf-8")
 
 

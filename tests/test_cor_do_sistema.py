@@ -120,7 +120,7 @@ CONTEUDO = ("<rect", "<circle", "<ellipse", "<path", "<polygon", "<line", "<text
 TELAS = ("templates/painel_pais.html", "templates/hud_jarvis.html", "templates/quarto_engenharia.html", "templates/familia.html",
          "static/mobile/painel_app.css", "static/mobile/kid_app_shell.css", "static/mobile/kid_apps.css", "static/mobile/kid_games.css",
          "static/mobile/kid_games_mais.css", "static/mobile/kid_familia.css", "static/mobile/kid_xadrez.css", "static/mobile/continhas.css",
-         "static/mobile/boas_vindas.css", "static/css/mobile_kids_4anos.css", "static/mobile/hud_principal.js",
+         "static/mobile/boas_vindas.css", "static/css/mobile_kids_4anos.css", "static/mobile/hud_principal.js", "static/mobile/hud_telas_grandes.js",
          "static/mobile/hud_jogos_arcade.js", "static/mobile/hud_voz_bateria.js", "static/mobile/kid_app_shell.js",
          "static/mobile/painel_app.js", "static/mobile/painel_secoes.js", "static/mobile/boas_vindas.js", "run_server.py", "pagina_privacidade.py",
          "static/mobile/kid_idade.css", "static/mobile/kid_jogos_base.js", "static/mobile/kid_jogos_pequenos.js",

@@ -34,6 +34,7 @@ const ASSETS_TO_CACHE = [
   '/static/i18n/es.json',
   '/static/mobile/flex_gap_polyfill.js',
   '/static/mobile/hud_principal.js',
+  '/static/mobile/hud_telas_grandes.js',
   '/static/mobile/hud_jogos_arcade.js',
   '/static/mobile/hud_voz_bateria.js',
   '/static/mobile/painel_secoes.js',

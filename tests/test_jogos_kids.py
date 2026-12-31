@@ -86,6 +86,7 @@ class TestJogosClassicosKids(unittest.TestCase):
         for partes in (
             ("templates", "hud_jarvis.html"),
             ("static", "mobile", "hud_principal.js"),
+            ("static", "mobile", "hud_telas_grandes.js"),
             ("static", "css", "mobile_kids_4anos.css"),
             ("static", "mobile", "kid_app_shell.css"),
             ("static", "mobile", "kid_games.css"),

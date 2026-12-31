@@ -2,6 +2,8 @@
 import json
 import re
 from pathlib import Path
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 from nome_crianca import personalizar_json, personalizar_texto
 
@@ -31,7 +33,7 @@ def test_json_continua_valido_com_aspas_no_nome():
 
 
 def test_hud_nao_tem_estrela_como_nome_fixo():
-    js = (RAIZ / "static" / "mobile" / "hud_principal.js").read_text(encoding="utf-8")
+    js = texto_principal()
     assert "child_name || 'Estrela'" not in js
     assert "child_name) || 'Estrela'" not in js
     fixos = re.findall(r"(?:, |Atenção,? )Estrela[!?]", js)
