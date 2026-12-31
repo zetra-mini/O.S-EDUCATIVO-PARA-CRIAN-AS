@@ -108,6 +108,7 @@ Hoje cada assunto tem **um** dono:
 | `tests/test_celular_dos_pais.py` e `tests_e2e/test_celular_dos_pais.py` | os códigos QR abrem o endereço certo, cabem em qualquer tela e, sem Wi-Fi, a tela explica | igual aos outros |
 | `tests/test_telas_grandes.py` e `tests_e2e/test_abertura_leve.py` | no celular o arquivo das telas grandes não roda na abertura; o que é chamado dele está na lista; em tela grande as telas antigas continuam abrindo | igual aos outros |
 | `tests/test_tempo_por_voz.py` e `test_tempo_por_voz_abre_a_tela_simples` (`tests_e2e/test_voz_comandos.py`) | "como está o tempo?" no celular abre a tela simples (não o painel grande); sem leitura de verdade o Nobi diz que não conseguiu ver, nunca os 20 graus da reserva | igual aos outros |
+| `tests/test_xml_dos_apps.py` | os XML e plist dos apps abrem sem erro (um `--` em comentário derrubou a montagem do APK) | igual aos outros |
 | `tests_e2e/test_painel_toque.py` e `test_dicas_ux.py` | toque, gestos, busca e lista de apps do Painel; o combinado de `docs/UX.md` na tela da criança | igual ao de baixo |
 | `tests_e2e/test_fumaca.py` | navegador de verdade: primeiro uso, **todos** os jogos abrem sem erro, aviso dos pais por cima de qualquer módulo, Painel (todas as abas + idioma), Música, seta do "desenho acabou" | `pip install playwright && python -m playwright install chromium && python -m pytest -q tests_e2e` |
 
