@@ -159,6 +159,7 @@
 .kj-mais .kj-soltos { grid-template-columns: auto; }
 .kj-grade2 { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 12px; width: min(90vw, 360px); }
 .kj-resp { min-height: 76px; font-size: 1.9rem; }
+.kj-grade2 > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
 
 /* ---------- Mercadinho ---------- */
 .kj-produto { display: flex; flex-direction: column; align-items: center; padding: 8px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); }
@@ -265,6 +266,56 @@
   .kj-blocos { width: min(60vh, 50vw); }
   .kj-damas, .kj-quatro { width: min(96vw, 66vh); }
 }
+
+/* ---------- 9 a 12: enunciado, frações, porcentagem e medidas ---------- */
+.kj-enunciado { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; max-width: 96%; text-align: center; }
+.kj-enunciado p { margin: 0; font-weight: 900; font-size: clamp(1.1rem, 5vmin, 1.7rem); line-height: 1.3; }
+.kj-figura { font-size: clamp(2.6rem, 14vmin, 5rem); line-height: 1.1; }
+.kj-frac { display: inline-flex; flex-direction: column; align-items: center; font-weight: 900; line-height: 1.1; font-size: 1em; }
+.kj-frac b { display: block; min-width: 1.5em; text-align: center; }
+.kj-frac b + b { border-top: 4px solid currentColor; }
+.kj-destaque > .kj-frac, .kj-enunciado .kj-frac { font-size: clamp(2.4rem, 12vmin, 4rem); }
+.kj-pizza { width: min(56vw, 24vh); height: min(56vw, 24vh); flex: 0 0 auto; }
+.kj-pizza path { fill: rgba(255, 255, 255, 0.16); stroke: #fff; stroke-width: 1.6; }
+.kj-pizza path.cheia { fill: #f97316; }
+.kj-resp.kj-frase-curta { font-size: 1.3rem; line-height: 1.5; }
+.kj-escolhas { display: flex; flex-direction: column; gap: 12px; width: min(84vw, 320px); }
+.kj-escolhas .kj-btn { min-height: 64px; font-size: 1.25rem; }
+.kj-barrinha { display: block; visibility: hidden; width: 100%; height: 10px; margin-top: 6px; border-radius: 5px; background: #e2e8f0; overflow: hidden; }
+.kj-barrinha i { display: block; height: 100%; background: #f97316; }
+.kj-mostrar .kj-barrinha { visibility: visible; }
+.kj-destaque b.kj-expr { font-size: clamp(2.2rem, 11vmin, 4rem); }
+.kj-recorde { min-height: 1.6rem; font-weight: 900; font-size: 1.2rem; }
+.kj-porc { width: min(80vw, 360px); height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.kj-porc i { display: block; height: 100%; background: #facc15; }
+.kj-figq { width: min(70vw, 30vh); height: min(52vw, 23vh); flex: 0 0 auto; }
+.kj-figq rect { fill: #38bdf8; stroke: #fff; stroke-width: 0.04; }
+.kj-figq .kj-borda { stroke: #fff; stroke-width: 0.08; }
+.kj-figq.contorno .kj-borda { stroke: #facc15; stroke-width: 0.14; }
+.kj-retangulo { position: relative; width: calc(min(52vw, 26vh) * var(--c) / 12 + 60px); height: calc(min(52vw, 26vh) * var(--l) / 12 + 24px);
+  margin: 0 56px 26px 0; border: 5px solid #fff; border-radius: 6px; background: rgba(34, 197, 94, 0.35); box-sizing: border-box; }
+.kj-retangulo span { position: absolute; font-weight: 900; font-size: 1.1rem; white-space: nowrap; }
+.kj-retangulo span:first-child { left: 50%; bottom: -30px; transform: translateX(-50%); }
+.kj-retangulo span:last-child { top: 50%; right: -54px; transform: translateY(-50%); }
+
+/* ---------- Fábrica de Palavras ---------- */
+.kj-fabrica { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; text-align: center; }
+.kj-pecas-palavra { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-size: clamp(1.5rem, 7.5vmin, 2.4rem); font-weight: 900; }
+.kj-peca-palavra { padding: 6px 14px; border-radius: 14px; background: #fde047; color: #0f172a; }
+.kj-peca-palavra.vazia { background: rgba(255, 255, 255, 0.14); color: #fff; border: 3px dashed #fff; }
+.kj-fabrica p { margin: 0; font-size: clamp(1.05rem, 4.8vmin, 1.45rem); font-weight: 800; line-height: 1.35; }
+
+/* ---------- Cruzadinha ---------- */
+.kj-cz { display: grid; grid-template-columns: repeat(var(--col), 1fr); grid-template-rows: repeat(var(--lin), 1fr); gap: 3px;
+  width: min(94vw, calc(40vh * var(--col) / var(--lin)), calc(var(--col) * 52px)); aspect-ratio: var(--col) / var(--lin); flex: 0 0 auto; }
+.kj-cz-casa { position: relative; min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 6px; background: #fff; color: #0f172a; font: 900 clamp(0.95rem, 5vmin, 1.5rem) system-ui, sans-serif; cursor: pointer; }
+.kj-cz-casa small { position: absolute; top: 0; left: 2px; font-size: 0.6rem; font-weight: 800; }
+.kj-cz-casa.da-vez { background: #bae6fd; }
+.kj-cz-casa.proxima { box-shadow: inset 0 0 0 3px #f59e0b; }
+.kj-cz-pista { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 6px; box-sizing: border-box; }
+.kj-cz-pista p { flex: 1 1 auto; margin: 0; text-align: center; font-weight: 900; font-size: clamp(1rem, 4.6vmin, 1.4rem); line-height: 1.25; }
+.kj-cz-seta { flex: 0 0 56px; padding: 0; }
+.kj-cz-letra { min-width: 56px; font-size: 1.5rem; }
 
 /* ---------- Menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {

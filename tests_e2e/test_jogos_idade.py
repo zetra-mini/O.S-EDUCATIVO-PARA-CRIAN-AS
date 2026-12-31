@@ -126,7 +126,7 @@ def _so_esperar(pg):
 
 def _reta(pg):
     reta = pg.locator("#modal-body .kj-reta")
-    alvo, maximo = int(reta.get_attribute("data-alvo")), int(reta.get_attribute("data-max"))
+    alvo, maximo = float(reta.get_attribute("data-alvo")), float(reta.get_attribute("data-max"))
     caixa = reta.bounding_box()
     pg.mouse.click(caixa["x"] + caixa["width"] * alvo / maximo, caixa["y"] + caixa["height"] / 2)
 
@@ -212,6 +212,34 @@ def _esperar(pg):
         pg.clock.run_for(300)
 
 
+def _resposta(pg):
+    _clicar(pg, f'.kj-resp[data-v="{pg.get_attribute("#modal-body .kj-palco", "data-alvo")}"]')
+
+
+def _fracoes(pg):
+    if pg.locator("#modal-body .kj-reta").count():
+        _reta(pg)
+    else:
+        _resposta(pg)
+
+
+def _mesada(pg):
+    if pg.locator("#modal-body .kj-guardar").count():
+        _clicar(pg, ".kj-guardar")
+    else:
+        _resposta(pg)
+
+
+def _cruzadinha(pg):
+    for _ in range(80):
+        if _fim_do_jogo(pg) or not pg.locator("#modal-body .kj-cz-dica").count():
+            return
+        falta = pg.get_attribute("#modal-body .kj-cz-dica", "data-falta")
+        if not falta:
+            return  # rodada completa: a próxima cruzadinha vem em seguida
+        pg.evaluate("l => [...document.querySelectorAll('#modal-body .kj-cz-letra')].find(b => b.textContent === l).click()", falta[0])
+
+
 RESOLVER = {
     "quebra_cabeca": _quebra_cabeca, "torre_modelo": _torre, "rima": _quiz, "silabas": _silabas, "ritmo": _ritmo,
     "respirar": _so_esperar, "emocoes": _quiz, "esperar": _esperar,
@@ -219,6 +247,9 @@ RESOLVER = {
     "tabuada": _quiz, "reta": _reta, "dezenas": _dezenas, "mercadinho": _mercadinho, "monte_palavra": _monte_palavra,
     "caca_palavras": _caca, "leia_responda": _quiz, "corpo": _corpo, "tangram": _tangram, "gira": _quiz,
     "espelho": _espelho, "sequencia": _sequencia, "tabuleiros": _velha,
+    # 9 a 12 anos
+    "fracoes": _fracoes, "calculo": _resposta, "decimais": _resposta, "medidas": _resposta, "mesada": _mesada,
+    "fabrica": _quiz, "cruzadinha": _cruzadinha, "qual_escreve": _quiz, "leia_descubra": _quiz,
 }
 # as fases seguintes de cada jogo: a chave em que a fase fica guardada
 CHAVE_FASE = {
@@ -226,11 +257,14 @@ CHAVE_FASE = {
     "tabuada": "Tabuada", "reta": "Onde Fica", "dezenas": "Dezenas", "mercadinho": "Mercadinho", "monte_palavra": "Monte a Palavra",
     "caca_palavras": "Caça-Palavras", "leia_responda": "Leia e Responda", "corpo": "Corpo Humano", "tangram": "Tangram",
     "gira": "Gira e Encaixa", "espelho": "Espelho", "sequencia": "Sequência",
+    "fracoes": "Frações", "calculo": "Cálculo Mental", "decimais": "Porcentagem", "medidas": "Medidas", "mesada": "Mesada",
+    "fabrica": "Fábrica de Palavras", "cruzadinha": "Cruzadinha", "qual_escreve": "Qual se escreve", "leia_descubra": "Leia e Descubra",
 }
 FASES = {
     "quebra_cabeca": 3, "torre_modelo": 3, "rima": 2, "silabas": 3, "ritmo": 3, "tabuada": 3, "reta": 3, "dezenas": 3,
     "mercadinho": 3, "monte_palavra": 3, "caca_palavras": 3, "leia_responda": 2, "corpo": 3, "tangram": 3, "gira": 3,
-    "espelho": 3, "sequencia": 3,
+    "espelho": 3, "sequencia": 3, "fracoes": 3, "calculo": 3, "decimais": 3, "medidas": 3, "mesada": 3,
+    "fabrica": 3, "cruzadinha": 3, "qual_escreve": 3, "leia_descubra": 2,
 }
 
 
@@ -354,6 +388,23 @@ def test_continhas_grandes(casa, navegador, idade, maior):
         pg.context.close()
     finally:
         _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_calculo_guarda_o_melhor_tempo(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "calculo")
+    _jogar(pg, "calculo")
+    assert int(pg.evaluate("localStorage.getItem('jk_recorde_calculo_0')")) >= 1
+    assert any("Recorde" in f for f in pg.evaluate("window.__falas"))
+    pg.context.close()
+
+
+def test_mesada_guardando_tudo_da_para_comprar(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "mesada", 2)
+    _jogar(pg, "mesada")
+    assert any("compraste" in f.lower() or "comprou" in f.lower() for f in pg.evaluate("window.__falas"))
+    pg.context.close()
 
 
 # os níveis de quem é mais velho (o mesmo jogo, outro conteúdo)

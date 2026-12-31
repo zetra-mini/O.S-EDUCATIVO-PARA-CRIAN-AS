@@ -30,7 +30,11 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_silabas', kid: 'silabas', nome: 'Sílabas', emoji: '👏', serve: '3-5', novo: true },
       { id: 'kid_palavra', kid: 'monte_palavra', nome: 'Monte a Palavra', emoji: '🔤', serve: '6-8', novo: true },
       { id: 'kid_caca', kid: 'caca_palavras', nome: 'Caça-Palavras', emoji: '🔍', serve: '6-8', novo: true },
-      { id: 'kid_leia', kid: 'leia_responda', nome: 'Leia e Responda', emoji: '📗', serve: '6-8', novo: true, apelidos: ['leitura', 'ler e responder'] }
+      { id: 'kid_leia', kid: 'leia_responda', nome: 'Leia e Responda', emoji: '📗', serve: '6-8', novo: true, apelidos: ['leitura', 'ler e responder'] },
+      { id: 'kid_fabrica', kid: 'fabrica', nome: 'Fábrica de Palavras', emoji: '🏭', serve: '9-12', novo: true, apelidos: ['fabrica'] },
+      { id: 'kid_cruzada', kid: 'cruzadinha', nome: 'Cruzadinha', emoji: '✏️', serve: '9-12', novo: true, apelidos: ['palavras cruzadas'] },
+      { id: 'kid_escreve', kid: 'qual_escreve', nome: 'Qual se escreve?', emoji: '🔡', serve: '9-12', novo: true, apelidos: ['como se escreve', 'ortografia'] },
+      { id: 'kid_descubra', kid: 'leia_descubra', nome: 'Leia e Descubra', emoji: '🔎', serve: '9-12', novo: true }
     ] },
   { id: 'numeros', nome: 'Números', emoji: '🔢', cor: '#3b82f6', escura: '#1d4ed8', fala: 'Vamos brincar com os números!',
     itens: [
@@ -57,7 +61,12 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_tabuada', kid: 'tabuada', nome: 'Tabuada', emoji: '✖️', serve: '6-8 9-12', novo: true },
       { id: 'kid_reta', kid: 'reta', nome: 'Onde Fica?', emoji: '📍', serve: '6-8', novo: true, apelidos: ['onde fica o numero', 'reta'] },
       { id: 'kid_dezenas', kid: 'dezenas', nome: 'Dezenas', emoji: '🔟', serve: '6-8', novo: true, apelidos: ['dezenas e unidades'] },
-      { id: 'kid_mercado', kid: 'mercadinho', nome: 'Mercadinho', emoji: '🛒', serve: '6-8', novo: true, apelidos: ['mercado'] }
+      { id: 'kid_mercado', kid: 'mercadinho', nome: 'Mercadinho', emoji: '🛒', serve: '6-8', novo: true, apelidos: ['mercado'] },
+      { id: 'kid_fracoes', kid: 'fracoes', nome: 'Frações', emoji: '🍕', serve: '9-12', novo: true },
+      { id: 'kid_calculo', kid: 'calculo', nome: 'Cálculo Mental', emoji: '⚡', serve: '9-12', novo: true, apelidos: ['contas de cabeça', 'calculo'] },
+      { id: 'kid_decimais', kid: 'decimais', nome: 'Porcentagem', emoji: '💯', serve: '9-12', novo: true, apelidos: ['decimais', 'virgula'] },
+      { id: 'kid_medidas', kid: 'medidas', nome: 'Medidas', emoji: '📐', serve: '9-12', novo: true, apelidos: ['perimetro'] },
+      { id: 'kid_mesada', kid: 'mesada', nome: 'Mesada', emoji: '🐷', serve: '9-12', novo: true, apelidos: ['cofrinho'] }
     ] },
   { id: 'descobrir', nome: 'Descobrir', emoji: '🌍', cor: '#16a34a', escura: '#15803d', fala: 'Vamos descobrir o mundo!',
     itens: [
