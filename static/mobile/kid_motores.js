@@ -670,8 +670,30 @@
   // 'A4 D' -> [{ c: 'A', n: 4 }, { c: 'D', n: 1 }]
   const lerPrograma = texto => texto.split(' ').filter(Boolean).map(b => ({ c: b[0], n: Number(b.slice(1)) || 1 }));
 
+  // Figura Escondida: por fase (4x4, 5x5 e 5x5 mais difíceis). nome em [pt, en, es]; "g" com '#' pintado
+  const FIGURAS_NONO = [
+    [
+      { nome: ['uma moldura', 'a frame', 'un marco'], g: ['####', '#..#', '#..#', '####'] },
+      { nome: ['uma escada', 'stairs', 'una escalera'], g: ['#...', '##..', '###.', '####'] },
+      { nome: ['um coração', 'a heart', 'un corazón'], g: ['#..#', '####', '####', '.##.'] },
+      { nome: ['a letra T', 'the letter T', 'la letra T'], g: ['####', '.##.', '.##.', '.##.'] }
+    ],
+    [
+      { nome: ['um coração', 'a heart', 'un corazón'], g: ['.#.#.', '#####', '#####', '.###.', '..#..'] },
+      { nome: ['um sinal de mais', 'a plus sign', 'un signo más'], g: ['..#..', '..#..', '#####', '..#..', '..#..'] },
+      { nome: ['uma árvore', 'a tree', 'un árbol'], g: ['..#..', '.###.', '#####', '..#..', '..#..'] },
+      { nome: ['uma casa', 'a house', 'una casa'], g: ['..#..', '.###.', '#####', '##.##', '##.##'] }
+    ],
+    [
+      { nome: ['um barco', 'a boat', 'un barco'], g: ['..#..', '..#..', '..##.', '#####', '.###.'] },
+      { nome: ['um cogumelo', 'a mushroom', 'un hongo'], g: ['.###.', '#####', '#####', '..#..', '.###.'] },
+      { nome: ['um peixe', 'a fish', 'un pez'], g: ['..##.', '#.###', '#####', '#.###', '..##.'] },
+      { nome: ['uma carinha feliz', 'a happy face', 'una carita feliz'], g: ['.#.#.', '.#.#.', '.....', '#...#', '.###.'] }
+    ]
+  ];
+
   const KidMotores = {
-    MAPAS_ROBO, lerPrograma,
+    MAPAS_ROBO, lerPrograma, FIGURAS_NONO,
     inteiro, mistura, caca, lerReta,
     FORMAS, normalForma, girar, espelhar, chaveForma, rotacoes, quiral,
     PECAS_TANGRAM, FIGURAS_TANGRAM, girarPontos, encostar, mesmaPosicao, areaPoligono, dentro,

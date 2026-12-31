@@ -197,3 +197,24 @@ M.MAPAS_ROBO.forEach((fase, f) => fase.forEach((x, i) => {
 console.log(JSON.stringify([M.MAPAS_ROBO.map(f => f.length), ruins]));
 """)
     assert r == [[4, 3, 3], []]
+
+
+def test_cada_figura_escondida_tem_uma_resposta_so():
+    r = node("""
+const ruins = [];
+M.FIGURAS_NONO.forEach((fase, f) => fase.forEach((x, i) => {
+  const g = x.g.map(l => [...l].map(ch => ch === '#' ? 1 : 0)), n = g.length;
+  const linhas = Array.from({ length: 1 << n }, (_, m) => Array.from({ length: n }, (_, k) => (m >> k) & 1));
+  const igual = (a, b) => a.join() === b.join();
+  const porLinha = g.map(l => linhas.filter(c => igual(M.pistas(c), M.pistas(l))));
+  let achadas = 0;
+  (function montar(feitas) {
+    if (achadas > 1) return;
+    if (feitas.length === n) { if (g.every((_, c) => igual(M.pistas(M.coluna(feitas, c)), M.pistas(M.coluna(g, c))))) achadas++; return; }
+    porLinha[feitas.length].forEach(l => montar(feitas.concat([l])));
+  })([]);
+  if (achadas !== 1 || x.g.some(l => l.length !== n) || x.nome.length !== 3) ruins.push([f, i, x.nome[0], achadas]);
+}));
+console.log(JSON.stringify([M.FIGURAS_NONO.map(f => f.length), ruins]));
+""")
+    assert r == [[4, 4, 4], []]

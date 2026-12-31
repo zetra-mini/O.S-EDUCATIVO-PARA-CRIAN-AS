@@ -508,4 +508,19 @@ def test_programar_errado_bate_e_deixa_arrumar(casa, navegador):
     assert any("parede" in f or "antes da estrela" in f for f in pg.evaluate("window.__falas"))
     assert pg.locator("#modal-body .kg-star.on").count() == 0
     assert pg.locator("#modal-body .kj-prog-chip").count() == 2  # o programa continua lá para arrumar
+    _clicar(pg, '.kj-prog-chip[data-i="1"]')  # tocar num bloco montado tira
+    assert pg.locator("#modal-body .kj-prog-chip").count() == 1
+    _fim(pg)
+
+
+@pytest.mark.parametrize("largura,altura", [(360, 640), (412, 915)])
+def test_programar_controles_ao_alcance_do_polegar(casa, navegador, largura, altura):
+    pg = _crianca(navegador, casa, largura, altura)
+    _abrir(pg, "programar", 2)  # a fase com mais botões
+    for c in ("A", "E", "D", "S", "A"):  # programa montado não pode empurrar os botões para fora
+        _clicar(pg, f'.kj-prog-bloco[data-c="{c}"]')
+    caixas = pg.eval_on_selector_all("#modal-body :is(.kj-prog-bloco, .kj-prog-rodar, .kj-prog-apagar, .kj-prog-repetir)",
+                                     "l => l.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.top, r.bottom]; })")
+    assert len(caixas) == 7 and min(min(c[0], c[1]) for c in caixas) >= 56
+    assert min(c[2] for c in caixas) > altura / 2 and max(c[3] for c in caixas) <= altura  # embaixo e sem rolar
     _fim(pg)

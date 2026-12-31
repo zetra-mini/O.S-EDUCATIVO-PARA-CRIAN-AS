@@ -325,12 +325,20 @@
   // Fase 1: andar e virar; fase 2: repetir; fase 3: "se tiver parede, vira" (mapas em kid_motores.js)
   // ======================================================================
   const ROBO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 L29 11 H11 Z" fill="#22c55e"/><rect x="7" y="12" width="26" height="24" rx="8" fill="#e2e8f0" stroke="#27272a" stroke-width="2"/><circle cx="15" cy="22" r="3.4" fill="#27272a"/><circle cx="25" cy="22" r="3.4" fill="#27272a"/><rect x="14" y="29" width="12" height="3" rx="1.5" fill="#27272a"/></svg>';
-  const BLOCOS = { A: '⬆️', E: '↩️', D: '↪️', S: '🧱' };
+  // setas desenhadas: "andar" empurra para a frente; "virar" só gira o robô
+  const seta = desenho => `<svg viewBox="0 0 24 24" aria-hidden="true">${desenho}</svg>`;
+  const TRACO = 'fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"';
+  const BLOCOS = {
+    A: seta(`<path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" ${TRACO}/>`),
+    E: seta(`<path d="M17 20v-6a5 5 0 0 0-5-5H6M10 4.5 5.5 9l4.500 4.5" ${TRACO}/>`),
+    D: seta(`<path d="M7 20v-6a5 5 0 0 1 5-5h6M14 4.5 18.500 9 14 13.5" ${TRACO}/>`),
+    S: seta(`<path d="M3 4h18v7H3zM9 4v3.500M15 7.500V11M3 7.500h18" fill="none" stroke="#fff" stroke-width="2"/><path d="M7 22v-3a3 3 0 0 1 3-3h7M14 13l3.500 3-3.500 3" ${TRACO}/>`)
+  };
   const MAXIMO_BLOCOS = 10;
   const TX_ROBO = {
-    pt: { missao: 'Leve o robô até a estrela!', A: 'Andar', E: 'Esquerda', D: 'Direita', S: 'Se parede', sLongo: 'Se tiver parede, vira à direita; senão, anda', repetir: 'Repetir', rodar: 'Rodar', apagar: 'Apagar', vazio: 'Toque nos blocos para montar', bateu: 'Ops, bateu na parede! Arrume o programa.', parou: 'O robô parou antes da estrela. Arrume o programa.', certo: 'Isso! O robô chegou na estrela!' },
-    en: { missao: 'Take the robot to the star!', A: 'Forward', E: 'Left', D: 'Right', S: 'If wall', sLongo: 'If there is a wall, turn right; else move forward', repetir: 'Repeat', rodar: 'Run', apagar: 'Erase', vazio: 'Tap the blocks to build', bateu: 'Oops, it hit the wall! Fix your program.', parou: 'The robot stopped before the star. Fix your program.', certo: 'Yes! The robot reached the star!' },
-    es: { missao: '¡Lleva el robot hasta la estrella!', A: 'Avanzar', E: 'Izquierda', D: 'Derecha', S: 'Si pared', sLongo: 'Si hay pared, gira a la derecha; si no, avanza', repetir: 'Repetir', rodar: 'Probar', apagar: 'Borrar', vazio: 'Toca los bloques para armar', bateu: '¡Uy, chocó con la pared! Arregla tu programa.', parou: 'El robot se detuvo antes de la estrella. Arregla tu programa.', certo: '¡Sí! ¡El robot llegó a la estrella!' }
+    pt: { missao: 'Leve o robô até a estrela!', A: 'Andar', E: 'Virar<br>esquerda', D: 'Virar<br>direita', S: 'Se tiver<br>parede', sLongo: 'Se tiver parede, vira à direita; senão, anda', repetir: 'Repetir', rodar: 'Rodar', apagar: 'Apagar tudo', vazio: 'Toque nas setas para montar o caminho', tirar: 'Toque num bloco para tirar', bateu: 'Ops, bateu na parede! Arrume o programa.', parou: 'O robô parou antes da estrela. Arrume o programa.', certo: 'Isso! O robô chegou na estrela!' },
+    en: { missao: 'Take the robot to the star!', A: 'Forward', E: 'Turn<br>left', D: 'Turn<br>right', S: 'If there<br>is a wall', sLongo: 'If there is a wall, turn right; else move forward', repetir: 'Repeat', rodar: 'Run', apagar: 'Erase all', vazio: 'Tap the arrows to build the path', tirar: 'Tap a block to remove it', bateu: 'Oops, it hit the wall! Fix your program.', parou: 'The robot stopped before the star. Fix your program.', certo: 'Yes! The robot reached the star!' },
+    es: { missao: '¡Lleva el robot hasta la estrella!', A: 'Avanzar', E: 'Girar<br>izquierda', D: 'Girar<br>derecha', S: 'Si hay<br>pared', sLongo: 'Si hay pared, gira a la derecha; si no, avanza', repetir: 'Repetir', rodar: 'Probar', apagar: 'Borrar todo', vazio: 'Toca las flechas para armar el camino', tirar: 'Toca un bloque para quitarlo', bateu: '¡Uy, chocó con la pared! Arregla tu programa.', parou: 'El robot se detuvo antes de la estrella. Arregla tu programa.', certo: '¡Sí! ¡El robot llegó a la estrella!' }
   };
   let mapasDaVez = [];
   K.registrar('programar', Id.rodadas({
@@ -348,13 +356,15 @@
         <p class="kj-prog-missao">${t.missao}</p>
         <div class="kj-prog-mapa" style="--n:${mapa.largura}">${desafio.mapa.map((linha, r) => [...linha].map((ch, c) =>
           `<span class="kj-prog-casa${ch === '#' ? ' parede' : ''}" data-casa="${r},${c}">${ch === '*' ? '⭐' : ''}</span>`).join('')).join('')}</div>
+        <div class="kj-prog-controles">
         <div class="kj-prog-programa" aria-live="polite"></div>
-        <div class="kj-prog-blocos">${comandos.map(c => `<button type="button" class="kj-btn kj-prog-bloco" data-c="${c}" aria-label="${c === 'S' ? t.sLongo : t[c]}"><span>${BLOCOS[c]}</span>${t[c]}</button>`).join('')}</div>
+        <div class="kj-prog-blocos">${comandos.map(c => `<button type="button" class="kj-btn kj-prog-bloco kj-cor-${c}" data-c="${c}" aria-label="${c === 'S' ? t.sLongo : t[c].replace('<br>', ' ')}">${BLOCOS[c]}<span>${t[c]}</span></button>`).join('')}</div>
         <div class="kj-prog-acoes">
-          ${j.nivel ? `<button type="button" class="kj-btn kj-prog-repetir" aria-pressed="${repetir}">🔁 ${t.repetir}</button>` : ''}
-          <button type="button" class="kj-btn kj-prog-apagar" aria-label="${t.apagar}">⌫</button>
-          <button type="button" class="kj-btn kj-prog-rodar">▶️ ${t.rodar}</button>
-        </div></div>`;
+          <button type="button" class="kj-btn kj-prog-apagar" aria-label="${t.apagar}">🗑️</button>
+          <button type="button" class="kj-btn kj-prog-rodar">▶ ${t.rodar}</button>
+          ${j.nivel ? `<button type="button" class="kj-btn kj-prog-repetir" aria-pressed="${repetir}"><span>🔁</span>${t.repetir}</button>` : ''}
+        </div></div></div>`;
+      j.palco.classList.add('kj-palco-prog');
       const $ = sel => j.palco.querySelector(sel);
       const robo = document.createElement('span');
       robo.className = 'kj-prog-robo';
@@ -364,10 +374,20 @@
         robo.style.transform = `rotate(${p.d * 90}deg)`;
       };
       posicionar(mapa.robo);
+      // o programa montado: um toque num bloco tira (ou diminui a contagem)
       const desenharPrograma = ativo => {
-        $('.kj-prog-programa').innerHTML = programa.length
-          ? programa.map((b, i) => `<span class="kj-prog-chip${i === ativo ? ' ativo' : ''}">${BLOCOS[b.c]}${b.n > 1 ? `<b>×${b.n}</b>` : ''}</span>`).join('')
+        const caixa = $('.kj-prog-programa');
+        caixa.innerHTML = programa.length
+          ? programa.map((b, i) => `<button type="button" class="kj-prog-chip kj-cor-${b.c}${i === ativo ? ' ativo' : ''}" data-i="${i}" aria-label="${t.tirar}">${BLOCOS[b.c]}${b.n > 1 ? `<b>×${b.n}</b>` : ''}</button>`).join('')
+            + `<small>${t.tirar}</small>`
           : `<em>${t.vazio}</em>`;
+        caixa.querySelectorAll('.kj-prog-chip').forEach(chip => chip.addEventListener('click', () => {
+          if (j.travado()) return;
+          const i = Number(chip.dataset.i);
+          if (programa[i].n > 1) programa[i].n--; else programa.splice(i, 1);
+          tom(360, 60);
+          desenharPrograma();
+        }));
       };
       desenharPrograma();
       j.palco.querySelectorAll('.kj-prog-bloco').forEach(botao => botao.addEventListener('click', () => {
@@ -381,9 +401,8 @@
       }));
       $('.kj-prog-apagar').addEventListener('click', () => {
         if (j.travado() || !programa.length) return;
-        const ultimo = programa[programa.length - 1];
-        if (ultimo.n > 1) ultimo.n--; else programa.pop();
-        tom(360, 60);
+        programa = [];
+        tom(300, 90);
         desenharPrograma();
       });
       const chave = $('.kj-prog-repetir');
