@@ -53,6 +53,8 @@ deploy/android_app/app/src/main/assets/cor_do_sistema.js
 deploy/android_app/app/src/main/assets/painel_app.css
 deploy/android_app/app/src/main/assets/painel_app.js
 deploy/android_app/app/src/main/assets/efeitos.js
+deploy/android_app/app/src/main/assets/jogos_dados.js
+deploy/android_app/app/src/main/assets/voz_comandos.js
 deploy/android_app/app/src/main/assets/pais-icon-192.png
 # Família de longe: chave e fotos/áudios/vídeos dos parentes (dados da família, nunca no Git)
 familia.json

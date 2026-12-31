@@ -70,14 +70,14 @@ _COMANDOS = {
            ("paint", "pintar"), ("draw", "desenhar"), ("cartoon", "desenho"), ("cartoons", "desenhos"),
            ("dinosaur", "dinossauro"), ("dinosaurs", "dinossauros"), ("weather", "clima"), ("coins", "moedas"),
            ("what time", "que horas"), ("planets", "planetas"), ("animals", "bichos"), ("numbers", "números"),
-           ("letters", "letras"), ("chess", "xadrez"), ("percent", "por cento"), ("lower", "baixar"), ("raise", "aumentar"),
+           ("letters", "letras"), ("chess", "xadrez"), ("percent", "por cento"), ("lower", "baixar"), ("raise", "aumentar"), ("increase", "aumentar"), ("decrease", "baixar"),
            ("five", "cinco"), ("minimum", "mínimo"), ("ten", "dez"), ("thirty", "trinta"), ("forty", "quarenta"), ("fifty", "cinquenta"), ("twenty", "vinte"), ("half", "metade")],
     "es": [("brillo", "brilho"), ("abrir", "abrir"), ("jugar", "brincar"), ("juegos", "jogos"), ("juego", "jogo"),
            ("cuento", "história"), ("cuentos", "histórias"), ("libro", "livro"), ("leer", "ler"), ("música", "música"),
            ("pintar", "pintar"), ("dibujos", "desenhos"), ("dibujo", "desenho"), ("dinosaurio", "dinossauro"),
            ("dinosaurios", "dinossauros"), ("monedas", "moedas"), ("qué hora", "que horas"), ("planetas", "planetas"),
            ("animales", "bichos"), ("números", "números"), ("letras", "letras"), ("ajedrez", "xadrez"),
-           ("por ciento", "por cento"), ("bajar", "baixar"), ("subir", "aumentar"), ("diez", "dez"), ("treinta", "trinta"),
+           ("por ciento", "por cento"), ("bajar", "baixar"), ("subir", "aumentar"), ("baja", "baixar"), ("sube", "aumentar"), ("diez", "dez"), ("treinta", "trinta"),
            ("cuarenta", "quarenta"), ("cincuenta", "cinquenta"), ("veinte", "vinte"), ("mitad", "metade")],
 }
 

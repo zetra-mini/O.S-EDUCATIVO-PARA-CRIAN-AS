@@ -325,6 +325,7 @@ html.kid-app .kid-page-header {
 }
 html.kid-app .kid-page-spacer { width: 52px; }
 html.kid-app .kid-page-back,
+html.kid-app .kid-page-ajuda-btn,
 html.kid-app #btn-modal-back {
   -webkit-appearance: none;
   appearance: none;
@@ -345,9 +346,11 @@ html.kid-app #btn-modal-back {
   cursor: pointer;
 }
 html.kid-app .kid-page-back:active,
+html.kid-app .kid-page-ajuda-btn:active,
 html.kid-app #btn-modal-back:active { transform: translateY(3px); box-shadow: none !important; }
 /* Dedo de 4 anos: a área de toque é maior que o desenho (no voltar, vai até o canto da tela) */
 html.kid-app .kid-page-back,
+html.kid-app .kid-page-ajuda-btn,
 html.kid-app #btn-modal-back,
 html.kid-app .pou-top-bar.kid-topo .pou-coin-badge,
 html.kid-app #kid-stars-pill { position: relative; }
@@ -737,3 +740,44 @@ html.kid-app .kg-miss-espera { font-size: 1.8rem; padding: 0 10px; }
 
 /* Categoria sem nenhum jogo (os pais guardaram todos) */
 html.kid-app .kid-cat-tile[hidden] { display: none; }
+
+/* ===================== "O QUE POSSO FALAR?" (voz_comandos.js) ===================== */
+/* Por cima das páginas (760 e 770) e, enquanto aberta, a barra sobe junto: o botão Falar continua à vista */
+html.kid-app #kid-page-ajuda { z-index: 780; }
+html.kid-app.kid-ajuda-aberta #kid-tabbar { z-index: 785; }
+html.kid-app .kid-ajuda-como { margin: 2px 14px 10px; text-align: center; font-family: var(--kid-fonte); font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+html.kid-app .kid-ajuda-grade {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(84px, auto);
+  align-content: start;
+  grid-gap: 10px;
+  gap: 10px;
+  padding: 2px 14px calc(var(--kid-tab-h) + var(--kid-safe-b) + 40px);
+}
+html.kid-app .kid-ajuda-card {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  border-bottom: 5px solid var(--cat);
+  border-radius: 20px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: var(--kid-fonte);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+html.kid-app .kid-ajuda-card:active { transform: scale(0.96); }
+html.kid-app .kid-ajuda-emoji { font-size: 2rem; line-height: 1.1; }
+html.kid-app .kid-ajuda-frase { margin-top: 4px; font-size: 1rem; font-weight: 900; line-height: 1.15; text-align: center; }
+@media (min-width: 640px) { html.kid-app .kid-ajuda-grade { grid-template-columns: repeat(3, 1fr); } }
+

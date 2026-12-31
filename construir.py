@@ -40,6 +40,8 @@ COPIAS = [
     (RAIZ / "static" / "mobile" / "painel_app.css", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.css"),
     (RAIZ / "static" / "mobile" / "painel_app.js", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.js"),
     (RAIZ / "static" / "mobile" / "efeitos.js", ANDROID / "app" / "src" / "main" / "assets" / "efeitos.js"),
+    (RAIZ / "static" / "mobile" / "jogos_dados.js", ANDROID / "app" / "src" / "main" / "assets" / "jogos_dados.js"),
+    (RAIZ / "static" / "mobile" / "voz_comandos.js", ANDROID / "app" / "src" / "main" / "assets" / "voz_comandos.js"),
     (RAIZ / "static" / "icons" / "pais-icon-192.png", ANDROID / "app" / "src" / "main" / "assets" / "pais-icon-192.png"),
 ]
 # Páginas com links ?v=X.Y.Z (o celular só baixa de novo quando o número muda)

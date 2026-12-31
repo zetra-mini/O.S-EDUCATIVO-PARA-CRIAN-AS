@@ -1161,3 +1161,73 @@ function mandarConviteWhatsApp() {
   const t = conviteFamiliaTexto();
   if (t) abrirLink('https://wa.me/?text=' + encodeURIComponent(t));
 }
+
+// =========================================================================
+// INSTRUÇÕES DE USO: pedidos por voz (voz_comandos.js) e idade dos jogos (jogos_dados.js)
+// =========================================================================
+function blocoInstrucao(tag, classe, texto) {
+  const n = document.createElement(tag);
+  if (classe) n.className = classe;
+  if (texto) n.textContent = texto;
+  return n;
+}
+
+function pintarPedidosPorVoz() {
+  const caixa = document.getElementById('pp-voz-lista');
+  const voz = window.NobiVoz;
+  if (!caixa || !voz) return;
+  const jogo = voz.jogoDeExemplo(adminConfig.jogos_ocultos);
+  caixa.textContent = '';
+  voz.doIdioma().forEach(c => {
+    const corpo = blocoInstrucao('div');
+    corpo.appendChild(blocoInstrucao('b', '', `“${voz.frase(c.frase, jogo)}”`));
+    const outras = (c.tambem || []).map(f => `“${voz.frase(f, jogo)}”`);
+    if (outras.length) corpo.appendChild(blocoInstrucao('small', '', `${voz.texto('Também:')} ${outras.join(' · ')}`));
+    corpo.appendChild(blocoInstrucao('span', '', voz.texto(c.pais)));
+    const linha = blocoInstrucao('div', 'pp-pedido');
+    linha.append(blocoInstrucao('span', 'pp-pedido-ico', c.emoji), corpo);
+    caixa.appendChild(linha);
+  });
+}
+
+// A idade só informa: nenhum jogo é escondido nem bloqueado por ela
+function pintarJogosPorIdade() {
+  const caixa = document.getElementById('pp-idades');
+  const voz = window.NobiVoz;
+  const faixas = window.NOBI_FAIXAS || [];
+  if (!caixa || !voz || !faixas.length) return;
+  const jogos = (window.NOBI_CATEGORIAS || []).flatMap(c => c.itens).filter(i => !i.fixo);
+  const idade = Number(adminConfig.child_age) || 0;
+  const nomes = lista => {
+    const d = blocoInstrucao('div', 'pp-tags');
+    lista.forEach(i => d.appendChild(blocoInstrucao('span', 'pp-tag', `${i.emoji} ${voz.texto(i.nome)}`)));
+    return d;
+  };
+  caixa.textContent = '';
+  faixas.forEach(f => {
+    const daCrianca = idade >= f.de && idade <= f.ate;
+    const tem = campo => String(campo || '').split(' ').includes(f.id);
+    const bloco = blocoInstrucao('div', 'pp-faixa' + (daCrianca ? ' pp-da-crianca' : ''));
+    bloco.dataset.faixa = f.id;
+    bloco.appendChild(blocoInstrucao('div', 'pp-sec', voz.texto(`${f.de} a ${f.ate} anos`) + (daCrianca ? ` · ${voz.texto('idade da criança')}` : '')));
+    const indicados = jogos.filter(i => tem(i.serve));
+    const quase = jogos.filter(i => tem(i.falta));
+    bloco.appendChild(blocoInstrucao('div', 'pp-faixa-sub', voz.texto(indicados.length ? 'Indicados' : 'Ainda não há jogo feito para esta idade.')));
+    if (indicados.length) bloco.appendChild(nomes(indicados));
+    if (quase.length) bloco.append(blocoInstrucao('div', 'pp-faixa-sub', voz.texto('Já temos, mas falta um nível para essa idade')), nomes(quase));
+    caixa.appendChild(bloco);
+  });
+  const diversao = jogos.filter(i => !i.serve && !i.falta);
+  if (diversao.length) {
+    const bloco = blocoInstrucao('div', 'pp-faixa');
+    bloco.append(blocoInstrucao('div', 'pp-sec', voz.texto('Só diversão')), nomes(diversao));
+    caixa.appendChild(bloco);
+  }
+}
+
+function pintarInstrucoes() {
+  pintarPedidosPorVoz();
+  pintarJogosPorIdade();
+}
+pintarInstrucoes(); // se a configuração chegou antes deste arquivo
+

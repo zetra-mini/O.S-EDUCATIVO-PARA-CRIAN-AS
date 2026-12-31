@@ -419,9 +419,10 @@
       `<header class="kid-page-header">
          <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
          <div class="kid-page-title"><span>🎮</span><span>Jogos</span></div>
-         <span class="kid-page-spacer"></span>
+         <button type="button" class="kid-page-ajuda-btn" aria-label="O que posso falar?">❓</button>
        </header>
        <div id="kid-cat-grid"></div>`);
+    jogos.querySelector('.kid-page-ajuda-btn').addEventListener('click', () => { bip(659); abrirAjuda(); falar('Toque num desenho para ouvir o que dizer.'); });
     const grade = jogos.querySelector('#kid-cat-grid');
     CATEGORIAS.forEach(cat => {
       grade.appendChild(el('button', { type: 'button', class: 'kid-cat-tile', 'aria-label': cat.nome, 'data-cat': cat.id,
@@ -450,12 +451,62 @@
     });
   }
 
+  // ======================================================================
+  // "O QUE POSSO FALAR?": os pedidos por voz em blocos grandes (voz_comandos.js).
+  // A página fica por baixo da barra: a criança vê o pedido e já toca em Falar.
+  // ======================================================================
+  function montarPaginaAjuda() {
+    let pagina = document.getElementById('kid-page-ajuda');
+    if (pagina) return pagina;
+    pagina = el('section', { id: 'kid-page-ajuda', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:var(--t-cor, #0284c7); --cat-dark:var(--t-sombra, #075985);' },
+      `<header class="kid-page-header">
+         <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
+         <div class="kid-page-title"><span>🎤</span><span>Fale comigo</span></div>
+         <span class="kid-page-spacer"></span>
+       </header>
+       <p class="kid-ajuda-como" data-no-i18n></p>
+       <div class="kid-ajuda-grade" data-no-i18n></div>`);
+    pagina.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
+    document.body.appendChild(pagina);
+    return pagina;
+  }
+
+  function pintarAjuda(pagina) {
+    const voz = window.NobiVoz;
+    pagina.querySelector('.kid-ajuda-como').textContent = voz.frase('Toque em Falar e diga:');
+    const grade = pagina.querySelector('.kid-ajuda-grade');
+    const st = estadoHud();
+    const jogo = voz.jogoDeExemplo(st && st.config && st.config.jogos_ocultos);
+    grade.textContent = '';
+    voz.doIdioma().filter(c => c.crianca).forEach(c => {
+      const dito = voz.frase(c.frase, jogo);
+      const b = el('button', { type: 'button', class: 'kid-ajuda-card', 'data-pedido': c.id, onclick: () => {
+        bip(784);
+        chamar('speak', voz.texto('Toque em Falar e diga: Nobi, {frase}', { frase: dito }), { jaTraduzido: true });
+      } }, '<span class="kid-ajuda-emoji"></span><span class="kid-ajuda-frase"></span>');
+      b.children[0].textContent = c.emoji;
+      b.children[1].textContent = `“${dito}”`;
+      grade.appendChild(b);
+    });
+  }
+
+  function abrirAjuda() {
+    if (!window.NobiVoz) return;
+    const pagina = montarPaginaAjuda();
+    pintarAjuda(pagina);
+    if (pilha[pilha.length - 1] === 'ajuda') return;
+    pilha.push('ajuda');
+    mostrarPagina('kid-page-ajuda', true);
+    history.pushState({ kidPage: 'ajuda' }, '');
+  }
+
   // origem: o bloco que a criança tocou. A página cresce dele, e ela entende de onde veio
   function mostrarPagina(id, mostrar, origem) {
     const p = document.getElementById(id);
     if (!p) return;
     p.classList.toggle('open', mostrar);
     p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+    if (id === 'kid-page-ajuda') document.documentElement.classList.toggle('kid-ajuda-aberta', mostrar);
     if (mostrar && origem && FX()) FX().crescerDe(p, origem);
   }
 
@@ -560,6 +611,7 @@
     if (!topo) return;
     if (topo === 'jogos') mostrarPagina('kid-page-jogos', false);
     else if (topo === 'cuidar') mostrarPagina('kid-page-cuidar', false);
+    else if (topo === 'ajuda') mostrarPagina('kid-page-ajuda', false);
     else { mostrarPagina('kid-cat-screen', false); definirCor(COR_PADRAO); }
   }
 
@@ -1042,5 +1094,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, consumirRecusa, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, consumirRecusa, abrirAjuda, CATEGORIAS };
 })();

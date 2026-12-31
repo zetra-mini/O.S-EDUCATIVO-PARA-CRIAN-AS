@@ -22,6 +22,7 @@ const ASSETS_TO_CACHE = [
   '/static/mobile/kid_jogos_logica.js',
   '/static/mobile/dinos_dados.js',
   '/static/mobile/jogos_dados.js',
+  '/static/mobile/voz_comandos.js',
   '/static/mobile/boas_vindas.js',
   '/static/mobile/boas_vindas.css',
   '/static/mobile/continhas.js',

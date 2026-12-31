@@ -1244,3 +1244,68 @@ Estes códigos ficam no Painel dos Pais.|These codes stay in the Parents' Panel.
 Aponte a câmera do seu celular Android e baixe o aplicativo Nobi Pais. Depois, no mesmo Wi-Fi, abra o app, toque em Abrir e digite o PIN.|Point your Android phone's camera and download the Nobi Pais app. Then, on the same Wi-Fi, open the app, tap Open and type the PIN.|Apunta la cámara de tu teléfono Android y descarga la app Nobi Pais. Después, en el mismo Wi-Fi, abre la app, toca Abrir y escribe el PIN.
 Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.|Prefer the app? In Access from another device, tap Android.|¿Prefieres la app? En Acceso desde otro dispositivo, toca Android.
 ⬇️ Baixar neste celular|⬇️ Download on this phone|⬇️ Descargar en este teléfono
+abrir {jogo}|open {jogo}|abre {jogo}
+vamos jogar {jogo}|let's play {jogo}|vamos a jugar {jogo}
+abrir jogos|open games|abre los juegos
+abrir histórias|open stories|abre los cuentos
+quero pintar|I want to paint|quiero pintar
+abrir a loja|open the shop|abre la tienda
+abrir missões|open missions|abre las misiones
+abrir meus apps|open my apps|abre mis apps
+quero assistir desenho|I want to watch cartoons|quiero ver dibujos
+que horas são?|what time is it?|¿qué hora es?
+aumenta o brilho|increase the brightness|sube el brillo
+diminui o brilho|lower the brightness|baja el brillo
+brilho {n0}%|brightness {n0}%|brillo al {n0}%
+ajuda|help|ayuda
+Abrindo {jogo}!|Opening {jogo}!|¡Abriendo {jogo}!
+Abre o jogo pelo nome. Se ele estiver guardado ou for para crianças maiores, Nobi avisa e não abre.|Opens the game by its name. If it is put away or is for older children, Nobi says so and does not open it.|Abre el juego por su nombre. Si está guardado o es para niños mayores, Nobi avisa y no lo abre.
+Mostra todos os jogos.|Shows all the games.|Muestra todos los juegos.
+Abre os livros, que Nobi lê em voz alta.|Opens the books, which Nobi reads aloud.|Abre los libros, que Nobi lee en voz alta.
+Abre o desenho livre.|Opens free drawing.|Abre el dibujo libre.
+Onde a criança troca as moedas.|Where the child trades coins.|Donde el niño cambia las monedas.
+As tarefas do dia.|The tasks of the day.|Las tareas del día.
+Os aplicativos que vocês liberaram.|The apps you have allowed.|Las aplicaciones que ustedes permitieron.
+Nobi confere o tempo de desenho. Se não puder agora, explica o que fazer.|Nobi checks cartoon time. If it is not possible now, Nobi explains what to do.|Nobi revisa el tiempo de dibujos. Si ahora no se puede, explica qué hacer.
+Nobi diz a hora.|Nobi says the time.|Nobi dice la hora.
+Muda o brilho do celular inteiro, de {n0}% a {n1}%.|Changes the brightness of the whole phone, from {n0}% to {n1}%.|Cambia el brillo de todo el celular, del {n0}% al {n1}%.
+Nobi se despede.|Nobi says goodbye.|Nobi se despide.
+Mostra estes pedidos na tela da criança.|Shows these requests on the child's screen.|Muestra estos pedidos en la pantalla del niño.
+Olha o que você pode me pedir! Toque num desenho para ouvir.|Look what you can ask me! Tap a picture to hear it.|¡Mira lo que puedes pedirme! Toca un dibujo para escucharlo.
+Você pode me pedir para abrir um jogo, a loja ou as missões, perguntar as horas, mudar o brilho ou dizer boa noite!|You can ask me to open a game, the shop or the missions, ask the time, change the brightness or say good night!|¡Puedes pedirme que abra un juego, la tienda o las misiones, preguntar la hora, cambiar el brillo o decir buenas noches!
+O que posso falar?|What can I say?|¿Qué puedo decir?
+Toque num desenho para ouvir o que dizer.|Tap a picture to hear what to say.|Toca un dibujo para escuchar qué decir.
+Fale comigo|Talk to me|Habla conmigo
+Toque em Falar e diga:|Tap Talk and say:|Toca Hablar y di:
+Toque em Falar e diga: Nobi, {frase}|Tap Talk and say: Nobi, {frase}|Toca Hablar y di: Nobi, {frase}
+Instruções de uso|How to use|Instrucciones de uso
+🗣️ Instruções de uso|🗣️ How to use|🗣️ Instrucciones de uso
+O que pedir por voz e jogos por idade|What to ask by voice and games by age|Qué pedir por voz y juegos por edad
+🎤 Como falar com o Nobi|🎤 How to talk to Nobi|🎤 Cómo hablar con Nobi
+No app da criança, ela toca em Falar.|In the child's app, the child taps Talk.|En la app del niño, toca Hablar.
+Diz o pedido. Pode começar com “Nobi”.|Says the request. It can start with “Nobi”.|Dice el pedido. Puede empezar con “Nobi”.
+Nobi responde e faz.|Nobi answers and does it.|Nobi responde y lo hace.
+Nobi não fica ouvindo o tempo todo: só depois do toque em Falar. Os pedidos com desenhos aparecem quando ela diz “Nobi, ajuda” ou toca no ❓ da tela de Jogos.|Nobi does not listen all the time: only after Talk is tapped. The picture requests show up when the child says “Nobi, help” or taps the ❓ on the Games screen.|Nobi no está escuchando todo el tiempo: solo después de tocar Hablar. Los pedidos con dibujos aparecen cuando el niño dice “Nobi, ayuda” o toca el ❓ de la pantalla de Juegos.
+🗣️ O que a criança pode pedir|🗣️ What the child can ask for|🗣️ Lo que el niño puede pedir
+Outras perguntas, como “por que o céu é azul?”, são respondidas pela inteligência. Para boas respostas, configurem a IA em Inteligência (IA).|Other questions, such as “why is the sky blue?”, are answered by the AI. For good answers, set up the AI under Intelligence (AI).|Otras preguntas, como “¿por qué el cielo es azul?”, las responde la IA. Para buenas respuestas, configuren la IA en Inteligencia (IA).
+🎯 Jogos por idade|🎯 Games by age|🎯 Juegos por edad
+É uma indicação, com base em estudos: nenhum jogo fica bloqueado pela idade. Para esconder um jogo, vão em Tempo de tela e apps, Jogos.|This is a suggestion based on research: no game is blocked because of age. To hide a game, go to Screen time and apps, Games.|Es una sugerencia basada en estudios: ningún juego queda bloqueado por la edad. Para esconder un juego, vayan a Tiempo de pantalla y apps, Juegos.
+O que a criança pode falar e para que idade é cada jogo.|What the child can say and which age each game is for.|Lo que el niño puede decir y para qué edad es cada juego.
+Leiam os pedidos com a criança e treinem juntos.|Read the requests with the child and practice together.|Lean los pedidos con el niño y practiquen juntos.
+Vejam quais jogos combinam com a idade dela.|See which games suit the child's age.|Vean qué juegos van con la edad del niño.
+A criança toca em Falar, no app dela, e diz o pedido.|The child taps Talk, in the child's app, and says the request.|El niño toca Hablar, en su app, y dice el pedido.
+No app da criança, ela toca em Falar e diz o pedido.|In the child's app, the child taps Talk and says the request.|En la app del niño, toca Hablar y dice el pedido.
+O microfone só liga depois do toque em Falar.|The microphone only turns on after Talk is tapped.|El micrófono solo se enciende después de tocar Hablar.
+Leiam as frases com a criança e treinem juntos.|Read the phrases with the child and practice together.|Lean las frases con el niño y practiquen juntos.
+A lista vale para o app dela. Começar com “Nobi” é opcional.|The list is for the child's app. Starting with “Nobi” is optional.|La lista vale para la app del niño. Empezar con “Nobi” es opcional.
+Vejam quais jogos combinam com a idade da criança.|See which games suit the child's age.|Vean qué juegos van con la edad del niño.
+Para esconder um jogo, vão em Tempo de tela e apps, Jogos.|To hide a game, go to Screen time and apps, Games.|Para esconder un juego, vayan a Tiempo de pantalla y apps, Juegos.
+É uma indicação: nenhum jogo fica bloqueado pela idade.|This is a suggestion: no game is blocked because of age.|Es una sugerencia: ningún juego queda bloqueado por la edad.
+Também:|Also:|También:
+idade da criança|the child's age|edad del niño
+Indicados|Suggested|Indicados
+Ainda não há jogo feito para esta idade.|There is no game made for this age yet.|Todavía no hay un juego hecho para esta edad.
+Já temos, mas falta um nível para essa idade|We have them, but they still need a level for this age|Ya los tenemos, pero falta un nivel para esa edad
+Só diversão|Just for fun|Solo diversión
+diversão|for fun|diversión
+{n0} a {n1} anos|{n0} to {n1} years|{n0} a {n1} años

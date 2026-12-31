@@ -692,12 +692,37 @@
         .trim();
 
       const cleanSpoken = spokenNorm
-        .replace(/^((?:ei|ok|ola|oi|robo|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(nobi|jarvis|lumi)[\s,:\-!]*/i, '')
+        // o aparelho escreve "Nobi" de vários jeitos ("noob", "nobe", "no bi"...)
+        .replace(/^((?:ei|ok|ola|oi|robo|bom\s+dia|boa\s+tarde|boa\s+noite)\s+)?(?:(nobi|jarvis|lumi)|noby|nobie|noobi|noob|nobe|nubi|no\s+bi)\b[\s,:\-!.]*/i, '')
         .trim() || spokenNorm;
 
       let matchedLocal = false;
       let replyLocal = null;
       let acaoLocal = null;
+      let textoServidor = spoken;
+      let replyNoIdioma = false; // já está no idioma da tela: speak() não traduz de novo
+      let abriuPeloNome = false, falasAntes = 0;
+
+      // PEDIDOS PELO NOME (static/mobile/voz_comandos.js): "abrir Pescaria", "ajuda".
+      // Vêm antes das palavras soltas, que abriam outro jogo ou diziam "esse jogo eu ainda não tenho".
+      const pedido = window.NobiVoz ? window.NobiVoz.entender(cleanSpoken) : null;
+      if (pedido && pedido.tipo === 'ajuda') {
+        matchedLocal = true;
+        acaoLocal = () => { closeModal(false); replyLocal = window.NobiVoz.abrirAjuda(); };
+      } else if (pedido && pedido.tipo === 'abrir') {
+        matchedLocal = true;
+        replyLocal = window.NobiVoz.frase('Abrindo {jogo}!', pedido.nome);
+        replyNoIdioma = true;
+        acaoLocal = () => {
+          closeModal(false);
+          abriuPeloNome = true;
+          falasAntes = currentSpeechId;
+          const recusaDoPc = window.NobiVoz.abrir(pedido.id);
+          if (recusaDoPc) { replyLocal = recusaDoPc; replyNoIdioma = false; }
+        };
+      } else if (pedido && pedido.tipo === 'desenho') {
+        textoServidor = 'quero assistir desenho'; // em inglês/espanhol: o servidor confere o tempo de tela
+      }
 
       // REGRA DE OURO: SE FOR PERGUNTA COGNITIVA / DÚVIDA PARA IA
       // (por que, como, o que, qual, quem, onde, quando, quanto, me explica, etc.)
@@ -711,7 +736,7 @@
 
       // EXIGÊNCIA DE COMANDOS EXPLÍCITOS PARA JOGOS:
       // Apenas abre jogos se houver prefixo claro de ação (abrir jogo, jogar, vamos jogar, jogo do..., etc.)
-      const temPrefixoJogo = /^(abrir|iniciar|comecar|jogar|quero\s+jogar|vamos\s+jogar|colocar|mostrar|ver|assistir|tocar|pintar|desenhar)\b/i.test(cleanSpoken) ||
+      const temPrefixoJogo = /^(abrir|abre|abra|iniciar|comecar|jogar|quero\s+(?:jogar|abrir)|vamos\s+(?:jogar|abrir)|colocar|mostrar|ver|assistir|tocar|pintar|desenhar)\b/i.test(cleanSpoken) ||
                              /^jogo\s+(d[oaes]\s+|de\s+)?/i.test(cleanSpoken) ||
                              /\b(abrir\s+jogo|jogar\s+jogo|iniciar\s+jogo|vamos\s+jogar|quero\s+jogar|jogo\s+do|jogo\s+da|jogo\s+de|jogo\s+dos|jogo\s+das)\b/i.test(cleanSpoken) ||
                              /^(escovar\s+dentes?|lavar\s+as\s+maos|arrumar\s+quarto|guardar\s+brinquedos|sortear\s+palavra|palavra\s+nova)\b/i.test(cleanSpoken) ||
@@ -724,7 +749,7 @@
           || (/\b(assistir|desenho|desenhos|desenhinho|filme|filminho|cinema|video|tv)\b/.test(cleanSpoken)
             && /\b(quero|queria|posso|pode|deixa|vamos|abre|abrir|coloca|colocar|liga|ver|assistir)\b/.test(cleanSpoken)));
 
-      if (!isPerguntaIa && !ehPedidoDesenho && (temPrefixoJogo || isComandoUtilidade)) {
+      if (!pedido && !isPerguntaIa && !ehPedidoDesenho && (temPrefixoJogo || isComandoUtilidade)) {
         // 1. JOGO DE XADREZ STARK
         if (/xadrez|cavalo em l|xeque|peca de xadrez|peao|torre stark/i.test(cleanSpoken)) {
         matchedLocal = true;
@@ -946,16 +971,21 @@
 
       if (matchedLocal) {
         // EXECUÇÃO ULTRA-RÁPIDA (0ms): ABRE O JOGO INSTANTANEAMENTE!
+        let recusa = '';
         if (typeof acaoLocal === 'function') {
           try { acaoLocal(); } catch (e) { console.warn('Erro ao acionar jogo local:', e); }
           // No celular o jogo pode não abrir (ex.: só para crianças maiores): fala o motivo, não "abrindo"
-          const recusa = jogoRecusadoAgora();
-          if (recusa) replyLocal = recusa;
+          recusa = jogoRecusadoAgora();
+          if (recusa) { replyLocal = recusa; replyNoIdioma = false; }
         }
+        // Aberto pelo nome, o que a tela já está dizendo (o jogo se apresentando, ou o motivo
+        // de não abrir) não é cortado nem repetido
+        if (abriuPeloNome && currentSpeechId !== falasAntes) { resetVoiceToIdle(); return; }
         setVoiceVisualState('speaking');
         const speakWaves = document.getElementById('robot-speaking-waves');
         if (speakWaves) speakWaves.style.display = 'block';
         speak(replyLocal, {
+          jaTraduzido: replyNoIdioma,
           onEnd: () => {
             if (speakWaves) speakWaves.style.display = 'none';
             resetVoiceToIdle();
@@ -968,7 +998,7 @@
         const res = await fetch('/api/comando/interpretar', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ texto: spoken })
+          body: JSON.stringify({ texto: textoServidor })
         });
         const data = await res.json();
 
