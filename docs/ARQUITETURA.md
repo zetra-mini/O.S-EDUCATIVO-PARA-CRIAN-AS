@@ -48,6 +48,8 @@ Hoje cada assunto tem **um** dono:
 | Idioma (os dois apps, voz, IA) | `idiomas.py` + `static/i18n/lumi_idioma.js` + `static/i18n/*.json` | traduzir texto "na mão" em um lugar só |
 | Textos traduzidos fixos | `scripts/gerar_dicionarios_i18n.py` + `scripts/dicionario_extra.txt` | editar `en.json`/`es.json` à mão |
 | Regras de tempo de desenho / livros | `gestao_tempo_midia.py` (`check_permission`) | repetir a regra no JS |
+| Missões (aprovar e refazer) | `banco_dados.py` (`cumprir_missao_rotina`, `reabrir_missao_rotina`): sem `data_dia` vale para **hoje**; o aviso de outro dia vai com o dia dele | adivinhar o dia pelo aviso mais antigo |
+| Tempo de desenho visto de verdade (resumo) | `uso_tempo_midia.segundos_vistos`; vazio = dia antigo, vale `segundos_assistidos` | somar `segundos_assistidos` (o "Acabar o desenho" enche esse número) |
 | Dinossauros | `static/mobile/dinos_dados.js` | criar outra lista de dinos |
 | Jogos da criança | `KidGames.registrar(id, fn)` + item no menu `kid_app_shell.js` | abrir jogo por outro caminho |
 | Configurações dos pais | whitelist em `run_server.py` (`/api/config`) + validação logo abaixo | aceitar campo sem validar |
@@ -59,6 +61,7 @@ Hoje cada assunto tem **um** dono:
 | Olhar da Nobi (olhos do bichinho) | `atualizarOlharPou()` em `static/mobile/hud_principal.js`: vira para o toque e **fica** até o próximo toque | mexer nos olhos com mouse/arrasto ou por outro caminho |
 | Brilho da tela | Android: `BrilhoTela.java` (celular inteiro, 5–100%, Netflix segue o celular). Voz: `_comando_brilho` em `jarvis_brain.py`. Painel: `/api/admin/hardware/brilho` (`config_hardware.py`) | mexer em `screenBrightness` em outra classe; pedir a permissão à criança (só os pais, no Painel) |
 | Painel dos Pais no celular (cara de aplicativo) | `templates/painel_pais.html` (conteúdo, sempre um só) + `static/mobile/painel_app.css` (visual, só com `html.pp-app`) + `static/mobile/painel_app.js` (`PLANO`: telas de cada aba, voltar, barra de baixo) | outra cópia do Painel para celular; regra de visual do celular fora de `painel_app.css` |
+| PIN do Painel dos Pais | `templates/painel_pais.html` (`prepararGateRedeAes256`, `retravarPainel`, `conferirLiberacaoAoAbrir`): pedido **toda vez** que o Painel abre ou volta, em **qualquer** aparelho (celular da criança, celular dos pais em casa, de fora) | atalho de "aparelho conhecido" ou "já entrou hoje": o cookie de 30 dias só prova ao servidor quem digitou o PIN, não abre a tela |
 | Perguntas e confirmações no Painel | `perguntarPais()` e `menuPais()` | `prompt()`, `confirm()`, `alert()` |
 | Movimentos e combinado de UX | `static/mobile/efeitos.js` (`NobiEfeitos`) + `docs/UX.md` | animação nova direto na tela, sem respeitar "menos movimento" |
 | Links que saem do Nobi (WhatsApp, sites) | `abrirLink()` no Painel → `abrirForaDoLumi()` em `MainActivity.java`; no Nobi Pais, `shouldOverrideUrlLoading` | `window.open` direto (troca a tela do Nobi pelo site) |

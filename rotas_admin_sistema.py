@@ -582,7 +582,7 @@ def registrar_rotas(rs):
         desde = (datetime.now().date() - timedelta(days=max(1, dias) - 1)).isoformat()
         missoes = rs.db.consultar_um("SELECT COUNT(*) AS n FROM missoes_cumpridas WHERE data_dia >= ?;", (desde,)) or {}
         midia = rs.db.consultar_um(
-            "SELECT COALESCE(SUM(segundos_assistidos_reais), 0) AS seg, COALESCE(SUM(livros_lidos), 0) AS livros "
+            "SELECT COALESCE(SUM(COALESCE(segundos_vistos, segundos_assistidos)), 0) AS seg, COALESCE(SUM(livros_lidos), 0) AS livros "
             "FROM uso_tempo_midia WHERE data_iso >= ?;", (desde,)) or {}
         moedas = rs.db.consultar_um(  # data_hora é guardada na hora de Londres; o dia é o da casa
             "SELECT COALESCE(SUM(quantidade), 0) AS n FROM transacoes_fichas "

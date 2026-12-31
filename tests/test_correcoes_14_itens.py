@@ -32,7 +32,7 @@ def test_item2_tempo_visto_real_separado_e_nao_alterado_por_revoke(tmp_path):
     try:
         hoje_mgr = MediaTimeManager(JarvisBrain(), database=db)
         cols = [r["name"] for r in db.consultar_todos("PRAGMA table_info(uso_tempo_midia);")]
-        assert "segundos_assistidos_reais" in cols
+        assert "segundos_vistos" in cols
 
         hoje_mgr.brain.config["media_daily_minutes"] = 25
         hoje_mgr.brain.config["require_book_before_media"] = False
@@ -148,7 +148,7 @@ def test_item3_missoes_aguardando_anteriores_feita_ontem_e_paga_uma_vez(tmp_path
         econ = TokenEconomyManager(db_tmp)
         saldo_ini = econ.obter_saldo()
 
-        res1 = bd.cumprir_missao_rotina(mid)
+        res1 = bd.cumprir_missao_rotina(mid, data_dia=ontem)  # é assim que o Painel manda o aviso de outro dia
         assert res1["ok"] is True
         assert res1["data_dia"] == ontem
         assert econ.obter_saldo() == saldo_ini + 7
@@ -620,7 +620,7 @@ let _ultimoPeriodoWpp = 'diario';
     assert proc.returncode == 0, proc.stderr or proc.stdout
 
 
-def test_item12_pedir_pin_uma_vez_por_aparelho_novo_da_casa(monkeypatch):
+def test_item12_painel_pede_o_pin_toda_vez_em_qualquer_aparelho(monkeypatch):
     import json
     import subprocess
     import run_server as rs
@@ -656,10 +656,9 @@ def test_item12_pedir_pin_uma_vez_por_aparelho_novo_da_casa(monkeypatch):
         rs.brain.config.update(cfg_bak)
         rs._ADMIN_AUTH_ATTEMPTS.clear()
 
-    # 2. Frontend: aparelho da casa já autenticado abre sem pedir PIN de novo e não retrava sozinho;
-    #    aparelho novo da casa, celular da criança e acesso de fora continuam pedindo PIN.
+    # 2. Frontend: ter entrado antes não abre o Painel. O PIN é pedido toda vez, também no aparelho conhecido da casa,
+    #    e a tela volta a travar (a 6.21.17 tinha criado um atalho de 30 dias aqui).
     html = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
-    assert "_aparelhoCasaAutenticado" in html
     ini_gate = html.index("async function prepararGateRedeAes256()")
     fim_gate = html.index("function erroNoPortao(", ini_gate)
     bloco = html[ini_gate:fim_gate]
@@ -707,7 +706,7 @@ function makeEnv(syncInfo) {{
   global.setInterval = () => 0;
   return {{
     modal, store,
-    run: (extra) => eval('let _syncMetaRede = null, _ultimoSyncInfo = null, _painelSeparado = false, _aparelhoCasaAutenticado = false;\\n' + {json.dumps(bloco)} + '\\n' + extra)
+    run: (extra) => eval('let _syncMetaRede = null, _ultimoSyncInfo = null, _painelSeparado = false;\\n' + {json.dumps(bloco)} + '\\n' + extra)
   }};
 }}
 (async () => {{
@@ -718,18 +717,21 @@ function makeEnv(syncInfo) {{
     await new Promise(r => setImmediate(r));
     assert.strictEqual(env.modal.style.display, 'flex', 'aparelho novo deve pedir PIN');
   }}
-  // Caso B: aparelho da casa já autenticado (autenticado: true) -> libera e não retrava no idle/oculto
+  // Caso B: aparelho da casa já autenticado (autenticado: true) -> pede o PIN do mesmo jeito e retrava
   {{
     const env = makeEnv({{ ok: true, acesso_via_rede: true, de_fora: false, autenticado: true }});
     let retravarFn;
     global.__capturarRetravar = fn => {{ retravarFn = fn; }};
     env.run('__capturarRetravar(retravarPainel); checkParentalGate();');
     await new Promise(r => setImmediate(r));
-    assert.strictEqual(env.modal.style.display, 'none', 'aparelho da casa já autenticado não deve pedir PIN de novo');
-    assert.strictEqual(env.store['jarvis_parental_unlocked'], 'true');
-    retravarFn(false);
+    assert.strictEqual(env.modal.style.display, 'flex', 'aparelho da casa já autenticado também pede o PIN');
+    assert.notStrictEqual(env.store['jarvis_parental_unlocked'], 'true');
+    env.modal.style.display = 'none';                  // digitou o PIN e entrou
+    env.store['jarvis_parental_unlocked'] = 'true';
+    retravarFn();                                      // saiu e voltou, ou ficou parado
     await new Promise(r => setImmediate(r));
-    assert.strictEqual(env.modal.style.display, 'none', 'aparelho da casa autenticado não retrava por inatividade');
+    assert.strictEqual(env.modal.style.display, 'flex', 'aparelho da casa volta a pedir o PIN');
+    assert.notStrictEqual(env.store['jarvis_parental_unlocked'], 'true');
   }}
   // Caso C: próprio celular da criança (acesso_via_rede: false) -> CONTINUA pedindo PIN
   {{

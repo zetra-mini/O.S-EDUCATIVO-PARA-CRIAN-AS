@@ -591,22 +591,22 @@ async function apagarHistoricos(zerarMoedas) {
 let missoesAdminCache = [];
 let missoesAnterioresCache = [];
 const missaoAdmin = id => missoesAdminCache.find(m => Number(m.id) === Number(id));
+// Aviso de outro dia: vale as moedas daquele dia e não mexe na trava da tela (quem trava é a missão de hoje)
 function linhaMissaoAnteriorAdmin(m) {
   const id = parseInt(m.id, 10) || 0;
   const dia = String(m.data_dia || '');
   const moedas = plural(Number(m.recompensa_moedas || 0), 'moeda', 'moedas');
-  const trava = m.trava_tela ? '<span class="pp-selo erro">🔒 Trava a tela</span>' : '';
   const quando = m.etiqueta_quando || 'Feita ontem';
   const hora = m.hora_sinalizada ? ` às ${escHtml(m.hora_sinalizada)}` : '';
   return `
     <div class="pp-item pp-em-coluna pp-espera" data-missao-anterior-dia="${escHtml(dia)}">
       <div class="pp-item-cab">
         <div class="pp-item-ico">${escHtml(m.icone || '⭐')}</div>
-        <div class="pp-item-txt"><b>${escHtml(m.titulo)}</b><span>${escHtml(moedas)}</span><div class="pp-selos" style="margin-top:6px;"><span class="pp-selo aviso">${escHtml(quando)}${hora}</span>${trava}</div></div>
+        <div class="pp-item-txt"><b>${escHtml(m.titulo)}</b><span>${escHtml(moedas)}</span><div class="pp-selos" style="margin-top:6px;"><span class="pp-selo aviso">${escHtml(quando)}${hora}</span></div></div>
       </div>
       <div class="pp-botoes">
         <button type="button" class="btn btn-success" onclick="aprovarMissaoAdmin(${id}, '${escHtml(dia)}')">✅ Aprovar</button>
-        <button type="button" class="btn" onclick="reabrirMissaoAdmin(${id}, '${escHtml(dia)}')">↩️ Refazer</button>
+        <button type="button" class="btn" onclick="reabrirMissaoAdmin(${id}, '${escHtml(dia)}')">Não aprovar</button>
       </div>
     </div>`;
 }
@@ -622,7 +622,7 @@ function linhaMissaoAdmin(m) {
       <div class="pp-item pp-em-coluna pp-espera">
         <div class="pp-item-cab">${cab(`<span class="pp-selo aviso">Disse "Já fiz!" às ${escHtml(m.hora_sinalizada || '')}</span>`)}</div>
         <div class="pp-botoes">
-          <button type="button" class="btn btn-success" onclick="aprovarMissaoAdmin(${id})">✅ Aprovar</button>
+          <button type="button" class="btn btn-success" onclick="aprovarMissaoAdmin(${id}, '${escHtml(m.data_dia || '')}')">✅ Aprovar</button>
           <button type="button" class="btn" onclick="reabrirMissaoAdmin(${id})">↩️ Refazer</button>
         </div>
       </div>`;
@@ -647,12 +647,13 @@ function desenharMissoesAdmin(missoes, anteriores) {
     : espera ? `${espera === 1 ? 'Uma missão espera' : espera + ' missões esperam'} vocês aprovarem`
     : feitas === total ? 'Tudo feito por hoje!' : 'Amanhã a lista começa de novo.';
   document.getElementById('missoes-barra').style.width = (total ? Math.round(feitas / total * 100) : 0) + '%';
-  // As que esperam os pais ficam em cima; as feitas, embaixo
+  // As que esperam os pais ficam em cima (primeiro as de hoje, que podem estar travando a tela); as feitas, embaixo
   const peso = m => m.cumprida ? 2 : m.aguardando_aprovacao ? 0 : 1;
   const lista = missoesAdminCache.slice().sort((a, b) => peso(a) - peso(b));
   const chaveRender = { lista, anteriores: missoesAnterioresCache };
   desenharSeMudou('missoes-admin-lista', chaveRender, () =>
-    missoesAnterioresCache.map(linhaMissaoAnteriorAdmin).join('') + lista.map(linhaMissaoAdmin).join(''));
+    lista.slice(0, esperaHoje).map(linhaMissaoAdmin).join('') + missoesAnterioresCache.map(linhaMissaoAnteriorAdmin).join('')
+      + lista.slice(esperaHoje).map(linhaMissaoAdmin).join(''));
 }
 function abrirMissaoAdmin(id) {
   const m = missaoAdmin(id);
@@ -749,7 +750,7 @@ async function reabrirMissaoAdmin(id, dataDia) {
     });
     const d = await res.json();
     if (res.ok && d.ok) {
-      showToast(dataDia ? '↩️ Pedido anterior recusado.' : '↩️ A missão voltou para a lista de hoje.');
+      showToast(dataDia ? 'O aviso saiu da lista, sem moedas.' : '↩️ A missão voltou para a lista de hoje.');
       desenharMissoesAdmin(d.missoes || [], d.missoes_aguardando_anteriores || []);
     }
   } catch (e) { showToast('⚠️ Sem conexão com o Nobi.'); }

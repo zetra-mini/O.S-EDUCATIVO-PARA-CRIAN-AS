@@ -1003,16 +1003,14 @@
   let ultimoToqueVoltarMs = 0;
   function instalarTravaVoltar() {
     document.addEventListener('click', (ev) => {
-      const btn = ev.target && ev.target.closest && ev.target.closest('.kid-page-back, #btn-modal-back');
-      if (!btn) return;
-      const agora = Date.now();
-      if (agora - ultimoToqueVoltarMs < 500) {
+      const agora = Date.now(), passou = agora - ultimoToqueVoltarMs;
+      // O 2º toque cai no que apareceu no lugar da seta (as moedas abrem a Loja; o 💌, os recados): por meio segundo nada responde
+      if (passou >= 0 && passou < 500) {
         ev.preventDefault();
         ev.stopImmediatePropagation();
-        ev.stopPropagation();
-        return false;
+        return;
       }
-      ultimoToqueVoltarMs = agora;
+      if (ev.target && ev.target.closest && ev.target.closest('.kid-page-back, #btn-modal-back, .kf-voltar')) ultimoToqueVoltarMs = agora;
     }, true);
   }
 
