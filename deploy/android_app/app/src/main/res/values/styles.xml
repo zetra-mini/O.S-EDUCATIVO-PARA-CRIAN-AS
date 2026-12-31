@@ -4,7 +4,7 @@
     <style name="Theme.Nobi.Abertura" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/abertura_fundo</item>
     </style>
-    <!-- As outras cores do sistema (--t-fundo de kid_temas.css). Quem escolhe é CorDoSistema.java -->
+    <!-- As outras cores do sistema (o fundo de cada tema em kid_temas.css). Quem escolhe é CorDoSistema.java -->
     <color name="abertura_fundo_rosa">#1F0B1A</color>
     <color name="abertura_fundo_roxo">#140B24</color>
     <color name="abertura_fundo_verde">#071A14</color>
