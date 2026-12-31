@@ -19,10 +19,10 @@ window.NOBI_FAIXAS = [
 window.NOBI_CATEGORIAS = [
   { id: 'ler', nome: 'Ler', emoji: '📚', cor: '#f97316', escura: '#c2410c', fala: 'Vamos ler!',
     itens: [
-      { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤', serve: '3-5', falta: '6-8' },
+      { id: 'kid_letras', kid: 'letras', nome: 'Letras', emoji: '🔤', serve: '3-5 6-8' },
       { id: 'kid_inicial', kid: 'inicial', nome: 'Começa com', emoji: '🅱️' },
-      { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖', serve: '3-5', falta: '6-8' },
-      { id: 'idiomas', kid: 'ingles', nome: 'Inglês', emoji: '🌎', serve: '3-5', falta: '6-8 9-12' },
+      { id: 'historias', kid: 'historias', nome: 'Histórias', emoji: '📖', serve: '3-5 6-8' },
+      { id: 'idiomas', kid: 'ingles', nome: 'Inglês', emoji: '🌎', serve: '3-5 6-8 9-12' },
       { id: 'diccao', kid: 'falar_bem', nome: 'Falar Bem', emoji: '🗣️', serve: '3-5' },
       { id: 'leitner', kid: 'memoria', nome: 'Memória', emoji: '🎁', serve: '3-5' },
       // Jogos por idade (docs/JOGOS_POR_IDADE.md): "novo" só aparece nas idades dele
@@ -53,7 +53,7 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_turma', kid: 'turma', nome: 'Da Turma', emoji: '🗂️', serve: '3-5' },
       { id: 'kid_detetive', kid: 'detetive', nome: 'Detetive', emoji: '🕵️', serve: '6-8', falta: '9-12' },
       { id: 'kid_onde_mora', kid: 'onde_mora', nome: 'Onde Mora?', emoji: '🏡' },
-      { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true, falta: '6-8 9-12' },
+      { id: 'matematica', nome: 'Continhas', emoji: '➕', avancado: true, serve: '6-8 9-12' },
       { id: 'kid_tabuada', kid: 'tabuada', nome: 'Tabuada', emoji: '✖️', serve: '6-8 9-12', novo: true },
       { id: 'kid_reta', kid: 'reta', nome: 'Onde Fica?', emoji: '📍', serve: '6-8', novo: true, apelidos: ['onde fica o numero', 'reta'] },
       { id: 'kid_dezenas', kid: 'dezenas', nome: 'Dezenas', emoji: '🔟', serve: '6-8', novo: true, apelidos: ['dezenas e unidades'] },
@@ -65,7 +65,7 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_bicho_som', kid: 'bichos_som', nome: 'Que Bicho É?', emoji: '🔊' },
       { id: 'dinossauros', kid: 'dinos', nome: 'Dinos', emoji: '🦖' },
       { id: 'solar', kid: 'planetas', nome: 'Planetas', emoji: '🪐', serve: '6-8', falta: '9-12' },
-      { id: 'clima', kid: 'tempo', nome: 'Clima', emoji: '⛅', falta: '6-8' },
+      { id: 'clima', kid: 'tempo', nome: 'Clima', emoji: '⛅', serve: '6-8' },
       { id: 'reciclagem', kid: 'reciclar', nome: 'Reciclar', emoji: '♻️', serve: '6-8' },
       { id: 'kid_corpo', kid: 'corpo', nome: 'Corpo Humano', emoji: '🦴', serve: '6-8', novo: true, apelidos: ['corpo'] }
     ] },
@@ -75,8 +75,8 @@ window.NOBI_CATEGORIAS = [
       { id: 'kid_cores', kid: 'cores', nome: 'Cores', emoji: '🌈', serve: '3-5' },
       { id: 'ciencias', kid: 'misturas', nome: 'Misturas', emoji: '🧪', falta: '9-12' },
       { id: 'kid_carimbos', kid: 'carimbos', nome: 'Carimbos', emoji: '🌳' },
-      { id: 'musica', kid: 'musica', nome: 'Música', emoji: '🎹', serve: '3-5', falta: '6-8' },
-      { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖', falta: '6-8' },
+      { id: 'musica', kid: 'musica', nome: 'Música', emoji: '🎹', serve: '3-5 6-8' },
+      { id: 'engenharia', kid: 'robo', nome: 'Robô', emoji: '🤖', serve: '6-8' },
       { id: 'kid_quebra', kid: 'quebra_cabeca', nome: 'Quebra-cabeça', emoji: '🧩', serve: '3-5', novo: true },
       { id: 'kid_torre', kid: 'torre_modelo', nome: 'Monte a Torre', emoji: '🏗️', serve: '3-5', novo: true },
       { id: 'kid_ritmo', kid: 'ritmo', nome: 'Ritmo', emoji: '🥁', serve: '3-5', novo: true, apelidos: ['repita o ritmo'] },
@@ -86,7 +86,7 @@ window.NOBI_CATEGORIAS = [
     ] },
   { id: 'meudia', nome: 'Meu Dia', emoji: '🌈', cor: '#9333ea', escura: '#7e22ce', fala: 'Vamos cuidar de você!',
     itens: [
-      { id: 'relogio', kid: 'relogio', nome: 'Relógio', emoji: '⏰', falta: '6-8 9-12' },
+      { id: 'relogio', kid: 'relogio', nome: 'Relógio', emoji: '⏰', serve: '6-8 9-12' },
       { id: 'higiene', kid: 'higiene', nome: 'Limpinho', emoji: '🧼', serve: '3-5' },
       { id: 'prato', kid: 'comer_bem', nome: 'Comer Bem', emoji: '🍎', serve: '3-5' },
       { id: 'emocoes', kid: 'emocoes', nome: 'Emoções', emoji: '😊', serve: '3-5 6-8 9-12' },

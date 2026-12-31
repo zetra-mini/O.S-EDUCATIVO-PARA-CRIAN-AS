@@ -84,29 +84,72 @@
     [{ en: 'Run', pt: 'correr', e: '🏃' }, { en: 'Sleep', pt: 'dormir', e: '😴' }, { en: 'Eat', pt: 'comer', e: '🍽️' }, { en: 'Swim', pt: 'nadar', e: '🏊' }, { en: 'Dance', pt: 'dançar', e: '💃' }, { en: 'Read', pt: 'ler', e: '📖' }],
     [{ en: 'Tree', pt: 'árvore', e: '🌳' }, { en: 'Flower', pt: 'flor', e: '🌸' }, { en: 'Rain', pt: 'chuva', e: '🌧️' }, { en: 'Star', pt: 'estrela', e: '⭐' }, { en: 'Snow', pt: 'neve', e: '❄️' }, { en: 'Sea', pt: 'mar', e: '🌊' }]
   ];
+  // 6 a 8 anos: frases curtas com figura
+  const FRASES_INGLES = [
+    [{ en: 'I like apples', pt: 'eu gosto de maçã', e: '😋🍎' }, { en: 'The cat is sleeping', pt: 'o gato está dormindo', e: '🐱💤' },
+     { en: 'The dog is running', pt: 'o cachorro está correndo', e: '🐶🏃' }, { en: 'It is raining', pt: 'está chovendo', e: '🌧️☔' },
+     { en: 'It is sunny', pt: 'está fazendo sol', e: '☀️😎' }, { en: 'I am happy', pt: 'eu estou feliz', e: '😄🎉' },
+     { en: 'The fish can swim', pt: 'o peixe sabe nadar', e: '🐟🌊' }, { en: 'I see a rainbow', pt: 'eu vejo um arco-íris', e: '👀🌈' }],
+    [{ en: 'Open the door', pt: 'abra a porta', e: '🚪👉' }, { en: 'Close the book', pt: 'feche o livro', e: '📕🤲' },
+     { en: 'Wash your hands', pt: 'lave as mãos', e: '🧼👐' }, { en: 'Brush your teeth', pt: 'escove os dentes', e: '🦷✨' },
+     { en: 'Go to bed', pt: 'vá para a cama', e: '🛏️😪' }, { en: 'Drink some water', pt: 'beba um pouco de água', e: '💧🥤' },
+     { en: 'Sit down', pt: 'sente-se', e: '💺⬇️' }, { en: 'Stand up', pt: 'levante-se', e: '🙋⬆️' }]
+  ];
+  // 9 a 12 anos: conversa — a pergunta é falada em inglês e a resposta é escrita
+  const CONVERSA = [
+    [{ en: 'How are you?', pt: 'como você está?', r: "I'm fine, thank you!" }, { en: 'What is your name?', pt: 'qual é o seu nome?', r: 'My name is Sam.' },
+     { en: 'How old are you?', pt: 'quantos anos você tem?', r: 'I am ten years old.' }, { en: 'What color is the sky?', pt: 'de que cor é o céu?', r: 'It is blue.' },
+     { en: 'Where do you live?', pt: 'onde você mora?', r: 'I live in Brazil.' }, { en: 'Do you have a pet?', pt: 'você tem um bichinho?', r: 'Yes, I have a cat.' },
+     { en: 'Thank you!', pt: 'obrigado!', r: "You're welcome!" }],
+    [{ en: 'What do you like to eat?', pt: 'o que você gosta de comer?', r: 'I like pasta.' }, { en: 'What time is it?', pt: 'que horas são?', r: "It is three o'clock." },
+     { en: 'Is it raining?', pt: 'está chovendo?', r: 'Yes, take an umbrella.' }, { en: 'Can you help me?', pt: 'você pode me ajudar?', r: 'Sure, no problem!' },
+     { en: 'Where is the book?', pt: 'onde está o livro?', r: 'It is on the table.' }, { en: 'What is your favorite animal?', pt: 'qual é o seu animal preferido?', r: 'I love dolphins.' },
+     { en: 'See you tomorrow!', pt: 'até amanhã!', r: 'Bye! See you!' }]
+  ];
+  function rodadaConversa(banco, i, usadas) {
+    const q = sortear(banco, 1, usadas)[0] || escolher(banco);
+    usadas.push(q);
+    return {
+      perguntar: () => chamar('speak', i === 0 ? 'Conversa em inglês! Escute a pergunta e toque na resposta.' : 'Escute!', { onEnd: () => falarIngles(q.en) }),
+      elogio: `Isso! A pergunta foi: ${q.pt}`,
+      prompt: `<div class="kg-word kj-frase-en"><span class="kg-speaker">🔊</span><span class="kg-word-text" data-no-i18n>${q.en}</span></div>`,
+      certa: q.r,
+      cols: 1,
+      lista: true,
+      opcoes: embaralhar([q.r, ...sortear(banco.filter(x => x !== q), 2).map(x => x.r)]).map(t => Id.opTexto(t, t, 'kj-frase', true)),
+      aoAcertar: (root, dizer, agendar) => { falarIngles(q.r); agendar(1800, () => dizer(`Isso! A pergunta foi: ${q.pt}`)); return 4200; }
+    };
+  }
   const figuraIngles = w => w.cor ? `<span class="kg-color" style="--c:${w.cor}"></span>`
     : w.n ? `<span class="kg-digit">${w.n}</span>` : `<span class="kg-emoji">${w.e}</span>`;
   K.registrar('ingles', () => {
     let usadas = [];
+    const faixa = Id ? Id.faixa('3-5') : '3-5';
+    // quem é maior começa nas frases (6 a 8) ou na conversa (9 a 12)
+    const fases = faixa === '3-5' ? INGLES_FASES : faixa === '6-8' ? INGLES_FASES.concat(FRASES_INGLES) : INGLES_FASES.concat(FRASES_INGLES, CONVERSA);
     abrirQuiz({
       titulo: '🌎 Inglês',
       nomeJogo: 'Inglês',
-      fases: INGLES_FASES.length,
+      fases: fases.length,
+      faseInicial: faixa === '6-8' ? INGLES_FASES.length : faixa === '9-12' ? INGLES_FASES.length + FRASES_INGLES.length : 0,
       rodada: (i, nivel) => {
         if (i === 0) usadas = [];
-        const banco = INGLES_FASES[nivel] || INGLES;
+        const banco = fases[nivel] || INGLES;
+        if (banco[0].r) return rodadaConversa(banco, i, usadas);
         const certa = sortear(banco, 1, usadas)[0] || escolher(banco);
         usadas.push(certa);
         const ops = embaralhar([certa, ...sortear(banco, nivel === 4 ? 3 : 2, [certa])]);
         const intro = i === 0 ? ['Bichos em inglês!', 'Comidas em inglês!', 'Cores em inglês!', 'Números em inglês!', 'Tudo em inglês!',
-          'O corpo em inglês!', 'As roupas em inglês!', 'Os brinquedos em inglês!', 'A família em inglês!', 'As ações em inglês!', 'A natureza em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
+          'O corpo em inglês!', 'As roupas em inglês!', 'Os brinquedos em inglês!', 'A família em inglês!', 'As ações em inglês!', 'A natureza em inglês!',
+          'Frases em inglês!', 'Mais frases em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
+        const frase = FRASES_INGLES.includes(banco); // frase: texto menor e duas figuras por botão
         return {
           perguntar: () => chamar('speak', intro, { onEnd: () => falarIngles(certa.en) }),
           elogio: `Isso! ${certa.en} é ${certa.pt}!`,
-          prompt: `<div class="kg-word"><span class="kg-speaker">🔊</span><span class="kg-word-text">${certa.en}</span></div>`,
+          prompt: `<div class="kg-word${frase ? ' kj-frase-en' : ''}"><span class="kg-speaker">🔊</span><span class="kg-word-text">${certa.en}</span></div>`,
           certa: certa.en,
           cols: ops.length === 4 ? 2 : 3,
-          opcoes: ops.map(w => ({ id: w.en, nome: w.en, classe: w.n ? 'kg-num' : '', html: figuraIngles(w) })),
+          opcoes: ops.map(w => ({ id: w.en, nome: w.en, classe: w.n ? 'kg-num' : frase ? 'kj-dupla' : '', html: figuraIngles(w) })),
           aoAcertar: (root, dizer, agendar) => { falarIngles(certa.en); agendar(900, () => dizer(`Isso! ${certa.en} é ${certa.pt}!`)); return 2800; }
         };
       }
@@ -638,7 +681,8 @@
 
   K.registrar('musica', () => abrirTela('🎹 Música', (root, ctx) => {
     root.classList.add('kg-musica');
-    let musica = null, notas = [], passo = 0, modo = 'livre', sessao = 0;
+    let musica = null, notas = [], passo = 0, modo = 'livre', sessao = 0, ate = 0;
+    const deMemoria = Id && Id.faixa() !== '3-5'; // 6 anos em diante: tocar "de cabeça"
 
     function telaLista() {
       sessao++; modo = 'livre'; musica = null;
@@ -658,7 +702,7 @@
           <button type="button" class="kg-mus-btn kg-mus-voltar" aria-label="Músicas">⬅ 🎵</button>
           ${m ? `<div class="kg-mus-nome"><span>${m.e}</span> ${m.n}</div>
           <button type="button" class="kg-mus-btn kg-mus-ouvir">👂 Ouvir</button>
-          <button type="button" class="kg-mus-btn kg-mus-aprender">🎯 Aprender</button>` : '<div class="kg-mus-nome">🎹 Tocar livre</div>'}
+          <button type="button" class="kg-mus-btn kg-mus-aprender">🎯 Aprender</button>${deMemoria ? '<button type="button" class="kg-mus-btn kg-mus-decor">🧠 De cabeça</button>' : ''}` : '<div class="kg-mus-nome">🎹 Tocar livre</div>'}
         </div>
         ${m ? '<div class="kg-mus-barra"><i></i></div>' : ''}
         <div class="kg-piano">${NOTAS.map((x, k) => `<button type="button" class="kg-key" data-k="${k}" style="--c:${x.c}" aria-label="${x.n}"><b class="kg-dedo">👆</b><span>${x.n}</span></button>`).join('')}</div>`;
@@ -703,11 +747,45 @@
         sessao++; passo = 0; modo = 'aprender'; guia();
         falar('Toque na tecla que está brilhando!');
       }
+      // Nobi toca um pedaço e a criança repete sem a luz; acertou, o pedaço cresce
+      function deCabeca(fala) {
+        const s = ++sessao;
+        passo = 0; modo = 'ouvindo'; guia();
+        if (barra) barra.style.width = '0%';
+        falar(fala);
+        let t = 1300;
+        notas.slice(0, ate).forEach(nt => {
+          const ini = t;
+          ctx.depois(ini, () => { if (s === sessao) tocarTecla(nt.k, nt.tempos * TEMPO_MS - 60); });
+          t += nt.tempos * TEMPO_MS;
+        });
+        ctx.depois(t + 200, () => { if (s === sessao) modo = 'decor'; });
+      }
+      function tocarDeCabeca(k) {
+        if (k !== notas[passo].k) {
+          tom(NOTAS[k].f, 120);
+          teclas[k].classList.remove('erro'); void teclas[k].offsetWidth; teclas[k].classList.add('erro');
+          modo = 'ouvindo';
+          const s = sessao;
+          ctx.depois(700, () => { if (s === sessao) deCabeca('Quase! Escute de novo.'); });
+          return;
+        }
+        tocarTecla(k, Math.min(600, notas[passo].tempos * TEMPO_MS));
+        passo++;
+        if (barra) barra.style.width = Math.round((passo / notas.length) * 100) + '%';
+        if (passo < ate) return;
+        if (ate >= notas.length) { terminou(); return; }
+        ate = Math.min(notas.length, ate + 4);
+        modo = 'ouvindo';
+        const s = sessao;
+        ctx.depois(900, () => { if (s === sessao) deCabeca('Muito bem! Agora um pedaço maior.'); });
+      }
 
       teclas.forEach(b => b.addEventListener('pointerdown', e => {
         e.preventDefault();
         const k = +b.dataset.k;
         if (modo === 'ouvindo') return;
+        if (modo === 'decor') { tocarDeCabeca(k); return; }
         if (modo !== 'aprender') { tocarTecla(k); return; }
         const certa = notas[passo].k;
         if (k === certa) {
@@ -723,6 +801,8 @@
       if (m) {
         root.querySelector('.kg-mus-ouvir').addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ouvir(aprender); });
         root.querySelector('.kg-mus-aprender').addEventListener('click', aprender);
+        const decor = root.querySelector('.kg-mus-decor');
+        if (decor) decor.addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ate = Math.min(4, notas.length); deCabeca('Escute e repita de cabeça!'); });
         // Primeiro Nobi toca a música inteira (as teclas acendem), depois a criança toca seguindo o brilho
         falar(`${m.n}! Escute primeiro.`);
         const s0 = sessao; // se a criança já tocou em Aprender/Ouvir, não começa de novo
@@ -735,7 +815,7 @@
     telaLista();
   }));
 
-  // 🤖 Robô: escolha 3 comandos e aperte o play para o robô fazer
+  // 🤖 Robô: até 5 anos, escolha 3 comandos e aperte o play; 6 a 12, cumpra a missão (com repetição)
   const COMANDOS = [
     { id: 'danca', e: '💃', n: 'Dançar', anim: 'kg-r-danca', som: [523, 659, 784] },
     { id: 'pula', e: '⬆️', n: 'Pular', anim: 'kg-r-pula', som: [440, 880] },
@@ -744,7 +824,71 @@
     { id: 'fala', e: '👋', n: 'Dar oi', anim: 'kg-r-oi', fala: 'Oi! Bip bip!' },
     { id: 'ruge', e: '🦖', n: 'Rugir', anim: 'kg-r-pula', rugido: true }
   ];
-  K.registrar('robo', () => abrirTela('🤖 Robô', (root, ctx) => {
+  // A missão mostra o que o robô tem que fazer; da 2ª fase em diante ela se repete, e só cabe usando o 🔁
+  const roboMissao = Id && Id.rodadas({
+    titulo: '🤖 Robô',
+    nomeJogo: 'Robô',
+    idFase: 'RobôMissão',
+    rodadas: 4,
+    fases: 3,
+    faseInicial: () => (Id.faixa() === '9-12' ? 1 : 0),
+    montar(j) {
+      const { palco, ctx, nivel } = j;
+      const vezes = nivel === 0 ? 1 : escolher([2, 3]);
+      const padrao = nivel === 0 ? Array.from({ length: 4 }, () => escolher(COMANDOS)) : sortear(COMANDOS, nivel + 1);
+      let missao = [];
+      for (let i = 0; i < vezes; i++) missao = missao.concat(padrao);
+      const casas = nivel === 1 ? 3 : 4;
+      let fila = [], repete = 1, rodando = false;
+      palco.classList.add('kj-robo');
+      palco.innerHTML = `
+        <div class="kj-missao" data-alvo="${missao.map(c => c.id).join(',')}" aria-label="Missão"><span>🎯</span>${missao.map(c => `<b>${c.e}</b>`).join('')}</div>
+        <div class="kg-robot-stage"><span class="kg-robot">🤖</span></div>
+        <div class="kg-slots${casas === 4 ? ' kj-slots4' : ''}">${Array.from({ length: casas }, (_, i) => `<span class="kg-slot" data-i="${i}"></span>`).join('')}
+          <button type="button" class="kg-play" aria-label="Fazer" disabled>▶️</button></div>
+        ${nivel ? '<button type="button" class="kj-btn kj-vezes" aria-label="Repetir">🔁 <b>1×</b></button>' : ''}
+        <div class="kg-cmds">${COMANDOS.map(c => `<button type="button" class="kg-cmd" data-id="${c.id}" aria-label="${c.n}"><span class="kg-emoji">${c.e}</span></button>`).join('')}</div>`;
+      const robo = palco.querySelector('.kg-robot'), play = palco.querySelector('.kg-play'), botaoVezes = palco.querySelector('.kj-vezes');
+      const desenhar = () => {
+        palco.querySelectorAll('.kg-slot').forEach((s, i) => { s.textContent = fila[i] ? fila[i].e : ''; s.classList.toggle('cheio', !!fila[i]); });
+        play.disabled = !fila.length || rodando;
+        play.classList.toggle('pronto', !!fila.length && !rodando);
+      };
+      palco.querySelectorAll('.kg-cmd').forEach(b => b.addEventListener('click', () => {
+        if (rodando || fila.length >= casas) return;
+        fila.push(COMANDOS.find(x => x.id === b.dataset.id)); tom(600 + fila.length * 100, 70); desenhar();
+      }));
+      palco.querySelectorAll('.kg-slot').forEach(s => s.addEventListener('click', () => { if (rodando) return; fila.splice(+s.dataset.i, 1); tom(330, 60); desenhar(); }));
+      if (botaoVezes) botaoVezes.addEventListener('click', () => {
+        if (rodando) return;
+        repete = repete % 3 + 1;
+        botaoVezes.querySelector('b').textContent = repete + '×';
+        falar(['Uma vez', 'Duas vezes', 'Três vezes'][repete - 1]);
+      });
+      play.addEventListener('click', () => {
+        if (rodando || !fila.length) return;
+        rodando = true; desenhar();
+        let programa = [];
+        for (let i = 0; i < repete; i++) programa = programa.concat(fila);
+        programa.forEach((c, i) => ctx.depois(i * 900, () => {
+          palco.querySelectorAll('.kg-slot').forEach((s, k) => s.classList.toggle('agora', k === i % fila.length));
+          robo.className = 'kg-robot'; void robo.offsetWidth; robo.className = 'kg-robot ' + c.anim;
+          if (c.som) c.som.forEach((f, k) => ctx.depois(k * 110, () => tom(f, 100)));
+          if (c.rugido) chamar('tocarRugidoDinoStark', 'trex');
+        }));
+        ctx.depois(programa.length * 900 + 300, () => {
+          robo.className = 'kg-robot';
+          palco.querySelectorAll('.kg-slot').forEach(s => s.classList.remove('agora'));
+          if (programa.map(c => c.id).join() === missao.map(c => c.id).join()) return j.acertou('O robô cumpriu a missão!');
+          rodando = false; desenhar();
+          j.errou(null, 'Quase! Olhe de novo a missão.');
+        });
+      });
+      j.dizer(nivel ? 'A missão se repete! Monte um pedaço e use o botão de repetir.' : 'Monte o programa igual à missão e aperte o play!');
+    }
+  });
+
+  const roboLivre = () => abrirTela('🤖 Robô', (root, ctx) => {
     root.classList.add('kg-robo');
     let fila = [], rodando = false;
     root.innerHTML = `
@@ -785,7 +929,8 @@
     });
     falar('Escolha três coisas para o robô fazer e aperte o play!');
     desenharFila();
-  }));
+  });
+  K.registrar('robo', () => (roboMissao && Id.faixa() !== '3-5' ? roboMissao() : roboLivre()));
 
   // ======================================================================
   // 🎮 BRINCAR
@@ -1085,7 +1230,7 @@
     }
   }));
 
-  // ⛅ Clima: o que usar em cada tempo
+  // ⛅ Clima: até 5 anos, o que usar em cada tempo; 6 em diante, as estações e a natureza
   const TEMPOS = [
     { cena: '🌧️', fala: 'Está chovendo! O que a gente leva?', c: opt('guarda', 'Guarda-chuva', '☂️'), e: [opt('oculos', 'Óculos', '🕶️'), opt('bola', 'Bola', '⚽')], elogio: 'Isso! Guarda-chuva para não molhar!' },
     { cena: '🥶', fala: 'Está muito frio! O que a gente veste?', c: opt('casaco', 'Casaco', '🧥'), e: [opt('bermuda', 'Bermuda', '🩳'), opt('sandalia', 'Sandália', '👡')], elogio: 'Isso! Casaco bem quentinho!' },
@@ -1094,10 +1239,42 @@
     { cena: '🌦️', fala: 'Choveu e o sol apareceu. O que surge no céu?', c: opt('arco', 'Arco-íris', '🌈'), e: [opt('lua', 'Lua', '🌙'), opt('foguete', 'Foguete', '🚀')], elogio: 'Isso! Um arco-íris colorido!' },
     { cena: '❄️', fala: 'Caiu neve! O que a gente pode fazer?', c: opt('boneco', 'Boneco de neve', '⛄'), e: [opt('sorvete', 'Praia', '🏖️'), opt('piscina', 'Piscina', '🏊')], elogio: 'Isso! Um boneco de neve!' }
   ];
-  K.registrar('tempo', () => quizBanco({
+  const ESTACOES = [opt('verao', 'Verão', '🏖️'), opt('outono', 'Outono', '🍂'), opt('inverno', 'Inverno', '⛄'), opt('primavera', 'Primavera', '🌷')];
+  const estacao = (cena, fala, id, elogio) => ({ cena, fala, c: ESTACOES.find(x => x.id === id), e: ESTACOES.filter(x => x.id !== id), elogio });
+  const NATUREZA = [
+    [estacao('🍁', 'As folhas ficam amarelas e caem. Que estação é essa?', 'outono', 'Isso! No outono as folhas caem!'),
+     estacao('🌸', 'As flores aparecem e o jardim fica colorido. Que estação é essa?', 'primavera', 'Isso! A primavera é a estação das flores!'),
+     estacao('🏄', 'Faz muito calor e é bom ir à praia. Que estação é essa?', 'verao', 'Isso! No verão faz muito calor!'),
+     estacao('🧣', 'Faz frio e a gente usa casaco e cachecol. Que estação é essa?', 'inverno', 'Isso! No inverno faz frio!'),
+     estacao('☀️', 'Depois do verão, qual estação vem?', 'outono', 'Isso! Depois do verão vem o outono!'),
+     estacao('🐣', 'Depois do inverno, qual estação vem?', 'primavera', 'Isso! Depois do inverno vem a primavera!'),
+     estacao('🌞', 'Em qual estação o dia é mais comprido?', 'verao', 'Isso! No verão o dia é mais comprido!')],
+    [{ cena: '🌧️', fala: 'De onde vem a chuva?', c: opt('nuvem', 'Das nuvens', '☁️'), e: [opt('arvore', 'Das árvores', '🌳'), opt('pedra', 'Das pedras', '⛰️')], elogio: 'Isso! A chuva cai das nuvens!' },
+     { cena: '🥵', fala: 'O que mede a temperatura?', c: opt('termo', 'Termômetro', '🌡️'), e: [opt('relogio', 'Relógio', '⏰'), opt('regua', 'Régua', '📏')], elogio: 'Isso! O termômetro mede a temperatura!' },
+     { cena: '🌈', fala: 'O que precisa para aparecer um arco-íris?', c: opt('solchuva', 'Sol e chuva', '🌦️'), e: [opt('noite', 'Só a noite', '🌙'), opt('vento', 'Só o vento', '🌬️')], elogio: 'Isso! Sol e chuva juntos fazem o arco-íris!' },
+     { cena: '💧', fala: 'Quando a água fica muito gelada, ela vira o quê?', c: opt('gelo', 'Gelo', '❄️'), e: [opt('fumaca', 'Fumaça', '💨'), opt('areia', 'Areia', '🏜️')], elogio: 'Isso! A água muito fria vira gelo!' },
+     { cena: '🍃', fala: 'O que é o vento?', c: opt('ar', 'Ar se mexendo', '💨'), e: [opt('agua', 'Água caindo', '💦'), opt('luz', 'Luz do sol', '🔆')], elogio: 'Isso! O vento é o ar se mexendo!' },
+     { cena: '⛈️', fala: 'Na tempestade, o que brilha no céu antes do trovão?', c: opt('raio', 'O raio', '⚡'), e: [opt('arco', 'O arco-íris', '🌈'), opt('estrela', 'A estrela', '⭐')], elogio: 'Isso! Primeiro o raio, depois o trovão!' },
+     { cena: '🌡️', fala: 'Num dia muito quente, o que é bom fazer?', c: opt('beber', 'Beber água', '🚰'), e: [opt('casaco', 'Vestir casaco', '🧥'), opt('correr', 'Correr no sol', '🏃')], elogio: 'Isso! Beber bastante água!' }]
+  ];
+  const climaPequenos = () => quizBanco({
     titulo: '⛅ Clima', nomeJogo: 'Clima', banco: TEMPOS,
     montar: (q) => ({ fala: q.fala, elogio: q.elogio, prompt: `<div class="kg-big-emoji">${q.cena}</div>`, certa: q.c.id, cols: 3, opcoes: embaralhar([q.c, ...q.e]) })
-  }));
+  });
+  K.registrar('tempo', () => {
+    if (!Id || Id.faixa() === '3-5') return climaPequenos();
+    let usadas = [];
+    abrirQuiz({
+      titulo: '⛅ Clima e Estações', nomeJogo: 'Clima', idFase: 'Clima6', fases: NATUREZA.length,
+      rodada: (i, nivel) => {
+        if (i === 0) usadas = [];
+        const q = sortear(NATUREZA[nivel], 1, usadas)[0] || escolher(NATUREZA[nivel]);
+        usadas.push(q);
+        return { fala: q.fala, elogio: q.elogio, prompt: `<div class="kg-big-emoji">${q.cena}</div>`, certa: q.c.id,
+          cols: q.e.length === 3 ? 2 : 3, opcoes: embaralhar([q.c, ...q.e]) };
+      }
+    });
+  });
 
   // 👤 Sombras: de quem é essa sombra?
   const SOMBRAS = ['🐘', '🦒', '🐢', '🐇', '🦀', '🐙', '🦋', '🐌', '🚲', '✈️', '🎸', '⚓', '🦕', '🐓'];

@@ -150,6 +150,15 @@
     const palavras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
     return Math.max(3000, Math.min(20000, palavras * 420));
   }
+  // 6 anos ou mais: a criança lê sozinha (o 🔊 ajuda) e pode trocar para o Nobi ler
+  const CHAVE_SOZINHO = 'jk_leio_sozinho';
+  const faixaLeitor = () => (window.KidIdade ? window.KidIdade.faixa('3-5') : '3-5');
+  const lembrarSozinho = () => { try { return localStorage.getItem(CHAVE_SOZINHO) !== '0'; } catch (e) { return true; } };
+  // tempo de ler a página antes de poder virar (quem lê melhor espera menos)
+  function tempoLendoSozinho(texto) {
+    const palavras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(4000, Math.min(25000, palavras * (faixaLeitor() === '6-8' ? 500 : 300)));
+  }
   // deOnde: página em que a leitura começa (com marcador, só falta ouvir o resto)
   function avisarInicioLeitura(livro, deOnde) {
     fetch('/api/book-started', {
@@ -331,6 +340,8 @@
     let continuando = pag > 0;
     // Páginas que a criança já ouviu até o fim: só elas deixam avançar
     const ouvidas = new Set(livro.pages.map((_, i) => i).slice(0, pag));
+    const podeSozinho = faixaLeitor() !== '3-5';
+    let sozinho = podeSozinho && lembrarSozinho();
     avisarInicioLeitura(livro, pag);
     abrirTela('📖 ' + (livro.title || 'História'), (root, t) => {
       root.classList.add('kh-leitor');
@@ -369,6 +380,13 @@
         t.depois(minimo + 2500, () => liberarPagina(n));
       }
 
+      // lendo sozinho: sem voz, a página libera depois do tempo de ler
+      function esperarLeitura() {
+        const n = pag;
+        if (continuando) { continuando = false; falar('Vamos continuar de onde paramos!'); }
+        t.depois(tempoLendoSozinho(livro.pages[n].text), () => liberarPagina(n));
+      }
+
       function paginaTravada() {
         return exigeOuvir() && !ouvidas.has(pag);
       }
@@ -397,6 +415,7 @@
             <div class="kh-progresso" aria-label="Página ${pag + 1} de ${livro.pages.length}">
               ${livro.pages.map((_, i) => `<span class="${i < pag ? 'lida' : i === pag ? 'agora' : ''}"></span>`).join('')}
             </div>
+            ${podeSozinho ? `<button type="button" class="kh-modo" aria-pressed="${sozinho}">${sozinho ? '👀 Eu leio' : '🔊 Nobi lê'}</button>` : ''}
             <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
           </div>
           <div class="kh-pagina">
@@ -406,10 +425,18 @@
           <div class="kh-controles">
             <button type="button" class="kh-btn kh-ant" aria-label="Página anterior" ${pag === 0 ? 'disabled' : ''}>◀</button>
             <button type="button" class="kh-btn kh-prox${ultima ? ' kh-fim' : ''}${exigeOuvir() && !ouvidas.has(pag) ? ' kh-travado' : ''}" aria-label="${ultima ? 'Terminar a história' : 'Próxima página'}">${ultima ? '⭐' : '▶'}</button>
-            <div class="kh-dica-ouvir" aria-live="polite">👂 Escute a página até o fim</div>
+            <div class="kh-dica-ouvir" aria-live="polite">${sozinho ? '👀 Leia a página até o fim' : '👂 Escute a página até o fim'}</div>
           </div>`;
 
         root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); ler(); });
+        const modo = root.querySelector('.kh-modo');
+        if (modo) modo.addEventListener('click', () => {
+          tom(587, 70);
+          sozinho = !sozinho;
+          try { localStorage.setItem(CHAVE_SOZINHO, sozinho ? '1' : '0'); } catch (e) {}
+          chamar('stopCurrentSpeech');
+          desenhar();
+        });
         let x0 = null;
         let arrastou = false;
         const cena = root.querySelector('.kh-cena');
@@ -475,7 +502,7 @@
           else if (dx > 0 && pag > 0) irPara(pag - 1);
         });
         folha.addEventListener('pointercancel', () => { x0 = null; arrastou = false; if (FX()) FX().soltar(folha); });
-        ler();
+        if (sozinho) esperarLeitura(); else ler();
       }
 
       function irPara(n) {
@@ -497,7 +524,7 @@
           trofeu: livro.cover_emoji || '📚',
           titulo: `Muito bem, ${nome}!`,
           estrelas: 2,
-          fala: `Parabéns, ${nome}! Você ouviu a história todinha!${livro.moral ? ' A lição de hoje é: ' + livro.moral : ''}`,
+          fala: `Parabéns, ${nome}! ${sozinho ? 'Você leu a história todinha!' : 'Você ouviu a história todinha!'}${livro.moral ? ' A lição de hoje é: ' + livro.moral : ''}`,
           iconeRepetir: '🔁', textoRepetir: 'De novo',
           aoRepetir: () => { pag = 0; ouvidas.clear(); avisarInicioLeitura(livro); desenhar(); },
           iconeSair: '📚', textoSair: 'Outra'
@@ -698,7 +725,8 @@
   }
 
   // ======================================================================
-  // ⏰ RELÓGIO: manhã, tarde e noite + horas cheias no relógio de ponteiro
+  // ⏰ RELÓGIO: até 5 anos, manhã, tarde e noite + horas cheias no relógio de ponteiro;
+  //    6 a 8, horas e meias; 9 a 12, minutos e quanto tempo passou
   // ======================================================================
   const PERIODOS = [
     { id: 'manha', nome: 'Manhã', emoji: '🌅' },
@@ -716,25 +744,114 @@
   ];
   const HORAS_FEM = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'];
 
-  function relogioSvg(h) {
+  function relogioSvg(h, m) {
     const num = [];
     for (let i = 1; i <= 12; i++) {
       const a = (i / 12) * 2 * Math.PI;
       num.push(`<text x="${(100 + 74 * Math.sin(a)).toFixed(1)}" y="${(100 - 74 * Math.cos(a)).toFixed(1)}">${i}</text>`);
     }
-    const ang = (h % 12) * 30;
+    const ang = (h % 12) * 30 + (m || 0) * 0.5;
+    const giroMinuto = m ? ` transform="rotate(${m * 6} 100 100)"` : '';
     return `
       <svg class="kr-relogio" viewBox="0 0 200 200" aria-hidden="true">
         <circle cx="100" cy="100" r="96" fill="#facc15"/>
         <circle cx="100" cy="100" r="88" fill="#ffffff"/>
         <g class="kr-numeros">${num.join('')}</g>
-        <line x1="100" y1="100" x2="100" y2="42" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="100" y1="100" x2="100" y2="42" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"${giroMinuto}/>
         <line x1="100" y1="100" x2="100" y2="56" stroke="#f97316" stroke-width="11" stroke-linecap="round" transform="rotate(${ang} 100 100)"/>
         <circle cx="100" cy="100" r="8" fill="#1e293b"/>
       </svg>`;
   }
 
+  // Para quem já lê (6 a 12): as frases em cada língua vão prontas para a voz
+  const hora = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+  const depoisDe = (h, m, mais) => { const t = ((h % 12) * 60 + m + mais + 720) % 720; return [Math.floor(t / 60) || 12, t % 60]; };
+  const FRASES_HORA = {
+    pt: {
+      que: 'Que horas são?', sim: 'Isso!',
+      sao: (h, m) => `${h === 1 ? 'É' : 'São'} ${HORAS_FEM[h]}${!m ? (h === 1 ? ' hora' : ' horas') : m === 30 ? ' e meia' : ' e ' + m}!`,
+      daqui: mais => (mais === 60 ? 'Daqui a uma hora, que horas serão?' : 'Daqui a meia hora, que horas serão?'),
+      acabou: (ini, dur) => `O desenho começou às ${ini} e durou ${dur} minutos. Que horas acabou?`,
+      passou: (ini, fim) => `Quantos minutos passaram das ${ini} até as ${fim}?`
+    },
+    en: {
+      que: 'What time is it?', sim: 'Yes!',
+      sao: (h, m) => (!m ? `It's ${h} o'clock!` : m === 30 ? `It's half past ${h}!` : `It's ${hora(h, m)}!`),
+      daqui: mais => (mais === 60 ? 'What time will it be in one hour?' : 'What time will it be in half an hour?'),
+      acabou: (ini, dur) => `The cartoon started at ${ini} and lasted ${dur} minutes. What time did it end?`,
+      passou: (ini, fim) => `How many minutes went by from ${ini} to ${fim}?`
+    },
+    es: {
+      que: '¿Qué hora es?', sim: '¡Sí!',
+      sao: (h, m) => `${h === 1 ? '¡Es la' : '¡Son las'} ${h}${m === 30 ? ' y media' : m ? ' y ' + m : ''}!`,
+      daqui: mais => (mais === 60 ? 'Dentro de una hora, ¿qué hora será?' : 'Dentro de media hora, ¿qué hora será?'),
+      acabou: (ini, dur) => `El dibujo empezó a las ${ini} y duró ${dur} minutos. ¿A qué hora terminó?`,
+      passou: (ini, fim) => `¿Cuántos minutos pasaron de las ${ini} a las ${fim}?`
+    }
+  };
+
+  function relogioGrande(faixa) {
+    const nove = faixa === '9-12';
+    const KI = window.KidIdade;
+    const L = KI.noIdioma(FRASES_HORA);
+    const unicas = lista => lista.filter((x, i) => lista.indexOf(x) === i);
+    // certa + 3 erradas parecidas (o erro comum primeiro)
+    const escolhas = (certa, erradas) => embaralhar([certa, ...unicas(erradas).filter(x => x !== certa).slice(0, 3)])
+      .map(t => KI.opTexto(t, t, 'kr-hora', true));
+    const pergunta = (topo, texto) => `<div class="kj-quadro">${topo}<div class="kr-pergunta">${texto}</div></div>`;
+    const rodada = (i, nivel) => {
+      const h = KI.entre(1, 12);
+      if (!nove) {
+        const m = escolher([0, 30]);
+        if (nivel === 0) {
+          const [h1, m1] = depoisDe(h, m, 60), [h0, m0] = depoisDe(h, m, -60);
+          return {
+            fala: L.que, elogio: `${L.sim} ${L.sao(h, m)}`, prompt: pergunta(relogioSvg(h, m), L.que), certa: hora(h, m),
+            opcoes: escolhas(hora(h, m), [hora(h, m ? 0 : 30), hora(h1, m1), hora(h0, m0), hora(h1, m ? 0 : 30)])
+          };
+        }
+        const mais = i % 2 ? 30 : 60;
+        const [hf, mf] = depoisDe(h, m, mais);
+        return {
+          fala: L.daqui(mais), elogio: `${L.sim} ${L.sao(hf, mf)}`, prompt: pergunta(relogioSvg(h, m), L.daqui(mais)), certa: hora(hf, mf),
+          opcoes: escolhas(hora(hf, mf), [hora(h, m), hora(...depoisDe(h, m, mais === 60 ? 30 : 60)), hora(...depoisDe(hf, mf, 60)), hora(...depoisDe(hf, mf, 30))])
+        };
+      }
+      const m = KI.entre(1, 11) * 5;
+      if (nivel === 0) {
+        const trocado = hora(m / 5, (h * 5) % 60); // leu um ponteiro pelo outro
+        return {
+          fala: L.que, elogio: `${L.sim} ${L.sao(h, m)}`, prompt: pergunta(relogioSvg(h, m), L.que), certa: hora(h, m),
+          opcoes: escolhas(hora(h, m), [trocado, hora(...depoisDe(h, m, 60)), hora(...depoisDe(h, m, 5)), hora(...depoisDe(h, m, -5))])
+        };
+      }
+      const dura = escolher([15, 20, 25, 35, 40, 45, 50, 70, 90]);
+      const fim = depoisDe(h, m, dura), ini = hora(h, m), acaba = hora(...fim);
+      if (i % 2 === 0) {
+        const frase = L.acabou(ini, dura);
+        return {
+          fala: frase, elogio: `${L.sim} ${L.sao(...fim)}`, prompt: pergunta('<div class="kg-big-emoji">📺</div>', frase), certa: acaba,
+          opcoes: escolhas(acaba, [hora(...depoisDe(...fim, 10)), hora(...depoisDe(...fim, -10)), hora(...depoisDe(...fim, 60)), hora(...depoisDe(h, m, dura - 60))])
+        };
+      }
+      const frase = L.passou(ini, acaba);
+      return {
+        fala: frase, elogio: `${L.sim} ${dura} min!`, prompt: pergunta('<div class="kg-big-emoji">⏳</div>', frase), certa: `${dura} min`,
+        opcoes: escolhas(`${dura} min`, [`${dura + 10} min`, `${dura - 10} min`, `${dura + 60} min`, `${dura + 5} min`])
+      };
+    };
+    abrirQuiz({
+      titulo: '⏰ Relógio',
+      nomeJogo: 'Relógio',
+      idFase: nove ? 'Relógio9' : 'Relógio6',
+      fases: 2,
+      rodada: (i, nivel) => Object.assign(rodada(i, nivel), { cols: 2, jaTraduzido: true })
+    });
+  }
+
   K.registrar('relogio', () => {
+    const faixa = window.KidIdade ? window.KidIdade.faixa('3-5') : '3-5';
+    if (faixa !== '3-5') return relogioGrande(faixa);
     let usadas = [];
     let horas = [];
     abrirQuiz({

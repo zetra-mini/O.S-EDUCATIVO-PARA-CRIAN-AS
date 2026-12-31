@@ -206,4 +206,86 @@
       }
     });
   });
+
+  // ======================================================================
+  // 🔤 SOM DAS LETRAS (6 anos em diante, é o "Letras" de quem já passou das vogais), melhor com um adulto:
+  //    ouve a palavra e acha 1) a primeira letra, 2) o pedaço (em inglês, o fim), 3) a palavra escrita
+  // ======================================================================
+  // [figura, palavra, pedaço (sílaba do começo; em inglês, o fim que rima), duas palavras parecidas]
+  const SONS = {
+    pt: [['⚽', 'bola', 'bo', 'bota', 'bala'], ['🐱', 'gato', 'ga', 'galo', 'rato'], ['🦆', 'pato', 'pa', 'pote', 'gato'],
+      ['🏠', 'casa', 'ca', 'cama', 'capa'], ['🎲', 'dado', 'da', 'dedo', 'dama'], ['🐭', 'rato', 'ra', 'gato', 'rabo'],
+      ['🐮', 'vaca', 'va', 'faca', 'vela'], ['🌙', 'lua', 'lu', 'rua', 'luva'], ['🐸', 'sapo', 'sa', 'sopa', 'saco'],
+      ['🔥', 'fogo', 'fo', 'foca', 'foto'], ['🍎', 'maçã', 'ma', 'mala', 'maca'], ['🥛', 'leite', 'lei', 'leque', 'pente']],
+    en: [['🐱', 'cat', 'at', 'cap', 'cot'], ['🐶', 'dog', 'og', 'dig', 'log'], ['☀️', 'sun', 'un', 'son', 'bun'],
+      ['🎩', 'hat', 'at', 'hot', 'ham'], ['🐷', 'pig', 'ig', 'big', 'pin'], ['🛏️', 'bed', 'ed', 'bad', 'red'],
+      ['🐔', 'hen', 'en', 'ten', 'hem'], ['🦊', 'fox', 'ox', 'box', 'fix'], ['🚌', 'bus', 'us', 'bug', 'gas'],
+      ['🐛', 'bug', 'ug', 'bag', 'big'], ['🧢', 'cap', 'ap', 'cup', 'cat'], ['🕸️', 'web', 'eb', 'wet', 'bed']],
+    es: [['⚽', 'pelota', 'pe', 'paleta', 'pelusa'], ['🐱', 'gato', 'ga', 'gata', 'pato'], ['🦆', 'pato', 'pa', 'palo', 'gato'],
+      ['🏠', 'casa', 'ca', 'cama', 'capa'], ['🌙', 'luna', 'lu', 'lana', 'cuna'], ['🐸', 'rana', 'ra', 'rama', 'lana'],
+      ['🐮', 'vaca', 'va', 'vela', 'boca'], ['🔥', 'fuego', 'fue', 'juego', 'fuera'], ['🎲', 'dado', 'da', 'dedo', 'nado'],
+      ['👟', 'zapato', 'za', 'zapallo', 'pato'], ['🍎', 'manzana', 'man', 'manzano', 'banana'], ['🥄', 'cuchara', 'cu', 'cuchillo', 'cuerda']]
+  };
+  const FRASES_SOM = {
+    pt: { junto: 'Com um adulto', chame: 'Chame um adulto para brincar junto!', letra: p => `${p}! Com que letra começa?`,
+      pedaco: p => `${p}! Com que pedaço começa?`, palavra: p => `Ache a palavra ${p}!`,
+      certoLetra: (p, l) => `Isso! ${p} começa com ${l}!`, certoPedaco: (p, s) => `Isso! ${p} começa com ${s}!`, certoPalavra: p => `Isso! ${p}!` },
+    en: { junto: 'With a grown-up', chame: 'Ask a grown-up to play with you!', letra: p => `${p}! What letter does it start with?`,
+      pedaco: p => `${p}! How does it end?`, palavra: p => `Find the word ${p}!`,
+      certoLetra: (p, l) => `Yes! ${p} starts with ${l}!`, certoPedaco: (p, s) => `Yes! ${p} ends with ${s}!`, certoPalavra: p => `Yes! ${p}!` },
+    es: { junto: 'Con un adulto', chame: '¡Llama a un adulto para jugar juntos!', letra: p => `¡${p}! ¿Con qué letra empieza?`,
+      pedaco: p => `¡${p}! ¿Con qué sílaba empieza?`, palavra: p => `¡Encuentra la palabra ${p}!`,
+      certoLetra: (p, l) => `¡Sí! ¡${p} empieza con ${l}!`, certoPedaco: (p, s) => `¡Sí! ¡${p} empieza con ${s}!`, certoPalavra: p => `¡Sí! ¡${p}!` }
+  };
+  // letras que se confundem no som ou no desenho
+  const CONFUNDE = { b: 'pd', c: 'gs', d: 'bt', f: 'vt', g: 'cj', h: 'nk', l: 'ri', m: 'nw', n: 'mh', p: 'bq', r: 'lp', s: 'zc', t: 'df', v: 'fb', w: 'mv', z: 'sn' };
+  const VOG = 'aeiou';
+  const pedacosParecidos = s => [
+    (CONFUNDE[s[0]] || 'm')[0] + s.slice(1),
+    s.replace(/[aeiou]/, v => VOG[(VOG.indexOf(v) + 1) % 5]),
+    s.replace(/[aeiou]/, v => VOG[(VOG.indexOf(v) + 3) % 5])
+  ].filter(x => x !== s);
+  window.KidSomLetras = () => {
+    const banco = Id.noIdioma(SONS), f = Id.noIdioma(FRASES_SOM), en = Id.idioma() === 'en';
+    let vistas = [];
+    abrirQuiz({
+      titulo: '🔤 Som das Letras',
+      nomeJogo: 'Letras',
+      idFase: 'Letras6',
+      fases: 3,
+      rodada: (i, nivel) => {
+        if (i === 0) vistas = [];
+        const item = sortear(banco, 1, vistas)[0] || escolher(banco);
+        vistas.push(item);
+        const [emoji, palavra, pedaco, parecida1, parecida2] = item;
+        const Maiuscula = palavra.charAt(0).toUpperCase() + palavra.slice(1);
+        let fala, elogio, certa, outras;
+        if (nivel === 0) {
+          certa = palavra[0].toUpperCase();
+          const iniciais = banco.map(x => x[1][0].toUpperCase()).filter(l => l !== certa);
+          outras = [...new Set((CONFUNDE[palavra[0]] || '').toUpperCase().split('').concat(embaralhar(iniciais)))].filter(l => l !== certa).slice(0, 3);
+          fala = f.letra(Maiuscula); elogio = f.certoLetra(Maiuscula, certa);
+        } else if (nivel === 1) {
+          certa = pedaco.toUpperCase();
+          const rimas = en ? embaralhar([...new Set(banco.map(x => x[2]).filter(x => x !== pedaco))]) : pedacosParecidos(pedaco);
+          outras = rimas.slice(0, 2).map(x => x.toUpperCase());
+          fala = f.pedaco(Maiuscula); elogio = f.certoPedaco(Maiuscula, pedaco);
+        } else {
+          certa = palavra.toUpperCase();
+          outras = [parecida1.toUpperCase(), parecida2.toUpperCase()];
+          fala = f.palavra(palavra); elogio = f.certoPalavra(Maiuscula);
+        }
+        return {
+          fala: i === 0 ? `${f.chame} ${fala}` : fala,
+          elogio,
+          prompt: `<div class="kj-quadro"><div class="kg-big-emoji">${emoji}</div><div class="kj-adulto">👨‍👩‍👧 ${f.junto}</div></div>`,
+          certa,
+          cols: nivel === 0 ? 2 : nivel === 1 ? 3 : 1,
+          lista: nivel === 2,
+          opcoes: embaralhar([certa, ...outras]).map(t => Id.opTexto(t, t, nivel === 2 ? 'kj-palavra' : 'kj-grande', true)),
+          jaTraduzido: true
+        };
+      }
+    });
+  };
 })();

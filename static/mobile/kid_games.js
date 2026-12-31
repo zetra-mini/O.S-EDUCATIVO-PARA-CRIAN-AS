@@ -515,6 +515,8 @@
 
   // 🔤 Letras: primeiro as vogais, depois outras letras
   JOGOS.letras = () => {
+    // 6 anos ou mais: o som das letras, das sílabas e das palavras (kid_jogos_palavras.js)
+    if (window.KidSomLetras && window.KidIdade.faixa('3-5') !== '3-5') return window.KidSomLetras();
     let usadas = [];
     abrirQuiz({
       titulo: '🔤 Letras',

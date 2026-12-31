@@ -48,12 +48,25 @@ def _fim_do_jogo(pg):
     return pg.locator("#modal-body .kg-end").count() == 1
 
 
-def _abrir(pg, jogo, fase=0):
+def _robo(pg):
+    missao = pg.get_attribute("#modal-body .kj-missao", "data-alvo").split(",")
+    # o menor pedaço que, repetido, faz a missão inteira
+    vezes = next(v for v in (3, 2, 1) if len(missao) % v == 0 and missao == missao[:len(missao) // v] * v
+                 and (v == 1 or pg.locator("#modal-body .kj-vezes").count()))
+    for c in missao[:len(missao) // vezes]:
+        _clicar(pg, f'.kg-cmd[data-id="{c}"]')
+    for _ in range(vezes - 1):
+        _clicar(pg, ".kj-vezes")
+    _clicar(pg, ".kg-play")
+    pg.clock.run_for(len(missao) * 900 + 600)
+
+
+def _abrir(pg, jogo, fase=0, chave=None):
     pg.evaluate("try { closeModal(false) } catch (e) {}")
     pg.clock.run_for(400)
     pg.evaluate("localStorage.clear()")  # cada jogo começa na primeira fase (ou na pedida)
     if fase:
-        pg.evaluate("([k, f]) => localStorage.setItem('jk_fase_' + k, f)", [CHAVE_FASE[jogo], str(fase)])
+        pg.evaluate("([k, f]) => localStorage.setItem('jk_fase_' + k, f)", [chave or CHAVE_FASE[jogo], str(fase)])
     assert pg.evaluate(f"KidGames.abrir('{jogo}')"), jogo
     pg.clock.run_for(600)
     if fase:
@@ -64,6 +77,10 @@ def _clicar(pg, seletor):
     # dispatchEvent: peças desenhadas (SVG) não têm .click()
     pg.evaluate("""s => { const e = document.querySelector('#modal-body ' + s); if (!e) throw new Error('sem ' + s);
         e.dispatchEvent(new MouseEvent('click', { bubbles: true })); }""", seletor)
+
+
+def _clicar_tela(pg, seletor):
+    pg.evaluate("s => document.querySelector(s).click()", seletor)
 
 
 # ---------- como cada jogo se resolve ----------
@@ -217,11 +234,11 @@ FASES = {
 }
 
 
-def _jogar(pg, jogo):
+def _jogar(pg, jogo, resolver=None):
     for _ in range(14):
         if _fim_do_jogo(pg):
             break
-        RESOLVER[jogo](pg)
+        (resolver or RESOLVER[jogo])(pg)
         pg.clock.run_for(3500)
     assert _fim_do_jogo(pg), (jogo, pg.inner_text("#modal-body")[:300], pg.erros)
     assert not pg.erros, pg.erros
@@ -241,6 +258,102 @@ def test_as_outras_fases_tambem_vao_ate_o_fim(casa, navegador, jogo, fase):
     _abrir(pg, jogo, fase)
     _jogar(pg, jogo)
     pg.context.close()
+
+
+# os níveis que os jogos de sempre ganharam para quem tem 6 anos ou mais
+NIVEIS = [("relogio", 7, "Relógio6", range(2), _quiz), ("relogio", 10, "Relógio9", range(2), _quiz),
+          ("robo", 7, "RobôMissão", range(3), _robo), ("letras", 7, "Letras6", range(3), _quiz),
+          ("ingles", 7, "Inglês", range(11, 13), _quiz), ("ingles", 10, "Inglês", range(13, 15), _quiz),
+          ("tempo", 7, "Clima6", range(2), _quiz)]
+
+
+@pytest.mark.parametrize("jogo,idade,chave,fase,resolver",
+                         [(j, i, c, f, r) for j, i, c, fases, r in NIVEIS for f in fases],
+                         ids=[f"{j}-{i}anos-fase{f + 1}" for j, i, _, fases, _ in NIVEIS for f in fases])
+def test_os_niveis_das_outras_idades(casa, navegador, jogo, idade, chave, fase, resolver):
+    _api(casa, "/api/config", {"child_age": idade})
+    try:
+        pg = _crianca(navegador, casa)
+        _abrir(pg, jogo, fase, chave)
+        _jogar(pg, jogo, resolver)
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_historia_lendo_sozinho_a_partir_dos_6(casa, navegador):
+    _api(casa, "/api/config", {"child_age": 7})
+    try:
+        pg = _crianca(navegador, casa)
+        pg.evaluate("KidGames.abrir('historias')")
+        pg.wait_for_selector(".kh-livro", timeout=15000)
+        _clicar(pg, ".kh-livro")
+        pg.wait_for_selector("#modal-body .kh-modo", timeout=15000)
+        assert "Eu leio" in pg.inner_text("#modal-body .kh-modo")
+        assert pg.locator("#modal-body .kh-prox.kh-travado").count() == 1  # tem que dar tempo de ler
+        pg.clock.run_for(30000)
+        assert pg.locator("#modal-body .kh-prox.kh-travado").count() == 0
+        _clicar(pg, ".kh-modo")
+        assert "Nobi lê" in pg.inner_text("#modal-body .kh-modo")
+        assert not pg.erros, pg.erros
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+def test_musica_de_cabeca(casa, navegador):
+    _api(casa, "/api/config", {"child_age": 7})
+    try:
+        pg = _crianca(navegador, casa)
+        pg.evaluate("() => { window.__notas = []; window.playTone = f => window.__notas.push(f); }")
+        apertar = lambda k: pg.evaluate("k => document.querySelector('.kg-key[data-k=\"' + k + '\"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))", k)
+        assert pg.evaluate("KidGames.abrir('musica')")
+        pg.clock.run_for(600)
+        _clicar(pg, '.kg-mus-card[data-id="livre"]')  # descobre o som de cada tecla
+        pg.evaluate("window.__notas = []")
+        for k in range(8):
+            apertar(k)
+        som = pg.evaluate("window.__notas")
+        _clicar(pg, ".kg-mus-voltar")
+        _clicar(pg, '.kg-mus-card[data-id="paozinho"]')
+        _clicar(pg, ".kg-mus-decor")
+        for _ in range(12):
+            pg.evaluate("window.__notas = []")
+            pg.clock.run_for(12000)  # Nobi toca o pedaço
+            pedaco = [som.index(f) for f in pg.evaluate("window.__notas") if f in som]
+            assert pedaco, "Nobi tinha que tocar um pedaço"
+            for k in pedaco:
+                apertar(k)
+            if pg.evaluate("window.__falas.some(f => /Você tocou|Você é um músico|Você aprendeu/.test(f))"):
+                break
+        assert pg.evaluate("window.__falas.some(f => /Você tocou|Você é um músico|Você aprendeu/.test(f))"), pg.evaluate("window.__falas")
+        assert not pg.erros, pg.erros
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
+
+
+@pytest.mark.parametrize("idade,maior", [(7, 100), (10, 999)])
+def test_continhas_grandes(casa, navegador, idade, maior):
+    _api(casa, "/api/config", {"child_age": idade})
+    try:
+        pg = _crianca(navegador, casa)
+        pg.evaluate("openMathMasterGame()")
+        pg.clock.run_for(800)
+        for op in ("soma", "subtracao", "multiplicacao", "divisao"):
+            pg.evaluate("op => document.querySelector('.ct-opbtn[data-op=' + op + ']').click()", op)
+            conta = pg.evaluate("LumiContinhas._estado.conta")
+            assert conta["grande"] and conta["a"] <= maior, conta
+            assert len(set(conta["opts"])) == 4 and conta["ans"] in conta["opts"], conta
+            assert pg.locator("#ct-btn-cam").is_hidden()  # dedinhos só vão até 10
+            antes = pg.inner_text("#ct-acertos")
+            _clicar_tela(pg, f'.ct-resp[data-v="{conta["ans"]}"]')
+            assert int(pg.inner_text("#ct-acertos")) == int(antes) + 1, (op, conta)
+            pg.clock.run_for(2500)
+        assert not pg.erros, pg.erros
+        pg.context.close()
+    finally:
+        _api(casa, "/api/config", {"child_age": 4})
 
 
 # os níveis de quem é mais velho (o mesmo jogo, outro conteúdo)

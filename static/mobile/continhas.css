@@ -32,6 +32,17 @@
 .ct-modobtn { -webkit-appearance: none; appearance: none; width: 42px; height: 42px; margin-left: 4px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: rgba(var(--t-poco-rgb, 15,23,42),0.8); font-size: 1.3rem; cursor: pointer; }
 .ct-modobtn.on { border-color: #facc15; background: rgba(250, 204, 21, 0.25); }
 
+/* 6 a 12 anos: a conta armada e os montinhos no lugar dos dedinhos */
+.ct-grande .ct-modo, .ct-acao[hidden] { display: none; }
+.ct-armada { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: clamp(2.6rem, 15vmin, 4.8rem); font-weight: 900; line-height: 1.1; border-bottom: 5px solid #fde047; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.ct-armada b { color: var(--t-destaque, #38bdf8); margin-right: 16px; }
+.ct-monte { display: inline-flex; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 76px; margin: 4px; padding: 6px; border-radius: 12px; background: rgba(255,255,255,0.1); }
+.ct-monte i { width: 10px; height: 10px; margin: 1px; border-radius: 50%; background: #fde047; }
+.ct-vazio { min-width: 52px; min-height: 52px; font-size: 1.5rem; }
+.ct-dica { font-size: clamp(1.2rem, 5vmin, 1.8rem); font-weight: 900; margin-bottom: 6px; }
+.ct-resp small { display: block; font-size: 0.42em; line-height: 1.1; }
+.ct-q small { font-size: 0.45em; }
+
 .ct-lado { flex: 0 0 auto; display: flex; flex-direction: column; }
 .ct-cam { display: flex; align-items: stretch; margin-bottom: 8px; background: var(--t-breu, #020617); border: 3px solid var(--t-destaque, #38bdf8); border-radius: 18px; padding: 6px; }
 .ct-cam[hidden] { display: none; }
