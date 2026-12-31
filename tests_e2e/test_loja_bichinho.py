@@ -137,6 +137,9 @@ def test_comprar_vestir_fechar_e_tirar(loja, navegador):  # noqa: F811
 
     # "Tirar a roupa", no Cuidar: o quarto comprado continua
     pg.evaluate("KidAppShell.abrirCuidar()")
+    # a página entra deslizando: o botão precisa chegar à tela antes do toque
+    pg.wait_for_function("() => { const r = document.getElementById('kid-tirar-roupa').getBoundingClientRect();"
+                         " return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }")
     _toque(pg, "#kid-tirar-roupa", 1200)
     assert pg.evaluate(VESTINDO) == [] and pg.evaluate(QUARTO)[0] == "tema_quarto_castelo"
     pg.evaluate("KidAppShell.abrirCuidar()")

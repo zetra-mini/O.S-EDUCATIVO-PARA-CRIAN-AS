@@ -80,11 +80,15 @@
 #lumi-boas-vindas .bv-como li { margin-bottom: 5px; }
 @media (orientation: portrait) and (max-height: 680px) {
   #lumi-boas-vindas .bv-qr { width: 50vmin; height: 50vmin; }
+  #lumi-boas-vindas .bv-como { margin-top: 6px; }
   #lumi-boas-vindas .bv-dos-pais .bv-seguir { margin-top: 10px; }
 }
 @media (orientation: portrait) and (max-height: 600px) {
   #lumi-boas-vindas .bv-qr { width: 46vmin; height: 46vmin; }
-  #lumi-boas-vindas .bv-como { font-size: 0.94rem; line-height: 1.3; }
+  /* celular baixo (320x568): o passo a passo é o que mais cresce com a fonte e o idioma */
+  #lumi-boas-vindas .bv-como { font-size: 0.88rem; line-height: 1.22; margin-top: 6px; padding-left: 1.25em; }
+  #lumi-boas-vindas .bv-como li { margin-bottom: 3px; }
+  #lumi-boas-vindas .bv-dos-pais .bv-titulo { margin-bottom: 8px; }
   #lumi-boas-vindas .bv-dos-pais .bv-topo { min-height: 14px; }
   #lumi-boas-vindas .bv-dos-pais .bv-seguir { margin-top: 8px; padding: 11px 30px; }
 }
