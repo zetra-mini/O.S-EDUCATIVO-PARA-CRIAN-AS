@@ -394,11 +394,53 @@
 .kj-prog-repetir span { font-size: 1.3rem; line-height: 1.2; }
 .kj-btn.kj-prog-repetir[aria-pressed="true"] { background: #fde047; box-shadow: inset 0 0 0 3px #b45309; }
 
+/* ---------- Controles perto do polegar (Sudoku, Figura Escondida, Mapa do Tesouro) ---------- */
+.kj-root .kj-palco.kj-polegar { justify-content: flex-start; gap: 8px; }
+.kj-embaixo { margin-top: auto; margin-bottom: 6px; flex: 0 0 auto; }
+
+/* ---------- Sudoku ---------- */
+.kj-su { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 2px; width: min(94vw, 360px, calc(100vh - 290px)); aspect-ratio: 1; flex: 0 0 auto; margin-top: auto; }
+.kj-su-casa { min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 6px; background: #fff; color: #1c1917; font: 900 clamp(1.3rem, 7vmin, 2rem) system-ui, sans-serif; cursor: pointer; }
+.kj-su-casa.esq { margin-left: 4px; }
+.kj-su-casa.cima { margin-top: 4px; }
+.kj-su-casa.dada { background: #cbd5e1; }
+.kj-su-casa.linha { background: #fef9c3; }
+.kj-su-casa.dada.linha { background: #d9d6b8; }
+.kj-su-casa.sel { background: #fde047; box-shadow: inset 0 0 0 3px #b45309; }
+.kj-su-casa.posta { color: #15803d; }
+.kj-su-numeros { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; width: min(94vw, 360px); }
+.kj-btn.kj-su-num { min-height: 60px; min-width: 0; padding: 4px; font-size: 1.7rem; font-weight: 900; }
+@media (max-height: 700px) { .kj-su-numeros { grid-template-columns: repeat(6, 1fr); gap: 6px; } } /* baixo: uma linha só */
+
+/* ---------- Figura Escondida ---------- */
+.kj-nono { display: grid; grid-template-columns: 52px repeat(var(--n), 1fr); gap: 3px; width: min(94vw, 360px, calc(100vh - 300px)); margin-top: auto; flex: 0 0 auto; }
+.kj-nono-pista { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.05rem; line-height: 1.1; }
+.kj-nono-pista b { font-weight: 900; }
+.kj-nono-pista.col { flex-direction: column; justify-content: flex-end; min-height: 40px; }
+.kj-nono-pista.lin { justify-content: flex-end; gap: 9px; padding-right: 6px; }
+.kj-nono-pista.ok { color: #4ade80; }
+.kj-nono-casa { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 8px; background: #fff; cursor: pointer; font-size: 1rem; }
+.kj-nono-casa.pintada { background: #7c3aed; }
+.kj-nono-casa.vazia { background: #e2e8f0; }
+.kj-nono-botoes { display: flex; gap: 8px; width: min(94vw, 360px); }
+.kj-nono-botoes .kj-btn { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 4px; font-size: 0.95rem; }
+.kj-nono-botoes span { font-size: 1.3rem; line-height: 1.2; }
+.kj-btn.kj-nono-modo[aria-pressed="true"] { background: #fde047; box-shadow: inset 0 0 0 3px #b45309; }
+
+/* ---------- Mapa do Tesouro ---------- */
+.kj-tesouro { display: grid; grid-template-columns: 26px repeat(5, 1fr); gap: 4px; width: min(96vw, 380px, calc(100vh - 290px)); }
+.kj-tes-eixo { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 1.05rem; }
+.kj-tes-casa { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: none; border-radius: 10px; background: #fde68a; color: #1c1917; font: 800 0.8rem system-ui, sans-serif; cursor: pointer; }
+.kj-tes-casa.meio { background: #fbbf24; }
+.kj-tes-casa.achado { background: #bbf7d0; font-size: 1.8rem; }
+.kj-tes-casa.dica { box-shadow: 0 0 0 4px #fff; animation: kgPulse 0.9s ease-in-out infinite; }
+@media (max-height: 700px) { .kj-polegar .kj-enunciado p { font-size: 0.9rem; margin: 0; } .kj-polegar .kj-enunciado .kj-figura { display: none; } }
+
 /* ---------- Menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {
   .kj-nao, .kj-tambor.on { animation: none; }
   .kj-resp-bolha { transition: none; transform: none; }
-  .kj-reta-certa, .kj-quatro button.caiu, .kj-uf.dica { animation: none; }
+  .kj-reta-certa, .kj-quatro button.caiu, .kj-uf.dica, .kj-tes-casa.dica { animation: none; }
   .kj-prog-robo { transition: none; }
 }
 

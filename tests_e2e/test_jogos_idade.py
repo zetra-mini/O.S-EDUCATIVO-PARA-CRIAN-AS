@@ -267,6 +267,25 @@ def _programar(pg):
     pg.clock.run_for(9000)
 
 
+def _sudoku(pg):
+    alvo = pg.get_attribute("#modal-body .kj-palco", "data-alvo")
+    for i, numero in enumerate(alvo):
+        casa = f'.kj-su-casa[data-i="{i}"]'
+        if not pg.inner_text("#modal-body " + casa).strip():
+            _clicar(pg, casa)
+            _clicar(pg, f'.kj-su-num[data-v="{numero}"]')
+
+
+def _nono(pg):
+    for i, ch in enumerate(pg.get_attribute("#modal-body .kj-palco", "data-alvo")):
+        if ch == "#":
+            _clicar(pg, f'.kj-nono-casa[data-i="{i}"]')
+
+
+def _tesouro(pg):
+    _clicar(pg, f'.kj-tes-casa[data-p="{pg.get_attribute("#modal-body .kj-palco", "data-alvo")}"]')
+
+
 RESOLVER = {
     "quebra_cabeca": _quebra_cabeca, "torre_modelo": _torre, "rima": _quiz, "silabas": _silabas, "ritmo": _ritmo,
     "respirar": _so_esperar, "emocoes": _quiz, "esperar": _esperar,
@@ -278,7 +297,7 @@ RESOLVER = {
     "fracoes": _fracoes, "calculo": _resposta, "decimais": _resposta, "medidas": _resposta, "mesada": _mesada,
     "fabrica": _quiz, "cruzadinha": _cruzadinha, "qual_escreve": _quiz, "leia_descubra": _quiz,
     "mapa_brasil": _mapa, "bandeiras": _resposta, "linha_tempo": _em_ordem, "natureza": _em_ordem, "internet_segura": _quiz,
-    "vistas_3d": _resposta, "programar": _programar,
+    "vistas_3d": _resposta, "programar": _programar, "sudoku": _sudoku, "figura_escondida": _nono, "mapa_tesouro": _tesouro,
 }
 # as fases seguintes de cada jogo: a chave em que a fase fica guardada
 CHAVE_FASE = {
@@ -290,6 +309,7 @@ CHAVE_FASE = {
     "fabrica": "Fábrica de Palavras", "cruzadinha": "Cruzadinha", "qual_escreve": "Qual se escreve", "leia_descubra": "Leia e Descubra",
     "mapa_brasil": "Mapa do Brasil", "bandeiras": "Bandeiras", "linha_tempo": "Linha do Tempo", "natureza": "Natureza",
     "internet_segura": "Internet Segura", "vistas_3d": "Vistas 3D", "programar": "Programar",
+    "sudoku": "Sudoku", "figura_escondida": "Figura Escondida", "mapa_tesouro": "Mapa do Tesouro",
 }
 FASES = {
     "quebra_cabeca": 3, "torre_modelo": 3, "rima": 2, "silabas": 3, "ritmo": 3, "tabuada": 3, "reta": 3, "dezenas": 3,
@@ -297,6 +317,7 @@ FASES = {
     "espelho": 3, "sequencia": 3, "fracoes": 3, "calculo": 3, "decimais": 3, "medidas": 3, "mesada": 3,
     "fabrica": 3, "cruzadinha": 3, "qual_escreve": 3, "leia_descubra": 2, "mapa_brasil": 3, "bandeiras": 3, "linha_tempo": 3,
     "natureza": 3, "internet_segura": 2, "vistas_3d": 3, "programar": 3,
+    "sudoku": 3, "figura_escondida": 3, "mapa_tesouro": 3,
 }
 
 
@@ -523,4 +544,38 @@ def test_programar_controles_ao_alcance_do_polegar(casa, navegador, largura, alt
                                      "l => l.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.top, r.bottom]; })")
     assert len(caixas) == 7 and min(min(c[0], c[1]) for c in caixas) >= 56
     assert min(c[2] for c in caixas) > altura / 2 and max(c[3] for c in caixas) <= altura  # embaixo e sem rolar
+    _fim(pg)
+
+
+def test_sudoku_numero_errado_nao_entra(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "sudoku")
+    alvo = pg.get_attribute("#modal-body .kj-palco", "data-alvo")
+    i = next(k for k in range(len(alvo)) if not pg.inner_text(f'#modal-body .kj-su-casa[data-i="{k}"]').strip())
+    _clicar(pg, f'.kj-su-casa[data-i="{i}"]')
+    _clicar(pg, f'.kj-su-num[data-v="{int(alvo[i]) % 4 + 1}"]')  # outro número
+    assert not pg.inner_text(f'#modal-body .kj-su-casa[data-i="{i}"]').strip()
+    assert any("linha" in f for f in pg.evaluate("window.__falas")[1:])
+    _fim(pg)
+
+
+def test_figura_escondida_da_para_terminar_so_com_dicas(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "figura_escondida")
+    for _ in range(30):
+        if pg.locator("#modal-body .kg-star.on").count():
+            break
+        _clicar(pg, ".kj-nono-dica")
+    assert pg.locator("#modal-body .kg-star.on").count() == 1
+    _fim(pg)
+
+
+def test_mapa_do_tesouro_diz_onde_a_crianca_tocou(casa, navegador):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, "mapa_tesouro")
+    certo = pg.get_attribute("#modal-body .kj-palco", "data-alvo")
+    errado = "0,0" if certo != "0,0" else "1,0"
+    _clicar(pg, f'.kj-tes-casa[data-p="{errado}"]')
+    nome = "A1" if errado == "0,0" else "B1"
+    assert pg.inner_text(f'#modal-body .kj-tes-casa[data-p="{errado}"]').strip() == nome
     _fim(pg)

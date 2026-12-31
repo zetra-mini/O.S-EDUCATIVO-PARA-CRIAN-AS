@@ -128,7 +128,10 @@ window.NOBI_CATEGORIAS = [
       { id: 'reator_arkanoid', nome: 'Blocos', emoji: '🧱', avancado: true },
       { id: 'jetpack_repulsor', nome: 'Voar', emoji: '🦸', avancado: true },
       { id: 'kid_sequencia', kid: 'sequencia', nome: 'Sequência', emoji: '🧠', serve: '6-8', novo: true, apelidos: ['repita a sequencia'] },
-      { id: 'kid_tabuleiros', kid: 'tabuleiros', nome: 'Tabuleiros', emoji: '♟️', serve: '6-8 9-12', novo: true, apelidos: ['damas', 'jogo da velha', 'quatro em linha', 'tabuleiro'] }
+      { id: 'kid_tabuleiros', kid: 'tabuleiros', nome: 'Tabuleiros', emoji: '♟️', serve: '6-8 9-12', novo: true, apelidos: ['damas', 'jogo da velha', 'quatro em linha', 'tabuleiro'] },
+      { id: 'kid_sudoku', kid: 'sudoku', nome: 'Sudoku', emoji: '🔢', serve: '9-12', novo: true },
+      { id: 'kid_nono', kid: 'figura_escondida', nome: 'Figura Escondida', emoji: '🖼️', serve: '9-12', novo: true, apelidos: ['nonograma'] },
+      { id: 'kid_mapa', kid: 'mapa_tesouro', nome: 'Mapa do Tesouro', emoji: '🗺️', serve: '9-12', novo: true, apelidos: ['tesouro', 'coordenadas'] }
     ] }
 ];
 

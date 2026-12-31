@@ -184,4 +184,187 @@
 
     escolherJogo();
   }));
+
+  // ======================================================================
+  // 9 A 12: os controles ficam embaixo, onde o polegar alcança (palco .kj-polegar + bloco .kj-embaixo)
+  // ======================================================================
+  const coluna = () => ({ en: 1, es: 2 }[Id.idioma()] || 0);
+
+  // 🔢 SUDOKU: 4x4, depois 6x6 com cada vez menos números
+  const NIVEIS_SUDOKU = [{ n: 4, vazios: 8 }, { n: 6, vazios: 16 }, { n: 6, vazios: 22 }];
+  const TX_SUDOKU = {
+    pt: { regra: 'Cada número aparece uma vez em cada linha, coluna e quadro.', casa: 'Casa', nao: 'Esse não vai aí. Olhe a linha, a coluna e o quadro.', certo: 'Isso! Sudoku completo!' },
+    en: { regra: 'Each number appears once in every row, column and box.', casa: 'Square', nao: "That one doesn't go there. Check the row, the column and the box.", certo: 'Yes! Sudoku complete!' },
+    es: { regra: 'Cada número aparece una vez en cada fila, columna y cuadro.', casa: 'Casilla', nao: 'Ese no va ahí. Mira la fila, la columna y el cuadro.', certo: '¡Sí! ¡Sudoku completo!' }
+  };
+  K.registrar('sudoku', Id.rodadas({
+    titulo: '🔢 Sudoku', nomeJogo: 'Sudoku', rodadas: 2, fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_SUDOKU), { n, vazios } = NIVEIS_SUDOKU[j.nivel];
+      const { grade, resposta } = Motor.sudoku(n, vazios);
+      const [alto, largo] = Motor.BLOCOS_SUDOKU[n];
+      j.palco.classList.add('kj-polegar');
+      j.palco.dataset.alvo = resposta.flat().join('');
+      j.palco.innerHTML = `${Id.enunciado(t.regra)}
+        <div class="kj-su" style="--n:${n}" data-no-i18n>${grade.flat().map((v, i) => {
+          const r = Math.floor(i / n), c = i % n;
+          const borda = `${c % largo === 0 && c ? ' esq' : ''}${r % alto === 0 && r ? ' cima' : ''}`;
+          return `<button type="button" class="kj-su-casa${v ? ' dada' : ''}${borda}" data-i="${i}" aria-label="${t.casa} ${i + 1}">${v || ''}</button>`;
+        }).join('')}</div>
+        <div class="kj-embaixo kj-su-numeros" style="--n:${n === 4 ? 4 : 3}" data-no-i18n>${Array.from({ length: n }, (_, k) =>
+          `<button type="button" class="kj-btn kj-su-num" data-v="${k + 1}">${k + 1}</button>`).join('')}</div>`;
+      const casas = [...j.palco.querySelectorAll('.kj-su-casa')];
+      let escolhida = null;
+      const escolherCasa = casa => {
+        escolhida = casa;
+        const i = casa ? Number(casa.dataset.i) : -1, r = Math.floor(i / n), c = i % n;
+        casas.forEach((b, k) => {
+          b.classList.toggle('sel', b === casa);
+          b.classList.toggle('linha', !!casa && b !== casa && (Math.floor(k / n) === r || k % n === c));
+        });
+      };
+      casas.forEach(b => b.addEventListener('click', () => {
+        if (j.travado() || b.classList.contains('dada') || b.textContent) return;
+        tom(600, 50);
+        escolherCasa(b);
+      }));
+      escolherCasa(casas.find(b => !b.textContent) || null);
+      j.palco.querySelectorAll('.kj-su-num').forEach(botao => botao.addEventListener('click', () => {
+        if (j.travado() || !escolhida) return;
+        const i = Number(escolhida.dataset.i);
+        if (resposta[Math.floor(i / n)][i % n] !== Number(botao.dataset.v)) { j.errou(botao, t.nao, true); return; }
+        escolhida.textContent = botao.dataset.v;
+        escolhida.classList.add('posta');
+        tom(660 + Number(botao.dataset.v) * 40, 80);
+        escolherCasa(null);
+        if (casas.every(b => b.textContent)) j.acertou(t.certo, { pronto: true });
+      }));
+      j.dizer(t.regra, true);
+    }
+  }));
+
+  // 🖼️ FIGURA ESCONDIDA: os números de cada linha e coluna dizem quantos quadrados pintar
+  const TX_NONO = {
+    pt: { regra: 'Pinte os quadrados. Os números dizem quantos ficam juntos.', pintar: 'Pintar', vazio: 'Vazio', dica: 'Dica', casa: 'Quadrado', certo: nome => `Isso! É ${nome}!` },
+    en: { regra: 'Paint the squares. The numbers tell how many go together.', pintar: 'Paint', vazio: 'Empty', dica: 'Hint', casa: 'Square', certo: nome => `Yes! It's ${nome}!` },
+    es: { regra: 'Pinta los cuadros. Los números dicen cuántos van juntos.', pintar: 'Pintar', vazio: 'Vacío', dica: 'Pista', casa: 'Cuadro', certo: nome => `¡Sí! ¡Es ${nome}!` }
+  };
+  const numeros = p => p.map(x => `<b>${x}</b>`).join(''); // separados: "1 1" não vira "11"
+  let figurasFeitas = [];
+  K.registrar('figura_escondida', Id.rodadas({
+    titulo: '🖼️ Figura Escondida', nomeJogo: 'Figura Escondida', rodadas: 3, fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_NONO);
+      if (!j.rodada) figurasFeitas = M.embaralhar(Motor.FIGURAS_NONO[j.nivel]);
+      const figura = figurasFeitas[j.rodada % figurasFeitas.length];
+      const g = figura.g.map(l => [...l].map(ch => (ch === '#' ? 1 : 0))), n = g.length;
+      const linhas = g.map(Motor.pistas), colunas = g.map((_, c) => Motor.pistas(Motor.coluna(g, c)));
+      let modo = 'pintar';
+      j.palco.classList.add('kj-polegar');
+      j.palco.dataset.alvo = figura.g.join('');
+      j.palco.innerHTML = `${Id.enunciado(t.regra)}
+        <div class="kj-nono" style="--n:${n}" data-no-i18n><span></span>${colunas.map((p, c) => `<span class="kj-nono-pista col" data-c="${c}">${numeros(p)}</span>`).join('')}
+          ${linhas.map((p, r) => `<span class="kj-nono-pista lin" data-r="${r}">${numeros(p)}</span>${g[r].map((_, c) =>
+            `<button type="button" class="kj-nono-casa" data-i="${r * n + c}" aria-label="${t.casa} ${r * n + c + 1}" aria-pressed="false"></button>`).join('')}`).join('')}</div>
+        <div class="kj-embaixo kj-nono-botoes">
+          <button type="button" class="kj-btn kj-nono-modo" data-m="pintar" aria-pressed="true"><span>⬛</span>${t.pintar}</button>
+          <button type="button" class="kj-btn kj-nono-modo" data-m="vazio" aria-pressed="false"><span>✖️</span>${t.vazio}</button>
+          <button type="button" class="kj-btn kj-nono-dica"><span>💡</span>${t.dica}</button>
+        </div>`;
+      const casas = [...j.palco.querySelectorAll('.kj-nono-casa')];
+      const pintadas = () => g.map((l, r) => l.map((_, c) => (casas[r * n + c].classList.contains('pintada') ? 1 : 0)));
+      const conferir = () => {
+        const feito = pintadas();
+        let tudo = true;
+        const marcar = (sel, ok) => { j.palco.querySelector(sel).classList.toggle('ok', ok); tudo = tudo && ok; };
+        linhas.forEach((p, r) => marcar(`.kj-nono-pista[data-r="${r}"]`, Motor.pistas(feito[r]).join() === p.join()));
+        colunas.forEach((p, c) => marcar(`.kj-nono-pista[data-c="${c}"]`, Motor.pistas(Motor.coluna(feito, c)).join() === p.join()));
+        if (tudo) j.acertou(t.certo(figura.nome[coluna()]), { pronto: true, espera: 2600 });
+      };
+      const marcarCasa = (casa, qual) => {
+        casa.classList.toggle('pintada', qual === 'pintada');
+        casa.classList.toggle('vazia', qual === 'vazia');
+        casa.textContent = qual === 'vazia' ? '✖️' : '';
+        casa.setAttribute('aria-pressed', qual === 'pintada');
+      };
+      casas.forEach(casa => casa.addEventListener('click', () => {
+        if (j.travado()) return;
+        const quer = modo === 'pintar' ? 'pintada' : 'vazia';
+        marcarCasa(casa, casa.classList.contains(quer) ? '' : quer);
+        tom(modo === 'pintar' ? 620 : 380, 50);
+        conferir();
+      }));
+      j.palco.querySelectorAll('.kj-nono-modo').forEach(b => b.addEventListener('click', () => {
+        modo = b.dataset.m;
+        tom(520, 50);
+        j.palco.querySelectorAll('.kj-nono-modo').forEach(x => x.setAttribute('aria-pressed', x === b));
+      }));
+      // a dica pinta (ou marca) um quadrado que ainda está errado
+      j.palco.querySelector('.kj-nono-dica').addEventListener('click', () => {
+        if (j.travado()) return;
+        const erradas = casas.filter((casa, i) => casa.classList.contains('pintada') !== !!g[Math.floor(i / n)][i % n]);
+        if (!erradas.length) return;
+        const casa = M.escolher(erradas), i = Number(casa.dataset.i);
+        marcarCasa(casa, g[Math.floor(i / n)][i % n] ? 'pintada' : 'vazia');
+        tom(880, 120);
+        conferir();
+      });
+      conferir(); // linhas sem nada para pintar já começam certas
+      j.dizer(t.regra, true);
+    }
+  }));
+
+  // 🗺️ MAPA DO TESOURO: letra e número; depois (x, y); depois com números negativos
+  const TX_TESOURO = {
+    pt: { letra: c => `O tesouro está em ${c}. Cave lá!`, ponto: p => `O tesouro está no ponto ${p}. Primeiro o de lado, depois o de cima!`, menos: 'menos', aqui: c => `Aí é ${c}.`, casa: 'Cavar em', certo: 'Isso! Você achou o tesouro!' },
+    en: { letra: c => `The treasure is at ${c}. Dig there!`, ponto: p => `The treasure is at point ${p}. Across first, then up!`, menos: 'negative', aqui: c => `That's ${c}.`, casa: 'Dig at', certo: 'Yes! You found the treasure!' },
+    es: { letra: c => `El tesoro está en ${c}. ¡Cava ahí!`, ponto: p => `El tesoro está en el punto ${p}. ¡Primero al lado, después arriba!`, menos: 'menos', aqui: c => `Ahí es ${c}.`, casa: 'Cavar en', certo: '¡Sí! ¡Encontraste el tesoro!' }
+  };
+  const LADO_MAPA = 5;
+  let cavados = [];
+  K.registrar('mapa_tesouro', Id.rodadas({
+    titulo: '🗺️ Mapa do Tesouro', nomeJogo: 'Mapa do Tesouro', fases: 3,
+    montar(j) {
+      const t = Id.noIdioma(TX_TESOURO);
+      if (!j.rodada) cavados = [];
+      const eixoX = c => (j.nivel === 0 ? 'ABCDE'[c] : String(j.nivel === 2 ? c - 2 : c));
+      const eixoY = r => String(j.nivel === 0 ? r + 1 : j.nivel === 2 ? r - 2 : r); // r = 0 é a linha de baixo
+      let c, r;
+      do { c = Id.entre(0, LADO_MAPA - 1); r = Id.entre(0, LADO_MAPA - 1); }
+      while (cavados.includes(`${c},${r}`) || (j.nivel === 2 && c === 2 && r === 2)); // o (0, 0) já está à vista
+      cavados.push(`${c},${r}`);
+      const escrito = (x, y) => (j.nivel === 0 ? eixoX(x) + eixoY(y) : `(${eixoX(x).replace('-', '−')}, ${eixoY(y).replace('-', '−')})`);
+      const falado = (x, y) => `${eixoX(x)}, ${eixoY(y)}`.replace(/-/g, `${t.menos} `);
+      const pergunta = v => (j.nivel === 0 ? t.letra(v) : t.ponto(v));
+      j.palco.classList.add('kj-polegar');
+      j.palco.dataset.alvo = `${c},${r}`;
+      let grade = '';
+      for (let y = LADO_MAPA - 1; y >= 0; y--) {
+        grade += `<span class="kj-tes-eixo">${eixoY(y).replace('-', '−')}</span>`;
+        for (let x = 0; x < LADO_MAPA; x++) {
+          const meio = j.nivel === 2 && (x === 2 || y === 2) ? ' meio' : '';
+          grade += `<button type="button" class="kj-tes-casa${meio}" data-p="${x},${y}" aria-label="${t.casa} ${falado(x, y)}"></button>`;
+        }
+      }
+      grade += `<span></span>${Array.from({ length: LADO_MAPA }, (_, x) => `<span class="kj-tes-eixo">${eixoX(x).replace('-', '−')}</span>`).join('')}`;
+      j.palco.innerHTML = `${Id.enunciado(pergunta(escrito(c, r)), '<div class="kj-figura">🏝️</div>')}
+        <div class="kj-embaixo kj-tesouro" data-no-i18n>${grade}</div>`;
+      let erros = 0;
+      j.palco.querySelectorAll('.kj-tes-casa').forEach(b => b.addEventListener('click', () => {
+        if (j.travado()) return;
+        const [x, y] = b.dataset.p.split(',').map(Number);
+        if (x === c && y === r) {
+          b.textContent = '💎';
+          b.classList.add('achado');
+          j.acertou(t.certo, { pronto: true });
+          return;
+        }
+        erros++;
+        b.textContent = escrito(x, y).replace(/[()]/g, '');
+        j.errou(b, `${t.aqui(falado(x, y))} ${pergunta(falado(c, r))}`, true);
+        if (erros >= 2) j.palco.querySelector(`.kj-tes-casa[data-p="${c},${r}"]`).classList.add('dica');
+      }));
+      j.dizer(pergunta(falado(c, r)), true);
+    }
+  }));
 })();
