@@ -448,7 +448,7 @@
   };
   const DILEMAS = {
     pt: [
-      ['🧑‍🤝‍🧑', 'Um colega novo está sozinho no recreio. O que você faria?', 'Chamar para brincar junto', ['Esperar ele vir sozinho', 'Comentar com os outros sobre ele'], 'Um convite faz diferença para quem chegou agora.'],
+      ['👫', 'Um colega novo está sozinho no recreio. O que você faria?', 'Chamar para brincar junto', ['Esperar ele vir sozinho', 'Comentar com os outros sobre ele'], 'Um convite faz diferença para quem chegou agora.'],
       ['📱', 'Um grupo está zombando de alguém em uma conversa. O que você faria?', 'Não participar e avisar um adulto', ['Mandar uma figurinha rindo', 'Encaminhar para mais gente'], 'Quem avisa protege a pessoa. Isso é coragem.'],
       ['📝', 'Um amigo pede para copiar sua prova. O que você faria?', 'Oferecer estudar juntos depois', ['Deixar copiar escondido', 'Contar rindo para a turma'], 'Ajudar a aprender é mais amizade do que deixar copiar.'],
       ['😠', 'Você está com muita raiva do seu irmão. O que ajuda primeiro?', 'Respirar fundo e sair um pouco', ['Empurrar', 'Gritar até ele chorar'], 'Primeiro se acalmar, depois conversar.'],
@@ -457,10 +457,10 @@
       ['🤫', 'Uma amiga conta um segredo que coloca ela em perigo. O que faria?', 'Contar para um adulto de confiança', ['Guardar para sempre', 'Espalhar na turma'], 'Segredo que machuca não se guarda: um adulto pode ajudar.'],
       ['🏃', 'Você prometeu ajudar, mas apareceu um passeio. O que faria?', 'Avisar e combinar outro horário', ['Sumir sem avisar', 'Inventar uma desculpa'], 'Cumprir o combinado, ou avisar, gera confiança.'],
       ['🧠', 'Você não entendeu a aula. O que faria?', 'Perguntar ao professor', ['Fingir que entendeu', 'Desistir da matéria'], 'Perguntar é como o cérebro aprende.'],
-      ['🧍', 'Alguém quer que você faça algo errado para entrar no grupo. O que faria?', 'Dizer não e procurar outros amigos', ['Fazer para ser aceito', 'Obrigar outro a fazer'], 'Amigo de verdade não exige coisa errada.']
+      ['🤝', 'Alguém quer que você faça algo errado para entrar no grupo. O que faria?', 'Dizer não e procurar outros amigos', ['Fazer para ser aceito', 'Obrigar outro a fazer'], 'Amigo de verdade não exige coisa errada.']
     ],
     en: [
-      ['🧑‍🤝‍🧑', 'A new classmate is alone at recess. What would you do?', 'Invite them to play', ['Wait for them to come', 'Talk about them with others'], 'An invitation matters to someone new.'],
+      ['👫', 'A new classmate is alone at recess. What would you do?', 'Invite them to play', ['Wait for them to come', 'Talk about them with others'], 'An invitation matters to someone new.'],
       ['📱', 'A group chat is making fun of someone. What would you do?', 'Stay out and tell an adult', ['Send a laughing sticker', 'Forward it to more people'], 'Speaking up protects the person. That takes courage.'],
       ['📝', 'A friend asks to copy your test. What would you do?', 'Offer to study together later', ['Let them copy secretly', 'Tell the class and laugh'], 'Helping them learn is better friendship than copying.'],
       ['😠', 'You are very angry with your brother. What helps first?', 'Breathe deeply and step away', ['Push him', 'Shout until he cries'], 'Calm down first, then talk.'],
@@ -469,10 +469,10 @@
       ['🤫', 'A friend tells you a secret that puts them in danger. What would you do?', 'Tell a trusted adult', ['Keep it forever', 'Spread it in class'], 'A harmful secret is not kept: an adult can help.'],
       ['🏃', 'You promised to help, but a trip came up. What would you do?', 'Say so and set another time', ['Disappear', 'Make up an excuse'], 'Keeping your word, or warning, builds trust.'],
       ['🧠', 'You did not understand the lesson. What would you do?', 'Ask the teacher', ['Pretend you understood', 'Give up on the subject'], 'Asking is how the brain learns.'],
-      ['🧍', 'Someone wants you to do something wrong to join the group. What would you do?', 'Say no and find other friends', ['Do it to fit in', 'Make someone else do it'], 'A real friend never asks for something wrong.']
+      ['🤝', 'Someone wants you to do something wrong to join the group. What would you do?', 'Say no and find other friends', ['Do it to fit in', 'Make someone else do it'], 'A real friend never asks for something wrong.']
     ],
     es: [
-      ['🧑‍🤝‍🧑', 'Un compañero nuevo está solo en el recreo. ¿Qué harías?', 'Invitarlo a jugar', ['Esperar que venga solo', 'Hablar de él con otros'], 'Una invitación importa mucho a quien llega.'],
+      ['👫', 'Un compañero nuevo está solo en el recreo. ¿Qué harías?', 'Invitarlo a jugar', ['Esperar que venga solo', 'Hablar de él con otros'], 'Una invitación importa mucho a quien llega.'],
       ['📱', 'En un chat se burlan de alguien. ¿Qué harías?', 'No participar y avisar a un adulto', ['Mandar un sticker riéndome', 'Reenviarlo a más gente'], 'Avisar protege a la persona. Eso es valentía.'],
       ['📝', 'Un amigo pide copiar tu examen. ¿Qué harías?', 'Ofrecer estudiar juntos después', ['Dejarlo copiar a escondidas', 'Contarlo riéndome'], 'Ayudar a aprender es más amistad que copiar.'],
       ['😠', 'Estás muy enojado con tu hermano. ¿Qué ayuda primero?', 'Respirar hondo y alejarme un poco', ['Empujarlo', 'Gritar hasta que llore'], 'Primero calmarse, después conversar.'],
@@ -481,7 +481,7 @@
       ['🤫', 'Una amiga cuenta un secreto que la pone en peligro. ¿Qué harías?', 'Contarlo a un adulto de confianza', ['Guardarlo para siempre', 'Contarlo en la clase'], 'Un secreto que lastima no se guarda: un adulto puede ayudar.'],
       ['🏃', 'Prometiste ayudar, pero salió un paseo. ¿Qué harías?', 'Avisar y acordar otro horario', ['Desaparecer', 'Inventar una excusa'], 'Cumplir, o avisar, genera confianza.'],
       ['🧠', 'No entendiste la clase. ¿Qué harías?', 'Preguntar al profesor', ['Fingir que entendí', 'Dejar la materia'], 'Preguntar es como aprende el cerebro.'],
-      ['🧍', 'Alguien quiere que hagas algo malo para entrar al grupo. ¿Qué harías?', 'Decir que no y buscar otros amigos', ['Hacerlo para encajar', 'Obligar a otro a hacerlo'], 'Un amigo de verdad no pide cosas malas.']
+      ['🤝', 'Alguien quiere que hagas algo malo para entrar al grupo. ¿Qué harías?', 'Decir que no y buscar otros amigos', ['Hacerlo para encajar', 'Obligar a otro a hacerlo'], 'Un amigo de verdad no pide cosas malas.']
     ]
   };
   const quizEscolha = ([cena, pergunta, boa, ruins, elogio]) => ({

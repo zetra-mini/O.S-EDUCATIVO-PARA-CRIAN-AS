@@ -20,7 +20,9 @@ NOVOS = ler("static", "mobile", "kid_brincar.js")
 def itens_da_secao(sec):
     bloco = re.search(r"\{ id: '" + sec + r"'.*?itens: \[(.*?)\] \}", MENU, re.S).group(1)
     itens = re.findall(r"\{ id: '([a-z_0-9]+)'([^}]*)\}", bloco)
-    return [i for i, resto in itens if "avancado: true" not in resto]
+    # `novo: true` são os jogos por idade (docs/JOGOS_POR_IDADE.md): só aparecem na faixa deles,
+    # então não contam nas páginas que já existiam
+    return [i for i, resto in itens if "avancado: true" not in resto and "novo: true" not in resto]
 
 
 class TestPaginasCheias(unittest.TestCase):

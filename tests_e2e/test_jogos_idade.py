@@ -4,6 +4,7 @@ criança mostra o que combina com a idade.
 
 O relógio do navegador é adiantado (page.clock) para não esperar as pausas entre uma rodada e outra.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -47,16 +48,22 @@ def _fim_do_jogo(pg):
     return pg.locator("#modal-body .kg-end").count() == 1
 
 
-def _abrir(pg, jogo):
+def _abrir(pg, jogo, fase=0):
     pg.evaluate("try { closeModal(false) } catch (e) {}")
     pg.clock.run_for(400)
+    pg.evaluate("localStorage.clear()")  # cada jogo começa na primeira fase (ou na pedida)
+    if fase:
+        pg.evaluate("([k, f]) => localStorage.setItem('jk_fase_' + k, f)", [CHAVE_FASE[jogo], str(fase)])
     assert pg.evaluate(f"KidGames.abrir('{jogo}')"), jogo
     pg.clock.run_for(600)
-    pg.evaluate("localStorage.clear()")  # cada jogo começa na primeira fase
+    if fase:
+        assert pg.inner_text("#modal-body .kg-fase b") == str(fase + 1), (jogo, fase)
 
 
 def _clicar(pg, seletor):
-    pg.evaluate("s => { const e = document.querySelector('#modal-body ' + s); if (!e) throw new Error('sem ' + s); e.click(); }", seletor)
+    # dispatchEvent: peças desenhadas (SVG) não têm .click()
+    pg.evaluate("""s => { const e = document.querySelector('#modal-body ' + s); if (!e) throw new Error('sem ' + s);
+        e.dispatchEvent(new MouseEvent('click', { bubbles: true })); }""", seletor)
 
 
 # ---------- como cada jogo se resolve ----------
@@ -100,6 +107,82 @@ def _so_esperar(pg):
     pg.clock.run_for(5000)
 
 
+def _reta(pg):
+    reta = pg.locator("#modal-body .kj-reta")
+    alvo, maximo = int(reta.get_attribute("data-alvo")), int(reta.get_attribute("data-max"))
+    caixa = reta.bounding_box()
+    pg.mouse.click(caixa["x"] + caixa["width"] * alvo / maximo, caixa["y"] + caixa["height"] / 2)
+
+
+def _dezenas(pg):
+    bancada = pg.locator("#modal-body .kj-bancada[data-alvo]")
+    if bancada.count():  # montar o número
+        n = int(bancada.get_attribute("data-alvo"))
+        for _ in range(n // 10):
+            _clicar(pg, '.kj-mais[data-v="10"]')
+        for _ in range(n % 10):
+            _clicar(pg, '.kj-mais[data-v="1"]')
+        _clicar(pg, ".kj-ok")
+    else:
+        _clicar(pg, f'.kj-resp[data-v="{pg.get_attribute("#modal-body .kj-palco", "data-alvo")}"]')
+
+
+def _mercadinho(pg):
+    falta = int(pg.get_attribute("#modal-body .kj-caixa", "data-alvo"))
+    moedas = sorted((int(v) for v in pg.eval_on_selector_all("#modal-body .kj-linha > .kj-moeda", "l => l.map(e => e.dataset.v)")), reverse=True)
+    for v in moedas:
+        while falta >= v:
+            _clicar(pg, f'.kj-linha > .kj-moeda[data-v="{v}"]')
+            falta -= v
+    _clicar(pg, ".kj-ok")
+
+
+def _monte_palavra(pg):
+    for pedaco in pg.get_attribute("#modal-body .kj-vagas", "data-resposta").split("|"):
+        pg.evaluate("p => [...document.querySelectorAll('#modal-body .kj-ficha')].find(b => !b.disabled && b.textContent === p).click()", pedaco)
+
+
+def _caca(pg):
+    for p in json.loads(pg.get_attribute("#modal-body .kj-palco", "data-pos")):
+        _clicar(pg, f'.kj-caca [data-r="{p["r0"]}"][data-c="{p["c0"]}"]')
+        _clicar(pg, f'.kj-caca [data-r="{p["r1"]}"][data-c="{p["c1"]}"]')
+
+
+def _tangram(pg):
+    for k in pg.eval_on_selector_all("#modal-body .kj-peca", "l => l.map(e => e.dataset.k)"):
+        _clicar(pg, f'.kj-peca[data-k="{k}"]')
+        while pg.locator("#modal-body .kj-virar").count() and pg.get_attribute(f'#modal-body .kj-peca[data-k="{k}"]', "data-giro") != "0":
+            _clicar(pg, ".kj-virar")
+        _clicar(pg, f'.kj-vao[data-k="{k}"]')
+
+
+def _espelho(pg):
+    for casa in pg.get_attribute("#modal-body .kj-espelho", "data-alvo").split(","):
+        r, c = casa.split(":")
+        _clicar(pg, f'.kj-azulejo[data-r="{r}"][data-c="{c}"]')
+
+
+def _sequencia(pg):
+    pg.clock.run_for(7000)  # os quadrados acendem primeiro
+    for k in pg.get_attribute("#modal-body .kj-blocos", "data-seq").split(","):
+        _clicar(pg, f'.kj-quad[data-k="{k}"]')
+        pg.clock.run_for(100)
+
+
+def _corpo(pg):
+    _clicar(pg, f'.kj-ponto[data-p="{pg.get_attribute("#modal-body .kj-palco", "data-alvo")}"]')
+
+
+def _velha(pg):
+    if pg.locator('#modal-body .kj-jogo[data-j="velha"]').count():
+        _clicar(pg, '.kj-jogo[data-j="velha"]')
+    for _ in range(9):
+        if _fim_do_jogo(pg) or not pg.locator("#modal-body .kj-velha").count():
+            return
+        pg.evaluate("() => { const c = [...document.querySelectorAll('#modal-body .kj-velha button')].find(b => !b.textContent); if (c) c.click(); }")
+        pg.clock.run_for(1000)
+
+
 def _esperar(pg):
     """Toca só quando é a vez: verde e, depois que a regra muda (3 acertos na fase 2), roxo."""
     for _ in range(60):
@@ -115,6 +198,22 @@ def _esperar(pg):
 RESOLVER = {
     "quebra_cabeca": _quebra_cabeca, "torre_modelo": _torre, "rima": _quiz, "silabas": _silabas, "ritmo": _ritmo,
     "respirar": _so_esperar, "emocoes": _quiz, "esperar": _esperar,
+    # 6 a 8 anos
+    "tabuada": _quiz, "reta": _reta, "dezenas": _dezenas, "mercadinho": _mercadinho, "monte_palavra": _monte_palavra,
+    "caca_palavras": _caca, "leia_responda": _quiz, "corpo": _corpo, "tangram": _tangram, "gira": _quiz,
+    "espelho": _espelho, "sequencia": _sequencia, "tabuleiros": _velha,
+}
+# as fases seguintes de cada jogo: a chave em que a fase fica guardada
+CHAVE_FASE = {
+    "quebra_cabeca": "Quebra-cabeça", "torre_modelo": "Monte a Torre", "rima": "Rima", "silabas": "Sílabas", "ritmo": "Ritmo",
+    "tabuada": "Tabuada", "reta": "Onde Fica", "dezenas": "Dezenas", "mercadinho": "Mercadinho", "monte_palavra": "Monte a Palavra",
+    "caca_palavras": "Caça-Palavras", "leia_responda": "Leia e Responda", "corpo": "Corpo Humano", "tangram": "Tangram",
+    "gira": "Gira e Encaixa", "espelho": "Espelho", "sequencia": "Sequência",
+}
+FASES = {
+    "quebra_cabeca": 3, "torre_modelo": 3, "rima": 2, "silabas": 3, "ritmo": 3, "tabuada": 3, "reta": 3, "dezenas": 3,
+    "mercadinho": 3, "monte_palavra": 3, "caca_palavras": 3, "leia_responda": 2, "corpo": 3, "tangram": 3, "gira": 3,
+    "espelho": 3, "sequencia": 3,
 }
 
 
@@ -132,6 +231,14 @@ def _jogar(pg, jogo):
 def test_jogo_vai_ate_a_comemoracao(casa, navegador, jogo):
     pg = _crianca(navegador, casa)
     _abrir(pg, jogo)
+    _jogar(pg, jogo)
+    pg.context.close()
+
+
+@pytest.mark.parametrize("jogo,fase", [(j, f) for j, n in FASES.items() for f in range(1, n)])
+def test_as_outras_fases_tambem_vao_ate_o_fim(casa, navegador, jogo, fase):
+    pg = _crianca(navegador, casa)
+    _abrir(pg, jogo, fase)
     _jogar(pg, jogo)
     pg.context.close()
 

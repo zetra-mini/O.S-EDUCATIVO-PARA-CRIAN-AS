@@ -15,8 +15,8 @@ São 30 jogos para cada faixa. As faixas seguem as lojas de aplicativos: até 5,
 | Faixa | ✅ | 🔧 | 🆕 | Total |
 |---|---|---|---|---|
 | 3 a 5 anos | 30 | 0 | 0 | 30 |
-| 6 a 8 anos | 9 | 8 | 13 | 30 |
-| 9 a 12 anos | 1 | 8 | 21 | 30 |
+| 6 a 8 anos | 22 | 8 | 0 | 30 |
+| 9 a 12 anos | 3 | 8 | 19 | 30 |
 
 O Nobi de hoje é forte até os 5 anos. A partir dos 9, quase tudo precisa ser criado.
 
@@ -72,10 +72,10 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | # | Jogo | O que treina | Hoje | Estudo |
 |---|---|---|---|---|
 | 1 | Continhas até 100 | somar e subtrair | 🔧 | [4] |
-| 2 | Tabuada Relâmpago (2, 3, 5 e 10) | lembrar de cabeça | 🆕 | [21] |
-| 3 | Onde fica o número? (reta de 0 a 100) | tamanho dos números | 🆕 | — |
-| 4 | Dezenas e Unidades | como o número é montado | 🆕 | — |
-| 5 | Mercadinho | dinheiro e troco | 🆕 | [30] |
+| 2 | Tabuada Relâmpago (2, 3, 5 e 10) | lembrar de cabeça | ✅ | [21] |
+| 3 | Onde fica o número? (reta de 0 a 100) | tamanho dos números | ✅ | — |
+| 4 | Dezenas e Unidades | como o número é montado | ✅ | — |
+| 5 | Mercadinho | dinheiro e troco | ✅ | [30] |
 | 6 | Relógio (horas e meias) | ler as horas | 🔧 | — |
 | 7 | Balança | igualdade e peso | ✅ | [23] |
 | 8 | Quadrado Mágico | raciocínio | ✅ | [24] |
@@ -83,22 +83,22 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 10 | Robô (mais comandos e repetição) | programar | 🔧 | [28] |
 | 11 | Detetive | tirar conclusões | ✅ | [23] |
 | 12 | Xadrez | planejar | ✅ | [27] |
-| 13 | Tangram | noção de espaço | 🆕 | [9] [10] |
-| 14 | Gira e Encaixa | girar figuras na cabeça | 🆕 | [9] |
-| 15 | Espelho (completar a figura) | simetria | 🆕 | [10] |
-| 16 | Repita a Sequência | memória de trabalho | 🆕 | [24] |
+| 13 | Tangram | noção de espaço | ✅ | [9] [10] |
+| 14 | Gira e Encaixa | girar figuras na cabeça | ✅ | [9] |
+| 15 | Espelho (completar a figura) | simetria | ✅ | [10] |
+| 16 | Repita a Sequência | memória de trabalho | ✅ | [24] |
 | 17 | Som das Letras (com um adulto) | ligar letra e som | 🔧 | [14] |
-| 18 | Monte a Palavra | escrever com sílabas | 🆕 | [11] |
-| 19 | Caça-Palavras | reconhecer palavras | 🆕 | — |
-| 20 | Leia e Responda | entender o texto | 🆕 | — |
+| 18 | Monte a Palavra | escrever com sílabas | ✅ | [11] |
+| 19 | Caça-Palavras | reconhecer palavras | ✅ | — |
+| 20 | Leia e Responda | entender o texto | ✅ | — |
 | 21 | Histórias (lendo sozinho) | leitura | 🔧 | [13] |
 | 22 | Inglês (frases) | inglês | 🔧 | — |
 | 23 | Planetas | ciências | ✅ | — |
-| 24 | Corpo Humano | ciências | 🆕 | — |
+| 24 | Corpo Humano | ciências | ✅ | — |
 | 25 | Reciclar | cuidado com o ambiente | ✅ | — |
 | 26 | Clima e Estações | natureza | 🔧 | — |
 | 27 | E se fosse você? | amizade e respeito | ✅ | — |
-| 28 | Velha, Damas e Quatro em Linha (com a família) | estratégia e esperar a vez | 🆕 | [25] [26] |
+| 28 | Velha, Damas e Quatro em Linha (com a família) | estratégia e esperar a vez | ✅ | [25] [26] |
 | 29 | Cobrinha | planejar e reagir | ✅ | — |
 | 30 | Música (tocar uma canção) | ouvido e memória | 🔧 | [16] |
 
@@ -107,7 +107,7 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | # | Jogo | O que treina | Hoje | Estudo |
 |---|---|---|---|---|
 | 1 | Frações na Reta | frações | 🆕 | [22] |
-| 2 | Tabuada Relâmpago (até 12) | lembrar de cabeça | 🆕 | [21] |
+| 2 | Tabuada Relâmpago (até 12) | lembrar de cabeça | ✅ | [21] |
 | 3 | Cálculo Mental | contas rápidas | 🆕 | [21] |
 | 4 | Vírgula e Porcentagem | decimais | 🆕 | — |
 | 5 | Continhas com resto | dividir | 🔧 | — |
@@ -120,7 +120,7 @@ De alguns estudos li partes do texto; de outros, só o resumo. Onde a coluna "Es
 | 12 | Detetive de Enigmas | lógica | 🔧 | [23] |
 | 13 | Figura Escondida (nonograma) | lógica | 🆕 | — |
 | 14 | Xadrez (partidas e táticas) | planejar | 🔧 | [27] |
-| 15 | Damas e Quatro em Linha (contra Nobi) | estratégia | 🆕 | [25] [26] |
+| 15 | Damas e Quatro em Linha (contra Nobi) | estratégia | ✅ | [25] [26] |
 | 16 | Blocos de Programar | repetir e decidir | 🆕 | [28] |
 | 17 | Vistas e Blocos em 3D | noção de espaço | 🆕 | [10] |
 | 18 | Mapa do Tesouro | coordenadas | 🆕 | [9] |

@@ -121,6 +121,11 @@ def test_pergunta_nao_vira_ajuda_nem_jogo(casa_pt, navegador):
 
 
 def test_todo_jogo_abre_pelo_nome(casa_pt, navegador):
+    # os jogos novos de 6 a 12 anos não abrem aos 4: os pais ligam todos aqui para conferir os nomes
+    pg = _crianca(navegador, casa_pt)
+    novos = pg.evaluate("NOBI_CATEGORIAS.flatMap(c => c.itens).filter(i => i.novo && !/3-5/.test(i.serve)).map(i => i.id)")
+    pg.context.close()
+    _api(casa_pt, "/api/config", {"jogos_extras": novos})
     pg = _crianca(navegador, casa_pt)
     jogos = pg.evaluate("NOBI_CATEGORIAS.flatMap(c => c.itens).filter(i => !i.fixo).map(i => [i.nome, !!i.avancado])")
     assert len(jogos) >= 56
@@ -130,6 +135,7 @@ def test_todo_jogo_abre_pelo_nome(casa_pt, navegador):
         ok = (r["abriu"] == "" and "maiores" in r["falas"]) if maiores else nome in r["abriu"]
         if not ok or "não tenho" in r["falas"]:
             falhas.append((nome, r))
+    _api(casa_pt, "/api/config", {"jogos_extras": []})
     assert not falhas, falhas
     _fim(pg)
 
@@ -138,7 +144,7 @@ def test_jogo_guardado_nao_abre_e_o_motivo_e_dito_uma_vez(casa_pt, navegador):
     _api(casa_pt, "/api/config", {"jogos_ocultos": ["kid_pescaria"]})
     try:
         pg = _crianca(navegador, casa_pt)
-        for frase, motivo in (("abrir pescaria", "guardado"), ("abrir continhas", "maiores")):
+        for frase, motivo in (("abrir pescaria", "guardado"), ("abrir continhas", "maiores"), ("abrir tabuada", "maiores")):
             r = _dizer(pg, frase)
             assert r["abriu"] == "", (frase, r)
             assert r["falas"].count(motivo) == 1 and "Abrindo" not in r["falas"], (frase, r)
@@ -179,7 +185,8 @@ def test_painel_mostra_os_pedidos_e_as_idades(casa_pt, navegador):
     assert pg.locator("#pp-idades .pp-faixa.pp-da-crianca").get_attribute("data-faixa") == "3-5"
     faixas = pg.locator("#pp-idades").inner_text()
     assert "3 a 5 anos · idade da criança" in faixas and "Só diversão" in faixas
-    assert "Ainda não há jogo feito para esta idade." in faixas  # 9 a 12
+    nove = pg.locator('#pp-idades .pp-faixa[data-faixa="9-12"]').inner_text()
+    assert "Tabuada" in nove and "Ainda não há jogo" not in nove
     assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     # a idade embaixo de cada jogo, no cartão que liga e desliga
     idade = lambda jogo: pg.locator(f'#adm-jogos-lista [data-jogo="{jogo}"] .pp-jogo-idade').text_content()
