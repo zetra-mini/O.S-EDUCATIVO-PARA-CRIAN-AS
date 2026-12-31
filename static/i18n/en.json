@@ -942,7 +942,7 @@
   "Token da Cloudflare": "Cloudflare token",
   "🔐 Senha de outros aparelhos": "🔐 Password for other devices",
   "Como usar: 🔐 Senha de outros aparelhos": "How to use: 🔐 Password for other devices",
-  "Uma senha só para abrir o Painel em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.": "A password just to open the panel on another device (your phone, a computer). Without it, the parents' PIN works.",
+  "Uma senha só para usar o Nobi em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.": "A password just to use Nobi on another device (your phone, a computer). Without it, the parents' PIN works.",
   "Conferindo...": "Checking...",
   "{n0} letras ou números, ou mais": "{n0} letters or numbers, or more",
   "🎲 Gerar uma senha": "🎲 Generate a password",
@@ -1321,6 +1321,23 @@
   "⚠️ Já deu o máximo de tempo extra de hoje.": "⚠️ That's all the extra time for today.",
   "Sem conexão com o Nobi": "No connection to Nobi",
   "Sem conexão com o Nobi.": "No connection to Nobi.",
-  "⚠️ Sem conexão com o Nobi.": "⚠️ No connection to Nobi."
+  "⚠️ Sem conexão com o Nobi.": "⚠️ No connection to Nobi.",
+  "Só com o PIN dos pais": "Only with the parents' PIN",
+  "Só com a senha dos pais": "Only with the parents' password",
+  "Um adulto digita o PIN para abrir o Nobi neste aparelho. É só uma vez.": "A grown-up types the PIN to open Nobi on this device. Just once.",
+  "Um adulto digita a senha de outros aparelhos para abrir o Nobi neste aparelho. É só uma vez.": "A grown-up types the password for other devices to open Nobi on this device. Just once.",
+  "Um adulto digita o PIN ou a senha de outros aparelhos para abrir o Nobi neste aparelho. É só uma vez.": "A grown-up types the PIN or the password for other devices to open Nobi on this device. Just once.",
+  "Vocês ainda não criaram o PIN. Criem no Painel dos Pais, em Segurança e dados, e digitem aqui.": "You haven't created the PIN yet. Create it in the Parents' Panel, under Security and data, and type it here.",
+  "Abrir o Nobi": "Open Nobi",
+  "Este navegador não guardou a liberação. Ligue os cookies e tente de novo.": "This browser didn't keep the permission. Turn on cookies and try again.",
+  "Digite o PIN dos pais para usar o Nobi neste aparelho.": "Type the parents' PIN to use Nobi on this device.",
+  "PIN incorreto!": "Wrong PIN!",
+  "Senha incorreta! Use a senha de outros aparelhos que vocês criaram em Acesso.": "Wrong password! Use the password for other devices that you created in Access.",
+  "Resposta incorreta. Tente novamente!": "Wrong answer. Try again!",
+  "O relógio deste aparelho está diferente do aparelho da criança. Acerte a hora e tente de novo.": "This device's clock is different from your child's device. Set the time and try again.",
+  "Digite o código de {n0} dígitos do seu autenticador ({n1}FA).": "Type the {n0}-digit code from your authenticator ({n1}FA).",
+  "Código {n0}FA inválido ou expirado.": "Wrong or expired {n0}FA code.",
+  "Código {n0}FA ({n1} dígitos)": "{n0}FA code ({n1} digits)",
+  "PIN incorreto! (Primeiro acesso: use {n0})": "Wrong PIN! (First time: use {n0})"
  }
 }

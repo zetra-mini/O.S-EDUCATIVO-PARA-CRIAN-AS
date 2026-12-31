@@ -14316,6 +14316,8 @@
         verificarMensagensSecretas();
         const res = await fetch('/api/state?leve=1');
         const data = await res.json();
+        // Tela aberta em outro aparelho e os pais trocaram o PIN: a página volta a pedir (no da criança nunca acontece)
+        if (data.aparelho_novo) { location.reload(); return; }
 
         // 1. SINCRONIZAÇÃO DE PERFIL DE VOZ E CONFIGURAÇÕES DO PAINEL DOS PAIS
         if (data.config) {

@@ -16,7 +16,7 @@
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
-  <script src="/static/mobile/jogos_dados.js?v=6.21.18"></script>
+  <script src="/static/mobile/jogos_dados.js?v=6.21.19"></script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
   <script>
@@ -716,8 +716,8 @@
   <script>
     (function () {
       var local = window.location.protocol === 'file:';
-      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.18") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.18") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.21.19") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.21.19") + '"></scr' + 'ipt>');
     })();
   </script>
 </head>
@@ -1848,7 +1848,7 @@
 
     <div data-ajuda="senha_rede" class="card" id="adm-sync-aes-card">
       <div class="card-title">🔐 Senha de outros aparelhos</div>
-      <div class="pp-dica">Uma senha só para abrir o Painel em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.</div>
+      <div class="pp-dica">Uma senha só para usar o Nobi em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.</div>
       <div class="pp-aviso" id="adm-sync-aes-status">Conferindo...</div>
       <label class="pp-campo">Nova senha <input type="text" id="adm-sync-nova-senha" placeholder="6 letras ou números, ou mais" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
       <div class="pp-botoes">
@@ -2442,10 +2442,13 @@
         if (!info || !info.ok) return;
         _syncMetaRede = info;
         aplicarAdaptacaoDispositivo(info);
+        if (window.LumiIdioma && info.idioma && info.idioma !== LumiIdioma.atual()) LumiIdioma.definir(info.idioma);
         const ehRede = Boolean(info.acesso_via_rede);
         mostrarEl('gate-aes-badge', ehRede && !!info.sync_salt);
         if (ehRede && info.tem_senha_rede_exclusiva) {
-          textosDoPortao({ texto: 'Digite a senha de outros aparelhos.', campo: 'Senha', teclado: 'text' });
+          textosDoPortao(info.requer_senha_rede === false
+            ? { texto: 'Digite o PIN dos pais ou a senha de outros aparelhos.', campo: 'PIN ou senha', teclado: 'text' }
+            : { texto: 'Digite a senha de outros aparelhos.', campo: 'Senha', teclado: 'text' });
         } else if (!info.tem_pin_padrao) {
           textosDoPortao({ texto: 'Digite o PIN dos pais.', campo: 'PIN dos pais' });
         } else if (ehRede) {
@@ -2769,6 +2772,10 @@
           if (modal) modal.style.display = 'none';
           showToast('🔓 Painel liberado.');
           setTimeout(ativarLicencaPendenteAuto, 900);
+          // Em outro aparelho o servidor não conta nada antes do PIN: os números, o código QR e as traduções vêm agora
+          carregarEstadoGeral(true);
+          escolherModoQrPais(_qrModoRemoto);
+          if (window.LumiIdioma && LumiIdioma.atual() !== 'pt') LumiIdioma.traduzirArvore(document.body);
           recarregarEstatisticasFala();
           carregarInfoSyncPais();
           carregarStatus2FAAdmin();
@@ -6247,7 +6254,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.18") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.21.19") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6356,7 +6363,7 @@
       saude: { t: '🛠️ Saúde do aparelho', usar: ['Veja a bateria, os erros e a versão do Nobi.'], funciona: 'Se aparecer erro, veja os Registros.' },
       micro: { t: '🎙️ Microfone', recolher: true, usar: ['Toque em Testar o microfone.', 'Se estiver bloqueado, siga o passo que aparece.'], funciona: 'Testa o microfone do aparelho onde o Painel está aberto.' },
       logs: { t: '📋 Registros', recolher: true, usar: ['Toque em Erros para ver só os problemas.', 'Toque em Atualizar para ver os mais novos.'], funciona: 'É o histórico técnico do Nobi. Serve para descobrir o que deu errado.' },
-      pin: { t: '🔑 PIN dos pais', recolher: true, usar: ['Escreva o PIN novo duas vezes.', 'Toque em Salvar PIN.', 'Guarde bem: ele abre este Painel e as Configurações do celular.'], funciona: 'De 4 a 8 números. Depois de várias tentativas erradas, a entrada espera um tempo.' },
+      pin: { t: '🔑 PIN dos pais', recolher: true, usar: ['Escreva o PIN novo duas vezes.', 'Toque em Salvar PIN.', 'Guarde bem: ele abre este Painel e as Configurações do celular.'], funciona: 'De 4 a 8 números. Depois de várias tentativas erradas, a entrada espera um tempo. Se alguém abrir a tela da criança em outro aparelho do Wi-Fi de casa, ela também pede este PIN, uma vez por aparelho.' },
       privacidade: { t: '🔒 Privacidade e seus dados', recolher: true, usar: ['Leia a política de privacidade.', 'Para começar de novo, toque em Apagar todos os dados.'], funciona: 'Não há conta nem cadastro: tudo fica neste aparelho.' },
       whatsapp: { t: '📱 Resumo no WhatsApp', recolher: true, usar: ['Salve o número de vocês.', 'Toque em Resumo de hoje (ou Da semana).', 'Toque em Abrir no WhatsApp para enviar.'], funciona: 'O resumo sai com as missões, as moedas e o tempo de desenho.' },
       codigo_aberto: { t: '🌍 Grátis e código aberto', recolher: true, usar: ['Não precisa fazer nada: tudo já vem liberado.'], funciona: 'O Nobi é gratuito e o código está no GitHub.' }
@@ -6645,7 +6652,7 @@
   })();
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.18") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.21.19") + '"></scr' + 'ipt>');
   </script>
 </body>
 </html>
