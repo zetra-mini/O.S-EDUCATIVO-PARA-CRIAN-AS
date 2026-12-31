@@ -35,7 +35,7 @@
     }
     return grade;
   }
-  K.registrar('matriz', () => abrirQuiz({
+  const matrizFiguras = () => abrirQuiz({
     titulo: '🔳 Quadrado Mágico', nomeJogo: 'Quadrado Mágico', fases: 3,
     rodada: (i, nivel) => {
       const g = montarMatriz(nivel);
@@ -50,7 +50,8 @@
         opcoes: ops.map(x => ({ id: x, nome: 'Figura', html: emo(x) }))
       };
     }
-  }));
+  });
+  K.registrar('matriz', () => { if (!(window.KidIdade && window.KidIdade.maior('quadrado_magico'))) matrizFiguras(); });
 
   // ======================================================================
   // ⚖️ BALANÇA: mais pesado, para que lado desce, quantos equilibram
@@ -215,7 +216,7 @@
     }
     return escolhidas;
   }
-  K.registrar('detetive', () => abrirQuiz({
+  const detetiveFiguras = () => abrirQuiz({
     titulo: '🕵️ Detetive', nomeJogo: 'Detetive', fases: 3,
     rodada: (i, nivel) => {
       let alvo, pistas, combinam;
@@ -239,7 +240,8 @@
         opcoes: ops.map(c => ({ id: c.e, nome: c.n, html: emo(c.e) }))
       };
     }
-  }));
+  });
+  K.registrar('detetive', () => { if (!(window.KidIdade && window.KidIdade.maior('enigma'))) detetiveFiguras(); });
 
   // ======================================================================
   // 🏡 ONDE MORA? Cada bicho com a sua casa

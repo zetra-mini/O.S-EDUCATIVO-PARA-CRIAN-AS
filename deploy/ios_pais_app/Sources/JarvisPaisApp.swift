@@ -1,6 +1,31 @@
 import SwiftUI
 import WebKit
 
+/// A cor escolhida no Painel é uma só para o sistema inteiro: a barra e o fundo deste app mudam junto.
+/// Quem avisa é a página (static/mobile/cor_do_sistema.js); os valores são os de static/mobile/kid_temas.css
+/// (tests/test_cor_do_sistema.py confere). No azul vale a cor de sempre.
+enum CorDoSistema {
+    static let chave = "corDoSistema"
+    private static let tabela: [String: [String: UInt32]] = [
+        "rosa": ["breu": 0x13040D, "noite": 0x1F0B1A, "cartao": 0x331528, "cor": 0xDB2777, "destaque": 0xF472B6],
+        "roxo": ["breu": 0x0C0616, "noite": 0x140B24, "cartao": 0x261A38, "cor": 0x7C3AED, "destaque": 0xA78BFA],
+        "verde": ["breu": 0x010D07, "noite": 0x071A14, "cartao": 0x09281D, "cor": 0x059669, "destaque": 0x34D399],
+    ]
+
+    /// nil no azul: vale a cor de sempre
+    static func doTema(_ nome: String, _ tema: String) -> Color? {
+        guard let v = tabela[tema]?[nome] else { return nil }
+        let r = Double((v >> 16) & 0xFF) / 255.0
+        let g = Double((v >> 8) & 0xFF) / 255.0
+        let b = Double(v & 0xFF) / 255.0
+        return Color(red: r, green: g, blue: b)
+    }
+
+    static func cor(_ nome: String, _ tema: String, azul: Color) -> Color {
+        return doTema(nome, tema) ?? azul
+    }
+}
+
 /// Wrapper WKWebView para o Painel dos Pais com a mesma ponte de login usada no Android e tratamento de erros.
 struct ParentWebView: UIViewRepresentable {
     let url: URL
@@ -20,7 +45,8 @@ struct ParentWebView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0.02, green: 0.05, blue: 0.12, alpha: 1.0)
+        let tema = UserDefaults.standard.string(forKey: CorDoSistema.chave) ?? "azul"
+        webView.backgroundColor = UIColor(CorDoSistema.cor("breu", tema, azul: Color(red: 0.02, green: 0.05, blue: 0.12)))
         webView.load(URLRequest(url: url))
         return webView
     }
@@ -40,8 +66,12 @@ struct ParentWebView: UIViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "jarvisPais",
-                  let body = message.body as? [String: Any],
-                  (body["type"] as? String) == "login",
+                  let body = message.body as? [String: Any] else { return }
+            if (body["type"] as? String) == "cor" {
+                UserDefaults.standard.set((body["cor"] as? String) ?? "azul", forKey: CorDoSistema.chave)
+                return
+            }
+            guard (body["type"] as? String) == "login",
                   let pin = body["pin"] as? String else { return }
             ParentMonitorIOS.shared.ativarComPin(pin)
         }
@@ -92,6 +122,13 @@ struct JarvisPaisApp: App {
     @State private var encontrados: [DispositivoJarvis] = []
     @State private var demoTelaPausada: Bool = false
     @State private var demoMinutos: Int = 15
+    @AppStorage(CorDoSistema.chave) private var tema: String = "azul"
+
+    private var corTela: Color { CorDoSistema.cor("breu", tema, azul: Color(red: 0.02, green: 0.05, blue: 0.12)) }
+    private var corBarra: Color { CorDoSistema.cor("noite", tema, azul: Color(red: 0.04, green: 0.07, blue: 0.15)) }
+    private var corAviso: Color { CorDoSistema.cor("cartao", tema, azul: Color(red: 0.05, green: 0.09, blue: 0.18)) }
+    private var corTitulo: Color { CorDoSistema.cor("destaque", tema, azul: Color(red: 0.22, green: 0.74, blue: 0.97)) }
+    private var corDosBotoes: Color? { CorDoSistema.doTema("cor", tema) }
 
     var body: some Scene {
         WindowGroup {
@@ -101,7 +138,7 @@ struct JarvisPaisApp: App {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Nobi Pais")
                             .font(.headline.bold())
-                            .foregroundColor(Color(red: 0.22, green: 0.74, blue: 0.97))
+                            .foregroundColor(corTitulo)
                         Text(modoDemoAtivo ? "Modo Demonstração (App Review)" : (urlAtiva.isEmpty ? "Selecione o aparelho da crianca" : urlAtiva))
                             .font(.caption2)
                             .foregroundColor(.gray)
@@ -125,7 +162,7 @@ struct JarvisPaisApp: App {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color(red: 0.04, green: 0.07, blue: 0.15))
+                .background(corBarra)
 
                 if modoDemoAtivo {
                     telaModoDemo
@@ -157,14 +194,15 @@ struct JarvisPaisApp: App {
                             }
                             .padding()
                             .frame(maxWidth: 420)
-                            .background(Color(red: 0.05, green: 0.09, blue: 0.18).opacity(0.96))
+                            .background(corAviso.opacity(0.96))
                             .cornerRadius(16)
                             .padding()
                         }
                     }
                 }
             }
-            .background(Color(red: 0.02, green: 0.05, blue: 0.12).ignoresSafeArea())
+            .background(corTela.ignoresSafeArea())
+            .tint(corDosBotoes)
             .preferredColorScheme(.dark)
             .onAppear {
                 monitor.iniciarPolling()

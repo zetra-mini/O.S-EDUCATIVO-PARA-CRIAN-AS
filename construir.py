@@ -35,11 +35,17 @@ COPIAS = [
     (RAIZ / "templates" / "painel_pais.html", ANDROID / "app" / "src" / "main" / "assets" / "painel_pais.html"),
     (RAIZ / "templates" / "abertura.html", ANDROID / "app" / "src" / "main" / "assets" / "abertura.html"),
     (RAIZ / "static" / "mobile" / "painel_secoes.js", ANDROID / "app" / "src" / "main" / "assets" / "painel_secoes.js"),
+    (RAIZ / "static" / "mobile" / "kid_temas.css", ANDROID / "app" / "src" / "main" / "assets" / "kid_temas.css"),
+    (RAIZ / "static" / "mobile" / "cor_do_sistema.js", ANDROID / "app" / "src" / "main" / "assets" / "cor_do_sistema.js"),
     (RAIZ / "static" / "mobile" / "painel_app.css", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.css"),
     (RAIZ / "static" / "mobile" / "painel_app.js", ANDROID / "app" / "src" / "main" / "assets" / "painel_app.js"),
     (RAIZ / "static" / "mobile" / "efeitos.js", ANDROID / "app" / "src" / "main" / "assets" / "efeitos.js"),
+    (RAIZ / "static" / "mobile" / "jogos_dados.js", ANDROID / "app" / "src" / "main" / "assets" / "jogos_dados.js"),
+    (RAIZ / "static" / "mobile" / "voz_comandos.js", ANDROID / "app" / "src" / "main" / "assets" / "voz_comandos.js"),
     (RAIZ / "static" / "icons" / "pais-icon-192.png", ANDROID / "app" / "src" / "main" / "assets" / "pais-icon-192.png"),
 ]
+# Páginas com links ?v=X.Y.Z (o celular só baixa de novo quando o número muda)
+PAGINAS_COM_VERSAO = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html")
 # Arquivos .py da raiz que não vão para dentro do APK
 FORA_DO_APK = {"jarvis_os.py", "simulador_web.py", "construir.py"}
 
@@ -148,8 +154,7 @@ def verificar_js() -> bool:
             linha = next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr.strip()[:200])
             erro(f"{arq.relative_to(RAIZ)}: {linha}")
     import tempfile
-    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html", "abertura.html",
-                    "aparelho_novo.html")
+    templates_js = ("hud_jarvis.html", "painel_pais.html", "familia.html", "quarto_engenharia.html", "abertura.html")
     for nome in templates_js:
         arq_tpl = RAIZ / "templates" / nome
         if not arq_tpl.exists():
@@ -214,7 +219,7 @@ def verificar_versoes() -> bool:
     pais_sw_arq = RAIZ / "static" / "pais-sw.js"
     if pais_sw_arq.exists() and f"jarvis-pais-pwa-v{versao}'" not in pais_sw_arq.read_text(encoding="utf-8"):
         problemas.append("static/pais-sw.js (PAIS_CACHE)")
-    for nome in ("hud_jarvis.html", "painel_pais.html"):
+    for nome in PAGINAS_COM_VERSAO:
         pagina = (RAIZ / "templates" / nome).read_text(encoding="utf-8")
         velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', pagina) if v != versao})
         if velhos:
@@ -294,7 +299,7 @@ def cmd_versao(args: list[str]) -> int:
         pais_sw_arq.write_text(psw, encoding="utf-8")
         ok("static/pais-sw.js (PWA universal dos pais)")
 
-    for nome in ("hud_jarvis.html", "painel_pais.html"):
+    for nome in PAGINAS_COM_VERSAO:
         arq = RAIZ / "templates" / nome
         pagina, n = re.subn(r'(/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', arq.read_text(encoding="utf-8"))
         arq.write_text(pagina, encoding="utf-8")

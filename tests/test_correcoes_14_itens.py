@@ -4,6 +4,8 @@ import datetime
 import sqlite3
 import tempfile
 import threading
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -218,13 +220,13 @@ def test_item8_debitar_fichas_com_trava_e_condicao_saldo(tmp_path):
 
 def test_item8_hud_desliga_botao_resgatar_e_comprar():
     import subprocess
-    js = (RAIZ / "static" / "mobile" / "hud_principal.js").read_text(encoding="utf-8")
+    js = texto_principal()
     assert "botao.disabled = true" in js or ".disabled = true" in js
     # Extrai as duas funções e executa em Node para garantir que desliga até a resposta chegar
     i_comp = js.index("async function comprarAcessorioArmario")
     i_equip = js.index("async function equiparAcessorioArmario")
     i_resg = js.index("async function resgatarItemLoja")
-    i_fim = js.index("// =========================================================================\n    // MODAL: PRESENÇA", i_resg)
+    i_fim = js.index("\n    // ======", i_resg)  # até o próximo título de seção
     fn_comp = js[i_comp:i_equip]
     fn_resg = js[i_resg:i_fim]
     runner = f"""

@@ -61,6 +61,31 @@ HORA DO LANCHE & REFEIÇÃO!|SNACK & MEAL TIME!|¡HORA DE LA MERIENDA Y LA COMID
 Hora de recarregar os propulsores com uma comidinha saudável! Nobi volta a funcionar assim que o prato estiver limpo!|Time to recharge with some healthy food! Nobi comes back as soon as the plate is clean!|¡Hora de recargar energía con comida sana! ¡Nobi vuelve en cuanto el plato esté limpio!
 Acordar|Wake up|Despertar
 Tirar a roupa de Nobi|Take off Nobi's clothes|Quitar la ropa de Nobi
+Tirar o quarto de Nobi|Remove Nobi's room|Quitar el cuarto de Nobi
+Tirar tudo de Nobi|Take everything off Nobi|Quitarle todo a Nobi
+Vestir|Put on|Vestir
+Usar|Use|Usar
+✨ Vestir em Nobi|✨ Put on Nobi|✨ Vestir a Nobi
+✨ Usar este quarto|✨ Use this room|✨ Usar este cuarto
+✖️ Tirar de Nobi|✖️ Take off Nobi|✖️ Quitar a Nobi
+✖️ Tirar o quarto|✖️ Remove the room|✖️ Quitar el cuarto
+Que lindo! Nobi ficou cheio de estilo! Vamos ver?|How pretty! Nobi looks so stylish! Shall we look?|¡Qué lindo! ¡Nobi quedó con mucho estilo! ¿Vamos a ver?
+Que lindo! O quarto de Nobi mudou! Vamos ver?|How pretty! Nobi's room has changed! Shall we look?|¡Qué lindo! ¡El cuarto de Nobi cambió! ¿Vamos a ver?
+Ver Nobi|See Nobi|Ver a Nobi
+🏠 Quartos de Nobi|🏠 Nobi's Rooms|🏠 Cuartos de Nobi
+✨ Toque para comprar ou trocar o quarto de Nobi:|✨ Tap to buy or change Nobi's room:|✨ Toca para comprar o cambiar el cuarto de Nobi:
+🏠 TIRAR O QUARTO|🏠 REMOVE THE ROOM|🏠 QUITAR EL CUARTO
+⭐ EM USO|⭐ IN USE|⭐ EN USO
+Prêmios|Prizes|Premios
+Pedidos|Orders|Pedidos
+Comprar|Buy|Comprar
+Ganhar|Earn|Ganar
+Dar|Give|Dar
+Quartos|Rooms|Cuartos
+Quartos novos para Nobi!|New rooms for Nobi!|¡Cuartos nuevos para Nobi!
+Pronto! Tirei tudo de Nobi. Fica guardado no armário!|Done! I took everything off Nobi. It is kept in the closet!|¡Listo! Le quité todo a Nobi. ¡Queda guardado en el armario!
+Uau, {nome}! Adorei o meu quarto novo!|Wow, {nome}! I love my new room!|¡Guau, {nome}! ¡Me encanta mi cuarto nuevo!
+Prontinho, {nome}! Olha o meu quarto! O que achou?|All done, {nome}! Look at my room! What do you think?|¡Listo, {nome}! ¡Mira mi cuarto! ¿Qué te parece?
 Tirar a roupa|Take off clothes|Quitar la ropa
 Menu principal|Main menu|Menú principal
 Toque para conversar com Nobi|Tap to talk with Nobi|Toca para hablar con Nobi
@@ -607,7 +632,8 @@ Usa a voz que já vem no celular, sem esperar a internet. É menos natural.|Uses
 🐾 Bichinho e cores|🐾 Pet and colors|🐾 Mascota y colores
 Como usar: 🐾 Bichinho e cores|How to use: 🐾 Pet and colors|Cómo usar: 🐾 Mascota y colores
 Bichinho|Pet|Mascota
-Muda na hora no aparelho da criança.|Changes right away on the child's device.|Cambia al instante en el aparato del niño.
+Cor do sistema|System color|Color del sistema
+A cor muda na hora no aparelho da criança e também aqui no Painel.|The color changes right away on the child's device and here in the Panel too.|El color cambia al instante en el aparato del niño y también aquí en el Panel.
 📍 Onde a criança mora|📍 Where the child lives|📍 Dónde vive el niño
 Como usar: 📍 Onde a criança mora|How to use: 📍 Where the child lives|Cómo usar: 📍 Dónde vive el niño
 Nobi usa para dizer o tempo de hoje e ensinar o nome da cidade, do estado e do país.|Nobi uses it to tell today's weather and teach the names of the city, state and country.|Nobi lo usa para decir el tiempo de hoy y enseñar el nombre de la ciudad, del estado y del país.
@@ -796,7 +822,7 @@ troque os servidores DNS pelos dois que vão aparecer.|change the DNS servers to
 Token da Cloudflare|Cloudflare token|Token de Cloudflare
 🔐 Senha de outros aparelhos|🔐 Password for other devices|🔐 Contraseña de otros aparatos
 Como usar: 🔐 Senha de outros aparelhos|How to use: 🔐 Password for other devices|Cómo usar: 🔐 Contraseña de otros aparatos
-Uma senha só para usar o Nobi em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.|A password just to use Nobi on another device (your phone, a computer). Without it, the parents' PIN works.|Una contraseña solo para usar Nobi en otro aparato (su teléfono, una computadora). Sin ella, vale el PIN de los padres.
+Uma senha só para abrir o Painel em outro aparelho (o celular de vocês, um computador). Sem ela, vale o PIN dos pais.|A password just to open the panel on another device (your phone, a computer). Without it, the parents' PIN works.|Una contraseña solo para abrir el panel en otro aparato (su teléfono, una computadora). Sin ella, vale el PIN de los padres.
 Conferindo...|Checking...|Comprobando...
 {n0} letras ou números, ou mais|{n0} letters or numbers, or more|{n0} letras o números, o más
 🎲 Gerar uma senha|🎲 Generate a password|🎲 Generar una contraseña
@@ -1183,16 +1209,8 @@ Tentar de novo|Try again|Intentar de nuevo
 Sem conexão com o Nobi|No connection to Nobi|Sin conexión con Nobi
 Sem conexão com o Nobi.|No connection to Nobi.|Sin conexión con Nobi.
 ⚠️ Sem conexão com o Nobi.|⚠️ No connection to Nobi.|⚠️ Sin conexión con Nobi.
-# ---------------- Aparelho novo no Wi-Fi de casa (templates/aparelho_novo.html) ----------------
-Só com o PIN dos pais|Only with the parents' PIN|Solo con el PIN de los padres
-Só com a senha dos pais|Only with the parents' password|Solo con la contraseña de los padres
-Um adulto digita o PIN para abrir o Nobi neste aparelho. É só uma vez.|A grown-up types the PIN to open Nobi on this device. Just once.|Un adulto escribe el PIN para abrir Nobi en este aparato. Solo una vez.
-Um adulto digita a senha de outros aparelhos para abrir o Nobi neste aparelho. É só uma vez.|A grown-up types the password for other devices to open Nobi on this device. Just once.|Un adulto escribe la contraseña de otros aparatos para abrir Nobi en este aparato. Solo una vez.
-Um adulto digita o PIN ou a senha de outros aparelhos para abrir o Nobi neste aparelho. É só uma vez.|A grown-up types the PIN or the password for other devices to open Nobi on this device. Just once.|Un adulto escribe el PIN o la contraseña de otros aparatos para abrir Nobi en este aparato. Solo una vez.
-Vocês ainda não criaram o PIN. Criem no Painel dos Pais, em Segurança e dados, e digitem aqui.|You haven't created the PIN yet. Create it in the Parents' Panel, under Security and data, and type it here.|Todavía no crearon el PIN. Créenlo en el Panel de Padres, en Seguridad y datos, y escríbanlo aquí.
-Abrir o Nobi|Open Nobi|Abrir Nobi
-Este navegador não guardou a liberação. Ligue os cookies e tente de novo.|This browser didn't keep the permission. Turn on cookies and try again.|Este navegador no guardó el permiso. Activen las cookies e inténtenlo de nuevo.
-Digite o PIN dos pais para usar o Nobi neste aparelho.|Type the parents' PIN to use Nobi on this device.|Escriban el PIN de los padres para usar Nobi en este aparato.
+# ---------------- Outro aparelho no Wi-Fi de casa: só o Painel, com o PIN ----------------
+Digite o PIN dos pais para abrir o Painel neste aparelho.|Type the parents' PIN to open the Panel on this device.|Escriban el PIN de los padres para abrir el Panel en este aparato.
 # Respostas do servidor na tela do PIN: antes do PIN não dá para pedir tradução (/api/traduzir está fechado)
 PIN incorreto!|Wrong PIN!|¡PIN incorrecto!
 Senha incorreta! Use a senha de outros aparelhos que vocês criaram em Acesso.|Wrong password! Use the password for other devices that you created in Access.|¡Contraseña incorrecta! Usen la contraseña de otros aparatos que crearon en Acceso.
@@ -1202,3 +1220,591 @@ Digite o código de {n0} dígitos do seu autenticador ({n1}FA).|Type the {n0}-di
 Código {n0}FA inválido ou expirado.|Wrong or expired {n0}FA code.|Código {n0}FA incorrecto o vencido.
 Código {n0}FA ({n1} dígitos)|{n0}FA code ({n1} digits)|Código {n0}FA ({n1} dígitos)
 PIN incorreto! (Primeiro acesso: use {n0})|Wrong PIN! (First time: use {n0})|¡PIN incorrecto! (Primera vez: usen {n0})
+# ---------------- Desenhos no Painel: cada chave vale na hora (YouTube Kids, Netflix, leitura) ----------------
+✅ YouTube Kids aparece para a criança.|✅ YouTube Kids now shows for your child.|✅ YouTube Kids ya aparece para el niño.
+✅ YouTube Kids não aparece mais para a criança.|✅ YouTube Kids no longer shows for your child.|✅ YouTube Kids ya no aparece para el niño.
+✅ Netflix aparece para a criança.|✅ Netflix now shows for your child.|✅ Netflix ya aparece para el niño.
+✅ Netflix não aparece mais para a criança.|✅ Netflix no longer shows for your child.|✅ Netflix ya no aparece para el niño.
+Depois que a criança escolhe um, o outro só aparece na próxima vez que o desenho for liberado.|Once your child picks one, the other only shows the next time cartoons are allowed.|Cuando el niño elige uno, el otro solo aparece la próxima vez que se permitan los dibujos.
+⚠️ Não consegui guardar. Veja se a memória do aparelho da criança está cheia.|⚠️ I couldn't save. Check if your child's device is out of space.|⚠️ No pude guardar. Revisen si la memoria del aparato del niño está llena.
+Não consegui guardar. Veja se a memória do aparelho da criança está cheia.|I couldn't save. Check if your child's device is out of space.|No pude guardar. Revisen si la memoria del aparato del niño está llena.
+# ---------------- Celular dos pais: os dois códigos QR (boas_vindas.js e Painel > Acesso de outro aparelho) ----------------
+Quase lá! Falta só o celular dos adultos.|Almost there! Just the grown-ups' phone left.|¡Ya casi! Solo falta el teléfono de los adultos.
+Adultos: abram o Painel no celular de vocês|Grown-ups: open the Panel on your own phone|Adultos: abran el Panel en su propio teléfono
+Apontem a câmera do celular para o código e baixem o Nobi Pais.|Point your phone's camera at the code and download Nobi Pais.|Apunten la cámara del teléfono al código y descarguen Nobi Pais.
+Apontem a câmera do celular para o código e instalem o Nobi Pais.|Point your phone's camera at the code and install Nobi Pais.|Apunten la cámara del teléfono al código e instalen Nobi Pais.
+Abram o arquivo baixado, permitam se o celular perguntar e toquem em Instalar.|Open the downloaded file, allow it if the phone asks, and tap Install.|Abran el archivo descargado, permítanlo si el teléfono pregunta y toquen Instalar.
+No mesmo Wi-Fi, abram o Nobi Pais e toquem em Abrir.|On the same Wi-Fi, open Nobi Pais and tap Open.|En el mismo Wi-Fi, abran Nobi Pais y toquen Abrir.
+No mesmo Wi-Fi, apontem a câmera do iPhone para o código.|On the same Wi-Fi, point the iPhone's camera at the code.|En el mismo Wi-Fi, apunten la cámara del iPhone al código.
+No Safari, toquem em Compartilhar ⬆️ e em Adicionar à Tela de Início.|In Safari, tap Share ⬆️ and then Add to Home Screen.|En Safari, toquen Compartir ⬆️ y luego Agregar a inicio.
+Código QR para o celular dos pais|QR code for the parents' phone|Código QR para el teléfono de los padres
+Liguem o Wi-Fi deste aparelho: o código aparece aqui sozinho.|Turn on this device's Wi-Fi: the code shows up here by itself.|Activen el Wi-Fi de este aparato: el código aparece aquí solo.
+Preparando o código...|Getting the code ready...|Preparando el código...
+Aponte a câmera do seu celular Android e baixe o aplicativo Nobi Pais. Depois, no mesmo Wi-Fi, abra o app, toque em Abrir e digite o PIN.|Point your Android phone's camera and download the Nobi Pais app. Then, on the same Wi-Fi, open the app, tap Open and type the PIN.|Apunta la cámara de tu teléfono Android y descarga la app Nobi Pais. Después, en el mismo Wi-Fi, abre la app, toca Abrir y escribe el PIN.
+Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.|Prefer the app? In Access from another device, tap Android.|¿Prefieres la app? En Acceso desde otro dispositivo, toca Android.
+⬇️ Baixar neste celular|⬇️ Download on this phone|⬇️ Descargar en este teléfono
+abrir {jogo}|open {jogo}|abre {jogo}
+vamos jogar {jogo}|let's play {jogo}|vamos a jugar {jogo}
+abrir jogos|open games|abre los juegos
+abrir histórias|open stories|abre los cuentos
+quero pintar|I want to paint|quiero pintar
+abrir a loja|open the shop|abre la tienda
+abrir missões|open missions|abre las misiones
+abrir meus apps|open my apps|abre mis apps
+quero assistir desenho|I want to watch cartoons|quiero ver dibujos
+que horas são?|what time is it?|¿qué hora es?
+aumenta o brilho|increase the brightness|sube el brillo
+diminui o brilho|lower the brightness|baja el brillo
+brilho {n0}%|brightness {n0}%|brillo al {n0}%
+ajuda|help|ayuda
+Abrindo {jogo}!|Opening {jogo}!|¡Abriendo {jogo}!
+Abre o jogo pelo nome. Se ele estiver guardado ou for para crianças maiores, Nobi avisa e não abre.|Opens the game by its name. If it is put away or is for older children, Nobi says so and does not open it.|Abre el juego por su nombre. Si está guardado o es para niños mayores, Nobi avisa y no lo abre.
+Mostra todos os jogos.|Shows all the games.|Muestra todos los juegos.
+Abre os livros, que Nobi lê em voz alta.|Opens the books, which Nobi reads aloud.|Abre los libros, que Nobi lee en voz alta.
+Abre o desenho livre.|Opens free drawing.|Abre el dibujo libre.
+Onde a criança troca as moedas.|Where the child trades coins.|Donde el niño cambia las monedas.
+As tarefas do dia.|The tasks of the day.|Las tareas del día.
+Os aplicativos que vocês liberaram.|The apps you have allowed.|Las aplicaciones que ustedes permitieron.
+Nobi confere o tempo de desenho. Se não puder agora, explica o que fazer.|Nobi checks cartoon time. If it is not possible now, Nobi explains what to do.|Nobi revisa el tiempo de dibujos. Si ahora no se puede, explica qué hacer.
+Nobi diz a hora.|Nobi says the time.|Nobi dice la hora.
+Muda o brilho do celular inteiro, de {n0}% a {n1}%.|Changes the brightness of the whole phone, from {n0}% to {n1}%.|Cambia el brillo de todo el celular, del {n0}% al {n1}%.
+Nobi se despede.|Nobi says goodbye.|Nobi se despide.
+Mostra estes pedidos na tela da criança.|Shows these requests on the child's screen.|Muestra estos pedidos en la pantalla del niño.
+Olha o que você pode me pedir! Toque num desenho para ouvir.|Look what you can ask me! Tap a picture to hear it.|¡Mira lo que puedes pedirme! Toca un dibujo para escucharlo.
+Você pode me pedir para abrir um jogo, a loja ou as missões, perguntar as horas, mudar o brilho ou dizer boa noite!|You can ask me to open a game, the shop or the missions, ask the time, change the brightness or say good night!|¡Puedes pedirme que abra un juego, la tienda o las misiones, preguntar la hora, cambiar el brillo o decir buenas noches!
+O que posso falar?|What can I say?|¿Qué puedo decir?
+Toque num desenho para ouvir o que dizer.|Tap a picture to hear what to say.|Toca un dibujo para escuchar qué decir.
+Fale comigo|Talk to me|Habla conmigo
+Toque em Falar e diga:|Tap Talk and say:|Toca Hablar y di:
+Toque em Falar e diga: Nobi, {frase}|Tap Talk and say: Nobi, {frase}|Toca Hablar y di: Nobi, {frase}
+Instruções de uso|How to use|Instrucciones de uso
+🗣️ Instruções de uso|🗣️ How to use|🗣️ Instrucciones de uso
+O que pedir por voz e jogos por idade|What to ask by voice and games by age|Qué pedir por voz y juegos por edad
+🎤 Como falar com o Nobi|🎤 How to talk to Nobi|🎤 Cómo hablar con Nobi
+No app da criança, ela toca em Falar.|In the child's app, the child taps Talk.|En la app del niño, toca Hablar.
+Diz o pedido. Pode começar com “Nobi”.|Says the request. It can start with “Nobi”.|Dice el pedido. Puede empezar con “Nobi”.
+Nobi responde e faz.|Nobi answers and does it.|Nobi responde y lo hace.
+Nobi não fica ouvindo o tempo todo: só depois do toque em Falar. Os pedidos com desenhos aparecem quando ela diz “Nobi, ajuda” ou toca no ❓ da tela de Jogos.|Nobi does not listen all the time: only after Talk is tapped. The picture requests show up when the child says “Nobi, help” or taps the ❓ on the Games screen.|Nobi no está escuchando todo el tiempo: solo después de tocar Hablar. Los pedidos con dibujos aparecen cuando el niño dice “Nobi, ayuda” o toca el ❓ de la pantalla de Juegos.
+🗣️ O que a criança pode pedir|🗣️ What the child can ask for|🗣️ Lo que el niño puede pedir
+Outras perguntas, como “por que o céu é azul?”, são respondidas pela inteligência. Para boas respostas, configurem a IA em Inteligência (IA).|Other questions, such as “why is the sky blue?”, are answered by the AI. For good answers, set up the AI under Intelligence (AI).|Otras preguntas, como “¿por qué el cielo es azul?”, las responde la IA. Para buenas respuestas, configuren la IA en Inteligencia (IA).
+🎯 Jogos por idade|🎯 Games by age|🎯 Juegos por edad
+É uma indicação, com base em estudos: nenhum jogo fica bloqueado pela idade. Para esconder um jogo, vão em Tempo de tela e apps, Jogos.|This is a suggestion based on research: no game is blocked because of age. To hide a game, go to Screen time and apps, Games.|Es una sugerencia basada en estudios: ningún juego queda bloqueado por la edad. Para esconder un juego, vayan a Tiempo de pantalla y apps, Juegos.
+O que a criança pode falar e para que idade é cada jogo.|What the child can say and which age each game is for.|Lo que el niño puede decir y para qué edad es cada juego.
+Leiam os pedidos com a criança e treinem juntos.|Read the requests with the child and practice together.|Lean los pedidos con el niño y practiquen juntos.
+Vejam quais jogos combinam com a idade dela.|See which games suit the child's age.|Vean qué juegos van con la edad del niño.
+A criança toca em Falar, no app dela, e diz o pedido.|The child taps Talk, in the child's app, and says the request.|El niño toca Hablar, en su app, y dice el pedido.
+No app da criança, ela toca em Falar e diz o pedido.|In the child's app, the child taps Talk and says the request.|En la app del niño, toca Hablar y dice el pedido.
+O microfone só liga depois do toque em Falar.|The microphone only turns on after Talk is tapped.|El micrófono solo se enciende después de tocar Hablar.
+Leiam as frases com a criança e treinem juntos.|Read the phrases with the child and practice together.|Lean las frases con el niño y practiquen juntos.
+A lista vale para o app dela. Começar com “Nobi” é opcional.|The list is for the child's app. Starting with “Nobi” is optional.|La lista vale para la app del niño. Empezar con “Nobi” es opcional.
+Vejam quais jogos combinam com a idade da criança.|See which games suit the child's age.|Vean qué juegos van con la edad del niño.
+Para esconder um jogo, vão em Tempo de tela e apps, Jogos.|To hide a game, go to Screen time and apps, Games.|Para esconder un juego, vayan a Tiempo de pantalla y apps, Juegos.
+É uma indicação: nenhum jogo fica bloqueado pela idade.|This is a suggestion: no game is blocked because of age.|Es una sugerencia: ningún juego queda bloqueado por la edad.
+Também:|Also:|También:
+idade da criança|the child's age|edad del niño
+Indicados|Suggested|Indicados
+Ainda não há jogo feito para esta idade.|There is no game made for this age yet.|Todavía no hay un juego hecho para esta edad.
+Já temos, mas falta um nível para essa idade|We have them, but they still need a level for this age|Ya los tenemos, pero falta un nivel para esa edad
+Só diversão|Just for fun|Solo diversión
+diversão|for fun|diversión
+{n0} a {n1} anos|{n0} to {n1} years|{n0} a {n1} años
+# Jogos por idade (3 a 12 anos)
+A idade escolhe os jogos que aparecem, com base em estudos. Para ligar ou desligar um jogo, vão em Tempo de tela e apps, Jogos.|Age picks which games show up, based on studies. To turn a game on or off, go to Screen time and apps, Games.|La edad elige los juegos que aparecen, según estudios. Para activar o desactivar un juego, vayan a Tiempo de pantalla y apps, Juegos.
+A missão se repete! Monte um pedaço e use o botão de repetir.|The mission repeats! Build one piece and use the repeat button.|¡La misión se repite! Arma un tramo y usa el botón de repetir.
+Adicionar à Tela de Início|Add to Home Screen|Añadir a la pantalla de inicio
+Agora ao contrário: comece pelo último!|Now backwards: start with the last one!|¡Ahora al revés: empieza por el último!
+Agora sopre a velinha, soltando o ar devagarinho.|Now blow out the little candle, letting the air out slowly.|Ahora sopla la velita, soltando el aire despacito.
+Ajuda|Help|Ayuda
+Andar|Walk|Caminar
+Aponte a câmera do|Point the camera of|Apunta la cámara de
+Ar se mexendo|Moving air|Aire en movimiento
+Areia|Sand|Arena
+Arrumar|Tidy up|Ordenar
+As folhas ficam amarelas e caem. Que estação é essa?|The leaves turn yellow and fall. Which season is it?|Las hojas se ponen amarillas y caen. ¿Qué estación es?
+Bandeiras|Flags|Banderas
+Bater palma|Clap|Aplaudir
+Beber água|Drink water|Beber agua
+Bloco|Block|Bloque
+Boa espera!|Great waiting!|¡Muy bien esperado!
+Boa partida!|Good game!|¡Buena partida!
+Bravo|Angry|Enojado
+Casa|House|Casa
+Casa {n0}|Square {n0}|Casilla {n0}
+Caça-Palavras|Word Search|Sopa de Letras
+Chave manual:|Manual key:|Clave manual:
+Cheire a flor, puxando o ar bem devagar.|Smell the flower, breathing in very slowly.|Huele la flor, tomando aire muy despacio.
+Cidade|City|Ciudad
+Com a família|With the family|Con la familia
+Como usar: 🎤 Como falar com o Nobi|How to use: 🎤 How to talk to Nobi|Cómo usar: 🎤 Cómo hablar con Nobi
+Como usar: 🎯 Jogos por idade|How to use: 🎯 Games by age|Cómo usar: 🎯 Juegos por edad
+Como usar: 🗣️ O que a criança pode pedir|How to use: 🗣️ What the child can ask for|Cómo usar: 🗣️ Lo que el niño puede pedir
+Compartilhar ⬆️|Share ⬆️|Compartir ⬆️
+Complete o desenho do outro lado do espelho!|Finish the drawing on the other side of the mirror!|¡Completa el dibujo del otro lado del espejo!
+Contra o Nobi|Against Nobi|Contra Nobi
+Conversa em inglês! Escute a pergunta e toque na resposta.|English chat! Listen to the question and tap the answer.|¡Conversación en inglés! Escucha la pregunta y toca la respuesta.
+Corpo Humano|Human Body|Cuerpo Humano
+Correr no sol|Run in the sun|Correr bajo el sol
+Cruzadinha|Crossword|Crucigrama
+Cálculo Mental|Mental Math|Cálculo Mental
+Damas|Checkers|Damas
+Das nuvens|From the clouds|De las nubes
+Das pedras|From the stones|De las piedras
+Das árvores|From the trees|De los árboles
+De novo|Again|Otra vez
+De onde vem a chuva?|Where does rain come from?|¿De dónde viene la lluvia?
+Dentes|Teeth|Dientes
+Depois do inverno, qual estação vem?|Which season comes after winter?|¿Qué estación viene después del invierno?
+Depois do verão, qual estação vem?|Which season comes after summer?|¿Qué estación viene después del verano?
+Desligar {n0}FA|Turn off {n0}FA|Desactivar {n0}FA
+Deu empate! Boa partida!|It's a draw! Good game!|¡Empate! ¡Buena partida!
+Dezenas|Tens|Decenas
+Duas vezes|Twice|Dos veces
+Em qual estação o dia é mais comprido?|In which season is the day longest?|¿En qué estación el día es más largo?
+Escolha um jogo de tabuleiro!|Pick a board game!|¡Elige un juego de mesa!
+Escolher outro jogo|Choose another game|Elegir otro juego
+Escute o ritmo e toque igual!|Listen to the rhythm and tap it back!|¡Escucha el ritmo y tócalo igual!
+Escute!|Listen!|¡Escucha!
+Espelho|Mirror|Espejo
+Espere a luz ficar verde. Quando ficar verde, toque!|Wait for the light to turn green. When it does, tap!|Espera a que la luz se ponga verde. ¡Cuando esté verde, toca!
+Estado|State|Estado
+Fala|Speech|Habla
+Falta|Missing|Falta
+Fase {n0}|Level {n0}|Nivel {n0}
+Fase {n0} completa!|Level {n0} complete!|¡Nivel {n0} completado!
+Faz frio e a gente usa casaco e cachecol. Que estação é essa?|It is cold and we wear a coat and a scarf. Which season is it?|Hace frío y usamos abrigo y bufanda. ¿Qué estación es?
+Fazer|Make|Hacer
+Faça três em linha!|Get three in a row!|¡Haz tres en línea!
+Feliz|Happy|Feliz
+Ficou igualzinho no espelho!|Just like in the mirror!|¡Quedó igualito en el espejo!
+Figura Escondida|Hidden Picture|Figura Escondida
+Figura {n0}|Shape {n0}|Figura {n0}
+Frases em inglês! Escute e toque na figura!|English sentences! Listen and tap the picture!|¡Frases en inglés! ¡Escucha y toca la figura!
+Frações|Fractions|Fracciones
+Fumaça|Smoke|Humo
+Fábrica de Palavras|Word Factory|Fábrica de Palabras
+Gelo|Ice|Hielo
+Gira e Encaixa|Turn and Fit|Gira y Encaja
+Girar|Turn|Girar
+Hmm, não é esse. Tenta outro!|Hmm, not that one. Try another!|Mmm, ese no es. ¡Prueba otro!
+Idade|Age|Edad
+Instalar|Install|Instalar
+Instrumento|Instrument|Instrumento
+Internet Segura|Safe Internet|Internet Segura
+Inverno|Winter|Invierno
+Isso! A chuva cai das nuvens!|Yes! Rain falls from the clouds!|¡Sí! ¡La lluvia cae de las nubes!
+Isso! A água muito fria vira gelo!|Yes! Very cold water turns into ice!|¡Sí! ¡El agua muy fría se vuelve hielo!
+Isso! Aí fica o {n0}!|Yes! That is where {n0} goes!|¡Sí! ¡Ahí va el {n0}!
+Isso! Beber bastante água!|Yes! Drink plenty of water!|¡Sí! ¡Beber mucha agua!
+Isso! Depois do inverno vem a primavera!|Yes! Spring comes after winter!|¡Sí! ¡Después del invierno viene la primavera!
+Isso! Depois do verão vem o outono!|Yes! Autumn comes after summer!|¡Sí! ¡Después del verano viene el otoño!
+Isso! No inverno faz frio!|Yes! It is cold in winter!|¡Sí! ¡En invierno hace frío!
+Isso! No outono as folhas caem!|Yes! Leaves fall in autumn!|¡Sí! ¡En otoño caen las hojas!
+Isso! No verão o dia é mais comprido!|Yes! Days are longest in summer!|¡Sí! ¡En verano el día es más largo!
+Isso! O termômetro mede a temperatura!|Yes! The thermometer measures temperature!|¡Sí! ¡El termómetro mide la temperatura!
+Isso! O vento é o ar se mexendo!|Yes! Wind is moving air!|¡Sí! ¡El viento es aire en movimiento!
+Isso! Você esperou!|Yes! You waited!|¡Sí! ¡Supiste esperar!
+Isso! {n0} vezes {n1} é {n2}!|Yes! {n0} times {n1} is {n2}!|¡Sí! ¡{n0} por {n1} es {n2}!
+Isso! É a mesma, só girou!|Yes! It is the same one, just turned!|¡Sí! ¡Es la misma, solo girada!
+Isso! É o {n0}!|Yes! It is {n0}!|¡Sí! ¡Es el {n0}!
+Jogo da Velha|Tic-Tac-Toe|Tres en Raya
+Leia e Descubra|Read and Discover|Lee y Descubre
+Leia e Responda|Read and Answer|Lee y Responde
+Leitura|Reading|Lectura
+Liberados|Allowed|Permitidos
+Linha do Tempo|Timeline|Línea del Tiempo
+Lugar|Place|Lugar
+Luz|Light|Luz
+Luz do sol|Sunlight|Luz del sol
+Mais dez|Ten more|Diez más
+Mais frases em inglês! Escute e toque na figura!|More English sentences! Listen and tap the picture!|¡Más frases en inglés! ¡Escucha y toca la figura!
+Mais um|One more|Uno más
+Mapa do Brasil|Map of Brazil|Mapa de Brasil
+Mapa do Tesouro|Treasure Map|Mapa del Tesoro
+Medidas|Measures|Medidas
+Medo|Scared|Miedo
+Mercadinho|Little Market|Mercadito
+Mesada|Allowance|Mesada
+Missão|Mission|Misión
+Modelo|Model|Modelo
+Monte a Palavra|Build the Word|Arma la Palabra
+Monte a Torre|Build the Tower|Arma la Torre
+Monte a casa!|Build the house!|¡Arma la casa!
+Monte a torre igual ao modelo! Comece de baixo.|Build the tower like the model! Start from the bottom.|¡Arma la torre igual al modelo! Empieza desde abajo.
+Monte a árvore!|Build the tree!|¡Arma el árbol!
+Monte mais um!|Build one more!|¡Arma uno más!
+Monte o barco!|Build the boat!|¡Arma el barco!
+Monte o foguete!|Build the rocket!|¡Arma el cohete!
+Monte o número {n0}!|Build the number {n0}!|¡Arma el número {n0}!
+Monte o peixe!|Build the fish!|¡Arma el pez!
+Monte o programa igual à missão e aperte o play!|Build the program like the mission and press play!|¡Arma el programa igual que la misión y aprieta play!
+Monte o quadrado!|Build the square!|¡Arma el cuadrado!
+Natureza|Nature|Naturaleza
+Naves, Blocos, Voar e, antes dos {n0} anos, Continhas. Desligado, eles não aparecem.|Spaceships, Blocks, Fly and, before age {n0}, Sums. When off, they do not show up.|Naves, Bloques, Volar y, antes de los {n0} años, Cuentas. Si está apagado, no aparecen.
+Netflix|Netflix|Netflix
+Nobi|Nobi|Nobi
+Nobi Pais|Nobi Parents|Nobi Padres
+Nome|Name|Nombre
+Num dia muito quente, o que é bom fazer?|On a very hot day, what is good to do?|En un día muy caluroso, ¿qué conviene hacer?
+O que mede a temperatura?|What measures temperature?|¿Qué mide la temperatura?
+O que é o vento?|What is wind?|¿Qué es el viento?
+O robô cumpriu a missão!|The robot completed the mission!|¡El robot cumplió la misión!
+Olhe e toque na mesma ordem!|Look and tap in the same order!|¡Mira y toca en el mismo orden!
+Onde Fica?|Where Is It?|¿Dónde Va?
+Onde fica o número {n0}?|Where does the number {n0} go?|¿Dónde va el número {n0}?
+Ops! Tenta de novo!|Oops! Try again!|¡Ups! ¡Inténtalo otra vez!
+Outono|Autumn|Otoño
+Ouvir de novo|Listen again|Escuchar otra vez
+Parabéns, {nome}!|Well done, {nome}!|¡Felicidades, {nome}!
+Parabéns, {nome}! Você ganhou cinco estrelas! Nobi ficou muito feliz!|Well done, {nome}! You got five stars! Nobi is very happy!|¡Felicidades, {nome}! ¡Ganaste cinco estrellas! ¡Nobi está muy feliz!
+Parabéns, {nome}! Você passou para a fase dois! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level two! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel dos! Se pone un poquito más difícil. ¿Vamos?
+Parabéns, {nome}! Você passou para a fase três! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level three! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel tres! Se pone un poquito más difícil. ¿Vamos?
+Parabéns, {nome}! Você passou para a fase {n0}! Vai ficar um pouquinho mais difícil. Vamos?|Well done, {nome}! You reached level {n0}! It gets a little harder. Ready?|¡Felicidades, {nome}! ¡Pasaste al nivel {n0}! Se pone un poquito más difícil. ¿Vamos?
+Partida|Match|Partida
+País|Country|País
+Pegar|Take|Tomar
+Pela idade da criança|By the child's age|Según la edad del niño
+Peça|Piece|Pieza
+Ponto|Point|Punto
+Porcentagem|Percentage|Porcentaje
+Primavera|Spring|Primavera
+Programar|Coding|Programar
+Quadrado {n0}|Square {n0}|Cuadrado {n0}
+Qual se escreve?|Which spelling is right?|¿Cómo se escribe?
+Qual é a mesma figura, só virada?|Which one is the same shape, just turned?|¿Cuál es la misma figura, solo girada?
+Quando a água fica muito gelada, ela vira o quê?|When water gets very cold, what does it turn into?|Cuando el agua está muy fría, ¿en qué se convierte?
+Quanto é {n0} vezes {n1}?|What is {n0} times {n1}?|¿Cuánto es {n0} por {n1}?
+Quase! Tente outra vez!|Almost! Try again!|¡Casi! ¡Inténtalo otra vez!
+Quatro em Linha|Four in a Row|Cuatro en Línea
+Que calma gostosa! Você respirou muito bem.|So calm! You breathed really well.|¡Qué calma tan rica! Respiraste muy bien.
+Que figura bonita! Você montou!|What a nice shape! You built it!|¡Qué figura tan bonita! ¡La armaste!
+Que memória boa!|What a great memory!|¡Qué buena memoria!
+Que número é este?|What number is this?|¿Qué número es este?
+Que ritmo! Muito bem!|What rhythm! Well done!|¡Qué ritmo! ¡Muy bien!
+Quebra-cabeça|Puzzle|Rompecabezas
+Regras|Rules|Reglas
+Repetir|Repeat|Repetir
+Respirar|Breathe|Respirar
+Rima|Rhyme|Rima
+Ritmo|Rhythm|Ritmo
+Régua|Ruler|Regla
+Sequência|Sequence|Secuencia
+Sua vez!|Your turn!|¡Tu turno!
+Sudoku|Sudoku|Sudoku
+Sílabas|Syllables|Sílabas
+Tabuada|Times Tables|Tablas de Multiplicar
+Tabuleiros|Board Games|Juegos de Mesa
+Tangram|Tangram|Tangram
+Termômetro|Thermometer|Termómetro
+Todas as fases, {nome}!|All levels done, {nome}!|¡Todos los niveles, {nome}!
+Todos|All|Todos
+Toque em|Tap on|Toca en
+Toque no|Tap the|Toca el
+Toque numa peça e depois no lugar dela!|Tap a piece and then its place!|¡Toca una pieza y luego su lugar!
+Torre igualzinha! Muito bem!|Same tower! Well done!|¡Torre igualita! ¡Muy bien!
+Triste|Sad|Triste
+Três vezes|Three times|Tres veces
+Uau, {nome}! Você terminou todas as fases! Você é uma estrela!|Wow, {nome}! You finished every level! You are a star!|¡Guau, {nome}! ¡Terminaste todos los niveles! ¡Eres una estrella!
+Vamos respirar juntos. Cheire a flor e depois sopre a velinha.|Let's breathe together. Smell the flower and then blow out the candle.|Vamos a respirar juntos. Huele la flor y luego sopla la velita.
+Verão|Summer|Verano
+Vestir casaco|Put on a coat|Ponerse abrigo
+Vez do Nobi|Nobi's turn|Turno de Nobi
+Virar a peça|Turn the piece|Girar la pieza
+Vistas {n0}D|{n0}D Views|Vistas {n0}D
+Você montou o quebra-cabeça!|You finished the puzzle!|¡Armaste el rompecabezas!
+Xeque-mate|Checkmate|Jaque mate
+YouTube Kids|YouTube Kids|YouTube Kids
+bateria|battery|batería
+desligado|off|apagado
+e depois|and then|y después
+e um|and one|y un
+em|in|en
+mesmo Wi-Fi|same Wi-Fi|mismo Wi-Fi
+ou|or|o
+seu|your|tu
+{n0} de {n1} livro|{n0} of {n1} book|{n0} de {n1} libro
+{n0} moeda|{n0} coin|{n0} moneda
+{n0} moedas|{n0} coins|{n0} monedas
+Água|Water|Agua
+Água caindo|Falling water|Agua cayendo
+⏰ Relógio|⏰ Clock|⏰ Reloj
+⏳ Linha do Tempo|⏳ Timeline|⏳ Línea del Tiempo
+♟️ Partida|♟️ Full game|♟️ Partida
+♟️ Tabuleiros|♟️ Board Games|♟️ Juegos de Mesa
+⚡ Cálculo Mental|⚡ Mental Math|⚡ Cálculo Mental
+⛅ Clima e Estações|⛅ Weather and Seasons|⛅ Clima y Estaciones
+✏️ Cruzadinha|✏️ Crossword|✏️ Crucigrama
+✖️ Tabuada|✖️ Times Tables|✖️ Tablas de Multiplicar
+🌈 Meu Dia|🌈 My Day|🌈 Mi Día
+🌍 Descobrir|🌍 Discover|🌍 Descubrir
+🌎 Inglês|🌎 English|🌎 Inglés
+🌬️ Respirar|🌬️ Breathe|🌬️ Respirar
+🌱 Natureza|🌱 Nature|🌱 Naturaleza
+🍕 Frações|🍕 Fractions|🍕 Fracciones
+🎨 Criar|🎨 Create|🎨 Crear
+🎮 Brincar|🎮 Play|🎮 Jugar
+🎯 Xeque-mate|🎯 Checkmate|🎯 Jaque mate
+🎵 Rima|🎵 Rhyme|🎵 Rima
+🏗️ Monte a Torre|🏗️ Build the Tower|🏗️ Arma la Torre
+🏗️ Vistas {n0}D|🏗️ {n0}D Views|🏗️ Vistas {n0}D
+🏭 Fábrica de Palavras|🏭 Word Factory|🏭 Fábrica de Palabras
+🐷 Mesada|🐷 Allowance|🐷 Mesada
+👋 Perfil criado|👋 Profile created|👋 Perfil creado
+👏 Sílabas|👏 Syllables|👏 Sílabas
+💯 Porcentagem|💯 Percentage|💯 Porcentaje
+📏 Onde Fica?|📏 Where Is It?|📏 ¿Dónde Va?
+📐 Medidas|📐 Measures|📐 Medidas
+📗 Leia e Responda|📗 Read and Answer|📗 Lee y Responde
+🔄 Gira e Encaixa|🔄 Turn and Fit|🔄 Gira y Encaja
+🔍 Caça-Palavras|🔍 Word Search|🔍 Sopa de Letras
+🔎 Leia e Descubra|🔎 Read and Discover|🔎 Lee y Descubre
+🔡 Qual se escreve?|🔡 Which spelling is right?|🔡 ¿Cómo se escribe?
+🔢 Sudoku|🔢 Sudoku|🔢 Sudoku
+🔤 Monte a Palavra|🔤 Build the Word|🔤 Arma la Palabra
+🔤 Som das Letras|🔤 Letter Sounds|🔤 Sonidos de las Letras
+🔭 Planetas|🔭 Planets|🔭 Planetas
+🔺 Tangram|🔺 Tangram|🔺 Tangram
+🕵️ Enigmas|🕵️ Riddles|🕵️ Acertijos
+🖼️ Figura Escondida|🖼️ Hidden Picture|🖼️ Figura Escondida
+🗑️ Limpar|🗑️ Clear|🗑️ Borrar
+🗺️ Mapa do Brasil|🗺️ Map of Brazil|🗺️ Mapa de Brasil
+🗺️ Mapa do Tesouro|🗺️ Treasure Map|🗺️ Mapa del Tesoro
+😊 Emoções|😊 Feelings|😊 Emociones
+🚦 Esperar|🚦 Waiting|🚦 Esperar
+🚩 Bandeiras|🚩 Flags|🚩 Banderas
+🛒 Mercadinho|🛒 Little Market|🛒 Mercadito
+🛡️ Internet Segura|🛡️ Safe Internet|🛡️ Internet Segura
+🤖 Programar|🤖 Coding|🤖 Programar
+🤖 Robô|🤖 Robot|🤖 Robot
+🥁 Ritmo|🥁 Rhythm|🥁 Ritmo
+🦋 Espelho|🦋 Mirror|🦋 Espejo
+🦴 Corpo Humano|🦴 Human Body|🦴 Cuerpo Humano
+🧠 Sequência|🧠 Sequence|🧠 Secuencia
+🧩 Quebra-cabeça|🧩 Puzzle|🧩 Rompecabezas
+🧪 Laboratório|🧪 Lab|🧪 Laboratorio
+🧱 Dezenas|🧱 Tens|🧱 Decenas
+Isso! A pergunta foi: como você está?|Yes! The question was: how are you?|¡Sí! La pregunta fue: ¿cómo estás?
+Isso! A pergunta foi: qual é o seu nome?|Yes! The question was: what is your name?|¡Sí! La pregunta fue: ¿cómo te llamas?
+Isso! A pergunta foi: quantos anos você tem?|Yes! The question was: how old are you?|¡Sí! La pregunta fue: ¿cuántos años tienes?
+Isso! A pergunta foi: de que cor é o céu?|Yes! The question was: what color is the sky?|¡Sí! La pregunta fue: ¿de qué color es el cielo?
+Isso! A pergunta foi: onde você mora?|Yes! The question was: where do you live?|¡Sí! La pregunta fue: ¿dónde vives?
+Isso! A pergunta foi: você tem um bichinho?|Yes! The question was: do you have a pet?|¡Sí! La pregunta fue: ¿tienes una mascota?
+Isso! A pergunta foi: obrigado!|Yes! The question was: thank you!|¡Sí! La frase fue: ¡gracias!
+Isso! A pergunta foi: o que você gosta de comer?|Yes! The question was: what do you like to eat?|¡Sí! La pregunta fue: ¿qué te gusta comer?
+Isso! A pergunta foi: que horas são?|Yes! The question was: what time is it?|¡Sí! La pregunta fue: ¿qué hora es?
+Isso! A pergunta foi: está chovendo?|Yes! The question was: is it raining?|¡Sí! La pregunta fue: ¿está lloviendo?
+Isso! A pergunta foi: você pode me ajudar?|Yes! The question was: can you help me?|¡Sí! La pregunta fue: ¿me puedes ayudar?
+Isso! A pergunta foi: onde está o livro?|Yes! The question was: where is the book?|¡Sí! La pregunta fue: ¿dónde está el libro?
+Isso! A pergunta foi: qual é o seu animal preferido?|Yes! The question was: what is your favorite animal?|¡Sí! La pregunta fue: ¿cuál es tu animal favorito?
+Isso! A pergunta foi: até amanhã!|Yes! The phrase was: see you tomorrow!|¡Sí! La frase fue: ¡hasta mañana!
+Isso! I like apples é eu gosto de maçã!|Yes! I like apples!|¡Sí! I like apples es me gustan las manzanas!
+Isso! The cat is sleeping é o gato está dormindo!|Yes! The cat is sleeping!|¡Sí! The cat is sleeping es el gato está durmiendo!
+Isso! The dog is running é o cachorro está correndo!|Yes! The dog is running!|¡Sí! The dog is running es el perro está corriendo!
+Isso! It is raining é está chovendo!|Yes! It is raining!|¡Sí! It is raining es está lloviendo!
+Isso! It is sunny é está fazendo sol!|Yes! It is sunny!|¡Sí! It is sunny es hace sol!
+Isso! I am happy é eu estou feliz!|Yes! I am happy!|¡Sí! I am happy es estoy feliz!
+Isso! The fish can swim é o peixe sabe nadar!|Yes! The fish can swim!|¡Sí! The fish can swim es el pez sabe nadar!
+Isso! I see a rainbow é eu vejo um arco-íris!|Yes! I see a rainbow!|¡Sí! I see a rainbow es veo un arcoíris!
+Isso! Open the door é abra a porta!|Yes! Open the door!|¡Sí! Open the door es abre la puerta!
+Isso! Close the book é feche o livro!|Yes! Close the book!|¡Sí! Close the book es cierra el libro!
+Isso! Wash your hands é lave as mãos!|Yes! Wash your hands!|¡Sí! Wash your hands es lávate las manos!
+Isso! Brush your teeth é escove os dentes!|Yes! Brush your teeth!|¡Sí! Brush your teeth es cepíllate los dientes!
+Isso! Go to bed é vá para a cama!|Yes! Go to bed!|¡Sí! Go to bed es vete a la cama!
+Isso! Drink some water é beba um pouco de água!|Yes! Drink some water!|¡Sí! Drink some water es bebe un poco de agua!
+Isso! Sit down é sente-se!|Yes! Sit down!|¡Sí! Sit down es siéntate!
+Isso! Stand up é levante-se!|Yes! Stand up!|¡Sí! Stand up es levántate!
+Apple|Apple|Apple
+Baby|Baby|Baby
+Ball|Ball|Ball
+Banana|Banana|Banana
+Bird|Bird|Bird
+Black|Black|Black
+Blocks|Blocks|Blocks
+Blue|Blue|Blue
+Book|Book|Book
+Bread|Bread|Bread
+Brush your teeth|Brush your teeth|Brush your teeth
+Bye! See you!|Bye! See you!|Bye! See you!
+Cake|Cake|Cake
+Can you help me?|Can you help me?|Can you help me?
+Car|Car|Car
+Cat|Cat|Cat
+Close the book|Close the book|Close the book
+Cow|Cow|Cow
+Dad|Dad|Dad
+Dance|Dance|Dance
+Do you have a pet?|Do you have a pet?|Do you have a pet?
+Dog|Dog|Dog
+Dress|Dress|Dress
+Drink some water|Drink some water|Drink some water
+Duck|Duck|Duck
+Ear|Ear|Ear
+Eat|Eat|Eat
+Egg|Egg|Egg
+Eye|Eye|Eye
+Fish|Fish|Fish
+Five|Five|Five
+Flower|Flower|Flower
+Foot|Foot|Foot
+Four|Four|Four
+Go to bed|Go to bed|Go to bed
+Grandma|Grandma|Grandma
+Grandpa|Grandpa|Grandpa
+Green|Green|Green
+Hand|Hand|Hand
+Hat|Hat|Hat
+Head|Head|Head
+House|House|House
+How are you?|How are you?|How are you?
+How old are you?|How old are you?|How old are you?
+I am happy|I am happy|I am happy
+I am ten years old.|I am ten years old.|I am ten years old.
+I like apples|I like apples|I like apples
+I like pasta.|I like pasta.|I like pasta.
+I live in Brazil.|I live in Brazil.|I live in Brazil.
+I love dolphins.|I love dolphins.|I love dolphins.
+I see a rainbow|I see a rainbow|I see a rainbow
+I'm fine, thank you!|I'm fine, thank you!|I'm fine, thank you!
+Is it raining?|Is it raining?|Is it raining?
+It is blue.|It is blue.|It is blue.
+It is on the table.|It is on the table.|It is on the table.
+It is raining|It is raining|It is raining
+It is sunny|It is sunny|It is sunny
+It is three o'clock.|It is three o'clock.|It is three o'clock.
+Milk|Milk|Milk
+Mom|Mom|Mom
+Moon|Moon|Moon
+Mouth|Mouth|Mouth
+My name is Sam.|My name is Sam.|My name is Sam.
+Nose|Nose|Nose
+One|One|One
+Open the door|Open the door|Open the door
+Pants|Pants|Pants
+Pink|Pink|Pink
+Rain|Rain|Rain
+Read|Read|Read
+Red|Red|Red
+Robot|Robot|Robot
+Run|Run|Run
+Sea|Sea|Sea
+See you tomorrow!|See you tomorrow!|See you tomorrow!
+Shirt|Shirt|Shirt
+Shoes|Shoes|Shoes
+Sit down|Sit down|Sit down
+Sleep|Sleep|Sleep
+Snow|Snow|Snow
+Socks|Socks|Socks
+Stand up|Stand up|Stand up
+Star|Star|Star
+Sun|Sun|Sun
+Sure, no problem!|Sure, no problem!|Sure, no problem!
+Swim|Swim|Swim
+Teddy bear|Teddy bear|Teddy bear
+Thank you!|Thank you!|Thank you!
+The cat is sleeping|The cat is sleeping|The cat is sleeping
+The dog is running|The dog is running|The dog is running
+The fish can swim|The fish can swim|The fish can swim
+Three|Three|Three
+Train|Train|Train
+Tree|Tree|Tree
+Two|Two|Two
+Wash your hands|Wash your hands|Wash your hands
+Water|Water|Water
+What color is the sky?|What color is the sky?|What color is the sky?
+What do you like to eat?|What do you like to eat?|What do you like to eat?
+What is your favorite animal?|What is your favorite animal?|What is your favorite animal?
+What is your name?|What is your name?|What is your name?
+What time is it?|What time is it?|What time is it?
+Where do you live?|Where do you live?|Where do you live?
+Where is the book?|Where is the book?|Where is the book?
+Yellow|Yellow|Yellow
+Yes, I have a cat.|Yes, I have a cat.|Yes, I have a cat.
+Yes, take an umbrella.|Yes, take an umbrella.|Yes, take an umbrella.
+You're welcome!|You're welcome!|You're welcome!
+Frases em inglês!|English sentences!|¡Frases en inglés!
+Mais frases em inglês!|More English sentences!|¡Más frases en inglés!
+Com sono|Sleepy|Con sueño
+Isso! Ele levou um susto e ficou surpreso!|Yes! He got a fright and was surprised!|¡Sí! ¡Se llevó un susto y quedó sorprendido!
+Um balão estourou bem pertinho do Tito! Como ele está?|A balloon popped right next to Tito! How does he feel?|¡Un globo explotó muy cerquita de Tito! ¿Cómo está?
+Fizeram uma festa surpresa para o Tito! Como ele está?|They threw a surprise party for Tito! How does he feel?|¡Le hicieron una fiesta sorpresa a Tito! ¿Cómo está?
+Isso! Que surpresa boa!|Yes! What a nice surprise!|¡Sí! ¡Qué linda sorpresa!
+Isso! Ele está com sono. Hora de dormir!|Yes! He is sleepy. Time for bed!|¡Sí! Tiene sueño. ¡Hora de dormir!
+Já é muito tarde e o Tito está bocejando. Como ele está?|It is very late and Tito is yawning. How does he feel?|Ya es muy tarde y Tito está bostezando. ¿Cómo está?
+A vovó deu um abraço apertado no Tito. Como ele está?|Grandma gave Tito a big hug. How does he feel?|La abuela le dio un abrazo fuerte a Tito. ¿Cómo está?
+Isso! Um abraço deixa a gente feliz!|Yes! A hug makes us happy!|¡Sí! ¡Un abrazo nos pone felices!
+Está chovendo e o Tito não pode brincar lá fora. Como ele está?|It is raining and Tito cannot play outside. How does he feel?|Está lloviendo y Tito no puede jugar afuera. ¿Cómo está?
+Isso. Dá para brincar dentro de casa!|Yes. You can play inside the house!|Sí. ¡Se puede jugar dentro de casa!
+Isso. Ele pode dizer: eu estava brincando!|Yes. He can say: I was playing with that!|Sí. Puede decir: ¡yo estaba jugando!
+Pegaram o brinquedo do Tito sem pedir. Como ele está?|Someone took Tito's toy without asking. How does he feel?|Le quitaron el juguete a Tito sin pedir. ¿Cómo está?
+A luz apagou de repente! Como o Tito está?|The lights went out all of a sudden! How does Tito feel?|¡La luz se apagó de repente! ¿Cómo está Tito?
+Isso. Chamar um adulto ajuda!|Yes. Calling a grown-up helps!|Sí. ¡Llamar a un adulto ayuda!
+😊 E se fosse você?|😊 What if it were you?|😊 ¿Y si fueras tú?
+😊 O que você faria?|😊 What would you do?|😊 ¿Qué harías?
+Agora mudou! Só toque quando a luz ficar roxa. No verde, espere!|Now it changed! Only tap when the light turns purple. On green, wait!|¡Ahora cambió! Toca solo cuando la luz se ponga morada. ¡Con el verde, espera!
+Ainda não! Agora é só no roxo.|Not yet! Now it is only on purple.|¡Todavía no! Ahora es solo con el morado.
+Quase! Escute de novo.|Almost! Listen again.|¡Casi! Escucha otra vez.
+Muito bem! Agora um pedaço maior.|Well done! Now a longer piece.|¡Muy bien! Ahora un tramo más largo.
+Escute e repita de cabeça!|Listen and repeat from memory!|¡Escucha y repite de memoria!
+Uma vez|Once|Una vez
+Quase! Olhe de novo a missão.|Almost! Look at the mission again.|¡Casi! Mira otra vez la misión.
+As flores aparecem e o jardim fica colorido. Que estação é essa?|Flowers come out and the garden gets colorful. Which season is it?|Salen las flores y el jardín se llena de color. ¿Qué estación es?
+Isso! A primavera é a estação das flores!|Yes! Spring is the season of flowers!|¡Sí! ¡La primavera es la estación de las flores!
+Faz muito calor e é bom ir à praia. Que estação é essa?|It is very hot and nice to go to the beach. Which season is it?|Hace mucho calor y es rico ir a la playa. ¿Qué estación es?
+Isso! No verão faz muito calor!|Yes! It is very hot in summer!|¡Sí! ¡En verano hace mucho calor!
+Isso! Sol e chuva juntos fazem o arco-íris!|Yes! Sun and rain together make a rainbow!|¡Sí! ¡El sol y la lluvia juntos forman el arcoíris!
+O que precisa para aparecer um arco-íris?|What is needed for a rainbow to appear?|¿Qué se necesita para que salga un arcoíris?
+Sol e chuva|Sun and rain|Sol y lluvia
+Só a noite|Only the night|Solo la noche
+Só o vento|Only the wind|Solo el viento
+A estrela|The star|La estrella
+Isso! Primeiro o raio, depois o trovão!|Yes! First the lightning, then the thunder!|¡Sí! ¡Primero el rayo, después el trueno!
+Na tempestade, o que brilha no céu antes do trovão?|In a storm, what flashes in the sky before the thunder?|En una tormenta, ¿qué brilla en el cielo antes del trueno?
+O arco-íris|The rainbow|El arcoíris
+Aí não encaixa. Tente outro lugar!|It does not fit there. Try another spot!|Ahí no encaja. ¡Prueba otro lugar!
+Vire a peça até ficar igual ao lugar!|Turn the piece until it matches the spot!|¡Gira la pieza hasta que quede igual que el lugar!
+Olhe no espelho: a mesma distância da linha!|Think of a mirror: the same distance from the line!|Mira como en un espejo: ¡la misma distancia de la línea!
+Quase! Olhe de novo.|Almost! Look again.|¡Casi! Mira otra vez.
+Mais para a direita!|More to the right!|¡Más a la derecha!
+Mais para a esquerda!|More to the left!|¡Más a la izquierda!
+Conte as barras de dez e os quadradinhos!|Count the bars of ten and the little squares!|¡Cuenta las barras de diez y los cuadraditos!
+Cada barra vale dez!|Each bar is worth ten!|¡Cada barra vale diez!
+Primeiro toque numa peça!|Tap a piece first!|¡Primero toca una pieza!
+Olhe a torre! Qual vem agora?|Look at the tower! Which comes next?|¡Mira la torre! ¿Cuál sigue?
+Faça quatro em linha! Toque numa coluna.|Get four in a row! Tap a column.|¡Haz cuatro en línea! Toca una columna.
+Ande na diagonal e coma as peças do outro!|Move diagonally and capture the other pieces!|¡Muévete en diagonal y come las fichas del otro!
+Dessa vez o Nobi venceu. Vamos de novo?|Nobi won this time. Shall we play again?|Esta vez ganó Nobi. ¿Jugamos otra vez?
+Você venceu! Que jogada!|You won! What a move!|¡Ganaste! ¡Qué jugada!
+Vez do|Turn of|Turno de
+A bolinha venceu!|The circle wins!|¡Ganó el círculo!
+O xis venceu!|The X wins!|¡Ganó la equis!
+Sua vez! 🔴|Your turn! 🔴|¡Tu turno! 🔴
+Vez do Nobi 🔵|Nobi's turn 🔵|Turno de Nobi 🔵
+Vez do 🔴|🔴 turn|Turno del 🔴
+Vez do 🔵|🔵 turn|Turno del 🔵
+O azul venceu!|Blue wins!|¡Ganó el azul!
+O vermelho venceu!|Red wins!|¡Ganó el rojo!
+Tem que comer!|You must capture!|¡Hay que comer!
+Essa peça não pode andar agora.|That piece cannot move right now.|Esa ficha no puede moverse ahora.
+Tem que comer! Escolha a peça que pode comer.|You must capture! Pick the piece that can capture.|¡Hay que comer! Elige la ficha que puede comer.
+# Tela do tempo (voz: "como está o tempo?")
+como está o tempo?|what's the weather like?|¿qué tiempo hace?
+vai chover hoje?|is it going to rain today?|¿va a llover hoy?
+Mostra se tem sol, chuva ou frio hoje e o que vestir.|Shows if it is sunny, rainy or cold today and what to wear.|Muestra si hoy hay sol, lluvia o frío y qué ponerse.
+🌦️ O Tempo Hoje|🌦️ Today's Weather|🌦️ El Tiempo Hoy
+Hoje está chovendo.|It's raining today.|Hoy está lloviendo.
+Hoje o céu tem nuvens.|There are clouds in the sky today.|Hoy hay nubes en el cielo.
+Hoje tem sol.|It's sunny today.|Hoy hace sol.
+O céu está limpo.|The sky is clear.|El cielo está despejado.
+Está frio: {g} graus.|It's cold: {g} degrees.|Hace frío: {g} grados.
+Está calor: {g} graus.|It's hot: {g} degrees.|Hace calor: {g} grados.
+Está gostoso: {g} graus.|It's nice out: {g} degrees.|Está agradable: {g} grados.
+Leve o guarda-chuva!|Take your umbrella!|¡Lleva el paraguas!
+Vista um casaco quentinho!|Put on a warm coat!|¡Ponte un abrigo calentito!
+Beba bastante água!|Drink plenty of water!|¡Bebe mucha agua!
+Que tal brincar?|How about playing?|¿Jugamos un rato?
+Guarda-chuva|Umbrella|Paraguas
+Casaco|Coat|Abrigo
+Meia|Socks|Calcetines
+Camiseta|T-shirt|Camiseta
+Brincar|Play|Jugar
+Olhe pela janela|Look out the window|Mira por la ventana
+Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?|I couldn't check the weather just now. Shall we look out the window with a grown-up?|No pude ver el tiempo ahora. ¿Miramos por la ventana con un adulto?

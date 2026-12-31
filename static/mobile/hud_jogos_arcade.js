@@ -85,30 +85,30 @@ function renderTurboRacingBody(body) {
     <div style="display:grid; grid-template-columns: minmax(360px, 390px) 1.2fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
 
       <!-- COLUNA ESQUERDA: PISTA DE CORRIDA CANVAS 2D -->
-      <div style="background:#020914; border:2.5px solid #00f0ff; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(0,240,255,0.25); position:relative;">
+      <div style="background:var(--t-breu, #020914); border:2.5px solid var(--t-neon, #00f0ff); border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(var(--t-neon-rgb, 0,240,255),0.25); position:relative;">
 
-        <canvas id="turbo-track-canvas" width="370" height="280" style="background:#0a0f1d; border-radius:10px; border:2px solid #1e3a5f; cursor:pointer; width:100%; max-width:370px;"></canvas>
+        <canvas id="turbo-track-canvas" width="370" height="280" style="background:var(--t-noite, #0a0f1d); border-radius:10px; border:2px solid var(--t-linha, #1e3a5f); cursor:pointer; width:100%; max-width:370px;"></canvas>
 
         <!-- CONTROLES TÁTEIS RÁPIDOS INFERIORES -->
         <div style="display:flex; width:100%; gap:8px; margin-top:6px;">
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverCarroTurbo(-1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverCarroTurbo(-1)">
             ◀ ESQUERDA
           </button>
           <button type="button" class="big-btn" id="btn-turbo-nitro" style="flex:1.2; background:linear-gradient(135deg, #f97316 0%, #ef4444 100%); padding:8px 0; font-size:1.05rem; font-weight:900; box-shadow:0 0 12px rgba(249,115,22,0.5);" onclick="ativarNitroTurbo()">
             🔥 NITRO TURBO!
           </button>
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverCarroTurbo(1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverCarroTurbo(1)">
             DIREITA ▶
           </button>
         </div>
       </div>
 
       <!-- COLUNA DIREITA: PAINEL DE INSTRUMENTOS STARK -->
-      <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
 
         <!-- HEADER DO PAINEL -->
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-size:1.05rem; font-weight:900; color:#00f0ff;">
+          <div style="font-size:1.05rem; font-weight:900; color:var(--t-neon, #00f0ff);">
             🏎️ Corrida
           </div>
           <span id="turbo-hud-speed" style="background:#065f46; color:#a7f3d0; border:1.5px solid #059669; padding:3px 10px; border-radius:8px; font-weight:900; font-size:0.92rem;">
@@ -118,15 +118,15 @@ function renderTurboRacingBody(body) {
 
         <!-- SELETOR DE NÍVEL DE VELOCIDADE (SEMPRE INICIA NO MODO FÁCIL) -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">⚡ Nível de Velocidade do Motor:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">⚡ Nível de Velocidade do Motor:</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn" id="btn-speed-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid #00f0ff; padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(0,240,255,0.6);" onclick="setTurboSpeedLevel('facil')">
+            <button type="button" class="btn" id="btn-speed-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid var(--t-neon, #00f0ff); padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6);" onclick="setTurboSpeedLevel('facil')">
               🟢 Fácil (80 km/h)
             </button>
-            <button type="button" class="btn" id="btn-speed-medio" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setTurboSpeedLevel('medio')">
+            <button type="button" class="btn" id="btn-speed-medio" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setTurboSpeedLevel('medio')">
               🟡 Veloz (140 km/h)
             </button>
-            <button type="button" class="btn" id="btn-speed-turbo" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setTurboSpeedLevel('turbo')">
+            <button type="button" class="btn" id="btn-speed-turbo" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setTurboSpeedLevel('turbo')">
               🔴 Insano (220 km/h)
             </button>
           </div>
@@ -134,12 +134,12 @@ function renderTurboRacingBody(body) {
 
         <!-- PLACAR: PISTA INFINITA (METROS PERCORRIDOS) E MOEDAS -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#031326; border:1px solid #1e3a63; border-radius:10px; padding:6px; text-align:center;">
-            <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; text-transform:uppercase;">♾️ Pista Infinita:</div>
+          <div style="background:var(--t-noite, #031326); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px; text-align:center;">
+            <div style="font-size:0.72rem; color:var(--t-apoio, #94a3b8); font-weight:800; text-transform:uppercase;">♾️ Pista Infinita:</div>
             <div id="turbo-hud-distance" style="font-size:1.25rem; font-weight:900; color:#facc15;">0m</div>
           </div>
-          <div style="background:#031326; border:1px solid #1e3a63; border-radius:10px; padding:6px; text-align:center;">
-            <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; text-transform:uppercase;">🪙 Moedas Coletadas:</div>
+          <div style="background:var(--t-noite, #031326); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px; text-align:center;">
+            <div style="font-size:0.72rem; color:var(--t-apoio, #94a3b8); font-weight:800; text-transform:uppercase;">🪙 Moedas Coletadas:</div>
             <div id="turbo-hud-coins" style="font-size:1.25rem; font-weight:900; color:#4ade80;">0</div>
           </div>
         </div>
@@ -150,14 +150,14 @@ function renderTurboRacingBody(body) {
             <span>⚡ Tanque de Nitro Arc:</span>
             <span id="turbo-hud-nitro-val">85%</span>
           </div>
-          <div style="width:100%; height:12px; background:#041426; border-radius:8px; border:1px solid #1e3a63; overflow:hidden;">
-            <div id="turbo-hud-nitro-bar" style="width:85%; height:100%; background:linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444); border-radius:8px; transition:width 0.2s;"></div>
+          <div style="width:100%; height:12px; background:var(--t-noite, #041426); border-radius:8px; border:1px solid var(--t-linha, #1e3a63); overflow:hidden;">
+            <div id="turbo-hud-nitro-bar" style="width:85%; height:100%; background:linear-gradient(90deg, var(--t-destaque, #38bdf8), #f59e0b, #ef4444); border-radius:8px; transition:width 0.2s;"></div>
           </div>
         </div>
 
         <!-- SELETOR DE CORES DO SUPER CARRO -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:3px;">🎨 Cor da Máquina:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:3px;">🎨 Cor da Máquina:</div>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn" style="flex:1; background:#ef4444; color:#fff; padding:5px 0; font-size:0.8rem; font-weight:900; border:2px solid #fff;" onclick="trocarCorCarroTurbo('#ef4444', 'Vermelho', this)">🔴</button>
             <button type="button" class="btn" style="flex:1; background:#0284c7; color:#fff; padding:5px 0; font-size:0.8rem; font-weight:900;" onclick="trocarCorCarroTurbo('#00f0ff', 'Azul Neon', this)">🔵</button>
@@ -168,7 +168,7 @@ function renderTurboRacingBody(body) {
 
         <!-- AÇÕES RÁPIDAS: BUZINA & FINALIZAR COM TROFÉU -->
         <div style="display:flex; gap:6px;">
-          <button type="button" class="big-btn" style="flex:1; background:#334155; font-size:0.82rem; font-weight:900; padding:7px 0;" onclick="tocarBuzinaTurbo()">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-toque, #334155); font-size:0.82rem; font-weight:900; padding:7px 0;" onclick="tocarBuzinaTurbo()">
             📢 Buzinar!
           </button>
           <button type="button" class="big-btn" id="btn-turbo-pause" style="flex:1; background:#0f766e; font-size:0.82rem; font-weight:900; padding:7px 0;" onclick="togglePausarTurbo()">
@@ -222,13 +222,13 @@ function setTurboSpeedLevel(level) {
       if (lvl === level) {
         b.style.background = lvl === 'facil' ? '#065f46' : (lvl === 'medio' ? '#0284c7' : '#991b1b');
         b.style.color = '#fff';
-        b.style.borderColor = '#00f0ff';
-        b.style.boxShadow = '0 0 10px rgba(0,240,255,0.6)';
+        b.style.borderColor = 'var(--t-neon, #00f0ff)';
+        b.style.boxShadow = '0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6)';
         b.style.fontWeight = '900';
       } else {
-        b.style.background = '#1e293b';
-        b.style.color = '#94a3b8';
-        b.style.borderColor = '#334155';
+        b.style.background = 'var(--t-cartao2, #1e293b)';
+        b.style.color = 'var(--t-apoio, #94a3b8)';
+        b.style.borderColor = 'var(--t-linha, #334155)';
         b.style.boxShadow = 'none';
         b.style.fontWeight = '700';
       }
@@ -646,13 +646,13 @@ function setGalacticDifficulty(diff) {
       if (lvl === diff) {
         b.style.background = lvl === 'facil' ? '#065f46' : (lvl === 'medio' ? '#0284c7' : '#991b1b');
         b.style.color = '#fff';
-        b.style.borderColor = '#00f0ff';
-        b.style.boxShadow = '0 0 10px rgba(0,240,255,0.6)';
+        b.style.borderColor = 'var(--t-neon, #00f0ff)';
+        b.style.boxShadow = '0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6)';
         b.style.fontWeight = '900';
       } else {
-        b.style.background = '#1e293b';
-        b.style.color = '#94a3b8';
-        b.style.borderColor = '#334155';
+        b.style.background = 'var(--t-cartao2, #1e293b)';
+        b.style.color = 'var(--t-apoio, #94a3b8)';
+        b.style.borderColor = 'var(--t-linha, #334155)';
         b.style.boxShadow = 'none';
         b.style.fontWeight = '700';
       }
@@ -686,26 +686,26 @@ function renderGalacticDefenderBody(body) {
     <div style="display:grid; grid-template-columns: minmax(360px, 390px) 1.2fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
 
       <!-- COLUNA ESQUERDA: CANVAS DE COMBATE ESPACIAL -->
-      <div style="background:#020914; border:2.5px solid #ef4444; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(239,68,68,0.25); position:relative;">
+      <div style="background:var(--t-breu, #020914); border:2.5px solid #ef4444; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(239,68,68,0.25); position:relative;">
 
-        <canvas id="galactic-canvas" width="370" height="280" style="background:#050b18; border-radius:10px; border:2px solid #334155; cursor:crosshair; width:100%; max-width:370px;"></canvas>
+        <canvas id="galactic-canvas" width="370" height="280" style="background:var(--t-breu, #050b18); border-radius:10px; border:2px solid var(--t-linha, #334155); cursor:crosshair; width:100%; max-width:370px;"></canvas>
 
         <!-- CONTROLES TÁTEIS RÁPIDOS INFERIORES -->
         <div style="display:flex; width:100%; gap:8px; margin-top:6px;">
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverNaveGalactica(-1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverNaveGalactica(-1)">
             ◀ ESQ
           </button>
           <button type="button" class="big-btn" id="btn-galactic-turbo" style="flex:1.4; background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%); padding:8px 0; font-size:1.02rem; font-weight:900; box-shadow:0 0 12px rgba(239,68,68,0.5);" onclick="dispararLaserGalactico(true)">
             🔥 TURBO LASER!
           </button>
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverNaveGalactica(1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverNaveGalactica(1)">
             DIR ▶
           </button>
         </div>
       </div>
 
       <!-- COLUNA DIREITA: PAINEL DE COMANDO TÁTICO STARK -->
-      <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div style="font-size:1.05rem; font-weight:900; color:#f87171;">
@@ -718,55 +718,55 @@ function renderGalacticDefenderBody(body) {
 
         <!-- SELETOR DE DIFICULDADE (SEMPRE INICIA NO MODO FÁCIL) -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">🎯 Nível de Dificuldade da Frota:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">🎯 Nível de Dificuldade da Frota:</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn" id="btn-galactic-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid #00f0ff; padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(0,240,255,0.6);" onclick="setGalacticDifficulty('facil')">
+            <button type="button" class="btn" id="btn-galactic-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid var(--t-neon, #00f0ff); padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6);" onclick="setGalacticDifficulty('facil')">
               🟢 Fácil
             </button>
-            <button type="button" class="btn" id="btn-galactic-diff-medio" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setGalacticDifficulty('medio')">
+            <button type="button" class="btn" id="btn-galactic-diff-medio" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setGalacticDifficulty('medio')">
               🟡 Médio
             </button>
-            <button type="button" class="btn" id="btn-galactic-diff-dificil" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setGalacticDifficulty('dificil')">
+            <button type="button" class="btn" id="btn-galactic-diff-dificil" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setGalacticDifficulty('dificil')">
               🔴 Difícil
             </button>
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">VIDAS STARK:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">VIDAS STARK:</div>
             <div id="galactic-hud-lives" style="font-size:1.15rem; font-weight:900; color:#ef4444;">❤️❤️❤️</div>
           </div>
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">MOEDAS COLETADAS:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">MOEDAS COLETADAS:</div>
             <div id="galactic-hud-coins" style="font-size:1.15rem; font-weight:900; color:#facc15;">🪙 0</div>
           </div>
         </div>
 
         <!-- BARRA DE RECARGA DO TURBO LASER -->
-        <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:8px 10px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">
+        <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:8px 10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">
             <span>⚡ Carga dos Canhões de Plasma:</span>
             <span id="galactic-turbo-pct" style="color:#ef4444; font-weight:900;">100%</span>
           </div>
-          <div style="height:10px; background:#0f172a; border-radius:6px; overflow:hidden; border:1px solid #334155;">
+          <div style="height:10px; background:var(--t-poco, #0f172a); border-radius:6px; overflow:hidden; border:1px solid var(--t-linha, #334155);">
             <div id="galactic-turbo-bar" style="width:100%; height:100%; background:linear-gradient(90deg, #f97316, #ef4444); border-radius:6px; transition:width 0.15s ease;"></div>
           </div>
         </div>
 
         <!-- PONTUAÇÃO & RECORDES -->
-        <div style="background:#040f20; border:1.5px solid #334155; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--t-noite, #040f20); border:1.5px solid var(--t-linha, #334155); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <span style="font-size:0.78rem; color:#94a3b8; font-weight:800;">PONTOS DE BATALHA:</span>
-            <div id="galactic-hud-score" style="font-size:1.35rem; font-weight:900; color:#38bdf8;">0 pts</div>
+            <span style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); font-weight:800;">PONTOS DE BATALHA:</span>
+            <div id="galactic-hud-score" style="font-size:1.35rem; font-weight:900; color:var(--t-destaque, #38bdf8);">0 pts</div>
           </div>
-          <button type="button" class="btn" style="background:#1e293b; color:#94a3b8; font-size:0.8rem; font-weight:800; border:1px solid #475569;" onclick="renderGalacticDefenderBody(document.getElementById('modal-body'))">
+          <button type="button" class="btn" style="background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); font-size:0.8rem; font-weight:800; border:1px solid var(--t-borda, #475569);" onclick="renderGalacticDefenderBody(document.getElementById('modal-body'))">
             🔄 Reiniciar Batalha
           </button>
         </div>
 
         <!-- INSTRUÇÕES RÁPIDAS -->
-        <div style="background:#030c1b; border:1px dashed #334155; border-radius:10px; padding:6px 10px; font-size:0.76rem; color:#94a3b8; line-height:1.3;">
+        <div style="background:var(--t-breu, #030c1b); border:1px dashed var(--t-linha, #334155); border-radius:10px; padding:6px 10px; font-size:0.76rem; color:var(--t-apoio, #94a3b8); line-height:1.3;">
           💡 <strong>Como Jogar:</strong> Use as setas ⬅️ ➡️ ou deslize o dedo na tela para mover a nave. Pressione <strong>ESPAÇO</strong> ou o botão vermelho para disparar o <strong>Turbo Laser</strong>! Elimine todos os drones para passar de onda e faturar moedas!
         </div>
       </div>
@@ -1175,13 +1175,13 @@ function setArkanoidDifficulty(diff) {
       if (lvl === diff) {
         b.style.background = lvl === 'facil' ? '#065f46' : (lvl === 'medio' ? '#0284c7' : '#991b1b');
         b.style.color = '#fff';
-        b.style.borderColor = '#00f0ff';
-        b.style.boxShadow = '0 0 10px rgba(0,240,255,0.6)';
+        b.style.borderColor = 'var(--t-neon, #00f0ff)';
+        b.style.boxShadow = '0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6)';
         b.style.fontWeight = '900';
       } else {
-        b.style.background = '#1e293b';
-        b.style.color = '#94a3b8';
-        b.style.borderColor = '#334155';
+        b.style.background = 'var(--t-cartao2, #1e293b)';
+        b.style.color = 'var(--t-apoio, #94a3b8)';
+        b.style.borderColor = 'var(--t-linha, #334155)';
         b.style.boxShadow = 'none';
         b.style.fontWeight = '700';
       }
@@ -1206,82 +1206,82 @@ function renderArkanoidBody(body) {
     <div style="display:grid; grid-template-columns: minmax(360px, 390px) 1.2fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
 
       <!-- COLUNA ESQUERDA: CANVAS QUEBRA-BLOCOS -->
-      <div style="background:#020914; border:2.5px solid #06b6d4; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(6,182,212,0.25); position:relative;">
+      <div style="background:var(--t-breu, #020914); border:2.5px solid var(--t-destaque, #06b6d4); border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(var(--t-brilho, 6,182,212),0.25); position:relative;">
 
-        <canvas id="arkanoid-canvas" width="370" height="280" style="background:#060d1e; border-radius:10px; border:2px solid #1e3a5f; cursor:pointer; width:100%; max-width:370px;"></canvas>
+        <canvas id="arkanoid-canvas" width="370" height="280" style="background:var(--t-breu, #060d1e); border-radius:10px; border:2px solid var(--t-linha, #1e3a5f); cursor:pointer; width:100%; max-width:370px;"></canvas>
 
         <!-- CONTROLES TÁTEIS RÁPIDOS INFERIORES -->
         <div style="display:flex; width:100%; gap:8px; margin-top:6px;">
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverRaqueteArkanoid(-1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverRaqueteArkanoid(-1)">
             ◀ ESQ
           </button>
-          <button type="button" class="big-btn" id="btn-arkanoid-launch" style="flex:1.4; background:linear-gradient(135deg, #06b6d4 0%, #0284c7 100%); padding:8px 0; font-size:1.02rem; font-weight:900; box-shadow:0 0 12px rgba(6,182,212,0.5);" onclick="lancarEsferaArkanoid()">
+          <button type="button" class="big-btn" id="btn-arkanoid-launch" style="flex:1.4; background:linear-gradient(135deg, var(--t-destaque, #06b6d4) 0%, var(--t-cor, #0284c7) 100%); padding:8px 0; font-size:1.02rem; font-weight:900; box-shadow:0 0 12px rgba(var(--t-brilho, 6,182,212),0.5);" onclick="lancarEsferaArkanoid()">
             ⚡ LANÇAR / TURBO!
           </button>
-          <button type="button" class="big-btn" style="flex:1; background:#0284c7; padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverRaqueteArkanoid(1)">
+          <button type="button" class="big-btn" style="flex:1; background:var(--t-cor, #0284c7); padding:8px 0; font-size:1.1rem; font-weight:900;" onclick="moverRaqueteArkanoid(1)">
             DIR ▶
           </button>
         </div>
       </div>
 
       <!-- COLUNA DIREITA: PAINEL DO REATOR QUÂNTICO -->
-      <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-size:1.05rem; font-weight:900; color:#38bdf8;">
+          <div style="font-size:1.05rem; font-weight:900; color:var(--t-destaque, #38bdf8);">
             ⚡ Reator Arkanoid
           </div>
-          <span id="arkanoid-hud-level" style="background:#083344; color:#a5f3fc; border:1.5px solid #06b6d4; padding:3px 10px; border-radius:8px; font-weight:900; font-size:0.92rem;">
+          <span id="arkanoid-hud-level" style="background:var(--t-cartao2, #083344); color:var(--t-clarinho, #a5f3fc); border:1.5px solid var(--t-destaque, #06b6d4); padding:3px 10px; border-radius:8px; font-weight:900; font-size:0.92rem;">
             MATRIZ 1
           </span>
         </div>
 
         <!-- SELETOR DE DIFICULDADE (SEMPRE INICIA NO MODO FÁCIL) -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">⚡ Nível de Dificuldade da Matriz:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">⚡ Nível de Dificuldade da Matriz:</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn" id="btn-arkanoid-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid #00f0ff; padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(0,240,255,0.6);" onclick="setArkanoidDifficulty('facil')">
+            <button type="button" class="btn" id="btn-arkanoid-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid var(--t-neon, #00f0ff); padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6);" onclick="setArkanoidDifficulty('facil')">
               🟢 Fácil
             </button>
-            <button type="button" class="btn" id="btn-arkanoid-diff-medio" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setArkanoidDifficulty('medio')">
+            <button type="button" class="btn" id="btn-arkanoid-diff-medio" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setArkanoidDifficulty('medio')">
               🟡 Médio
             </button>
-            <button type="button" class="btn" id="btn-arkanoid-diff-dificil" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setArkanoidDifficulty('dificil')">
+            <button type="button" class="btn" id="btn-arkanoid-diff-dificil" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setArkanoidDifficulty('dificil')">
               🔴 Difícil
             </button>
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">ESFERAS / VIDAS:</div>
-            <div id="arkanoid-hud-lives" style="font-size:1.15rem; font-weight:900; color:#06b6d4;">🔵🔵🔵</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">ESFERAS / VIDAS:</div>
+            <div id="arkanoid-hud-lives" style="font-size:1.15rem; font-weight:900; color:var(--t-destaque, #06b6d4);">🔵🔵🔵</div>
           </div>
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">MOEDAS COLETADAS:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">MOEDAS COLETADAS:</div>
             <div id="arkanoid-hud-coins" style="font-size:1.15rem; font-weight:900; color:#facc15;">🪙 0</div>
           </div>
         </div>
 
         <!-- STATUS DE POWER-UPS ATIVOS -->
-        <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">Cápsulas Coletadas:</div>
-          <div id="arkanoid-powerup-status" style="font-size:0.85rem; font-weight:800; color:#38bdf8;">
+        <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:8px 10px;">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">Cápsulas Coletadas:</div>
+          <div id="arkanoid-powerup-status" style="font-size:0.85rem; font-weight:800; color:var(--t-destaque, #38bdf8);">
             ✨ Base Magnética Pronta
           </div>
         </div>
 
-        <div style="background:#040f20; border:1.5px solid #334155; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--t-noite, #040f20); border:1.5px solid var(--t-linha, #334155); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <span style="font-size:0.78rem; color:#94a3b8; font-weight:800;">ENERGIA LIBERADA:</span>
+            <span style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); font-weight:800;">ENERGIA LIBERADA:</span>
             <div id="arkanoid-hud-score" style="font-size:1.35rem; font-weight:900; color:#facc15;">0 pts</div>
           </div>
-          <button type="button" class="btn" style="background:#1e293b; color:#94a3b8; font-size:0.8rem; font-weight:800; border:1px solid #475569;" onclick="renderArkanoidBody(document.getElementById('modal-body'))">
+          <button type="button" class="btn" style="background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); font-size:0.8rem; font-weight:800; border:1px solid var(--t-borda, #475569);" onclick="renderArkanoidBody(document.getElementById('modal-body'))">
             🔄 Recarregar Matriz
           </button>
         </div>
 
-        <div style="background:#030c1b; border:1px dashed #334155; border-radius:10px; padding:6px 10px; font-size:0.76rem; color:#94a3b8; line-height:1.3;">
+        <div style="background:var(--t-breu, #030c1b); border:1px dashed var(--t-linha, #334155); border-radius:10px; padding:6px 10px; font-size:0.76rem; color:var(--t-apoio, #94a3b8); line-height:1.3;">
           💡 <strong>Como Jogar:</strong> Arraste o dedo ou use as setas ⬅️ ➡️ para mover a base. Aperte <strong>LANÇAR</strong> para soltar a esfera quântica. Destrua os blocos, pegue as cápsulas flutuantes e vença a matriz!
         </div>
       </div>
@@ -1726,13 +1726,13 @@ function setJetpackDifficulty(diff) {
       if (lvl === diff) {
         b.style.background = lvl === 'facil' ? '#065f46' : (lvl === 'medio' ? '#0284c7' : '#991b1b');
         b.style.color = '#fff';
-        b.style.borderColor = '#00f0ff';
-        b.style.boxShadow = '0 0 10px rgba(0,240,255,0.6)';
+        b.style.borderColor = 'var(--t-neon, #00f0ff)';
+        b.style.boxShadow = '0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6)';
         b.style.fontWeight = '900';
       } else {
-        b.style.background = '#1e293b';
-        b.style.color = '#94a3b8';
-        b.style.borderColor = '#334155';
+        b.style.background = 'var(--t-cartao2, #1e293b)';
+        b.style.color = 'var(--t-apoio, #94a3b8)';
+        b.style.borderColor = 'var(--t-linha, #334155)';
         b.style.boxShadow = 'none';
         b.style.fontWeight = '700';
       }
@@ -1765,9 +1765,9 @@ function renderJetpackBody(body) {
     <div style="display:grid; grid-template-columns: minmax(360px, 390px) 1.2fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
 
       <!-- COLUNA ESQUERDA: CANVAS DE VOO -->
-      <div style="background:#020914; border:2.5px solid #8b5cf6; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(139,92,246,0.25); position:relative;">
+      <div style="background:var(--t-breu, #020914); border:2.5px solid #8b5cf6; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(139,92,246,0.25); position:relative;">
 
-        <canvas id="jetpack-canvas" width="370" height="280" style="background:#080718; border-radius:10px; border:2px solid #2e1065; cursor:pointer; width:100%; max-width:370px;"></canvas>
+        <canvas id="jetpack-canvas" width="370" height="280" style="background:var(--t-breu, #080718); border-radius:10px; border:2px solid #2e1065; cursor:pointer; width:100%; max-width:370px;"></canvas>
 
         <!-- BOTÃO TÁTIL GIGANTE DE PROPULSÃO -->
         <div style="display:flex; width:100%; margin-top:6px;">
@@ -1778,7 +1778,7 @@ function renderJetpackBody(body) {
       </div>
 
       <!-- COLUNA DIREITA: PAINEL DE ALTITUDE E TURBO -->
-      <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div style="font-size:1.05rem; font-weight:900; color:#c084fc;">
@@ -1791,49 +1791,49 @@ function renderJetpackBody(body) {
 
         <!-- SELETOR DE DIFICULDADE (SEMPRE INICIA NO MODO FÁCIL) -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">🚀 Nível de Dificuldade de Voo:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">🚀 Nível de Dificuldade de Voo:</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn" id="btn-jetpack-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid #00f0ff; padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(0,240,255,0.6);" onclick="setJetpackDifficulty('facil')">
+            <button type="button" class="btn" id="btn-jetpack-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid var(--t-neon, #00f0ff); padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6);" onclick="setJetpackDifficulty('facil')">
               🟢 Fácil
             </button>
-            <button type="button" class="btn" id="btn-jetpack-diff-medio" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setJetpackDifficulty('medio')">
+            <button type="button" class="btn" id="btn-jetpack-diff-medio" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setJetpackDifficulty('medio')">
               🟡 Médio
             </button>
-            <button type="button" class="btn" id="btn-jetpack-diff-dificil" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setJetpackDifficulty('dificil')">
+            <button type="button" class="btn" id="btn-jetpack-diff-dificil" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setJetpackDifficulty('dificil')">
               🔴 Difícil
             </button>
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">ESCUDOS DE FORÇA:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">ESCUDOS DE FORÇA:</div>
             <div id="jetpack-hud-shields" style="font-size:1.15rem; font-weight:900; color:#8b5cf6;">🛡️🛡️🛡️</div>
           </div>
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">MOEDAS COLETADAS:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">MOEDAS COLETADAS:</div>
             <div id="jetpack-hud-coins" style="font-size:1.15rem; font-weight:900; color:#facc15;">🪙 0</div>
           </div>
         </div>
 
-        <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">Status dos Repulsores:</div>
+        <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:8px 10px;">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">Status dos Repulsores:</div>
           <div id="jetpack-hud-mode" style="font-size:0.88rem; font-weight:900; color:#a855f7;">
             🚀 Voo Estável Ativado
           </div>
         </div>
 
-        <div style="background:#040f20; border:1.5px solid #334155; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--t-noite, #040f20); border:1.5px solid var(--t-linha, #334155); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <span style="font-size:0.78rem; color:#94a3b8; font-weight:800;">PONTOS DE VOO:</span>
-            <div id="jetpack-hud-score" style="font-size:1.35rem; font-weight:900; color:#38bdf8;">0 pts</div>
+            <span style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); font-weight:800;">PONTOS DE VOO:</span>
+            <div id="jetpack-hud-score" style="font-size:1.35rem; font-weight:900; color:var(--t-destaque, #38bdf8);">0 pts</div>
           </div>
-          <button type="button" class="btn" style="background:#1e293b; color:#94a3b8; font-size:0.8rem; font-weight:800; border:1px solid #475569;" onclick="renderJetpackBody(document.getElementById('modal-body'))">
+          <button type="button" class="btn" style="background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); font-size:0.8rem; font-weight:800; border:1px solid var(--t-borda, #475569);" onclick="renderJetpackBody(document.getElementById('modal-body'))">
             🔄 Reiniciar Voo
           </button>
         </div>
 
-        <div style="background:#030c1b; border:1px dashed #334155; border-radius:10px; padding:6px 10px; font-size:0.76rem; color:#94a3b8; line-height:1.3;">
+        <div style="background:var(--t-breu, #030c1b); border:1px dashed var(--t-linha, #334155); border-radius:10px; padding:6px 10px; font-size:0.76rem; color:var(--t-apoio, #94a3b8); line-height:1.3;">
           💡 <strong>Como Jogar:</strong> Toque no botão roxo grande ou aperte <strong>ESPAÇO</strong> para dar impulsos com o jetpack. Desvie dos portais de laser, pegue os anéis turbo para atravessar barreiras e colete moedas!
         </div>
       </div>
@@ -2184,13 +2184,13 @@ function setSnakeDifficulty(diff) {
       if (lvl === diff) {
         b.style.background = lvl === 'facil' ? '#065f46' : (lvl === 'medio' ? '#0284c7' : '#991b1b');
         b.style.color = '#fff';
-        b.style.borderColor = '#00f0ff';
-        b.style.boxShadow = '0 0 10px rgba(0,240,255,0.6)';
+        b.style.borderColor = 'var(--t-neon, #00f0ff)';
+        b.style.boxShadow = '0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6)';
         b.style.fontWeight = '900';
       } else {
-        b.style.background = '#1e293b';
-        b.style.color = '#94a3b8';
-        b.style.borderColor = '#334155';
+        b.style.background = 'var(--t-cartao2, #1e293b)';
+        b.style.color = 'var(--t-apoio, #94a3b8)';
+        b.style.borderColor = 'var(--t-linha, #334155)';
         b.style.boxShadow = 'none';
         b.style.fontWeight = '700';
       }
@@ -2216,9 +2216,9 @@ function renderNeonSnakeBody(body) {
     <div style="display:grid; grid-template-columns: minmax(360px, 390px) 1.2fr; height:100%; max-height:calc(100vh - 72px); gap:12px; box-sizing:border-box; overflow:hidden;">
 
       <!-- COLUNA ESQUERDA: CANVAS CIRCUITO E D-PAD -->
-      <div style="background:#020914; border:2.5px solid #10b981; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(16,185,129,0.25); position:relative;">
+      <div style="background:var(--t-breu, #020914); border:2.5px solid #10b981; border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-shadow:0 0 20px rgba(16,185,129,0.25); position:relative;">
 
-        <canvas id="neon-snake-canvas" width="370" height="280" style="background:#040e1b; border-radius:10px; border:2px solid #064e3b; width:100%; max-width:370px;"></canvas>
+        <canvas id="neon-snake-canvas" width="370" height="280" style="background:var(--t-breu, #040e1b); border-radius:10px; border:2px solid #064e3b; width:100%; max-width:370px;"></canvas>
 
         <!-- D-PAD TÁTIL ERGONÔMICO PARA TELAS TOUCH E NETBOOK -->
         <div style="display:flex; width:100%; gap:6px; margin-top:6px; justify-content:center; align-items:center;">
@@ -2241,7 +2241,7 @@ function renderNeonSnakeBody(body) {
       </div>
 
       <!-- COLUNA DIREITA: PAINEL DO CIRCUITO NEON -->
-      <div style="display:flex; flex-direction:column; justify-content:space-between; background:#0b192e; border:1.5px solid #1e3a63; border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; background:var(--t-poco, #0b192e); border:1.5px solid var(--t-linha, #1e3a63); border-radius:14px; padding:10px 14px; gap:8px; overflow-y:auto;">
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div style="font-size:1.05rem; font-weight:900; color:#34d399;">
@@ -2254,49 +2254,49 @@ function renderNeonSnakeBody(body) {
 
         <!-- SELETOR DE DIFICULDADE (SEMPRE INICIA NO MODO FÁCIL) -->
         <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">⏱️ Nível de Dificuldade do Pulso:</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">⏱️ Nível de Dificuldade do Pulso:</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn" id="btn-snake-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid #00f0ff; padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(0,240,255,0.6);" onclick="setSnakeDifficulty('facil')">
+            <button type="button" class="btn" id="btn-snake-diff-facil" style="flex:1; background:#065f46; color:#a7f3d0; border:2px solid var(--t-neon, #00f0ff); padding:5px 0; font-size:0.75rem; font-weight:900; border-radius:8px; box-shadow:0 0 10px rgba(var(--t-neon-rgb, 0,240,255),0.6);" onclick="setSnakeDifficulty('facil')">
               🟢 Fácil
             </button>
-            <button type="button" class="btn" id="btn-snake-diff-medio" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setSnakeDifficulty('medio')">
+            <button type="button" class="btn" id="btn-snake-diff-medio" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setSnakeDifficulty('medio')">
               🟡 Médio
             </button>
-            <button type="button" class="btn" id="btn-snake-diff-dificil" style="flex:1; background:#1e293b; color:#94a3b8; border:1.5px solid #334155; padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setSnakeDifficulty('dificil')">
+            <button type="button" class="btn" id="btn-snake-diff-dificil" style="flex:1; background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); border:1.5px solid var(--t-linha, #334155); padding:5px 0; font-size:0.75rem; font-weight:700; border-radius:8px;" onclick="setSnakeDifficulty('dificil')">
               🔴 Difícil
             </button>
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">NÚCLEOS COLETADOS:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">NÚCLEOS COLETADOS:</div>
             <div id="snake-hud-cores" style="font-size:1.15rem; font-weight:900; color:#10b981;">💎 0</div>
           </div>
-          <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:6px 10px;">
-            <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">MOEDAS COLETADAS:</div>
+          <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:6px 10px;">
+            <div style="font-size:0.75rem; color:var(--t-apoio, #94a3b8); font-weight:700;">MOEDAS COLETADAS:</div>
             <div id="snake-hud-coins" style="font-size:1.15rem; font-weight:900; color:#facc15;">🪙 0</div>
           </div>
         </div>
 
-        <div style="background:#040f20; border:1px solid #1e3a63; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:0.78rem; font-weight:800; color:#94a3b8; margin-bottom:4px;">Velocidade de Processamento:</div>
+        <div style="background:var(--t-noite, #040f20); border:1px solid var(--t-linha, #1e3a63); border-radius:10px; padding:8px 10px;">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--t-apoio, #94a3b8); margin-bottom:4px;">Velocidade de Processamento:</div>
           <div id="snake-hud-speed" style="font-size:0.88rem; font-weight:900; color:#10b981;">
             🟢 Normal (1x Pontos)
           </div>
         </div>
 
-        <div style="background:#040f20; border:1.5px solid #334155; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--t-noite, #040f20); border:1.5px solid var(--t-linha, #334155); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <span style="font-size:0.78rem; color:#94a3b8; font-weight:800;">ENERGIA TOTAL:</span>
+            <span style="font-size:0.78rem; color:var(--t-apoio, #94a3b8); font-weight:800;">ENERGIA TOTAL:</span>
             <div id="snake-hud-score" style="font-size:1.35rem; font-weight:900; color:#facc15;">0 pts</div>
           </div>
-          <button type="button" class="btn" style="background:#1e293b; color:#94a3b8; font-size:0.8rem; font-weight:800; border:1px solid #475569;" onclick="renderNeonSnakeBody(document.getElementById('modal-body'))">
+          <button type="button" class="btn" style="background:var(--t-cartao2, #1e293b); color:var(--t-apoio, #94a3b8); font-size:0.8rem; font-weight:800; border:1px solid var(--t-borda, #475569);" onclick="renderNeonSnakeBody(document.getElementById('modal-body'))">
             🔄 Reiniciar Circuito
           </button>
         </div>
 
-        <div style="background:#030c1b; border:1px dashed #334155; border-radius:10px; padding:6px 10px; font-size:0.76rem; color:#94a3b8; line-height:1.3;">
+        <div style="background:var(--t-breu, #030c1b); border:1px dashed var(--t-linha, #334155); border-radius:10px; padding:6px 10px; font-size:0.76rem; color:var(--t-apoio, #94a3b8); line-height:1.3;">
           💡 <strong>Como Jogar:</strong> Use os botões direcionais ou as setas do teclado (⬅️ ⬆️ ⬇️ ➡️) para guiar o pulso. Passe pelas bordas sem medo! Aperte <strong>TURBO</strong> para dobrar a velocidade e os pontos!
         </div>
       </div>

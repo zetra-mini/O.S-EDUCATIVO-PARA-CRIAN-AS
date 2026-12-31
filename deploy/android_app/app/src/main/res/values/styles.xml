@@ -1,8 +1,21 @@
 <resources>
     <!-- Mesma cor do topo de templates/abertura.html (e de COR_ABERTURA no MainActivity) -->
-    <color name="abertura_fundo">#4F46E5</color>
+    <color name="abertura_fundo">#0B1324</color>
     <style name="Theme.Nobi.Abertura" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/abertura_fundo</item>
+    </style>
+    <!-- As outras cores do sistema (--t-fundo de kid_temas.css). Quem escolhe é CorDoSistema.java -->
+    <color name="abertura_fundo_rosa">#1F0B1A</color>
+    <color name="abertura_fundo_roxo">#140B24</color>
+    <color name="abertura_fundo_verde">#071A14</color>
+    <style name="Theme.Nobi.Abertura.Rosa">
+        <item name="android:windowBackground">@color/abertura_fundo_rosa</item>
+    </style>
+    <style name="Theme.Nobi.Abertura.Roxo">
+        <item name="android:windowBackground">@color/abertura_fundo_roxo</item>
+    </style>
+    <style name="Theme.Nobi.Abertura.Verde">
+        <item name="android:windowBackground">@color/abertura_fundo_verde</item>
     </style>
     <style name="Theme.JarvisKidsOS.Fullscreen" parent="@android:style/Theme.NoTitleBar.Fullscreen">
         <item name="android:windowFullscreen">true</item>

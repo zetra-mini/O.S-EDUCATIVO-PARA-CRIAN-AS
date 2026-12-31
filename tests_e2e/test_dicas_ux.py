@@ -122,7 +122,8 @@ def test_loja_com_o_celular_deitado_mostra_os_premios(servidor, navegador, largu
 
 
 def test_missao_que_espera_os_pais_tem_nome_legivel_e_falta_so_uma(servidor, navegador):
-    pg = _crianca(navegador, servidor)
+    # sem o service worker: o pg.route não enxerga os pedidos que passam por ele (um escapava na CI)
+    pg = _crianca(navegador, servidor, service_workers="block")
     pedidas = []
     # as três primeiras esperam os pais; a quarta já vale
     pg.route("**/api/missoes/cumprir", lambda r: (pedidas.append(1), r.fulfill(status=200, content_type="application/json", body=(

@@ -20,8 +20,6 @@ public final class LumiSegredoLocal {
     private static final String CHAVE = "segredo";
     public static final String COOKIE = "lumi_local";
     public static final String CABECALHO = "X-Nobi-Local";
-    /** O mesmo nome que o run_server.py usa (COOKIE_APARELHO_DE_CASA). */
-    private static final String COOKIE_LIBERADO = "nobi_casa";
     private static volatile String cache = null;
 
     private LumiSegredoLocal() {
@@ -48,22 +46,7 @@ public final class LumiSegredoLocal {
         if (con == null || ctx == null) return;
         try {
             con.setRequestProperty(CABECALHO, obter(ctx));
-            levarLiberacaoDosPais(con);
         } catch (Exception ignored) {
-        }
-    }
-
-    /**
-     * Nobi rodando em outro aparelho da casa: ali os pais liberam este celular uma vez, com o PIN, na própria tela.
-     * As partes nativas (tempo do desenho, linha do tempo) levam a mesma liberação que a tela guardou.
-     */
-    private static void levarLiberacaoDosPais(HttpURLConnection con) {
-        String host = con.getURL().getHost();
-        if ("127.0.0.1".equals(host) || "localhost".equals(host)) return;
-        String cookies = CookieManager.getInstance().getCookie(con.getURL().toString());
-        if (cookies == null) return;
-        for (String cookie : cookies.split(";")) {
-            if (cookie.trim().startsWith(COOKIE_LIBERADO + "=")) con.setRequestProperty("Cookie", cookie.trim());
         }
     }
 

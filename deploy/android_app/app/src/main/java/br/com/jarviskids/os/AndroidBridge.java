@@ -459,6 +459,18 @@ public class AndroidBridge implements SensorEventListener {
         }
     }
 
+    /** Cor escolhida no Painel (cor_do_sistema.js): abertura, PIN, permissões e avisos do Android usam a mesma. */
+    @JavascriptInterface
+    public void definirCorDoSistema(final String cor) {
+        if (CorDoSistema.definir(activity, cor)) CorDoSistema.pintarProximaAbertura(activity);
+    }
+
+    /** A última cor escolhida, para a página já nascer nela. */
+    @JavascriptInterface
+    public String corDoSistema() {
+        return CorDoSistema.atual(activity);
+    }
+
     /** Brilho pedido pela voz (0.05 a 1.0). Vale no celular inteiro quando os pais liberaram (ver BrilhoTela). */
     @JavascriptInterface
     public void ajustarBrilho(final float nivel) {

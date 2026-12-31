@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
     private static final String KEY_HIDDEN_PACKAGES = "hidden_system_packages";
     private static final String FALLBACK_LOCAL_URL = "file:///android_asset/painel_pais.html";
     /** Mesma cor do topo de templates/abertura.html e de res/values/styles.xml. */
-    private static final int COR_ABERTURA = 0xFF4F46E5;
+    private static final int COR_ABERTURA = 0xFF0B1324;
     private static final String DEFAULT_LOCAL_URL = "http://127.0.0.1:8000/";
 
     private WebView webView;
@@ -147,12 +147,12 @@ public class MainActivity extends Activity {
             prefs.edit().putString(KEY_APP_MODE, "kiosk").putBoolean(KEY_KIOSK_AUTOBOOT, true).apply();
         }
 
-        if (usaServidorDesteCelular(prefs.getString(KEY_SERVER_URL, ""))) {
+        if (rodaNesteCelular(prefs.getString(KEY_SERVER_URL, ""))) {
             EmbeddedPythonServer.ensureStarted(getApplicationContext());
         }
 
         webView = new WebView(this);
-        webView.setBackgroundColor(COR_ABERTURA); // sem piscar escuro antes de a abertura aparecer
+        webView.setBackgroundColor(CorDoSistema.cor(this, "noite", COR_ABERTURA)); // sem piscar escuro antes de a abertura aparecer
         setContentView(webView);
         registrarVoltarAndroidNovo();
 
@@ -162,13 +162,21 @@ public class MainActivity extends Activity {
         AppLockMonitorService.garantirEstado(getApplicationContext());
 
         String targetUrl = prefs.getString(KEY_SERVER_URL, "");
-        if (usaServidorDesteCelular(targetUrl)) {
+        if (rodaNesteCelular(targetUrl)) {
             conectarServidorEmbutido(targetUrl);
         } else {
             servidorPronto = true;
             ativarModoEmpresarialSeAutorizado();
             conectar(targetUrl);
         }
+    }
+
+    /**
+     * Cada aparelho da criança tem o seu Nobi: a tela dela vem sempre do servidor deste celular.
+     * O endereço de outro aparelho só abre o Painel dos Pais (modo "pais").
+     */
+    private boolean rodaNesteCelular(String url) {
+        return isModoKiosk() || usaServidorDesteCelular(url);
     }
 
     private static boolean usaServidorDesteCelular(String url) {
@@ -606,9 +614,10 @@ public class MainActivity extends Activity {
             java.io.ByteArrayOutputStream saida = new java.io.ByteArrayOutputStream();
             byte[] pedaco = new byte[4096];
             for (int n = in.read(pedaco); n > 0; n = in.read(pedaco)) saida.write(pedaco, 0, n);
-            return saida.toString("UTF-8");
+            return saida.toString("UTF-8")
+                    .replace("<html lang=\"pt-BR\">", "<html lang=\"pt-BR\" data-tema=\"" + CorDoSistema.atual(this) + "\">");
         } catch (Exception e) {
-            return "<html><body style='margin:0;background:#4f46e5'></body></html>";
+            return "<html><body style='margin:0;background:" + CorDoSistema.texto(this, "noite", "#0b1324") + "'></body></html>";
         }
     }
 
@@ -1453,7 +1462,16 @@ public class MainActivity extends Activity {
             "↻ Recarregar"
         };
 
-        builder.setItems(opcoes, (dialog, which) -> {
+        // Com a tela da criança, as opções 1 e 2 (endereço de outro aparelho) não aparecem: lá só abre o Painel
+        final List<Integer> mostradas = new ArrayList<Integer>();
+        for (int i = 0; i < opcoes.length; i++) {
+            if (!isModoKiosk() || (i != 1 && i != 2)) mostradas.add(i);
+        }
+        String[] rotulos = new String[mostradas.size()];
+        for (int i = 0; i < rotulos.length; i++) rotulos[i] = opcoes[mostradas.get(i)];
+
+        builder.setItems(rotulos, (dialog, posicao) -> {
+            int which = mostradas.get(posicao);
             String curUrl = prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL);
             if (which == 0) {
                 AppLockMonitorService.encerrarPausa();
@@ -1465,7 +1483,8 @@ public class MainActivity extends Activity {
             } else if (which == 3) {
                 String novoModo = isModoKiosk() ? "pais" : "kiosk";
                 prefs.edit().putString(KEY_APP_MODE, novoModo).apply();
-                conectar(curUrl);
+                if (isModoKiosk() && !usaServidorDesteCelular(curUrl)) conectarServidorEmbutido(DEFAULT_LOCAL_URL);
+                else conectar(curUrl);
             } else if (which == 4) {
                 encerrarModoEmpresarialTemporariamente();
             } else if (which == 5) {

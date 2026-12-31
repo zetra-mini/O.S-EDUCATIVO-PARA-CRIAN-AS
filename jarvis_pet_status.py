@@ -10,7 +10,7 @@ Porta a lógica matemática de necessidades do repositório POUPY para a API ass
 """
 
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 from banco_dados import db
 from economia_fichas import token_mgr
 
@@ -39,6 +39,7 @@ class JarvisPetManager:
                 "humor": "FELIZ",
                 "modo_dormir": False,
                 "acessorio": None,
+                "acessorios": [],
             }
 
         now = time.time()
@@ -107,7 +108,30 @@ class JarvisPetManager:
             "humor": humor,
             "modo_dormir": modo_dormir,
             "acessorio": row["acessorio_atual"],
+            "acessorios": self.vestindo(),
         }
+
+    def vestindo(self) -> List[str]:
+        """Tudo o que Nobi está usando agora: roupas, armadura e quarto (uma peça por lugar do corpo)."""
+        linhas = self.db.consultar_todos(
+            "SELECT id FROM inventario_acessorios WHERE equipado = 1 AND categoria <> 'comida' ORDER BY custo_fichas ASC, id ASC;"
+        )
+        return [linha["id"] for linha in linhas]
+
+    def _vestir(self, item_id: str, categoria: str) -> None:
+        """Veste o item e guarda só o que estava no mesmo lugar: chapéu novo não tira óculos, capa nem quarto."""
+        self.db.executar_escrita(
+            "UPDATE inventario_acessorios SET equipado = 0 WHERE categoria = ?;",
+            (categoria,),
+        )
+        self.db.executar_escrita(
+            "UPDATE inventario_acessorios SET comprado = 1, equipado = 1 WHERE id = ?;",
+            (item_id,),
+        )
+        self.db.executar_escrita(
+            "UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;",
+            (item_id,),
+        )
 
     def dar_banho(self) -> Dict[str, Any]:
         """Restaura higiene para 100%, dá 1 moeda justa e comemora."""
@@ -203,10 +227,10 @@ class JarvisPetManager:
             "status": self.obter_status(),
         }
 
-    def alternar_abajur(self) -> Dict[str, Any]:
-        """Mecânica do Abajur do Sono (Hora de Dormir)."""
+    def alternar_abajur(self, dormir: Optional[bool] = None) -> Dict[str, Any]:
+        """Mecânica do Abajur do Sono (Hora de Dormir). `dormir` diz como Nobi fica; sem ele, troca (jeito antigo)."""
         current = self.obter_status()
-        novo_dormir = not current["modo_dormir"]
+        novo_dormir = (not current["modo_dormir"]) if dormir is None else bool(dormir)
 
         self.db.executar_escrita(
             """
@@ -270,6 +294,7 @@ class JarvisPetManager:
                 "mensagem": f"😋 Humm! Nobi adorou comer o '{item['nome']}'! Bateria e energia recarregadas!",
                 "item_id": item_id,
                 "tipo": "comida",
+                "acessorios": self.vestindo(),
                 "saldo": token_mgr.obter_status_pote()["saldo"],
             }
 
@@ -285,31 +310,21 @@ class JarvisPetManager:
                 "mensagem": f"Você precisa de {custo} moedas, mas tem {saldo} moedas no Pote do Tesouro!",
             }
 
-        # Marca como comprado e já equipa
-        self.db.executar_escrita(
-            "UPDATE inventario_acessorios SET equipado = 0;"
-        )
-        self.db.executar_escrita(
-            "UPDATE inventario_acessorios SET comprado = 1, equipado = 1 WHERE id = ?;",
-            (item_id,),
-        )
-        self.db.executar_escrita(
-            "UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;",
-            (item_id,),
-        )
+        self._vestir(item_id, cat)
 
         return {
             "sucesso": True,
-            "mensagem": f"🎉 Uau, Estrela! Você comprou e ativou o '{item['nome']}' em Nobi!",
+            "mensagem": f"🎉 Uau! Você comprou '{item['nome']}' e Nobi já está usando!",
             "item_id": item_id,
             "acessorio_atual": item_id,
+            "acessorios": self.vestindo(),
             "saldo": token_mgr.obter_status_pote()["saldo"],
         }
 
     def equipar_acessorio(self, item_id: str) -> Dict[str, Any]:
         """Equipa um acessório já comprado."""
         item = self.db.consultar_um(
-            "SELECT id, nome, comprado FROM inventario_acessorios WHERE id = ?;",
+            "SELECT id, nome, categoria, comprado FROM inventario_acessorios WHERE id = ?;",
             (item_id,),
         )
         if not item:
@@ -317,40 +332,39 @@ class JarvisPetManager:
         if not item["comprado"]:
             return {"sucesso": False, "mensagem": f"Você precisa comprar '{item['nome']}' primeiro na loja!"}
 
-        # Desequipa os outros e equipa este
-        self.db.executar_escrita("UPDATE inventario_acessorios SET equipado = 0;")
-        self.db.executar_escrita(
-            "UPDATE inventario_acessorios SET equipado = 1 WHERE id = ?;",
-            (item_id,),
-        )
-        self.db.executar_escrita(
-            "UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;",
-            (item_id,),
-        )
+        self._vestir(item_id, item["categoria"])
 
         return {
             "sucesso": True,
             "mensagem": f"✨ Estilo ativado! Nobi agora está usando '{item['nome']}'!",
             "item_id": item_id,
             "acessorio_atual": item_id,
+            "acessorios": self.vestindo(),
         }
 
-    def desequipar_acessorio(self, item_id: Optional[str] = None) -> Dict[str, Any]:
-        """Desequipa o acessório atual, guardando-o de volta no armário."""
+    def desequipar_acessorio(self, item_id: Optional[str] = None, so_roupa: bool = False) -> Dict[str, Any]:
+        """Guarda no armário uma peça (item_id), só as roupas (o quarto continua) ou tudo."""
         if item_id:
             self.db.executar_escrita(
                 "UPDATE inventario_acessorios SET equipado = 0 WHERE id = ?;",
                 (item_id,),
             )
+        elif so_roupa:
+            self.db.executar_escrita("UPDATE inventario_acessorios SET equipado = 0 WHERE categoria <> 'tema';")
         else:
             self.db.executar_escrita("UPDATE inventario_acessorios SET equipado = 0;")
 
-        self.db.executar_escrita("UPDATE bixinho_status SET acessorio_atual = NULL WHERE id = 1;")
+        restou = self.vestindo()
+        self.db.executar_escrita(
+            "UPDATE bixinho_status SET acessorio_atual = ? WHERE id = 1;",
+            (restou[-1] if restou else None,),
+        )
 
         return {
             "sucesso": True,
-            "mensagem": "👕 Acessório guardado no armário! Nobi voltou ao traje original!",
-            "acessorio_atual": None,
+            "mensagem": "👕 Acessório guardado no armário!",
+            "acessorio_atual": restou[-1] if restou else None,
+            "acessorios": restou,
         }
 
 

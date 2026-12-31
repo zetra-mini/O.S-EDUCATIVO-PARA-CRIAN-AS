@@ -15,7 +15,7 @@ android {
         applicationId "br.com.nobikids.app"
         minSdk 24
         targetSdk 36
-        versionCode 62119
+        versionCode 62200
         versionName resolvedVersionName
 
         ndk {
@@ -86,9 +86,13 @@ tasks.register("copiarPainelDosPais", Copy) {
     from file("../../../templates/painel_pais.html")
     from file("../../../templates/abertura.html")
     from file("../../../static/mobile/painel_secoes.js")
+    from file("../../../static/mobile/kid_temas.css")
+    from file("../../../static/mobile/cor_do_sistema.js")
     from file("../../../static/mobile/painel_app.css")
     from file("../../../static/mobile/painel_app.js")
     from file("../../../static/mobile/efeitos.js")
+    from file("../../../static/mobile/jogos_dados.js")
+    from file("../../../static/mobile/voz_comandos.js")
     from file("../../../static/icons/pais-icon-192.png")
     into file("src/main/assets")
 }

@@ -84,6 +84,7 @@ class WeatherSeasonManager:
     """Gerencia clima, cache, geografia ensinável e aprendizado das 4 estações."""
 
     CACHE_TTL_SECONDS = 900  # 15 minutos de cache em tempo real
+    VALE_COMO_AGORA_SECONDS = 3 * 3600  # leitura mais velha que isso não é "o tempo de agora"
 
     def __init__(self, database=db, lat: float = DEFAULT_LAT, lon: float = DEFAULT_LON):
         self.db = database
@@ -93,13 +94,23 @@ class WeatherSeasonManager:
         self.estado = "São Paulo"
         self.geo_pendente = False
         self.geo_encontrada = True
+        self._cidade_pedida = None  # última cidade que já foi procurada
         self.pais = "Brasil"
         self.continente = "América do Sul"
         self.planeta = "Planeta Terra"
         self._atualiza_lock = threading.Lock()
 
+    def acompanhar_cidade(self, cidade: str, estado: str = "", pais: str = "Brasil", insistir: bool = False) -> None:
+        """Procura a cidade só quando ela mudou (ou, com insistir, quando ainda não foi achada).
+
+        Procurar pode ir à internet e levar segundos: ligar um app no Painel não espera por isso.
+        """
+        if (cidade, estado, pais) != self._cidade_pedida or (insistir and self.geo_pendente):
+            self.definir_localizacao(cidade, estado, pais)
+
     def definir_localizacao(self, cidade: str, estado: str = "", pais: str = "Brasil"):
         """Atualiza a localização geográfica e busca coordenadas com geocoding dinâmico."""
+        self._cidade_pedida = (cidade, estado, pais)
         antiga_cid = self.cidade
         antiga_lat = self.lat
         antiga_lon = self.lon
@@ -184,6 +195,15 @@ class WeatherSeasonManager:
             return diff < 0 or diff >= self.CACHE_TTL_SECONDS
         except Exception:
             return True
+
+    def leitura_recente(self, clima: Dict[str, Any]) -> bool:
+        """True só para leitura de verdade e nova. A reserva sem internet não tem horário: nunca é apresentada como o tempo de agora."""
+        try:
+            tempo_str = str(clima["atualizado_em"]).split(".")[0]
+            quando = time.mktime(time.strptime(tempo_str, "%Y-%m-%d %H:%M:%S"))
+        except (KeyError, ValueError, TypeError, OverflowError):
+            return False
+        return abs(time.time() - quando) < self.VALE_COMO_AGORA_SECONDS
 
     def _atualizar_por_tras(self) -> None:
         lock = getattr(self, "_atualiza_lock", None)

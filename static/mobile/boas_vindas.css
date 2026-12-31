@@ -9,7 +9,7 @@
 #lumi-boas-vindas .bv-topo { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
 #lumi-boas-vindas .bv-voltar {
   width: 56px; height: 56px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.85);
-  background: rgba(15,23,42,0.6); color: #fff; font-size: 1.7rem; font-weight: 900; cursor: pointer;
+  background: rgba(var(--t-poco-rgb, 15,23,42),0.6); color: #fff; font-size: 1.7rem; font-weight: 900; cursor: pointer;
 }
 #lumi-boas-vindas .bv-pontos i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 4px; background: rgba(255,255,255,0.25); }
 #lumi-boas-vindas .bv-pontos i.on { background: var(--t-cor, #0284c7); box-shadow: 0 0 8px rgba(var(--t-brilho, 56,189,248), 0.9); }
@@ -20,15 +20,20 @@
 #lumi-boas-vindas .bv-grade { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
 #lumi-boas-vindas .bv-op {
   flex: 0 0 auto; width: 46%; max-width: 200px; margin: 6px; padding: 14px 8px;
-  border-radius: 22px; border: 3px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.55);
+  border-radius: 22px; border: 3px solid rgba(255,255,255,0.18); background: rgba(var(--t-poco-rgb, 15,23,42),0.55);
   color: #fff; font-size: 1.15rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; cursor: pointer;
 }
 #lumi-boas-vindas .bv-3 .bv-op { width: 30%; }
 #lumi-boas-vindas .bv-op.sel { border-color: #facc15; background: rgba(var(--t-brilho, 56,189,248), 0.25); transform: scale(1.04); }
 #lumi-boas-vindas .bv-emoji { font-size: 3rem; line-height: 1.2; }
 #lumi-boas-vindas .bv-bolinha { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; margin-bottom: 6px; }
-#lumi-boas-vindas .bv-idade { width: 28%; max-width: 110px; }
+#lumi-boas-vindas .bv-idade { width: 22%; max-width: 96px; }
 #lumi-boas-vindas .bv-num { font-size: 2.4rem; font-weight: 900; }
+/* São 11 idades: em celular baixo, quatro por linha e sem o bichinho grande, para o botão caber */
+@media (max-height: 700px) {
+  #lumi-boas-vindas .bv-da-idade .bv-mascote { display: none; }
+  #lumi-boas-vindas .bv-da-idade .bv-idade { width: 21%; margin: 5px; padding: 10px 4px; }
+}
 #lumi-boas-vindas .bv-nome {
   width: 92%; max-width: 420px; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 14px;
   border-radius: 18px; border: 3px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.95); color: #0f172a;
@@ -52,6 +57,49 @@
 #lumi-boas-vindas .bv-teclas { width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 #lumi-boas-vindas .bv-tecla {
   height: 64px; border: none; border-radius: 18px; background: #fff; color: #0f172a;
-  font-size: 1.8rem; font-weight: 900; box-shadow: 0 5px 0 #94a3b8; cursor: pointer;
+  font-size: 1.8rem; font-weight: 900; box-shadow: 0 5px 0 var(--t-apoio, #94a3b8); cursor: pointer;
 }
-#lumi-boas-vindas .bv-tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
+#lumi-boas-vindas .bv-tecla:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--t-apoio, #94a3b8); }
+
+/* Celular dos pais: um código QR por vez; com a tela deitada, o passo a passo vai para o lado */
+#lumi-boas-vindas .bv-dos-pais { margin: auto; } /* mais alto que a tela? rola desde o começo, sem cortar o título */
+#lumi-boas-vindas .bv-dos-pais .bv-mascote { display: none; }
+#lumi-boas-vindas .bv-dos-pais .bv-topo { min-height: 28px; }
+#lumi-boas-vindas .bv-dos-pais .bv-titulo { font-size: clamp(1.3rem, 5.4vmin, 2rem); margin-bottom: 12px; text-wrap: balance; }
+#lumi-boas-vindas .bv-dos-pais .bv-dica { font-size: 0.92rem; }
+#lumi-boas-vindas .bv-abas { display: flex; width: 100%; max-width: 340px; padding: 4px; border-radius: 18px; background: rgba(var(--t-poco-rgb, 15,23,42),0.55); }
+#lumi-boas-vindas .bv-aba {
+  flex: 1 1 0; min-height: 48px; border: none; border-radius: 14px; background: none;
+  color: #cbd5e1; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+}
+#lumi-boas-vindas .bv-aba.on { background: rgba(255,255,255,0.18); color: #fff; }
+#lumi-boas-vindas .bv-codigo { width: 100%; margin-top: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#lumi-boas-vindas .bv-qr { flex: 0 0 auto; width: 54vmin; height: 54vmin; max-width: 240px; max-height: 240px; display: flex; align-items: center; justify-content: center; }
+#lumi-boas-vindas .bv-qr img { display: block; width: 100%; padding: 6px; border-radius: 16px; background: #fff; }
+#lumi-boas-vindas .bv-como { max-width: 380px; margin: 12px 0 0; padding-left: 1.5em; text-align: left; color: #e2e8f0; font-weight: 600; line-height: 1.35; }
+#lumi-boas-vindas .bv-como li { margin-bottom: 5px; }
+@media (orientation: portrait) and (max-height: 680px) {
+  #lumi-boas-vindas .bv-qr { width: 50vmin; height: 50vmin; }
+  #lumi-boas-vindas .bv-dos-pais .bv-seguir { margin-top: 10px; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  #lumi-boas-vindas .bv-qr { width: 46vmin; height: 46vmin; }
+  /* celular baixo (320x568): com fonte larga o botão passava da tela; só os espaços encolhem */
+  #lumi-boas-vindas .bv-como { font-size: 0.94rem; line-height: 1.3; margin-top: 4px; }
+  #lumi-boas-vindas .bv-como li { margin-bottom: 3px; }
+  #lumi-boas-vindas .bv-dos-pais .bv-titulo { margin-bottom: 8px; }
+  #lumi-boas-vindas .bv-dos-pais .bv-topo { min-height: 14px; }
+  #lumi-boas-vindas .bv-dos-pais .bv-seguir { margin-top: 8px; padding: 11px 30px; }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  #lumi-boas-vindas .bv-dos-pais { max-width: 720px; }
+  #lumi-boas-vindas .bv-codigo { flex-direction: row; }
+  #lumi-boas-vindas .bv-como { margin: 0; }
+  #lumi-boas-vindas .bv-qr { margin-right: 16px; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #lumi-boas-vindas .bv-dos-pais .bv-topo { display: none; }
+  #lumi-boas-vindas .bv-dos-pais .bv-titulo { margin: 0 0 8px; }
+  #lumi-boas-vindas .bv-codigo { margin-top: 8px; }
+  #lumi-boas-vindas .bv-dos-pais .bv-seguir { margin-top: 10px; }
+}

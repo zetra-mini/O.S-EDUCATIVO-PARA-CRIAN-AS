@@ -10,15 +10,25 @@
   A cor do topo é a mesma de res/values/styles.xml (abertura_fundo), para não piscar.
 -->
 <style>
+  /* A cor escolhida no Painel: o app escreve data-tema no <html> (CorDoSistema.java). Valores iguais aos de kid_temas.css */
+  html { --t-fundo: #0b1324; --t-fundo2: #1e3a6b; --t-cor: #0284c7; --m-claro: #e0f2fe; --m-corpo2: #38bdf8; --m-neon: #00f0ff; }
+  html[data-tema="rosa"] { --t-fundo: #1f0b1a; --t-fundo2: #6b1e4f; --t-cor: #db2777; --m-claro: #fce7f3; --m-corpo2: #f472b6; --m-neon: #ff8fd8; }
+  html[data-tema="roxo"] { --t-fundo: #140b24; --t-fundo2: #43206b; --t-cor: #7c3aed; --m-claro: #ede9fe; --m-corpo2: #a78bfa; --m-neon: #c4b5fd; }
+  html[data-tema="verde"] { --t-fundo: #071a14; --t-fundo2: #1e5b47; --t-cor: #059669; --m-claro: #dcfce7; --m-corpo2: #4ade80; --m-neon: #6ee7b7; }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
   body {
-    background: #4f46e5 linear-gradient(180deg, #4f46e5 0%, #6366f1 45%, #38bdf8 100%);
+    background: var(--t-fundo) linear-gradient(180deg, var(--t-fundo) 0%, var(--t-fundo2) 50%, var(--t-cor) 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     -webkit-user-select: none; user-select: none;
   }
   .estrela { position: absolute; width: 22px; height: 22px; fill: #fde68a; animation: pisca 1.6s ease-in-out infinite; }
   .nuvem { position: absolute; bottom: -34px; width: 190px; fill: #ffffff; animation: passeia 5s ease-in-out infinite alternate; }
   .robo { width: 56vmin; max-width: 270px; animation: pula 0.9s ease-in-out infinite; }
+  .robo [fill="#38bdf8"] { fill: var(--m-corpo2); }
+  .robo [fill="#00f0ff"] { fill: var(--m-neon); }
+  .robo [fill="#0b1324"] { fill: var(--t-fundo); }
+  .robo [stroke="#00f0ff"] { stroke: var(--m-neon); }
+  .robo [stroke="#e0f2fe"] { stroke: var(--m-claro); }
   .nome { width: 56vmin; max-width: 250px; margin-top: 2vh; overflow: visible; }
   .nome g { animation: pulinho 0.9s ease-in-out infinite; }
   .bolas { display: flex; margin-top: 4vh; }
@@ -45,30 +55,30 @@
 <svg class="estrela" style="top:74%;left:13%;animation-delay:.3s" viewBox="0 0 24 24"><path d="M12 1l3 7.6 8 .5-6.2 5.1 2 7.8L12 17.7 5.200 22l2-7.800L1 9.100l8-.500z"/></svg>
 
 <svg class="robo" viewBox="0 0 200 212" role="img" aria-label="Nobi">
-  <path d="M100 34V16" stroke="#e0e7ff" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="100" cy="14" r="10" fill="#fde047"><animate attributeName="r" values="8;12;8" dur="0.9s" repeatCount="indefinite"/></circle>
+  <path d="M100 34V16" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="100" cy="14" r="10" fill="#00f0ff"><animate attributeName="r" values="8;12;8" dur="0.9s" repeatCount="indefinite"/></circle>
   <!-- braço parado e braço dando tchau -->
   <path d="M66 142q-28 8-30 34" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
-  <circle cx="36" cy="177" r="11" fill="#c7d2fe"/>
+  <circle cx="36" cy="177" r="11" fill="#38bdf8"/>
   <g>
     <path d="M134 142q30-2 36-36" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
-    <circle cx="171" cy="103" r="12" fill="#c7d2fe"/>
+    <circle cx="171" cy="103" r="12" fill="#38bdf8"/>
     <animateTransform attributeName="transform" type="rotate" values="-8 134 142;18 134 142;-8 134 142" dur="0.7s" repeatCount="indefinite"/>
   </g>
   <rect x="64" y="126" width="72" height="66" rx="28" fill="#fff"/>
-  <ellipse cx="82" cy="197" rx="17" ry="11" fill="#c7d2fe"/>
-  <ellipse cx="118" cy="197" rx="17" ry="11" fill="#c7d2fe"/>
+  <ellipse cx="82" cy="197" rx="17" ry="11" fill="#38bdf8"/>
+  <ellipse cx="118" cy="197" rx="17" ry="11" fill="#38bdf8"/>
   <circle cx="100" cy="160" r="17" fill="#38bdf8"/>
   <path d="M100 170c-13-8-13-19-6-19 3 0 5 2 6 4 1-2 3-4 6-4 7 0 7 11-6 19z" fill="#fff"/>
-  <rect x="28" y="64" width="18" height="34" rx="9" fill="#fde047"/>
-  <rect x="154" y="64" width="18" height="34" rx="9" fill="#fde047"/>
+  <rect x="28" y="64" width="18" height="34" rx="9" fill="#38bdf8"/>
+  <rect x="154" y="64" width="18" height="34" rx="9" fill="#38bdf8"/>
   <rect x="39" y="32" width="122" height="96" rx="42" fill="#fff"/>
-  <rect x="53" y="50" width="94" height="60" rx="27" fill="#1e1b4b"/>
-  <ellipse cx="80" cy="74" rx="10" ry="12" fill="#67e8f9"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
-  <ellipse cx="120" cy="74" rx="10" ry="12" fill="#67e8f9"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
+  <rect x="53" y="50" width="94" height="60" rx="27" fill="#0b1324"/>
+  <ellipse cx="80" cy="74" rx="10" ry="12" fill="#00f0ff"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="120" cy="74" rx="10" ry="12" fill="#00f0ff"><animate attributeName="ry" values="12;12;1;12" keyTimes="0;0.86;0.93;1" dur="2.4s" repeatCount="indefinite"/></ellipse>
   <circle cx="84" cy="69" r="3.500" fill="#fff"/>
   <circle cx="124" cy="69" r="3.500" fill="#fff"/>
-  <path d="M84 92q16 14 32 0" stroke="#67e8f9" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M84 92q16 14 32 0" stroke="#00f0ff" stroke-width="6" stroke-linecap="round" fill="none"/>
   <circle cx="65" cy="93" r="6" fill="#fb7185"/>
   <circle cx="135" cy="93" r="6" fill="#fb7185"/>
 </svg>

@@ -17,7 +17,7 @@ echo "=== Compilador Nativo de APK - Nobi Kids OS ==="
 
 # Assegura copia atualizada dos templates essenciais e popula codigo Python embutido (Chaquopy)
 mkdir -p app/src/main/assets
-cp "$ROOT_DIR/templates/painel_pais.html" "$ROOT_DIR/templates/abertura.html" "$ROOT_DIR/static/mobile/painel_secoes.js" "$ROOT_DIR/static/mobile/painel_app.css" "$ROOT_DIR/static/mobile/painel_app.js" "$ROOT_DIR/static/mobile/efeitos.js" "$ROOT_DIR/static/icons/pais-icon-192.png" app/src/main/assets/
+cp "$ROOT_DIR/templates/painel_pais.html" "$ROOT_DIR/templates/abertura.html" "$ROOT_DIR/static/mobile/painel_secoes.js" "$ROOT_DIR/static/mobile/kid_temas.css" "$ROOT_DIR/static/mobile/cor_do_sistema.js" "$ROOT_DIR/static/mobile/painel_app.css" "$ROOT_DIR/static/mobile/painel_app.js" "$ROOT_DIR/static/mobile/efeitos.js" "$ROOT_DIR/static/mobile/jogos_dados.js" "$ROOT_DIR/static/mobile/voz_comandos.js" "$ROOT_DIR/static/icons/pais-icon-192.png" app/src/main/assets/
 
 PYTHON_APP_DIR="app/src/main/python/jarvis_app"
 rm -rf "$PYTHON_APP_DIR"

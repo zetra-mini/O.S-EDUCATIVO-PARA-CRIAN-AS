@@ -12,6 +12,7 @@
   const K = window.KidGames;
   const M = K.motor;
   const { abrirQuiz, abrirTela, falar, tom, embaralhar, sortear, escolher, confete, chamar, paginar } = M;
+  const Id = window.KidIdade; // idade e idioma (kid_jogos_base.js)
 
   const opt = (id, nome, emoji, extra) => ({ id, nome, html: `<span class="kg-emoji">${emoji}</span><span class="kg-label">${nome}</span>`, ...(extra || {}) });
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -29,7 +30,9 @@
           const banco = typeof def.banco === 'function' ? def.banco(nivel || 0) : def.banco;
           fila = def.emOrdem ? banco.slice() : embaralhar(banco);
         }
-        return def.montar(fila[i % fila.length], i, nivel || 0);
+        const r = def.montar(fila[i % fila.length], i, nivel || 0);
+        if (def.lista) r.lista = true;
+        return r;
       }
     });
   }
@@ -81,29 +84,72 @@
     [{ en: 'Run', pt: 'correr', e: '🏃' }, { en: 'Sleep', pt: 'dormir', e: '😴' }, { en: 'Eat', pt: 'comer', e: '🍽️' }, { en: 'Swim', pt: 'nadar', e: '🏊' }, { en: 'Dance', pt: 'dançar', e: '💃' }, { en: 'Read', pt: 'ler', e: '📖' }],
     [{ en: 'Tree', pt: 'árvore', e: '🌳' }, { en: 'Flower', pt: 'flor', e: '🌸' }, { en: 'Rain', pt: 'chuva', e: '🌧️' }, { en: 'Star', pt: 'estrela', e: '⭐' }, { en: 'Snow', pt: 'neve', e: '❄️' }, { en: 'Sea', pt: 'mar', e: '🌊' }]
   ];
+  // 6 a 8 anos: frases curtas com figura
+  const FRASES_INGLES = [
+    [{ en: 'I like apples', pt: 'eu gosto de maçã', e: '😋🍎' }, { en: 'The cat is sleeping', pt: 'o gato está dormindo', e: '🐱💤' },
+     { en: 'The dog is running', pt: 'o cachorro está correndo', e: '🐶🏃' }, { en: 'It is raining', pt: 'está chovendo', e: '🌧️☔' },
+     { en: 'It is sunny', pt: 'está fazendo sol', e: '☀️😎' }, { en: 'I am happy', pt: 'eu estou feliz', e: '😄🎉' },
+     { en: 'The fish can swim', pt: 'o peixe sabe nadar', e: '🐟🌊' }, { en: 'I see a rainbow', pt: 'eu vejo um arco-íris', e: '👀🌈' }],
+    [{ en: 'Open the door', pt: 'abra a porta', e: '🚪👉' }, { en: 'Close the book', pt: 'feche o livro', e: '📕🤲' },
+     { en: 'Wash your hands', pt: 'lave as mãos', e: '🧼👐' }, { en: 'Brush your teeth', pt: 'escove os dentes', e: '🦷✨' },
+     { en: 'Go to bed', pt: 'vá para a cama', e: '🛏️😪' }, { en: 'Drink some water', pt: 'beba um pouco de água', e: '💧🥤' },
+     { en: 'Sit down', pt: 'sente-se', e: '💺⬇️' }, { en: 'Stand up', pt: 'levante-se', e: '🙋⬆️' }]
+  ];
+  // 9 a 12 anos: conversa — a pergunta é falada em inglês e a resposta é escrita
+  const CONVERSA = [
+    [{ en: 'How are you?', pt: 'como você está?', r: "I'm fine, thank you!" }, { en: 'What is your name?', pt: 'qual é o seu nome?', r: 'My name is Sam.' },
+     { en: 'How old are you?', pt: 'quantos anos você tem?', r: 'I am ten years old.' }, { en: 'What color is the sky?', pt: 'de que cor é o céu?', r: 'It is blue.' },
+     { en: 'Where do you live?', pt: 'onde você mora?', r: 'I live in Brazil.' }, { en: 'Do you have a pet?', pt: 'você tem um bichinho?', r: 'Yes, I have a cat.' },
+     { en: 'Thank you!', pt: 'obrigado!', r: "You're welcome!" }],
+    [{ en: 'What do you like to eat?', pt: 'o que você gosta de comer?', r: 'I like pasta.' }, { en: 'What time is it?', pt: 'que horas são?', r: "It is three o'clock." },
+     { en: 'Is it raining?', pt: 'está chovendo?', r: 'Yes, take an umbrella.' }, { en: 'Can you help me?', pt: 'você pode me ajudar?', r: 'Sure, no problem!' },
+     { en: 'Where is the book?', pt: 'onde está o livro?', r: 'It is on the table.' }, { en: 'What is your favorite animal?', pt: 'qual é o seu animal preferido?', r: 'I love dolphins.' },
+     { en: 'See you tomorrow!', pt: 'até amanhã!', r: 'Bye! See you!' }]
+  ];
+  function rodadaConversa(banco, i, usadas) {
+    const q = sortear(banco, 1, usadas)[0] || escolher(banco);
+    usadas.push(q);
+    return {
+      perguntar: () => chamar('speak', i === 0 ? 'Conversa em inglês! Escute a pergunta e toque na resposta.' : 'Escute!', { onEnd: () => falarIngles(q.en) }),
+      elogio: `Isso! A pergunta foi: ${q.pt}`,
+      prompt: `<div class="kg-word kj-frase-en"><span class="kg-speaker">🔊</span><span class="kg-word-text" data-no-i18n>${q.en}</span></div>`,
+      certa: q.r,
+      cols: 1,
+      lista: true,
+      opcoes: embaralhar([q.r, ...sortear(banco.filter(x => x !== q), 2).map(x => x.r)]).map(t => Id.opTexto(t, t, 'kj-frase', true)),
+      aoAcertar: (root, dizer, agendar) => { falarIngles(q.r); agendar(1800, () => dizer(`Isso! A pergunta foi: ${q.pt}`)); return 4200; }
+    };
+  }
   const figuraIngles = w => w.cor ? `<span class="kg-color" style="--c:${w.cor}"></span>`
     : w.n ? `<span class="kg-digit">${w.n}</span>` : `<span class="kg-emoji">${w.e}</span>`;
   K.registrar('ingles', () => {
     let usadas = [];
+    const faixa = Id ? Id.faixa('3-5') : '3-5';
+    // quem é maior começa nas frases (6 a 8) ou na conversa (9 a 12)
+    const fases = faixa === '3-5' ? INGLES_FASES : faixa === '6-8' ? INGLES_FASES.concat(FRASES_INGLES) : INGLES_FASES.concat(FRASES_INGLES, CONVERSA);
     abrirQuiz({
       titulo: '🌎 Inglês',
       nomeJogo: 'Inglês',
-      fases: INGLES_FASES.length,
+      fases: fases.length,
+      faseInicial: faixa === '6-8' ? INGLES_FASES.length : faixa === '9-12' ? INGLES_FASES.length + FRASES_INGLES.length : 0,
       rodada: (i, nivel) => {
         if (i === 0) usadas = [];
-        const banco = INGLES_FASES[nivel] || INGLES;
+        const banco = fases[nivel] || INGLES;
+        if (banco[0].r) return rodadaConversa(banco, i, usadas);
         const certa = sortear(banco, 1, usadas)[0] || escolher(banco);
         usadas.push(certa);
         const ops = embaralhar([certa, ...sortear(banco, nivel === 4 ? 3 : 2, [certa])]);
         const intro = i === 0 ? ['Bichos em inglês!', 'Comidas em inglês!', 'Cores em inglês!', 'Números em inglês!', 'Tudo em inglês!',
-          'O corpo em inglês!', 'As roupas em inglês!', 'Os brinquedos em inglês!', 'A família em inglês!', 'As ações em inglês!', 'A natureza em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
+          'O corpo em inglês!', 'As roupas em inglês!', 'Os brinquedos em inglês!', 'A família em inglês!', 'As ações em inglês!', 'A natureza em inglês!',
+          'Frases em inglês!', 'Mais frases em inglês!'][nivel] + ' Escute e toque na figura!' : 'Toque no';
+        const frase = FRASES_INGLES.includes(banco); // frase: texto menor e duas figuras por botão
         return {
           perguntar: () => chamar('speak', intro, { onEnd: () => falarIngles(certa.en) }),
           elogio: `Isso! ${certa.en} é ${certa.pt}!`,
-          prompt: `<div class="kg-word"><span class="kg-speaker">🔊</span><span class="kg-word-text">${certa.en}</span></div>`,
+          prompt: `<div class="kg-word${frase ? ' kj-frase-en' : ''}"><span class="kg-speaker">🔊</span><span class="kg-word-text">${certa.en}</span></div>`,
           certa: certa.en,
           cols: ops.length === 4 ? 2 : 3,
-          opcoes: ops.map(w => ({ id: w.en, nome: w.en, classe: w.n ? 'kg-num' : '', html: figuraIngles(w) })),
+          opcoes: ops.map(w => ({ id: w.en, nome: w.en, classe: w.n ? 'kg-num' : frase ? 'kj-dupla' : '', html: figuraIngles(w) })),
           aoAcertar: (root, dizer, agendar) => { falarIngles(certa.en); agendar(900, () => dizer(`Isso! ${certa.en} é ${certa.pt}!`)); return 2800; }
         };
       }
@@ -231,6 +277,7 @@
     { id: 'foguete', nome: 'Foguete', e: '🚀', art: 'no', fato: 'O foguete leva os astronautas para o espaço!' }
   ];
   K.registrar('planetas', () => {
+    if (window.KidIdade && window.KidIdade.maior('planetas_maiores')) return;
     let usados = [];
     abrirQuiz({
       titulo: '🪐 Planetas', nomeJogo: 'Planetas',
@@ -256,7 +303,7 @@
     ['branco', 'vermelho', 'rosa'], ['preto', 'branco', 'cinza']
   ];
   const corHtml = (n, cls) => `<span class="kg-color ${cls || ''}" style="--c:${C[n]}"></span>`;
-  K.registrar('misturas', () => quizBanco({
+  const misturarCores = () => quizBanco({
     titulo: '🧪 Misturas', nomeJogo: 'Misturas', banco: MISTURAS,
     montar: ([a, b, r]) => {
       const erradas = sortear(['verde', 'laranja', 'roxo', 'rosa', 'cinza'].filter(x => x !== r), 2);
@@ -273,7 +320,8 @@
         }
       };
     }
-  }));
+  });
+  K.registrar('misturas', () => { if (!(window.KidIdade && window.KidIdade.maior('laboratorio'))) misturarCores(); });
 
   // ♻️ Reciclar: primeiro Nobi apresenta as lixeiras (quem é quem), depois a criança separa o lixo
   const LIXEIRAS = {
@@ -377,8 +425,9 @@
     });
   });
 
-  // 😊 Emoções: como o amigo está se sentindo
-  const ROSTOS = { feliz: ['Feliz', '😊'], triste: ['Triste', '😢'], bravo: ['Bravo', '😠'], medo: ['Medo', '😨'] };
+  // 😊 Emoções: como o amigo está se sentindo (3 a 5); E se fosse você? (6 a 8); O que você faria? (9 a 12)
+  const ROSTOS = { feliz: ['Feliz', '😊'], triste: ['Triste', '😢'], bravo: ['Bravo', '😠'], medo: ['Medo', '😨'],
+                   surpreso: ['Surpreso', '😮'], sono: ['Com sono', '😴'] };
   const CENAS = [
     { cena: '🎁', fala: 'O Tito ganhou um presente! Como ele está?', s: 'feliz', ajuda: 'Isso! Ele está feliz!' },
     { cena: '🍦', fala: 'O sorvete do Tito caiu no chão. Como ele está?', s: 'triste', ajuda: 'Isso, ele está triste. Um abraço ajuda!' },
@@ -387,54 +436,172 @@
     { cena: '🐶', fala: 'O Tito ganhou um cachorrinho! Como ele está?', s: 'feliz', ajuda: 'Isso! Ele está muito feliz!' },
     { cena: '👋', fala: 'O amigo do Tito foi embora. Como ele está?', s: 'triste', ajuda: 'Isso, ele está triste. Amanhã eles brincam de novo!' }
   ];
-  K.registrar('emocoes', () => quizBanco({
-    titulo: '😊 Emoções', nomeJogo: 'Emoções', banco: CENAS,
-    montar: (q) => ({
-      fala: q.fala, elogio: q.ajuda,
-      prompt: `<div class="kg-scene"><span>🦖</span><span>${q.cena}</span></div>`,
-      certa: q.s, cols: 3,
-      opcoes: embaralhar([q.s, ...sortear(Object.keys(ROSTOS).filter(k => k !== q.s), 2)]).map(k => opt(k, ROSTOS[k][0], ROSTOS[k][1]))
-    })
-  }));
+  // fase 2: mais situações, com susto e sono
+  const CENAS_MAIS = CENAS.concat([
+    { cena: '🎈', fala: 'Um balão estourou bem pertinho do Tito! Como ele está?', s: 'surpreso', ajuda: 'Isso! Ele levou um susto e ficou surpreso!' },
+    { cena: '🎂', fala: 'Fizeram uma festa surpresa para o Tito! Como ele está?', s: 'surpreso', ajuda: 'Isso! Que surpresa boa!' },
+    { cena: '🛏️', fala: 'Já é muito tarde e o Tito está bocejando. Como ele está?', s: 'sono', ajuda: 'Isso! Ele está com sono. Hora de dormir!' },
+    { cena: '🤗', fala: 'A vovó deu um abraço apertado no Tito. Como ele está?', s: 'feliz', ajuda: 'Isso! Um abraço deixa a gente feliz!' },
+    { cena: '🌧️', fala: 'Está chovendo e o Tito não pode brincar lá fora. Como ele está?', s: 'triste', ajuda: 'Isso. Dá para brincar dentro de casa!' },
+    { cena: '✋', fala: 'Pegaram o brinquedo do Tito sem pedir. Como ele está?', s: 'bravo', ajuda: 'Isso. Ele pode dizer: eu estava brincando!' },
+    { cena: '🌑', fala: 'A luz apagou de repente! Como o Tito está?', s: 'medo', ajuda: 'Isso. Chamar um adulto ajuda!' }
+  ]);
+  const quizRosto = (q, dif) => ({
+    fala: q.fala, elogio: q.ajuda,
+    prompt: `<div class="kg-scene"><span>🦖</span><span>${q.cena}</span></div>`,
+    certa: q.s, cols: 3,
+    opcoes: embaralhar([q.s, ...sortear(Object.keys(ROSTOS).filter(k => k !== q.s && dif.includes(k)), 2)]).map(k => opt(k, ROSTOS[k][0], ROSTOS[k][1]))
+  });
+  // [cena, pergunta, resposta boa, duas que não ajudam, o que Nobi diz ao acertar]
+  const EMPATIA = {
+    pt: [
+      ['🥪', 'Seu amigo esqueceu o lanche. E se fosse você?', 'Dividir o meu lanche', ['Rir dele', 'Comer escondido'], 'Dividir deixa os dois felizes!'],
+      ['⚽', 'Um colega quer jogar, mas o time está cheio. O que ajuda?', 'Chamar para entrar na próxima', ['Dizer: vá embora', 'Fingir que não viu'], 'Ninguém gosta de ficar de fora!'],
+      ['🖍️', 'Você quebrou sem querer o lápis da sua amiga. E agora?', 'Pedir desculpa e emprestar o meu', ['Esconder o lápis', 'Dizer que foi outra pessoa'], 'Pedir desculpa conserta a amizade!'],
+      ['😢', 'Sua irmã está chorando. O que você faz?', 'Perguntar o que aconteceu', ['Rir alto', 'Sair correndo'], 'Perguntar mostra que você se importa!'],
+      ['🎮', 'É a vez do seu amigo, mas você quer jogar mais. E agora?', 'Entregar o controle na vez dele', ['Jogar escondido', 'Desligar o jogo'], 'Esperar a vez é ser um bom amigo!'],
+      ['🗣️', 'Alguém fala o tempo todo e você quer falar. O que faz?', 'Esperar uma pausa e falar', ['Gritar por cima', 'Puxar a roupa'], 'Cada um tem a sua vez de falar!'],
+      ['👓', 'Um colega chegou de óculos novos e está com vergonha. O que dizer?', 'Ficaram bem em você!', ['Que óculos esquisitos!', 'Não dizer nada e rir'], 'Uma palavra gentil muda o dia!'],
+      ['🏆', 'Você ganhou o jogo e seu amigo ficou chateado. E agora?', 'Dizer que jogou muito bem', ['Zombar dele', 'Repetir que você ganhou'], 'Saber ganhar também é respeito!'],
+      ['🐶', 'Um cachorro de rua está com sede. O que fazer?', 'Pedir a um adulto para dar água', ['Jogar uma pedra', 'Assustar o cachorro'], 'Cuidar dos animais é respeito!'],
+      ['🚪', 'Você quer entrar no quarto do seu irmão. O que faz?', 'Bater na porta e esperar', ['Entrar sem avisar', 'Chutar a porta'], 'Pedir licença é respeitar o outro!']
+    ],
+    en: [
+      ['🥪', 'Your friend forgot their snack. What if it were you?', 'Share my snack', ['Laugh at them', 'Eat it hidden'], 'Sharing makes both of you happy!'],
+      ['⚽', 'A classmate wants to play, but the team is full. What helps?', 'Invite them for the next round', ['Say: go away', 'Pretend not to see'], 'Nobody likes being left out!'],
+      ['🖍️', "You broke your friend's pencil by accident. What now?", 'Say sorry and lend mine', ['Hide the pencil', 'Say someone else did it'], 'Saying sorry fixes friendships!'],
+      ['😢', 'Your sister is crying. What do you do?', 'Ask what happened', ['Laugh loudly', 'Run away'], 'Asking shows that you care!'],
+      ['🎮', "It's your friend's turn, but you want to keep playing. What now?", 'Hand over the controller', ['Play in secret', 'Turn the game off'], 'Waiting for your turn is being a good friend!'],
+      ['🗣️', 'Someone keeps talking and you want to speak. What do you do?', 'Wait for a pause and speak', ['Shout over them', 'Pull their clothes'], 'Everyone gets a turn to talk!'],
+      ['👓', 'A classmate has new glasses and feels shy. What do you say?', 'They look good on you!', ['What weird glasses!', 'Say nothing and laugh'], 'A kind word changes someone’s day!'],
+      ['🏆', 'You won the game and your friend is upset. What now?', 'Say they played really well', ['Make fun of them', 'Keep saying you won'], 'Winning kindly is respect too!'],
+      ['🐶', 'A stray dog is thirsty. What should you do?', 'Ask an adult to give water', ['Throw a stone', 'Scare the dog'], 'Caring for animals is respect!'],
+      ['🚪', "You want to go into your brother's room. What do you do?", 'Knock and wait', ['Walk in without asking', 'Kick the door'], 'Asking first is respecting others!']
+    ],
+    es: [
+      ['🥪', 'Tu amigo olvidó la merienda. ¿Y si fueras tú?', 'Compartir mi merienda', ['Reírme de él', 'Comer a escondidas'], '¡Compartir hace felices a los dos!'],
+      ['⚽', 'Un compañero quiere jugar, pero el equipo está lleno. ¿Qué ayuda?', 'Invitarlo a la próxima partida', ['Decirle: vete', 'Hacer como si no lo viera'], '¡A nadie le gusta quedarse fuera!'],
+      ['🖍️', 'Rompiste sin querer el lápiz de tu amiga. ¿Y ahora?', 'Pedir perdón y prestarle el mío', ['Esconder el lápiz', 'Decir que fue otra persona'], '¡Pedir perdón cuida la amistad!'],
+      ['😢', 'Tu hermana está llorando. ¿Qué haces?', 'Preguntar qué pasó', ['Reírme fuerte', 'Salir corriendo'], '¡Preguntar muestra que te importa!'],
+      ['🎮', 'Es el turno de tu amigo, pero quieres seguir jugando. ¿Y ahora?', 'Darle el control en su turno', ['Jugar a escondidas', 'Apagar el juego'], '¡Esperar el turno es ser buen amigo!'],
+      ['🗣️', 'Alguien habla todo el tiempo y quieres hablar. ¿Qué haces?', 'Esperar una pausa y hablar', ['Gritar encima', 'Jalarle la ropa'], '¡Cada uno tiene su turno para hablar!'],
+      ['👓', 'Un compañero llegó con lentes nuevos y le da vergüenza. ¿Qué dices?', '¡Te quedan bien!', ['¡Qué lentes raros!', 'No decir nada y reírme'], '¡Una palabra amable cambia el día!'],
+      ['🏆', 'Ganaste el juego y tu amigo se molestó. ¿Y ahora?', 'Decirle que jugó muy bien', ['Burlarme de él', 'Repetir que gané'], '¡Saber ganar también es respeto!'],
+      ['🐶', 'Un perro de la calle tiene sed. ¿Qué hacer?', 'Pedir a un adulto que le dé agua', ['Tirarle una piedra', 'Asustarlo'], '¡Cuidar a los animales es respeto!'],
+      ['🚪', 'Quieres entrar al cuarto de tu hermano. ¿Qué haces?', 'Tocar la puerta y esperar', ['Entrar sin avisar', 'Patear la puerta'], '¡Pedir permiso es respetar al otro!']
+    ]
+  };
+  const DILEMAS = {
+    pt: [
+      ['👫', 'Um colega novo está sozinho no recreio. O que você faria?', 'Chamar para brincar junto', ['Esperar ele vir sozinho', 'Comentar com os outros sobre ele'], 'Um convite faz diferença para quem chegou agora.'],
+      ['📱', 'Um grupo está zombando de alguém em uma conversa. O que você faria?', 'Não participar e avisar um adulto', ['Mandar uma figurinha rindo', 'Encaminhar para mais gente'], 'Quem avisa protege a pessoa. Isso é coragem.'],
+      ['📝', 'Um amigo pede para copiar sua prova. O que você faria?', 'Oferecer estudar juntos depois', ['Deixar copiar escondido', 'Contar rindo para a turma'], 'Ajudar a aprender é mais amizade do que deixar copiar.'],
+      ['😠', 'Você está com muita raiva do seu irmão. O que ajuda primeiro?', 'Respirar fundo e sair um pouco', ['Empurrar', 'Gritar até ele chorar'], 'Primeiro se acalmar, depois conversar.'],
+      ['💸', 'Você achou dinheiro no chão da escola. O que faria?', 'Entregar para um adulto', ['Guardar e não contar', 'Gastar na hora'], 'Alguém deve estar procurando esse dinheiro.'],
+      ['🎤', 'Um colega errou na apresentação e a turma riu. O que faria?', 'Dizer depois que ele foi corajoso', ['Rir junto', 'Imitar o erro'], 'Apoiar quem errou faz todo mundo se sentir seguro.'],
+      ['🤫', 'Uma amiga conta um segredo que coloca ela em perigo. O que faria?', 'Contar para um adulto de confiança', ['Guardar para sempre', 'Espalhar na turma'], 'Segredo que machuca não se guarda: um adulto pode ajudar.'],
+      ['🏃', 'Você prometeu ajudar, mas apareceu um passeio. O que faria?', 'Avisar e combinar outro horário', ['Sumir sem avisar', 'Inventar uma desculpa'], 'Cumprir o combinado, ou avisar, gera confiança.'],
+      ['🧠', 'Você não entendeu a aula. O que faria?', 'Perguntar ao professor', ['Fingir que entendeu', 'Desistir da matéria'], 'Perguntar é como o cérebro aprende.'],
+      ['🤝', 'Alguém quer que você faça algo errado para entrar no grupo. O que faria?', 'Dizer não e procurar outros amigos', ['Fazer para ser aceito', 'Obrigar outro a fazer'], 'Amigo de verdade não exige coisa errada.']
+    ],
+    en: [
+      ['👫', 'A new classmate is alone at recess. What would you do?', 'Invite them to play', ['Wait for them to come', 'Talk about them with others'], 'An invitation matters to someone new.'],
+      ['📱', 'A group chat is making fun of someone. What would you do?', 'Stay out and tell an adult', ['Send a laughing sticker', 'Forward it to more people'], 'Speaking up protects the person. That takes courage.'],
+      ['📝', 'A friend asks to copy your test. What would you do?', 'Offer to study together later', ['Let them copy secretly', 'Tell the class and laugh'], 'Helping them learn is better friendship than copying.'],
+      ['😠', 'You are very angry with your brother. What helps first?', 'Breathe deeply and step away', ['Push him', 'Shout until he cries'], 'Calm down first, then talk.'],
+      ['💸', 'You found money on the school floor. What would you do?', 'Give it to an adult', ['Keep it quietly', 'Spend it right away'], 'Someone is probably looking for it.'],
+      ['🎤', 'A classmate made a mistake presenting and people laughed. What would you do?', 'Tell them later they were brave', ['Laugh too', 'Copy the mistake'], 'Supporting each other makes everyone feel safe.'],
+      ['🤫', 'A friend tells you a secret that puts them in danger. What would you do?', 'Tell a trusted adult', ['Keep it forever', 'Spread it in class'], 'A harmful secret is not kept: an adult can help.'],
+      ['🏃', 'You promised to help, but a trip came up. What would you do?', 'Say so and set another time', ['Disappear', 'Make up an excuse'], 'Keeping your word, or warning, builds trust.'],
+      ['🧠', 'You did not understand the lesson. What would you do?', 'Ask the teacher', ['Pretend you understood', 'Give up on the subject'], 'Asking is how the brain learns.'],
+      ['🤝', 'Someone wants you to do something wrong to join the group. What would you do?', 'Say no and find other friends', ['Do it to fit in', 'Make someone else do it'], 'A real friend never asks for something wrong.']
+    ],
+    es: [
+      ['👫', 'Un compañero nuevo está solo en el recreo. ¿Qué harías?', 'Invitarlo a jugar', ['Esperar que venga solo', 'Hablar de él con otros'], 'Una invitación importa mucho a quien llega.'],
+      ['📱', 'En un chat se burlan de alguien. ¿Qué harías?', 'No participar y avisar a un adulto', ['Mandar un sticker riéndome', 'Reenviarlo a más gente'], 'Avisar protege a la persona. Eso es valentía.'],
+      ['📝', 'Un amigo pide copiar tu examen. ¿Qué harías?', 'Ofrecer estudiar juntos después', ['Dejarlo copiar a escondidas', 'Contarlo riéndome'], 'Ayudar a aprender es más amistad que copiar.'],
+      ['😠', 'Estás muy enojado con tu hermano. ¿Qué ayuda primero?', 'Respirar hondo y alejarme un poco', ['Empujarlo', 'Gritar hasta que llore'], 'Primero calmarse, después conversar.'],
+      ['💸', 'Encontraste dinero en la escuela. ¿Qué harías?', 'Entregarlo a un adulto', ['Guardarlo sin decir nada', 'Gastarlo enseguida'], 'Seguramente alguien lo está buscando.'],
+      ['🎤', 'Un compañero se equivocó al exponer y se rieron. ¿Qué harías?', 'Decirle después que fue valiente', ['Reírme también', 'Imitar el error'], 'Apoyar a quien se equivoca hace que todos se sientan seguros.'],
+      ['🤫', 'Una amiga cuenta un secreto que la pone en peligro. ¿Qué harías?', 'Contarlo a un adulto de confianza', ['Guardarlo para siempre', 'Contarlo en la clase'], 'Un secreto que lastima no se guarda: un adulto puede ayudar.'],
+      ['🏃', 'Prometiste ayudar, pero salió un paseo. ¿Qué harías?', 'Avisar y acordar otro horario', ['Desaparecer', 'Inventar una excusa'], 'Cumplir, o avisar, genera confianza.'],
+      ['🧠', 'No entendiste la clase. ¿Qué harías?', 'Preguntar al profesor', ['Fingir que entendí', 'Dejar la materia'], 'Preguntar es como aprende el cerebro.'],
+      ['🤝', 'Alguien quiere que hagas algo malo para entrar al grupo. ¿Qué harías?', 'Decir que no y buscar otros amigos', ['Hacerlo para encajar', 'Obligar a otro a hacerlo'], 'Un amigo de verdad no pide cosas malas.']
+    ]
+  };
+  const quizEscolha = ([cena, pergunta, boa, ruins, elogio]) => ({
+    jaTraduzido: true, fala: pergunta, elogio,
+    prompt: `<div class="kj-escolha"><span class="kg-big-emoji">${cena}</span><p class="kj-pergunta">${pergunta}</p></div>`,
+    certa: boa, cols: 1,
+    opcoes: embaralhar([boa, ...ruins]).map(t => Id.opTexto(t, t))
+  });
+  K.registrar('emocoes', () => {
+    const faixa = Id.faixa();
+    if (faixa === '3-5') {
+      quizBanco({ titulo: '😊 Emoções', nomeJogo: 'Emoções', fases: 2, banco: n => (n ? CENAS_MAIS : CENAS),
+                  montar: (q, i, nivel) => quizRosto(q, nivel ? Object.keys(ROSTOS) : ['feliz', 'triste', 'bravo', 'medo']) });
+      return;
+    }
+    const banco = Id.noIdioma(faixa === '6-8' ? EMPATIA : DILEMAS);
+    quizBanco({ titulo: faixa === '6-8' ? '😊 E se fosse você?' : '😊 O que você faria?', nomeJogo: 'Emoções',
+                banco, montar: quizEscolha, lista: true });
+  });
 
-  // 🚦 Esperar: só toca quando a luz ficar verde
+  // 🚦 Esperar: só toca quando a luz ficar verde. Fase 2: no meio do jogo a regra muda (agora é no roxo)
   K.registrar('esperar', () => abrirTela('🚦 Esperar', (root, ctx) => {
-    const TOTAL = 5;
-    let acertos = 0, verde = false, timer = null;
-    const instr = 'Espere a luz ficar verde. Quando ficar verde, toque!';
+    const TOTAL = 6;
+    let nivel = Math.max(0, Math.min(1, M.faseDe('Esperar', Id.faixa() === '3-5' ? 0 : 1)));
+    let acertos = 0, pode = false, timer = null, regra = 'green';
+    const INSTR = { green: 'Espere a luz ficar verde. Quando ficar verde, toque!',
+                    purple: 'Agora mudou! Só toque quando a luz ficar roxa. No verde, espere!' };
     ctx.aoFechar(() => clearTimeout(timer));
     function iniciar() {
       clearTimeout(timer);
-      acertos = 0; verde = false;
+      acertos = 0; pode = false; regra = 'green';
+      const total = nivel ? TOTAL : 5;
       root.className = 'kg-root';
       root.innerHTML = `
         <div class="kg-top">
-          <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(TOTAL)}</div>
+          ${nivel ? '<div class="kg-fase" aria-label="Fase 2"><span>🏅</span><b>2</b></div>' : ''}
+          <div class="kg-stars">${'<span class="kg-star">★</span>'.repeat(total)}</div>
           <button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button>
         </div>
         <div class="kg-light-wrap"><button type="button" class="kg-light red" aria-label="Luz"></button></div>`;
       const luz = root.querySelector('.kg-light');
-      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(instr); });
+      root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); falar(INSTR[regra]); });
       function vermelho() {
-        verde = false; luz.className = 'kg-light red';
+        pode = false; luz.className = 'kg-light red';
         clearTimeout(timer);
-        timer = ctx.depois(1800 + Math.random() * 2200, () => { verde = true; luz.className = 'kg-light green'; tom(880, 120); });
+        timer = ctx.depois(1800 + Math.random() * 2200, () => {
+          // com a regra mudada, às vezes vem o verde só para enganar
+          if (regra === 'purple' && Math.random() < 0.45) {
+            luz.className = 'kg-light green';
+            timer = ctx.depois(2000, vermelho);
+            return;
+          }
+          pode = true; luz.className = 'kg-light ' + regra; tom(880, 120);
+        });
       }
       luz.addEventListener('click', () => {
-        if (verde) {
-          acertos++; verde = false; luz.className = 'kg-light ok';
+        if (pode) {
+          acertos++; pode = false; luz.className = 'kg-light ok';
           root.querySelectorAll('.kg-star').forEach((s, i) => s.classList.toggle('on', i < acertos));
           tom(523, 90); ctx.depois(100, () => tom(784, 140)); confete();
-          falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
-          ctx.depois(1500, () => (acertos >= TOTAL ? ctx.fim(root, { nomeJogo: 'Esperar', deNovo: iniciar }) : vermelho()));
-        } else if (luz.classList.contains('red')) {
+          const mudou = nivel && acertos === 3;
+          if (mudou) { regra = 'purple'; falar(INSTR.purple); } else falar(escolher(['Isso! Você esperou!', 'Muito bem!', 'Boa espera!']));
+          ctx.depois(mudou ? 3500 : 1500, () => {
+            if (acertos < total) { vermelho(); return; }
+            if (!nivel) { nivel = 1; M.salvarFase('Esperar', 1); }
+            ctx.fim(root, { nomeJogo: 'Esperar', estrelas: total, deNovo: iniciar });
+          });
+        } else if (!luz.classList.contains('ok')) {
           tom(220, 140); luz.classList.add('kg-shake');
           ctx.depois(450, () => luz.classList.remove('kg-shake'));
-          falar('Ainda não! Espere o verde.');
+          falar(regra === 'purple' ? 'Ainda não! Agora é só no roxo.' : 'Ainda não! Espere o verde.');
           vermelho();
         }
       });
-      falar(instr);
+      falar(INSTR.green);
       timer = ctx.depois(1500, vermelho);
     }
     iniciar();
@@ -516,7 +683,8 @@
 
   K.registrar('musica', () => abrirTela('🎹 Música', (root, ctx) => {
     root.classList.add('kg-musica');
-    let musica = null, notas = [], passo = 0, modo = 'livre', sessao = 0;
+    let musica = null, notas = [], passo = 0, modo = 'livre', sessao = 0, ate = 0;
+    const deMemoria = Id && Id.faixa() !== '3-5'; // 6 anos em diante: tocar "de cabeça"
 
     function telaLista() {
       sessao++; modo = 'livre'; musica = null;
@@ -536,7 +704,7 @@
           <button type="button" class="kg-mus-btn kg-mus-voltar" aria-label="Músicas">⬅ 🎵</button>
           ${m ? `<div class="kg-mus-nome"><span>${m.e}</span> ${m.n}</div>
           <button type="button" class="kg-mus-btn kg-mus-ouvir">👂 Ouvir</button>
-          <button type="button" class="kg-mus-btn kg-mus-aprender">🎯 Aprender</button>` : '<div class="kg-mus-nome">🎹 Tocar livre</div>'}
+          <button type="button" class="kg-mus-btn kg-mus-aprender">🎯 Aprender</button>${deMemoria ? '<button type="button" class="kg-mus-btn kg-mus-decor">🧠 De cabeça</button>' : ''}` : '<div class="kg-mus-nome">🎹 Tocar livre</div>'}
         </div>
         ${m ? '<div class="kg-mus-barra"><i></i></div>' : ''}
         <div class="kg-piano">${NOTAS.map((x, k) => `<button type="button" class="kg-key" data-k="${k}" style="--c:${x.c}" aria-label="${x.n}"><b class="kg-dedo">👆</b><span>${x.n}</span></button>`).join('')}</div>`;
@@ -581,11 +749,45 @@
         sessao++; passo = 0; modo = 'aprender'; guia();
         falar('Toque na tecla que está brilhando!');
       }
+      // Nobi toca um pedaço e a criança repete sem a luz; acertou, o pedaço cresce
+      function deCabeca(fala) {
+        const s = ++sessao;
+        passo = 0; modo = 'ouvindo'; guia();
+        if (barra) barra.style.width = '0%';
+        falar(fala);
+        let t = 1300;
+        notas.slice(0, ate).forEach(nt => {
+          const ini = t;
+          ctx.depois(ini, () => { if (s === sessao) tocarTecla(nt.k, nt.tempos * TEMPO_MS - 60); });
+          t += nt.tempos * TEMPO_MS;
+        });
+        ctx.depois(t + 200, () => { if (s === sessao) modo = 'decor'; });
+      }
+      function tocarDeCabeca(k) {
+        if (k !== notas[passo].k) {
+          tom(NOTAS[k].f, 120);
+          teclas[k].classList.remove('erro'); void teclas[k].offsetWidth; teclas[k].classList.add('erro');
+          modo = 'ouvindo';
+          const s = sessao;
+          ctx.depois(700, () => { if (s === sessao) deCabeca('Quase! Escute de novo.'); });
+          return;
+        }
+        tocarTecla(k, Math.min(600, notas[passo].tempos * TEMPO_MS));
+        passo++;
+        if (barra) barra.style.width = Math.round((passo / notas.length) * 100) + '%';
+        if (passo < ate) return;
+        if (ate >= notas.length) { terminou(); return; }
+        ate = Math.min(notas.length, ate + 4);
+        modo = 'ouvindo';
+        const s = sessao;
+        ctx.depois(900, () => { if (s === sessao) deCabeca('Muito bem! Agora um pedaço maior.'); });
+      }
 
       teclas.forEach(b => b.addEventListener('pointerdown', e => {
         e.preventDefault();
         const k = +b.dataset.k;
         if (modo === 'ouvindo') return;
+        if (modo === 'decor') { tocarDeCabeca(k); return; }
         if (modo !== 'aprender') { tocarTecla(k); return; }
         const certa = notas[passo].k;
         if (k === certa) {
@@ -601,6 +803,8 @@
       if (m) {
         root.querySelector('.kg-mus-ouvir').addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ouvir(aprender); });
         root.querySelector('.kg-mus-aprender').addEventListener('click', aprender);
+        const decor = root.querySelector('.kg-mus-decor');
+        if (decor) decor.addEventListener('click', () => { chamar('pararTodosAudiosESpeech'); ate = Math.min(4, notas.length); deCabeca('Escute e repita de cabeça!'); });
         // Primeiro Nobi toca a música inteira (as teclas acendem), depois a criança toca seguindo o brilho
         falar(`${m.n}! Escute primeiro.`);
         const s0 = sessao; // se a criança já tocou em Aprender/Ouvir, não começa de novo
@@ -613,7 +817,7 @@
     telaLista();
   }));
 
-  // 🤖 Robô: escolha 3 comandos e aperte o play para o robô fazer
+  // 🤖 Robô: até 5 anos, escolha 3 comandos e aperte o play; 6 a 12, cumpra a missão (com repetição)
   const COMANDOS = [
     { id: 'danca', e: '💃', n: 'Dançar', anim: 'kg-r-danca', som: [523, 659, 784] },
     { id: 'pula', e: '⬆️', n: 'Pular', anim: 'kg-r-pula', som: [440, 880] },
@@ -622,7 +826,71 @@
     { id: 'fala', e: '👋', n: 'Dar oi', anim: 'kg-r-oi', fala: 'Oi! Bip bip!' },
     { id: 'ruge', e: '🦖', n: 'Rugir', anim: 'kg-r-pula', rugido: true }
   ];
-  K.registrar('robo', () => abrirTela('🤖 Robô', (root, ctx) => {
+  // A missão mostra o que o robô tem que fazer; da 2ª fase em diante ela se repete, e só cabe usando o 🔁
+  const roboMissao = Id && Id.rodadas({
+    titulo: '🤖 Robô',
+    nomeJogo: 'Robô',
+    idFase: 'RobôMissão',
+    rodadas: 4,
+    fases: 3,
+    faseInicial: () => (Id.faixa() === '9-12' ? 1 : 0),
+    montar(j) {
+      const { palco, ctx, nivel } = j;
+      const vezes = nivel === 0 ? 1 : escolher([2, 3]);
+      const padrao = nivel === 0 ? Array.from({ length: 4 }, () => escolher(COMANDOS)) : sortear(COMANDOS, nivel + 1);
+      let missao = [];
+      for (let i = 0; i < vezes; i++) missao = missao.concat(padrao);
+      const casas = nivel === 1 ? 3 : 4;
+      let fila = [], repete = 1, rodando = false;
+      palco.classList.add('kj-robo');
+      palco.innerHTML = `
+        <div class="kj-missao" data-alvo="${missao.map(c => c.id).join(',')}" aria-label="Missão"><span>🎯</span>${missao.map(c => `<b>${c.e}</b>`).join('')}</div>
+        <div class="kg-robot-stage"><span class="kg-robot">🤖</span></div>
+        <div class="kg-slots${casas === 4 ? ' kj-slots4' : ''}">${Array.from({ length: casas }, (_, i) => `<span class="kg-slot" data-i="${i}"></span>`).join('')}
+          <button type="button" class="kg-play" aria-label="Fazer" disabled>▶️</button></div>
+        ${nivel ? '<button type="button" class="kj-btn kj-vezes" aria-label="Repetir">🔁 <b>1×</b></button>' : ''}
+        <div class="kg-cmds">${COMANDOS.map(c => `<button type="button" class="kg-cmd" data-id="${c.id}" aria-label="${c.n}"><span class="kg-emoji">${c.e}</span></button>`).join('')}</div>`;
+      const robo = palco.querySelector('.kg-robot'), play = palco.querySelector('.kg-play'), botaoVezes = palco.querySelector('.kj-vezes');
+      const desenhar = () => {
+        palco.querySelectorAll('.kg-slot').forEach((s, i) => { s.textContent = fila[i] ? fila[i].e : ''; s.classList.toggle('cheio', !!fila[i]); });
+        play.disabled = !fila.length || rodando;
+        play.classList.toggle('pronto', !!fila.length && !rodando);
+      };
+      palco.querySelectorAll('.kg-cmd').forEach(b => b.addEventListener('click', () => {
+        if (rodando || fila.length >= casas) return;
+        fila.push(COMANDOS.find(x => x.id === b.dataset.id)); tom(600 + fila.length * 100, 70); desenhar();
+      }));
+      palco.querySelectorAll('.kg-slot').forEach(s => s.addEventListener('click', () => { if (rodando) return; fila.splice(+s.dataset.i, 1); tom(330, 60); desenhar(); }));
+      if (botaoVezes) botaoVezes.addEventListener('click', () => {
+        if (rodando) return;
+        repete = repete % 3 + 1;
+        botaoVezes.querySelector('b').textContent = repete + '×';
+        falar(['Uma vez', 'Duas vezes', 'Três vezes'][repete - 1]);
+      });
+      play.addEventListener('click', () => {
+        if (rodando || !fila.length) return;
+        rodando = true; desenhar();
+        let programa = [];
+        for (let i = 0; i < repete; i++) programa = programa.concat(fila);
+        programa.forEach((c, i) => ctx.depois(i * 900, () => {
+          palco.querySelectorAll('.kg-slot').forEach((s, k) => s.classList.toggle('agora', k === i % fila.length));
+          robo.className = 'kg-robot'; void robo.offsetWidth; robo.className = 'kg-robot ' + c.anim;
+          if (c.som) c.som.forEach((f, k) => ctx.depois(k * 110, () => tom(f, 100)));
+          if (c.rugido) chamar('tocarRugidoDinoStark', 'trex');
+        }));
+        ctx.depois(programa.length * 900 + 300, () => {
+          robo.className = 'kg-robot';
+          palco.querySelectorAll('.kg-slot').forEach(s => s.classList.remove('agora'));
+          if (programa.map(c => c.id).join() === missao.map(c => c.id).join()) return j.acertou('O robô cumpriu a missão!');
+          rodando = false; desenhar();
+          j.errou(null, 'Quase! Olhe de novo a missão.');
+        });
+      });
+      j.dizer(nivel ? 'A missão se repete! Monte um pedaço e use o botão de repetir.' : 'Monte o programa igual à missão e aperte o play!');
+    }
+  });
+
+  const roboLivre = () => abrirTela('🤖 Robô', (root, ctx) => {
     root.classList.add('kg-robo');
     let fila = [], rodando = false;
     root.innerHTML = `
@@ -663,7 +931,8 @@
     });
     falar('Escolha três coisas para o robô fazer e aperte o play!');
     desenharFila();
-  }));
+  });
+  K.registrar('robo', () => (roboMissao && Id.faixa() !== '3-5' ? roboMissao() : roboLivre()));
 
   // ======================================================================
   // 🎮 BRINCAR
@@ -963,7 +1232,7 @@
     }
   }));
 
-  // ⛅ Clima: o que usar em cada tempo
+  // ⛅ Clima: até 5 anos, o que usar em cada tempo; 6 em diante, as estações e a natureza
   const TEMPOS = [
     { cena: '🌧️', fala: 'Está chovendo! O que a gente leva?', c: opt('guarda', 'Guarda-chuva', '☂️'), e: [opt('oculos', 'Óculos', '🕶️'), opt('bola', 'Bola', '⚽')], elogio: 'Isso! Guarda-chuva para não molhar!' },
     { cena: '🥶', fala: 'Está muito frio! O que a gente veste?', c: opt('casaco', 'Casaco', '🧥'), e: [opt('bermuda', 'Bermuda', '🩳'), opt('sandalia', 'Sandália', '👡')], elogio: 'Isso! Casaco bem quentinho!' },
@@ -972,10 +1241,42 @@
     { cena: '🌦️', fala: 'Choveu e o sol apareceu. O que surge no céu?', c: opt('arco', 'Arco-íris', '🌈'), e: [opt('lua', 'Lua', '🌙'), opt('foguete', 'Foguete', '🚀')], elogio: 'Isso! Um arco-íris colorido!' },
     { cena: '❄️', fala: 'Caiu neve! O que a gente pode fazer?', c: opt('boneco', 'Boneco de neve', '⛄'), e: [opt('sorvete', 'Praia', '🏖️'), opt('piscina', 'Piscina', '🏊')], elogio: 'Isso! Um boneco de neve!' }
   ];
-  K.registrar('tempo', () => quizBanco({
+  const ESTACOES = [opt('verao', 'Verão', '🏖️'), opt('outono', 'Outono', '🍂'), opt('inverno', 'Inverno', '⛄'), opt('primavera', 'Primavera', '🌷')];
+  const estacao = (cena, fala, id, elogio) => ({ cena, fala, c: ESTACOES.find(x => x.id === id), e: ESTACOES.filter(x => x.id !== id), elogio });
+  const NATUREZA = [
+    [estacao('🍁', 'As folhas ficam amarelas e caem. Que estação é essa?', 'outono', 'Isso! No outono as folhas caem!'),
+     estacao('🌸', 'As flores aparecem e o jardim fica colorido. Que estação é essa?', 'primavera', 'Isso! A primavera é a estação das flores!'),
+     estacao('🏄', 'Faz muito calor e é bom ir à praia. Que estação é essa?', 'verao', 'Isso! No verão faz muito calor!'),
+     estacao('🧣', 'Faz frio e a gente usa casaco e cachecol. Que estação é essa?', 'inverno', 'Isso! No inverno faz frio!'),
+     estacao('☀️', 'Depois do verão, qual estação vem?', 'outono', 'Isso! Depois do verão vem o outono!'),
+     estacao('🐣', 'Depois do inverno, qual estação vem?', 'primavera', 'Isso! Depois do inverno vem a primavera!'),
+     estacao('🌞', 'Em qual estação o dia é mais comprido?', 'verao', 'Isso! No verão o dia é mais comprido!')],
+    [{ cena: '🌧️', fala: 'De onde vem a chuva?', c: opt('nuvem', 'Das nuvens', '☁️'), e: [opt('arvore', 'Das árvores', '🌳'), opt('pedra', 'Das pedras', '⛰️')], elogio: 'Isso! A chuva cai das nuvens!' },
+     { cena: '🥵', fala: 'O que mede a temperatura?', c: opt('termo', 'Termômetro', '🌡️'), e: [opt('relogio', 'Relógio', '⏰'), opt('regua', 'Régua', '📏')], elogio: 'Isso! O termômetro mede a temperatura!' },
+     { cena: '🌈', fala: 'O que precisa para aparecer um arco-íris?', c: opt('solchuva', 'Sol e chuva', '🌦️'), e: [opt('noite', 'Só a noite', '🌙'), opt('vento', 'Só o vento', '🌬️')], elogio: 'Isso! Sol e chuva juntos fazem o arco-íris!' },
+     { cena: '💧', fala: 'Quando a água fica muito gelada, ela vira o quê?', c: opt('gelo', 'Gelo', '❄️'), e: [opt('fumaca', 'Fumaça', '💨'), opt('areia', 'Areia', '🏜️')], elogio: 'Isso! A água muito fria vira gelo!' },
+     { cena: '🍃', fala: 'O que é o vento?', c: opt('ar', 'Ar se mexendo', '💨'), e: [opt('agua', 'Água caindo', '💦'), opt('luz', 'Luz do sol', '🔆')], elogio: 'Isso! O vento é o ar se mexendo!' },
+     { cena: '⛈️', fala: 'Na tempestade, o que brilha no céu antes do trovão?', c: opt('raio', 'O raio', '⚡'), e: [opt('arco', 'O arco-íris', '🌈'), opt('estrela', 'A estrela', '⭐')], elogio: 'Isso! Primeiro o raio, depois o trovão!' },
+     { cena: '🌡️', fala: 'Num dia muito quente, o que é bom fazer?', c: opt('beber', 'Beber água', '🚰'), e: [opt('casaco', 'Vestir casaco', '🧥'), opt('correr', 'Correr no sol', '🏃')], elogio: 'Isso! Beber bastante água!' }]
+  ];
+  const climaPequenos = () => quizBanco({
     titulo: '⛅ Clima', nomeJogo: 'Clima', banco: TEMPOS,
     montar: (q) => ({ fala: q.fala, elogio: q.elogio, prompt: `<div class="kg-big-emoji">${q.cena}</div>`, certa: q.c.id, cols: 3, opcoes: embaralhar([q.c, ...q.e]) })
-  }));
+  });
+  K.registrar('tempo', () => {
+    if (!Id || Id.faixa() === '3-5') return climaPequenos();
+    let usadas = [];
+    abrirQuiz({
+      titulo: '⛅ Clima e Estações', nomeJogo: 'Clima', idFase: 'Clima6', fases: NATUREZA.length,
+      rodada: (i, nivel) => {
+        if (i === 0) usadas = [];
+        const q = sortear(NATUREZA[nivel], 1, usadas)[0] || escolher(NATUREZA[nivel]);
+        usadas.push(q);
+        return { fala: q.fala, elogio: q.elogio, prompt: `<div class="kg-big-emoji">${q.cena}</div>`, certa: q.c.id,
+          cols: q.e.length === 3 ? 2 : 3, opcoes: embaralhar([q.c, ...q.e]) };
+      }
+    });
+  });
 
   // 👤 Sombras: de quem é essa sombra?
   const SOMBRAS = ['🐘', '🦒', '🐢', '🐇', '🦀', '🐙', '🦋', '🐌', '🚲', '✈️', '🎸', '⚓', '🦕', '🐓'];
@@ -1080,7 +1381,9 @@
   // ======================================================================
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fotoSegura = u => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(u || '')) ? u : '');
-  const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ');
+  // Três palavras, sem parar no meio: "Quarto Castelo dos Cavaleiros" vira "Quarto Castelo", e não "Quarto Castelo dos"
+  const nomeCurto = n => String(n || '').replace(/^[^\p{L}]+/u, '').split(/\s+/).slice(0, 3).join(' ')
+    .replace(/(\s+(de|do|da|dos|das|e|com|para|em|no|na|a|o|&))+$/i, '');
   // 🪙 não existe nos Android antigos (aparece um quadradinho com x): usa a moeda desenhada do topo
   const MOEDA = '<img class="kg-coin" src="/static/ui/star_coin.svg" alt="moedas" draggable="false" />';
   const getJson = url => fetch(url, { cache: 'no-store' }).then(r => {
@@ -1100,7 +1403,6 @@
     let aba = 'premios', pagina = 0, saldo = Number.isFinite(noTopo) ? noTopo : (_lojaSaldoUltimo || 0);
     let premios = _lojaPremiosUltimos.slice(), jarvis = _lojaJarvisUltimos.slice(), pedidos = _lojaPedidosUltimos.slice();
     let paginas = 1, saldoVisto = _lojaSaldoUltimo, erroRede = false;
-    const POR_PAGINA = 6;
     const FX = window.NobiEfeitos || null;
     const temPagina = lado => pagina + lado >= 0 && pagina + lado < paginas;
     function virar(lado) {
@@ -1112,12 +1414,18 @@
     if (FX) FX.virarComDedo(root, { alvo: () => root.querySelector('.kg-vitrine'), tem: temPagina, ir: virar });
     const quantoFalta = n => (n === 1 ? 'Falta só uma moeda!' : `Faltam ${n}!`);
 
+    // Três abas: prêmios dos pais, coisas de vestir (e lanches) e os quartos, que aparecem com a foto de verdade
+    const ehQuarto = it => it.categoria === 'tema';
+    const caraDeNobi = () => ({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖';
+    const porPagina = () => (aba === 'quartos' ? 4 : 6); // o quarto é uma foto grande
+    const itensDaAba = () => (aba === 'premios' ? premios : jarvis.filter(x => ehQuarto(x) === (aba === 'quartos')));
     function figura(item, classe) {
+      if (ehQuarto(item)) return `<img class="${classe} kg-foto kg-quarto" src="/static/mobile/quartos/${encodeURIComponent(item.id)}.svg" alt="" draggable="false" />`;
       if (item.surpresa && !item.revelado) return `<span class="${classe} kg-surpresa">🎁</span>`;
       const foto = fotoSegura(item.imagem);
       return foto ? `<img class="${classe} kg-foto" src="${foto}" alt="" draggable="false" />` : `<span class="${classe}">${escHtml(item.icone || '🎁')}</span>`;
     }
-    const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : (aba === 'jarvis' ? nomeCurto(it.nome) : nomeCurto(it.titulo));
+    const nomeFalado = it => (it.surpresa && !it.revelado) ? 'uma surpresa' : nomeCurto(aba === 'premios' ? it.titulo : it.nome);
 
     async function carregar() {
       const [st, p, j, r] = await Promise.allSettled([
@@ -1156,14 +1464,15 @@
         </div>
         <div class="kg-abas">
           <button type="button" class="kg-aba${aba === 'premios' ? ' on' : ''}" data-aba="premios">🎁 <span>Prêmios</span></button>
-          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${({ gato: '🐱', dino: '🦖', unicornio: '🦄' })[document.documentElement.getAttribute('data-mascote')] || '🤖'} <span>Nobi</span></button>
+          <button type="button" class="kg-aba${aba === 'jarvis' ? ' on' : ''}" data-aba="jarvis">${caraDeNobi()} <span>Nobi</span></button>
+          <button type="button" class="kg-aba${aba === 'quartos' ? ' on' : ''}" data-aba="quartos">🏠 <span>Quartos</span></button>
         </div>`;
     }
     function ligarTopo() {
       root.querySelectorAll('.kg-aba').forEach(b => b.addEventListener('click', () => {
         if (aba === b.dataset.aba) return;
         aba = b.dataset.aba; pagina = 0; tom(700, 60);
-        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : 'Coisas para Nobi!');
+        falar(aba === 'premios' ? 'Prêmios! Coisas de verdade para você!' : aba === 'quartos' ? 'Quartos novos para Nobi!' : 'Coisas para Nobi!');
         lista();
         carregar().then(() => { if (ctx.vivo()) lista(); }); // dados frescos (roupa vestida, saldo)
       }));
@@ -1173,24 +1482,26 @@
     }
 
     function lista() {
-      const itens = aba === 'premios' ? premios : jarvis;
-      const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+      const itens = itensDaAba();
+      const cabem = porPagina();
+      const total = Math.max(1, Math.ceil(itens.length / cabem));
       paginas = total;
       pagina = Math.max(0, Math.min(total - 1, pagina));
-      const pag = itens.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
-      const vestidos = aba === 'jarvis' ? jarvis.filter(x => x.equipado).length : 0;
+      const pag = itens.slice(pagina * cabem, (pagina + 1) * cabem);
+      const usando = aba === 'premios' ? [] : itens.filter(x => x.equipado);
+      const rotuloTirar = aba === 'quartos' ? 'Tirar o quarto de Nobi' : (usando.length > 1 ? 'Tirar tudo de Nobi' : 'Tirar a roupa de Nobi');
       const avisoAcordando = erroRede ? `
         <div class="kg-vazio kg-acordando">
           <span>⏳</span>
           <b>Espera um pouquinho, estou acordando!</b>
           <button type="button" class="kg-big kg-tentar-novo"><span>🔄</span><span>Tentar de novo</span></button>
         </div>` : '';
-      root.innerHTML = topo() + avisoAcordando + (vestidos ? `
-        <button type="button" class="kg-tirar-tudo"><span>👕</span><span>Tirar ${vestidos > 1 ? 'tudo' : 'a roupa'} de Nobi</span></button>` : '') + (itens.length ? `
-        <div class="kg-vitrine">
+      root.innerHTML = topo() + avisoAcordando + (usando.length ? `
+        <button type="button" class="kg-tirar-tudo"><span>${aba === 'quartos' ? '🏠' : '👕'}</span><span>${rotuloTirar}</span></button>` : '') + (itens.length ? `
+        <div class="kg-vitrine${aba === 'quartos' ? ' kg-so-quartos' : ''}">
           ${pag.map((it, k) => {
             const pode = saldo >= it.custo_fichas;
-            const vestido = aba === 'jarvis' && it.equipado;
+            const vestido = aba !== 'premios' && it.equipado;
             const quase = !pode && saldo >= it.custo_fichas * 0.75; // falta pouco: a barra chama para juntar o resto
             return `<button type="button" class="kg-produto${pode ? ' pode' : ''}${quase ? ' quase' : ''}${vestido ? ' vestido' : ''}" data-k="${k}" aria-label="${escHtml(it.titulo || it.nome)}">
               ${figura(it, 'kg-produto-fig')}
@@ -1200,7 +1511,7 @@
               <span class="kg-barra"><span style="width:${Math.min(100, Math.round(saldo / it.custo_fichas * 100))}%"></span></span>
             </button>`;
           }).join('')}
-          ${'<span class="kg-produto-vazio"></span>'.repeat(POR_PAGINA - pag.length)}
+          ${'<span class="kg-produto-vazio"></span>'.repeat(cabem - pag.length)}
         </div>
         ${total > 1 ? `<div class="kg-pager">
           <button type="button" class="kg-pager-btn" data-d="-1" aria-label="Voltar" ${pagina === 0 ? 'disabled' : ''}>⬅️</button>
@@ -1228,26 +1539,26 @@
       }));
       root.querySelectorAll('.kg-pager-btn').forEach(b => b.addEventListener('click', () => virar(+b.dataset.d)));
       const tt = root.querySelector('.kg-tirar-tudo');
-      if (tt) tt.addEventListener('click', () => tirarRoupa(null, tt));
+      if (tt) tt.addEventListener('click', () => tirarRoupa(aba === 'quartos' ? usando[0] : null, tt));
     }
 
-    // 👕 Tirar a roupa de Nobi (uma peça ou tudo): volta para o armário, pode vestir de novo depois
+    // 👕 Tirar uma peça, o quarto ou toda a roupa (o quarto fica): volta para o armário, pode usar de novo depois
     async function tirarRoupa(it, botao) {
       if (botao) botao.disabled = true;
-      try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : {}); } catch (e) {}
+      try { await postJson('/api/pet/acessorio/desequipar', it ? { item_id: it.id } : { so_roupa: true }); } catch (e) {}
       if (!ctx.vivo()) return;
       await carregar();
       if (!ctx.vivo()) return;
       getJson('/api/pet/status').then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
       tom(660, 80); ctx.depois(90, () => tom(523, 120));
-      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Nobi está sem roupa nenhuma. As roupas ficam guardadas!');
+      falar(it ? `Pronto! Tirei ${nomeCurto(it.nome)}. Fica guardado no armário!` : 'Pronto! Tirei tudo de Nobi. Fica guardado no armário!');
       lista();
     }
 
     function detalhe(it) {
       const pode = saldo >= it.custo_fichas;
       const falta = it.custo_fichas - saldo;
-      const ehJarvis = aba === 'jarvis';
+      const ehJarvis = aba !== 'premios';
       const ehComida = ehJarvis && it.categoria === 'comida';
       const jaTem = ehJarvis && !ehComida && it.comprado;
       root.innerHTML = topo() + `
@@ -1261,7 +1572,7 @@
           ${jaTem
             ? (it.equipado
               ? `<button type="button" class="kg-big kg-tirar"><span>👋</span><span>Tirar</span></button>`
-              : `<button type="button" class="kg-big kg-comprar"><span>👕</span><span>Vestir</span></button>`)
+              : `<button type="button" class="kg-big kg-comprar"><span>${ehQuarto(it) ? '🏠' : '👕'}</span><span>${ehQuarto(it) ? 'Usar' : 'Vestir'}</span></button>`)
             : pode
               ? `<button type="button" class="kg-big kg-comprar"><span>${ehComida ? '🍽️' : '🛒'}</span><span>${ehComida ? 'Dar' : 'Comprar'}</span></button>`
               : `<button type="button" class="kg-big kg-ganhar"><span>🎮</span><span>Ganhar</span></button>`}
@@ -1269,7 +1580,7 @@
       ligarTopo();
       const nome = nomeFalado(it);
       const tempoTxt = it.tempo_minutos ? `${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}` : '';
-      if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : `Você já tem ${nome}. Quer vestir em Nobi?`);
+      if (jaTem) falar(it.equipado ? `Nobi está usando ${nome}. Quer tirar?` : (ehQuarto(it) ? `Você já tem o ${nome}. Quer usar?` : `Você já tem ${nome}. Quer vestir em Nobi?`));
       else if (tempoTxt && pode) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
       else if (tempoTxt) falar(`${cap(tempoTxt)} custa ${moedas(it.custo_fichas)}. ${quantoFalta(falta)} Vamos jogar para ganhar mais moedas!`);
       else if (pode) falar(`${cap(nome)} custa ${moedas(it.custo_fichas)}. Você tem ${saldo}. Quer comprar?`);
@@ -1286,7 +1597,7 @@
     async function comprar(it, botao) {
       if (botao.disabled) return;
       botao.disabled = true;
-      const ehJarvis = aba === 'jarvis';
+      const ehJarvis = aba !== 'premios';
       let r;
       try {
         r = ehJarvis ? await postJson('/api/pet/acessorio/comprar', { item_id: it.id })
@@ -1307,10 +1618,12 @@
     function comemorar(it, ehJarvis) {
       const revelado = Object.assign({}, it, { revelado: true });
       const ehComida = ehJarvis && it.categoria === 'comida';
+      const daParaVer = ehJarvis && !ehComida; // roupa e quarto aparecem no Início: um toque leva até lá
       root.innerHTML = `
         <div class="kg-comprou">
           <div class="kg-comprou-fig${it.surpresa ? ' abrindo' : ''}">${figura(it.surpresa ? it : revelado, 'kg-detalhe-img')}</div>
           <div class="kg-end-actions">
+            ${daParaVer ? `<button type="button" class="kg-big kg-ver-nobi"><span>${caraDeNobi()}</span><span>Ver Nobi</span></button>` : ''}
             ${ehJarvis || it.tempo_minutos ? '' : '<button type="button" class="kg-big kg-ver-pedidos"><span>📦</span><span>Pedidos</span></button>'}
             <button type="button" class="kg-big kg-again"><span>🛍️</span><span>Loja</span></button>
           </div>
@@ -1327,10 +1640,13 @@
         });
       } else if (it.tempo_minutos) falar(`Oba! Você ganhou ${it.tempo_minutos} minutos a mais de ${it.tempo_alvo === 'desenhos' ? 'desenho' : 'tela'}! Já está liberado!`);
       else if (ehComida) falar('Nham nham! Nobi adorou o lanchinho!');
-      else if (ehJarvis) falar('Que lindo! Nobi ficou cheio de estilo!');
+      else if (ehJarvis && ehQuarto(it)) falar('Que lindo! O quarto de Nobi mudou! Vamos ver?');
+      else if (ehJarvis) falar('Que lindo! Nobi ficou cheio de estilo! Vamos ver?');
       else falar(`Você comprou ${nomeCurto(it.titulo)}! Agora peça para o papai ou a mamãe te entregar!`);
       const vp = root.querySelector('.kg-ver-pedidos');
       if (vp) vp.addEventListener('click', () => { tom(660, 60); verPedidos(); });
+      const vn = root.querySelector('.kg-ver-nobi');
+      if (vn) vn.addEventListener('click', () => { tom(784, 80); chamar('voltarTelaModal'); });
       root.querySelector('.kg-again').addEventListener('click', () => { tom(660, 60); lista(); });
     }
 
@@ -1672,5 +1988,66 @@
       const faltam = missoes.filter(m => !m.cumprida && !m.aguardando_aprovacao).length;
       falar(!missoes.length ? 'Ainda não tem missão hoje!' : faltam ? `Você tem ${faltam === 1 ? 'uma missão' : faltam + ' missões'} para fazer! Toque numa para ouvir.` : 'Você já mandou todas as missões de hoje para os pais!');
     });
+  }));
+
+  // ======================================================================
+  // 🌦️ O TEMPO HOJE — pedido por voz ("como está o tempo?"); não é jogo.
+  // Uma figura do céu, os graus e o que vestir. Sem leitura de verdade e nova
+  // ("recente", do servidor), Nobi diz que não conseguiu ver: nunca inventa o tempo.
+  // ======================================================================
+  const lerTempo = forcar => fetch('/api/clima/atual' + (forcar ? '?forcar=1' : '')).then(r => r.json()).catch(() => null);
+
+  function tempoDeHoje(d) {
+    const t = Number(d.temperatura), g = Math.round(t);
+    const hora = new Date().getHours(), noite = hora >= 18 || hora < 6;
+    const chove = d.icone === '🌧️';
+    const ceu = chove ? 'Hoje está chovendo.' : d.icone === '⛅' ? 'Hoje o céu tem nuvens.' : noite ? 'O céu está limpo.' : 'Hoje tem sol.';
+    // os mesmos limites do servidor (clima_estacoes.py): frio abaixo de 18, calor acima de 26
+    const [sensacao, conselho, levar] = t < 18
+      ? ['Está frio: {g} graus.', 'Vista um casaco quentinho!', [['🧥', 'Casaco'], ['🧦', 'Meia']]]
+      : t > 26
+        ? ['Está calor: {g} graus.', 'Beba bastante água!', [['👕', 'Camiseta'], ['💧', 'Água']]]
+        : ['Está gostoso: {g} graus.', 'Que tal brincar?', [['👕', 'Camiseta'], ['⚽', 'Brincar']]];
+    return {
+      figura: d.icone === '☀️' && noite ? '🌙' : d.icone, // sem "sol" de noite
+      graus: `${g}°`,
+      levar: chove ? [['☂️', 'Guarda-chuva'], levar[0]] : levar,
+      frases: [ceu, sensacao, chove ? 'Leve o guarda-chuva!' : conselho],
+      vars: { g }
+    };
+  }
+
+  K.registrar('tempo_hoje', () => abrirTela('🌦️ O Tempo Hoje', (root, ctx) => {
+    let atual = null;
+    const dizer = () => {
+      if (!atual) return;
+      const tr = f => (window.NobiVoz ? window.NobiVoz.texto(f, atual.vars) : f.replace('{g}', atual.vars && atual.vars.g));
+      chamar('speak', atual.frases.map(tr).join(' '), { jaTraduzido: true });
+    };
+    root.innerHTML = `
+      <div class="kg-top"><span></span><button type="button" class="kg-repeat" aria-label="Ouvir de novo">🔊</button></div>
+      <div class="kg-main"><div class="kg-prompt"></div><div class="kg-options"></div></div>`;
+    const pintar = (figura, graus, cartoes) => {
+      root.querySelector('.kg-prompt').innerHTML = `<div class="kg-word"><span class="kg-big-emoji">${figura}</span><span class="kg-word-text">${graus}</span></div>`;
+      const caixa = root.querySelector('.kg-options');
+      caixa.style.setProperty('--cols', cartoes.length || 1);
+      caixa.innerHTML = cartoes.map(([emoji, nome]) => `<button type="button" class="kg-opt" data-nome="${nome}" aria-label="${nome}">${opt(nome, nome, emoji).html}</button>`).join('');
+      caixa.querySelectorAll('.kg-opt').forEach(b => b.addEventListener('click', () => { tom(660, 60); falar(b.dataset.nome); }));
+    };
+    root.querySelector('.kg-repeat').addEventListener('click', () => { tom(660, 60); dizer(); });
+    pintar('⏳', '', []);
+    lerTempo(false)
+      .then(d => (d && d.recente ? d : lerTempo(true)))
+      .then(d => {
+        if (!ctx.vivo()) return;
+        if (d && d.recente && Number.isFinite(Number(d.temperatura))) {
+          atual = tempoDeHoje(d);
+          pintar(atual.figura, atual.graus, atual.levar);
+        } else {
+          atual = { frases: ['Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?'] };
+          pintar('🤔', '', [['👀', 'Olhe pela janela']]);
+        }
+        dizer();
+      });
   }));
 })();

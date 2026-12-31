@@ -2,6 +2,11 @@
  * Temas de cor e mascotes (escolhidos pelos pais no painel).
  * <html data-tema="azul|rosa|roxo|verde" data-mascote="robo|gato|dino|unicornio">
  * Vale no celular e no netbook. Sem data-* o visual é o azul com o robô de sempre.
+ *
+ * A cor é UMA SÓ para o sistema inteiro: app da criança, versão de PC e Painel dos Pais.
+ * Tela nova nunca leva azul sozinho: escreva var(--t-nome, #azul). No tema azul os nomes de tela
+ * (--t-breu, --t-noite, --t-cartao…) ficam sem valor de propósito: vale o segundo valor, o azul de sempre.
+ * Cor que ensina ou avisa (o jogo Cores, balões, verde de "pronto", vermelho de "cuidado") não muda com o tema.
  */
 html {
   --t-fundo: #0b1324; --t-fundo2: #1e3a6b; --t-fundo3: #0f1f3d; --t-chao1: #2b4a7f; --t-chao2: #172a4d;
@@ -12,16 +17,37 @@ html[data-tema="rosa"] {
   --t-fundo: #1f0b1a; --t-fundo2: #6b1e4f; --t-fundo3: #3d0f2e; --t-chao1: #7f2b5f; --t-chao2: #4d1739;
   --t-cor: #db2777; --t-sombra: #9d174d; --t-brilho: 244, 114, 182;
   --m-claro: #fce7f3; --m-corpo: #f9a8d4; --m-corpo2: #f472b6; --m-escuro: #db2777; --m-neon: #ff8fd8;
+  /* telas, do mais escuro ao mais claro */
+  --t-breu: #13040d; --t-noite: #1f0b1a; --t-poco: #260d1d; --t-cartao: #331528; --t-cartao2: #48203a; --t-toque: #542743;
+  --t-linha: #572c47; --t-borda: #74375e; --t-cor2: #9b367a; --t-destaque: #f472b6; --t-claro: #f9a8d4; --t-clarinho: #fbd0e9;
+  --t-clarissimo: #fce7f3; --t-neon: #ff8fd8; --t-apoio: #c3a9b7; --t-apagado: #8f7283; --t-sobre: #370e2a;
+  /* as mesmas, para usar com transparência: rgba(var(--t-noite-rgb, 11, 18, 32), 0.8) */
+  --t-breu-rgb: 19, 4, 13; --t-noite-rgb: 31, 11, 26; --t-poco-rgb: 38, 13, 29; --t-cartao-rgb: 51, 21, 40;
+  --t-cartao2-rgb: 72, 32, 58; --t-linha-rgb: 87, 44, 71; --t-cor-rgb: 219, 39, 119; --t-neon-rgb: 255, 143, 216; --t-apoio-rgb: 195, 169, 183;
 }
 html[data-tema="roxo"] {
   --t-fundo: #140b24; --t-fundo2: #43206b; --t-fundo3: #26103d; --t-chao1: #553080; --t-chao2: #2f1a4d;
   --t-cor: #7c3aed; --t-sombra: #5b21b6; --t-brilho: 167, 139, 250;
   --m-claro: #ede9fe; --m-corpo: #c4b5fd; --m-corpo2: #a78bfa; --m-escuro: #7c3aed; --m-neon: #c4b5fd;
+  /* telas, do mais escuro ao mais claro */
+  --t-breu: #0c0616; --t-noite: #140b24; --t-poco: #1b1129; --t-cartao: #261a38; --t-cartao2: #37264e; --t-toque: #402e5b;
+  --t-linha: #44335e; --t-borda: #5a417e; --t-cor2: #7348ac; --t-destaque: #a78bfa; --t-claro: #c4b5fd; --t-clarinho: #e4d6ff;
+  --t-clarissimo: #ede9fe; --t-neon: #c4b5fd; --t-apoio: #b5adc5; --t-apagado: #807692; --t-sobre: #27153e;
+  /* as mesmas, para usar com transparência: rgba(var(--t-noite-rgb, 11, 18, 32), 0.8) */
+  --t-breu-rgb: 12, 6, 22; --t-noite-rgb: 20, 11, 36; --t-poco-rgb: 27, 17, 41; --t-cartao-rgb: 38, 26, 56;
+  --t-cartao2-rgb: 55, 38, 78; --t-linha-rgb: 68, 51, 94; --t-cor-rgb: 124, 58, 237; --t-neon-rgb: 196, 181, 253; --t-apoio-rgb: 181, 173, 197;
 }
 html[data-tema="verde"] {
   --t-fundo: #071a14; --t-fundo2: #1e5b47; --t-fundo3: #0f3328; --t-chao1: #2b6f55; --t-chao2: #173f31;
   --t-cor: #059669; --t-sombra: #065f46; --t-brilho: 52, 211, 153;
   --m-claro: #dcfce7; --m-corpo: #86efac; --m-corpo2: #4ade80; --m-escuro: #16a34a; --m-neon: #6ee7b7;
+  /* telas, do mais escuro ao mais claro */
+  --t-breu: #010d07; --t-noite: #071a14; --t-poco: #041c14; --t-cartao: #09281d; --t-cartao2: #0f392b; --t-toque: #144233;
+  --t-linha: #1c4638; --t-borda: #1c5d48; --t-cor2: #007558; --t-destaque: #34d399; --t-claro: #6ee7b7; --t-clarinho: #c5e8d9;
+  --t-clarissimo: #dcfce7; --t-neon: #6ee7b7; --t-apoio: #a3b7ae; --t-apagado: #6a8278; --t-sobre: #00281c;
+  /* as mesmas, para usar com transparência: rgba(var(--t-noite-rgb, 11, 18, 32), 0.8) */
+  --t-breu-rgb: 1, 13, 7; --t-noite-rgb: 7, 26, 20; --t-poco-rgb: 4, 28, 20; --t-cartao-rgb: 9, 40, 29;
+  --t-cartao2-rgb: 15, 57, 43; --t-linha-rgb: 28, 70, 56; --t-cor-rgb: 5, 150, 105; --t-neon-rgb: 110, 231, 183; --t-apoio-rgb: 163, 183, 174;
 }
 
 /* ---------- Cores do mascote (todas as formas) ---------- */
@@ -70,3 +96,36 @@ html[data-mascote="gato"] #pou-svg #robot-eyes-happy path, html[data-mascote="di
 html[data-mascote="gato"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="dino"] #pou-svg #pou-eyes-sleeping line, html[data-mascote="unicornio"] #pou-svg #pou-eyes-sleeping line,
 html[data-mascote="gato"] #pou-svg #robot-speaking-waves line, html[data-mascote="dino"] #pou-svg #robot-speaking-waves line, html[data-mascote="unicornio"] #pou-svg #robot-speaking-waves line { stroke: #334155; filter: none; }
 html[data-mascote="gato"] #pou-svg #pou-mouth-open, html[data-mascote="dino"] #pou-svg #pou-mouth-open, html[data-mascote="unicornio"] #pou-svg #pou-mouth-open { fill: #be123c; filter: none; }
+
+/* ---------- Roupas, armaduras e quartos comprados na Loja ----------
+ * Os desenhos ficam em hud_jarvis.html (#robot-acc-<id> ou data-roupa="<id>") e os quartos em
+ * static/mobile/quartos/<id>.svg. Quem liga e desliga é atualizarAcessorioVisual() (hud_principal.js). */
+#pou-svg.sem-antena .m-antena { display: none; }
+/* Dormindo: chapéu e óculos saem da frente da touca e dos olhos fechados; ao acordar, voltam */
+html[data-dormindo] #pou-svg [data-lugar] { display: none !important; }
+/* Peça de mão: os bichinhos seguram com a patinha, que fica mais perto do corpo que a mão do robô */
+html[data-mascote="gato"] #pou-svg .acc-na-mao,
+html[data-mascote="dino"] #pou-svg .acc-na-mao,
+html[data-mascote="unicornio"] #pou-svg .acc-na-mao { transform: translate(-32px, 12px) rotate(16deg); transform-origin: 192px 164px; }
+html[data-mascote="gato"] #pou-svg .acc-na-outra-mao,
+html[data-mascote="dino"] #pou-svg .acc-na-outra-mao,
+html[data-mascote="unicornio"] #pou-svg .acc-na-outra-mao { transform: translate(26px, 24px); }
+/* Armadura dourada e de diamante: mudam a cor do corpo inteiro, em qualquer bichinho */
+#pou-svg[data-armadura="skin_jarvis_dourado"] { --m-claro: #fef3c7; --m-corpo: #fcd34d; --m-corpo2: #f59e0b; --m-escuro: #92400e; }
+#pou-svg[data-armadura="skin_jarvis_diamante"] { --m-claro: #ffffff; --m-corpo: #dbeafe; --m-corpo2: #a5b4fc; --m-escuro: #6366f1; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop1 { stop-color: #fffbeb; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop2 { stop-color: #fcd34d; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-stop3 { stop-color: #d97706; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] .m-corpo-f { fill: #fcd34d; }
+html #pou-svg[data-armadura="skin_jarvis_dourado"] #robot-belly { fill: #fde68a; stroke: #b45309; stroke-width: 1.5; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop1 { stop-color: #ffffff; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop2 { stop-color: #dbeafe; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-stop3 { stop-color: #a5b4fc; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] .m-corpo-f { fill: #dbeafe; }
+html #pou-svg[data-armadura="skin_jarvis_diamante"] #robot-belly { fill: #eef2ff; stroke: none; }
+/* Quarto comprado: cobre o fundo do Início inteiro, atrás de Nobi (na versão de celular, sem o chão de sempre) */
+#nobi-quarto { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; background: center / cover no-repeat; pointer-events: none; transition: filter 0.4s; }
+html[data-quarto] #nobi-quarto { display: block; }
+html[data-quarto] .pou-room-floor { display: none; }
+html.kid-app[data-quarto] #pou-room-stage { background: transparent !important; }
+html.kid-app[data-quarto] #pou-room-stage::after { display: none; }

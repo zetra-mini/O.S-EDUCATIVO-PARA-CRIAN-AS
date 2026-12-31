@@ -55,7 +55,7 @@ public class PinLockActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.parseColor("#050C1A"));
+        root.setBackgroundColor(CorDoSistema.cor(this, "breu", "#050C1A"));
         int pad = dp(22);
         root.setPadding(pad, pad, pad, pad);
 
@@ -74,7 +74,7 @@ public class PinLockActivity extends Activity {
         root.addView(titulo);
 
         subView = new TextView(this);
-        subView.setTextColor(Color.parseColor("#94A3B8"));
+        subView.setTextColor(CorDoSistema.cor(this, "apoio", "#94A3B8"));
         subView.setTextSize(14);
         subView.setGravity(Gravity.CENTER);
         subView.setPadding(0, dp(6), 0, dp(16));
@@ -82,7 +82,7 @@ public class PinLockActivity extends Activity {
 
         dotsView = new TextView(this);
         dotsView.setText("— — — —");
-        dotsView.setTextColor(Color.parseColor("#38BDF8"));
+        dotsView.setTextColor(CorDoSistema.cor(this, "destaque", "#38BDF8"));
         dotsView.setTextSize(28);
         dotsView.setTypeface(null, Typeface.BOLD);
         dotsView.setGravity(Gravity.CENTER);
@@ -117,12 +117,12 @@ public class PinLockActivity extends Activity {
             GradientDrawable bg = new GradientDrawable();
             bg.setCornerRadius(dp(16));
             if ("OK".equals(t)) {
-                bg.setColor(Color.parseColor("#0284C7"));
+                bg.setColor(CorDoSistema.cor(this, "cor", "#0284C7"));
             } else if ("⌫".equals(t)) {
-                bg.setColor(Color.parseColor("#334155"));
+                bg.setColor(CorDoSistema.cor(this, "toque", "#334155"));
             } else {
-                bg.setColor(Color.parseColor("#0F172A"));
-                bg.setStroke(dp(1), Color.parseColor("#1E3A5F"));
+                bg.setColor(CorDoSistema.cor(this, "poco", "#0F172A"));
+                bg.setStroke(dp(1), CorDoSistema.cor(this, "borda", "#1E3A5F"));
             }
             b.setBackground(bg);
 
@@ -143,7 +143,7 @@ public class PinLockActivity extends Activity {
         btnVoltar.setTypeface(null, Typeface.BOLD);
         GradientDrawable bgVoltar = new GradientDrawable();
         bgVoltar.setCornerRadius(dp(14));
-        bgVoltar.setColor(Color.parseColor("#1E293B"));
+        bgVoltar.setColor(CorDoSistema.cor(this, "cartao2", "#1E293B"));
         btnVoltar.setBackground(bgVoltar);
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
@@ -209,7 +209,7 @@ public class PinLockActivity extends Activity {
         if (tentativa.isEmpty()) return;
         if (acusarErro) {
             validando = true;
-            statusView.setTextColor(Color.parseColor("#38BDF8"));
+            statusView.setTextColor(CorDoSistema.cor(this, "destaque", "#38BDF8"));
             statusView.setText("Verificando...");
         }
 

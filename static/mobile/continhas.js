@@ -2,6 +2,8 @@
  * CONTINHAS (➕ ➖ ✖️ ➗) — tela nova, organizada para celular (em pé e deitado).
  * Responder: tocando no número OU mostrando os dedinhos para a câmera (leitor_dedos.js).
  * Substitui o antigo openMathMasterGame do hud_principal.js.
+ * A idade escolhe o tamanho das contas: até 5 anos (ou não informada), com dedinhos; 6 a 8, até 100;
+ * 9 a 12, até 1000 e divisão com resto.
  */
 (function (global) {
   'use strict';
@@ -21,6 +23,7 @@
   function nome() { try { return global.nomeDaCrianca(); } catch (e) { return ''; } }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function el(id) { return document.getElementById(id); }
+  function faixaDaIdade() { return global.KidIdade ? global.KidIdade.faixa('3-5') : '3-5'; }
 
   // ---------------------------------------------------------------------------
   // Desenho da mãozinha (SVG): dedos levantados coloridos e numerados, abaixados cinza
@@ -82,7 +85,65 @@
   // ---------------------------------------------------------------------------
   // Contas
   // ---------------------------------------------------------------------------
+  var FALADO = { '+': 'mais', '−': 'menos', '×': 'vezes', '÷': 'dividido por' };
+  // 5 alternativas perto da certa (inclusive as de dezena, o erro mais comum), sem repetir
+  function alternativas(certa, outras) {
+    var opts = [certa];
+    outras.sort(function () { return Math.random() - 0.5; });
+    for (var i = 0; i < outras.length && opts.length < 4; i++) if (opts.indexOf(outras[i]) < 0) opts.push(outras[i]);
+    return opts.sort(function () { return Math.random() - 0.5; });
+  }
+  function armada(a, b, simb) { // a "conta armada" da escola, um número embaixo do outro
+    return '<div class="ct-armada"><span>' + a + '</span><span><b>' + simb + '</b>' + b + '</span></div>';
+  }
+  function grupos(quantos, emCada) {
+    var s = '';
+    for (var i = 0; i < quantos; i++) {
+      var p = '';
+      for (var k = 0; k < emCada; k++) p += '<i></i>';
+      s += '<span class="ct-monte">' + p + '</span>';
+    }
+    return '<div class="ct-linha">' + s + '</div>';
+  }
+  // 6 a 12 anos: números grandes, sem dedinhos
+  function contaGrande(faixa) {
+    var op = st.op, nove = faixa === '9-12', a, b, ans, simb, fala1, vis, opts;
+    if (op === 'soma' || op === 'subtracao') {
+      if (op === 'soma') { a = nove ? rnd(100, 890) : rnd(5, 80); b = nove ? rnd(15, 999 - a) : rnd(3, 100 - a); ans = a + b; simb = '+'; }
+      else { a = nove ? rnd(120, 999) : rnd(12, 100); b = nove ? rnd(15, a - 1) : rnd(3, a - 1); ans = a - b; simb = '−'; }
+      fala1 = a + ' ' + FALADO[simb] + ' ' + b + '. Quanto dá?';
+      vis = armada(a, b, simb);
+      opts = alternativas(ans, [ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans + 100].filter(function (v) { return v >= 0; }));
+    } else if (op === 'multiplicacao') {
+      a = nove ? rnd(12, 49) : rnd(2, 5); b = nove ? rnd(3, 9) : rnd(2, 10); ans = a * b; simb = '×';
+      fala1 = a + ' vezes ' + b + '. Quanto dá?';
+      vis = nove ? armada(a, b, simb) : grupos(a, b);
+      opts = alternativas(ans, [ans + a, ans - a, ans + 10, ans - 10, ans + 1, ans + b].filter(function (v) { return v > 0; }));
+    } else {
+      b = nove ? rnd(3, 9) : rnd(2, 5); var q = nove ? rnd(3, 12) : rnd(2, 10), r = nove ? rnd(1, b - 1) : 0;
+      a = b * q + r; simb = '÷';
+      if (nove) {
+        ans = q + 'r' + r;
+        fala1 = a + ' dividido por ' + b + '. Quanto dá, e quanto sobra?';
+        vis = '<div class="ct-dica">quantas vezes ' + b + ' cabe em ' + a + '?</div>';
+        opts = alternativas(ans, [(q + 1) + 'r' + r, (q - 1) + 'r' + r, q + 'r' + (r % (b - 1) + 1), (q + 1) + 'r' + (r - 1), q + 'r0']);
+      } else {
+        ans = q;
+        fala1 = 'Reparta ' + a + ' em ' + b + ' partes iguais. Quanto fica em cada uma?';
+        vis = '<div class="ct-dica">' + a + ' ÷ ' + b + '</div><div class="ct-linha">' + new Array(b + 1).join('<span class="ct-monte ct-vazio">❓</span>') + '</div>';
+        opts = alternativas(ans, [q + 1, q - 1, q + 2, q + b].filter(function (v) { return v > 0; }));
+      }
+    }
+    return { a: a, b: b, ans: ans, simb: simb, fala: fala1, visMaos: vis, visFrutas: vis, opts: opts, grande: true };
+  }
+  function rotulo(v) { // "5r3" é a resposta com resto
+    var m = /^(\d+)r(\d+)$/.exec(v);
+    return m ? m[1] + ' <small>resto ' + m[2] + '</small>' : v;
+  }
+
   function novaConta() {
+    var faixa = faixaDaIdade();
+    if (faixa !== '3-5') { st.conta = contaGrande(faixa); st.travado = false; return; }
     var op = st.op, a, b, ans, simb, fala1, visMaos, visFrutas;
     var f = FRUTAS[rnd(0, FRUTAS.length - 1)];
     if (op === 'soma') {
@@ -174,11 +235,13 @@
     if (!c || !el('ct-raiz')) return;
     el('ct-conta').innerHTML = c.a + ' ' + c.simb + ' ' + c.b + ' = <span class="ct-q" id="ct-q">?</span>';
     el('ct-visual').innerHTML = st.visual === 'maos' ? c.visMaos : c.visFrutas;
+    el('ct-raiz').classList.toggle('ct-grande', !!c.grande);
+    el('ct-btn-cam').hidden = !!c.grande; // dedinhos só vão até 10
     el('ct-respostas').innerHTML = c.opts.map(function (o) {
-      return '<button type="button" class="ct-resp" data-v="' + o + '">' + o + '</button>';
+      return '<button type="button" class="ct-resp" data-v="' + o + '">' + rotulo(o) + '</button>';
     }).join('');
     el('ct-respostas').querySelectorAll('.ct-resp').forEach(function (b) {
-      b.onclick = function () { responder(+b.getAttribute('data-v'), b, false); };
+      b.onclick = function () { var v = b.getAttribute('data-v'); responder(isNaN(+v) ? v : +v, b, false); };
     });
     document.querySelectorAll('#ct-raiz .ct-opbtn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-op') === st.op); });
     document.querySelectorAll('#ct-raiz .ct-modobtn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === st.visual); });
@@ -194,17 +257,18 @@
       st.travado = true;
       st.acertos++;
       if (btn) btn.classList.add('certo');
-      var q = el('ct-q'); if (q) { q.textContent = v; q.classList.add('certo'); }
+      var q = el('ct-q'); if (q) { q.innerHTML = rotulo(v); q.classList.add('certo'); }
       el('ct-acertos').textContent = st.acertos;
       try { global.playCelebrationFanfare(); } catch (e) {}
-      fala((pelaCamera ? 'Isso! Você mostrou ' + v + ' dedinhos! ' : 'Isso! ') + c.a + ' ' + ({ '+': 'mais', '−': 'menos', '×': 'vezes', '÷': 'dividido por' })[c.simb] + ' ' + c.b + ' é ' + v + '!');
+      var resto = /^(\d+)r(\d+)$/.exec(v);
+      fala((pelaCamera ? 'Isso! Você mostrou ' + v + ' dedinhos! ' : 'Isso! ') + c.a + ' ' + FALADO[c.simb] + ' ' + c.b + ' é ' + (resto ? resto[1] + ', e sobram ' + resto[2] : v) + '!');
       fetch('/api/fichas/bonificar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quantidade: 2, motivo: 'matematica_stark' }) }).catch(function () {});
       setTimeout(function () { if (el('ct-raiz')) { novaConta(); desenharConta(true); } }, 2300);
     } else {
       tom(320, 140);
       if (btn) { btn.classList.remove('errado'); void btn.offsetWidth; btn.classList.add('errado'); }
-      if (!pelaCamera) fala('Quase! Conte de novo nos dedinhos da tela!');
+      if (!pelaCamera) fala(c.grande ? 'Quase! Tente outra vez!' : 'Quase! Conte de novo nos dedinhos da tela!');
     }
   }
 

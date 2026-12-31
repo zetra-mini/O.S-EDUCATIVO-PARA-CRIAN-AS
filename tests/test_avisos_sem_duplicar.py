@@ -1,9 +1,11 @@
 """Avisos não duplicam: com o Nobi aberto só o aviso de dentro do app; o nativo só por cima de outros apps."""
 from pathlib import Path
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from fontes_hud import texto_principal  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 JAVA = RAIZ / "deploy" / "android_app" / "app" / "src" / "main" / "java" / "br" / "com" / "jarviskids" / "os"
-HUD = (RAIZ / "static" / "mobile" / "hud_principal.js").read_text(encoding="utf-8")
+HUD = texto_principal()
 
 
 def test_nativo_so_fora_do_lumi():

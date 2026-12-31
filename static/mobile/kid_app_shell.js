@@ -33,12 +33,11 @@
   // ---------- Organização das atividades ----------
   // Lista única em jogos_dados.js (o Painel dos Pais também lê de lá)
   const CATEGORIAS = window.NOBI_CATEGORIAS || [];
-  const AVANCADOS = CATEGORIAS.flatMap(c => c.itens.filter(i => i.avancado).map(i => i.id));
   // appState é um "let" global do HUD: não fica em window, mas é visível pelo nome entre scripts
   const estadoHud = () => (typeof appState !== 'undefined' ? appState : window.appState);
-  const avancadosLiberados = () => { const st = estadoHud(); return !!(st && st.config && st.config.jogos_avancados); };
-  // Jogos que os pais guardaram (Painel > Tempo de tela e apps > Jogos): não aparecem nem abrem por voz
-  const estaGuardado = id => { const st = estadoHud(); const v = st && st.config && st.config.jogos_ocultos; return Array.isArray(v) && v.includes(id); };
+  const configAtual = () => { const st = estadoHud(); return (st && st.config) || {}; };
+  // O que aparece e o que abre: regra única em jogos_dados.js (idade + o que os pais ligaram ou desligaram)
+  const porQueNao = item => (window.nobiPorQueNao ? window.nobiPorQueNao(item, configAtual()) : '');
 
   const COR_PADRAO = '#0284c7';
   let tituloFixo = null;      // título curto mostrado no cabeçalho do jogo
@@ -91,7 +90,12 @@
   function mascoteAtual() { return document.documentElement.getAttribute('data-mascote') || 'robo'; }
   function ehRobo() { return mascoteAtual() === 'robo' || !MASCOTE_EMOJI[mascoteAtual()]; }
   const CUIDADO_BICHO = { alimentacao: { emoji: '🍎', nome: 'Comer' }, higiene: { emoji: '🛁', nome: 'Banho' } };
-  function rotuloCuidado(c) { return (!ehRobo() && CUIDADO_BICHO[c.id]) || c; }
+  // 🌙/☀️ O botão diz o que vai acontecer: acordado, "Dormir"; dormindo, "Acordar" (o HUD avisa pelo evento 'nobi:sono')
+  const ACORDAR = { emoji: '☀️', nome: 'Acordar' };
+  function rotuloCuidado(c) {
+    if (c.id === 'energia') return document.documentElement.hasAttribute('data-dormindo') ? ACORDAR : c;
+    return (!ehRobo() && CUIDADO_BICHO[c.id]) || c;
+  }
 
   const CUIDADOS = [
     { id: 'alimentacao', emoji: '🔋', nome: 'Carregar', acao: () => carregarRobo() },
@@ -274,7 +278,7 @@
        <div id="kid-care" role="group" aria-label="Cuidar de Nobi"></div>`);
     const grade = pagina.querySelector('#kid-care');
     CUIDADOS.forEach(c => {
-      grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': c.nome,
+      grade.appendChild(el('button', { type: 'button', class: 'kid-care-tile', 'aria-label': rotuloCuidado(c).nome,
         onclick: () => {
           bip(700);
           // volta ao Início para a criança ver Nobi reagir
@@ -288,7 +292,8 @@
     const tirar = el('button', { type: 'button', id: 'kid-tirar-roupa', hidden: '', 'aria-label': 'Tirar a roupa de Nobi',
       onclick: () => {
         bip(660);
-        fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        // só a roupa: o quarto que a criança comprou continua
+        fetch('/api/pet/acessorio/desequipar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"so_roupa":true}' })
           .then(() => fetch('/api/pet/status', { cache: 'no-store' })).then(r => r.json())
           .then(d => chamar('atualizarStatusPou', d && (d.status || d))).catch(() => {});
         history.back();
@@ -305,13 +310,12 @@
     const b = document.getElementById('kid-tirar-roupa');
     if (!b) return;
     fetch('/api/pet/acessorios', { cache: 'no-store' }).then(r => r.json())
-      .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado); })
+      .then(d => { b.hidden = !((d && d.acessorios) || []).some(a => a.equipado && a.categoria !== 'tema'); })
       .catch(() => { b.hidden = true; });
   }
-  // Se os pais trocaram o mascote, os botões de cuidado acompanham
+  // Se os pais trocaram o mascote, ou se ele dormiu ou acordou, os botões de cuidado acompanham
   function rotularCuidados() {
     CUIDADOS.forEach(c => {
-      if (c.id === 'energia') return;
       const b = document.querySelector(`.kid-care-btn[data-need="${c.id}"]`);
       if (!b) return;
       const r = rotuloCuidado(c);
@@ -323,6 +327,7 @@
     const ic = document.querySelector('#kid-page-cuidar .kid-cuidar-ic');
     if (ic) ic.textContent = MASCOTE_EMOJI[mascoteAtual()] || '🤖';
   }
+  window.addEventListener('nobi:sono', rotularCuidados);
   function abrirCuidar() {
     if (pilha[pilha.length - 1] === 'cuidar') return;
     bip(700);
@@ -351,14 +356,9 @@
       b.classList.toggle('medio', v >= 35 && v < 65);
     });
     atualizarBateria(pet);
-    const dormir = document.querySelector('.kid-care-btn[data-need="energia"] .kid-care-emoji');
-    if (dormir) dormir.textContent = pet.modo_dormir ? '☀️' : '🌙';
-    const nomeDormir = document.querySelector('.kid-care-btn[data-need="energia"]');
-    const rotulo = nomeDormir && nomeDormir.parentNode.querySelector('.kid-care-nome');
-    if (rotulo) rotulo.textContent = pet.modo_dormir ? 'Acordar' : 'Dormir';
   }
   function carregarCuidados() {
-    fetch('/api/pet/status').then(r => r.json()).then(atualizarCuidados).catch(() => {});
+    fetch('/api/pet/status', { cache: 'no-store' }).then(r => r.json()).then(p => chamar('atualizarStatusPou', p)).catch(() => {});
   }
   function envolverStatusPou() {
     const original = window.atualizarStatusPou;
@@ -414,13 +414,14 @@
   function montarPaginas() {
     if (document.getElementById('kid-page-jogos')) return;
 
-    const jogos = el('section', { id: 'kid-page-jogos', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:#0284c7; --cat-dark:#075985;' },
+    const jogos = el('section', { id: 'kid-page-jogos', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:var(--t-cor, #0284c7); --cat-dark:var(--t-sombra, #075985);' },
       `<header class="kid-page-header">
          <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
          <div class="kid-page-title"><span>🎮</span><span>Jogos</span></div>
-         <span class="kid-page-spacer"></span>
+         <button type="button" class="kid-page-ajuda-btn" aria-label="O que posso falar?">❓</button>
        </header>
        <div id="kid-cat-grid"></div>`);
+    jogos.querySelector('.kid-page-ajuda-btn').addEventListener('click', () => { bip(659); abrirAjuda(); falar('Toque num desenho para ouvir o que dizer.'); });
     const grade = jogos.querySelector('#kid-cat-grid');
     CATEGORIAS.forEach(cat => {
       grade.appendChild(el('button', { type: 'button', class: 'kid-cat-tile', 'aria-label': cat.nome, 'data-cat': cat.id,
@@ -449,12 +450,61 @@
     });
   }
 
+  // ======================================================================
+  // "O QUE POSSO FALAR?": os pedidos por voz em blocos grandes (voz_comandos.js).
+  // A página fica por baixo da barra: a criança vê o pedido e já toca em Falar.
+  // ======================================================================
+  function montarPaginaAjuda() {
+    let pagina = document.getElementById('kid-page-ajuda');
+    if (pagina) return pagina;
+    pagina = el('section', { id: 'kid-page-ajuda', class: 'kid-page', 'aria-hidden': 'true', style: '--cat:var(--t-cor, #0284c7); --cat-dark:var(--t-sombra, #075985);' },
+      `<header class="kid-page-header">
+         <button type="button" class="kid-page-back" aria-label="Voltar">⬅</button>
+         <div class="kid-page-title"><span>🎤</span><span>Fale comigo</span></div>
+         <span class="kid-page-spacer"></span>
+       </header>
+       <p class="kid-ajuda-como" data-no-i18n></p>
+       <div class="kid-ajuda-grade" data-no-i18n></div>`);
+    pagina.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
+    document.body.appendChild(pagina);
+    return pagina;
+  }
+
+  function pintarAjuda(pagina) {
+    const voz = window.NobiVoz;
+    pagina.querySelector('.kid-ajuda-como').textContent = voz.frase('Toque em Falar e diga:');
+    const grade = pagina.querySelector('.kid-ajuda-grade');
+    const jogo = voz.jogoDeExemplo(configAtual());
+    grade.textContent = '';
+    voz.doIdioma().filter(c => c.crianca).forEach(c => {
+      const dito = voz.frase(c.frase, jogo);
+      const b = el('button', { type: 'button', class: 'kid-ajuda-card', 'data-pedido': c.id, onclick: () => {
+        bip(784);
+        chamar('speak', voz.texto('Toque em Falar e diga: Nobi, {frase}', { frase: dito }), { jaTraduzido: true });
+      } }, '<span class="kid-ajuda-emoji"></span><span class="kid-ajuda-frase"></span>');
+      b.children[0].textContent = c.emoji;
+      b.children[1].textContent = `“${dito}”`;
+      grade.appendChild(b);
+    });
+  }
+
+  function abrirAjuda() {
+    if (!window.NobiVoz) return;
+    const pagina = montarPaginaAjuda();
+    pintarAjuda(pagina);
+    if (pilha[pilha.length - 1] === 'ajuda') return;
+    pilha.push('ajuda');
+    mostrarPagina('kid-page-ajuda', true);
+    history.pushState({ kidPage: 'ajuda' }, '');
+  }
+
   // origem: o bloco que a criança tocou. A página cresce dele, e ela entende de onde veio
   function mostrarPagina(id, mostrar, origem) {
     const p = document.getElementById(id);
     if (!p) return;
     p.classList.toggle('open', mostrar);
     p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+    if (id === 'kid-page-ajuda') document.documentElement.classList.toggle('kid-ajuda-aberta', mostrar);
     if (mostrar && origem && FX()) FX().crescerDe(p, origem);
   }
 
@@ -471,11 +521,9 @@
   // Itens que a criança pode ver nesta categoria (jogos "para maiores" só se os pais liberaram)
   function itensDaCategoria(cat) {
     const existentes = (typeof JOGOS_KATALOGO !== 'undefined') ? JOGOS_KATALOGO : [];
-    const liberados = avancadosLiberados();
     return cat.itens
       .filter(it => it.kid ? (window.KidGames && window.KidGames.existe(it.kid)) : existentes.some(j => j.id === it.id))
-      .filter(it => !it.avancado || liberados)
-      .filter(it => !estaGuardado(it.id));
+      .filter(it => !porQueNao(it));
   }
 
   function atualizarCategorias() {
@@ -559,6 +607,7 @@
     if (!topo) return;
     if (topo === 'jogos') mostrarPagina('kid-page-jogos', false);
     else if (topo === 'cuidar') mostrarPagina('kid-page-cuidar', false);
+    else if (topo === 'ajuda') mostrarPagina('kid-page-ajuda', false);
     else { mostrarPagina('kid-cat-screen', false); definirCor(COR_PADRAO); }
   }
 
@@ -609,7 +658,7 @@
   // JOGO EM TELA CHEIA: nome curto e cor da categoria
   // ======================================================================
   function abrirItem(cat, it) {
-    if (estaGuardado(it.id)) { recusar(FALA_GUARDADO); return; }
+    if (recusado(it)) return;
     bip(784);
     if (it.kid && window.KidGames) {
       definirCor(cat.cor);
@@ -635,12 +684,8 @@
     const original = window.acionarJogoMenu;
     if (typeof original !== 'function' || original.__kid) return;
     const f = function (id) {
-      if (estaGuardado(id)) { recusar(FALA_GUARDADO); return; }
-      // Jogos de criança maior ficam bloqueados até os pais liberarem
-      if (AVANCADOS.includes(id) && !avancadosLiberados()) {
-        recusar(FALA_PARA_MAIORES);
-        return;
-      }
+      const achado = acharNoMenu(id);
+      if (achado && recusado(achado.it)) return;
       for (const cat of CATEGORIAS) {
         const it = cat.itens.find(i => i.id === id);
         if (!it) continue;
@@ -667,7 +712,8 @@
     openChessAcademyGame: 'xadrez',
     abrirMeusApps: 'meus_apps',
     abrirLojaTesouro: 'loja',
-    abrirModalMissoesHeroi: 'missoes'
+    abrirModalMissoesHeroi: 'missoes',
+    openWeatherSeasonsModal: 'tempo_hoje' // o painel grande de clima vira a tela simples do tempo
   };
   function substituirJogosAntigos() {
     if (!window.KidGames) return;
@@ -725,6 +771,14 @@
     ultimaRecusa = { fala, em: Date.now() };
     falar(fala);
   }
+  // Jogo guardado pelos pais ou para crianças maiores não abre nem por voz; quem já passou da idade ainda abre
+  function recusado(item) {
+    const motivo = porQueNao(item);
+    if (motivo === 'guardado') recusar(FALA_GUARDADO);
+    else if (motivo === 'maiores') recusar(FALA_PARA_MAIORES);
+    else return false;
+    return true;
+  }
   // Usado pela voz (hud_voz_bateria.js): se o jogo pedido não abriu, Nobi fala o motivo verdadeiro
   function consumirRecusa() {
     const r = ultimaRecusa;
@@ -753,8 +807,7 @@
           return;
         }
         const { cat, it } = achado;
-        if (it.avancado && !avancadosLiberados()) { recusar(FALA_PARA_MAIORES); return; }
-        if (estaGuardado(it.id)) { recusar(FALA_GUARDADO); return; }
+        if (recusado(it)) return;
         if (it.kid && window.KidGames && window.KidGames.existe(it.kid)) return abrirItem(cat, it);
         definirCor(cat.cor); tituloFixo = `${it.emoji} ${it.nome}`;
         const r = original.apply(this, arguments);
@@ -1016,9 +1069,7 @@
 
   function iniciar() {
     definirCor(COR_PADRAO);
-    let meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) { meta = el('meta', { name: 'theme-color' }); document.head.appendChild(meta); }
-    meta.setAttribute('content', '#0b1324');
+    if (window.CorDoSistema) window.CorDoSistema.pintarBarra();
 
     instalarTravaVoltar();
     montarInicio();
@@ -1043,5 +1094,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, consumirRecusa, CATEGORIAS };
+  window.KidAppShell = { abrirJogos, abrirCategoria, abrirCuidar, voltarAoInicio, trocarMoedas, atualizarTravaMissao, atualizarMenus, consumirRecusa, abrirAjuda, CATEGORIAS };
 })();

@@ -61,7 +61,7 @@ public final class OverlayAlertaHelper {
         final Context appCtx = ctx.getApplicationContext();
         final String tit = (titulo != null && !titulo.trim().isEmpty()) ? titulo.trim() : "Aviso do Nobi";
         final String msg = (mensagem != null) ? mensagem.trim() : "";
-        final int corBorda = parseCorSegura(corHex);
+        final int corBorda = parseCorSegura(appCtx, corHex);
 
         MAIN.post(() -> {
             if (!podeDesenharOverlay(appCtx)) {
@@ -86,7 +86,7 @@ public final class OverlayAlertaHelper {
                 card.setPadding(pad, pad, pad, pad);
 
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(Color.parseColor("#F207172B"));
+                bg.setColor(CorDoSistema.cor(appCtx, "noite", "#F207172B"));
                 bg.setCornerRadius(22 * d);
                 bg.setStroke(Math.round(3 * d), corBorda);
                 card.setBackground(bg);
@@ -259,7 +259,7 @@ public final class OverlayAlertaHelper {
                 float d = appCtx.getResources().getDisplayMetrics().density;
                 int pad = Math.round(14 * d);
                 int margem = Math.round(12 * d);
-                int corBorda = Color.parseColor(bloqueante ? "#F59E0B" : "#38BDF8");
+                int corBorda = bloqueante ? Color.parseColor("#F59E0B") : CorDoSistema.cor(appCtx, "destaque", "#38BDF8");
 
                 LinearLayout card = new LinearLayout(appCtx);
                 card.setOrientation(LinearLayout.HORIZONTAL);
@@ -267,7 +267,7 @@ public final class OverlayAlertaHelper {
                 card.setPadding(pad, pad, pad, pad);
 
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(Color.parseColor(bloqueante ? "#FA1A0E04" : "#F207172B"));
+                bg.setColor(bloqueante ? Color.parseColor("#FA1A0E04") : CorDoSistema.cor(appCtx, "noite", "#F207172B"));
                 bg.setCornerRadius(20 * d);
                 bg.setStroke(Math.round(3 * d), corBorda);
                 card.setBackground(bg);
@@ -333,7 +333,7 @@ public final class OverlayAlertaHelper {
                     btnX.setTextColor(Color.parseColor("#CBD5E1"));
                     btnX.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
                     GradientDrawable xBg = new GradientDrawable();
-                    xBg.setColor(Color.parseColor("#334155"));
+                    xBg.setColor(CorDoSistema.cor(appCtx, "toque", "#334155"));
                     xBg.setCornerRadius(12 * d);
                     btnX.setBackground(xBg);
                     LinearLayout.LayoutParams xLp = new LinearLayout.LayoutParams(
@@ -448,7 +448,7 @@ public final class OverlayAlertaHelper {
                 : "Este aplicativo não está liberado agora. Volte para o Nobi!";
         MAIN.post(() -> {
             if (viewBloqueioAtiva != null || !podeDesenharOverlay(appCtx)) return;
-            View v = criarCortinaTelaCheia(appCtx, "🔒", "App Bloqueado", msg, "#38BDF8", true);
+            View v = criarCortinaTelaCheia(appCtx, "🔒", "App Bloqueado", msg, CorDoSistema.texto(appCtx, "destaque", "#38BDF8"), true);
             if (v != null) {
                 viewBloqueioAtiva = v;
                 wmBloqueioAtivo = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
@@ -470,12 +470,12 @@ public final class OverlayAlertaHelper {
             WindowManager wm = (WindowManager) appCtx.getSystemService(Context.WINDOW_SERVICE);
             if (wm == null) return null;
             float d = appCtx.getResources().getDisplayMetrics().density;
-            int cor = parseCorSegura(corHex);
+            int cor = parseCorSegura(appCtx, corHex);
 
             LinearLayout raiz = new LinearLayout(appCtx);
             raiz.setOrientation(LinearLayout.VERTICAL);
             raiz.setGravity(Gravity.CENTER);
-            raiz.setBackgroundColor(Color.parseColor("#F5050B18"));
+            raiz.setBackgroundColor(CorDoSistema.cor(appCtx, "breu", "#F5050B18"));
             int pad = Math.round(28 * d);
             raiz.setPadding(pad, pad, pad, pad);
 
@@ -591,14 +591,15 @@ public final class OverlayAlertaHelper {
         }
     }
 
-    private static int parseCorSegura(String corHex) {
+    /** Aviso sem cor própria (#00E5FF, a neutra) usa a do sistema; verde, amarelo e vermelho têm significado e ficam. */
+    private static int parseCorSegura(Context ctx, String corHex) {
         try {
-            if (corHex != null && corHex.trim().startsWith("#")) {
+            if (corHex != null && corHex.trim().startsWith("#") && !"#00E5FF".equalsIgnoreCase(corHex.trim())) {
                 return Color.parseColor(corHex.trim());
             }
         } catch (Exception ignored) {
         }
-        return Color.parseColor("#00E5FF");
+        return CorDoSistema.cor(ctx, "neon", "#00E5FF");
     }
 
     @SuppressWarnings("deprecation")
