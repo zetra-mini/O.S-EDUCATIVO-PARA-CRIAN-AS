@@ -13,6 +13,7 @@ ou os pais usam e confere que nada quebrou:
 Rodar local:  pip install playwright && python -m playwright install chromium
               python -m pytest -q tests_e2e
 """
+import contextlib
 import json
 import os
 import re
@@ -41,11 +42,12 @@ def _porta_livre():
     return p
 
 
-@pytest.fixture(scope="module")
-def servidor():
+@contextlib.contextmanager
+def _ligar_servidor(**ambiente):
+    """Um servidor com dados novos, desligado e apagado no fim."""
     dados = tempfile.mkdtemp(prefix="lumi_e2e_")
     porta = _porta_livre()
-    env = dict(os.environ, JARVIS_DATA_DIR=dados, PYTHONUNBUFFERED="1")
+    env = dict(os.environ, JARVIS_DATA_DIR=dados, PYTHONUNBUFFERED="1", **ambiente)
     proc = subprocess.Popen([sys.executable, "run_server.py", str(porta)], cwd=str(RAIZ), env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f"http://127.0.0.1:{porta}"
@@ -58,13 +60,21 @@ def servidor():
     else:
         proc.kill()
         pytest.fail("servidor não subiu")
-    yield base
-    proc.terminate()
     try:
-        proc.wait(timeout=5)
-    except Exception:
-        proc.kill()
-    shutil.rmtree(dados, ignore_errors=True)
+        yield base
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
+        shutil.rmtree(dados, ignore_errors=True)
+
+
+@pytest.fixture(scope="module")
+def servidor():
+    with _ligar_servidor() as base:
+        yield base
 
 
 @pytest.fixture(scope="module")
@@ -444,10 +454,19 @@ def test_13_raio_de_carregamento_fica_dentro_da_bateria(servidor, navegador):
     pg.close()
 
 
+TRAVADO = "getComputedStyle(document.getElementById('parental-gate-modal')).display !== 'none'"
+# sai do Painel (outro app, tela apagada) por `ms` e volta
+SAIR = """(ms) => { const d = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden'); let h = true;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      document.dispatchEvent(new Event('visibilitychange'));
+      return new Promise(r => setTimeout(() => { h = false; document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden; r(true); }, ms)); }"""
+
+
 def test_14_painel_pede_pin_toda_vez_que_volta(servidor, navegador):
     """O PIN não pode ficar liberado depois que os pais saem do painel."""
     pg = _pagina(navegador, servidor + "/pais")
-    travado = "getComputedStyle(document.getElementById('parental-gate-modal')).display !== 'none'"
+    travado, sair = TRAVADO, SAIR
     assert pg.evaluate(travado)
     _entrar_painel(pg)
     assert not pg.evaluate(travado)
@@ -463,11 +482,6 @@ def test_14_painel_pede_pin_toda_vez_que_volta(servidor, navegador):
     assert pg.evaluate(travado), "voltou ao painel sem PIN"
     _entrar_painel(pg)
     assert not pg.evaluate(travado)
-    sair = """(ms) => { const d = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden'); let h = true;
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
-      document.dispatchEvent(new Event('visibilitychange'));
-      return new Promise(r => setTimeout(() => { h = false; document.dispatchEvent(new Event('visibilitychange'));
-        delete document.hidden; r(true); }, ms)); }"""
     pg.evaluate(sair, 300)          # piscada rápida (ex.: aviso do Android)
     assert not pg.evaluate(travado)
     pg.evaluate("_escolhendoArquivo = true")
@@ -477,6 +491,34 @@ def test_14_painel_pede_pin_toda_vez_que_volta(servidor, navegador):
     assert pg.evaluate(travado), "voltou de outro app sem PIN"
     assert pg.erros == [], pg.erros[:5]
     pg.close()
+
+
+def test_14b_celular_dos_pais_em_casa_tambem_pede_o_pin_toda_vez(navegador):
+    """No Wi-Fi de casa o servidor lembra do aparelho por 30 dias, mas isso não abre o Painel (a 6.21.17 abria)."""
+    with _ligar_servidor(LUMI_LOCAL_SECRET="s" * 64) as base:  # sem o segredo do app, o navegador é outro aparelho da casa
+        ctx = navegador.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        pg = ctx.new_page()
+        pg.goto(base + "/pais")
+        pg.wait_for_timeout(1500)
+        aparelho = "fetch('/api/sync/info').then(r => r.json()).then(d => [d.acesso_via_rede, d.de_fora, d.autenticado])"
+        assert pg.evaluate(aparelho) == [True, False, False]
+        assert pg.evaluate(TRAVADO), "primeira vez"
+        _entrar_painel(pg)
+        assert not pg.evaluate(TRAVADO) and pg.evaluate(aparelho) == [True, False, True], "o servidor já conhece o aparelho"
+        pg.evaluate(SAIR, 300)
+        assert not pg.evaluate(TRAVADO), "piscada rápida não incomoda"
+        pg.evaluate(SAIR, 3600)
+        pg.wait_for_timeout(700)
+        assert pg.evaluate(TRAVADO), "saiu do Painel e voltou sem PIN"
+        _entrar_painel(pg)
+        assert not pg.evaluate(TRAVADO)
+        pg.close()
+        pg = ctx.new_page()  # fechou o Painel e abriu de novo
+        pg.goto(base + "/pais")
+        pg.wait_for_timeout(1500)
+        assert pg.evaluate(aparelho) == [True, False, True]
+        assert pg.evaluate(TRAVADO), "abriu o Painel de novo sem PIN"
+        ctx.close()
 
 
 def test_15_backup_no_lumi_pais_grava_ou_avisa(servidor, navegador):

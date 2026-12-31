@@ -4,13 +4,14 @@ As dicas de design e as leis de UX na tela de verdade (o combinado está em docs
 Boa parte nasceu de um defeito visto nas fotos da 6.21.12: setas da Loja espremidas, prêmios sumidos com o celular
 deitado, missão "esperando" com o nome escuro no fundo escuro, "1 moedas", código do 2FA cortado no espaço.
 """
+import re
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_fumaca import ESCONDER, _entrar_painel, navegador, servidor  # noqa: F401
+from test_fumaca import ESCONDER, _api, _entrar_painel, navegador, servidor  # noqa: F401
 from test_painel_toque import _celular, _fim
 
 # Nobi "fala" na hora: guarda o que disse e avisa que terminou
@@ -32,7 +33,8 @@ def _crianca(navegador, base, largura=393, altura=851, **mais):
     pg.goto(base + "/")
     pg.wait_for_timeout(2300)
     pg.add_style_tag(content=ESCONDER + "#routine-alarm-modal{display:none!important}")
-    pg.evaluate("window.LumiBoasVindas && LumiBoasVindas.fechar();" + VOZ)
+    # dados novos: sem isto, as boas-vindas voltam a cobrir a tela quando um jogo fecha
+    pg.evaluate("if (window.LumiBoasVindas) { LumiBoasVindas.fechar(); LumiBoasVindas.abrir = () => {}; }" + VOZ)
     return pg
 
 
@@ -292,6 +294,64 @@ def test_quem_pediu_menos_movimento_nao_ve_efeito_nenhum(servidor, navegador):
     onde = "[...document.querySelectorAll('#kid-cat-pager .kid-pager-dots span')].findIndex(s => s.classList.contains('on'))"
     parada = _arrastar(pg, (300, 420), -150, "document.getElementById('kid-cat-list').style.transform")
     assert parada == "" and pg.evaluate(onde) == 1, "a página troca do mesmo jeito, só que sem correr"
+    _fim(pg)
+
+
+# --------------------------------------------------------------------------- voltar e Loja
+@pytest.mark.parametrize("tela", ["jogos", "loja"])
+def test_dois_toques_na_seta_so_voltam(crianca, tela):
+    """O 2º toque caía nas moedas, que aparecem no lugar da seta, e a Loja abria sozinha."""
+    pg = crianca
+    loja_aberta = "/Loja/.test((document.getElementById('modal-title') || {}).textContent || '') && document.getElementById('modal-title').offsetParent !== null"
+    centro = lambda c: (c["x"] + c["width"] / 2, c["y"] + c["height"] / 2)  # noqa: E731
+    moedas = centro(pg.locator("#top-coins-badge").bounding_box())
+    for intervalo in (100, 250):
+        if tela == "jogos":
+            pg.evaluate("KidAppShell.abrirJogos()")
+            pg.wait_for_timeout(600)
+        else:
+            _abrir(pg, "loja", ".kg-produto")
+        x, y = centro(pg.locator("#kid-page-jogos .kid-page-back" if tela == "jogos" else "#btn-modal-back").bounding_box())
+        pg.touchscreen.tap(x, y)
+        pg.wait_for_timeout(intervalo)
+        pg.touchscreen.tap(x, y)
+        pg.wait_for_timeout(900)
+        assert not pg.evaluate(loja_aberta), (tela, intervalo)
+    # passou meio segundo: as moedas respondem na hora
+    pg.touchscreen.tap(*moedas)
+    pg.wait_for_function(loja_aberta, timeout=4000)
+
+
+def test_dois_toques_na_seta_dos_recados_so_voltam(servidor, navegador):
+    """Com os recados ligados, é o 💌 que fica no lugar da seta."""
+    _api(servidor, "/api/admin/familia/recados", {"ligados": True})
+    try:
+        pg = _crianca(navegador, servidor)
+        carta = pg.locator("#kid-familia-btn")
+        carta.wait_for(state="visible", timeout=9000)
+        carta.tap()
+        pg.wait_for_timeout(500)
+        c = pg.locator("#kid-familia .kf-voltar").bounding_box()
+        for _ in range(2):
+            pg.touchscreen.tap(c["x"] + c["width"] / 2, c["y"] + c["height"] / 2)
+            pg.wait_for_timeout(200)
+        pg.wait_for_timeout(700)
+        assert pg.locator("#kid-familia.aberta").count() == 0, "os recados abriram de novo sozinhos"
+        carta.tap()
+        pg.wait_for_selector("#kid-familia.aberta", timeout=3000)
+        _fim(pg)
+    finally:
+        _api(servidor, "/api/admin/familia/recados", {"ligados": False})
+
+
+def test_loja_sem_conexao_mostra_as_mesmas_moedas_do_topo(servidor, navegador):
+    pg = _crianca(navegador, servidor, service_workers="block")
+    pg.evaluate("window.sincronizarEstadoTempoRealHud = () => {}")  # a atualização de 6 s não troca o número no meio
+    pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('pote-fichas-val').textContent = '37'")
+    pg.route(re.compile(r"/api/(fichas|pet|familia)/"), lambda r: r.abort())
+    _abrir(pg, "loja", ".kg-acordando")
+    assert pg.inner_text(".kg-moedas b") == "37", "a criança não pode achar que perdeu as moedas"
     _fim(pg)
 
 

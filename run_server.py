@@ -3222,7 +3222,9 @@ def api_admin_trava_reset(request: Request):
     """Força o aparelho da criança a exigir o PIN imediatamente ao tentar abrir Configurações."""
     if not esta_autenticado_admin(request):
         return json_response({"ok": False, "erro": "Acesso não autorizado."}, status_code=401)
-    REMOTE_STATE["trava_reset_seq"] = int(REMOTE_STATE.get("trava_reset_seq", 0)) + 1
+    # Pela hora atual (igual ao desenho_encerrado_seq): o celular da criança só obedece a um número maior que o último
+    # que viu, e contar 1, 2, 3 recomeçava do zero ao reiniciar o servidor ou apagar os dados
+    REMOTE_STATE["trava_reset_seq"] = max(int(time.time()), int(REMOTE_STATE.get("trava_reset_seq", 0)) + 1)
     return json_response({
         "ok": True,
         "trava_reset_seq": REMOTE_STATE["trava_reset_seq"],

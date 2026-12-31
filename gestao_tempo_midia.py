@@ -75,9 +75,10 @@ class MediaTimeManager:
         except Exception:
             falha_ignorada()
         for coluna in ("pais_liberado_ate_seg", "sessoes_leitura", "leitura_ate_seg", "livros_desde_liberacao",
-                       "encerrado_pelos_pais", "segundos_assistidos_reais"):
+                       "encerrado_pelos_pais", "segundos_vistos"):
+            regra = "" if coluna == "segundos_vistos" else " NOT NULL DEFAULT 0"  # vazio tem sentido: ver banco_dados.py
             try:
-                self.db.executar_escrita(f"ALTER TABLE uso_tempo_midia ADD COLUMN {coluna} INTEGER NOT NULL DEFAULT 0;")
+                self.db.executar_escrita(f"ALTER TABLE uso_tempo_midia ADD COLUMN {coluna} INTEGER{regra};")
             except Exception:
                 falha_ignorada()
 
@@ -92,7 +93,7 @@ class MediaTimeManager:
                 "COALESCE(pais_liberado_ate_seg, 0) AS pais_liberado_ate_seg, COALESCE(sessoes_leitura, 0) AS sessoes_leitura, "
                 "COALESCE(leitura_ate_seg, 0) AS leitura_ate_seg, COALESCE(livros_desde_liberacao, 0) AS livros_desde_liberacao, "
                 "COALESCE(encerrado_pelos_pais, 0) AS encerrado_pelos_pais, "
-                "COALESCE(segundos_assistidos_reais, 0) AS segundos_assistidos_reais "
+                "COALESCE(segundos_vistos, segundos_assistidos) AS segundos_vistos "
                 "FROM uso_tempo_midia WHERE data_iso = ?;",
                 (today,),
             )
@@ -111,7 +112,7 @@ class MediaTimeManager:
             return {
                 "date": today,
                 "seconds_watched": int(row["segundos_assistidos"]),
-                "real_seconds_watched": int((row.get("segundos_assistidos_reais") if hasattr(row, "get") else 0) or 0),
+                "real_seconds_watched": int(row["segundos_vistos"] if "segundos_vistos" in row else row["segundos_assistidos"]),
                 "books_read": int(row["livros_lidos"]),
                 "book_ids": b_ids,
                 "bonus_minutes": int(row["minutos_bonus"]),
@@ -151,7 +152,7 @@ class MediaTimeManager:
                 """
                 INSERT INTO uso_tempo_midia (data_iso, segundos_assistidos, livros_lidos, livros_ids_json, minutos_bonus, ciclos_liberados,
                                              pais_liberado_ate_seg, sessoes_leitura, leitura_ate_seg, livros_desde_liberacao,
-                                             encerrado_pelos_pais, segundos_assistidos_reais, atualizado_em)
+                                             encerrado_pelos_pais, segundos_vistos, atualizado_em)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(data_iso) DO UPDATE SET
                     segundos_assistidos = excluded.segundos_assistidos,
@@ -164,7 +165,7 @@ class MediaTimeManager:
                     leitura_ate_seg = excluded.leitura_ate_seg,
                     livros_desde_liberacao = excluded.livros_desde_liberacao,
                     encerrado_pelos_pais = excluded.encerrado_pelos_pais,
-                    segundos_assistidos_reais = excluded.segundos_assistidos_reais,
+                    segundos_vistos = excluded.segundos_vistos,
                     atualizado_em = CURRENT_TIMESTAMP;
                 """,
                 base + (max(0, int(data.get("pais_liberado_ate_seg", 0))), max(0, int(data.get("sessoes_leitura", 0))),
@@ -512,7 +513,7 @@ class MediaTimeManager:
             data["bonus_minutes"] = 0
             cfg = self.brain.config
             daily_limit_min = int(cfg.get("media_daily_minutes", 25))
-            # Nunca diminui o que já foi assistido (mas preserva segundos_assistidos_reais intacto)
+            # Nunca diminui o que já foi assistido (o tempo visto de verdade continua em real_seconds_watched)
             data["seconds_watched"] = max(int(data.get("seconds_watched", 0)), daily_limit_min * 60)
             data["pais_liberado_ate_seg"] = 0
             data["leitura_ate_seg"] = 0

@@ -1096,7 +1096,8 @@
 
   K.registrar('loja', () => abrirTela('🎁 Loja', (root, ctx) => {
     root.classList.add('kg-loja');
-    let aba = 'premios', pagina = 0, saldo = _lojaSaldoUltimo !== null ? _lojaSaldoUltimo : 0;
+    const noTopo = parseInt((document.getElementById('pote-fichas-val') || {}).textContent, 10); // o número que a criança acabou de ver
+    let aba = 'premios', pagina = 0, saldo = Number.isFinite(noTopo) ? noTopo : (_lojaSaldoUltimo || 0);
     let premios = _lojaPremiosUltimos.slice(), jarvis = _lojaJarvisUltimos.slice(), pedidos = _lojaPedidosUltimos.slice();
     let paginas = 1, saldoVisto = _lojaSaldoUltimo, erroRede = false;
     const POR_PAGINA = 6;

@@ -55,7 +55,7 @@ A lista de onde saíram estas dicas diz "10", mas a décima estava em branco. S�
 | 12 | Navalha de Occam | O mais simples que resolve | Um caminho para cada coisa. Antes de criar tela nova, veja se cabe numa que existe |
 | 13 | Tesler | Alguém carrega a parte difícil | O sistema carrega: põe o 55 no WhatsApp, o `https://` no link e lembra a página do livro |
 | 14 | Postel | Aceite o que vier, entregue certo | Busca com ou sem acento, código "123 456", telefone de qualquer jeito |
-| 15 | Murphy | O que pode dar errado, vai dar | Apagar sempre pergunta. Dois toques valem um pedido. Gesto não troca a tela por baixo de uma pergunta |
+| 15 | Murphy | O que pode dar errado, vai dar | Apagar sempre pergunta. Dois toques valem um pedido. Dois toques na ⬅ só voltam: por meio segundo nada mais responde. Gesto não troca a tela por baixo de uma pergunta |
 | 16 | Semelhança | O que é igual parece fazer igual | As setas ⬅️ ➡️ têm o mesmo tamanho em todas as listas. Verde é "pode" ou "certo" |
 | 17 | Conectividade uniforme | O que está ligado é um grupo | O ▶️ fica na figura da missão, a barrinha fica dentro do livro |
 | 18 | Parkinson | A tarefa ocupa o tempo que tiver | O desenho tem minutos marcados e aviso dois minutos antes do fim |

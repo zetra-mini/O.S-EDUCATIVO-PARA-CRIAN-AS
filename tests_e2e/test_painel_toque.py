@@ -414,3 +414,31 @@ def test_aviso_de_app_que_falta_so_quando_nada_abre_e_da_para_fechar(servidor, n
         _fim(pg)
     finally:
         _api(servidor, "/api/cinema/apps_instalados", {"youtube_kids": True, "netflix": True})
+
+
+# --------------------------------------------------------------------------- missões
+def test_cada_aviso_de_missao_responde_pelo_seu_dia(servidor, navegador):
+    """A mesma missão avisada anteontem e hoje: o toque na de hoje não pode pagar a antiga (6.21.17)."""
+    pg = _celular(navegador, servidor, service_workers="block")
+    pg.evaluate("window.carregarEstadoGeral = () => {}; PainelApp.irParaAba('missoes')")  # a lista do teste não é trocada no meio
+    pg.wait_for_timeout(700)
+    pedidos = []
+    listas = """[{ id: 3, titulo: 'Tomar banho', data_dia: '2026-03-12' }, { id: 4, titulo: 'Comer a fruta', data_dia: '2026-03-12', cumprida: 1 },
+        { id: 7, titulo: 'Escovar os dentes', recompensa_moedas: 5, icone: '🦷', data_dia: '2026-03-12', aguardando_aprovacao: 1, hora_sinalizada: '19:05', trava_tela: 1 }],
+      [{ id: 7, titulo: 'Escovar os dentes', recompensa_moedas: 5, icone: '🦷', data_dia: '2026-03-10', etiqueta_quando: 'Feita anteontem', hora_sinalizada: '20:10', trava_tela: 1 }]"""
+    pg.route(re.compile(r"/api/admin/missoes/(aprovar|reabrir)$"), lambda r: (
+        pedidos.append((r.request.url.rsplit("/", 1)[1], r.request.post_data_json)),
+        r.fulfill(json={"ok": True, "recompensa": 5, "missoes": [], "missoes_aguardando_anteriores": []})))
+    cartoes = pg.locator("#missoes-admin-lista .pp-item")
+    de_hoje, antigo = 0, 1  # a de hoje vem primeiro: é ela que libera a tela
+    for cartao, botao, rota, dia in ((de_hoje, "Aprovar", "aprovar", "2026-03-12"), (antigo, "✅ Aprovar", "aprovar", "2026-03-10"),
+                                     (antigo, "Não aprovar", "reabrir", "2026-03-10"), (de_hoje, "Refazer", "reabrir", None)):
+        pg.evaluate(f"desenharMissoesAdmin({listas})")
+        textos = cartoes.all_inner_texts()
+        assert len(textos) == 4 and "Tomar banho" in textos[2] and "Comer a fruta" in textos[3], textos
+        assert "Já fiz" in textos[de_hoje] and "Trava a tela" in textos[de_hoje]
+        assert "Feita anteontem às 20:10" in textos[antigo] and "Trava a tela" not in textos[antigo]
+        cartoes.nth(cartao).locator("button", has_text=botao).tap()
+        pg.wait_for_function("document.querySelectorAll('#missoes-admin-lista .pp-item').length === 0", timeout=4000)
+        assert pedidos.pop() == (rota, {"missao_id": 7, "data_dia": dia} if dia else {"missao_id": 7}), botao
+    _fim(pg)

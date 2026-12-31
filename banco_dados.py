@@ -508,9 +508,10 @@ class DatabaseManager:
             cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN sessoes_leitura INTEGER NOT NULL DEFAULT 0;")
         except sqlite3.OperationalError:
             pass
-        # tempo assistido de verdade (nunca inflado por revoke_all_media_time)
+        # Tempo visto de verdade: "Acabar o desenho" enche segundos_assistidos para cortar o resto do dia, este não.
+        # Vazio = dia guardado antes desta coluna existir (ou vindo de um backup antigo): vale segundos_assistidos.
         try:
-            cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN segundos_assistidos_reais INTEGER NOT NULL DEFAULT 0;")
+            cursor.execute("ALTER TABLE uso_tempo_midia ADD COLUMN segundos_vistos INTEGER;")
         except sqlite3.OperationalError:
             pass
 
@@ -1046,6 +1047,8 @@ def obter_resumo_progresso_idiomas() -> dict:
 # PILAR 1: MISSÕES DE ROTINA & HÁBITOS DOS PAIS
 # ==============================================================================
 _MISSOES_LOCK = threading.RLock()
+# Aviso da criança que ficou sem resposta: os pais ainda podem aprovar por estes dias (sexta à noite → segunda)
+DIAS_PARA_APROVAR_DEPOIS = 3
 
 def listar_missoes_rotina(data_dia: Optional[str] = None) -> List[Dict[str, Any]]:
     """Lista todas as missões ativas com status de aprovação dos pais e flag de trava de tela."""
@@ -1073,14 +1076,16 @@ def listar_missoes_rotina(data_dia: Optional[str] = None) -> List[Dict[str, Any]
         else:
             r["status_aprovacao"] = "PENDENTE"
         r["trava_tela"] = int(r.get("trava_tela") or 0)
+        r["data_dia"] = dia
     return rows
 
 
 def listar_missoes_aguardando_anteriores(data_dia: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Pedidos de aprovação de dias anteriores que ainda esperam confirmação dos pais."""
+    """Avisos dos últimos dias (DIAS_PARA_APROVAR_DEPOIS) que ainda esperam a resposta dos pais, com o dia certo escrito."""
     import datetime
-    hoje = data_dia or datetime.date.today().isoformat()
-    ontem = (datetime.date.fromisoformat(hoje) - datetime.timedelta(days=1)).isoformat()
+    hoje = datetime.date.fromisoformat(data_dia) if data_dia else datetime.date.today()
+    atras = lambda dias: (hoje - datetime.timedelta(days=dias)).isoformat()  # noqa: E731
+    quando = {atras(1): "Feita ontem", atras(2): "Feita anteontem"}
     sql = """
         SELECT m.id, a.missao_id, m.titulo, m.descricao, m.recompensa_moedas, m.icone, m.categoria, m.ativa,
                COALESCE(m.trava_tela, 0) as trava_tela,
@@ -1091,21 +1096,16 @@ def listar_missoes_aguardando_anteriores(data_dia: Optional[str] = None) -> List
         FROM missoes_aguardando a
         JOIN missoes_rotina m ON m.id = a.missao_id
         LEFT JOIN missoes_cumpridas c ON c.missao_id = a.missao_id AND c.data_dia = a.data_dia
-        WHERE m.ativa = 1 AND a.data_dia < ? AND c.id IS NULL
+        WHERE m.ativa = 1 AND a.data_dia < ? AND a.data_dia >= ? AND c.id IS NULL
         ORDER BY a.data_dia DESC, a.hora_sinalizada DESC, m.id ASC;
     """
-    rows = db.consultar_todos(sql, (hoje,))
+    rows = db.consultar_todos(sql, (hoje.isoformat(), atras(DIAS_PARA_APROVAR_DEPOIS)))
     for r in rows:
         d = str(r.get("data_dia") or "")
         r["status_aprovacao"] = "AGUARDANDO_PAIS"
         r["trava_tela"] = int(r.get("trava_tela") or 0)
-        r["feita_ontem"] = True
-        if d == ontem:
-            r["etiqueta_quando"] = "Feita ontem"
-        else:
-            partes = d.split("-")
-            ddmm = f"{partes[2]}/{partes[1]}" if len(partes) == 3 else d
-            r["etiqueta_quando"] = f"Feita ontem ({ddmm})"
+        r["feita_ontem"] = d == atras(1)
+        r["etiqueta_quando"] = quando.get(d) or f"Feita no dia {d[8:10]}/{d[5:7]}"
     return rows
 
 
@@ -1226,39 +1226,26 @@ def sinalizar_missao_crianca(missao_id: int, data_dia: Optional[str] = None) -> 
 
 
 def reabrir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dict[str, Any]:
-    """Permite aos pais devolverem uma missão para PENDENTE (ex.: pedir para refazer)."""
+    """Permite aos pais devolverem uma missão para PENDENTE (ex.: pedir para refazer). Sem data_dia vale para hoje."""
     import datetime
     with _MISSOES_LOCK:
-        hoje = datetime.date.today().isoformat()
-        if data_dia:
-            dia = data_dia
-        else:
-            pend = db.consultar_um(
-                "SELECT data_dia FROM missoes_aguardando WHERE missao_id = ? AND data_dia <= ? ORDER BY data_dia ASC LIMIT 1;",
-                (int(missao_id), hoje),
-            )
-            dia = pend["data_dia"] if pend else hoje
+        dia = data_dia or datetime.date.today().isoformat()
         db.executar_escrita("DELETE FROM missoes_aguardando WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
         db.executar_escrita("DELETE FROM missoes_cumpridas WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
         return {"ok": True, "sucesso": True, "status_aprovacao": "PENDENTE", "data_dia": dia}
 
 
 def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dict[str, Any]:
-    """Confirma a conclusão da missão (aprovada pelos pais), credita as moedas uma única vez no dia do pedido."""
+    """
+    Confirma a conclusão da missão (aprovada pelos pais) e credita as moedas uma única vez por dia.
+
+    Sem data_dia vale sempre para hoje: é o que esperam a lista de hoje do Painel e o celular da criança.
+    O aviso de um dia anterior só é pago quando o Painel manda o dia dele.
+    """
     import datetime
     with _MISSOES_LOCK:
         hoje = datetime.date.today().isoformat()
-        if data_dia:
-            dia = data_dia
-        else:
-            pend = db.consultar_um(
-                "SELECT a.data_dia FROM missoes_aguardando a "
-                "LEFT JOIN missoes_cumpridas c ON c.missao_id = a.missao_id AND c.data_dia = a.data_dia "
-                "WHERE a.missao_id = ? AND a.data_dia <= ? AND c.id IS NULL "
-                "ORDER BY a.data_dia ASC LIMIT 1;",
-                (int(missao_id), hoje),
-            )
-            dia = pend["data_dia"] if pend else hoje
+        dia = data_dia or hoje
         hora = datetime.datetime.now().strftime("%H:%M")
 
         # Verifica se a missão existe
@@ -1270,12 +1257,16 @@ def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dic
             return {"ok": False, "sucesso": False, "erro": "Missão não encontrada."}
 
         # Remove da fila de aguardando aprovação do dia do pedido
+        aviso = db.consultar_um("SELECT missao_id FROM missoes_aguardando WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
         db.executar_escrita("DELETE FROM missoes_aguardando WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
 
         # Verifica se já foi cumprida nesse dia (paga uma vez só, no dia do pedido)
         ja = db.consultar_um("SELECT id FROM missoes_cumpridas WHERE missao_id = ? AND data_dia = ?;", (int(missao_id), dia))
         if ja:
-            return {"ok": False, "sucesso": False, "erro": "Esta missão já foi concluída hoje!", "ja_cumprida": True, "data_dia": dia}
+            erro = "Esta missão já foi concluída hoje!" if dia == hoje else "Esta missão já foi aprovada."
+            return {"ok": False, "sucesso": False, "erro": erro, "ja_cumprida": True, "data_dia": dia}
+        if dia != hoje and not aviso:  # os pais já responderam em outra tela
+            return {"ok": False, "sucesso": False, "erro": "Esse aviso não está mais na lista.", "data_dia": dia}
 
         moedas = int(m["recompensa_moedas"])
         try:
@@ -1310,7 +1301,8 @@ def cumprir_missao_rotina(missao_id: int, data_dia: Optional[str] = None) -> Dic
             "recompensa": moedas,
             "novo_saldo": status_pote.get("saldo", 0),
             "hora": hora,
-            "liberou_tela": bool(m.get("trava_tela")),
+            # só diz que liberou se liberou mesmo: a missão é de hoje e não sobrou outra travando
+            "liberou_tela": bool(m.get("trava_tela")) and dia == hoje and not obter_missao_bloqueante_hoje(),
         }
 
 

@@ -1172,3 +1172,14 @@ O que a criança pode comprar com as moedas que ganha.|What your child can buy w
 Quanto tempo de desenho e quais apps a criança pode usar.|How much cartoon time and which apps your child can use.|Cuánto tiempo de dibujos y qué apps puede usar el niño.
 Os desenhos que a criança fez e mandou para vocês.|The drawings your child made and sent to you.|Los dibujos que el niño hizo y les envió.
 Coleções de livros, histórias novas e a estante da criança.|Book collections, new stories and your child's shelf.|Colecciones de libros, cuentos nuevos y el estante del niño.
+Feita ontem às {n0}|Done yesterday at {n0}|Hecha ayer a las {n0}
+Feita anteontem às {n0}|Done two days ago at {n0}|Hecha anteayer a las {n0}
+Feita no dia {n0}/{n1} às {n2}|Done on {n0}/{n1} at {n2}|Hecha el {n0}/{n1} a las {n2}
+Não aprovar|Don't approve|No aprobar
+O aviso saiu da lista, sem moedas.|The notice left the list, no coins.|El aviso salió de la lista, sin monedas.
+Espera um pouquinho, estou acordando!|Wait a little, I'm waking up!|¡Espera un poquito, me estoy despertando!
+Tentar de novo|Try again|Intentar de nuevo
+⚠️ Já deu o máximo de tempo extra de hoje.|⚠️ That's all the extra time for today.|⚠️ Ya se dio todo el tiempo extra de hoy.
+Sem conexão com o Nobi|No connection to Nobi|Sin conexión con Nobi
+Sem conexão com o Nobi.|No connection to Nobi.|Sin conexión con Nobi.
+⚠️ Sem conexão com o Nobi.|⚠️ No connection to Nobi.|⚠️ Sin conexión con Nobi.
