@@ -3,28 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nobi Kids — Controle Parental, Leitura e Missões (100% Gratuito &amp; Código Aberto)</title>
-  <meta name="description" content="100% gratuito e código aberto no GitHub: o Nobi Kids libera YouTube Kids e Netflix só após a leitura, transforma tarefas em missões e bloqueia anúncios com IA 100% local.">
+  <meta name="text-scale" content="scale">
+  <meta name="color-scheme" content="light">
+  <title>Nobi — primeiro o livrinho, depois o desenho (app infantil grátis)</title>
+  <meta name="description" content="App grátis para a criança, com um robô amigo, histórias, jogos e missões. O desenho vem depois do livrinho e os pais cuidam de tudo pelo próprio celular. Sem anúncios e sem cadastro.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#050914">
+  <meta name="theme-color" content="#e3f3ff">
   <meta name="apple-mobile-web-app-title" content="Nobi Kids">
-  <link rel="preload" as="style" href="estilos.css?v=6150">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="style" href="estilos.css?v=3">
   <link rel="canonical" href="https://lumi-jwrr.onrender.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Nobi Kids">
-  <meta property="og:title" content="Nobi Kids — 100% Gratuito &amp; Código Aberto para Famílias">
-  <meta property="og:description" content="Criado por um pai e testado em criança real: leitura sem pular páginas, missões da casa, modo quiosque e zero anúncios. 100% grátis e open-source.">
+  <meta property="og:title" content="Nobi — primeiro o livrinho, depois o desenho">
+  <meta property="og:description" content="App infantil grátis e de código aberto: histórias, jogos, missões e o tempo de desenho que a família combina.">
   <meta property="og:url" content="https://lumi-jwrr.onrender.com/">
-  <meta property="og:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
+  <meta property="og:image" content="https://lumi-jwrr.onrender.com/img/nobi-og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nobi Kids — Controle Parental, Leitura e Missões">
-  <meta name="twitter:description" content="Desenho só depois da historinha, missões com aprovação dos pais e IA 100% local sem anúncios.">
-  <meta name="twitter:image" content="https://lumi-jwrr.onrender.com/img/og-lumi.jpg">
-  <link rel="icon" type="image/png" href="img/lumi-192.png">
-  <link rel="stylesheet" href="estilos.css?v=6150">
+  <meta name="twitter:title" content="Nobi — primeiro o livrinho, depois o desenho">
+  <meta name="twitter:description" content="App infantil grátis: histórias, jogos, missões e tempo de desenho combinado. Sem anúncios.">
+  <meta name="twitter:image" content="https://lumi-jwrr.onrender.com/img/nobi-og.jpg">
+  <link rel="icon" type="image/png" href="img/nobi-192.png">
+  <!-- cores e bichinhos: o mesmo arquivo do app -->
+  <link rel="stylesheet" href="nobi/temas.css">
+  <link rel="stylesheet" href="estilos.css?v=3">
+  <!-- lista de jogos: o mesmo arquivo do app -->
+  <script src="nobi/jogos_dados.js" defer></script>
+  <script src="checkout.js?v=3" defer></script>
+  <script src="site.js?v=3" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,65 +43,30 @@
         "@type": "Organization",
         "name": "Nobi Kids",
         "url": "https://lumi-jwrr.onrender.com/",
-        "logo": "https://lumi-jwrr.onrender.com/img/lumi-192.png",
+        "logo": "https://lumi-jwrr.onrender.com/img/nobi-192.png",
         "email": "giulersoncaldeiragomes@gmail.com"
       },
       {
         "@type": "SoftwareApplication",
         "name": "Nobi Kids & Nobi Pais",
         "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Android, iOS (PWA)",
+        "operatingSystem": "Android 7 ou mais novo; painel dos pais também no iPhone pelo Safari",
         "inLanguage": "pt-BR",
         "isAccessibleForFree": true,
         "license": "https://opensource.org/licenses/MIT",
-        "description": "Sistema educativo infantil e controle parental mobile 100% gratuito e de código aberto com IA local, leitura obrigatória antes do desenho, missões de rotina, modo quiosque e zero anúncios.",
+        "description": "App educativo infantil com histórias, jogos, missões e tempo de desenho combinado pelos pais. Gratuito e de código aberto.",
         "offers": [
-          { "@type": "Offer", "name": "Edição Completa Open Source", "price": "0.00", "priceCurrency": "BRL" }
+          { "@type": "Offer", "price": "0.00", "priceCurrency": "BRL" }
         ]
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Como o Nobi faz meu filho ler antes de assistir YouTube Kids ou Netflix?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Quando o tempo de desenho acaba, a criança só libera uma nova sessão após ouvir e concluir a historinha narrada no Nobi, sem conseguir pular as páginas."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "O Nobi Kids mostra anúncios para a criança?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Não. O Nobi Kids é 100% livre de anúncios e ainda traz bloqueador de propagandas e suporte a DNS Família para proteger o celular contra anúncios em outros apps."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "A Inteligência Artificial funciona sem internet e sem mensalidade de API?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Sim. Por padrão o Nobi processa tudo localmente no próprio celular, economizando bateria, sem custos extras de API e sem enviar dados da criança para fora."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Funciona em qualquer celular Android e no iPhone dos pais?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Sim. O app da criança (Nobi Kids) roda em celulares e tablets Android. O painel Nobi Pais roda em Android (.apk) e também no iPhone (iOS) pelo Safari na Tela de Início."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "O Nobi Kids tem alguma mensalidade ou assinatura paga?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Não! O Nobi Kids e o Nobi Pais são 100% gratuitos e de código aberto no GitHub (Licença MIT), com todos os recursos liberados para famílias e escolas."
-            }
-          }
+          { "@type": "Question", "name": "É grátis mesmo?", "acceptedAnswer": { "@type": "Answer", "text": "Sim. O Nobi Kids e o Nobi Pais são gratuitos, sem mensalidade, e o código é aberto no GitHub (licença MIT)." } },
+          { "@type": "Question", "name": "Em que aparelhos funciona?", "acceptedAnswer": { "@type": "Answer", "text": "O app da criança funciona em celular ou tablet com Android 7 ou mais novo. Os pais usam o Nobi Pais no Android ou, no iPhone, direto pelo Safari." } },
+          { "@type": "Question", "name": "Precisa de internet?", "acceptedAnswer": { "@type": "Answer", "text": "Histórias, jogos e missões ficam no próprio aparelho. YouTube Kids, Netflix, o clima e a conversa por voz podem precisar de internet." } },
+          { "@type": "Question", "name": "A criança consegue sair do Nobi?", "acceptedAnswer": { "@type": "Answer", "text": "Os pais podem exigir o PIN para abrir Configurações e lojas de apps, e também bloquear a tela de apps abertos. Isso usa permissões do Android, pedidas na instalação. Cada fabricante muda um pouco, então vale testar no aparelho de vocês." } },
+          { "@type": "Question", "name": "Como os parentes mandam recado?", "acceptedAnswer": { "@type": "Answer", "text": "Vocês ligam os recados no Painel dos Pais e mandam um link com uma chave. No mesmo Wi-Fi funciona direto. Para quem mora em outra cidade, é preciso configurar um domínio próprio." } }
         ]
       }
     ]
@@ -99,619 +74,534 @@
   </script>
 </head>
 <body>
-  <!-- CABEÇALHO FIXO COM MENU HAMBÚRGUER NO CANTO SUPERIOR ESQUERDO -->
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
   <header class="topo">
-    <div class="topo-inner">
-      <div class="topo-esq">
-        <button type="button" class="btn-hamburguer" id="btn-abrir-menu" aria-label="Abrir menu e recuperar licença" aria-expanded="false" aria-controls="menu-hamburguer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
-          </svg>
-        </button>
-        <a class="marca" href="#">
-          <img src="img/lumi-192.png" alt="Logo Nobi Kids" width="34" height="34">
-          <span class="marca-txt">Nobi <em>Kids</em></span>
-        </a>
-      </div>
-      <nav class="menu-topo" aria-label="Navegação principal">
-        <a class="nav-link-desk" href="#telas">Telas</a>
-        <a class="nav-link-desk" href="#prova">Resultados</a>
-        <a class="nav-link-desk" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-cta" href="#baixar">Baixar Grátis</a>
+    <div class="caixa topo-linha">
+      <a class="marca" href="#conteudo">
+        <img src="img/nobi-192.png" alt="" width="40" height="40">
+        <span>Nobi</span>
+      </a>
+      <nav class="topo-nav" aria-label="Seções da página">
+        <a href="#um-dia">Um dia</a>
+        <a href="#combinado">Brincar</a>
+        <a href="#jogos">Jogos</a>
+        <a href="#pais">Para os pais</a>
+        <a href="#faq">Perguntas</a>
       </nav>
+      <a class="btn btn-sol topo-baixar" href="#baixar">Baixar grátis</a>
+      <button type="button" class="btn-menu" id="btn-abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-hamburguer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
   </header>
 
-  <!-- GAVETA / MODAL DO MENU HAMBÚRGUER (CANTO SUPERIOR ESQUERDO) -->
-  <div class="gaveta-fundo" id="menu-hamburguer" hidden role="dialog" aria-modal="true" aria-labelledby="gaveta-titulo">
-    <aside class="gaveta-painel">
+  <dialog class="gaveta" id="menu-hamburguer" aria-labelledby="gaveta-titulo" closedby="any">
+    <div class="gaveta-miolo">
       <div class="gaveta-topo">
-        <div class="marca" id="gaveta-titulo">
-          <img src="img/lumi-192.png" alt="" width="30" height="30">
-          <span class="marca-txt">Nobi <em>Kids</em></span>
-        </div>
-        <button type="button" class="gaveta-fechar" id="btn-fechar-menu" aria-label="Fechar menu">✕</button>
+        <strong id="gaveta-titulo">Menu</strong>
+        <button type="button" class="btn-fechar" id="btn-fechar-menu" aria-label="Fechar menu">✕</button>
       </div>
-
-      <nav class="gaveta-links" aria-label="Menu completo">
-        <a href="#telas" class="gaveta-item"><span>📱</span><span>Ver Telas no Celular</span></a>
-        <a href="#prova" class="gaveta-item"><span>⭐</span><span>Resultados em Criança Real</span></a>
-        <a href="#baixar" class="gaveta-item"><span>📲</span><span>Baixar Grátis (Android &amp; iOS)</span></a>
-        <a href="/pais" class="gaveta-item"><span>🍎</span><span>Painel Web / Instalar no iPhone (PWA)</span></a>
-        <a href="#codigo-aberto" class="gaveta-item"><span>🌍</span><span>100% Gratuito &amp; Código Aberto</span></a>
-        <button type="button" class="gaveta-item gaveta-btn-escola" id="btn-gaveta-escola"><span>🏫</span><span>Sou Escola / Creche</span></button>
-        <a href="#faq" class="gaveta-item"><span>❓</span><span>Perguntas Frequentes</span></a>
+      <nav class="gaveta-links" aria-label="Menu">
+        <a href="#um-dia" class="gaveta-item">Um dia com o Nobi</a>
+        <a href="#combinado" class="gaveta-item">Brincar aqui</a>
+        <a href="#vestir" class="gaveta-item">Monte o bichinho</a>
+        <a href="#jogos" class="gaveta-item">Jogos</a>
+        <a href="#pais" class="gaveta-item">Para os pais</a>
+        <a href="#baixar" class="gaveta-item">Baixar grátis</a>
+        <a href="/pais" class="gaveta-item">Painel no iPhone</a>
+        <a href="#faq" class="gaveta-item">Perguntas</a>
+        <a href="#codigo-aberto" class="gaveta-item">Código Aberto</a>
+        <button type="button" class="gaveta-item" id="btn-gaveta-escola">Sou Escola / Creche</button>
       </nav>
+      <a class="gaveta-ajuda" href="mailto:giulersoncaldeiragomes@gmail.com">Precisa de ajuda? Fale com o suporte</a>
+    </div>
+  </dialog>
 
-      <!-- CARD OPEN SOURCE NO MENU HAMBÚRGUER -->
-      <div class="gaveta-recuperar">
-        <div class="gaveta-rec-cab">
-          <span class="gaveta-rec-selo">💻 Open Source · Licença MIT</span>
-          <h3>Projeto 100% Aberto no GitHub</h3>
-          <p>Todos os recursos são gratuitos para sempre. Confira o código-fonte, colabore ou baixe releases direto no GitHub:</p>
-        </div>
-        <a class="btn btn-ciano btn-grande" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">💻 Abrir Repositório no GitHub</a>
-      </div>
+  <main id="conteudo">
 
-      <div class="gaveta-rodape">
-        <a href="mailto:giulersoncaldeiragomes@gmail.com">Precisa de ajuda? Fale com o suporte</a>
-      </div>
-    </aside>
-  </div>
-
-  <main>
-    <!-- ==================== HERO MOBILE-FIRST PREMIUM ==================== -->
+    <!-- 1. Capa -->
     <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="selo-topo">
-            <span class="ponto-vivo" aria-hidden="true"></span>
-            <span class="selo-txt-completo">Criado por um pai · Testado em criança real todos os dias</span>
-            <span class="selo-txt-curto">Criado por um pai · Testado em criança real</span>
+      <div class="caixa">
+        <p class="selo">Testado em criança real, dentro de casa</p>
+        <h1>Primeiro o&nbsp;livrinho. <span>Depois o&nbsp;desenho.</span></h1>
+        <p class="hero-sub">O Nobi é um robô amigo que mora no celular da criança, com histórias, jogos e as tarefas do dia. Vocês cuidam de tudo pelo próprio celular.</p>
+        <div class="acoes">
+          <a class="btn btn-sol btn-grande" href="#baixar">Baixar grátis</a>
+          <a class="btn btn-grande" href="#combinado">Brincar aqui no site</a>
+        </div>
+        <ul class="fichas" aria-label="Em resumo">
+          <li>100% Gratuito</li>
+          <li>Sem anúncios</li>
+          <li>Sem cadastro</li>
+          <li>Código Aberto</li>
+        </ul>
+        <div class="hero-palco">
+          <div class="fone fone-esq"><img src="img/cel-historia.webp" alt="Uma história ilustrada lida pelo Nobi" width="560" height="1212"></div>
+          <div class="fone fone-centro"><img src="img/cel-inicio.webp" alt="Tela inicial do Nobi Kids: o robô Nobi, as moedas e os botões Jogos, Falar e Loja" width="560" height="1212" fetchpriority="high"></div>
+          <div class="fone fone-dir"><img src="img/cel-jogos.webp" alt="Os jogos separados em Ler, Números, Descobrir, Criar, Meu Dia e Brincar" width="560" height="1212"></div>
+          <span class="adesivo a1" aria-hidden="true">📖</span>
+          <span class="adesivo a2" aria-hidden="true">⭐</span>
+          <span class="adesivo a3" aria-hidden="true">🎨</span>
+          <span class="adesivo a4" aria-hidden="true">🌙</span>
+          <p class="balao hero-balao">Oi! Eu sou o Nobi 👋</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Um dia com o Nobi -->
+    <section class="secao dia onda" id="um-dia" aria-labelledby="t-dia">
+      <div class="caixa">
+        <h2 id="t-dia">Um dia com o Nobi</h2>
+        <p class="sub">Do bom-dia ao boa-noite, o combinado fica à vista da criança.</p>
+        <ol class="trilha-dia">
+          <li class="cena manha surge">
+            <p class="hora">☀️ 07:30</p>
+            <div class="cena-arte">
+              <img src="img/nobi-feliz.webp" alt="O Nobi sorrindo" width="480" height="480" loading="lazy" decoding="async">
+              <span class="enfeite e1" aria-hidden="true">🦷</span><span class="enfeite e2" aria-hidden="true">🚿</span>
+            </div>
+            <p class="balao">Bom dia! Vamos escovar os dentes?</p>
+            <p class="legenda">A criança toca em “Já fiz!” e o pedido aparece no Painel dos Pais.</p>
+          </li>
+          <li class="cena premio surge">
+            <p class="hora">⭐ 08:00</p>
+            <div class="cena-arte">
+              <img src="img/nobi-festa.webp" alt="O Nobi com uma coroa, comemorando" width="480" height="480" loading="lazy" decoding="async">
+              <span class="enfeite e1" aria-hidden="true">⭐</span><span class="enfeite e2" aria-hidden="true">🎉</span>
+            </div>
+            <p class="balao">Conferido! Olha as suas moedas!</p>
+            <p class="legenda">A missão só vale quando um adulto confirma. As moedas viram itens para o Nobi e prêmios da família.</p>
+          </li>
+          <li class="cena livro surge">
+            <p class="hora">📖 17:00</p>
+            <div class="cena-arte">
+              <img src="img/nobi-le.webp" alt="O Nobi de chapéu de mago" width="480" height="480" loading="lazy" decoding="async">
+              <span class="enfeite e1" aria-hidden="true">📚</span><span class="enfeite e2" aria-hidden="true">🌳</span>
+            </div>
+            <p class="balao">Que tal um livrinho? Eu leio com você.</p>
+            <p class="legenda">A página só vira depois que a narração termina.</p>
+          </li>
+          <li class="cena tv surge">
+            <p class="hora">📺 17:15</p>
+            <div class="cena-arte">
+              <img src="img/nobi-tv.webp" alt="O Nobi de fone de ouvido" width="480" height="480" loading="lazy" decoding="async">
+              <span class="enfeite e1" aria-hidden="true">⏰</span><span class="enfeite e2" aria-hidden="true">🎬</span>
+            </div>
+            <p class="balao">Desenho liberado! Eu cuido do relógio.</p>
+            <p class="legenda">Vocês escolhem quantos minutos e em que horário.</p>
+          </li>
+          <li class="cena noite surge">
+            <p class="hora">🌙 20:00</p>
+            <div class="cena-arte">
+              <img src="img/nobi-dorme.webp" alt="O Nobi de touca, dormindo" width="480" height="480" loading="lazy" decoding="async">
+              <span class="enfeite e1" aria-hidden="true">💤</span><span class="enfeite e2" aria-hidden="true">✨</span>
+            </div>
+            <p class="balao">Boa noite! Até amanhã.</p>
+            <p class="legenda">O Modo sono é ligado pelo celular dos pais.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. Demonstração do combinado -->
+    <section class="secao brincar onda" id="combinado" aria-labelledby="t-combinado">
+      <div class="caixa">
+        <h2 id="t-combinado">Agora é a sua vez</h2>
+        <p class="sub">Toque como se fosse a criança. Depois aprove como se fossem os pais.</p>
+        <div class="demo" id="demo">
+          <div class="demo-crianca">
+            <h3>Celular da criança</h3>
+            <div class="demo-cabeca">
+              <img id="demo-robo" src="img/bicho-robo.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+              <p class="balao" id="demo-fala">Bora começar? Toque em “Já fiz!”</p>
+            </div>
+            <p class="demo-moedas" aria-live="polite">⭐ <b id="demo-moedas">0</b> moedas</p>
+            <ol class="demo-trilha">
+              <li><span class="bola" aria-hidden="true">🦷</span><span class="tarefa">Escovar os dentes</span><button type="button" class="btn btn-azul" data-missao="Escovar os dentes" data-moedas="5">Já fiz!</button></li>
+              <li><span class="bola" aria-hidden="true">🧸</span><span class="tarefa">Guardar os brinquedos</span><button type="button" class="btn btn-azul" data-missao="Guardar os brinquedos" data-moedas="5">Já fiz!</button></li>
+              <li><span class="bola" aria-hidden="true">📖</span><span class="tarefa">Um livrinho</span><button type="button" class="btn btn-azul" id="demo-ler">Ler</button></li>
+            </ol>
+            <p class="demo-desenho" id="demo-desenho" aria-live="polite">📺 Desenho: falta ler 1 livrinho</p>
+            <button type="button" class="btn btn-sol demo-premio" id="demo-premio" disabled>🌳 Passeio no parque · 10 ⭐</button>
           </div>
-
-          <h1>Seu filho pede para ler e fazer tarefas <span class="txt-gradiente">antes do desenho</span> — sem brigas em casa.</h1>
-
-          <p class="hero-sub">
-            Transforme o celular em aliado da educação: <strong>historinha narrada obrigatória</strong> para liberar YouTube Kids ou Netflix, missões aprovadas por você e <strong>IA 100% local com zero anúncios</strong>.
-          </p>
-
-          <div class="hero-acoes">
-            <a class="btn btn-cta btn-grande" href="#baixar">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-              <span class="selo-txt-completo">Baixar Grátis no Celular</span>
-              <span class="selo-txt-curto">Baixar Grátis</span>
-            </a>
-            <a class="btn btn-fantasma btn-grande" href="#telas">Ver Telas do App</a>
-          </div>
-
-          <p class="hero-garantia">
-            <span>✓ 100% Gratuito &amp; Código Aberto</span>
-            <span class="sep">·</span>
-            <span>✓ Android &amp; controle no iPhone</span>
-          </p>
-
-          <div class="pilares-rapidos" aria-label="Diferenciais principais">
-            <div class="pilar-chip">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Modo Quiosque + AdBlock</span>
-            </div>
-            <div class="pilar-chip">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>Trava Anti-Pulo na Leitura</span>
-            </div>
-            <div class="pilar-chip">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-              <span>IA Offline no Aparelho</span>
-            </div>
+          <div class="demo-pais">
+            <h3>Celular dos pais</h3>
+            <ul id="demo-avisos" aria-live="polite"><li class="demo-vazio">Nada esperando por vocês.</li></ul>
+            <button type="button" class="btn" id="demo-recomecar">Recomeçar</button>
           </div>
         </div>
+        <p class="nota">Demonstração: nada é salvo nem enviado.</p>
+      </div>
+    </section>
 
-        <!-- DUPLA DE CELULARES REAIS (CRIANÇA + PAIS) -->
-        <div class="hero-palco" aria-label="Demonstração real dos aplicativos no celular">
-          <div class="halo-palco" aria-hidden="true"></div>
-
-          <div class="dupla-fones">
-            <!-- Celular 1: App da Criança (Destaque frontal) -->
-            <div class="fone-wrap fone-principal">
-              <div class="fone-selo">Celular da Criança</div>
-              <div class="fone-chassi">
-                <div class="fone-camera" aria-hidden="true"></div>
-                <div class="fone-tela">
-                  <img src="img/cel_home.jpg" alt="Tela inicial vertical do Nobi Kids no celular da criança com o robô Nobi, moedas e microfone" width="540" height="1168" fetchpriority="high">
-                </div>
+    <!-- 4. Monte o bichinho -->
+    <section class="secao vestir onda" id="vestir" aria-labelledby="t-vestir">
+      <div class="caixa">
+        <h2 id="t-vestir">Monte o amigo da casa</h2>
+        <p class="sub">Os pais escolhem o bichinho e a cor. A criança compra roupas e quartos com as moedas que ganha brincando e ajudando.</p>
+        <div class="vestir-grade">
+          <div class="vestir-palco" id="vestir-palco"><!-- nobi:robo --></div>
+          <div class="escolhas">
+            <fieldset>
+              <legend>Bichinho</legend>
+              <div class="chips chips-bicho">
+                <label class="chip"><input type="radio" name="bicho" value="robo" checked><span><img src="img/bicho-robo.webp" alt="" width="480" height="480" loading="lazy">Robô</span></label>
+                <label class="chip"><input type="radio" name="bicho" value="gato"><span><img src="img/bicho-gato.webp" alt="" width="480" height="480" loading="lazy">Gatinho</span></label>
+                <label class="chip"><input type="radio" name="bicho" value="dino"><span><img src="img/bicho-dino.webp" alt="" width="480" height="480" loading="lazy">Dino</span></label>
+                <label class="chip"><input type="radio" name="bicho" value="unicornio"><span><img src="img/bicho-unicornio.webp" alt="" width="480" height="480" loading="lazy">Unicórnio</span></label>
               </div>
-            </div>
-
-            <!-- Celular 2: App dos Pais (Controle remoto lateral) -->
-            <div class="fone-wrap fone-secundario">
-              <div class="fone-selo selo-ciano">Seu Celular (Pais)</div>
-              <div class="fone-chassi">
-                <div class="fone-camera" aria-hidden="true"></div>
-                <div class="fone-tela">
-                  <img src="img/cel_painel_pais.jpg" alt="Tela vertical do aplicativo Nobi Pais no celular com resumo de livros lidos e controle de tempo" width="540" height="1168">
-                </div>
+            </fieldset>
+            <fieldset>
+              <legend>Cor</legend>
+              <div class="chips chips-cor">
+                <label class="chip"><input type="radio" name="cor" value="azul" checked><span><i style="background:#0284c7"></i>Azul</span></label>
+                <label class="chip"><input type="radio" name="cor" value="rosa"><span><i style="background:#db2777"></i>Rosa</span></label>
+                <label class="chip"><input type="radio" name="cor" value="roxo"><span><i style="background:#7c3aed"></i>Roxo</span></label>
+                <label class="chip"><input type="radio" name="cor" value="verde"><span><i style="background:#059669"></i>Verde</span></label>
               </div>
-            </div>
-          </div>
-
-          <div class="flutuante-status">
-            <span class="flutuante-icone" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            </span>
-            <div>
-              <strong>1 historinha concluída = +15 min de desenho</strong>
-              <span>Quando o tempo acaba, o Nobi fecha o YouTube sozinho</span>
-            </div>
+            </fieldset>
+            <fieldset>
+              <legend>Roupas</legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="roupa" value="coroa_ouro" data-lugar="cabeca"><span>👑 Coroa</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="bone_heroi" data-lugar="cabeca"><span>🧢 Boné</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="chapeu_mago" data-lugar="cabeca"><span>🧙 Chapéu</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="headset_gamer" data-lugar="cabeca"><span>🎧 Fone</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="oculos_stark" data-lugar="olhos"><span>🕶️ Óculos</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="capa_heroi" data-lugar="costas"><span>🦸 Capa</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="asas_foguete" data-lugar="costas"><span>🚀 Asas</span></label>
+                <label class="chip"><input type="checkbox" name="roupa" value="gravata_stark" data-lugar="pescoco"><span>🎀 Gravata</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Quarto</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="quarto" value=""><span>Sem quarto</span></label>
+                <label class="chip"><input type="radio" name="quarto" value="espacial" checked><span>🌌 Espacial</span></label>
+                <label class="chip"><input type="radio" name="quarto" value="castelo"><span>🏰 Castelo</span></label>
+                <label class="chip"><input type="radio" name="quarto" value="dino"><span>🌴 Dinos</span></label>
+                <label class="chip"><input type="radio" name="quarto" value="corrida"><span>🏎️ Corrida</span></label>
+              </div>
+            </fieldset>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PROVA REAL EM CRIANÇA REAL ==================== -->
-    <section id="prova" class="secao secao-prova">
-      <div class="container">
-        <div class="card-prova-real">
-          <div class="prova-cabecalho">
-            <div class="estrelas-ouro" aria-label="Avaliação máxima comprovada em família">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <span>Validado na rotina real de casa</span>
-            </div>
-            <h2>Testado em crianças reais — com altos resultados dentro da minha própria casa</h2>
-            <p class="prova-relato">
-              “Eu não criei o Nobi em teoria: desenvolvi e refinei cada detalhe usando todos os dias com o <strong>meu próprio filho</strong>. Antes, tirar o celular era motivo de choro. Hoje, ele mesmo abre a estante, ouve a história até o fim para destravar o desenho e corre para cumprir as missões do dia para ganhar estrelas.”
-            </p>
-          </div>
-
-          <div class="grade-resultados">
-            <article class="resultado-box">
-              <span class="res-numero">100%</span>
-              <div class="res-corpo">
-                <h3>Leitura de verdade (sem pular)</h3>
-                <p>O botão de próxima página só libera quando a narração termina. A criança acompanha a história inteira antes do vídeo.</p>
-              </div>
-            </article>
-            <article class="resultado-box">
-              <span class="res-numero">Zero</span>
-              <div class="res-corpo">
-                <h3>Choro para entregar o celular</h3>
-                <p>O combinado fica claro: o Nobi avisa faltando 2 minutos e encerra o YouTube Kids ou a Netflix sozinho quando o tempo zera.</p>
-              </div>
-            </article>
-            <article class="resultado-box">
-              <span class="res-numero">24h</span>
-              <div class="res-corpo">
-                <h3>Protegido contra anúncios</h3>
-                <p>Modo quiosque que bloqueia botões de saída, barra anúncios invasivos em joguinhos e exige aprovação dos pais nas tarefas.</p>
-              </div>
-            </article>
-          </div>
+    <!-- 5. Pedidos por voz -->
+    <section class="secao voz onda" id="voz" aria-labelledby="t-voz">
+      <div class="caixa">
+        <h2 id="t-voz">É só pedir</h2>
+        <p class="sub">Para quem ainda não lê, o Nobi atende pela voz. Toque num pedido para ver.</p>
+        <div class="voz-palco">
+          <img id="voz-robo" src="img/bicho-robo.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <p class="balao" id="voz-resposta" aria-live="polite">Pode pedir!</p>
         </div>
+        <div class="pedidos">
+          <button type="button" class="btn" data-pedido="abrir histórias">🎤 “abrir histórias”</button>
+          <button type="button" class="btn" data-pedido="quero pintar">🎤 “quero pintar”</button>
+          <button type="button" class="btn" data-pedido="abrir a loja">🎤 “abrir a loja”</button>
+          <button type="button" class="btn" data-pedido="que horas são?">🎤 “que horas são?”</button>
+          <button type="button" class="btn" data-pedido="como está o tempo?">🎤 “como está o tempo?”</button>
+          <button type="button" class="btn" data-pedido="boa noite">🎤 “boa noite”</button>
+        </div>
+        <p class="nota">Demonstração. No app, quem reconhece a fala é o Android.</p>
       </div>
     </section>
 
-    <!-- ==================== VITRINE DE TELAS VERTICAIS DE CELULAR ==================== -->
-    <section id="telas" class="secao">
-      <div class="container">
-        <div class="cabecalho-secao">
-          <span class="etiqueta-secao">Versão 100% Mobile</span>
-          <h2>Veja as telas reais do celular por dentro</h2>
-          <p class="sub-secao">Interface pensada para crianças a partir de 3 a 10 anos usarem sozinhas por voz e toque — e para você controlar tudo do seu aparelho.</p>
-        </div>
-
-        <div class="controles-galeria" aria-hidden="true">
-          <button type="button" class="seta-galeria" id="gal-prev" aria-label="Tela anterior">‹</button>
-          <span class="dica-arraste">Deslize para o lado para explorar as 7 telas</span>
-          <button type="button" class="seta-galeria" id="gal-next" aria-label="Próxima tela">›</button>
-        </div>
-
-        <div class="carrossel-fones" id="galeria-fones">
-          <figure class="card-fone-item">
-            <div class="item-topo-tag">1 · Tela da Criança</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_home.jpg" alt="Tela inicial do Nobi Kids no smartphone com o robô Nobi e botão Falar" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Amigo Robô por Voz</strong>
-              <span>A criança conversa em português com IA local segura, vê suas estrelas e acessa tudo em 1 toque.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag tag-ambar">2 · Leitura Obrigatória</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_historia.jpg" alt="Leitor vertical de histórias ilustradas no celular com palavra destacada e trava anti-pulo" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Histórias com Trava Anti-Pulo</strong>
-              <span>Ilustrações interativas e voz acolhedora. Só conta para liberar desenho quando lê até o final.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag tag-verde">3 · Rotina &amp; Hábitos</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_missoes.jpg" alt="Lista vertical de missões infantis no celular como escovar os dentes e guardar brinquedos" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Missões que Viram Hábito</strong>
-              <span>Escovar os dentes, guardar brinquedos e ler livro. Pode travar a tela até você confirmar que foi feito.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag tag-vermelha">4 · Vídeo Controlado</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_desenho.jpg" alt="Tela Hora do Desenho no celular mostrando tempo restante para YouTube Kids e Netflix" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>YouTube Kids &amp; Netflix com Tempo</strong>
-              <span>Mostra os minutinhos conquistados e fecha o app automaticamente quando a sessão termina.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag">5 · +40 Jogos Educativos</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_jogos.jpg" alt="Menu colorido de categorias educativas no celular: Ler, Números, Descobrir, Criar, Meu Dia e Brincar" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Aprender Brincando Sem Anúncios</strong>
-              <span>Alfabetização fônica, números, inglês, xadrez infantil, música, pintura e raciocínio lógico.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag tag-ambar">6 · Educação Financeira</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_loja.jpg" alt="Loja de recompensas vertical no celular onde a criança troca estrelas por prêmios combinados" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Loja de Prêmios da Família</strong>
-              <span>A criança junta estrelas pelo esforço e troca por passeio no parque, cinema ou itens do robô.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="card-fone-item">
-            <div class="item-topo-tag tag-roxa">7 · Seu Controle Remoto</div>
-            <div class="fone-chassi fone-galeria">
-              <div class="fone-camera" aria-hidden="true"></div>
-              <div class="fone-tela">
-                <img src="img/cel_painel_pais.jpg" alt="Painel dos Pais no celular mostrando livros lidos hoje, bateria e botões rápidos de tempo" loading="lazy" decoding="async" width="540" height="1168">
-              </div>
-            </div>
-            <figcaption>
-              <strong>Painel Nobi Pais no Seu Celular</strong>
-              <span>Acompanhe livros lidos, aprove tarefas, pause a tela ou dê +15 min de desenho em 1 toque.</span>
-            </figcaption>
-          </figure>
-        </div>
+    <!-- 6. Jogos por idade -->
+    <section class="secao jogos" id="jogos" aria-labelledby="t-jogos">
+      <div class="caixa">
+        <h2 id="t-jogos">Jogos do tamanho de cada idade</h2>
+        <p class="sub">A idade escolhe os jogos. Vocês ligam ou desligam cada um no Painel.</p>
+        <fieldset class="idades">
+          <legend class="so-leitor">Idade da criança</legend>
+          <label><input type="radio" name="idade" value="3-5" checked><span>3 a 5 anos</span></label>
+          <label><input type="radio" name="idade" value="6-8"><span>6 a 8 anos</span></label>
+          <label><input type="radio" name="idade" value="9-12"><span>9 a 12 anos</span></label>
+        </fieldset>
+        <p class="jogos-total" id="jogos-total" aria-live="polite">Ler, Números, Descobrir, Criar, Meu Dia e Brincar.</p>
+        <div class="cantos" id="jogos-cantos"></div>
       </div>
     </section>
 
-    <!-- ==================== COMO FUNCIONA + ANTES X DEPOIS ==================== -->
-    <section class="secao secao-contraste">
-      <div class="container">
-        <div class="cabecalho-secao">
-          <span class="etiqueta-secao">Simples de Começar</span>
-          <h2>Como funciona na prática em 3 passos</h2>
+    <!-- 7. Telas -->
+    <section class="secao telas onda" id="telas" aria-labelledby="t-telas">
+      <div class="caixa">
+        <h2 id="t-telas">Por dentro do Nobi</h2>
+        <p class="sub">Telas de verdade, com botões grandes.</p>
+      </div>
+      <div class="carrossel" aria-roledescription="carousel" aria-label="Telas do app">
+        <div class="carrossel-trilho" id="trilho" tabindex="0" role="group" aria-label="Telas">
+          <figure role="group" aria-roledescription="slide" aria-label="1 de 5">
+            <div class="fone"><img src="img/cel-inicio.webp" alt="Tela inicial com o robô Nobi" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <figcaption><b>Início</b>O Nobi, as moedas e três botões.</figcaption>
+          </figure>
+          <figure role="group" aria-roledescription="slide" aria-label="2 de 5">
+            <div class="fone"><img src="img/cel-historia.webp" alt="Uma história ilustrada com a palavra do dia" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <figcaption><b>Histórias</b>Narradas, com a palavra do dia.</figcaption>
+          </figure>
+          <figure role="group" aria-roledescription="slide" aria-label="3 de 5">
+            <div class="fone"><img src="img/cel-jogos.webp" alt="As categorias de jogos" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <figcaption><b>Jogos</b>Seis cantinhos coloridos.</figcaption>
+          </figure>
+          <figure role="group" aria-roledescription="slide" aria-label="4 de 5">
+            <div class="fone"><img src="img/cel-loja.webp" alt="A lojinha, com prêmios e o preço em moedas" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <figcaption><b>Lojinha</b>Prêmios que vocês criam.</figcaption>
+          </figure>
+          <figure role="group" aria-roledescription="slide" aria-label="5 de 5">
+            <div class="fone"><img src="img/cel-painel.webp" alt="Painel dos Pais com o resumo de hoje" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <figcaption><b>Painel dos Pais</b>O dia da criança em uma tela.</figcaption>
+          </figure>
         </div>
-
-        <div class="grade-passos">
-          <div class="passo-card">
-            <span class="passo-num">01</span>
-            <div class="passo-corpo">
-              <h3>Instale no celular da criança</h3>
-              <p>Baixe o <strong>Nobi Kids</strong> gratuitamente no Android que seu filho usa e ative a proteção com seu PIN de adulto.</p>
-            </div>
-          </div>
-          <div class="passo-card">
-            <span class="passo-num">02</span>
-            <div class="passo-corpo">
-              <h3>Conecte o seu celular</h3>
-              <p>Abra o <strong>Nobi Pais</strong> no seu Android (ou no iPhone pelo Safari) escaneando o QR Code da família.</p>
-            </div>
-          </div>
-          <div class="passo-card">
-            <span class="passo-num">03</span>
-            <div class="passo-corpo">
-              <h3>Deixe a regra trabalhar por você</h3>
-              <p>O próprio Nobi cobra a leitura e as missões antes de liberar os desenhos — você deixa de ser o “vilão” que toma o celular.</p>
-            </div>
-          </div>
+        <div class="carrossel-controles">
+          <button type="button" class="btn-seta" data-passo="-1" aria-label="Tela anterior">‹</button>
+          <div class="pontos" aria-label="Escolher uma tela"></div>
+          <button type="button" class="btn-seta" data-passo="1" aria-label="Próxima tela">›</button>
         </div>
+        <p class="so-leitor" id="carrossel-aviso" role="status" aria-live="polite"></p>
+      </div>
+    </section>
 
-        <div class="comparativo-grid">
-          <div class="comp-card comp-antes">
-            <div class="comp-titulo">Celular comum sem o Nobi</div>
-            <ul class="comp-lista">
-              <li><span class="ic-x" aria-hidden="true">✕</span><span>Gritos, negociação e choro toda vez que precisa desligar o vídeo</span></li>
-              <li><span class="ic-x" aria-hidden="true">✕</span><span>Vídeos infinitos no automático que deixam a criança agitada</span></li>
-              <li><span class="ic-x" aria-hidden="true">✕</span><span>Propagandas impróprias e links externos dentro de joguinhos</span></li>
-              <li><span class="ic-x" aria-hidden="true">✕</span><span>Criança saindo do app e mexendo nas configurações do aparelho</span></li>
+    <!-- 8. Duas telas -->
+    <section class="secao pais" id="pais" aria-labelledby="t-pais">
+      <div class="caixa">
+        <h2 id="t-pais">Cada um no seu celular</h2>
+        <p class="sub">A criança usa o Nobi. Vocês cuidam pelo Nobi Pais, sem pegar o celular dela.</p>
+        <div class="duas">
+          <div class="lado lado-crianca surge">
+            <p class="etiqueta">Para a criança</p>
+            <div class="fone"><img src="img/cel-inicio.webp" alt="Tela inicial do Nobi Kids" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <ul class="lista">
+              <li>Um amigo que fala e responde</li>
+              <li>Histórias narradas e jogos por idade</li>
+              <li>Missões do dia e moedas</li>
+              <li>Loja para vestir o Nobi</li>
             </ul>
           </div>
-
-          <div class="comp-card comp-depois">
-            <div class="comp-titulo">Celular com Nobi Kids + Pais</div>
-            <ul class="comp-lista">
-              <li><span class="ic-ok" aria-hidden="true">✓</span><span><strong>Desenho conquistado:</strong> só abre após ler a historinha com atenção</span></li>
-              <li><span class="ic-ok" aria-hidden="true">✓</span><span><strong>Missões sobre qualquer tela:</strong> lembrete fixo até você aprovar a tarefa</span></li>
-              <li><span class="ic-ok" aria-hidden="true">✓</span><span><strong>Zero anúncios + DNS Família:</strong> bloqueia propagandas até fora do Nobi</span></li>
-              <li><span class="ic-ok" aria-hidden="true">✓</span><span><strong>Modo Quiosque inteligente:</strong> trava saída, economiza bateria e protege com PIN</span></li>
+          <div class="lado lado-pais surge">
+            <p class="etiqueta">Para os pais</p>
+            <div class="fone"><img src="img/cel-painel.webp" alt="Painel dos Pais: o resumo de hoje e os botões de desenho, pausa e modo sono" width="560" height="1212" loading="lazy" decoding="async"></div>
+            <ul class="lista">
+              <li>Minutos e horário do desenho</li>
+              <li>Mais 15 minutos ou acabar agora</li>
+              <li>Aprovar missões e criar prêmios</li>
+              <li>Escolher jogos e apps</li>
+              <li>Resumo do dia no WhatsApp</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== DOWNLOAD DIRETO MOBILE ==================== -->
-    <section id="baixar" class="secao">
-      <div class="container">
-        <div class="banner-trial">
-          <div class="trial-icone" aria-hidden="true">🌍</div>
-          <div>
-            <strong>100% Gratuito &amp; Código Aberto — Todos os recursos liberados para sempre</strong>
-            <span>Sem assinaturas · Sem cartão · Sem anúncios · Código-fonte auditável no GitHub</span>
-          </div>
-        </div>
+    <!-- 9. Regras na geladeira -->
+    <section class="secao geladeira onda" aria-labelledby="t-regras">
+      <div class="caixa">
+        <h2 id="t-regras">Regras da casa</h2>
+        <p class="sub">O que vale sempre, para toda a família.</p>
+        <ul class="bilhetes">
+          <li class="surge"><span aria-hidden="true">🚫</span><b>Sem anúncios</b>O Nobi não mostra propaganda.</li>
+          <li class="surge"><span aria-hidden="true">👤</span><b>Sem cadastro</b>Não existe conta para criar.</li>
+          <li class="surge"><span aria-hidden="true">⭐</span><b>Moeda não se compra</b>Ela é ganha brincando e ajudando.</li>
+          <li class="surge"><span aria-hidden="true">📞</span><b>Parente liga, criança atende</b>Recados e chamadas vêm desligados. A criança nunca liga.</li>
+          <li class="surge"><span aria-hidden="true">🔒</span><b>Os pais liberam</b>A criança nunca vê pedido de câmera ou microfone.</li>
+          <li class="surge"><span aria-hidden="true">📱</span><b>Fica no aparelho</b>O que é da criança é guardado no celular dela.</li>
+        </ul>
+        <p class="nota">Alguns recursos usam serviços de fora: o reconhecimento de voz é o do Android (Google), a voz do Nobi pode vir da Microsoft e o clima vem do Open-Meteo. Está tudo explicado na <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md" target="_blank" rel="noopener">política de privacidade</a>.</p>
+      </div>
+    </section>
 
-        <div class="grade-downloads">
-          <div class="dl-card dl-kids">
-            <div class="dl-etiqueta">Passo 1 · Aparelho da Criança (Android)</div>
+    <!-- 10. Como começa -->
+    <section class="secao comeco onda" aria-labelledby="t-comeco">
+      <div class="caixa">
+        <h2 id="t-comeco">Começar leva três passos</h2>
+        <ol class="passos">
+          <li class="surge">
+            <h3>Instale no celular da criança</h3>
+            <p>Vocês escolhem o idioma, o bichinho, a cor, o nome, a idade e criam o PIN.</p>
+          </li>
+          <li class="surge">
+            <h3>Ligue o celular dos pais</h3>
+            <p>No fim aparece um QR Code. No Android ele baixa o Nobi Pais; no iPhone abre o Painel no Safari.</p>
+          </li>
+          <li class="surge">
+            <h3>Combinem as regras</h3>
+            <p>Minutos de desenho, horário, jogos e prêmios da lojinha. Dá para mudar quando quiserem.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 11. Baixar -->
+    <section class="secao baixar onda" id="baixar" aria-labelledby="t-baixar">
+      <div class="caixa">
+        <h2 id="t-baixar">Baixar o Nobi</h2>
+        <p class="sub">R$ 0, sem mensalidade e sem cartão. <span id="versao-atual" hidden></span></p>
+        <div class="downloads">
+          <div class="cartao">
+            <p class="etiqueta">1. Celular da criança</p>
+            <img src="img/bicho-robo.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
             <h3>Nobi Kids</h3>
-            <p>O ambiente completo da criança: robô Nobi com IA local, biblioteca narrada, +40 jogos educativos, missões, bloqueador de anúncios e controle de YouTube/Netflix.</p>
-            <a class="btn btn-cta btn-grande" id="btn-apk-kids" href="#" data-falta="O link do Nobi Kids ainda não foi publicado.">
-              📲 Baixar Nobi Kids (.apk)
-            </a>
-            <span class="dl-meta">Compatível com qualquer celular ou tablet Android 8.0+ · Otimizado para economizar bateria</span>
+            <p>Android 7 ou mais novo. O arquivo tem cerca de 60 MB.</p>
+            <a class="btn btn-verde btn-grande" id="btn-apk-kids" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest" data-falta="O link do Nobi Kids ainda não foi publicado.">Baixar Nobi Kids (.apk)</a>
           </div>
-
-          <div class="dl-card dl-pais">
-            <div class="dl-etiqueta etq-ciano">Passo 2 · Seu Aparelho (Android ou iPhone)</div>
-            <h3>Nobi Pais — Controle Remoto</h3>
-            <p>Seu painel de comando no bolso: aprove tarefas concluídas, libere ou encerre o tempo de desenho, acompanhe livros lidos e ative o modo sono à distância.</p>
-            <a class="btn btn-ciano btn-grande" id="btn-apk-pais" href="#" data-falta="O link do Nobi Pais ainda não foi publicado.">
-              🤖 Baixar Nobi Pais (.apk Android)
-            </a>
-            <a class="btn btn-fantasma btn-grande" id="btn-pwa-ios" href="/pais">
-              🍎 Abrir / Instalar no iPhone (Web PWA)
-            </a>
-            <span class="dl-meta">Android (.apk direto) · iPhone/iPad e PC via Aplicativo Web PWA em <code>/pais</code></span>
+          <div class="cartao">
+            <p class="etiqueta">2. Celular dos pais</p>
+            <img src="static/icons/pais-icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">
+            <h3>Nobi Pais</h3>
+            <p>Android: um app pequeno. iPhone: direto pelo Safari.</p>
+            <a class="btn btn-azul btn-grande" id="btn-apk-pais" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest" data-falta="O link do Nobi Pais ainda não foi publicado.">Baixar Nobi Pais (.apk)</a>
+            <a class="btn btn-grande" id="btn-pwa-ios" href="/pais">Usar no iPhone</a>
           </div>
         </div>
-
         <p class="aviso-link" id="aviso-download" hidden></p>
-
-        <div class="grade-ajuda" id="ajuda">
-          <details class="ajuda-card" open>
-            <summary>Como instalar o arquivo .apk no Android (leva 20 segundos)</summary>
-            <ol class="lista-passos-ajuda">
-              <li>Toque no botão de download acima e, ao terminar, toque em <strong>Abrir</strong>.</li>
-              <li>Se aparecer o aviso padrão do Android <em>"Seu celular não permite instalar apps desta fonte"</em>, toque em <strong>Configurações</strong>.</li>
-              <li>Ative <strong>Permitir desta fonte</strong>, volte uma tela e toque em <strong>Instalar</strong>. Pronto!</li>
+        <div class="ajuda" id="ajuda">
+          <details name="ajuda">
+            <summary>Como instalar o .apk no Android</summary>
+            <ol>
+              <li>Toque no botão de baixar e, quando terminar, em <b>Abrir</b>.</li>
+              <li>Se o Android disser que não pode instalar desta fonte, toque em <b>Configurações</b>.</li>
+              <li>Ligue <b>Permitir desta fonte</b>, volte e toque em <b>Instalar</b>.</li>
             </ol>
           </details>
-
-          <details class="ajuda-card" open>
-            <summary>Pai ou mãe usa iPhone (iOS)? Use o Nobi Pais direto na Tela de Início</summary>
-            <ol class="lista-passos-ajuda">
-              <li>No celular Android da criança, abra <strong>Painel dos Pais → App Nobi Pais</strong> e aponte a câmera do iPhone para o QR Code.</li>
-              <li>Quando abrir no <strong>Safari</strong>, toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
-              <li>Toque em <strong>Adicionar à Tela de Início</strong> e confirme em <strong>Adicionar</strong>: o app Nobi Pais fica instalado no seu iPhone.</li>
+          <details name="ajuda">
+            <summary>Como pôr o Nobi Pais no iPhone</summary>
+            <ol>
+              <li>No celular da criança, abra o <b>Painel dos Pais → Mais → Acesso de outro aparelho → App dos Pais no seu celular</b>.</li>
+              <li>Com os dois no mesmo Wi-Fi, aponte a câmera do iPhone para o código da aba <b>Em casa</b>.</li>
+              <li>Quando abrir no <b>Safari</b>, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li>
+              <li>Toque em <b>Adicionar à Tela de Início</b> e confirme.</li>
             </ol>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 100% GRATUITO & CÓDIGO ABERTO ==================== -->
-    <section id="codigo-aberto" class="secao secao-contraste">
-      <div class="container">
-        <div class="cabecalho-secao">
-          <span class="etiqueta-secao">Open Source · Sem Mensalidade</span>
-          <h2>100% Gratuito e de Código Aberto para todas as famílias</h2>
-          <p class="sub-secao">Acreditamos que toda família merece educação infantil segura, leitura e tempo de tela saudável — <strong>sem assinaturas, sem travas pagas e com código-fonte aberto no GitHub</strong>.</p>
+    <!-- 12. Código aberto e escolas -->
+    <section class="secao aberto onda" id="codigo-aberto" aria-labelledby="t-aberto">
+      <div class="caixa aberto-grade">
+        <div class="cartao surge">
+          <h2 id="t-aberto">Código Aberto</h2>
+          <p>O Nobi é livre (licença MIT). Quem quiser pode ver como funciona, sugerir mudanças ou adaptar.</p>
+          <a class="btn" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">Ver no GitHub</a>
         </div>
-
-        <div class="grade-downloads">
-          <article class="card-plano plano-campeao">
-            <div class="faixa-campeao">100% Liberado · Sem Assinatura</div>
-            <div class="plano-topo">
-              <h3>Edição Completa para Famílias</h3>
-              <p class="plano-equivale">Todos os recursos liberados de fábrica no celular</p>
-              <p class="preco">R$ 0<span> para sempre</span></p>
-            </div>
-            <ul class="plano-itens">
-              <li>✓ <strong>Missões e recompensas ilimitadas</strong></li>
-              <li>✓ <strong>Travar a tela</strong> até a criança cumprir e você aprovar</li>
-              <li>✓ <strong>Leitura obrigatória sem pular</strong> antes do YouTube/Netflix</li>
-              <li>✓ <strong>Controle de apps instalados</strong>, Modo Quiosque e AdBlock</li>
-              <li>✓ <strong>IA 100% local</strong> + mais de 40 jogos educativos</li>
-              <li>✓ <strong>Relatórios em tempo real</strong> + resumo no WhatsApp</li>
-            </ul>
-            <a class="btn btn-cta btn-grande" href="#baixar">📲 Baixar Grátis Agora</a>
-          </article>
-
-          <article class="card-plano">
-            <div class="selo-vitalicio">Licença MIT · GitHub</div>
-            <div class="plano-topo">
-              <h3>Código Aberto &amp; Auditável</h3>
-              <p class="plano-equivale">Transparência total para pais, escolas e desenvolvedores</p>
-              <p class="preco">Open<span> Source</span></p>
-            </div>
-            <ul class="plano-itens">
-              <li>✓ Código-fonte completo disponível no GitHub</li>
-              <li>✓ Zero coleta oculta de dados das crianças</li>
-              <li>✓ Atualizações instaláveis direto por cima da versão anterior</li>
-              <li>✓ Pacotes para Android, Windows, Linux (.deb) e macOS</li>
-              <li>✓ Livre para estudar, auditar e contribuir</li>
-            </ul>
-            <a class="btn btn-ciano btn-grande" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">💻 Ver Repositório no GitHub</a>
-          </article>
-        </div>
-
-        <div class="faixa-pos-planos">
-          <div class="box-escola">
-            <div>
-              <strong>Uso Livre para Escolas, Creches e Clínicas</strong>
-              <p>Tablets educativos em modo quiosque, sem anúncios e 100% offline em sala de aula — quer ajuda para implantar na sua escola?</p>
-            </div>
-            <button type="button" class="btn btn-fantasma" id="btn-escola">🏫 Sou Escola (Falar no WhatsApp)</button>
-          </div>
+        <div class="cartao surge">
+          <h2>Escolas e creches</h2>
+          <p>Quer usar em tablets da escola? A gente conversa.</p>
+          <button type="button" class="btn" id="btn-escola">Sou Escola (falar no WhatsApp)</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PERGUNTAS FREQUENTES (SEO + CONVERSÃO) ==================== -->
-    <section class="secao" id="faq">
-      <div class="container container-estreito">
-        <div class="cabecalho-secao">
-          <span class="etiqueta-secao">Dúvidas Comuns</span>
-          <h2>Perguntas frequentes dos pais</h2>
-        </div>
+    <!-- 13. Perguntas em forma de conversa -->
+    <section class="secao faq" id="faq" aria-labelledby="t-faq">
+      <div class="caixa estreita">
+        <h2 id="t-faq">Perguntas dos pais</h2>
+        <p class="sub">Toque numa pergunta e o Nobi responde.</p>
+        <details open>
+          <summary>É grátis mesmo?</summary>
+          <p>Sim. O Nobi Kids e o Nobi Pais são gratuitos, sem mensalidade, e o código é aberto no GitHub (licença MIT).</p>
+        </details>
+        <details>
+          <summary>Em que aparelhos funciona?</summary>
+          <p>O app da criança funciona em celular ou tablet com Android 7 ou mais novo. Os pais usam o Nobi Pais no Android ou, no iPhone, direto pelo Safari.</p>
+        </details>
+        <details>
+          <summary>Precisa de internet?</summary>
+          <p>Histórias, jogos e missões ficam no próprio aparelho. YouTube Kids, Netflix, o clima e a conversa por voz podem precisar de internet.</p>
+        </details>
+        <details>
+          <summary>A criança consegue sair do Nobi?</summary>
+          <p>Os pais podem exigir o PIN para abrir Configurações e lojas de apps, e também bloquear a tela de apps abertos. Isso usa permissões do Android, pedidas na instalação. Cada fabricante muda um pouco, então vale testar no aparelho de vocês.</p>
+        </details>
+        <details>
+          <summary>Como os parentes mandam recado?</summary>
+          <p>Vocês ligam os recados no Painel dos Pais e mandam um link com uma chave. No mesmo Wi-Fi funciona direto. Para quem mora em outra cidade, é preciso configurar um domínio próprio.</p>
+        </details>
+      </div>
+    </section>
 
-        <div class="faq-lista">
-          <details class="faq-item" open>
-            <summary>Como o Nobi garante que meu filho leu a história antes de abrir o YouTube Kids ou a Netflix?</summary>
-            <p>Quando os minutos de desenho acabam, o Nobi bloqueia a abertura do vídeo e convida para uma historinha. No leitor infantil, o botão de virar a página só é liberado após a narração de cada página terminar — não é possível pular até o fim sem ouvir.</p>
-          </details>
-          <details class="faq-item">
-            <summary>O Nobi Kids exibe algum tipo de propaganda ou link externo?</summary>
-            <p>Nenhum. O Nobi Kids é 100% livre de anúncios e compras para crianças. Além disso, conta com filtro de domínios publicitários e integração com DNS Família para bloquear propagandas abusivas até em outros jogos do aparelho.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Preciso pagar alguma assinatura extra de Inteligência Artificial (OpenAI / Gemini)?</summary>
-            <p>Não! O Nobi vem configurado de fábrica para usar IA local direto no próprio aparelho, sem gastar internet, sem custo extra de chave de API e com total privacidade (os dados da criança não saem do celular).</p>
-          </details>
-          <details class="faq-item">
-            <summary>Funciona em qualquer celular? E se eu usar iPhone?</summary>
-            <p>O app da criança (Nobi Kids) funciona em smartphones e tablets Android. Já o controle remoto dos pais (Nobi Pais) funciona tanto em Android (.apk) quanto no iPhone e iPad pelo Safari, instalado direto na Tela de Início.</p>
-          </details>
-          <details class="faq-item">
-            <summary>O Nobi Kids é realmente 100% gratuito e de código aberto?</summary>
-            <p>Sim! Todos os recursos do Nobi Kids e do Nobi Pais são 100% gratuitos, sem mensalidade, sem período de expiração e com o código-fonte completo aberto sob Licença MIT no <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">GitHub oficial</a>.</p>
-          </details>
+    <!-- 14. Chamada final -->
+    <section class="secao final onda" aria-labelledby="t-final">
+      <div class="caixa">
+        <div class="turma" aria-hidden="true">
+          <img src="img/bicho-gato.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <img src="img/bicho-robo.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <img src="img/bicho-dino.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <img src="img/bicho-unicornio.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
         </div>
+        <h2 id="t-final">Que tal começar o combinado hoje?</h2>
+        <a class="btn btn-sol btn-grande" href="#baixar">Baixar grátis</a>
       </div>
     </section>
   </main>
 
-  <!-- ==================== RODAPÉ ==================== -->
   <footer class="rodape">
-    <div class="container rodape-inner">
-      <div class="rodape-marca">
-        <img src="img/lumi-192.png" alt="Nobi Kids" width="32" height="32">
-        <span><strong>Nobi Kids &amp; Nobi Pais</strong> · Educação, leitura e tempo de tela saudável.</span>
-      </div>
-      <div class="rodape-links">
-        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">💻 Código Aberto no GitHub</a>
-        <span class="sep">·</span>
-        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md" target="_blank" rel="noopener">Política de Privacidade — Nobi Kids</a>
-        <span class="sep">·</span>
-        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md" target="_blank" rel="noopener">Política de Privacidade — Nobi Pais</a>
-        <span class="sep">·</span>
+    <div class="caixa">
+      <p class="marca"><img src="img/nobi-192.png" alt="" width="32" height="32" loading="lazy"> <span>Nobi Kids &amp; Nobi Pais</span></p>
+      <nav class="rodape-links" aria-label="Rodapé">
+        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md" target="_blank" rel="noopener">Privacidade — Nobi Kids</a>
+        <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md" target="_blank" rel="noopener">Privacidade — Nobi Pais</a>
         <a href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md" target="_blank" rel="noopener">Termos de Uso</a>
-        <span class="sep">·</span>
-        <a href="mailto:giulersoncaldeiragomes@gmail.com">Suporte por E-mail</a>
-      </div>
-      <p class="rodape-nota">Projeto 100% Gratuito e de Código Aberto (Licença MIT) · IA local com privacidade para crianças.</p>
+        <a href="mailto:giulersoncaldeiragomes@gmail.com">Suporte por e-mail</a>
+      </nav>
     </div>
   </footer>
 
-  <!-- ==================== BARRA FIXA MOBILE DE CONVERSÃO ==================== -->
   <div class="barra-mobile">
-    <div class="barra-mobile-txt">
-      <b>Nobi Kids · 100% Gratuito</b>
-      <span>Código aberto · Zero anúncios</span>
-    </div>
-    <a class="btn btn-cta" href="#baixar">Baixar Agora</a>
+    <span><b>Nobi</b> · 100% Gratuito</span>
+    <a class="btn btn-sol" href="#baixar">Baixar</a>
   </div>
 
-  <!-- ==================== MODAL DE CHECKOUT PIX AUTOMÁTICO ==================== -->
+  <!-- Compra antiga (o app hoje é gratuito): fica escondida; quem já tinha um código ainda o vê aqui. -->
   <div class="modal" id="modal-compra" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-caixa">
-      <button type="button" class="modal-fechar" id="modal-fechar" aria-label="Fechar">✕</button>
-      <div class="modal-selo">🔒 Pagamento Seguro via Mercado Pago</div>
+      <button type="button" class="btn-fechar" id="modal-fechar" aria-label="Fechar">✕</button>
       <h3 id="modal-titulo">Pais PRO</h3>
-
       <form id="etapa-email">
-        <label>Seu melhor e-mail (sua licença fica vinculada a ele)
-          <input type="email" id="compra-email" required autocomplete="email" placeholder="voce@email.com">
-        </label>
-        <label>Seu WhatsApp (opcional, para salvar cópia rápida)
-          <input type="tel" id="compra-whatsapp" autocomplete="tel" placeholder="(11) 99999-9999">
-        </label>
-        <button type="submit" class="btn btn-cta btn-grande" id="btn-gerar-pix">Gerar QR Code PIX</button>
-        <p class="mini centro nota-modal">Liberação automática na tela logo após o pagamento · Sem cobrança recorrente.</p>
-        <p class="mini erro-txt" id="compra-erro"></p>
+        <label>E-mail da compra <input type="email" id="compra-email" required autocomplete="email"></label>
+        <label>WhatsApp (opcional) <input type="tel" id="compra-whatsapp" autocomplete="tel"></label>
+        <button type="submit" class="btn btn-verde btn-grande" id="btn-gerar-pix">Gerar QR Code PIX</button>
+        <p class="erro-txt" id="compra-erro"></p>
       </form>
-
       <div id="etapa-pix" hidden>
-        <p class="modal-instrucao">Escaneie o QR Code no app do seu banco ou use o botão <strong>PIX Copia e Cola</strong>:</p>
+        <p>Escaneie o QR Code no app do seu banco ou use o PIX Copia e Cola.</p>
         <img id="pix-qr" alt="QR Code do PIX" width="220" height="220">
         <textarea id="pix-copia" readonly rows="3" aria-label="Código PIX Copia e Cola"></textarea>
-        <button type="button" class="btn btn-ciano btn-grande" id="btn-copiar-pix">📋 Copiar código PIX</button>
-        <p class="aguardando"><span class="bolinha"></span> Aguardando confirmação do banco… esta tela libera o código sozinha.</p>
-        <p class="mini">Nº do pagamento: <b id="pix-id" class="num-tab"></b> (anote caso feche a página)</p>
+        <button type="button" class="btn btn-azul btn-grande" id="btn-copiar-pix">Copiar código PIX</button>
+        <p>Aguardando o banco… esta tela libera o código sozinha. Pagamento nº <b id="pix-id"></b>.</p>
       </div>
-
       <div id="etapa-licenca" hidden>
-        <p class="ok">🎉 Pagamento confirmado! Aqui está sua licença Pais PRO:</p>
+        <p>Pagamento confirmado. Sua licença Pais PRO:</p>
         <textarea id="licenca-codigo" readonly rows="4" aria-label="Código da licença Pais PRO"></textarea>
-        <button type="button" class="btn btn-cta btn-grande" id="btn-copiar-licenca">📋 Copiar Código da Licença</button>
-        <a class="btn btn-ciano btn-grande" id="btn-ativar-app" href="#">🚀 Ativar em 1 Toque no Nobi Pais</a>
-        <a class="btn btn-fantasma btn-grande" id="btn-salvar-wpp" href="#" target="_blank" rel="noopener">📲 Enviar cópia para meu WhatsApp</a>
-        <p class="mini nota-modal">Também é possível colar manualmente em <b>Painel dos Pais → Plano Pais PRO → Ativar</b>.</p>
+        <button type="button" class="btn btn-verde btn-grande" id="btn-copiar-licenca">Copiar o código</button>
+        <a class="btn btn-azul btn-grande" id="btn-ativar-app" href="#">Ativar no Nobi Pais</a>
+        <a class="btn btn-grande" id="btn-salvar-wpp" href="#" target="_blank" rel="noopener">Mandar para o meu WhatsApp</a>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL B2B PARA ESCOLAS, CRECHES E CLÍNICAS ==================== -->
-  <div class="modal" id="modal-escola" hidden role="dialog" aria-modal="true" aria-labelledby="escola-titulo">
-    <div class="modal-caixa">
-      <button type="button" class="modal-fechar" id="escola-fechar" aria-label="Fechar">✕</button>
-      <div class="modal-selo">🏫 Licenciamento Institucional</div>
-      <h3 id="escola-titulo">Nobi Kids para Escolas e Creches</h3>
-      <p class="escola-modal-sub">Transforme tablets e celulares escolares em estações educativas 100% seguras, em modo quiosque, offline e sem anúncios.</p>
-
+  <dialog class="janela" id="modal-escola" aria-labelledby="escola-titulo" closedby="any">
+    <div class="janela-miolo">
+      <button type="button" class="btn-fechar" id="escola-fechar" aria-label="Fechar">✕</button>
+      <h3 id="escola-titulo">Nobi Kids para escolas e creches</h3>
+      <p>Contem quem são e quantos aparelhos. A conversa continua no WhatsApp.</p>
       <form id="form-escola">
-        <label>Nome da Escola, Creche ou Clínica
-          <input type="text" id="esc-nome" required placeholder="Ex.: Colégio Pequeno Príncipe">
+        <label>Nome da escola, creche ou clínica
+          <input type="text" id="esc-nome" required autocomplete="organization">
         </label>
-        <label>Quantidade aproximada de aparelhos / alunos
-          <input type="text" id="esc-qtd" placeholder="Ex.: 15 tablets / 60 alunos">
+        <label>Quantos aparelhos ou alunos
+          <input type="text" id="esc-qtd" placeholder="Ex.: 15 tablets">
         </label>
-        <button type="submit" class="btn btn-cta btn-grande" id="btn-enviar-escola-wpp">💬 Falar Agora no WhatsApp Comercial</button>
-        <button type="button" class="btn btn-fantasma btn-grande" id="btn-copiar-contato-escola">📋 Copiar WhatsApp e E-mail Comercial</button>
+        <button type="submit" class="btn btn-verde btn-grande" id="btn-enviar-escola-wpp">Falar no WhatsApp</button>
+        <button type="button" class="btn btn-grande" id="btn-copiar-contato-escola">Copiar WhatsApp e e-mail</button>
       </form>
-      <p class="mini nota-modal">Atendimento direto: WhatsApp <b>(93) 99154-0851</b> · E-mail <b>giulersoncaldeiragomes@gmail.com</b></p>
+      <p class="nota">WhatsApp <b>(93) 99154-0851</b> · <b>giulersoncaldeiragomes@gmail.com</b></p>
     </div>
-  </div>
+  </dialog>
 
-  <div class="toast" id="toast" hidden></div>
-  <script src="checkout.js?v=6150"></script>
+  <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>

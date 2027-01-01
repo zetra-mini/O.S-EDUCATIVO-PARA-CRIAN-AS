@@ -11,7 +11,9 @@ Variáveis de ambiente (painel da Render → Environment; NUNCA no repositório)
   MP_WEBHOOK_SECRET          (opcional) assinatura secreta dos webhooks do Mercado Pago
   APK_KIDS_URL / APK_PAIS_URL / WHATSAPP_ESCOLA  (opcionais) links mostrados no site
 """
+import asyncio
 import datetime
+import functools
 import hashlib
 import hmac
 import http.client
@@ -32,7 +34,9 @@ SITE_DIR = os.path.join(RAIZ, "deploy", "site_oficial")
 if RAIZ not in sys.path:
     sys.path.insert(0, RAIZ)
 
+import apps_dos_pais  # noqa: E402  (endereço do Nobi Pais publicado)
 import planos_assinatura  # noqa: E402  (fonte única da assinatura das licenças)
+import versao_nova  # noqa: E402  (fonte única da última versão publicada)
 from microdot import Microdot, Response, send_file  # noqa: E402
 
 logger = logging.getLogger("lumi_checkout")
@@ -222,9 +226,60 @@ def healthz(request):
     return Response(body="ok", status_code=200, headers={"Content-Type": "text/plain"})
 
 
+# O site mostra o robô, as cores, os quartos e a lista de jogos do próprio app: mudou no app, muda no site.
+ROBO_MARCA = "<!-- nobi:robo -->"
+ROBO_RESERVA = '<img src="img/bicho-robo.webp" width="480" height="480" alt="">'
+
+
+@functools.lru_cache(maxsize=1)
+def robo_do_app() -> str:
+    """O desenho do robô (com roupas e bichinhos) tirado da tela da criança. '' se não achar."""
+    try:
+        with open(os.path.join(RAIZ, "templates", "hud_jarvis.html"), encoding="utf-8") as f:
+            html = f.read()
+        inicio = html.rfind("<svg", 0, html.index('id="pou-svg"'))
+        nivel = 0
+        for marca in re.finditer(r"<svg\b|</svg>", html[inicio:]):
+            nivel += -1 if marca.group() == "</svg>" else 1
+            if nivel == 0:
+                return html[inicio:inicio + marca.end()]
+    except (OSError, ValueError):
+        pass
+    logger.warning("robô do app não encontrado: o site usa a figura")
+    return ""
+
+
 @app.route("/")
 def index(request):
-    return send_file(os.path.join(SITE_DIR, "index.html"), max_age=120)
+    with open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8") as f:
+        pagina = f.read().replace(ROBO_MARCA, robo_do_app() or ROBO_RESERVA)
+    return Response(body=pagina, status_code=200,
+                    headers={"Content-Type": "text/html; charset=utf-8", "Cache-Control": "max-age=120"})
+
+
+@app.route("/nobi/<arquivo>")
+def do_app(request, arquivo):
+    origem = {"jogos_dados.js": ("jogos_dados.js", "application/javascript; charset=utf-8"),
+              "temas.css": ("kid_temas.css", "text/css; charset=utf-8")}.get(arquivo)
+    if not origem:
+        return _json({"ok": False}, 404)
+    return send_file(os.path.join(RAIZ, "static", "mobile", origem[0]), content_type=origem[1], max_age=300)
+
+
+@app.route("/nobi/quartos/<nome>")
+def quarto_do_app(request, nome):
+    arquivo = os.path.join(RAIZ, "static", "mobile", "quartos", nome)
+    if re.fullmatch(r"tema_quarto_[a-z]+\.svg", nome or "") and os.path.isfile(arquivo):
+        return send_file(arquivo, content_type="image/svg+xml", max_age=3600)
+    return _json({"ok": False}, 404)
+
+
+@app.route("/fonts/<nome>")
+def fonte_do_site(request, nome):
+    arquivo = os.path.join(SITE_DIR, "fonts", nome)
+    if re.fullmatch(r"[a-z]+\.woff2", nome or "") and os.path.isfile(arquivo):
+        return send_file(arquivo, content_type="font/woff2", max_age=31536000)
+    return _json({"ok": False}, 404)
 
 
 @app.route("/privacidade")
@@ -296,25 +351,31 @@ def js_aes_pwa(request):
 
 @app.route("/<arquivo>")
 def arquivo_site(request, arquivo):
-    if arquivo in ("estilos.css", "checkout.js", "robots.txt", "sitemap.xml", "llms.txt"):
+    if arquivo in ("estilos.css", "checkout.js", "site.js", "robots.txt", "sitemap.xml", "llms.txt"):
         return send_file(os.path.join(SITE_DIR, arquivo), max_age=300)
     return _json({"ok": False, "erro": "Não encontrado."}, 404)
 
 
 @app.route("/img/<nome>")
 def imagem(request, nome):
-    if re.fullmatch(r"[a-z0-9_-]+\.(png|jpg)", nome or "") and os.path.isfile(os.path.join(SITE_DIR, "img", nome)):
-        return send_file(os.path.join(SITE_DIR, "img", nome), max_age=86400)
+    if re.fullmatch(r"[a-z0-9_-]+\.(png|jpg|webp)", nome or "") and os.path.isfile(os.path.join(SITE_DIR, "img", nome)):
+        tipo = "image/webp" if nome.endswith(".webp") else None  # o microdot não conhece .webp
+        return send_file(os.path.join(SITE_DIR, "img", nome), content_type=tipo, max_age=86400)
     return _json({"ok": False}, 404)
 
 
 @app.route("/api/checkout/config")
-def config_site(request):
+async def config_site(request):
     """Links públicos do site, download dos apps e IDs opcionais de Pixel/GA4 para Ads."""
+    # última versão publicada no GitHub (guardada por algumas horas); sem resposta, o site usa a página de versões
+    ultima = await asyncio.to_thread(versao_nova.ultima_publicada)
+    apk = (ultima or {}).get("apk", "")
+    versao = ultima["versao"] if apk else ""
     return _json({
         "ok": True,
-        "apk_kids_url": _extrair_env_colado("APK_KIDS_URL"),
-        "apk_pais_url": _extrair_env_colado("APK_PAIS_URL"),
+        "versao": versao,
+        "apk_kids_url": _extrair_env_colado("APK_KIDS_URL") or apk,
+        "apk_pais_url": _extrair_env_colado("APK_PAIS_URL") or (apps_dos_pais.apk_android(versao) if versao else ""),
         "whatsapp_escola": re.sub(r"\D", "", _extrair_env_colado("WHATSAPP_ESCOLA")),
         "meta_pixel_id": re.sub(r"\D", "", _extrair_env_colado("META_PIXEL_ID")),
         "ga4_measurement_id": re.sub(r"[^A-Za-z0-9_-]", "", _extrair_env_colado("GA4_MEASUREMENT_ID")),
