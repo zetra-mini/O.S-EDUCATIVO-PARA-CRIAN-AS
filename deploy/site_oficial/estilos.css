@@ -61,8 +61,11 @@ section[id] { scroll-margin-top: 4rem; }
 .topo-baixar { margin-inline-start: auto; min-height: 2.6rem; padding: 0.35rem 1rem; font-size: 1rem; }
 .btn-menu { width: 2.9rem; height: 2.9rem; flex: none; display: grid; place-items: center; border: 2.5px solid var(--tinta); border-radius: 0.9rem; background: var(--branco); color: var(--tinta); cursor: pointer; }
 @media (min-width: 60rem) {
+  /* três colunas, as de fora iguais: o menu fica no centro da página */
+  .topo-linha { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .marca { justify-self: start; }
   .topo-nav { display: flex; }
-  .topo-baixar { margin-inline-start: 0; }
+  .topo-baixar { margin-inline-start: 0; justify-self: end; }
   .btn-menu { display: none; }
 }
 /* no celular o "Baixar" fica na barra de baixo: um botão só */
