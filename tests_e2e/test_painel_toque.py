@@ -442,3 +442,20 @@ def test_cada_aviso_de_missao_responde_pelo_seu_dia(servidor, navegador):
         pg.wait_for_function("document.querySelectorAll('#missoes-admin-lista .pp-item').length === 0", timeout=4000)
         assert pedidos.pop() == (rota, {"missao_id": 7, "data_dia": dia} if dia else {"missao_id": 7}), botao
     _fim(pg)
+
+
+# --------------------------------------------------------------------------- janelas
+@pytest.mark.parametrize("rotulo", ["Buscar no painel", "Como usar esta tela"])
+def test_rolar_numa_janela_nao_arrasta_a_pagina_de_tras(servidor, navegador, rotulo):
+    pg = _celular(navegador, servidor, altura=700)
+    assert pg.evaluate("document.documentElement.scrollHeight > innerHeight"), "sem página para arrastar o teste não vale"
+    pg.get_by_label(rotulo, exact=True).first.click()
+    pg.wait_for_timeout(500)
+    for y in (520, 30):  # dentro do cartão e no fundo escuro, acima dele
+        pg.mouse.move(195, y)
+        for _ in range(8):
+            pg.mouse.wheel(0, 500)
+            pg.wait_for_timeout(60)
+        pg.wait_for_timeout(250)
+        assert pg.evaluate("window.scrollY") == 0, f"a página de trás andou (y={y})"
+    _fim(pg)

@@ -567,6 +567,7 @@
 }
 .kh-cena > span { font-size: 5rem; font-size: min(60cqh, 38cqw); line-height: 1; white-space: nowrap; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
 .kh-texto {
+  text-wrap: pretty;
   font-size: clamp(1.05rem, 4.6vmin, 1.6rem);
   font-weight: 800;
   line-height: 1.35;

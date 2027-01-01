@@ -283,3 +283,116 @@ def test_modo_gratuito_nunca_cobra(monkeypatch):
         assert r.status_code == 410 and r.json["gratuito"] is True
 
     asyncio.run(fluxo())
+
+
+def _github_falso(monkeypatch, erro=False):
+    """A última versão publicada, sem ir ao GitHub (mesmo jeito de test_versao_nova)."""
+    import sys
+    import types
+    import versao_nova as vn
+
+    base = f"https://github.com/{vn.REPOSITORIO}/releases/download/v9.0.0"
+
+    class Resposta:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"tag_name": "v9.0.0", "assets": [
+                {"name": "nobi-kids-os-9.0.0-android.apk", "browser_download_url": f"{base}/nobi-kids-os-9.0.0-android.apk"}]}
+
+    def get(url, **kw):
+        if erro:
+            raise OSError("sem internet")
+        return Resposta()
+
+    monkeypatch.setitem(sys.modules, "requests", types.SimpleNamespace(get=get))
+    vn._cache.update(quando=0.0, dados=None)
+    return base
+
+
+def test_botoes_de_baixar_apontam_para_a_ultima_versao(monkeypatch):
+    app_mod = _carregar_app()
+    monkeypatch.delenv("APK_KIDS_URL", raising=False)
+    monkeypatch.delenv("APK_PAIS_URL", raising=False)
+    from microdot.test_client import TestClient
+
+    async def config():
+        return (await TestClient(app_mod.app).get("/api/checkout/config")).json
+
+    base = _github_falso(monkeypatch)
+    cfg = asyncio.run(config())
+    assert cfg["versao"] == "9.0.0"
+    assert cfg["apk_kids_url"] == f"{base}/nobi-kids-os-9.0.0-android.apk"
+    assert cfg["apk_pais_url"] == f"{base}/nobi-pais-9.0.0-android.apk"
+    # link escrito à mão na Render continua mandando
+    monkeypatch.setenv("APK_KIDS_URL", "https://exemplo.com/meu.apk")
+    assert asyncio.run(config())["apk_kids_url"] == "https://exemplo.com/meu.apk"
+    monkeypatch.delenv("APK_KIDS_URL")
+    # sem resposta do GitHub não inventa endereço: o site fica com a página de versões
+    _github_falso(monkeypatch, erro=True)
+    cfg = asyncio.run(config())
+    assert cfg["versao"] == "" and cfg["apk_kids_url"] == "" and cfg["apk_pais_url"] == ""
+    import versao_nova
+    versao_nova._cache.update(quando=0.0, dados=None)  # não deixa a falha guardada para os outros testes
+
+
+def test_tudo_que_a_pagina_pede_o_servidor_entrega():
+    """Imagem, estilo, letra ou script que falte na rota vira quadrado quebrado ou botão morto."""
+    from microdot.test_client import TestClient
+
+    app_mod = _carregar_app()
+    html = (RAIZ / "deploy/site_oficial/index.html").read_text(encoding="utf-8")
+    js = (RAIZ / "deploy/site_oficial/site.js").read_text(encoding="utf-8")
+    css = (RAIZ / "deploy/site_oficial/estilos.css").read_text(encoding="utf-8")
+    locais = set(re.findall(r'(?:src|href)="((?:img/|fonts/|nobi/|static/|estilos|checkout|site)[^"]+)"', html))
+    locais |= set(re.findall(r'url\("((?:img|fonts)/[^"]+)"\)', css))
+    # o script troca as carinhas do Nobi e os quartos
+    caras = set(re.findall(r"'((?:nobi|bicho)-[a-z]+)'", js))
+    locais |= {f"img/{c}.webp" for c in caras}
+    locais |= {f"nobi/quartos/tema_quarto_{q}.svg" for q in re.findall(r'name="quarto" value="([a-z]+)"', html)}
+    assert {"site.js?v=3", "nobi/temas.css", "nobi/jogos_dados.js", "fonts/fredoka.woff2"} <= locais
+    assert len(caras) >= 5 and any(u.endswith(".webp") for u in locais)
+
+    async def fluxo():
+        c = TestClient(app_mod.app)
+        for u in sorted(locais):
+            r = await c.get("/" + u.split("?")[0])
+            assert r.status_code == 200, u
+            if u.endswith(".webp"):
+                assert r.headers["Content-Type"] == "image/webp", u
+        assert (await c.get("/img/nobi-og.jpg")).status_code == 200
+        for fora in ("/img/..%2Fapp.py", "/nobi/hud_principal.js", "/nobi/quartos/..%2F..%2F..%2Frun_server.py",
+                     "/fonts/LICENCA.txt"):
+            assert (await c.get(fora)).status_code == 404, fora
+
+    asyncio.run(fluxo())
+
+
+def test_o_site_mostra_o_que_o_app_tem():
+    """O site usa o robô, a loja e os pedidos por voz do próprio app: mudou lá, este teste avisa aqui."""
+    from microdot.test_client import TestClient
+
+    app_mod = _carregar_app()
+    html = (RAIZ / "deploy/site_oficial/index.html").read_text(encoding="utf-8")
+    loja = (RAIZ / "banco_dados.py").read_text(encoding="utf-8")
+
+    async def pagina():
+        return (await TestClient(app_mod.app).get("/")).text
+
+    servida = asyncio.run(pagina())
+    assert 'id="pou-svg"' in servida and "<!-- nobi:robo -->" not in servida  # o robô do app, não a figura reserva
+    roupas = re.findall(r'name="roupa" value="([a-z0-9_]+)" data-lugar="([a-z]+)"', html)
+    assert len(roupas) >= 6
+    for roupa, lugar in roupas:
+        assert f'id="robot-acc-{roupa}"' in servida or f'data-roupa="{roupa}"' in servida, roupa
+        venda = re.search(rf'\("{roupa}",[^\n]*"([a-z]+)", \d+, \d+\)', loja)
+        assert venda and venda.group(1) == lugar, f"{roupa}: na loja do app não é um item de {lugar}"
+    for quarto in re.findall(r'name="quarto" value="([a-z]+)"', html):
+        assert f'("tema_quarto_{quarto}",' in loja, quarto
+
+    voz = (RAIZ / "static/mobile/voz_comandos.js").read_text(encoding="utf-8")
+    pedidos = re.findall(r'data-pedido="([^"]+)"', html)
+    assert len(pedidos) >= 5
+    for frase in pedidos:
+        assert f"'{frase}'" in voz, f"o app não entende: {frase}"

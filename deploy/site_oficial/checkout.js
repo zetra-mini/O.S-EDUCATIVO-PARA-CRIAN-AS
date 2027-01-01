@@ -2,12 +2,13 @@
 (function () {
   'use strict';
 
-  // Configuração. Os links de download também podem vir do servidor (/api/checkout/config,
-  // variáveis APK_KIDS_URL / APK_PAIS_URL / WHATSAPP_ESCOLA na Render), que têm prioridade.
+  // Configuração. O servidor (/api/checkout/config) manda o .apk da última versão publicada, ou o das
+  // variáveis APK_KIDS_URL / APK_PAIS_URL na Render. Sem resposta, vale a página de versões do GitHub.
+  const VERSOES = 'https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest';
   const CONFIG_SITE = {
     API: '',              // mesma origem (o site e o checkout rodam juntos na Render)
-    APK_KIDS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-kids.apk',
-    APK_PAIS_URL: 'https://github.com/zetra-mini/lumi-privacidade/releases/latest/download/lumi-pais.apk',
+    APK_KIDS_URL: VERSOES,
+    APK_PAIS_URL: VERSOES,
     WHATSAPP_ESCOLA: '5593991540851',
     EMAIL_COMERCIAL: 'giulersoncaldeiragomes@gmail.com',
     INTERVALO_STATUS_MS: 4000,
@@ -118,13 +119,14 @@
   function abrirModalEscola() {
     fecharMenuHamburguer();
     const m = $('modal-escola');
-    if (!m) return;
-    m.hidden = false;
-    setTimeout(() => { if ($('esc-nome')) $('esc-nome').focus(); }, 50);
+    if (!m || m.open) return;
+    m.showModal();
+    if ($('esc-nome')) $('esc-nome').focus();
   }
 
   function fecharModalEscola() {
-    if ($('modal-escola')) $('modal-escola').hidden = true;
+    const m = $('modal-escola');
+    if (m && m.open) m.close();
   }
 
   function enviarPedidoEscola(ev) {
@@ -158,6 +160,10 @@
       if (d && d.ok) {
         if (d.apk_kids_url) CONFIG_SITE.APK_KIDS_URL = d.apk_kids_url;
         if (d.apk_pais_url) CONFIG_SITE.APK_PAIS_URL = d.apk_pais_url;
+        if (d.versao && $('versao-atual')) {
+          $('versao-atual').textContent = 'Versão atual: ' + d.versao + '.';
+          $('versao-atual').hidden = false;
+        }
         if (d.whatsapp_escola) CONFIG_SITE.WHATSAPP_ESCOLA = d.whatsapp_escola;
         iniciarPixelsAds(d);
       }
@@ -184,7 +190,7 @@
   function abrirMenuHamburguer(focarRecuperacao) {
     const m = $('menu-hamburguer');
     if (!m) return;
-    m.hidden = false;
+    if (!m.open) m.showModal();
     if ($('btn-abrir-menu')) $('btn-abrir-menu').setAttribute('aria-expanded', 'true');
     if (focarRecuperacao && $('rec-email')) {
       setTimeout(() => $('rec-email').focus(), 60);
@@ -194,7 +200,7 @@
   function fecharMenuHamburguer() {
     const m = $('menu-hamburguer');
     if (!m) return;
-    m.hidden = true;
+    if (m.open) m.close();
     if ($('btn-abrir-menu')) $('btn-abrir-menu').setAttribute('aria-expanded', 'false');
   }
 
@@ -320,13 +326,14 @@
   }
 
   // ------------------------------------------------------------ início
+  const ouvir = (id, evento, fazer) => { if ($(id)) $(id).addEventListener(evento, fazer); };
   document.querySelectorAll('[data-plano]').forEach(b => b.addEventListener('click', () => abrirCompra(b.dataset.plano)));
-  $('modal-fechar').addEventListener('click', fecharCompra);
-  $('modal-compra').addEventListener('click', (ev) => { if (ev.target === $('modal-compra')) fecharCompra(); });
-  $('etapa-email').addEventListener('submit', gerarPix);
-  $('btn-copiar-pix').addEventListener('click', () => copiar($('pix-copia').value, '📋 Código PIX copiado!'));
-  $('btn-copiar-licenca').addEventListener('click', () => copiar($('licenca-codigo').value, '📋 Código da licença copiado!'));
-  $('form-recuperar').addEventListener('submit', recuperar);
+  ouvir('modal-fechar', 'click', fecharCompra);
+  ouvir('modal-compra', 'click', (ev) => { if (ev.target === $('modal-compra')) fecharCompra(); });
+  ouvir('etapa-email', 'submit', gerarPix);
+  ouvir('btn-copiar-pix', 'click', () => copiar($('pix-copia').value, '📋 Código PIX copiado!'));
+  ouvir('btn-copiar-licenca', 'click', () => copiar($('licenca-codigo').value, '📋 Código da licença copiado!'));
+  ouvir('form-recuperar', 'submit', recuperar);
   if ($('btn-abrir-salva')) {
     $('btn-abrir-salva').addEventListener('click', () => {
       try {
@@ -346,6 +353,7 @@
       if (ev.target === $('menu-hamburguer')) fecharMenuHamburguer();
     });
     $('menu-hamburguer').querySelectorAll('.gaveta-item').forEach(a => a.addEventListener('click', fecharMenuHamburguer));
+    $('menu-hamburguer').addEventListener('close', () => { if ($('btn-abrir-menu')) $('btn-abrir-menu').setAttribute('aria-expanded', 'false'); });
   }
   if ($('link-rodape-recuperar')) {
     $('link-rodape-recuperar').addEventListener('click', (ev) => {
@@ -375,17 +383,6 @@
       fecharModalEscola();
     }
   });
-
-  const gal = $('galeria-fones');
-  if (gal && $('gal-prev') && $('gal-next')) {
-    $('gal-prev').addEventListener('click', () => gal.scrollBy({ left: -284, behavior: 'smooth' }));
-    $('gal-next').addEventListener('click', () => gal.scrollBy({ left: 284, behavior: 'smooth' }));
-  }
-
-  // No celular, recolhe por padrão os dois guias passo-a-passo para manter a página enxuta
-  if (window.matchMedia && window.matchMedia('(max-width: 779px)').matches) {
-    document.querySelectorAll('.ajuda-card[open]').forEach(d => d.removeAttribute('open'));
-  }
 
   // Voltou para a página com um PIX em aberto (ex.: foi pagar no app do banco): continua esperando
   try {

@@ -1,19 +1,22 @@
 # Nobi Kids & Nobi Pais (100% Gratuito & Código Aberto)
 
-> Sistema educativo infantil e controle parental 100% gratuito e de código aberto (Licença MIT) para Android (app da criança) e Android / iPhone PWA (app dos pais), com Inteligência Artificial 100% local no aparelho, leitura obrigatória antes do desenho e zero anúncios.
+> App educativo infantil para Android (app da criança) com painel dos pais para Android e, no iPhone, pelo Safari. Histórias, jogos por idade, missões e tempo de desenho combinado pelos pais. Gratuito, sem anúncios e sem cadastro.
 
-## O que o Nobi resolve
-- **Desenho só depois da leitura:** a criança precisa ouvir/ler a historinha até o fim antes de liberar YouTube Kids ou Netflix, com dificuldade progressiva configurável pelos pais.
-- **Missões e recompensas educativas ilimitadas:** tarefas reais (guardar brinquedos, escovar os dentes, lição) com moedas, loja de prêmios dos pais e opção de travar a tela até aprovação.
-- **Modo Quiosque e bloqueador de anúncios:** proteção com PIN para Configurações e lojas de apps, além de filtro de anúncios no WebView e DNS Privado Família.
-- **Privacidade e custo zero:** 100% gratuito, sem mensalidade, sem anúncios e com processamento de IA local no próprio dispositivo (`llama_local` / `offline`).
+## O que o Nobi faz
+- **Desenho depois do livrinho:** vem ligado; dentro do horário combinado, a criança lê um livrinho antes de abrir YouTube Kids ou Netflix. Os pais podem dar mais 15 minutos, encerrar ou desligar a regra.
+- **Jogos por idade:** 30 atividades para cada faixa (3 a 5, 6 a 8 e 9 a 12 anos).
+- **Missões e lojinha:** os pais aprovam as missões; as moedas viram itens para o robô Nobi e prêmios da família. Moeda não se compra.
+- **Recados e chamadas de parentes:** vêm desligados; quando ligados, quem chama é sempre o parente. Para parentes de outra cidade é preciso um domínio próprio.
+- **Privacidade:** sem cadastro, sem anúncios e sem rastreamento de uso no app; os dados ficam no aparelho da criança. Reconhecimento de voz (Android/Google), voz do Nobi (Microsoft) e clima (Open-Meteo) usam serviços de fora, descritos na política de privacidade.
 
-## Licença e Acesso
-- **100% Gratuito & Open Source (`R$ 0` para sempre — Licença MIT):** todos os recursos liberados para famílias, escolas, creches e desenvolvedores.
+## Requisitos
+- Criança: celular ou tablet com Android 7 ou mais novo.
+- Pais: Android (.apk) ou iPhone pelo Safari.
 
 ## Links Oficiais
-- Página oficial e download direto (.apk): https://lumi-jwrr.onrender.com/
-- Código-fonte aberto no GitHub: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS
+- Página oficial: https://lumi-jwrr.onrender.com/
+- Versões para baixar: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest
+- Código-fonte (licença MIT): https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS
 - Política de Privacidade (Nobi Kids): https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-kids.md
 - Política de Privacidade (Nobi Pais): https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/privacidade-lumi-pais.md
 - Termos de Uso: https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/blob/main/docs/termos-de-uso.md
