@@ -9,6 +9,8 @@ final class ParentMonitorIOS: NSObject, ObservableObject, UNUserNotificationCent
 
     @Published var ativo: Bool = false
     @Published var tabSolicitada: String? = nil
+    /// Sobe a cada aviso tocado: o Painel vai para a aba pedida mesmo que ela seja a mesma de antes
+    @Published var pedidosDeAba: Int = 0
 
     private var timer: Timer?
     private let defaults = UserDefaults.standard
@@ -151,6 +153,7 @@ final class ParentMonitorIOS: NSObject, ObservableObject, UNUserNotificationCent
         let aba = (response.notification.request.content.userInfo["aba_destino"] as? String) ?? "status"
         await MainActor.run {
             self.tabSolicitada = aba
+            self.pedidosDeAba += 1
         }
     }
 }

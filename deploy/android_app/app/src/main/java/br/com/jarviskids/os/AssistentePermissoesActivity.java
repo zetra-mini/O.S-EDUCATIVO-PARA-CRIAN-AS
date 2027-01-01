@@ -18,13 +18,18 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Space;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+
 /**
- * Assistente obrigatório de configuração inicial para pais.
+ * Assistente obrigatório de configuração inicial para pais: uma tela por permissão, uma depois da outra.
  * Garante que Acesso ao Uso, Sobrepor a Outros Apps e Acessibilidade estejam
  * ligados antes de liberar o aparelho para a criança (evitando fuga pelas abas abertas).
+ * Microfone e câmera são opcionais. No primeiro uso ele entra depois do PIN e antes dos códigos QR
+ * do Painel (quem abre é a tela de boas-vindas).
  *
  * Esta tela aparece no celular que fica com a criança, então todo botão que abre algo do Android
  * pede o PIN dos pais antes. Sem isso, um toque liberava as Configurações sem senha.
@@ -45,21 +50,16 @@ public class AssistentePermissoesActivity extends Activity {
     private static final int ACAO_MIDIA = 4;
     private static final int ACAO_PULAR = 5;
 
+    /** Acesso ao Uso, Aparecer por Cima, Acessibilidade e Microfone/Câmera, nesta ordem. */
+    private static final int PASSOS = 4;
+
     /** O que o botão tocado vai fazer depois que os pais acertarem o PIN (salvo no Bundle se o Android recriar a tela). */
     private int acaoPendente = ACAO_NENHUMA;
 
-    private TextView tvResumo;
-    private PassoUI uiUso;
-    private PassoUI uiSobrepor;
-    private PassoUI uiAcess;
-    private PassoUI uiMidia;
-    private Button btnConcluir;
-
-    private static class PassoUI {
-        LinearLayout card;
-        TextView badge;
-        Button botao;
-    }
+    private ScrollView rolagem;
+    private TextView tvPasso;
+    private final View[] pontos = new View[PASSOS];
+    private final LinearLayout[] telas = new LinearLayout[PASSOS + 1]; // a última é o "tudo pronto"
 
     public static boolean todasObrigatoriasAtivas(Context ctx) {
         if (ctx == null) return true;
@@ -72,10 +72,20 @@ public class AssistentePermissoesActivity extends Activity {
 
     public static boolean deveMostrarNaInicializacao(Context ctx) {
         if (ctx == null || adiado || todasObrigatoriasAtivas(ctx)) return false;
+        return !foiPulado(ctx);
+    }
+
+    /** No primeiro uso o microfone e a câmera entram junto: a criança nunca vê o pedido do Android. */
+    public static boolean deveMostrarNoPrimeiroUso(Context ctx) {
+        if (ctx == null || adiado || foiPulado(ctx)) return false;
+        return !todasObrigatoriasAtivas(ctx) || !temMicrofoneECamera(ctx);
+    }
+
+    private static boolean foiPulado(Context ctx) {
         try {
-            return !ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PULADO, false);
+            return ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PULADO, false);
         } catch (Exception e) {
-            return false;
+            return true;
         }
     }
 
@@ -145,254 +155,217 @@ public class AssistentePermissoesActivity extends Activity {
     }
 
     private void montarInterface() {
-        float d = getResources().getDisplayMetrics().density;
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(CorDoSistema.cor(this, "breu", "#050B18"));
+        rolagem = new ScrollView(this);
+        rolagem.setFillViewport(true);
+        rolagem.setBackgroundColor(CorDoSistema.cor(this, "breu", "#050B18"));
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        int pad = Math.round(18 * d);
-        root.setPadding(pad, Math.round(28 * d), pad, Math.round(32 * d));
-        scroll.addView(root);
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(LinearLayout.VERTICAL);
+        raiz.setPadding(dp(22), dp(20), dp(22), dp(18));
+        rolagem.addView(raiz);
 
-        TextView titulo = new TextView(this);
-        titulo.setText(t("🛡️ Configuração Inicial dos Pais", "🛡️ Parents' first setup", "🛡️ Configuración inicial de los padres"));
-        titulo.setTextColor(Color.WHITE);
-        titulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
-        titulo.setTypeface(Typeface.DEFAULT_BOLD);
-        titulo.setGravity(Gravity.CENTER);
-        root.addView(titulo);
-
-        tvResumo = new TextView(this);
-        tvResumo.setText(t(
-                "Antes de entregar o celular para a criança, ligue estas 3 proteções. Cada botão pede o PIN dos pais (se ainda não criaram o de vocês, é 1234).",
-                "Before handing the phone to your child, turn on these 3 protections. Each button asks for the parents' PIN (if you have not created yours yet, it is 1234).",
-                "Antes de entregar el teléfono al niño, active estas 3 protecciones. Cada botón pide el PIN de los padres (si aún no crearon el suyo, es 1234)."));
-        tvResumo.setTextColor(Color.parseColor("#CBD5E1"));
-        tvResumo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        tvResumo.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpRes = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpRes.topMargin = Math.round(8 * d);
-        lpRes.bottomMargin = Math.round(16 * d);
-        tvResumo.setLayoutParams(lpRes);
-        root.addView(tvResumo);
+        // Onde os pais estão: um ponto por proteção (verde = já ligada)
+        LinearLayout linha = new LinearLayout(this);
+        linha.setGravity(Gravity.CENTER);
+        for (int i = 0; i < PASSOS; i++) {
+            pontos[i] = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(10), dp(10));
+            lp.setMargins(dp(4), 0, dp(4), 0);
+            linha.addView(pontos[i], lp);
+        }
+        raiz.addView(linha, largo(0));
+        tvPasso = texto("", 13f, Color.parseColor("#94A3B8"), false);
+        raiz.addView(tvPasso, largo(8));
 
         String app = getString(R.string.app_name);
         String servicoTrava = getString(R.string.acessibilidade_kiosk_nome);
+        String pular = t("⏭️ Pular e configurar depois", "⏭️ Skip and set up later", "⏭️ Omitir y configurar después");
+        String pedePin = t("Pede o PIN dos pais.", "Asks for the parents' PIN.", "Pide el PIN de los padres.");
+        if (!new File(getFilesDir(), "jarvis_data/pin_local.dat").isFile()) {
+            pedePin += t(" Se vocês ainda não criaram, é 1234.", " If you have not created one yet, it is 1234.",
+                    " Si aún no lo crearon, es 1234.");
+        }
+        View.OnClickListener depois = v -> comPin(ACAO_PULAR);
+        View.OnClickListener seguir = v -> concluir();
 
-        uiUso = criarCardPasso(
-                root,
-                t("1. Acesso ao Uso (Obrigatório)", "1. Usage access (Required)", "1. Acceso de uso (Obligatorio)"),
-                t("Permite saber quando outro app foi aberto para bloquear Configurações e controlar o tempo de tela.",
-                        "Lets the app know when another app is opened, to lock Settings and control screen time.",
-                        "Permite saber cuándo se abre otra app para bloquear Ajustes y controlar el tiempo de pantalla."),
-                t("Toque abaixo → procure '" + app + "' na lista → ligue a chave → volte para cá.",
-                        "Tap below → find '" + app + "' in the list → turn it on → come back here.",
-                        "Toque abajo → busque '" + app + "' en la lista → actívelo → vuelva aquí."),
-                t("⚙️ Abrir Acesso ao Uso", "⚙️ Open Usage access", "⚙️ Abrir Acceso de uso"),
-                v -> comPin(ACAO_USO)
-        );
+        telas[0] = criarTela(raiz, "📊", t("Acesso ao Uso", "Usage access", "Acceso de uso"), true,
+                t("Assim o " + app + " percebe quando outro app é aberto, para trancar as Configurações e contar o tempo de tela.",
+                        "This lets " + app + " know when another app is opened, to lock Settings and count screen time.",
+                        "Así " + app + " sabe cuándo se abre otra app, para cerrar Ajustes y contar el tiempo de pantalla."),
+                t("1. Toquem no botão abaixo.\n2. Achem '" + app + "' na lista e liguem a chave.\n3. Voltem para cá.",
+                        "1. Tap the button below.\n2. Find '" + app + "' in the list and turn it on.\n3. Come back here.",
+                        "1. Toquen el botón de abajo.\n2. Busquen '" + app + "' en la lista y actívenlo.\n3. Vuelvan aquí."),
+                t("⚙️ Abrir Acesso ao Uso", "⚙️ Open Usage access", "⚙️ Abrir Acceso de uso"), v -> comPin(ACAO_USO),
+                pedePin, pular, depois);
 
-        uiSobrepor = criarCardPasso(
-                root,
-                t("2. Aparecer por Cima (Obrigatório)", "2. Display over other apps (Required)", "2. Mostrar encima (Obligatorio)"),
-                t("Permite mostrar a senha dos pais, as tarefas e a pausa de tela por cima de vídeos e jogos.",
-                        "Shows the parents' PIN, tasks and the screen pause on top of videos and games.",
-                        "Permite mostrar el PIN, las tareas y la pausa de pantalla encima de videos y juegos."),
-                t("Toque abaixo → ligue 'Permitir sobreposição a outros apps' → volte para cá.",
-                        "Tap below → turn on 'Allow display over other apps' → come back here.",
-                        "Toque abajo → active 'Mostrar sobre otras apps' → vuelva aquí."),
-                t("🪟 Abrir Sobrepor Apps", "🪟 Open display over apps", "🪟 Abrir mostrar encima"),
-                v -> comPin(ACAO_SOBREPOR)
-        );
+        telas[1] = criarTela(raiz, "📱", t("Aparecer por cima", "Display over other apps", "Mostrar encima"), true,
+                t("Para o PIN, as missões e a pausa aparecerem por cima de vídeos e jogos.",
+                        "So the PIN, tasks and the pause can show on top of videos and games.",
+                        "Para que el PIN, las tareas y la pausa aparezcan encima de videos y juegos."),
+                t("1. Toquem no botão abaixo.\n2. Liguem 'Permitir sobreposição a outros apps'.\n3. Voltem para cá.",
+                        "1. Tap the button below.\n2. Turn on 'Allow display over other apps'.\n3. Come back here.",
+                        "1. Toquen el botón de abajo.\n2. Activen 'Mostrar sobre otras apps'.\n3. Vuelvan aquí."),
+                t("🔲 Abrir sobrepor apps", "🔲 Open display over apps", "🔲 Abrir mostrar encima"), v -> comPin(ACAO_SOBREPOR),
+                pedePin, pular, depois);
 
-        uiAcess = criarCardPasso(
-                root,
-                t("3. Acessibilidade (Obrigatório)", "3. Accessibility (Required)", "3. Accesibilidad (Obligatorio)"),
-                t("Bloqueia os botões de baixo (abas abertas / sair) para a criança não sair do " + app + ".",
-                        "Blocks the bottom buttons (recent apps / leave) so the child stays in " + app + ".",
-                        "Bloquea los botones de abajo (apps recientes / salir) para que el niño no salga de " + app + "."),
-                t("Toque abaixo → abra 'Apps transferidos' ou 'Apps instalados' → '" + servicoTrava + "' → ligue a chave → toque em Permitir.",
-                        "Tap below → open 'Downloaded apps' or 'Installed apps' → '" + servicoTrava + "' → turn it on → tap Allow.",
-                        "Toque abajo → abra 'Apps descargadas' o 'Apps instaladas' → '" + servicoTrava + "' → actívelo → toque Permitir."),
-                t("🔒 Abrir Acessibilidade", "🔒 Open Accessibility", "🔒 Abrir Accesibilidad"),
-                v -> comPin(ACAO_ACESSIBILIDADE)
-        );
+        telas[2] = criarTela(raiz, "🔒", t("Acessibilidade", "Accessibility", "Accesibilidad"), true,
+                t("Trava os botões de baixo (abas abertas e sair) para a criança não sair do " + app + ".",
+                        "Locks the bottom buttons (recent apps and leave) so the child stays in " + app + ".",
+                        "Bloquea los botones de abajo (recientes y salir) para que el niño no salga de " + app + "."),
+                t("1. Toquem no botão abaixo.\n2. Abram 'Apps transferidos' ou 'Apps instalados'.\n3. Toquem em '"
+                                + servicoTrava + "', liguem a chave e toquem em Permitir.",
+                        "1. Tap the button below.\n2. Open 'Downloaded apps' or 'Installed apps'.\n3. Tap '"
+                                + servicoTrava + "', turn it on and tap Allow.",
+                        "1. Toquen el botón de abajo.\n2. Abran 'Apps descargadas' o 'Apps instaladas'.\n3. Toquen '"
+                                + servicoTrava + "', actívenlo y toquen Permitir."),
+                t("🔒 Abrir Acessibilidade", "🔒 Open Accessibility", "🔒 Abrir Accesibilidad"), v -> comPin(ACAO_ACESSIBILIDADE),
+                pedePin, pular, depois);
 
-        uiMidia = criarCardPasso(
-                root,
-                t("4. Microfone e Câmera (Opcional)", "4. Microphone and camera (Optional)", "4. Micrófono y cámara (Opcional)"),
-                t("Para a criança conversar por voz com o " + app + " e atender chamadas da família.",
+        telas[3] = criarTela(raiz, "🎤", t("Microfone e câmera", "Microphone and camera", "Micrófono y cámara"), false,
+                t("Para a criança falar com o " + app + " e atender chamadas da família.",
                         "So the child can talk to " + app + " and answer family calls.",
                         "Para que el niño hable con " + app + " y atienda llamadas de la familia."),
-                t("Toque abaixo e escolha 'Durante o uso do app'.", "Tap below and choose 'While using the app'.",
-                        "Toque abajo y elija 'Mientras se usa la app'."),
-                t("🎤 Liberar Microfone e Câmera", "🎤 Allow microphone and camera", "🎤 Permitir micrófono y cámara"),
-                v -> comPin(ACAO_MIDIA)
-        );
+                t("Toquem no botão abaixo e escolham 'Durante o uso do app'.",
+                        "Tap the button below and choose 'While using the app'.",
+                        "Toquen el botón de abajo y elijan 'Mientras se usa la app'."),
+                t("🎤 Liberar microfone e câmera", "🎤 Allow microphone and camera", "🎤 Permitir micrófono y cámara"), v -> comPin(ACAO_MIDIA),
+                pedePin, t("Agora não", "Not now", "Ahora no"), seguir);
 
-        btnConcluir = new Button(this);
-        btnConcluir.setText(textoConcluir(false));
-        btnConcluir.setTextColor(Color.WHITE);
-        btnConcluir.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-        btnConcluir.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpBtn.topMargin = Math.round(10 * d);
-        btnConcluir.setLayoutParams(lpBtn);
-        btnConcluir.setPadding(pad, Math.round(14 * d), pad, Math.round(14 * d));
-        btnConcluir.setOnClickListener(v -> concluir());
-        root.addView(btnConcluir);
+        telas[PASSOS] = criarTela(raiz, "✅", t("Tudo pronto!", "All set!", "¡Todo listo!"), null,
+                t("As proteções estão ligadas.", "The protections are on.", "Las protecciones están activadas."),
+                null, t("Continuar ➜", "Continue ➜", "Continuar ➜"), seguir, null, null, null);
 
-        Button btnPular = new Button(this);
-        btnPular.setText(t("⏭️ Pular e configurar depois", "⏭️ Skip and set up later", "⏭️ Omitir y configurar después"));
-        btnPular.setTextColor(Color.parseColor("#CBD5E1"));
-        btnPular.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        btnPular.setTypeface(Typeface.DEFAULT_BOLD);
-        GradientDrawable bgPular = new GradientDrawable();
-        bgPular.setCornerRadius(12 * d);
-        bgPular.setColor(CorDoSistema.cor(this, "poco", "#0F172A"));
-        bgPular.setStroke(Math.round(1.5f * d), CorDoSistema.cor(this, "linha", "#334155"));
-        btnPular.setBackground(bgPular);
-        LinearLayout.LayoutParams lpPular = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpPular.topMargin = Math.round(10 * d);
-        btnPular.setLayoutParams(lpPular);
-        btnPular.setPadding(pad, Math.round(12 * d), pad, Math.round(12 * d));
-        btnPular.setOnClickListener(v -> comPin(ACAO_PULAR));
-        root.addView(btnPular);
-
-        setContentView(scroll);
+        setContentView(rolagem);
     }
 
-    private PassoUI criarCardPasso(
-            LinearLayout parent,
-            String titulo,
-            String porque,
-            String comoFazer,
-            String textoBotao,
-            View.OnClickListener acao) {
-        float d = getResources().getDisplayMetrics().density;
-        int pad = Math.round(14 * d);
+    /** Uma tela: figura, nome, para que serve, como fazer e, embaixo (perto do polegar), o botão. */
+    private LinearLayout criarTela(LinearLayout raiz, String figura, String titulo, Boolean obrigatorio,
+                                   String porque, String comoFazer, String textoBotao, View.OnClickListener acao,
+                                   String dica, String textoDepois, View.OnClickListener depois) {
+        LinearLayout tela = new LinearLayout(this);
+        tela.setOrientation(LinearLayout.VERTICAL);
+        tela.setGravity(Gravity.CENTER_HORIZONTAL);
+        tela.setVisibility(View.GONE);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(pad, pad, pad, pad);
-        LinearLayout.LayoutParams lpCard = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpCard.bottomMargin = Math.round(12 * d);
-        card.setLayoutParams(lpCard);
+        // Celular baixo (até 640 de altura): figura e espaços menores para o botão não sair da tela
+        boolean baixo = getResources().getConfiguration().screenHeightDp < 680;
 
-        LinearLayout topo = new LinearLayout(this);
-        topo.setOrientation(LinearLayout.HORIZONTAL);
-        topo.setGravity(Gravity.CENTER_VERTICAL);
+        espaco(tela, 1f);
+        tela.addView(texto(figura, baixo ? 36f : 56f, Color.WHITE, false), largo(0));
+        tela.addView(texto(titulo, baixo ? 20f : 23f, Color.WHITE, true), largo(baixo ? 4 : 8));
+        if (obrigatorio != null) {
+            TextView selo = texto(obrigatorio ? t("Obrigatório", "Required", "Obligatorio") : t("Opcional", "Optional", "Opcional"),
+                    12f, Color.parseColor(obrigatorio ? "#FDE68A" : "#CBD5E1"), true);
+            selo.setPadding(dp(10), dp(4), dp(10), dp(4));
+            GradientDrawable fundoSelo = new GradientDrawable();
+            fundoSelo.setCornerRadius(dp(99));
+            fundoSelo.setColor(obrigatorio ? Color.parseColor("#78350F") : CorDoSistema.cor(this, "toque", "#334155"));
+            selo.setBackground(fundoSelo);
+            LinearLayout.LayoutParams lpSelo = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpSelo.topMargin = dp(baixo ? 4 : 8);
+            tela.addView(selo, lpSelo);
+        }
+        tela.addView(texto(porque, baixo ? 14f : 15.5f, Color.parseColor("#E2E8F0"), false), largo(baixo ? 8 : 14));
+        if (comoFazer != null) {
+            TextView como = texto(comoFazer, baixo ? 13.5f : 14.5f, CorDoSistema.cor(this, "claro", "#7DD3FC"), false);
+            como.setGravity(Gravity.START);
+            como.setLineSpacing(dp(baixo ? 1 : 4), 1f);
+            como.setPadding(dp(14), dp(baixo ? 8 : 12), dp(14), dp(baixo ? 8 : 12));
+            GradientDrawable caixa = new GradientDrawable();
+            caixa.setCornerRadius(dp(14));
+            caixa.setColor(CorDoSistema.cor(this, "cartao", "#0D182D"));
+            como.setBackground(caixa);
+            tela.addView(como, largo(baixo ? 10 : 16));
+        }
+        espaco(tela, 1.3f);
 
-        TextView tvTit = new TextView(this);
-        tvTit.setText(titulo);
-        tvTit.setTextColor(Color.WHITE);
-        tvTit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        tvTit.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTit.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
-        topo.addView(tvTit);
+        Button principal = botao(textoBotao, true);
+        principal.setOnClickListener(acao);
+        tela.addView(principal, largo(baixo ? 10 : 18));
+        if (dica != null) tela.addView(texto(dica, 12f, Color.parseColor("#94A3B8"), false), largo(baixo ? 4 : 6));
+        if (textoDepois != null) {
+            Button segundo = botao(textoDepois, false);
+            segundo.setOnClickListener(depois);
+            tela.addView(segundo, largo(baixo ? 8 : 12));
+        }
 
-        TextView badge = new TextView(this);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setPadding(Math.round(9 * d), Math.round(4 * d), Math.round(9 * d), Math.round(4 * d));
-        topo.addView(badge);
-        card.addView(topo);
-
-        TextView tvPq = new TextView(this);
-        tvPq.setText(porque);
-        tvPq.setTextColor(Color.parseColor("#E2E8F0"));
-        tvPq.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        LinearLayout.LayoutParams lpPq = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpPq.topMargin = Math.round(6 * d);
-        tvPq.setLayoutParams(lpPq);
-        card.addView(tvPq);
-
-        TextView tvComo = new TextView(this);
-        tvComo.setText("👉 " + comoFazer);
-        tvComo.setTextColor(CorDoSistema.cor(this, "claro", "#7DD3FC"));
-        tvComo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        LinearLayout.LayoutParams lpComo = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpComo.topMargin = Math.round(5 * d);
-        lpComo.bottomMargin = Math.round(10 * d);
-        tvComo.setLayoutParams(lpComo);
-        card.addView(tvComo);
-
-        Button btn = new Button(this);
-        btn.setText(textoBotao);
-        btn.setTextColor(Color.WHITE);
-        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        btn.setTypeface(Typeface.DEFAULT_BOLD);
-        GradientDrawable bgBtn = new GradientDrawable();
-        bgBtn.setColor(CorDoSistema.cor(this, "cor", "#0284C7"));
-        bgBtn.setCornerRadius(12 * d);
-        btn.setBackground(bgBtn);
-        btn.setPadding(pad, Math.round(10 * d), pad, Math.round(10 * d));
-        btn.setOnClickListener(acao);
-        card.addView(btn);
-
-        parent.addView(card);
-        PassoUI ui = new PassoUI();
-        ui.card = card;
-        ui.badge = badge;
-        ui.botao = btn;
-        return ui;
+        raiz.addView(tela, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        return tela;
     }
 
-    private void atualizarCard(PassoUI ui, boolean ativo, boolean opcional) {
-        float d = getResources().getDisplayMetrics().density;
-        GradientDrawable bgCard = new GradientDrawable();
-        bgCard.setColor(ativo ? Color.parseColor("#071E19") : CorDoSistema.cor(this, "cartao", "#0D182D"));
-        bgCard.setCornerRadius(16 * d);
-        bgCard.setStroke(Math.round(2 * d), ativo ? Color.parseColor("#10B981")
-                : (opcional ? CorDoSistema.cor(this, "borda", "#475569") : CorDoSistema.cor(this, "destaque", "#38BDF8")));
-        ui.card.setBackground(bgCard);
-
-        GradientDrawable bgBadge = new GradientDrawable();
-        bgBadge.setCornerRadius(99 * d);
-        bgBadge.setColor(opcional && !ativo ? CorDoSistema.cor(this, "toque", "#334155") : Color.parseColor(ativo ? "#065F46" : "#78350F"));
-        ui.badge.setBackground(bgBadge);
-        ui.badge.setTextColor(Color.parseColor(ativo ? "#6EE7B7" : (opcional ? "#CBD5E1" : "#FDE68A")));
-        ui.badge.setText(ativo ? t("✅ Ativo", "✅ On", "✅ Activo")
-                : (opcional ? t("Opcional", "Optional", "Opcional") : t("⏳ Falta ativar", "⏳ Still off", "⏳ Falta activar")));
-        ui.botao.setVisibility(ativo ? View.GONE : View.VISIBLE);
+    private Button botao(String textoBotao, boolean principal) {
+        Button b = new Button(this);
+        b.setText(textoBotao);
+        b.setAllCaps(false);
+        b.setTextColor(principal ? Color.WHITE : Color.parseColor("#CBD5E1"));
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, principal ? 17f : 14f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable fundo = new GradientDrawable();
+        fundo.setCornerRadius(dp(14));
+        if (principal) {
+            fundo.setColor(CorDoSistema.cor(this, "cor", "#0284C7"));
+        } else {
+            fundo.setColor(Color.TRANSPARENT);
+            fundo.setStroke(dp(1.5f), CorDoSistema.cor(this, "linha", "#334155"));
+        }
+        b.setBackground(fundo);
+        b.setMinimumHeight(dp(principal ? 56 : 48));
+        b.setMinHeight(dp(principal ? 56 : 48));
+        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        return b;
     }
 
+    private TextView texto(String conteudo, float sp, int cor, boolean negrito) {
+        TextView tv = new TextView(this);
+        tv.setText(conteudo);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        tv.setTextColor(cor);
+        if (negrito) tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setGravity(Gravity.CENTER);
+        return tv;
+    }
+
+    private LinearLayout.LayoutParams largo(int topo) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(topo);
+        return lp;
+    }
+
+    private void espaco(LinearLayout pai, float peso) {
+        pai.addView(new Space(this), new LinearLayout.LayoutParams(1, 0, peso));
+    }
+
+    private int dp(float valor) {
+        return Math.round(valor * getResources().getDisplayMetrics().density);
+    }
+
+    /** Mostra a primeira proteção que ainda falta: ligou e voltou, a próxima entra sozinha. */
     private void atualizarStatus() {
-        boolean uso = AppLockMonitorService.temPermissaoUso(this);
-        boolean sobrepor = AppLockMonitorService.temPermissaoSobrepor(this);
-        boolean acess = LumiKioskAccessibilityService.isHabilitado(this)
-                || LumiKioskAccessibilityService.isConectado();
-        boolean midia = temMicrofoneECamera(this);
+        boolean[] ligado = {
+                AppLockMonitorService.temPermissaoUso(this),
+                AppLockMonitorService.temPermissaoSobrepor(this),
+                LumiKioskAccessibilityService.isHabilitado(this) || LumiKioskAccessibilityService.isConectado(),
+                temMicrofoneECamera(this)};
+        int atual = 0;
+        while (atual < PASSOS && ligado[atual]) atual++;
 
-        atualizarCard(uiUso, uso, false);
-        atualizarCard(uiSobrepor, sobrepor, false);
-        atualizarCard(uiAcess, acess, false);
-        atualizarCard(uiMidia, midia, true);
-
-        boolean pronto = uso && sobrepor && acess;
-        float d = getResources().getDisplayMetrics().density;
-        GradientDrawable bgConcluir = new GradientDrawable();
-        bgConcluir.setCornerRadius(14 * d);
-        bgConcluir.setColor(pronto ? Color.parseColor("#10B981") : CorDoSistema.cor(this, "cartao2", "#1E293B"));
-        btnConcluir.setBackground(bgConcluir);
-        btnConcluir.setEnabled(pronto);
-        btnConcluir.setAlpha(pronto ? 1.0f : 0.6f);
-        btnConcluir.setText(textoConcluir(pronto));
-    }
-
-    private String textoConcluir(boolean pronto) {
-        String app = getString(R.string.app_name);
-        return pronto
-                ? t("🚀 Tudo Pronto! Entrar no " + app, "🚀 All set! Open " + app, "🚀 ¡Todo listo! Entrar en " + app)
-                : t("Ative os 3 passos obrigatórios acima para continuar",
-                        "Turn on the 3 required steps above to continue", "Active los 3 pasos obligatorios para continuar");
+        if (telas[atual].getVisibility() != View.VISIBLE) rolagem.scrollTo(0, 0);
+        for (int i = 0; i <= PASSOS; i++) telas[i].setVisibility(i == atual ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < PASSOS; i++) {
+            GradientDrawable ponto = new GradientDrawable();
+            ponto.setCornerRadius(dp(5));
+            ponto.setColor(ligado[i] ? Color.parseColor("#10B981")
+                    : (i == atual ? CorDoSistema.cor(this, "destaque", "#38BDF8") : CorDoSistema.cor(this, "toque", "#334155")));
+            pontos[i].setBackground(ponto);
+            pontos[i].getLayoutParams().width = dp(i == atual ? 26 : 10);
+            pontos[i].requestLayout();
+        }
+        tvPasso.setText(atual < PASSOS
+                ? t("Passo " + (atual + 1) + " de " + PASSOS, "Step " + (atual + 1) + " of " + PASSOS,
+                        "Paso " + (atual + 1) + " de " + PASSOS)
+                : "");
     }
 
     /** Pede o PIN e só depois faz o que o botão pede. Cada toque pede de novo. */

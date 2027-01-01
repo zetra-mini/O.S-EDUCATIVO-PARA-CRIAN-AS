@@ -3445,6 +3445,8 @@
       // o mesmo aviso não aparece duas vezes (ex.: chegou de novo na sincronização seguinte)
       if (window._ultimoPopUpId === alerta.id) return;
       window._ultimoPopUpId = alerta.id;
+      // A missão que trava já ocupa a tela inteira (e fala): o aviso em cima dela era repetido
+      if (alerta.tipo === 'missao_trava' && document.getElementById('kid-missao-trava')) return;
       const titulo = String(alerta.titulo || 'Aviso de Nobi');
       const mensagem = String(alerta.mensagem || '');
       // Aviso sem cor própria (#00e5ff, a neutra) usa a do sistema; verde, amarelo e vermelho têm significado e ficam

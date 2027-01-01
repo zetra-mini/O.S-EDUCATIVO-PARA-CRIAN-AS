@@ -718,8 +718,9 @@ public class AppLockMonitorService extends Service {
                     return;
                 }
                 boolean trava = j.optBoolean("trava_tela", false);
-                if (noJarvis && !trava) {
-                    // Dentro do próprio Lumi, tarefas comuns já aparecem na tela; fora do Lumi, exibe por cima!
+                if (noJarvis || MainActivity.isEmPrimeiroPlano()) {
+                    // Dentro do próprio Lumi a tarefa já aparece na tela (a que trava, em tela cheia);
+                    // o aviso por cima é só para quando outro app está na frente
                     OverlayAlertaHelper.fecharTarefaPersistente();
                     return;
                 }

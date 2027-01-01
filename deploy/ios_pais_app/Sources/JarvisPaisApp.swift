@@ -29,10 +29,13 @@ enum CorDoSistema {
 /// Wrapper WKWebView para o Painel dos Pais com a mesma ponte de login usada no Android e tratamento de erros.
 struct ParentWebView: UIViewRepresentable {
     let url: URL
+    let pedido: Int
     @Binding var erroConexao: String?
+    /// O Painel pediu algo ao app: "tela_cheia" (esconder a faixa) ou "aparelhos" (trocar de aparelho)
+    let aoPedir: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(erroConexao: $erroConexao)
+        Coordinator(erroConexao: $erroConexao, aoPedir: aoPedir)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -40,6 +43,9 @@ struct ParentWebView: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.add(context.coordinator, name: "jarvisPais")
+        // Diz ao Painel que este app sabe ficar em tela cheia e trocar de aparelho a pedido dele
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.NobiPaisTelaCheia = true;",
+                                                             injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let webView = WKWebView(frame: .zero, configuration: cfg)
         webView.navigationDelegate = context.coordinator
@@ -47,21 +53,30 @@ struct ParentWebView: UIViewRepresentable {
         webView.isOpaque = false
         let tema = UserDefaults.standard.string(forKey: CorDoSistema.chave) ?? "azul"
         webView.backgroundColor = UIColor(CorDoSistema.cor("breu", tema, azul: Color(red: 0.02, green: 0.05, blue: 0.12)))
+        context.coordinator.carregada = "\(url.absoluteString) \(pedido)"
         webView.load(URLRequest(url: url))
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        if uiView.url?.absoluteString != url.absoluteString {
+        // Só recarrega quando o destino muda (outro aparelho ou outro aviso tocado) ou quando a página não abriu;
+        // mostrar ou esconder a faixa de cima não recarrega o Painel
+        let destino = "\(url.absoluteString) \(pedido)"
+        let semPagina = uiView.url == nil && !uiView.isLoading
+        if context.coordinator.carregada != destino || semPagina {
+            context.coordinator.carregada = destino
             uiView.load(URLRequest(url: url))
         }
     }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
         @Binding var erroConexao: String?
+        let aoPedir: (String) -> Void
+        var carregada = ""
 
-        init(erroConexao: Binding<String?>) {
+        init(erroConexao: Binding<String?>, aoPedir: @escaping (String) -> Void) {
             _erroConexao = erroConexao
+            self.aoPedir = aoPedir
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -69,6 +84,10 @@ struct ParentWebView: UIViewRepresentable {
                   let body = message.body as? [String: Any] else { return }
             if (body["type"] as? String) == "cor" {
                 UserDefaults.standard.set((body["cor"] as? String) ?? "azul", forKey: CorDoSistema.chave)
+                return
+            }
+            if let tipo = body["type"] as? String, tipo == "tela_cheia" || tipo == "aparelhos" {
+                aoPedir(tipo)
                 return
             }
             guard (body["type"] as? String) == "login",
@@ -122,6 +141,8 @@ struct JarvisPaisApp: App {
     @State private var encontrados: [DispositivoJarvis] = []
     @State private var demoTelaPausada: Bool = false
     @State private var demoMinutos: Int = 15
+    /// O Painel avisou que tem o próprio "Trocar de aparelho": a faixa de cima sai
+    @State private var telaCheia: Bool = false
     @AppStorage(CorDoSistema.chave) private var tema: String = "azul"
 
     private var corTela: Color { CorDoSistema.cor("breu", tema, azul: Color(red: 0.02, green: 0.05, blue: 0.12)) }
@@ -133,7 +154,8 @@ struct JarvisPaisApp: App {
     var body: some Scene {
         WindowGroup {
             VStack(spacing: 0) {
-                // Barra superior compacta dos pais
+                // Barra superior compacta dos pais (some com o Painel aberto)
+                if !telaCheia || mostrandoSeletor || modoDemoAtivo || urlAtiva.isEmpty || erroConexao != nil {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Nobi Pais")
@@ -163,6 +185,7 @@ struct JarvisPaisApp: App {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(corBarra)
+                }
 
                 if modoDemoAtivo {
                     telaModoDemo
@@ -170,7 +193,15 @@ struct JarvisPaisApp: App {
                     telaSeletor
                 } else if let target = montarUrlPainel() {
                     ZStack {
-                        ParentWebView(url: target, erroConexao: $erroConexao)
+                        ParentWebView(url: target, pedido: monitor.pedidosDeAba, erroConexao: $erroConexao) { pedido in
+                            if pedido == "tela_cheia" {
+                                telaCheia = true
+                            } else {
+                                telaCheia = false
+                                mostrandoSeletor = true
+                                escanearWifi()
+                            }
+                        }
                             .ignoresSafeArea(edges: .bottom)
                         if let erro = erroConexao {
                             VStack(spacing: 12) {
@@ -433,6 +464,7 @@ struct JarvisPaisApp: App {
         let normRem = LanDiscoveryIOS.normalizarBaseUrl(remota)
         guard !norm.isEmpty else { return }
         erroConexao = nil
+        telaCheia = false
         urlAtiva = norm
         urlRemota = normRem
         urlInput = norm

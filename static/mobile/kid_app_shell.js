@@ -283,7 +283,7 @@
           bip(700);
           // volta ao Início para a criança ver Nobi reagir
           history.back();
-          setTimeout(() => c.acao(), 380);
+          setTimeout(() => c.acao(), 180);
         } },
         `<span class="kid-care-btn" data-need="${c.id}" style="--nivel: 100%;"><span class="kid-care-ring"></span><span class="kid-care-emoji">${rotuloCuidado(c).emoji}</span></span>
          <span class="kid-care-nome">${rotuloCuidado(c).nome}</span>`));
@@ -300,7 +300,7 @@
         setTimeout(() => {
           chamar('mostrarFalaPou', '👕 Ufa! Fiquei sem roupa! Guardei no armário.');
           chamar('speak', 'Pronto! Tirei a roupa. Fica guardada no armário!');
-        }, 380);
+        }, 180);
       } }, '<span>👕</span><span>Tirar a roupa</span>');
     pagina.appendChild(tirar);
     pagina.querySelector('.kid-page-back').addEventListener('click', () => { bip(523); history.back(); });
@@ -502,6 +502,7 @@
   function mostrarPagina(id, mostrar, origem) {
     const p = document.getElementById(id);
     if (!p) return;
+    p.classList.toggle('kid-cresce', !!(mostrar && origem && FX()));
     p.classList.toggle('open', mostrar);
     p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
     if (id === 'kid-page-ajuda') document.documentElement.classList.toggle('kid-ajuda-aberta', mostrar);

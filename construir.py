@@ -221,7 +221,7 @@ def verificar_versoes() -> bool:
         problemas.append("static/pais-sw.js (PAIS_CACHE)")
     for nome in PAGINAS_COM_VERSAO:
         pagina = (RAIZ / "templates" / nome).read_text(encoding="utf-8")
-        velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', pagina) if v != versao})
+        velhos = sorted({v for v in re.findall(r'/static/(?:mobile|css|i18n|js)/[\w.-]+\.(?:css|js)\?v=([\d.]+)"', pagina) if v != versao})
         if velhos:
             problemas.append(f"templates/{nome} (?v={', '.join(velhos)})")
     gradle = (ANDROID / "app" / "build.gradle").read_text(encoding="utf-8")
@@ -301,7 +301,7 @@ def cmd_versao(args: list[str]) -> int:
 
     for nome in PAGINAS_COM_VERSAO:
         arq = RAIZ / "templates" / nome
-        pagina, n = re.subn(r'(/static/(?:mobile|css|i18n)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', arq.read_text(encoding="utf-8"))
+        pagina, n = re.subn(r'(/static/(?:mobile|css|i18n|js)/[\w.-]+\.(?:css|js))\?v=[\d.]+"', rf'\1?v={nova}"', arq.read_text(encoding="utf-8"))
         arq.write_text(pagina, encoding="utf-8")
         ok(f"templates/{nome} ({n} links)")
 

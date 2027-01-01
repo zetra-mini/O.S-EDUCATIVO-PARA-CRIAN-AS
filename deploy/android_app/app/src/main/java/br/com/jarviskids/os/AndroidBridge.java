@@ -1165,7 +1165,17 @@ public class AndroidBridge implements SensorEventListener {
         String msg = (desc != null && !desc.trim().isEmpty())
                 ? desc.trim()
                 : (travaTela ? "Conclua esta tarefa e peça para papai ou mamãe liberar!" : "Você tem uma tarefa esperando no Nobi!");
-        OverlayAlertaHelper.mostrarTarefaPersistente(ctx, chave, tit, msg, travaTela);
+        // Com o Nobi na frente a própria tela mostra a missão (em tela cheia quando trava): sem aviso por cima
+        if (MainActivity.isEmPrimeiroPlano()) OverlayAlertaHelper.fecharTarefaPersistente();
+        else OverlayAlertaHelper.mostrarTarefaPersistente(ctx, chave, tit, msg, travaTela);
+    }
+
+    /** As boas-vindas salvaram o perfil: abre as proteções (uma por tela) antes dos códigos QR dos pais. */
+    @JavascriptInterface
+    public void primeiroUsoConcluido() {
+        activity.runOnUiThread(() -> {
+            if (activity instanceof MainActivity) ((MainActivity) activity).primeiroUsoConcluido();
+        });
     }
 
     /** Abre a tela do Android para permitir que o Lumi apareça por cima de outros apps. */

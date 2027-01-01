@@ -1,5 +1,5 @@
 // Service Worker Oficial do Nobi Kids OS - Suporte 100% Offline e PWA
-const CACHE_NAME = 'jarvis-kids-os-v6.22.1';
+const CACHE_NAME = 'jarvis-kids-os-v6.22.2';
 const ASSETS_TO_CACHE = [
   '/',
   '/pais',
@@ -130,8 +130,10 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 3. Assets estaticos (/static/, WASM, icones, libs): Cache-First + atualizacao em background
+  // O guardado só vale com o mesmo "?v=": versão nova busca na rede já na primeira abertura.
+  // Sem rede, serve o que houver do mesmo arquivo, seja qual for o número.
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+    caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
@@ -140,7 +142,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(() => cachedResponse || caches.match(event.request, { ignoreSearch: true }));
 
       return cachedResponse || fetchPromise;
     })

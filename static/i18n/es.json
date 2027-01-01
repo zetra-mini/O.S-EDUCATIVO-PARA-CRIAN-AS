@@ -1942,6 +1942,25 @@
   "Meia": "Calcetines",
   "Camiseta": "Camiseta",
   "Olhe pela janela": "Mira por la ventana",
-  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "No pude ver el tiempo ahora. ¿Miramos por la ventana con un adulto?"
+  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "No pude ver el tiempo ahora. ¿Miramos por la ventana con un adulto?",
+  "📱 Trocar de aparelho": "📱 Cambiar de dispositivo",
+  "Trocar de aparelho": "Cambiar de dispositivo",
+  "Procurar ou escolher outro": "Buscar o elegir otro",
+  "Atualizar a tela": "Actualizar la pantalla",
+  "Carregar o painel de novo": "Cargar el panel de nuevo",
+  "que apareceu.": "que apareció.",
+  "Neste endereço o Chrome não instala o app: ele só instala endereços que começam com https. Instale o aplicativo:": "Chrome no instala la app desde esta dirección: solo instala direcciones que empiezan con https. Instala la aplicación:",
+  "⬇️ Baixar o app Nobi Pais": "⬇️ Descargar la app Nobi Pais",
+  "Só quer um atalho? Toque em ⋮, Adicionar à tela inicial e Criar atalho.": "¿Solo quieres un acceso directo? Toca ⋮, Añadir a pantalla de inicio y Crear acceso directo.",
+  "Ou abra o painel pelo endereço seguro e instale por lá:": "O abre el panel por la dirección segura e instálalo desde allí:",
+  "🔒 Abrir o endereço seguro": "🔒 Abrir la dirección segura",
+  "Instale como aplicativo: ganha um ícone na tela do celular.": "Instálalo como aplicación: tendrás un icono en la pantalla del móvil.",
+  "Neste endereço os avisos aparecem só com o painel aberto. Para receber com ele fechado, use o app Nobi Pais.": "En esta dirección, los avisos solo aparecen con el panel abierto. Para recibirlos con él cerrado, usa la app Nobi Pais.",
+  "Neste endereço o iPhone não deixa ligar as notificações. Os avisos aparecem aqui dentro, com o painel aberto.": "En esta dirección el iPhone no deja activar las notificaciones. Los avisos aparecen aquí dentro, con el panel abierto.",
+  "Os avisos chegam como notificação do app Nobi Pais, mesmo sem o painel aberto. Se não chegarem, libere as notificações dele nos Ajustes do celular.": "Los avisos llegan como notificación de la app Nobi Pais, aunque el panel no esté abierto. Si no llegan, permite sus notificaciones en los Ajustes del móvil.",
+  "Neste app os avisos chegam enquanto ele estiver aberto.": "En esta app, los avisos llegan mientras está abierta.",
+  "✅ Avisos ligados. Eles chegam enquanto o painel estiver aberto.": "✅ Avisos activados. Llegan mientras el panel está abierto.",
+  "⚠️ As notificações estão desligadas. Para ligar: Ajustes do iPhone, Notificações, Nobi Pais.": "⚠️ Las notificaciones están desactivadas. Para activarlas: Ajustes del iPhone, Notificaciones, Nobi Pais.",
+  "Não achou? Toque antes nos três pontinhos ···.": "¿No lo encuentras? Toca antes los tres puntos ···."
  }
 }

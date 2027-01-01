@@ -256,11 +256,21 @@
       falar('Quase lá! Falta só o celular dos adultos.');
       passoCelularDosPais();
       acompanharConvite();
+      abrirProtecoes();
     }).catch(function () {
       if (btn) btn.disabled = false;
       bip(330);
       if (pedirPin && raiz) { pin = { primeiro: '', digitado: '', aviso: 'Não deu para salvar. Tentem de novo.' }; passoPin(); }
     });
+  }
+
+  // No app do celular da criança, as proteções do Android (uma por tela) abrem por cima;
+  // ao terminar, os adultos já estão nos códigos QR. No navegador e no iPhone não há o que abrir.
+  function abrirProtecoes() {
+    try {
+      var app = global.AndroidOS;
+      if (app && typeof app.primeiroUsoConcluido === 'function') app.primeiroUsoConcluido();
+    } catch (e) {}
   }
 
   // Já está tudo salvo: daqui em diante é a tela da criança.

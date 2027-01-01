@@ -163,7 +163,11 @@
       if (alvo) { alvo.classList.remove('pp-anima'); void alvo.offsetWidth; alvo.classList.add('pp-anima'); }
     }
     pintarBarras(novo, aberto);
-    if (mudouPagina) window.scrollTo(0, voltando ? (rolagem[nomeDaPagina(novo)] || 0) : 0);
+    if (mudouPagina) {
+      const onde = voltando ? (rolagem[nomeDaPagina(novo)] || 0) : 0;
+      zerarBarra(onde); // página nova: a barra de baixo volta ao tamanho normal
+      window.scrollTo(0, onde);
+    }
     aoRolar();
   }
 
@@ -195,6 +199,27 @@
   // Encolhe e volta em alturas diferentes: perto do topo a barra não fica indo e voltando
   function aoRolar() {
     H.classList.toggle('pp-rolou', ligado && window.scrollY > (H.classList.contains('pp-rolou') ? 4 : 24));
+    barraDeBaixo(window.scrollY);
+  }
+
+  // Barra de baixo como no Instagram: encolhe quando a página desce e volta ao tamanho quando sobe.
+  // Só decide depois de alguns pontos na mesma direção, para um dedo tremendo não ficar trocando.
+  let rolagemAntes = 0, caminho = 0;
+  function zerarBarra(onde) {
+    rolagemAntes = onde || 0;
+    caminho = 0;
+    H.classList.remove('pp-barra-menor');
+  }
+  function barraDeBaixo(y) {
+    const fim = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const pos = Math.min(Math.max(y, 0), fim); // o "quique" do iPhone nas pontas não conta
+    const passo = pos - rolagemAntes;
+    rolagemAntes = pos;
+    if (pos < 24) { zerarBarra(pos); return; }
+    if (!passo) return;
+    caminho = (passo > 0) === (caminho > 0) ? caminho + passo : passo;
+    if (ligado && caminho > 12) H.classList.add('pp-barra-menor');
+    else if (caminho < -12) H.classList.remove('pp-barra-menor');
   }
 
   function aoAbrirTela(chave) {
@@ -395,7 +420,7 @@
       estado = Object.assign({}, st, { pag: '?', tela: '' }); // força a primeira pintura
       pintar(st, false);
     } else {
-      ['pp-em-tela', 'pp-em-mais', 'pp-em-alertas', 'pp-tem-novo', 'pp-rolou', 'pp-fora-do-inicio'].forEach(c => H.classList.remove(c));
+      ['pp-em-tela', 'pp-em-mais', 'pp-em-alertas', 'pp-tem-novo', 'pp-rolou', 'pp-barra-menor', 'pp-fora-do-inicio'].forEach(c => H.classList.remove(c));
       document.querySelectorAll('.card.pp-aberta').forEach(c => c.classList.remove('pp-aberta', 'pp-anima'));
       window.ativarAbaPainel(estado.aba);
     }

@@ -1942,6 +1942,25 @@
   "Meia": "Socks",
   "Camiseta": "T-shirt",
   "Olhe pela janela": "Look out the window",
-  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "I couldn't check the weather just now. Shall we look out the window with a grown-up?"
+  "Não consegui ver o tempo agora. Vamos olhar pela janela com um adulto?": "I couldn't check the weather just now. Shall we look out the window with a grown-up?",
+  "📱 Trocar de aparelho": "📱 Switch device",
+  "Trocar de aparelho": "Switch device",
+  "Procurar ou escolher outro": "Find or choose another",
+  "Atualizar a tela": "Refresh the screen",
+  "Carregar o painel de novo": "Load the panel again",
+  "que apareceu.": "that appeared.",
+  "Neste endereço o Chrome não instala o app: ele só instala endereços que começam com https. Instale o aplicativo:": "Chrome can't install the app from this address: it only installs addresses that start with https. Install the app:",
+  "⬇️ Baixar o app Nobi Pais": "⬇️ Download the Nobi Pais app",
+  "Só quer um atalho? Toque em ⋮, Adicionar à tela inicial e Criar atalho.": "Just want a shortcut? Tap ⋮, Add to Home screen and Create shortcut.",
+  "Ou abra o painel pelo endereço seguro e instale por lá:": "Or open the panel at the secure address and install it there:",
+  "🔒 Abrir o endereço seguro": "🔒 Open the secure address",
+  "Instale como aplicativo: ganha um ícone na tela do celular.": "Install it as an app: you get an icon on your phone's screen.",
+  "Neste endereço os avisos aparecem só com o painel aberto. Para receber com ele fechado, use o app Nobi Pais.": "At this address, alerts only show while the panel is open. To get them when it's closed, use the Nobi Pais app.",
+  "Neste endereço o iPhone não deixa ligar as notificações. Os avisos aparecem aqui dentro, com o painel aberto.": "At this address the iPhone won't let you turn on notifications. Alerts show up here, while the panel is open.",
+  "Os avisos chegam como notificação do app Nobi Pais, mesmo sem o painel aberto. Se não chegarem, libere as notificações dele nos Ajustes do celular.": "Alerts arrive as notifications from the Nobi Pais app, even when the panel isn't open. If they don't, allow its notifications in your phone's Settings.",
+  "Neste app os avisos chegam enquanto ele estiver aberto.": "In this app, alerts arrive while it's open.",
+  "✅ Avisos ligados. Eles chegam enquanto o painel estiver aberto.": "✅ Alerts on. They arrive while the panel is open.",
+  "⚠️ As notificações estão desligadas. Para ligar: Ajustes do iPhone, Notificações, Nobi Pais.": "⚠️ Notifications are off. To turn them on: iPhone Settings, Notifications, Nobi Pais.",
+  "Não achou? Toque antes nos três pontinhos ···.": "Can't find it? Tap the three dots ··· first."
  }
 }

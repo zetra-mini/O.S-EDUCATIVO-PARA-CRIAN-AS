@@ -31,21 +31,44 @@ def aparelho_novo(navegador):
         pg.erros = []
         pg.on("pageerror", lambda e: pg.erros.append(str(e)))
         pg.goto(base + "/")
-        pg.click('.bv-op[data-v="pt"]')
-        pg.wait_for_selector('.bv-op[data-v="robo"]')
-        pg.click(".bv-seguir")
-        pg.click(".bv-seguir")
-        pg.fill(".bv-nome", "Teste")
-        pg.click(".bv-seguir")
-        pg.click('.bv-op[data-v="4"]')
-        pg.click(".bv-seguir")
-        for _ in range(2):
-            for d in PIN:
-                pg.click(f'.bv-tecla[data-t="{d}"]')
-            pg.wait_for_timeout(500)
-        pg.wait_for_selector(".bv-dos-pais")
+        _ate_os_codigos(pg)
         yield base, pg
         ctx.close()
+
+
+def _ate_os_codigos(pg):
+    pg.click('.bv-op[data-v="pt"]')
+    pg.wait_for_selector('.bv-op[data-v="robo"]')
+    pg.click(".bv-seguir")
+    pg.click(".bv-seguir")
+    pg.fill(".bv-nome", "Teste")
+    pg.click(".bv-seguir")
+    pg.click('.bv-op[data-v="4"]')
+    pg.click(".bv-seguir")
+    for _ in range(2):
+        for d in PIN:
+            pg.click(f'.bv-tecla[data-t="{d}"]')
+        pg.wait_for_timeout(500)
+    pg.wait_for_selector(".bv-dos-pais")
+
+
+def test_no_app_android_as_protecoes_abrem_depois_do_pin_e_antes_dos_codigos(navegador):
+    with _ligar_servidor() as base:
+        ctx = navegador.new_context(viewport={"width": 393, "height": 851}, is_mobile=True, has_touch=True, service_workers="block")
+        ctx.set_default_timeout(15000)
+        pg = ctx.new_page()
+        pg.erros = []
+        pg.on("pageerror", lambda e: pg.erros.append(str(e)))
+        pg.goto(base + "/")
+        pg.wait_for_selector('.bv-op[data-v="pt"]')
+        # o app do celular da criança oferece a ponte; guarda o que já estava salvo e na tela na hora da chamada
+        pg.evaluate("""() => { window.__pedidos = [];
+          window.AndroidOS.primeiroUsoConcluido = () => window.__pedidos.push(
+            { codigos: !!document.querySelector('.bv-dos-pais'),
+              salvo: JSON.parse((() => { const x = new XMLHttpRequest(); x.open('GET', '/api/state', false); x.send(); return x.responseText; })()).config.boas_vindas_ok }); }""")
+        _ate_os_codigos(pg)
+        assert pg.evaluate("() => window.__pedidos") == [{"codigos": True, "salvo": True}]
+        _fim(pg)
 
 
 def test_ultima_etapa_cabe_em_qualquer_celular_com_um_codigo_por_vez(aparelho_novo):

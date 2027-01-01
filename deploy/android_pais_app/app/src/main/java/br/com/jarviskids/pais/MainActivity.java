@@ -396,12 +396,14 @@ public class MainActivity extends Activity {
     private void abrirTelaSeletor() {
         pedidoDoPainel++;
         mostrandoSeletor = true;
+        barraDeCima.setVisibility(View.VISIBLE);
         lblSubtitulo.setText(Idioma.t(this, "Descobrir ou escolher aparelho da crianca", "Find or choose your child's device", "Buscar o elegir el dispositivo del niño"));
         webView.loadDataWithBaseURL("https://jarvispais.local/", construirHtmlSeletor(), "text/html", "UTF-8", null);
     }
 
     private void mostrarErroConexao(String urlFalha) {
         mostrandoSeletor = true;
+        barraDeCima.setVisibility(View.VISIBLE);
         SharedPreferences prefs = getSharedPreferences(ParentMonitorService.PREFS_NAME, MODE_PRIVATE);
         String remoteUrl = prefs.getString(ParentMonitorService.KEY_ACTIVE_REMOTE_URL, "");
         String safeUrl = urlFalha.replace("<", "").replace(">", "").replace("\"", "");
@@ -718,6 +720,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void abrirSeletorDispositivos() {
             mainHandler.post(MainActivity.this::abrirTelaSeletor);
+        }
+
+        /** O Painel tem o próprio "Trocar de aparelho": a faixa de cima do app sai e sobra a tela inteira. */
+        @JavascriptInterface
+        public void telaCheia() {
+            mainHandler.post(() -> {
+                if (mostrandoSeletor) return;
+                barraDeCima.setVisibility(View.GONE);
+                webView.clearHistory(); // o "voltar" na primeira tela do Painel leva à lista de aparelhos
+            });
         }
 
         /** O Painel da criança contou o endereço de fora (domínio ou link): guarda para usar noutra rede. */

@@ -171,6 +171,16 @@ html.pp-app .pp-conta { position: absolute; top: -2px; right: 8px; min-width: 18
 html.pp-app .pp-conta:empty { display: none; }
 html.pp-app.pp-em-tela .mobile-bottom-nav { display: none; }
 
+/* Como no Instagram: ao descer a barra encolhe e fica só com os desenhos; ao subir volta (painel_app.js).
+   Só na barra de baixo (celular em pé) e só para quem não pediu "menos movimento". */
+@media (min-height: 501px) and (prefers-reduced-motion: no-preference), (max-width: 559px) and (prefers-reduced-motion: no-preference) {
+  html.pp-app .mobile-bottom-nav { transform-origin: 50% 100%; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  html.pp-app .mobile-nav-btn > span:not(.pp-nav-ico) { transition: opacity 0.18s ease; }
+  html.pp-app.pp-barra-menor .mobile-bottom-nav { transform: translateY(6px) scale(0.82); }
+  html.pp-app.pp-barra-menor .mobile-nav-btn > span:not(.pp-nav-ico) { opacity: 0; }
+  html.pp-app.pp-barra-menor .mobile-nav-btn .pp-nav-ico { transform: translateY(10px); }
+}
+
 /* ===== Páginas: aba, Mais, Alertas e a tela inteira de um cartão ===== */
 html.pp-app .tabs-bar { display: none; }
 html.pp-app .tab-pane.active { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 720px; margin: 0 auto; padding: 6px 16px 0 16px; }
@@ -182,10 +192,10 @@ html.pp-app.pp-em-tela .tab-pane.active > .card.pp-aberta { display: flex !impor
 html.pp-app.pp-em-tela .tab-pane.active { padding-top: 0; }
 html.pp-app .pp-intro { display: none; }
 
-@keyframes ppEntra { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes ppSurge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-html.pp-app .card.pp-aberta.pp-anima { animation: ppEntra 0.2s ease-out; }
-html.pp-app .tab-pane.active.pp-anima, html.pp-app .mobile-drawer.pp-anima { animation: ppSurge 0.18s ease-out; }
+@keyframes ppEntra { from { opacity: 0.6; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes ppSurge { from { opacity: 0.6; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html.pp-app .card.pp-aberta.pp-anima { animation: ppEntra 0.13s ease-out; }
+html.pp-app .tab-pane.active.pp-anima, html.pp-app .mobile-drawer.pp-anima { animation: ppSurge 0.12s ease-out; }
 /* Fim das abas: a página estica e volta */
 @keyframes ppEstica { 40% { transform: translateX(var(--pp-puxa)); } }
 html.pp-app .pp-estica-dir { --pp-puxa: 22px; animation: ppEstica 0.26s cubic-bezier(0.25, 0.8, 0.4, 1); }
@@ -304,7 +314,7 @@ html.pp-app .pp-ajuda-card, html.pp-app #modal-guia-ios .alert-modal-card, html.
   border: none;
   border-radius: 26px 26px 0 0;
   overflow-y: auto;
-  animation: ppSurge 0.2s ease-out;
+  animation: ppSurge 0.13s ease-out;
 }
 html.pp-app .pp-folha-card .pp-item-ico { background: var(--pp-cartao2); }
 html.pp-app .pp-menu-itens { gap: 0; background: var(--t-cartao2, #1c2a43); border-radius: 20px; overflow: hidden; }

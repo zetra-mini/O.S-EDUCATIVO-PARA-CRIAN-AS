@@ -66,13 +66,23 @@
     const a = origem.getBoundingClientRect ? origem.getBoundingClientRect() : origem;
     const b = lugar(el);
     if (!a.width || !b.width) return null;
-    const x = a.left + a.width / 2 - (b.left + b.width / 2);
-    const y = a.top + a.height / 2 - (b.top + b.height / 2);
-    const escala = Math.max(0.2, Math.min(1, a.width / b.width));
+    let x = a.left + a.width / 2 - (b.left + b.width / 2);
+    let y = a.top + a.height / 2 - (b.top + b.height / 2);
+    let escala = Math.max(0.2, Math.min(1, a.width / b.width));
+    let opacidade = 0.6, ms = 180;
+    // Tela inteira: começa já grande e quase sem transparência. No celular simples os primeiros quadros demoram,
+    // e uma tela pequena e apagada parecia lenta. Ela continua saindo do ponto tocado.
+    if (getComputedStyle(el).position === 'fixed') {
+      escala = Math.max(0.6, escala);
+      x *= 1 - escala;
+      y *= 1 - escala;
+      opacidade = 0.85;
+      ms = 140;
+    }
     return animar(el, [
-      { opacity: 0.4, transform: `translate(${x}px, ${y}px) scale(${escala})` },
+      { opacity: opacidade, transform: `translate(${x}px, ${y}px) scale(${escala})` },
       { opacity: 1, transform: 'translate(0px, 0px) scale(1)' }
-    ], 260);
+    ], ms);
   }
 
   function revelar(el, forma, espera) {
@@ -83,7 +93,7 @@
   }
 
   function entrar(el, lado) {
-    return animar(el, [{ opacity: 0.2, transform: `translateX(${(lado || 0) * 48}px)` }, { opacity: 1, transform: 'translateX(0px)' }], 200);
+    return animar(el, [{ opacity: 0.5, transform: `translateX(${(lado || 0) * 40}px)` }, { opacity: 1, transform: 'translateX(0px)' }], 140);
   }
 
   // Quanto mais puxa, mais resiste: é assim que o dedo entende que não tem mais página
@@ -98,7 +108,7 @@
   function soltar(el) {
     const estava = el.style.transform;
     el.style.transform = '';
-    if (estava) animar(el, [{ transform: estava }, { transform: 'translateX(0px)' }], 280);
+    if (estava) animar(el, [{ transform: estava }, { transform: 'translateX(0px)' }], 180);
   }
 
   // o.alvo(): o que anda com o dedo · o.tem(lado): existe página para lá (-1 antes, 1 depois)? · o.ir(lado): mostra
