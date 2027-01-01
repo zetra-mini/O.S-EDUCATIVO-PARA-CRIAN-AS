@@ -376,6 +376,7 @@ jobs:
             local out_ipa="$4"
             echo "🍎 Compilando ${scheme}..."
             pushd "${pasta}" >/dev/null
+            cp Info.plist "${RUNNER_TEMP}/Info.projeto.plist"
             xcodegen generate
             xcodebuild -project "${proj}" -scheme "${scheme}" -sdk iphoneos -configuration Release \
               -derivedDataPath ./build_ipa \
@@ -383,6 +384,8 @@ jobs:
             rm -rf Payload
             mkdir -p Payload
             cp -R "./build_ipa/Build/Products/Release-iphoneos/${scheme}.app" Payload/ 2>/dev/null || cp -R ./build_ipa/Build/Products/Release-iphoneos/*.app Payload/
+            # Sem os ajustes do projeto (versão, permissões) o .ipa não sai
+            python3 "${GITHUB_WORKSPACE}/scripts/conferir_app_ios.py" Payload/*.app/Info.plist "${RUNNER_TEMP}/Info.projeto.plist"
             zip -qr "${GITHUB_WORKSPACE}/${out_ipa}" Payload
             rm -rf Payload ./build_ipa
             popd >/dev/null

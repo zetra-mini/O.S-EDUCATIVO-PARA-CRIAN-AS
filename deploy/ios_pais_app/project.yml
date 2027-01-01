@@ -10,10 +10,12 @@ targets:
     deploymentTarget: "15.0"
     sources:
       - path: Sources
-    info:
-      path: Info.plist
     settings:
       base:
+        # O Info.plist ao lado é a fonte dos ajustes. Não usar "info:" aqui: o XcodeGen reescreve
+        # o arquivo e o app sai como versão 1.0, sem os pedidos de câmera, microfone e rede.
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: br.com.nobikids.pais
         PRODUCT_NAME: "Nobi Pais"
         MARKETING_VERSION: "6.22.2"
