@@ -12,14 +12,14 @@
   <link rel="manifest" href="/pais/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/pais-icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/pais-icon-192.png" />
-  <script src="/static/js/jarvis_aes256_gcm.js"></script>
+  <script src="/static/js/jarvis_aes256_gcm.js?v=6.22.2"></script>
   <!-- Idioma do Painel e do Nobi Kids (mesma escolha para os dois apps) -->
   <script src="/static/i18n/lumi_idioma.js"></script>
   <!-- O que está liberado de câmera/microfone no aparelho (mesma fonte da tela da criança) -->
   <script>
     // lista dos jogos e dos pedidos por voz (também no Painel reserva do app, aberto como arquivo)
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'jogos_dados.js' : "/static/mobile/jogos_dados.js?v=6.22.1") + '"></scr' + 'ipt>');
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'voz_comandos.js' : "/static/mobile/voz_comandos.js?v=6.22.1") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'jogos_dados.js' : "/static/mobile/jogos_dados.js?v=6.22.2") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'voz_comandos.js' : "/static/mobile/voz_comandos.js?v=6.22.2") + '"></scr' + 'ipt>');
   </script>
   <script src="/static/mobile/permissoes_chamada.js"></script>
   <!-- Celular: o painel vira aplicativo (visual em static/mobile/painel_app.css, navegação em painel_app.js) -->
@@ -689,6 +689,9 @@
     .pp-menu-op.pp-perigo { color:#fca5a5; }
     .gate-logo { width:76px; height:76px; border-radius:20px; margin:0 auto; display:block; }
     .gate-conta { background:rgba(var(--t-brilho, 56,189,248),0.12); color:var(--t-clarissimo, #e0f2fe); border-radius:14px; padding:12px; font-size:1.2rem; font-weight:900; }
+    /* Só aparece dentro do app Nobi Pais (que deixa o Painel em tela cheia) */
+    html:not(.no-nobi-pais) .pp-so-nobi-pais { display:none !important; }
+    .gate-trocar { background:none; border:none; color:var(--t-claro, #7dd3fc); font:inherit; font-size:0.95rem; font-weight:700; min-height:44px; padding:8px 16px; cursor:pointer; }
     .gate-rodape { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; font-size:0.86rem; color:var(--t-apoio, #94a3b8); }
     .pp-folha { position:fixed; top:0; left:0; right:0; bottom:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(var(--t-breu-rgb, 2,6,23),0.8); }
     .pp-folha-card { width:100%; max-width:440px; max-height:88vh; overflow-y:auto; background:var(--t-poco, #0f172a); border:1px solid var(--t-linha, #334155); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:14px; color:#e2e8f0; }
@@ -735,10 +738,10 @@
     (function () {
       var local = window.location.protocol === 'file:';
       // a cor escolhida pelos pais vale também aqui (valores em kid_temas.css)
-      document.write('<link rel="stylesheet" href="' + (local ? 'kid_temas.css' : "/static/mobile/kid_temas.css?v=6.22.1") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'cor_do_sistema.js' : "/static/mobile/cor_do_sistema.js?v=6.22.1") + '"></scr' + 'ipt>');
-      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.22.1") + '" />');
-      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.22.1") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'kid_temas.css' : "/static/mobile/kid_temas.css?v=6.22.2") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'cor_do_sistema.js' : "/static/mobile/cor_do_sistema.js?v=6.22.2") + '"></scr' + 'ipt>');
+      document.write('<link rel="stylesheet" href="' + (local ? 'painel_app.css' : "/static/mobile/painel_app.css?v=6.22.2") + '" />');
+      document.write('<scr' + 'ipt src="' + (local ? 'efeitos.js' : "/static/mobile/efeitos.js?v=6.22.2") + '"></scr' + 'ipt>');
     })();
   </script>
 </head>
@@ -762,6 +765,7 @@
       <div class="gate-rodape">
         <span id="gate-pin-dica">PIN de fábrica: 1234</span>
       </div>
+      <button type="button" class="gate-trocar pp-so-nobi-pais" onclick="trocarDeAparelho()">📱 Trocar de aparelho</button>
     </div>
   </div>
 
@@ -821,23 +825,37 @@
   <div class="alert-modal-backdrop" id="modal-guia-ios" onclick="if(event.target===this) fecharGuiaIosPais()">
     <div class="alert-modal-card">
       <div class="pp-folha-topo"><span>📲 Instalar no celular</span><button type="button" class="pp-fechar" onclick="fecharGuiaIosPais()" aria-label="Fechar">✕</button></div>
-      <div class="pp-bloco">
+      <div class="pp-bloco" id="guia-ios-bloco">
         <div class="pp-sec">No iPhone ou iPad (Safari)</div>
         <ol class="pp-dica" style="padding-left:20px;">
-          <li>Toque em <b>Compartilhar ⬆️</b>, na barra de baixo.</li>
+          <li>Toque em <b>Compartilhar ⬆️</b>, na barra de baixo.
+            <div>Não achou? Toque antes nos três pontinhos ···.</div></li>
           <li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
-          <li>Abra o ícone <b>Nobi Pais</b> que apareceu e, no sino 🔔, ligue os avisos.</li>
+          <li id="guia-ios-passo-avisos">Abra o ícone <b>Nobi Pais</b> que apareceu e, no sino 🔔, ligue os avisos.</li>
+          <li id="guia-ios-passo-icone" style="display:none;">Abra o ícone <b>Nobi Pais</b> que apareceu.</li>
         </ol>
       </div>
-      <div class="pp-bloco">
+      <div class="pp-bloco" id="guia-android-bloco">
         <div class="pp-sec">No Android (Chrome)</div>
-        <ol class="pp-dica" style="padding-left:20px;">
-          <li>Toque nos três pontinhos <b>⋮</b>, em cima.</li>
-          <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
-        </ol>
-        <div class="pp-dica">Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.</div>
+        <div id="guia-android-https">
+          <ol class="pp-dica" style="padding-left:20px;">
+            <li>Toque nos três pontinhos <b>⋮</b>, em cima.</li>
+            <li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+          </ol>
+          <div class="pp-dica">Prefere o aplicativo? Em Acesso de outro aparelho, toque em Android.</div>
+        </div>
+        <!-- Sem https o Chrome não instala ("Não é possível instalar o app"): o caminho é o aplicativo -->
+        <div id="guia-android-http" style="display:none;">
+          <div class="pp-dica">Neste endereço o Chrome não instala o app: ele só instala endereços que começam com https. Instale o aplicativo:</div>
+          <div class="pp-botoes" style="margin:10px 0;"><a id="guia-apk" class="btn btn-primary" href="https://github.com/zetra-mini/O.S-EDUCATIVO-PARA-CRIAN-AS/releases/latest" target="_blank" rel="noopener">⬇️ Baixar o app Nobi Pais</a></div>
+          <div class="pp-dica">Só quer um atalho? Toque em ⋮, Adicionar à tela inicial e Criar atalho.</div>
+          <div id="guia-https" style="display:none; margin-top:10px;">
+            <div class="pp-dica">Ou abra o painel pelo endereço seguro e instale por lá:</div>
+            <div class="pp-botoes" style="margin-top:8px;"><a id="guia-https-link" class="btn" href="#" target="_blank" rel="noopener">🔒 Abrir o endereço seguro</a></div>
+          </div>
+        </div>
       </div>
-      <details class="pp-mais">
+      <details class="pp-mais" id="guia-ios-perfil">
         <summary>Outro jeito no iPhone: baixar o atalho pronto</summary>
         <div class="pp-dica">Baixe o arquivo e depois abra <b>Ajustes › Perfil Baixado › Instalar</b>.</div>
         <div class="pp-botoes" style="margin-top:10px;"><a id="link-ios-profile-modal" href="/api/pais/ios-profile" class="btn">🍎 Baixar para iPhone / iPad</a></div>
@@ -865,6 +883,8 @@
       <button type="button" class="drawer-item" data-tab="instrucoes" onclick="selectMobileAdminTab('instrucoes')"><span class="pp-linha-ico azul">🗣️</span><span class="pp-linha-txt"><b>Instruções de uso</b><span>O que pedir por voz e jogos por idade</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item" data-tab="diag" onclick="selectMobileAdminTab('diag')"><span class="pp-linha-ico vermelho">🛠️</span><span class="pp-linha-txt"><b>Problemas e registros</b><span>Quando algo não funcionar</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item pp-so-app" id="pp-item-instalar" onclick="acionarInstalacaoAppPais()"><span class="pp-linha-ico azul">📲</span><span class="pp-linha-txt"><b>Deixar em tela cheia</b><span>Instalar o painel como aplicativo</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+      <button type="button" class="drawer-item pp-so-nobi-pais" onclick="trocarDeAparelho()"><span class="pp-linha-ico verde">📱</span><span class="pp-linha-txt"><b>Trocar de aparelho</b><span>Procurar ou escolher outro</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+      <button type="button" class="drawer-item pp-so-nobi-pais" onclick="location.reload()"><span class="pp-linha-ico azul">🔄</span><span class="pp-linha-txt"><b>Atualizar a tela</b><span>Carregar o painel de novo</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button type="button" class="drawer-item pp-so-app" id="pp-item-sair" onclick="sairDoPainel()"><span class="pp-linha-ico ">🚪</span><span class="pp-linha-txt"><b>Sair do painel</b><span>Trava e pede o PIN de novo</span></span><span class="pp-linha-seta"><svg class="pp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
     </aside>
   </div>
@@ -2453,6 +2473,26 @@
       const txtSair = document.querySelector('#pp-item-sair .pp-linha-txt span');
       if (txtSair) txtSair.textContent = ehAppPaisSeparado ? 'Tranca e pede o PIN de novo' : 'Volta para a tela da criança';
     }
+    // App Nobi Pais: o Painel tem o próprio "Trocar de aparelho" e avisa o app, que esconde a faixa dele.
+    // Um app antigo não sabe ouvir esse aviso (e um Painel antigo não avisa): nesses casos a faixa fica.
+    function appNobiPais() {
+      const droid = window.JarvisPaisBridge;
+      if (droid && typeof droid.telaCheia === 'function') {
+        return { telaCheia: () => droid.telaCheia(), trocar: () => droid.abrirSeletorDispositivos() };
+      }
+      const ios = window.NobiPaisTelaCheia && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais;
+      if (ios) return { telaCheia: () => ios.postMessage({ type: 'tela_cheia' }), trocar: () => ios.postMessage({ type: 'aparelhos' }) };
+      return null;
+    }
+    function trocarDeAparelho() {
+      const app = appNobiPais();
+      if (app) app.trocar();
+    }
+    if (appNobiPais()) {
+      document.documentElement.classList.add('no-nobi-pais');
+      appNobiPais().telaCheia();
+    }
+
     // Aberto no celular da criança, o Painel já sabe disso: sem o servidor, mostrava o que é só do computador
     if (window.AndroidOS) aplicarAdaptacaoDispositivo({ dispositivo: 'android' });
 
@@ -5066,6 +5106,8 @@
         banner.style.display = 'none';
         return;
       }
+      const desc = document.getElementById('pwa-install-desc');
+      if (desc && !window.isSecureContext) desc.textContent = 'Instale como aplicativo: ganha um ícone na tela do celular.';
       if (ehIosSafari()) {
         if (btn) btn.textContent = 'Ver como';
         banner.style.display = 'flex';
@@ -5093,7 +5135,34 @@
       if (banner) banner.style.display = 'none';
     }
 
+    // A guia muda conforme o celular e o endereço: sem https o Chrome não instala o app nem libera os avisos
+    function prepararGuiaInstalacao() {
+      const ios = ehIosSafari(), android = /Android/i.test(navigator.userAgent);
+      const semHttps = !window.isSecureContext;
+      mostrarEl('guia-ios-bloco', !android);
+      mostrarEl('guia-ios-perfil', !android);
+      mostrarEl('guia-ios-passo-avisos', !semHttps);
+      mostrarEl('guia-ios-passo-icone', semHttps);
+      mostrarEl('guia-android-bloco', !ios);
+      mostrarEl('guia-android-https', !(android && semHttps));
+      mostrarEl('guia-android-http', android && semHttps);
+      // O endereço seguro (domínio ou link de fora) só vem depois do PIN: lê de novo ao abrir a guia
+      const mostrarSeguro = () => {
+        const seguro = String((_ultimoSyncInfo && _ultimoSyncInfo.url_remota) || '').replace(/\/+$/, '');
+        mostrarEl('guia-https', seguro.startsWith('https://'));
+        if (seguro.startsWith('https://')) document.getElementById('guia-https-link').href = seguro + '/pais';
+      };
+      mostrarSeguro();
+      if (android && semHttps) {
+        carregarInfoSyncPais().then(mostrarSeguro);
+        fetch('/api/pais/convite').then(r => r.json()).then((d) => {
+          if (d && d.android && d.android.url) document.getElementById('guia-apk').href = d.android.url;
+        }).catch(() => {});
+      }
+    }
+
     function abrirGuiaIosPais() {
+      prepararGuiaInstalacao();
       document.getElementById('modal-guia-ios').classList.add('open');
       if (window.PainelApp) window.PainelApp.abrirCamada('guia', () => document.getElementById('modal-guia-ios').classList.remove('open'));
     }
@@ -5163,20 +5232,36 @@
       const stEl = document.getElementById('notif-web-status');
       const btn = document.getElementById('btn-ativar-notif-web');
       if (!stEl) return;
+      // O botão só fica quando tocar nele abre o pedido do aparelho; nos outros casos a frase diz o que esperar
+      const dizer = (texto, comBotao) => { stEl.textContent = texto; if (btn) btn.style.display = comBotao ? '' : 'none'; };
+      if (window.JarvisPaisBridge) {
+        dizer('Os avisos chegam como notificação do app Nobi Pais, mesmo sem o painel aberto. Se não chegarem, libere as notificações dele nos Ajustes do celular.');
+        return;
+      }
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvisPais) {
+        dizer('Neste app os avisos chegam enquanto ele estiver aberto.');
+        return;
+      }
+      if (!window.isSecureContext) {
+        // Sem https o navegador nega os avisos e não há o que liberar nas permissões
+        dizer(ehIosSafari()
+          ? 'Neste endereço o iPhone não deixa ligar as notificações. Os avisos aparecem aqui dentro, com o painel aberto.'
+          : 'Neste endereço os avisos aparecem só com o painel aberto. Para receber com ele fechado, use o app Nobi Pais.');
+        return;
+      }
       if (!('Notification' in window)) {
-        stEl.innerHTML = ehIosSafari()
-          ? 'No iPhone, primeiro toque em <b>Compartilhar ⬆️</b> e <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone novo e ligue os avisos aqui.'
-          : 'Os alertas aparecem aqui, com som, enquanto o painel estiver aberto.';
-        if (btn) btn.style.display = 'none';
+        dizer('Os alertas aparecem aqui, com som, enquanto o painel estiver aberto.');
+        if (ehIosSafari()) stEl.innerHTML = 'No iPhone, primeiro toque em <b>Compartilhar ⬆️</b> e <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone novo e ligue os avisos aqui.';
         return;
       }
       if (Notification.permission === 'granted') {
-        stEl.textContent = '✅ Avisos ligados neste aparelho.';
-        if (btn) btn.style.display = 'none';
+        dizer('✅ Avisos ligados. Eles chegam enquanto o painel estiver aberto.');
       } else if (Notification.permission === 'denied') {
-        stEl.textContent = '⚠️ Os avisos estão bloqueados neste navegador. Libere nas permissões do site. Enquanto isso, eles aparecem aqui.';
+        dizer(ehIosSafari()
+          ? '⚠️ As notificações estão desligadas. Para ligar: Ajustes do iPhone, Notificações, Nobi Pais.'
+          : '⚠️ Os avisos estão bloqueados neste navegador. Libere nas permissões do site. Enquanto isso, eles aparecem aqui.');
       } else {
-        stEl.textContent = 'Compras na loja, recados, tentativas de abrir as Configurações e fim do tempo aparecem aqui.';
+        dizer('Compras na loja, recados, tentativas de abrir as Configurações e fim do tempo aparecem aqui.', true);
       }
     }
 
@@ -6396,7 +6481,7 @@
     // Missões, Arte, Linha do tempo, Hardware e Família: static/mobile/painel_secoes.js
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.22.1") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_secoes.js' : "/static/mobile/painel_secoes.js?v=6.22.2") + '"></scr' + 'ipt>');
   </script>
   <script>
     // Inicialização e Polling Econômico (otimizado para iOS / Android / bateria)
@@ -6800,7 +6885,7 @@
   })();
   </script>
   <script>
-    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.22.1") + '"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="' + (window.location.protocol === 'file:' ? 'painel_app.js' : "/static/mobile/painel_app.js?v=6.22.2") + '"></scr' + 'ipt>');
   </script>
 </body>
 </html>

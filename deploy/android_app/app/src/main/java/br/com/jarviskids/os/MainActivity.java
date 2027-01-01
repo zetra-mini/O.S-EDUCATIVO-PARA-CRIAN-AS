@@ -81,6 +81,8 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermissionRequest;
     private SharedPreferences prefs;
     private volatile boolean servidorPronto = false;
+    /** Primeiro uso em andamento: quem abre o assistente de proteções é a tela de boas-vindas, depois do PIN. */
+    private volatile boolean primeiroUsoPendente = false;
     private volatile boolean limparHistoricoAoCarregar = false;
     private volatile String cinemaEventoPendente = null;
 
@@ -285,6 +287,8 @@ public class MainActivity extends Activity {
             OverlayAlertaHelper.fecharAtual();
             OverlayAlertaHelper.fecharBloqueioApp();
             OverlayAlertaHelper.fecharPausaTela();
+            // a missão que trava aparece em tela cheia aqui dentro: o aviso de cima sobrava
+            OverlayAlertaHelper.fecharTarefaPersistente();
         } catch (Exception ignored) {
         }
         hideSystemUI();
@@ -623,10 +627,43 @@ public class MainActivity extends Activity {
 
     /** Falta alguma proteção? Abre o assistente, já com o servidor de pé (é ele que confere o PIN). */
     private boolean abrirAssistenteSeFaltar() {
-        if (!servidorPronto || !isModoKiosk() || isKioskPausado() || AppLockMonitorService.isLiberadoTemporariamente()
+        if (primeiroUsoPendente || !podeAbrirAssistente()
                 || !AssistentePermissoesActivity.deveMostrarNaInicializacao(this)) return false;
         startActivity(new Intent(this, AssistentePermissoesActivity.class));
         return true;
+    }
+
+    /** As boas-vindas salvaram o perfil e o PIN: as proteções vêm agora, antes dos códigos QR dos pais. */
+    void primeiroUsoConcluido() {
+        primeiroUsoPendente = false;
+        if (podeAbrirAssistente() && AssistentePermissoesActivity.deveMostrarNoPrimeiroUso(this)) {
+            startActivity(new Intent(this, AssistentePermissoesActivity.class));
+        }
+    }
+
+    private boolean podeAbrirAssistente() {
+        return servidorPronto && isModoKiosk() && !isKioskPausado() && !AppLockMonitorService.isLiberadoTemporariamente();
+    }
+
+    /** O servidor do aparelho ainda espera as boas-vindas? Sem resposta, vale como já feitas. */
+    private static boolean primeiroUsoPendenteNoServidor() {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(DEFAULT_LOCAL_URL + "api/state").openConnection();
+            conn.setConnectTimeout(1500);
+            conn.setReadTimeout(4000);
+            if (conn.getResponseCode() != 200) return false;
+            StringBuilder corpo = new StringBuilder();
+            try (BufferedReader leitor = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"))) {
+                for (String linha = leitor.readLine(); linha != null; linha = leitor.readLine()) corpo.append(linha);
+            }
+            JSONObject config = new JSONObject(corpo.toString()).optJSONObject("config");
+            return config != null && !config.optBoolean("boas_vindas_ok", true);
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private void conectarServidorEmbutido(final String urlPreferida) {
@@ -634,8 +671,10 @@ public class MainActivity extends Activity {
         EmbeddedPythonServer.ensureStarted(getApplicationContext());
         new Thread(() -> {
             boolean ok = EmbeddedPythonServer.aguardarServidorPronto(30000);
+            boolean primeiroUso = ok && primeiroUsoPendenteNoServidor();
             runOnUiThread(() -> {
                 if (ok) {
+                    primeiroUsoPendente = primeiroUso;
                     servidorPronto = true;
                     String destino = (urlPreferida != null && urlPreferida.contains("127.0.0.1")
                             && !urlPreferida.endsWith("/mobile")

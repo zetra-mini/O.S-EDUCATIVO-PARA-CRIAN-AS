@@ -81,6 +81,14 @@ Hoje cada assunto tem **um** dono:
 | Cores da tela que abre sem o CSS do app (`abertura.html`) | paleta de `docs/UX.md` (conferida por `tests/test_paleta_das_telas.py`) | cor nova só para uma tela |
 | Recados gravados e falas com o nome da criança | `STATIC_PRIVADOS` + `_static_livre` em `run_server.py`: confere o **arquivo** que o endereço abre | comparar o texto do endereço (`%75ploads` e `./` passavam) |
 | Nobi ligado sem abrir a tela | `LumiServidorService.java` (chamado pelo `BootReceiver` e pela `MainActivity`) | subir o servidor por outro caminho |
+| Primeiro uso no celular da criança | `AssistentePermissoesActivity.java` (uma permissão por tela) **antes** dos códigos QR; o app da tela avisa que acabou (`primeiroUsoConcluido`) | empilhar uma configuração em cima da outra; mostrar o código QR antes das permissões |
+| Tela travada por missão obrigatória | `AppLockMonitorService.java` + `AndroidBridge.java`: com a tela travada não há aviso no topo | notificação repetindo o que a tela já mostra |
+| Nobi Pais conectado | Painel em tela cheia (`telaCheia()` no Android, mensagem `tela_cheia` no iPhone); trocar de aparelho fica no PIN e no "Mais" | barra fixa com endereço por cima do Painel |
+| Instalar o Painel e receber avisos | `prepararGuiaInstalacao()` e `atualizarStatusNotifWebUi()` em `painel_pais.html`: cada caso diz a verdade (sem https o Chrome não instala e o iPhone não avisa); o botão "Receber avisos" só aparece quando abre o pedido | botão que não faz nada; prometer aviso com o app fechado onde não chega |
+| Conta do PIN no endereço da casa (http) | `static/js/jarvis_aes256_gcm.js`: sem WebCrypto usa a conta própria, sem criar memória a cada volta (`tests/test_criptografia_rede_aes256.py` cobra o tempo) | SHA-256 que aloca a cada volta (levava 3 s no celular) |
+| Trocas de tela | `efeitos.js` (`crescerDe`: tela inteira em 140 ms) e `.kid-page` em `kid_app_shell.css` (um movimento só: `kid-cresce`) | animação de tela acima de 0,15 s, ou começando pequena e apagada |
+| Barra de baixo do Painel | `painel_app.js` (`barraDeBaixo`) + `painel_app.css` (`pp-barra-menor`): encolhe ao descer, cresce ao subir; só `transform`/`opacity` | mudar a altura da página ao rolar (o topo já tremeu por isso) |
+| Arquivos guardados no celular (`sw.js`, `pais-sw.js`) | primeiro o arquivo com o mesmo `?v=`; ignorar o número só sem rede; arquivo novo em `templates` leva `?v=` | `ignoreSearch` na primeira busca (a versão antiga rodava depois de atualizar) |
 
 ---
 

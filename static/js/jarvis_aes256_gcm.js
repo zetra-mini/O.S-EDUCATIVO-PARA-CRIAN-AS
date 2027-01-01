@@ -164,23 +164,77 @@
     _webKeyOrder = [];
   }
 
+  // Um bloco SHA-256 sobre um estado já pronto: h (8 palavras, entra e sai) e w (64 palavras, com as 16 do bloco)
+  var SHA_K32 = new Int32Array(SHA_K);
+  function sha256Bloco(h, w) {
+    for (var t = 16; t < 64; t++) {
+      var x = w[t - 15], y = w[t - 2];
+      var s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      var s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+    }
+    var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], z = h[7];
+    for (var j = 0; j < 64; j++) {
+      var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      var t1 = (z + S1 + ((e & f) ^ (~e & g)) + SHA_K32[j] + w[j]) | 0;
+      var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      z = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + z) | 0;
+  }
+
+  // Sem WebCrypto (endereço da casa em http) a conta do PIN é feita aqui. Cada volta são só 2 blocos SHA-256,
+  // a partir do começo já calculado da chave e sem criar memória: no iPhone entrar deixa de demorar segundos.
   async function pbkdf2Sha256PureCached(senha, saltB64, saltBytes, iterations) {
     var cacheKey = String(senha) + '|' + String(saltB64) + '|' + String(iterations);
     if (_pureKeyCache[cacheKey]) return _pureKeyCache[cacheKey];
-    var prf = hmacSha256Precomputed(utf8ToBytes(senha));
-    var block = new Uint8Array(saltBytes.length + 4);
-    block.set(saltBytes);
-    block[saltBytes.length + 3] = 1; // bloco 1 = 32 bytes (256 bits)
-    var u = prf(block);
-    var out = new Uint8Array(u);
-    var chunk = 4000;
-    for (var i = 1; i < iterations; i++) {
-      u = prf(u);
-      for (var j = 0; j < 32; j++) out[j] ^= u[j];
-      if ((i % chunk) === 0 && typeof setTimeout === 'function') {
-        await new Promise(function (resolve) { setTimeout(resolve, 0); });
+    var chave = utf8ToBytes(senha);
+    if (chave.length > 64) chave = sha256(chave);
+    var w = new Int32Array(64);
+    function comecoDaChave(mascara) {
+      for (var i = 0; i < 16; i++) {
+        w[i] = (((chave[4 * i] || 0) << 24) | ((chave[4 * i + 1] || 0) << 16) |
+                ((chave[4 * i + 2] || 0) << 8) | (chave[4 * i + 3] || 0)) ^ mascara;
+      }
+      var h = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+      sha256Bloco(h, w);
+      return h;
+    }
+    var dentro = comecoDaChave(0x36363636), fora = comecoDaChave(0x5c5c5c5c);
+
+    var bloco = new Uint8Array(saltBytes.length + 4);
+    bloco.set(saltBytes);
+    bloco[saltBytes.length + 3] = 1; // bloco 1 = 32 bytes (256 bits)
+    var primeiro = new DataView(hmacSha256Precomputed(utf8ToBytes(senha))(bloco).buffer);
+    var u = new Int32Array(8);
+    for (var k = 0; k < 8; k++) u[k] = primeiro.getInt32(4 * k, false);
+    var soma = new Int32Array(u);
+
+    var h = new Int32Array(8);
+    // os 32 bytes de cada volta, mais o fecho do SHA-256 (64 bytes da chave + 32 = 768 bits)
+    function passo(estado) {
+      for (var i = 0; i < 8; i++) w[i] = u[i];
+      w[8] = 0x80000000 | 0;
+      for (var n = 9; n < 15; n++) w[n] = 0;
+      w[15] = 768;
+      h.set(estado);
+      sha256Bloco(h, w);
+      u.set(h);
+    }
+    for (var volta = 1; volta < iterations; volta++) {
+      passo(dentro);
+      passo(fora);
+      for (var j = 0; j < 8; j++) soma[j] ^= u[j];
+      if ((volta % 10000) === 0 && typeof setTimeout === 'function') {
+        await new Promise(function (resolve) { setTimeout(resolve, 0); }); // a tela não congela
       }
     }
+    var out = new Uint8Array(32);
+    var saida = new DataView(out.buffer);
+    for (var m = 0; m < 8; m++) saida.setInt32(4 * m, soma[m], false);
     _cachePut(_pureKeyCache, _pureKeyOrder, cacheKey, out);
     return out;
   }

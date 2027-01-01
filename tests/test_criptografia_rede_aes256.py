@@ -205,3 +205,31 @@ def test_clientes_android_ios_pc_pwa_suportam_aes256_gcm():
     assert "/static/js/jarvis_aes256_gcm.js" in painel
     assert "adm-sync-aes-card" in painel
     assert "JarvisAES256" in painel
+
+
+def test_a_conta_do_pin_sem_webcrypto_e_rapida_e_igual_a_do_servidor():
+    """No endereço da casa (http) o celular faz a conta do PIN sozinho: demorava segundos no iPhone e no Android."""
+    if not shutil.which("node"):
+        pytest.skip("Node.js nao disponivel neste host")
+    salt = sa.gerar_salt_sync_b64()
+    senhas = ["4829", "Coração da Família 2026", "x" * 70]  # a última é maior que o bloco do SHA-256
+    js_script = """
+    const mod = require('./static/js/jarvis_aes256_gcm.js');
+    const [salt, senhas] = JSON.parse(process.argv[1]);
+    Object.defineProperty(globalThis, 'crypto', {
+      value: { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) }, configurable: true });
+    (async () => {
+      const envelopes = [], tempos = [];
+      for (const s of senhas) {
+        const t = Date.now();
+        envelopes.push(await mod.criptografarEnvelope({ senha: s }, s, salt, 'jarvis-sync-v1', 100000));
+        tempos.push(Date.now() - t);
+      }
+      console.log(JSON.stringify({ envelopes, tempos }));
+    })().catch(e => { console.error(e); process.exit(1); });
+    """
+    out = subprocess.check_output(["node", "-e", js_script, json.dumps([salt, senhas])], cwd=str(RAIZ), text=True)
+    d = json.loads(out.strip())
+    for senha, envelope in zip(senhas, d["envelopes"]):
+        assert sa.descriptografar_envelope_rede_aes256(envelope, senha) == {"senha": senha}
+    assert min(d["tempos"]) < 900, f"conta do PIN lenta: {d['tempos']} ms"

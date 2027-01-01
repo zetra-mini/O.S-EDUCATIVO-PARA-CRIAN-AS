@@ -1,5 +1,5 @@
 /* Service Worker dedicado do PWA Universal Nobi Pais (iOS 16.4+ Safari, Android Chrome e Desktop) */
-const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.1';
+const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.2';
 const PAIS_ASSETS = [
   '/pais',
   '/pais/manifest.json',
@@ -59,9 +59,10 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  // O guardado só vale com o mesmo "?v="; sem rede, serve o que houver do mesmo arquivo.
   if (PAIS_ASSETS.includes(url.pathname)) {
     event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => {
+      caches.match(req).then((cached) => {
         const rede = fetch(req)
           .then((res) => {
             if (res && res.status === 200) {
@@ -70,7 +71,7 @@ self.addEventListener('fetch', (event) => {
             }
             return res;
           })
-          .catch(() => cached);
+          .catch(() => cached || caches.match(req, { ignoreSearch: true }));
         return cached || rede;
       })
     );
