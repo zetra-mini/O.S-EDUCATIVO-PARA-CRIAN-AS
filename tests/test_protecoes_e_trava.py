@@ -3,6 +3,7 @@ App Android da criança (conferido pelo código, o que o navegador não alcança
 - no primeiro uso as proteções vêm depois do PIN e antes dos códigos QR, uma tela por vez;
 - com o Nobi na frente não há aviso de missão por cima da própria tela.
 """
+import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -76,3 +77,20 @@ def test_o_aviso_de_nobi_ligado_nao_diz_que_os_recados_funcionam():
     assert "Acesso dos pais funcionando" in aviso
     assert not any(p in aviso.lower() for p in ("recado", "family", "famil"))
 
+
+def test_o_botao_baixar_funciona_com_e_sem_modo_empresarial():
+    """Com o Modo Empresarial, o "Baixar" só copiava o link; sem ele, a liberação durava 3 minutos e o app
+    ficava no Painel depois de instalar. Agora: PIN, trava solta, download e volta na tela da criança."""
+    principal = _java("MainActivity.java")
+    abrir = principal.split("void abrirForaDoLumi(String url) {", 1)[1].split("private void copiarLinkEAvisar", 1)[0]
+    # decide antes de olhar o Modo Empresarial: vale com ele e sem ele
+    assert abrir.index("if (ehAtualizacaoDoNobi(destino)) {") < abrir.index("getLockTaskModeState")
+    repositorio = re.search(r'^REPOSITORIO = "(.+)"', (RAIZ / "versao_nova.py").read_text(encoding="utf-8"), re.M)
+    assert f'"/{repositorio.group(1).lower()}/releases/download/"' in principal
+    # só baixa depois do PIN conferido
+    assert "if (okFinal && atualizacao != null) {\n                    baixarAtualizacao(atualizacao);" in principal
+    assert len(re.findall(r"^(?!\s*private void).*\bbaixarAtualizacao\(", principal, flags=re.M)) == 1
+    baixar = principal.split("private void baixarAtualizacao(Uri destino) {", 1)[1].split("\n    }\n", 1)[0]
+    antes = baixar[:baixar.index("startActivity(")]
+    assert 'putString(KEY_APP_MODE, "kiosk")' in antes and "soltarTrava();" in antes
+    assert "AppLockMonitorService.liberarTemporariamente(" in antes
