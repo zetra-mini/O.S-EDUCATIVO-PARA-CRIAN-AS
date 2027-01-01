@@ -186,8 +186,36 @@
     h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + z) | 0;
   }
 
+  // Laço síncrono enxuto (sem closure nem await por dentro): no Safari/iPhone o JIT compila direto para código nativo.
+  function pbkdf2VoltasSync(dentro, fora, u, soma, w, h, qtd) {
+    for (var volta = 0; volta < qtd; volta++) {
+      // Passo interno: SHA-256(ipad || u)
+      w[0] = u[0]; w[1] = u[1]; w[2] = u[2]; w[3] = u[3];
+      w[4] = u[4]; w[5] = u[5]; w[6] = u[6]; w[7] = u[7];
+      w[8] = -2147483648; // 0x80000000
+      w[9] = 0; w[10] = 0; w[11] = 0; w[12] = 0; w[13] = 0; w[14] = 0; w[15] = 768;
+      h[0] = dentro[0]; h[1] = dentro[1]; h[2] = dentro[2]; h[3] = dentro[3];
+      h[4] = dentro[4]; h[5] = dentro[5]; h[6] = dentro[6]; h[7] = dentro[7];
+      sha256Bloco(h, w);
+
+      // Passo externo: SHA-256(opad || hash_interno)
+      w[0] = h[0]; w[1] = h[1]; w[2] = h[2]; w[3] = h[3];
+      w[4] = h[4]; w[5] = h[5]; w[6] = h[6]; w[7] = h[7];
+      w[8] = -2147483648;
+      w[9] = 0; w[10] = 0; w[11] = 0; w[12] = 0; w[13] = 0; w[14] = 0; w[15] = 768;
+      h[0] = fora[0]; h[1] = fora[1]; h[2] = fora[2]; h[3] = fora[3];
+      h[4] = fora[4]; h[5] = fora[5]; h[6] = fora[6]; h[7] = fora[7];
+      sha256Bloco(h, w);
+
+      u[0] = h[0]; u[1] = h[1]; u[2] = h[2]; u[3] = h[3];
+      u[4] = h[4]; u[5] = h[5]; u[6] = h[6]; u[7] = h[7];
+      soma[0] ^= h[0]; soma[1] ^= h[1]; soma[2] ^= h[2]; soma[3] ^= h[3];
+      soma[4] ^= h[4]; soma[5] ^= h[5]; soma[6] ^= h[6]; soma[7] ^= h[7];
+    }
+  }
+
   // Sem WebCrypto (endereço da casa em http) a conta do PIN é feita aqui. Cada volta são só 2 blocos SHA-256,
-  // a partir do começo já calculado da chave e sem criar memória: no iPhone entrar deixa de demorar segundos.
+  // a partir do começo já calculado da chave e sem criar memória: no iPhone entrar fica instantâneo.
   async function pbkdf2Sha256PureCached(senha, saltB64, saltBytes, iterations) {
     var cacheKey = String(senha) + '|' + String(saltB64) + '|' + String(iterations);
     if (_pureKeyCache[cacheKey]) return _pureKeyCache[cacheKey];
@@ -199,37 +227,30 @@
         w[i] = (((chave[4 * i] || 0) << 24) | ((chave[4 * i + 1] || 0) << 16) |
                 ((chave[4 * i + 2] || 0) << 8) | (chave[4 * i + 3] || 0)) ^ mascara;
       }
-      var h = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
-      sha256Bloco(h, w);
-      return h;
+      var h0 = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+      sha256Bloco(h0, w);
+      return h0;
     }
     var dentro = comecoDaChave(0x36363636), fora = comecoDaChave(0x5c5c5c5c);
 
     var bloco = new Uint8Array(saltBytes.length + 4);
     bloco.set(saltBytes);
     bloco[saltBytes.length + 3] = 1; // bloco 1 = 32 bytes (256 bits)
-    var primeiro = new DataView(hmacSha256Precomputed(utf8ToBytes(senha))(bloco).buffer);
+    var primeiroBytes = hmacSha256Precomputed(utf8ToBytes(senha))(bloco);
+    var primeiro = new DataView(primeiroBytes.buffer, primeiroBytes.byteOffset, primeiroBytes.byteLength);
     var u = new Int32Array(8);
     for (var k = 0; k < 8; k++) u[k] = primeiro.getInt32(4 * k, false);
     var soma = new Int32Array(u);
 
     var h = new Int32Array(8);
-    // os 32 bytes de cada volta, mais o fecho do SHA-256 (64 bytes da chave + 32 = 768 bits)
-    function passo(estado) {
-      for (var i = 0; i < 8; i++) w[i] = u[i];
-      w[8] = 0x80000000 | 0;
-      for (var n = 9; n < 15; n++) w[n] = 0;
-      w[15] = 768;
-      h.set(estado);
-      sha256Bloco(h, w);
-      u.set(h);
-    }
-    for (var volta = 1; volta < iterations; volta++) {
-      passo(dentro);
-      passo(fora);
-      for (var j = 0; j < 8; j++) soma[j] ^= u[j];
-      if ((volta % 10000) === 0 && typeof setTimeout === 'function') {
-        await new Promise(function (resolve) { setTimeout(resolve, 0); }); // a tela não congela
+    var restantes = Math.max(0, iterations - 1);
+    var lote = 25000;
+    while (restantes > 0) {
+      var agora = restantes > lote ? lote : restantes;
+      pbkdf2VoltasSync(dentro, fora, u, soma, w, h, agora);
+      restantes -= agora;
+      if (restantes > 0 && typeof setTimeout === 'function') {
+        await new Promise(function (resolve) { setTimeout(resolve, 0); });
       }
     }
     var out = new Uint8Array(32);

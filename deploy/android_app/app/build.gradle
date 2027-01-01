@@ -15,7 +15,7 @@ android {
         applicationId "br.com.nobikids.app"
         minSdk 24
         targetSdk 36
-        versionCode 62205
+        versionCode 62206
         versionName resolvedVersionName
 
         ndk {

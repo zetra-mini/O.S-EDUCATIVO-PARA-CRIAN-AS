@@ -15,6 +15,7 @@ Arquitetura Zero-Failure para Acer Aspire One 532 (1 GB RAM / antiX Linux / Wind
 from registro_falhas import falha_ignorada  # noqa: E402
 
 import base64
+import functools
 import hashlib
 import hmac
 import json
@@ -40,6 +41,7 @@ ENC_PREFIX = "enc:aes256gcm:v1:"
 
 _KEY_LOCK = threading.Lock()
 _EPHEMERAL_FALLBACK_KEY: Optional[bytes] = None
+_MASTER_KEY_CACHE: Optional[tuple] = None  # (path, mtime_ns, size, key_bytes)
 
 # ==============================================================================
 # Implementação Pura Interoperável AES-256-GCM (FIPS 197 + NIST SP 800-38D)
@@ -217,7 +219,7 @@ def _parse_key_material(raw: str) -> Optional[bytes]:
 
 def obter_chave_mestra_aes256() -> bytes:
     """Retorna a chave AES de 256 bits (32 bytes), priorizando variável de ambiente ou `.jarvis_master.key`."""
-    global _EPHEMERAL_FALLBACK_KEY
+    global _EPHEMERAL_FALLBACK_KEY, _MASTER_KEY_CACHE
     env_key = os.environ.get("JARVIS_AES_KEY", "").strip()
     if env_key:
         parsed = _parse_key_material(env_key)
@@ -227,9 +229,18 @@ def obter_chave_mestra_aes256() -> bytes:
     with _KEY_LOCK:
         if os.path.exists(MASTER_KEY_PATH):
             try:
+                st = os.stat(MASTER_KEY_PATH)
+                if (
+                    _MASTER_KEY_CACHE is not None
+                    and _MASTER_KEY_CACHE[0] == MASTER_KEY_PATH
+                    and _MASTER_KEY_CACHE[1] == st.st_mtime_ns
+                    and _MASTER_KEY_CACHE[2] == st.st_size
+                ):
+                    return _MASTER_KEY_CACHE[3]
                 with open(MASTER_KEY_PATH, "r", encoding="utf-8") as f:
                     parsed = _parse_key_material(f.read())
                     if parsed and len(parsed) == 32:
+                        _MASTER_KEY_CACHE = (MASTER_KEY_PATH, st.st_mtime_ns, st.st_size, parsed)
                         return parsed
             except Exception:
                 falha_ignorada()
@@ -243,6 +254,8 @@ def obter_chave_mestra_aes256() -> bytes:
             os.replace(tmp_path, MASTER_KEY_PATH)
             if sys.platform != "win32":
                 os.chmod(MASTER_KEY_PATH, 0o600)
+            st = os.stat(MASTER_KEY_PATH)
+            _MASTER_KEY_CACHE = (MASTER_KEY_PATH, st.st_mtime_ns, st.st_size, nova_chave)
             return nova_chave
         except Exception:
             try:
@@ -341,6 +354,11 @@ def gerar_salt_sync_b64() -> str:
     return base64.b64encode(secrets.token_bytes(16)).decode("ascii")
 
 
+@functools.lru_cache(maxsize=32)
+def _derivar_chave_sync_cached(senha: str, salt: bytes, iteracoes: int) -> bytes:
+    return hashlib.pbkdf2_hmac("sha256", senha.encode("utf-8"), salt, iteracoes, dklen=32)
+
+
 def derivar_chave_sync_aes256(
     senha: str,
     salt_b64: str,
@@ -355,7 +373,7 @@ def derivar_chave_sync_aes256(
     it = int(iteracoes)
     if it < 10_000 or it > 600_000:
         raise ValueError("Número de iterações PBKDF2 fora da faixa segura.")
-    return hashlib.pbkdf2_hmac("sha256", senha.encode("utf-8"), salt, it, dklen=32)
+    return _derivar_chave_sync_cached(senha, salt, it)
 
 
 def criptografar_envelope_rede_aes256(

@@ -233,3 +233,17 @@ def test_a_conta_do_pin_sem_webcrypto_e_rapida_e_igual_a_do_servidor():
     for senha, envelope in zip(senhas, d["envelopes"]):
         assert sa.descriptografar_envelope_rede_aes256(envelope, senha) == {"senha": senha}
     assert min(d["tempos"]) < 900, f"conta do PIN lenta: {d['tempos']} ms"
+
+
+def test_entrada_no_wifi_sem_webcrypto_usa_10k_voltas_e_servidor_reaproveita_chave():
+    painel = (RAIZ / "templates" / "painel_pais.html").read_text(encoding="utf-8")
+    assert "Math.min(iterPadrao, 10000)" in painel
+    assert "hasWebCrypto()" in painel
+
+    salt = sa.gerar_salt_sync_b64()
+    sa._derivar_chave_sync_cached.cache_clear()
+    env = sa.criptografar_envelope_rede_aes256({"acao": "parear"}, "4829", salt, iteracoes=10_000)
+    assert env["iter"] == 10_000
+    assert sa.descriptografar_envelope_rede_aes256(env, "4829") == {"acao": "parear"}
+    info = sa._derivar_chave_sync_cached.cache_info()
+    assert info.hits >= 1, f"servidor deve reaproveitar a chave derivada em memória: {info}"

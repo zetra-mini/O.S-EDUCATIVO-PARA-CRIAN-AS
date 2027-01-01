@@ -18,7 +18,7 @@ targets:
         INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: br.com.nobikids.app
         PRODUCT_NAME: "Nobi Kids"
-        MARKETING_VERSION: "6.22.5"
-        CURRENT_PROJECT_VERSION: "62205"
+        MARKETING_VERSION: "6.22.6"
+        CURRENT_PROJECT_VERSION: "62206"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"

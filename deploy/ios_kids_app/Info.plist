@@ -9,9 +9,9 @@
     <key>CFBundleName</key>
     <string>Nobi Kids</string>
     <key>CFBundleShortVersionString</key>
-    <string>6.22.5</string>
+    <string>6.22.6</string>
     <key>CFBundleVersion</key>
-    <string>62205</string>
+    <string>62206</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
