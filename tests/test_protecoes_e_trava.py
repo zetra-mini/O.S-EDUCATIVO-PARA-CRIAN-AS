@@ -67,3 +67,12 @@ def test_app_dos_pais_fica_em_tela_cheia_so_com_o_painel_aberto():
     ios = (RAIZ / "deploy/ios_pais_app/Sources/JarvisPaisApp.swift").read_text(encoding="utf-8")
     assert "window.NobiPaisTelaCheia = true;" in ios and 'tipo == "tela_cheia" || tipo == "aparelhos"' in ios
     assert "if !telaCheia || mostrandoSeletor || modoDemoAtivo || urlAtiva.isEmpty || erroConexao != nil {" in ios
+
+
+def test_o_aviso_de_nobi_ligado_nao_diz_que_os_recados_funcionam():
+    """O aviso fica na tela o tempo todo, e os recados da família vêm desligados."""
+    aviso = _metodo(_java("LumiServidorService.java"), "public void onCreate()")
+    aviso = aviso[aviso.index("Notification n ="):aviso.index("startForeground(")]
+    assert "Acesso dos pais funcionando" in aviso
+    assert not any(p in aviso.lower() for p in ("recado", "family", "famil"))
+
