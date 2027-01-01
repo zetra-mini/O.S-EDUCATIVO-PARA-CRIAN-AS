@@ -253,10 +253,11 @@
       if (!d || !d.ok) throw new Error((d && d.erro) || 'erro');
       try { localStorage.setItem('child_name', escolha.nome); } catch (e) {}
       if (global.LumiIdioma) global.LumiIdioma.definirNome(escolha.nome);
-      falar('Quase lá! Falta só o celular dos adultos.');
       passoCelularDosPais();
       acompanharConvite();
-      abrirProtecoes();
+      var abriuProtecoes = abrirProtecoes();
+      if (abriuProtecoes) aguardarVoltaDasProtecoes();
+      else falar('Quase lá! Falta só o celular dos adultos.');
     }).catch(function () {
       if (btn) btn.disabled = false;
       bip(330);
@@ -264,13 +265,36 @@
     });
   }
 
+  var _aoVoltarDasProtecoes = null;
   // No app do celular da criança, as proteções do Android (uma por tela) abrem por cima;
   // ao terminar, os adultos já estão nos códigos QR. No navegador e no iPhone não há o que abrir.
   function abrirProtecoes() {
     try {
       var app = global.AndroidOS;
-      if (app && typeof app.primeiroUsoConcluido === 'function') app.primeiroUsoConcluido();
+      if (app && typeof app.primeiroUsoConcluido === 'function') {
+        app.primeiroUsoConcluido();
+        return true;
+      }
     } catch (e) {}
+    return false;
+  }
+
+  function aguardarVoltaDasProtecoes() {
+    if (_aoVoltarDasProtecoes) {
+      document.removeEventListener('visibilitychange', _aoVoltarDasProtecoes);
+      global.removeEventListener('focus', _aoVoltarDasProtecoes);
+    }
+    var saiu = false;
+    _aoVoltarDasProtecoes = function () {
+      if (document.hidden) { saiu = true; return; }
+      if (!saiu) return;
+      document.removeEventListener('visibilitychange', _aoVoltarDasProtecoes);
+      global.removeEventListener('focus', _aoVoltarDasProtecoes);
+      _aoVoltarDasProtecoes = null;
+      if (aberto) falar('Quase lá! Falta só o celular dos adultos.');
+    };
+    document.addEventListener('visibilitychange', _aoVoltarDasProtecoes);
+    global.addEventListener('focus', _aoVoltarDasProtecoes);
   }
 
   // Já está tudo salvo: daqui em diante é a tela da criança.
@@ -304,6 +328,11 @@
     clearTimeout(_pinTimer);
     clearInterval(_conviteTimer);
     _conviteTimer = null;
+    if (_aoVoltarDasProtecoes) {
+      document.removeEventListener('visibilitychange', _aoVoltarDasProtecoes);
+      global.removeEventListener('focus', _aoVoltarDasProtecoes);
+      _aoVoltarDasProtecoes = null;
+    }
     aberto = false;
     if (raiz && raiz.parentNode) raiz.parentNode.removeChild(raiz);
     raiz = null;

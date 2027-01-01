@@ -810,8 +810,9 @@ public class MainActivity extends Activity {
                 && caminho.endsWith(".apk");
     }
 
-    /** Depois do PIN: solta a trava, abre o download e, instalado, o Nobi volta na tela da criança. */
+    /** Depois do PIN: solta a trava, abre o download e, instalado ou ao voltar, o Nobi fica na tela da criança. */
     private void baixarAtualizacao(Uri destino) {
+        String modoAnterior = prefs.getString(KEY_APP_MODE, "kiosk");
         // Para chegar ao "Baixar" os pais passam o app para o Painel: sem isto ele reabria no Painel, sem trava
         prefs.edit().putString(KEY_APP_MODE, "kiosk").apply();
         soltarTrava();
@@ -819,8 +820,14 @@ public class MainActivity extends Activity {
         AppLockMonitorService.marcarUsoEmManutencao(); // voltou para o Nobi ou para a tela inicial: trava de novo
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, destino).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            // Se os pais voltarem sem instalar, o WebView já está na tela da criança (nunca travado no /pais)
+            if (webView != null) {
+                limparHistoricoAoCarregar = true;
+                webView.loadUrl(urlPrincipalAtual());
+            }
         } catch (Exception e) {
-            // sem navegador: a trava volta na hora e o link fica copiado
+            // sem navegador: volta o modo anterior e a trava na hora, e o link fica copiado
+            prefs.edit().putString(KEY_APP_MODE, modoAnterior).apply();
             AppLockMonitorService.encerrarPausa();
             AppLockMonitorService.travarAgora();
             ativarModoEmpresarialSeAutorizado();

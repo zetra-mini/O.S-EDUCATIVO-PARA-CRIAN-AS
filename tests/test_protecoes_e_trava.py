@@ -92,5 +92,17 @@ def test_o_botao_baixar_funciona_com_e_sem_modo_empresarial():
     assert len(re.findall(r"^(?!\s*private void).*\bbaixarAtualizacao\(", principal, flags=re.M)) == 1
     baixar = principal.split("private void baixarAtualizacao(Uri destino) {", 1)[1].split("\n    }\n", 1)[0]
     antes = baixar[:baixar.index("startActivity(")]
+    depois = baixar[baixar.index("startActivity("):]
     assert 'putString(KEY_APP_MODE, "kiosk")' in antes and "soltarTrava();" in antes
     assert "AppLockMonitorService.liberarTemporariamente(" in antes
+    # voltar sem instalar não deixa o WebView travado no Painel; e se não abrir navegador, restaura o modo anterior
+    assert "webView.loadUrl(urlPrincipalAtual());" in depois
+    assert "putString(KEY_APP_MODE, modoAnterior)" in depois
+
+
+def test_boas_vindas_adia_fala_dos_codigos_quando_android_abre_protecoes():
+    js = (RAIZ / "static" / "mobile" / "boas_vindas.js").read_text(encoding="utf-8")
+    concluir = js[js.index("function concluir()"):js.index("function abrirProtecoes()")]
+    assert "if (abriuProtecoes) aguardarVoltaDasProtecoes();" in concluir
+    fechar = js[js.index("function fechar()"):]
+    assert "removeEventListener('visibilitychange', _aoVoltarDasProtecoes)" in fechar

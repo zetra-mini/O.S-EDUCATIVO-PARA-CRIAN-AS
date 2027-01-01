@@ -39,10 +39,24 @@ def test_no_app_o_painel_pede_tela_cheia_e_tem_o_trocar_de_aparelho(servidor, na
     assert _pedidos(pg) == ["tela_cheia", "aparelhos"]
 
     _entrar_painel(pg)
+    assert not pg.locator("#btn-topo-trocar-aparelho").is_visible(), "no celular fica no menu Mais, não no topo"
     pg.click("#mobile-nav-mais")
     pg.wait_for_timeout(500)
     trocar = pg.locator(NO_MENU, has_text="Trocar de aparelho")
     assert trocar.is_visible() and pg.locator(NO_MENU, has_text="Atualizar a tela").is_visible()
+    trocar.click()
+    assert _pedidos(pg)[-1] == "aparelhos"
+    _fim(pg)
+
+
+@pytest.mark.parametrize("app", [APP_ANDROID, APP_IPHONE], ids=["android_tablet", "ipad"])
+def test_no_tablet_e_ipad_o_painel_em_tela_cheia_mostra_trocar_e_atualizar_no_topo(servidor, navegador, app):
+    pg = _celular(navegador, servidor, 1024, 768, entrar=False, antes=app, service_workers="block")
+    assert _pedidos(pg) == ["tela_cheia"]
+    _entrar_painel(pg)
+    trocar = pg.locator("#btn-topo-trocar-aparelho")
+    recarregar = pg.locator("#btn-topo-recarregar")
+    assert trocar.is_visible() and recarregar.is_visible()
     trocar.click()
     assert _pedidos(pg)[-1] == "aparelhos"
     _fim(pg)
@@ -54,8 +68,14 @@ def test_fora_do_app_novo_nada_muda(servidor, navegador, app):
     assert _pedidos(pg) == []
     assert not pg.locator(NA_ENTRADA).is_visible()
     _entrar_painel(pg)
+    assert not pg.locator("#btn-topo-trocar-aparelho").is_visible()
     pg.click("#mobile-nav-mais")
     pg.wait_for_timeout(500)
     assert pg.locator(NO_MENU).count() == 2
     assert not any(pg.locator(NO_MENU).nth(i).is_visible() for i in range(2))
     _fim(pg)
+
+    pg_pc = _celular(navegador, servidor, 1024, 768, entrar=True, antes=app, service_workers="block")
+    assert not pg_pc.locator("#btn-topo-trocar-aparelho").is_visible()
+    assert not pg_pc.locator("#btn-topo-recarregar").is_visible()
+    _fim(pg_pc)
