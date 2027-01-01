@@ -283,7 +283,7 @@ html.kid-app #pou-floating-bubble::after {
   border-bottom: 0;
 }
 
-/* ===================== PÁGINAS (Jogos e Categoria) ===================== */
+/* ===================== PÁGINAS (Jogos e Categoria) — abertura instantânea sem transição ===================== */
 html.kid-app .kid-page {
   position: fixed;
   top: 0;
@@ -294,20 +294,15 @@ html.kid-app .kid-page {
   height: 100vh;
   height: 100dvh;
   z-index: 760;
-  display: flex;
+  display: none;
   flex-direction: column;
   background: var(--kid-fundo);
-  transform: translateX(100%);
-  visibility: hidden;
-  transition: transform 0.14s ease-out, visibility 0s linear 0.14s;
+  transform: none;
+  transition: none;
 }
 html.kid-app .kid-page.open {
-  transform: translateX(0);
-  visibility: visible;
-  transition: transform 0.14s ease-out;
+  display: flex;
 }
-/* Página que cresce do botão tocado (efeitos.js): só um movimento, sem o deslize por baixo */
-html.kid-app .kid-page.open.kid-cresce { transition: none; }
 html.kid-app #kid-cat-screen { z-index: 770; }
 html.kid-app .kid-page-header {
   /* é um <header>: anula a altura fixa da barra antiga do HUD (56px/44px) */

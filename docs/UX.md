@@ -13,8 +13,7 @@ Vale para o app da criança (4 anos, não lê) e para o Painel dos Pais. Tela no
 **Sempre**
 
 - O aparelho é fraco: só `transform`, `opacity` e máscara; desfoque só em coisa pequena; nada passa de meio segundo.
-- Trocar de tela é rápido: até 0,15 s, um movimento só. A tela que cresce do toque já começa grande e quase sem
-  transparência; pequena e apagada, num celular simples, parece lenta.
+- Abrir Jogos, categorias e jogos no celular é instantâneo (sem transição de zoom ou deslize em tela cheia, que travava no celular).
 - A barra de baixo do Painel encolhe ao descer e volta ao subir; o botão encolhido continua com 44 px ou mais.
 - Quem pediu "menos movimento" no celular não vê efeito nenhum, e tudo continua funcionando igual.
 - O Painel guardado no APK não acha `/static`: sempre `if (window.NobiEfeitos)` antes de usar.

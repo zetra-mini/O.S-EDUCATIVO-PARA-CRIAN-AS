@@ -498,15 +498,13 @@
     history.pushState({ kidPage: 'ajuda' }, '');
   }
 
-  // origem: o bloco que a criança tocou. A página cresce dele, e ela entende de onde veio
-  function mostrarPagina(id, mostrar, origem) {
+  // Abertura e fechamento instantâneos (sem zoom/deslize em tela cheia, que travava no celular)
+  function mostrarPagina(id, mostrar) {
     const p = document.getElementById(id);
     if (!p) return;
-    p.classList.toggle('kid-cresce', !!(mostrar && origem && FX()));
     p.classList.toggle('open', mostrar);
     p.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
     if (id === 'kid-page-ajuda') document.documentElement.classList.toggle('kid-ajuda-aberta', mostrar);
-    if (mostrar && origem && FX()) FX().crescerDe(p, origem);
   }
 
   function abrirJogos() {
@@ -514,9 +512,9 @@
     if (pilha[pilha.length - 1] === 'jogos') return;
     atualizarCategorias();
     pilha.push('jogos');
-    mostrarPagina('kid-page-jogos', true, document.querySelector('#kid-tabbar [data-tab="jogos"]'));
+    mostrarPagina('kid-page-jogos', true);
     history.pushState({ kidPage: 'jogos' }, '');
-    falar('Do que vamos brincar?');
+    setTimeout(() => falar('Do que vamos brincar?'), 0);
   }
 
   // Itens que a criança pode ver nesta categoria (jogos "para maiores" só se os pais liberaram)
@@ -560,9 +558,9 @@
 
     pilha.push('cat:' + cat.id);
     definirCor(cat.cor);
-    mostrarPagina('kid-cat-screen', true, document.querySelector(`#kid-cat-grid [data-cat="${cat.id}"]`));
+    mostrarPagina('kid-cat-screen', true);
     history.pushState({ kidPage: 'cat', id: cat.id }, '');
-    falar(cat.fala);
+    setTimeout(() => falar(cat.fala), 0);
   }
 
   // 6 blocos por página (2 x 3); com mais jogos, aparecem as setas ⬅️ ➡️

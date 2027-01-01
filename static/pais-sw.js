@@ -1,5 +1,5 @@
 /* Service Worker dedicado do PWA Universal Nobi Pais (iOS 16.4+ Safari, Android Chrome e Desktop) */
-const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.4';
+const PAIS_CACHE = 'jarvis-pais-pwa-v6.22.5';
 const PAIS_ASSETS = [
   '/pais',
   '/pais/manifest.json',

@@ -405,16 +405,18 @@ def test_politica_e_termos_abrem_e_tem_como_voltar(servidor, navegador):
 
 
 def test_telas_abrem_rapido_e_com_um_movimento_so(crianca):
-    """O vídeo do celular da criança: abrir Jogos levava mais de meio segundo, com a tela meio apagada."""
+    """Abrir Jogos, abrir uma categoria e abrir um jogo acontecem na hora, sem transição lenta em tela cheia."""
     pg = crianca
     abrir = """(sel) => { document.querySelector(sel.gatilho).click();
-      return document.getElementById(sel.pagina).getAnimations()
-        .map(a => ({ css: a instanceof CSSTransition, ms: a.effect.getTiming().duration, opacidade: +a.effect.getKeyframes()[0].opacity })); }"""
-    for gatilho, pagina in (('#kid-tabbar [data-tab="jogos"]', "kid-page-jogos"), ("#kid-cat-grid [data-cat]", "kid-cat-screen")):
-        anim = pg.evaluate(abrir, {"gatilho": gatilho, "pagina": pagina})
-        assert [a["css"] for a in anim] == [False], (pagina, "sem o deslize escondido por baixo", anim)
-        assert anim[0]["ms"] <= 150 and anim[0]["opacidade"] >= 0.8, (pagina, anim)
-        pg.wait_for_timeout(300)
-    for pagina in ("kid-page-jogos", "kid-cat-screen"):
-        duracao = pg.evaluate("p => getComputedStyle(document.getElementById(p)).transitionDuration", pagina)
-        assert all(float(d.strip(" s")) <= 0.15 for d in duracao.split(",")), (pagina, duracao)
+      const el = document.getElementById(sel.pagina);
+      const st = getComputedStyle(el);
+      return { visivel: st.display !== 'none' && st.visibility !== 'hidden', anims: el.getAnimations().length, duracao: st.transitionDuration }; }"""
+    for gatilho, pagina in (
+        ('#kid-tabbar [data-tab="jogos"]', "kid-page-jogos"),
+        ("#kid-cat-grid [data-cat]", "kid-cat-screen"),
+        ("#kid-cat-list .kid-act-card", "activity-modal"),
+    ):
+        res = pg.evaluate(abrir, {"gatilho": gatilho, "pagina": pagina})
+        assert res["visivel"], (pagina, res)
+        assert res["anims"] == 0, (pagina, "sem animação de transição em tela cheia", res)
+        assert all(float(d.strip(" s")) == 0.0 for d in res["duracao"].split(",")), (pagina, res)
