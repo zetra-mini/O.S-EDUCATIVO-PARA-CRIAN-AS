@@ -156,8 +156,10 @@ public class LumiServidorService extends Service {
         PendingIntent pi = PendingIntent.getActivity(this, 0, abrir, flags);
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
-        Notification n = b.setContentTitle("Nobi ligado")
-                .setContentText("Recados da família e acesso dos pais funcionando")
+        // O aviso fica ali com os recados da família ligados ou não (vêm desligados): só diz o que vale sempre
+        Notification n = b.setContentTitle(Idioma.t(this, "Nobi ligado", "Nobi is on", "Nobi encendido"))
+                .setContentText(Idioma.t(this, "Acesso dos pais funcionando", "Parents' access is working",
+                        "El acceso de los padres está funcionando"))
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .setContentIntent(pi)
                 .setOngoing(true)
@@ -234,9 +236,9 @@ public class LumiServidorService extends Service {
     private void criarCanal() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CANAL) == null) {
+            if (nm != null) { // criar de novo só atualiza nome e descrição de quem já tem o canal
                 NotificationChannel c = new NotificationChannel(CANAL, "Nobi ligado", NotificationManager.IMPORTANCE_MIN);
-                c.setDescription("Mantém os recados da família e o acesso dos pais funcionando");
+                c.setDescription("Mantém o acesso dos pais funcionando e, se estiverem ligados, os recados da família");
                 c.setShowBadge(false);
                 nm.createNotificationChannel(c);
             }

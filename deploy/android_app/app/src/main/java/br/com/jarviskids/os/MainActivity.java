@@ -591,6 +591,17 @@ public class MainActivity extends Activity {
     }
 
     private void encerrarModoEmpresarialTemporariamente() {
+        soltarTrava();
+        try {
+            Toast.makeText(this, "Pausado até voltarem para o Nobi ou apagarem a tela.", Toast.LENGTH_LONG).show();
+            // Com o Lumi como tela inicial, "minimizar" não leva a lugar nenhum: abre a tela de sempre do celular
+            if (!VoltaAoLumi.lumiEhTelaInicial(this) || !VoltaAoLumi.abrirTelaInicialDoCelular(this)) moveTaskToBack(true);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Solta a trava até os pais voltarem para o Nobi ou apagarem a tela (com ou sem Modo Empresarial). */
+    private void soltarTrava() {
         AppLockMonitorService.pausarPelosPais();
         try {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -601,9 +612,6 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 stopLockTask();
             }
-            Toast.makeText(this, "Pausado até voltarem para o Nobi ou apagarem a tela.", Toast.LENGTH_LONG).show();
-            // Com o Lumi como tela inicial, "minimizar" não leva a lugar nenhum: abre a tela de sempre do celular
-            if (!VoltaAoLumi.lumiEhTelaInicial(this) || !VoltaAoLumi.abrirTelaInicialDoCelular(this)) moveTaskToBack(true);
         } catch (Exception ignored) {
         }
     }
@@ -753,6 +761,16 @@ public class MainActivity extends Activity {
         if (!(esquema.equals("http") || esquema.equals("https") || esquema.equals("whatsapp")
                 || esquema.equals("mailto") || esquema.equals("tel") || esquema.equals("market"))) return;
 
+        // A atualização do Nobi baixa com ou sem o Modo Empresarial: os pais confirmam com o PIN e a trava solta
+        if (ehAtualizacaoDoNobi(destino)) {
+            pedirPinDosPais(Idioma.t(this,
+                    "Para baixar a atualização, digite o PIN. A trava fica solta até vocês voltarem para o Nobi ou apagarem a tela.",
+                    "To download the update, type the PIN. The lock stays open until you come back to Nobi or turn the screen off.",
+                    "Para descargar la actualización, escriban el PIN. El bloqueo queda abierto hasta que vuelvan a Nobi o apaguen la pantalla."),
+                    destino);
+            return;
+        }
+
         // No Modo Empresarial o Android não deixa abrir outros apps (e não avisa): aí o link é copiado
         ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         boolean presa = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && am != null
@@ -768,6 +786,10 @@ public class MainActivity extends Activity {
                 AppLockMonitorService.travarAgora();
             }
         }
+        copiarLinkEAvisar(url);
+    }
+
+    private void copiarLinkEAvisar(String url) {
         try {
             android.content.ClipboardManager area =
                     (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -778,6 +800,32 @@ public class MainActivity extends Activity {
                 "Não deu para abrir outro app por aqui. O link foi copiado.",
                 "Another app can't be opened from here. The link was copied.",
                 "No se puede abrir otra app desde aquí. El enlace se copió."), Toast.LENGTH_LONG).show();
+    }
+
+    /** O APK que o próprio Nobi publica no GitHub: é o endereço do botão "Baixar" do Painel. */
+    private static boolean ehAtualizacaoDoNobi(Uri u) {
+        String caminho = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.ROOT);
+        return "https".equalsIgnoreCase(u.getScheme()) && "github.com".equalsIgnoreCase(u.getHost())
+                && caminho.startsWith("/zetra-mini/o.s-educativo-para-crian-as/releases/download/")
+                && caminho.endsWith(".apk");
+    }
+
+    /** Depois do PIN: solta a trava, abre o download e, instalado, o Nobi volta na tela da criança. */
+    private void baixarAtualizacao(Uri destino) {
+        // Para chegar ao "Baixar" os pais passam o app para o Painel: sem isto ele reabria no Painel, sem trava
+        prefs.edit().putString(KEY_APP_MODE, "kiosk").apply();
+        soltarTrava();
+        AppLockMonitorService.liberarTemporariamente(10L * 60L * 1000L); // instalar sem pedir o PIN de novo
+        AppLockMonitorService.marcarUsoEmManutencao(); // voltou para o Nobi ou para a tela inicial: trava de novo
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, destino).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            // sem navegador: a trava volta na hora e o link fica copiado
+            AppLockMonitorService.encerrarPausa();
+            AppLockMonitorService.travarAgora();
+            ativarModoEmpresarialSeAutorizado();
+            copiarLinkEAvisar(destino.toString());
+        }
     }
 
     private void configurarWebView() {
@@ -1346,11 +1394,16 @@ public class MainActivity extends Activity {
     }
 
     private void solicitarPinEAbriMenuPais() {
+        pedirPinDosPais("Digite o PIN de segurança para acessar as configurações do Modo Empresarial:", null);
+    }
+
+    /** Com {@code atualizacao}, o PIN certo baixa a atualização; sem ela, abre o menu dos pais. */
+    private void pedirPinDosPais(String mensagem, final Uri atualizacao) {
         // O PIN é pedido SEMPRE. Antes, sem endereço de servidor (ou no painel offline) o menu dos pais
         // abria direto, com "Pausar/Remover Modo Empresarial" ao alcance da criança.
         AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         builder.setTitle("🔐 Área Restrita dos Pais");
-        builder.setMessage("Digite o PIN de segurança para acessar as configurações do Modo Empresarial:");
+        builder.setMessage(mensagem);
 
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -1360,14 +1413,14 @@ public class MainActivity extends Activity {
         builder.setPositiveButton("Validar", (dialog, which) -> {
             String pin = input.getText().toString().trim();
             if (!pin.isEmpty()) {
-                validarPinNoServidor(pin);
+                validarPinNoServidor(pin, atualizacao);
             }
         });
         builder.setNegativeButton("Cancelar", null);
         builder.show();
     }
 
-    private void validarPinNoServidor(final String pin) {
+    private void validarPinNoServidor(final String pin, final Uri atualizacao) {
         String salvo = extrairBaseUrl(prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL));
         // Painel offline / sem endereço: confere no servidor embutido deste celular
         final String baseUrl = salvo.isEmpty() ? extrairBaseUrl(DEFAULT_LOCAL_URL) : salvo;
@@ -1419,7 +1472,9 @@ public class MainActivity extends Activity {
             final boolean semServidorFinal = semServidor;
             final String msgFinal = erroMsg;
             runOnUiThread(() -> {
-                if (okFinal) {
+                if (okFinal && atualizacao != null) {
+                    baixarAtualizacao(atualizacao);
+                } else if (okFinal) {
                     exibirMenuModo();
                 } else if (semServidorFinal) {
                     // Sem servidor não dá para conferir o PIN: só as opções que não tiram a proteção
