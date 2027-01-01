@@ -735,6 +735,14 @@
     .pp-busca-item { flex:0 0 auto; display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px; border-radius:14px; border:none; background:var(--t-cartao, #14223a); color:#f8fafc; font:inherit; text-align:left; cursor:pointer; }
     /* o cartão que a busca achou acende por um instante, para o olho ir direto nele */
     .pp-achado { box-shadow:0 0 0 3px var(--t-destaque, #38bdf8) !important; transition:box-shadow .3s ease; }
+
+    /* Janela aberta: rolar dentro dela ou no fundo escuro não arrasta a página de trás. Só contém a rolagem, sem travar a
+       página. A aba "Mais" do aplicativo é página inteira, por isso fica de fora. (Modern Web Guidance) */
+    .pp-folha, .pp-ajuda-fundo, .alert-modal-backdrop, html:not(.pp-app) .mobile-drawer-backdrop { overflow: hidden; overscroll-behavior: contain; }
+    .pp-folha-card, .pp-ajuda-card, .alert-modal-card, html:not(.pp-app) .mobile-drawer { overscroll-behavior: contain; }
+    /* Sem palavra sozinha na última linha */
+    .pp-folha-card h2, .pp-ajuda-card h3 { text-wrap: balance; }
+    .pp-folha-card p, .pp-ajuda-card p, .pp-ajuda-card li, .pp-dica, .pp-aviso { text-wrap: pretty; }
   </style>
   <script>
     (function () {
